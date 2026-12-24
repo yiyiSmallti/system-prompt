@@ -1,0 +1,248 @@
+{
+ "M_cat_calico": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "cat_calico.png",
+  "night": 0
+ },
+ "M_cat_eye_calico": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "cat_calico.png",
+  "night": 0.4
+ },
+ "M_cat_black": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "cat_black.png",
+  "night": 0
+ },
+ "M_cat_eye_black": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "cat_black.png",
+  "night": 0.4
+ },
+ "M_cat_orange": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "cat_orange.png",
+  "night": 0
+ },
+ "M_cat_eye_orange": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "cat_orange.png",
+  "night": 0.4
+ },
+ "M_cat_white": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "cat_white.png",
+  "night": 0
+ },
+ "M_cat_eye_white": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "cat_white.png",
+  "night": 0.4
+ },
+ "M_cat_whisker": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "cat_calico.png",
+  "night": 0
+ },
+ "M_cat_collar": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "cat_collar.png",
+  "night": 0
+ },
+ "M_dog_red": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "dog_red.png",
+  "night": 0
+ },
+ "M_dog_eye_red": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "dog_red.png",
+  "night": 0.1
+ },
+ "M_dog_black": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "dog_black.png",
+  "night": 0
+ },
+ "M_dog_eye_black": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "dog_black.png",
+  "night": 0.1
+ },
+ "M_pigeon_grey": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "pigeon_grey.png",
+  "night": 0
+ },
+ "M_pigeon_eye_grey": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "pigeon_grey.png",
+  "night": 0
+ },
+ "M_pigeon_white": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "pigeon_white.png",
+  "night": 0
+ },
+ "M_pigeon_eye_white": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "pigeon_white.png",
+  "night": 0
+ },
+ "M_crow": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "crow.png",
+  "night": 0
+ },
+ "M_crow_eye": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "crow.png",
+  "night": 0
+ },
+ "M_sparrow": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "sparrow.png",
+  "night": 0
+ },
+ "M_sparrow_eye": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "sparrow.png",
+  "night": 0
+ },
+ "M_gull": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "gull.png",
+  "night": 0
+ },
+ "M_gull_eye": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "gull.png",
+  "night": 0
+ },
+ "M_duck": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "duck.png",
+  "night": 0
+ },
+ "M_duck_eye": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "duck.png",
+  "night": 0
+ },
+ "M_koi_kohaku": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "koi_kohaku.png",
+  "night": 0
+ },
+ "M_koi_eye_kohaku": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "koi_kohaku.png",
+  "night": 0
+ },
+ "M_koi_sanke": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "koi_sanke.png",
+  "night": 0
+ },
+ "M_koi_eye_sanke": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "koi_sanke.png",
+  "night": 0
+ },
+ "M_koi_ogon": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9CF",
+  "tex": "koi_ogon.png",
+  "night": 0
+ },
+ "M_koi_eye_ogon": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "koi_ogon.png",
+  "night": 0
+ },
+ "M_whale_sky": {
+  "kind": "glass",
+  "color": "#FFFFFF",
+  "shade": "#A9B4E8",
+  "tex": "whale_sky.png",
+  "alpha": 0.5,
+  "rim": "#7FD8FF",
+  "night": 0.5
+ },
+ "M_whale_sky_eye": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#E3DCF0",
+  "tex": "whale_sky.png",
+  "night": 0.6
+ },
+ "M_whale_sky_glow": {
+  "kind": "lamp",
+  "color": "#7FD8FF",
+  "shade": "#7FD8FF",
+  "night": 3
+ }
+}

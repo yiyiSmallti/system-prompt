@@ -1,0 +1,1080 @@
+{
+ "key": "animals",
+ "fps": 30,
+ "texture_MB": 5.38,
+ "animals": {
+  "cat": {
+   "errors": [],
+   "root": [
+    "Cat",
+    "Collar",
+    "cat"
+   ],
+   "bones": 38,
+   "meshes": {
+    "Cat": {
+     "tris": 7044,
+     "verts": 3629,
+     "max_influences": 4,
+     "materials": [
+      "M_cat_calico",
+      "M_cat_eye_calico",
+      "M_cat_whisker"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.863,
+      1.0
+     ]
+    },
+    "Collar": {
+     "tris": 592,
+     "verts": 351,
+     "max_influences": 3,
+     "materials": [
+      "M_cat_collar"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.62,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Cat": {
+     "normal_against_face": 0,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 14
+    },
+    "Collar": {
+     "normal_against_face": 2,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 3
+    }
+   },
+   "tris": 7636,
+   "size": [
+    0.168,
+    0.354,
+    0.55
+   ],
+   "ground": 0.0,
+   "clips": {
+    "idle": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.32,
+     "stretch": 1.45,
+     "worst": [
+      "ear_L/head",
+      "ear_R/head",
+      "tail1/tail2",
+      "tail2"
+     ],
+     "step_max_mm": 21.7
+    },
+    "sit": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -1.83,
+     "stretch": 2.17,
+     "worst": [
+      "neck2/spine2",
+      "shin_L/thigh_L",
+      "shin_L/thigh_R",
+      "shin_R/thigh_R",
+      "tail1/tail2",
+      "tail2"
+     ],
+     "step_max_mm": 15.9
+    },
+    "groom": {
+     "frames": 72,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -1.83,
+     "stretch": 3.71,
+     "worst": [
+      "breath/upperarm_R",
+      "upperarm_L",
+      "upperarm_L/upperarm_R"
+     ],
+     "step_max_mm": 6.8
+    },
+    "sleep": {
+     "frames": 90,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -1.05,
+     "stretch": 4.89,
+     "worst": [
+      "breath/thigh_L",
+      "breath/upperarm_R",
+      "spine1/thigh_L",
+      "upperarm_L"
+     ],
+     "step_max_mm": 7.0
+    },
+    "walk": {
+     "frames": 18,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.14,
+     "stretch": 2.59,
+     "worst": [
+      "breath/upperarm_L",
+      "breath/upperarm_R",
+      "upperarm_L",
+      "upperarm_L/upperarm_R"
+     ],
+     "step_max_mm": 38.4,
+     "pace": 0.366,
+     "contact_samples": 204,
+     "slip_mm_per_frame": [
+      0.099,
+      0.838
+     ],
+     "frames_with_contact": 18
+    },
+    "run": {
+     "frames": 13,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.17,
+     "stretch": 3.38,
+     "worst": [
+      "breath/upperarm_L",
+      "breath/upperarm_R"
+     ],
+     "step_max_mm": 61.7,
+     "pace": 1.72,
+     "contact_samples": 34,
+     "slip_mm_per_frame": [
+      0.0,
+      0.861
+     ],
+     "frames_with_contact": 7
+    },
+    "stretch": {
+     "frames": 84,
+     "loop": false,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.35,
+     "stretch": 5.7,
+     "worst": [
+      "breath/upperarm_L",
+      "breath/upperarm_R",
+      "forearm_L/spine2",
+      "upperarm_L"
+     ],
+     "step_max_mm": 22.3
+    },
+    "meow": {
+     "frames": 42,
+     "loop": false,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.34,
+     "stretch": 2.42,
+     "worst": [
+      "head/jaw",
+      "tail1/tail2"
+     ],
+     "step_max_mm": 22.2
+    },
+    "pet": {
+     "frames": 60,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.46,
+     "stretch": 2.35,
+     "worst": [
+      "hips/tail1",
+      "tail1/tail2"
+     ],
+     "step_max_mm": 11.6
+    }
+   },
+   "far_tris": 283,
+   "reimport": {
+    "Cat": 7044,
+    "Collar": 592
+   }
+  },
+  "dog": {
+   "errors": [],
+   "root": [
+    "Dog",
+    "dog"
+   ],
+   "bones": 38,
+   "meshes": {
+    "Dog": {
+     "tris": 6886,
+     "verts": 3556,
+     "max_influences": 4,
+     "materials": [
+      "M_dog_red",
+      "M_dog_eye_red"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.867,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Dog": {
+     "normal_against_face": 0,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 8
+    }
+   },
+   "tris": 6886,
+   "size": [
+    0.237,
+    0.536,
+    0.623
+   ],
+   "ground": 0.0,
+   "clips": {
+    "idle": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.56,
+     "stretch": 1.24,
+     "worst": [
+      "ear_L/head",
+      "ear_R/head",
+      "head/neck1"
+     ],
+     "step_max_mm": 22.4
+    },
+    "sit": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": 0.0,
+     "stretch": 2.34,
+     "worst": [
+      "breath/thigh_L",
+      "breath/thigh_R",
+      "shin_L/shin_R",
+      "shin_L/spine1",
+      "shin_R",
+      "shin_R/spine1",
+      "thigh_L",
+      "thigh_R"
+     ],
+     "step_max_mm": 18.9
+    },
+    "walk": {
+     "frames": 22,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.2,
+     "stretch": 2.08,
+     "worst": [
+      "shin_L/thigh_L",
+      "spine2",
+      "spine2/upperarm_L",
+      "spine2/upperarm_R",
+      "upperarm_L"
+     ],
+     "step_max_mm": 45.4,
+     "pace": 0.44,
+     "contact_samples": 158,
+     "slip_mm_per_frame": [
+      0.034,
+      0.703
+     ],
+     "frames_with_contact": 22
+    },
+    "run": {
+     "frames": 14,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.0,
+     "stretch": 2.95,
+     "worst": [
+      "spine2",
+      "spine2/upperarm_L",
+      "upperarm_L",
+      "upperarm_L/upperarm_R"
+     ],
+     "step_max_mm": 96.3,
+     "pace": 2.58,
+     "contact_samples": 20,
+     "slip_mm_per_frame": [
+      0.0,
+      0.432
+     ],
+     "frames_with_contact": 6
+    },
+    "wag": {
+     "frames": 40,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.02,
+     "stretch": 1.51,
+     "worst": [
+      "ear_L/head",
+      "ear_R/head",
+      "head/jaw"
+     ],
+     "step_max_mm": 67.4
+    },
+    "bark": {
+     "frames": 36,
+     "loop": false,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.05,
+     "stretch": 1.89,
+     "worst": [
+      "head/jaw"
+     ],
+     "step_max_mm": 56.2
+    },
+    "sniff": {
+     "frames": 80,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.35,
+     "stretch": 3.35,
+     "worst": [
+      "neck2",
+      "neck2/spine2"
+     ],
+     "step_max_mm": 13.2
+    }
+   },
+   "far_tris": 283,
+   "reimport": {
+    "Dog": 6886
+   }
+  },
+  "pigeon": {
+   "errors": [],
+   "root": [
+    "Pigeon",
+    "pigeon"
+   ],
+   "bones": 24,
+   "meshes": {
+    "Pigeon": {
+     "tris": 2337,
+     "verts": 1389,
+     "max_influences": 4,
+     "materials": [
+      "M_pigeon_grey",
+      "M_pigeon_eye_grey"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.784,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Pigeon": {
+     "normal_against_face": 42,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 22
+    }
+   },
+   "tris": 2337,
+   "size": [
+    0.137,
+    0.272,
+    0.318
+   ],
+   "ground": -0.0,
+   "clips": {
+    "idle": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.48,
+     "stretch": 1.28,
+     "worst": [
+      "head/neck2",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 24.6
+    },
+    "peck": {
+     "frames": 72,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.11,
+     "stretch": 2.41,
+     "worst": [
+      "body/neck1",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 41.2
+    },
+    "walk": {
+     "frames": 16,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.0,
+     "stretch": 1.42,
+     "worst": [
+      "body/thigh_L",
+      "body/thigh_R",
+      "head",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 32.2,
+     "pace": 0.2,
+     "contact_samples": 172,
+     "slip_mm_per_frame": [
+      0.014,
+      0.771
+     ],
+     "frames_with_contact": 16
+    },
+    "takeoff": {
+     "frames": 26,
+     "loop": false,
+     "first_last_mm": 233.1884,
+     "lowest_mm": -0.0,
+     "stretch": 1.71,
+     "worst": [
+      "body/neck1",
+      "neck1/neck2",
+      "tail"
+     ],
+     "step_max_mm": 213.2
+    },
+    "fly": {
+     "frames": 9,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": 9.44,
+     "stretch": 1.44,
+     "worst": [
+      "body",
+      "body/thigh_L",
+      "body/thigh_R",
+      "thigh_L",
+      "thigh_R"
+     ],
+     "step_max_mm": 185.2
+    },
+    "land": {
+     "frames": 32,
+     "loop": false,
+     "first_last_mm": 233.1884,
+     "lowest_mm": -0.0,
+     "stretch": 2.1,
+     "worst": [
+      "body/neck1",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 206.1
+    }
+   },
+   "reimport": {
+    "Pigeon": 2337
+   }
+  },
+  "crow": {
+   "errors": [],
+   "root": [
+    "Crow",
+    "crow"
+   ],
+   "bones": 24,
+   "meshes": {
+    "Crow": {
+     "tris": 2231,
+     "verts": 1336,
+     "max_influences": 4,
+     "materials": [
+      "M_crow",
+      "M_crow_eye"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.784,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Crow": {
+     "normal_against_face": 42,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 22
+    }
+   },
+   "tris": 2231,
+   "size": [
+    0.194,
+    0.408,
+    0.546
+   ],
+   "ground": 0.0,
+   "clips": {
+    "idle": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.45,
+     "stretch": 1.31,
+     "worst": [
+      "head/neck2",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 48.5
+    },
+    "peck": {
+     "frames": 72,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.0,
+     "stretch": 2.48,
+     "worst": [
+      "body/neck1",
+      "breath/neck1",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 57.5
+    },
+    "hop": {
+     "frames": 15,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.0,
+     "stretch": 1.61,
+     "worst": [
+      "body/neck1",
+      "breath/neck1",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 43.8,
+     "pace": 0.525,
+     "contact_samples": 39,
+     "slip_mm_per_frame": [
+      0.009,
+      0.74
+     ],
+     "frames_with_contact": 6
+    },
+    "takeoff": {
+     "frames": 32,
+     "loop": false,
+     "first_last_mm": 374.1778,
+     "lowest_mm": -0.0,
+     "stretch": 1.77,
+     "worst": [
+      "body/neck1",
+      "breath/neck1",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 254.9
+    },
+    "fly": {
+     "frames": 14,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": 41.4,
+     "stretch": 1.52,
+     "worst": [
+      "thigh_L",
+      "thigh_R"
+     ],
+     "step_max_mm": 203.8
+    },
+    "land": {
+     "frames": 38,
+     "loop": false,
+     "first_last_mm": 374.1778,
+     "lowest_mm": -0.0,
+     "stretch": 2.25,
+     "worst": [
+      "body/neck1",
+      "breath/neck1",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 276.7
+    }
+   },
+   "reimport": {
+    "Crow": 2231
+   }
+  },
+  "sparrow": {
+   "errors": [],
+   "root": [
+    "Sparrow",
+    "sparrow"
+   ],
+   "bones": 24,
+   "meshes": {
+    "Sparrow": {
+     "tris": 2145,
+     "verts": 1277,
+     "max_influences": 4,
+     "materials": [
+      "M_sparrow",
+      "M_sparrow_eye"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.773,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Sparrow": {
+     "normal_against_face": 42,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 22
+    }
+   },
+   "tris": 2145,
+   "size": [
+    0.068,
+    0.111,
+    0.123
+   ],
+   "ground": 0.0,
+   "clips": {
+    "idle": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.12,
+     "stretch": 1.48,
+     "worst": [
+      "body/neck1",
+      "head/neck2",
+      "neck1/neck2",
+      "neck2"
+     ],
+     "step_max_mm": 14.4
+    },
+    "peck": {
+     "frames": 64,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.08,
+     "stretch": 2.79,
+     "worst": [
+      "body/neck1"
+     ],
+     "step_max_mm": 18.8
+    },
+    "hop": {
+     "frames": 10,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.0,
+     "stretch": 1.81,
+     "worst": [
+      "body/neck1"
+     ],
+     "step_max_mm": 15.5,
+     "pace": 0.205,
+     "contact_samples": 107,
+     "slip_mm_per_frame": [
+      0.144,
+      0.757
+     ],
+     "frames_with_contact": 4
+    },
+    "takeoff": {
+     "frames": 20,
+     "loop": false,
+     "first_last_mm": 77.1039,
+     "lowest_mm": -0.0,
+     "stretch": 1.96,
+     "worst": [
+      "body/neck1",
+      "thigh_R"
+     ],
+     "step_max_mm": 83.7
+    },
+    "fly": {
+     "frames": 6,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": 8.97,
+     "stretch": 1.7,
+     "worst": [
+      "thigh_L",
+      "thigh_R"
+     ],
+     "step_max_mm": 87.5
+    },
+    "land": {
+     "frames": 26,
+     "loop": false,
+     "first_last_mm": 77.1039,
+     "lowest_mm": -0.0,
+     "stretch": 2.39,
+     "worst": [
+      "body/neck1",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 75.2
+    }
+   },
+   "reimport": {
+    "Sparrow": 2145
+   }
+  },
+  "gull": {
+   "errors": [],
+   "root": [
+    "Gull",
+    "gull"
+   ],
+   "bones": 24,
+   "meshes": {
+    "Gull": {
+     "tris": 2297,
+     "verts": 1407,
+     "max_influences": 4,
+     "materials": [
+      "M_gull",
+      "M_gull_eye"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.784,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Gull": {
+     "normal_against_face": 42,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 26
+    }
+   },
+   "tris": 2297,
+   "size": [
+    0.153,
+    0.316,
+    0.419
+   ],
+   "ground": 0.0,
+   "clips": {
+    "idle": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.4,
+     "stretch": 1.37,
+     "worst": [
+      "breath/neck2",
+      "neck1/neck2"
+     ],
+     "step_max_mm": 33.7
+    },
+    "peck": {
+     "frames": 72,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.0,
+     "stretch": 2.6,
+     "worst": [
+      "breath/neck2"
+     ],
+     "step_max_mm": 46.8
+    },
+    "walk": {
+     "frames": 18,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -0.0,
+     "stretch": 1.35,
+     "worst": [
+      "body/thigh_L",
+      "body/thigh_R",
+      "breath/neck2",
+      "thigh_L"
+     ],
+     "step_max_mm": 33.8,
+     "pace": 0.216,
+     "contact_samples": 168,
+     "slip_mm_per_frame": [
+      0.015,
+      0.433
+     ],
+     "frames_with_contact": 18
+    },
+    "takeoff": {
+     "frames": 36,
+     "loop": false,
+     "first_last_mm": 385.407,
+     "lowest_mm": -0.0,
+     "stretch": 1.98,
+     "worst": [
+      "breath/neck2"
+     ],
+     "step_max_mm": 218.1
+    },
+    "fly": {
+     "frames": 20,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": 50.2,
+     "stretch": 1.47,
+     "worst": [
+      "thigh_L",
+      "thigh_R"
+     ],
+     "step_max_mm": 122.4
+    },
+    "land": {
+     "frames": 42,
+     "loop": false,
+     "first_last_mm": 385.407,
+     "lowest_mm": -0.0,
+     "stretch": 2.42,
+     "worst": [
+      "breath/neck2"
+     ],
+     "step_max_mm": 191.0
+    }
+   },
+   "reimport": {
+    "Gull": 2297
+   }
+  },
+  "duck": {
+   "errors": [],
+   "root": [
+    "Duck",
+    "duck"
+   ],
+   "bones": 18,
+   "meshes": {
+    "Duck": {
+     "tris": 2195,
+     "verts": 1234,
+     "max_influences": 4,
+     "materials": [
+      "M_duck",
+      "M_duck_eye"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.651,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Duck": {
+     "normal_against_face": 56,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 26
+    }
+   },
+   "tris": 2195,
+   "size": [
+    0.211,
+    0.394,
+    0.513
+   ],
+   "ground": -0.1243,
+   "clips": {
+    "swim": {
+     "frames": 32,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -124.22,
+     "stretch": 1.22,
+     "worst": [
+      "body/thigh_L",
+      "body/thigh_R",
+      "head/neck2"
+     ],
+     "step_max_mm": 12.7,
+     "pace": 0.34
+    },
+    "idle": {
+     "frames": 120,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -126.83,
+     "stretch": 1.28,
+     "worst": [
+      "body/neck1",
+      "head/neck2"
+     ],
+     "step_max_mm": 31.2
+    },
+    "dive": {
+     "frames": 110,
+     "loop": false,
+     "first_last_mm": 0.0,
+     "lowest_mm": -385.85,
+     "stretch": 2.06,
+     "worst": [
+      "body",
+      "body/neck1",
+      "head/neck2",
+      "neck1"
+     ],
+     "step_max_mm": 67.5
+    }
+   },
+   "reimport": {
+    "Duck": 2195
+   }
+  },
+  "koi": {
+   "errors": [],
+   "root": [
+    "Koi",
+    "koi"
+   ],
+   "bones": 16,
+   "meshes": {
+    "Koi": {
+     "tris": 1702,
+     "verts": 1043,
+     "max_influences": 3,
+     "materials": [
+      "M_koi_kohaku",
+      "M_koi_eye_kohaku"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.796,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Koi": {
+     "normal_against_face": 0,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 16
+    }
+   },
+   "tris": 1702,
+   "size": [
+    0.18,
+    0.198,
+    0.455
+   ],
+   "ground": 0.0009,
+   "clips": {
+    "swim": {
+     "frames": 64,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -4.7,
+     "stretch": 1.27,
+     "worst": [
+      "mouth"
+     ],
+     "step_max_mm": 15.8,
+     "pace": 0.571
+    }
+   },
+   "reimport": {
+    "Koi": 1702
+   }
+  },
+  "whale_sky": {
+   "errors": [],
+   "root": [
+    "Whale",
+    "whale_sky"
+   ],
+   "bones": 15,
+   "meshes": {
+    "Whale": {
+     "tris": 5988,
+     "verts": 3126,
+     "max_influences": 4,
+     "materials": [
+      "M_whale_sky",
+      "M_whale_sky_eye",
+      "M_whale_sky_glow"
+     ],
+     "zero_area": 0,
+     "ao": [
+      0.91,
+      1.0
+     ]
+    }
+   },
+   "winding": {
+    "Whale": {
+     "normal_against_face": 0,
+     "flipped_edges": 0,
+     "inside_out_parts": 0,
+     "parts": 48
+    }
+   },
+   "tris": 5988,
+   "size": [
+    2.15,
+    1.152,
+    2.914
+   ],
+   "ground": 0.0235,
+   "clips": {
+    "swim": {
+     "frames": 90,
+     "loop": true,
+     "first_last_mm": 0.0,
+     "lowest_mm": -36.11,
+     "stretch": 1.19,
+     "worst": [
+      "body/fp1_L",
+      "body/fp1_R",
+      "fp1_L/head",
+      "fp1_R/head"
+     ],
+     "step_max_mm": 49.2,
+     "pace": 0.733
+    },
+    "breach": {
+     "frames": 120,
+     "loop": false,
+     "first_last_mm": 3480.8197,
+     "lowest_mm": -4187.1,
+     "stretch": 1.63,
+     "worst": [
+      "s2",
+      "s2/s3"
+     ],
+     "step_max_mm": 212.9
+    }
+   },
+   "far_tris": 283,
+   "reimport": {
+    "Whale": 5988
+   }
+  }
+ },
+ "errors": [],
+ "pass": true
+}
