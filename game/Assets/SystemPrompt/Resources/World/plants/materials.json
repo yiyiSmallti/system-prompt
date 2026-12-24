@@ -1,0 +1,51 @@
+{
+ "M_Plants_Bark": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A999CB",
+  "tex": "plants_bark.png",
+  "night": 0
+ },
+ "M_Plants_Sakura": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#E9C3E0",
+  "tex": "plants_a.png",
+  "night": 0
+ },
+ "M_Plants_Green": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#83A9C8",
+  "tex": "plants_b.png",
+  "night": 0
+ },
+ "M_Plants_Pine": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#7F9DC6",
+  "tex": "plants_b.png",
+  "night": 0
+ },
+ "M_Plants_Ginkgo": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#A9B7B4",
+  "tex": "plants_b.png",
+  "night": 0
+ },
+ "M_Plants_Maple": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#BD8CC0",
+  "tex": "plants_a.png",
+  "night": 0
+ },
+ "M_Plants_Flower": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#B9B4E2",
+  "tex": "plants_a.png",
+  "night": 0
+ }
+}
