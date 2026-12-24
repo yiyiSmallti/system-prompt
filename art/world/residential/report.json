@@ -1,0 +1,239 @@
+{
+ "key": "residential",
+ "fbx": {
+  "residential.fbx": {
+   "ok": true,
+   "problems": [],
+   "triangles": 297018,
+   "limit": 300000,
+   "objects": 28,
+   "mb": 8.71,
+   "bounds_error_m": 0.0,
+   "object_error_m": 1e-05,
+   "max_slots": 11,
+   "col_min": [
+    0.502,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "col_max": [
+    1.0,
+    0.8,
+    1.0,
+    1.0
+   ],
+   "bounds": {
+    "min": [
+     -73.0,
+     -73.0,
+     -0.12
+    ],
+    "max": [
+     73.0,
+     73.0,
+     23.195
+    ]
+   }
+  },
+  "residential_col.fbx": {
+   "ok": true,
+   "problems": [],
+   "triangles": 7402,
+   "limit": 8000,
+   "objects": 3,
+   "mb": 0.18,
+   "bounds_error_m": 1e-05,
+   "object_error_m": 1e-05,
+   "max_slots": 1,
+   "col_min": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "col_max": [
+    1.0,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "bounds": {
+    "min": [
+     -73.0,
+     -73.0,
+     -0.17
+    ],
+    "max": [
+     73.0,
+     73.0,
+     17.72
+    ]
+   }
+  },
+  "residential_far.fbx": {
+   "ok": true,
+   "problems": [],
+   "triangles": 5483,
+   "limit": 6000,
+   "objects": 1,
+   "mb": 0.17,
+   "bounds_error_m": 1e-05,
+   "object_error_m": 1e-05,
+   "max_slots": 5,
+   "col_min": [
+    0.522,
+    0.0,
+    0.0,
+    1.0
+   ],
+   "col_max": [
+    1.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "bounds": {
+    "min": [
+     -73.0,
+     -73.0,
+     0.0
+    ],
+    "max": [
+     73.0,
+     73.0,
+     21.43965
+    ]
+   }
+  }
+ },
+ "textures": {
+  "ok": true,
+  "problems": [],
+  "total_mb": 5.54,
+  "files": {
+   "ground.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "kb": 1238
+   },
+   "leaf.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 404
+   },
+   "paint.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "kb": 620
+   },
+   "roof.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 134
+   },
+   "sign.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "kb": 944
+   },
+   "stone.png": {
+    "size": [
+     2048,
+     1024
+    ],
+    "kb": 986
+   },
+   "wall.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "kb": 873
+   },
+   "window.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "kb": 479
+   }
+  },
+  "materials": 11
+ },
+ "layout": {
+  "ok": true,
+  "problems": [],
+  "counts": {
+   "spawns": 9,
+   "doors": 1,
+   "spots": 33,
+   "stands": 44,
+   "props": 702,
+   "lamps": 60,
+   "sounds": 9,
+   "movers": 19,
+   "areas": 14
+  },
+  "spot_kinds": {
+   "board": 2,
+   "cat": 4,
+   "item": 4,
+   "look": 8,
+   "phone": 1,
+   "photo": 3,
+   "shop": 3,
+   "sit": 5,
+   "talk": 2,
+   "wifi": 1
+  },
+  "walk": {
+   "nodes": 109,
+   "edges": 119,
+   "connected": true
+  },
+  "reach": {
+   "cells": 263029,
+   "area_m2": 10521,
+   "radius_m": 0.4,
+   "mouths_m": {
+    "east": 7.8,
+    "west": 8.8,
+    "north": 7.8,
+    "south": 8.0
+   },
+   "unguarded_drops": 0
+  }
+ },
+ "sha256": {
+  "layout.json": "26000b3022da73493335c67dab883a27441b2061b1ad14c0edcf8a3dad25fe0b",
+  "materials.json": "faf3aa1da6b6818112f166f8250ed49207521d6e2a6119a15b6ab86614863478",
+  "residential.fbx": "7419492f6ed1dcb75df24ffae1d8188ab855573b06db64a3335f5068623cf7e2",
+  "residential_col.fbx": "8446ec535c75425c263d09cd42f57965f36849ed5b2b856acd926ff776db9f2d",
+  "residential_far.fbx": "2da4043ff014c85ef744dae7b50d79993fda8b63a436d42cbaac1bd49a10683f",
+  "tex/ground.png": "cf63a00bce131a99959693b81c7a79ead98069a3e0b1f1f1fa0acc9231423826",
+  "tex/leaf.png": "2039565a8d82e47948e165e58174468298bf022902bb9097629e68fb555f09dc",
+  "tex/paint.png": "98cdee5f454c8c778be93edd5cd9473f3732131de8b578b4e173b2a1079e6bad",
+  "tex/roof.png": "4b79e3ab241100082fc33de5b149d83aef22a9efbeb9ee8ceede7cfa37dad3d1",
+  "tex/sign.png": "e7a2a01471a986e0c5091afefec97f7b4518ccf9e3d0f551eccd4c16c72bc928",
+  "tex/stone.png": "e2138568a2b34fac88a14e6901b06ef4f2d9ddc93159735aaf56b7d7bcdf0c73",
+  "tex/wall.png": "20891f76dc85410464c7ad0285a1e4b21a7a84890852dd3e9f1feea757c03f4f",
+  "tex/window.png": "26bcc062a29d21704d97f24eda59159198a4e88aab2d9aa83e1a143e79b91580"
+ },
+ "ok": true,
+ "rebuild": {
+  "ok": true,
+  "files": 13,
+  "different": []
+ }
+}
