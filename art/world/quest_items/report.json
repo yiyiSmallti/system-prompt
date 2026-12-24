@@ -1,0 +1,144 @@
+{
+ "key": "quest_items",
+ "count": 62,
+ "ok": true,
+ "problems": [],
+ "totals": {
+  "tris": 121742,
+  "tris_min": 548,
+  "tris_max": 2998,
+  "fbx_mb": 5.12,
+  "tex_mb": 5.28,
+  "icons_mb": 5.91
+ },
+ "checks": [
+  "重新导入：根空物体、对象名、变换已应用、坐标、面序、材质、UV、顶点色、法线和建模数组逐项一致",
+  "每件 300–3000 三角面，底面贴地，原点在底面中心，尺寸和 catalog 一致",
+  "14 个方向各 1764 条光线：看得见的面都朝外（有玻璃的拿掉玻璃再查一遍，箱子开着关着各查一遍）",
+  "每个闭合部件没有翻面和自交（绳结、线圈除外，见 knots）",
+  "露在外面的面之间没有共面重叠（0.02 毫米内）",
+  "每个部件都能通过接触连到地面（有意悬浮的见 floating）",
+  "三个箱盖 0–105 度每 5 度扫一次不碰箱体，箱内净空是空的",
+  "图标 512×512 透明底，不碰边、居中、主体占 74–90%",
+  "贴图边长是 2 的幂且不超过 2048，总量不超过 12 MB"
+ ],
+ "floating": {
+  "beacon_core": "玻璃罩里悬浮的核心和光环",
+  "data_shard_a": "水晶里的内核",
+  "data_shard_b": "水晶里的内核",
+  "petal_glass": "玻璃里的发光瓣脉"
+ },
+ "knots": {
+  "recorder_pen": "挂绳交叉",
+  "photo_print": "回形针",
+  "cable_coil": "线圈各匝互相压着",
+  "ema_board": "绳结",
+  "bell_small": "绳结"
+ },
+ "textures": {
+  "qi_cut.png": [
+   1024,
+   512,
+   49704
+  ],
+  "qi_glow.png": [
+   2048,
+   1024,
+   361074
+  ],
+  "qi_paint.png": [
+   2048,
+   2048,
+   1348597
+  ],
+  "qi_print1.png": [
+   2048,
+   2048,
+   1143637
+  ],
+  "qi_print2.png": [
+   2048,
+   2048,
+   1044998
+  ],
+  "qi_print3.png": [
+   2048,
+   2048,
+   1082120
+  ],
+  "qi_print4.png": [
+   2048,
+   1024,
+   254630
+  ]
+ },
+ "rebuild": {
+  "files": 133,
+  "same": 133,
+  "diff": []
+ },
+ "items": {
+  "bento_double": {"bad": [], "tris": 2934, "bytes": 123004, "icon": {"frame": 0.795, "cover": 0.291, "bytes": 110291}},
+  "chopsticks_pair": {"bad": [], "tris": 2100, "bytes": 98796, "icon": {"frame": 0.795, "cover": 0.079, "bytes": 58307}},
+  "student_id": {"bad": [], "tris": 1804, "bytes": 76572, "icon": {"frame": 0.795, "cover": 0.348, "bytes": 98304}},
+  "usb_drive": {"bad": [], "tris": 2128, "bytes": 84508, "icon": {"frame": 0.795, "cover": 0.13, "bytes": 50694}},
+  "recorder_pen": {"bad": [], "tris": 2286, "bytes": 90428, "icon": {"frame": 0.795, "cover": 0.141, "bytes": 66180}},
+  "glasses_case": {"bad": [], "tris": 2652, "bytes": 105772, "icon": {"frame": 0.795, "cover": 0.386, "bytes": 107909}},
+  "umbrella_lost": {"bad": [], "tris": 2414, "bytes": 98236, "icon": {"frame": 0.854, "cover": 0.064, "bytes": 40537}},
+  "armband_council": {"bad": [], "tris": 1892, "bytes": 89212, "icon": {"frame": 0.795, "cover": 0.374, "bytes": 114131}},
+  "lunch_ticket": {"bad": [], "tris": 928, "bytes": 43436, "icon": {"frame": 0.795, "cover": 0.305, "bytes": 111287}},
+  "drumsticks": {"bad": [], "tris": 1888, "bytes": 72892, "icon": {"frame": 0.834, "cover": 0.056, "bytes": 35087}},
+  "guitar_pick": {"bad": [], "tris": 548, "bytes": 33724, "icon": {"frame": 0.754, "cover": 0.334, "bytes": 69588}},
+  "sheet_music": {"bad": [], "tris": 1180, "bytes": 53404, "icon": {"frame": 0.795, "cover": 0.402, "bytes": 116259}},
+  "telescope_lens": {"bad": [], "tris": 2476, "bytes": 95116, "icon": {"frame": 0.795, "cover": 0.281, "bytes": 94493}},
+  "seed_bag": {"bad": [], "tris": 1324, "bytes": 61804, "icon": {"frame": 0.795, "cover": 0.299, "bytes": 71428}},
+  "watering_can": {"bad": [], "tris": 2964, "bytes": 101884, "icon": {"frame": 0.795, "cover": 0.257, "bytes": 82645}},
+  "shuttlecock": {"bad": [], "tris": 1872, "bytes": 86764, "icon": {"frame": 0.795, "cover": 0.275, "bytes": 119342}},
+  "trophy_small": {"bad": [], "tris": 2804, "bytes": 101148, "icon": {"frame": 0.795, "cover": 0.241, "bytes": 90876}},
+  "cat_collar": {"bad": [], "tris": 2792, "bytes": 104028, "icon": {"frame": 0.795, "cover": 0.174, "bytes": 87460}},
+  "cat_teaser": {"bad": [], "tris": 1784, "bytes": 88332, "icon": {"frame": 0.834, "cover": 0.113, "bytes": 52869}},
+  "fish_can": {"bad": [], "tris": 1996, "bytes": 81580, "icon": {"frame": 0.795, "cover": 0.259, "bytes": 103895}},
+  "old_phone": {"bad": [], "tris": 1988, "bytes": 87100, "icon": {"frame": 0.795, "cover": 0.172, "bytes": 70383}},
+  "printed_post": {"bad": [], "tris": 732, "bytes": 36268, "icon": {"frame": 0.795, "cover": 0.351, "bytes": 74783}},
+  "gpu_old": {"bad": [], "tris": 2462, "bytes": 101788, "icon": {"frame": 0.795, "cover": 0.234, "bytes": 111089}},
+  "vinyl_record": {"bad": [], "tris": 868, "bytes": 44796, "icon": {"frame": 0.795, "cover": 0.352, "bytes": 113662}},
+  "film_roll": {"bad": [], "tris": 1416, "bytes": 58044, "icon": {"frame": 0.795, "cover": 0.199, "bytes": 63204}},
+  "old_camera": {"bad": [], "tris": 2932, "bytes": 115852, "icon": {"frame": 0.795, "cover": 0.2, "bytes": 97281}},
+  "tripod": {"bad": [], "tris": 2998, "bytes": 115788, "icon": {"frame": 0.854, "cover": 0.065, "bytes": 43371}},
+  "photo_print": {"bad": [], "tris": 790, "bytes": 46860, "icon": {"frame": 0.795, "cover": 0.349, "bytes": 71282}},
+  "yeast_jar": {"bad": [], "tris": 2348, "bytes": 86332, "icon": {"frame": 0.795, "cover": 0.404, "bytes": 131800}},
+  "flour_bag": {"bad": [], "tris": 1238, "bytes": 61644, "icon": {"frame": 0.795, "cover": 0.252, "bytes": 65813}},
+  "delivery_bag": {"bad": [], "tris": 2512, "bytes": 96620, "icon": {"frame": 0.814, "cover": 0.523, "bytes": 118267}},
+  "teddy_bear": {"bad": [], "tris": 2888, "bytes": 126940, "icon": {"frame": 0.814, "cover": 0.289, "bytes": 91283}},
+  "toolbox": {"bad": [], "tris": 2788, "bytes": 98204, "icon": {"frame": 0.795, "cover": 0.329, "bytes": 89906}},
+  "cable_coil": {"bad": [], "tris": 2882, "bytes": 123164, "icon": {"frame": 0.795, "cover": 0.169, "bytes": 92083}},
+  "balloon": {"bad": [], "tris": 1832, "bytes": 82380, "icon": {"frame": 0.873, "cover": 0.114, "bytes": 37671}},
+  "kite": {"bad": [], "tris": 2756, "bytes": 123132, "icon": {"frame": 0.795, "cover": 0.259, "bytes": 61554}},
+  "poster_roll": {"bad": [], "tris": 1556, "bytes": 62300, "icon": {"frame": 0.795, "cover": 0.277, "bytes": 71382}},
+  "letter_sealed": {"bad": [], "tris": 1324, "bytes": 58284, "icon": {"frame": 0.795, "cover": 0.344, "bytes": 51751}},
+  "envelope_pink": {"bad": [], "tris": 924, "bytes": 47036, "icon": {"frame": 0.795, "cover": 0.414, "bytes": 69974}},
+  "notebook_leather": {"bad": [], "tris": 796, "bytes": 50300, "icon": {"frame": 0.795, "cover": 0.365, "bytes": 138123}},
+  "diary_lock": {"bad": [], "tris": 1300, "bytes": 64348, "icon": {"frame": 0.795, "cover": 0.336, "bytes": 106043}},
+  "flower_bouquet": {"bad": [], "tris": 2964, "bytes": 146028, "icon": {"frame": 0.854, "cover": 0.343, "bytes": 130763}},
+  "wind_chime": {"bad": [], "tris": 2074, "bytes": 78172, "icon": {"frame": 0.873, "cover": 0.099, "bytes": 50562}},
+  "ema_board": {"bad": [], "tris": 1718, "bytes": 79100, "icon": {"frame": 0.795, "cover": 0.263, "bytes": 107705}},
+  "omikuji": {"bad": [], "tris": 1012, "bytes": 53308, "icon": {"frame": 0.795, "cover": 0.229, "bytes": 82030}},
+  "mask_fox": {"bad": [], "tris": 2916, "bytes": 120076, "icon": {"frame": 0.795, "cover": 0.363, "bytes": 86817}},
+  "paper_lantern": {"bad": [], "tris": 2072, "bytes": 83724, "icon": {"frame": 0.795, "cover": 0.281, "bytes": 113942}},
+  "bell_small": {"bad": [], "tris": 2684, "bytes": 112860, "icon": {"frame": 0.775, "cover": 0.164, "bytes": 89947}},
+  "stone_whale": {"bad": [], "tris": 2518, "bytes": 115244, "icon": {"frame": 0.795, "cover": 0.208, "bytes": 80797}},
+  "key_brass": {"bad": [], "tris": 1428, "bytes": 67164, "icon": {"frame": 0.795, "cover": 0.142, "bytes": 85459}},
+  "key_card": {"bad": [], "tris": 1886, "bytes": 77644, "icon": {"frame": 0.795, "cover": 0.178, "bytes": 53317}},
+  "ticket_zero": {"bad": [], "tris": 724, "bytes": 39820, "icon": {"frame": 0.795, "cover": 0.282, "bytes": 124970}},
+  "beacon_core": {"bad": [], "tris": 2780, "bytes": 101452, "icon": {"frame": 0.814, "cover": 0.328, "bytes": 128436}},
+  "coin_mirror": {"bad": [], "tris": 1408, "bytes": 54140, "icon": {"frame": 0.795, "cover": 0.463, "bytes": 163133}},
+  "sticky_note": {"bad": [], "tris": 940, "bytes": 52028, "icon": {"frame": 0.795, "cover": 0.463, "bytes": 90883}},
+  "data_shard_a": {"bad": [], "tris": 688, "bytes": 37388, "icon": {"frame": 0.814, "cover": 0.269, "bytes": 120407}},
+  "data_shard_b": {"bad": [], "tris": 1772, "bytes": 74076, "icon": {"frame": 0.834, "cover": 0.263, "bytes": 145477}},
+  "data_shard_c": {"bad": [], "tris": 1832, "bytes": 65436, "icon": {"frame": 0.834, "cover": 0.178, "bytes": 146134}},
+  "petal_glass": {"bad": [], "tris": 1576, "bytes": 64524, "icon": {"frame": 0.814, "cover": 0.395, "bytes": 125214}},
+  "chest_a": {"bad": [], "tris": 2962, "bytes": 112780, "icon": {"frame": 0.814, "cover": 0.482, "bytes": 181352}, "sweep": "0–105 度不相交"},
+  "chest_b": {"bad": [], "tris": 2968, "bytes": 112844, "icon": {"frame": 0.814, "cover": 0.414, "bytes": 147018}, "sweep": "0–105 度不相交"},
+  "chest_c": {"bad": [], "tris": 2724, "bytes": 97372, "icon": {"frame": 0.814, "cover": 0.455, "bytes": 207814}, "sweep": "0–105 度不相交"}
+ }
+}
