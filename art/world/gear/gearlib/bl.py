@@ -258,7 +258,7 @@ def node_material(name, spec, texdir):
     return m
 
 
-def save_blend(path, items, materials, texdir, place, families):
+def save_blend(path, items, materials, texdir, place, families, aim=(0, 0, .5), dist=8.0, el=40):
     """items: {id: 数组}；place: {id: (x,y,z)}，按系列分集合排开。"""
     reset()
     sc = bpy.context.scene
@@ -278,8 +278,9 @@ def save_blend(path, items, materials, texdir, place, families):
             im.pack()
     cam = bpy.data.cameras.new('Camera')
     co = bpy.data.objects.new('Camera', cam)
-    co.location = (0, -7.5, 1.9)
-    co.rotation_euler = (math.radians(82), 0, 0)
+    e = math.radians(el)
+    co.location = (aim[0], aim[1] - dist * math.cos(e), aim[2] + dist * math.sin(e))
+    co.rotation_euler = (math.radians(90 - el), 0, 0)
     cam.lens = 45
     sc.collection.objects.link(co)
     sc.camera = co

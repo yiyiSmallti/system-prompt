@@ -353,7 +353,7 @@ def phone_player(A):
     P = []
     poly = rrect(PW, PH, PR, 7)
     P.append(loft([ringy(poly, 0.0028, -0.0053), ringy(poly, 0.0011, -0.0049), ringy(poly, 0.0, -0.0036), ringy(poly, 0.0, 0.0036), ringy(poly, 0.0006, 0.0049), ringy(poly, 0.0014, 0.0053), ringy(poly, 0.0021, 0.0045)],
-                  D, A['case_side'], cap0=(D, A['case_back']), ang=60, name='case'))
+                  D, A['case_side'], cap0=(D, A['case_back']), ang=60, name='case', arc=True))
     for fl in (False, True):                             # 屏幕朝 +Y，边圈和屏面都得朝外
         q = loft([ringy(poly, 0.0016, 0.0046), ringy(poly, 0.0036, 0.0047)], D, A.sw('#0D0F16'), cap1=(S, A['screen'].flipx()), ang=60, name='glass', flip=fl).tag(closed=False)
         if q.fnormal(q.f[0])[1] > 0:
@@ -588,6 +588,7 @@ def viewfinder(A):
     P += bracket(0.1090, 0.0740, 0.0520, 0.0445, 0.0088, Y - 0.0046, Y - 0.0016, 0.0010, A.vgrad('#23C983', '#6BFFB8'), 'corner')
     P += bracket(0.1068, 0.0718, 0.0440, 0.0370, 0.0030, Y - 0.0058, Y - 0.0040, 0.0004, wh, 'cornercore', steps=1)
     P += bracket(0.1235, 0.0885, 0.0300, 0.0260, 0.0036, Y + 0.004, Y + 0.0062, 0.0006, g2, 'corner2', steps=1)
+    P += bracket(0.1088, 0.0738, 0.0480, 0.0405, 0.0040, Y + 0.0040, Y + 0.0062, 0.0006, g1, 'cornerback', steps=1)      # 背面也有灯：玩家多半从手机后面看
     # 半透明画面，四边各一根光条
     P.append(plate(rrect(0.196, 0.1275, 0.006, 3), Y - 0.0006, Y + 0.0006, 0, HO, A['hud'], A['hud'].sub(0, 0, 1, 0.1), A['hud'].flipx(), name='pane'))
     for s_ in (-1, 1):
@@ -617,7 +618,7 @@ def viewfinder(A):
     for sx in (-1, 1):
         for sz in (-1, 1):
             a, b = np.array([sx * 0.0124, -0.006, sz * 0.0118]), np.array([sx * 0.0995, Y + 0.004, sz * 0.0645])
-            P.append(tube([a, a + (b - a) * 0.5, b], [0.0016, 0.0014, 0.0010], 4, HO, A.vgrad('#C8FFE4', '#2FD98C'), name='beam'))
+            P.append(tube([a, a + (b - a) * 0.5, b], [0.0013, 0.0010, 0.0006], 4, HO, A.vgrad('#C8FFE4', '#2FD98C'), name='beam'))
     # 散落的像素，夹几片樱花瓣
     rs = np.random.RandomState(3)
     for i in range(14):

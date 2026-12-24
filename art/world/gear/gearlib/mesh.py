@@ -262,9 +262,9 @@ def _rect(rect, a, b):
     return rect(a, b)
 
 
-def loft(rings, mat, rect, cap0=None, cap1=None, bs=None, ang=50, closed=True, loop=False, rows=None, flip=None, name='', a0=0.0, a1=1.0):
+def loft(rings, mat, rect, cap0=None, cap1=None, bs=None, ang=50, closed=True, loop=False, rows=None, flip=None, name='', a0=0.0, a1=1.0, arc=False):
     """一串点数相同的环依次连成壳。rows: 每行 (mat, rect, b0, b1)，不给就整块用 mat/rect。
-    cap0/cap1: None 不封；(mat, rect) 平封，rect 按轮廓外接框铺；closed: 环首尾相接；loop: 最后一环接回第一环。"""
+    cap0/cap1: None 不封；(mat, rect) 平封，rect 按轮廓外接框铺；closed: 环首尾相接；loop: 最后一环接回第一环；arc: 横向按弧长铺贴图，不按段数。"""
     R = [np.asarray(r, float) for r in rings]
     n = len(R[0])
     m = len(R)
@@ -279,13 +279,18 @@ def loft(rings, mat, rect, cap0=None, cap1=None, bs=None, ang=50, closed=True, l
         bs = [x / tot for x in d]
     f, uv, ms = [], [], []
     cols = n if closed else n - 1
+    us = [k / cols for k in range(cols + 1)]
+    if arc:
+        g = R[m // 2]
+        us = np.concatenate([[0], np.cumsum([np.linalg.norm(g[(k + 1) % n] - g[k]) for k in range(cols)])])
+        us = us / us[-1]
     for i in range(m if loop else m - 1):
         j = (i + 1) % m
         mt, rc, b0, b1 = rows[i] if rows else (mat, rect, bs[i], bs[i + 1] if i + 1 < len(bs) else 1.0)
         for k in range(cols):
             kk = (k + 1) % n
             q = (i * n + k, i * n + kk, j * n + kk, j * n + k)
-            ua, ub = a0 + (a1 - a0) * k / cols, a0 + (a1 - a0) * (k + 1) / cols
+            ua, ub = a0 + (a1 - a0) * us[k], a0 + (a1 - a0) * us[k + 1]
             f.append(q)
             uv.append([rc(ua, b0), rc(ub, b0), rc(ub, b1), rc(ua, b1)])
             ms.append(mt)
@@ -772,8 +777,8 @@ def gem(r, up, down, sides, mat, rect, table=0.0, girdle=0.0, name='', flat=True
     return p
 
 
-def grid(P, mat, rect, uvs=None, ang=60, name='', closed_u=False, thick=0.0, side=None, normal=None, mat_side=None, flip=False):
-    """参数曲面：P 是 (rows, cols, 3)。thick>0 时沿法线反方向加背面和四周边条，成有厚度的布。"""
+def grid(P, mat, rect, uvs=None, ang=60, name='', closed_u=False, thick=0.0, side=None, normal=None, mat_side=None, flip=False, back=None):
+    """参数曲面：P 是 (rows, cols, 3)。thick>0 时沿法线反方向加背面和四周边条，成有厚度的布。back: 背面另用一块贴图，免得字是反的。"""
     P = np.asarray(P, float)
     R, C = P.shape[:2]
     idx = lambda i, j: i * C + (j % C)
@@ -807,6 +812,8 @@ def grid(P, mat, rect, uvs=None, ang=60, name='', closed_u=False, thick=0.0, sid
         nf = len(p.f)
         fb = [tuple(reversed([i + n for i in q])) for q in p.f[:nf]]
         ub = [list(reversed(u)) for u in p.uv[:nf]]
+        if back is not None:
+            ub = [[back((i % C) / (C - 1), (i // C) / (R - 1)) for i in reversed(q)] for q in p.f[:nf]]
         # 边条：只出现一次的边
         cnt = {}
         for q in p.f[:nf]:

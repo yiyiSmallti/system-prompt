@@ -1,0 +1,1630 @@
+{
+ "key": "gear",
+ "ok": false,
+ "items": 39,
+ "tris_total": 132072,
+ "textures": {
+  "book.png": {
+   "size": [
+    2048,
+    1024
+   ],
+   "bytes": 1911777
+  },
+  "chain.png": {
+   "size": [
+    1024,
+    512
+   ],
+   "bytes": 147843
+  },
+  "ladle.png": {
+   "size": [
+    2048,
+    1024
+   ],
+   "bytes": 1002128
+  },
+  "phone.png": {
+   "size": [
+    2048,
+    1024
+   ],
+   "bytes": 727521
+  },
+  "plug.png": {
+   "size": [
+    1024,
+    1024
+   ],
+   "bytes": 243674
+  },
+  "wear.png": {
+   "size": [
+    2048,
+    2048
+   ],
+   "bytes": 1987090
+  }
+ },
+ "textures_mb": 5.74,
+ "materials": 33,
+ "problems": {
+  "chain_amethyst": [
+   "贴图拉伸 25.16%"
+  ],
+  "book_dictionary": [
+   "贴图拉伸 19.66%"
+  ],
+  "book_encyclopedia": [
+   "贴图拉伸 15.33%"
+  ],
+  "book_chrysanthemum": [
+   "贴图拉伸 11.96%"
+  ]
+ },
+ "chains": {
+  "chain_silver": {
+   "rings": 35,
+   "units": 35,
+   "interlocked_pairs": 34,
+   "pieces": 1,
+   "max_penetration_mm": 0.0,
+   "errors": []
+  },
+  "chain_amethyst": {
+   "rings": 40,
+   "units": 33,
+   "interlocked_pairs": 32,
+   "pieces": 1,
+   "max_penetration_mm": 0.0,
+   "errors": []
+  },
+  "chain_tassel": {
+   "rings": 41,
+   "units": 39,
+   "interlocked_pairs": 38,
+   "pieces": 1,
+   "max_penetration_mm": 0.0,
+   "errors": []
+  },
+  "chain_dragon": {
+   "rings": 24,
+   "units": 22,
+   "interlocked_pairs": 21,
+   "pieces": 1,
+   "max_penetration_mm": 0.0,
+   "errors": []
+  }
+ },
+ "lens_fit": {
+  "lens_stock": {
+   "inside_pts": 0,
+   "depth_mm": 0.05,
+   "gap_mm": 0.05
+  },
+  "lens_wide": {
+   "inside_pts": 0,
+   "depth_mm": 0.05,
+   "gap_mm": 0.05
+  },
+  "lens_macro": {
+   "inside_pts": 0,
+   "depth_mm": 0.05,
+   "gap_mm": 0.05
+  },
+  "lens_tele": {
+   "inside_pts": 0,
+   "depth_mm": 0.05,
+   "gap_mm": 0.05
+  },
+  "lens_night": {
+   "inside_pts": 0,
+   "depth_mm": 0.05,
+   "gap_mm": 0.05
+  },
+  "viewfinder": {
+   "inside_pts": 0,
+   "depth_mm": 0.0,
+   "gap_mm": 4.08
+  }
+ },
+ "detail": {
+  "phone_player": {
+   "tris": 3072,
+   "size_cm": [
+    7.97,
+    22.49,
+    1.46
+   ],
+   "min": [
+    -0.0393,
+    -0.0085,
+    -0.1443
+   ],
+   "max": [
+    0.0404,
+    0.006,
+    0.0806
+   ],
+   "ao": [
+    0.55,
+    0.92
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0179,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.928
+   },
+   "errors": []
+  },
+  "lens_stock": {
+   "tris": 3060,
+   "size_cm": [
+    3.8,
+    5.19,
+    3.49
+   ],
+   "min": [
+    -0.019,
+    -0.0089,
+    -0.019
+   ],
+   "max": [
+    0.019,
+    0.026,
+    0.0329
+   ],
+   "ao": [
+    0.55,
+    0.9
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "lens_wide": {
+   "tris": 4420,
+   "size_cm": [
+    5.0,
+    5.79,
+    6.1
+   ],
+   "min": [
+    -0.025,
+    -0.035,
+    -0.025
+   ],
+   "max": [
+    0.025,
+    0.026,
+    0.0329
+   ],
+   "ao": [
+    0.55,
+    0.9
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0084,
+   "coplanar_pct": 0.0008,
+   "groups": 1,
+   "stretch_pct": 0.24,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "lens_macro": {
+   "tris": 4984,
+   "size_cm": [
+    4.45,
+    5.51,
+    5.57
+   ],
+   "min": [
+    -0.0222,
+    -0.0297,
+    -0.0222
+   ],
+   "max": [
+    0.0222,
+    0.026,
+    0.0329
+   ],
+   "ao": [
+    0.55,
+    0.91
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0004,
+   "groups": 1,
+   "stretch_pct": 3.69,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "lens_tele": {
+   "tris": 6000,
+   "size_cm": [
+    5.24,
+    6.94,
+    14.5
+   ],
+   "min": [
+    -0.0242,
+    -0.119,
+    -0.0365
+   ],
+   "max": [
+    0.0282,
+    0.026,
+    0.0329
+   ],
+   "ao": [
+    0.55,
+    0.87
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0082,
+   "coplanar_pct": 0.0003,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "lens_night": {
+   "tris": 4572,
+   "size_cm": [
+    6.22,
+    5.53,
+    8.48
+   ],
+   "min": [
+    -0.02,
+    -0.0588,
+    -0.0224
+   ],
+   "max": [
+    0.0422,
+    0.026,
+    0.0329
+   ],
+   "ao": [
+    0.55,
+    0.89
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0004,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "viewfinder": {
+   "tris": 4680,
+   "size_cm": [
+    29.48,
+    19.79,
+    12.93
+   ],
+   "min": [
+    -0.1485,
+    -0.1323,
+    -0.0994
+   ],
+   "max": [
+    0.1462,
+    -0.003,
+    0.0986
+   ],
+   "ao": [
+    1.0,
+    1.0
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 28,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.879
+   },
+   "errors": []
+  },
+  "ladle_wood": {
+   "tris": 2820,
+   "size_cm": [
+    15.5,
+    74.52,
+    4.37
+   ],
+   "min": [
+    -0.0775,
+    -0.0242,
+    -0.2352
+   ],
+   "max": [
+    0.0775,
+    0.0195,
+    0.51
+   ],
+   "ao": [
+    0.55,
+    0.95
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 3.28,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.869
+   },
+   "errors": []
+  },
+  "ladle_steel": {
+   "tris": 4672,
+   "size_cm": [
+    15.92,
+    73.91,
+    4.12
+   ],
+   "min": [
+    -0.0796,
+    -0.0172,
+    -0.215
+   ],
+   "max": [
+    0.0796,
+    0.024,
+    0.5241
+   ],
+   "ao": [
+    0.55,
+    0.96
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0456,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 1.91,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.869
+   },
+   "errors": []
+  },
+  "ladle_large": {
+   "tris": 5048,
+   "size_cm": [
+    28.78,
+    109.12,
+    6.35
+   ],
+   "min": [
+    -0.1439,
+    -0.0346,
+    -0.3838
+   ],
+   "max": [
+    0.1439,
+    0.0288,
+    0.7075
+   ],
+   "ao": [
+    0.55,
+    0.93
+   ],
+   "sway_max": 0.44,
+   "backface_pct": 0.0134,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.52,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.869
+   },
+   "errors": []
+  },
+  "ladle_thermo": {
+   "tris": 5952,
+   "size_cm": [
+    18.2,
+    86.1,
+    6.72
+   ],
+   "min": [
+    -0.091,
+    -0.0237,
+    -0.276
+   ],
+   "max": [
+    0.091,
+    0.0435,
+    0.585
+   ],
+   "ao": [
+    0.55,
+    0.95
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0112,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 1.78,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.869
+   },
+   "errors": []
+  },
+  "ladle_whalebone": {
+   "tris": 5882,
+   "size_cm": [
+    35.6,
+    105.88,
+    5.78
+   ],
+   "min": [
+    -0.178,
+    -0.0247,
+    -0.3588
+   ],
+   "max": [
+    0.178,
+    0.0331,
+    0.7
+   ],
+   "ao": [
+    0.55,
+    0.97
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0462,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.45,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.869
+   },
+   "errors": []
+  },
+  "chain_silver": {
+   "tris": 5676,
+   "size_cm": [
+    60.32,
+    28.8,
+    2.92
+   ],
+   "min": [
+    -0.0216,
+    -0.0158,
+    -0.2666
+   ],
+   "max": [
+    0.5816,
+    0.0134,
+    0.0214
+   ],
+   "ao": [
+    0.58,
+    0.95
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "stretch_pct": 0.37,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.889
+   },
+   "errors": []
+  },
+  "chain_amethyst": {
+   "tris": 5740,
+   "size_cm": [
+    64.28,
+    28.86,
+    3.98
+   ],
+   "min": [
+    -0.0417,
+    -0.0221,
+    -0.2673
+   ],
+   "max": [
+    0.6011,
+    0.0178,
+    0.0213
+   ],
+   "ao": [
+    0.57,
+    0.96
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0036,
+   "coplanar_pct": 0.0236,
+   "stretch_pct": 25.16,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.887
+   },
+   "errors": [
+    "贴图拉伸 25.16%"
+   ]
+  },
+  "chain_tassel": {
+   "tris": 5940,
+   "size_cm": [
+    63.18,
+    36.55,
+    3.15
+   ],
+   "min": [
+    -0.0367,
+    -0.0157,
+    -0.3442
+   ],
+   "max": [
+    0.5951,
+    0.0157,
+    0.0213
+   ],
+   "ao": [
+    0.55,
+    0.95
+   ],
+   "sway_max": 0.3,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "stretch_pct": 2.48,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.891
+   },
+   "errors": []
+  },
+  "chain_dragon": {
+   "tris": 5976,
+   "size_cm": [
+    65.6,
+    31.42,
+    6.42
+   ],
+   "min": [
+    -0.0308,
+    -0.0403,
+    -0.2915
+   ],
+   "max": [
+    0.6252,
+    0.0239,
+    0.0227
+   ],
+   "ao": [
+    0.55,
+    0.95
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0119,
+   "coplanar_pct": 0.0,
+   "stretch_pct": 0.37,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.887
+   },
+   "errors": []
+  },
+  "book_pocket": {
+   "tris": 2402,
+   "size_cm": [
+    10.64,
+    20.66,
+    2.2
+   ],
+   "min": [
+    -0.019,
+    -0.0142,
+    -0.1092
+   ],
+   "max": [
+    0.0874,
+    0.0078,
+    0.0975
+   ],
+   "ao": [
+    0.55,
+    0.89
+   ],
+   "sway_max": 0.35,
+   "backface_pct": 0.0011,
+   "coplanar_pct": 0.0008,
+   "groups": 1,
+   "stretch_pct": 6.96,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.838
+   },
+   "errors": []
+  },
+  "book_hard": {
+   "tris": 2036,
+   "size_cm": [
+    15.03,
+    25.49,
+    3.7
+   ],
+   "min": [
+    -0.0283,
+    -0.0185,
+    -0.1471
+   ],
+   "max": [
+    0.122,
+    0.0185,
+    0.1078
+   ],
+   "ao": [
+    0.55,
+    0.88
+   ],
+   "sway_max": 0.35,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 7.65,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "book_dictionary": {
+   "tris": 2476,
+   "size_cm": [
+    14.58,
+    24.2,
+    7.24
+   ],
+   "min": [
+    -0.0319,
+    -0.0362,
+    -0.1462
+   ],
+   "max": [
+    0.1139,
+    0.0362,
+    0.0958
+   ],
+   "ao": [
+    0.55,
+    0.9
+   ],
+   "sway_max": 0.35,
+   "backface_pct": 0.0015,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 19.66,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": [
+    "贴图拉伸 19.66%"
+   ]
+  },
+  "book_encyclopedia": {
+   "tris": 3608,
+   "size_cm": [
+    24.14,
+    36.23,
+    8.9
+   ],
+   "min": [
+    -0.0456,
+    -0.0462,
+    -0.2162
+   ],
+   "max": [
+    0.1958,
+    0.0428,
+    0.1461
+   ],
+   "ao": [
+    0.55,
+    0.91
+   ],
+   "sway_max": 0.35,
+   "backface_pct": 0.0004,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 15.33,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": [
+    "贴图拉伸 15.33%"
+   ]
+  },
+  "book_chrysanthemum": {
+   "tris": 3524,
+   "size_cm": [
+    19.2,
+    32.79,
+    7.53
+   ],
+   "min": [
+    -0.0397,
+    -0.0438,
+    -0.2018
+   ],
+   "max": [
+    0.1523,
+    0.0315,
+    0.1261
+   ],
+   "ao": [
+    0.55,
+    0.91
+   ],
+   "sway_max": 0.35,
+   "backface_pct": 0.0091,
+   "coplanar_pct": 0.0007,
+   "groups": 1,
+   "stretch_pct": 11.96,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.891
+   },
+   "errors": [
+    "贴图拉伸 11.96%"
+   ]
+  },
+  "plug_ram": {
+   "tris": 738,
+   "size_cm": [
+    5.6,
+    4.13,
+    0.92
+   ],
+   "min": [
+    -0.028,
+    -0.0046,
+    -0.0
+   ],
+   "max": [
+    0.028,
+    0.0046,
+    0.0413
+   ],
+   "ao": [
+    0.55,
+    0.96
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "plug_context": {
+   "tris": 914,
+   "size_cm": [
+    4.48,
+    5.98,
+    2.21
+   ],
+   "min": [
+    -0.0224,
+    -0.0159,
+    0.0
+   ],
+   "max": [
+    0.0224,
+    0.0062,
+    0.0598
+   ],
+   "ao": [
+    0.55,
+    0.94
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0031,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "plug_thermostat": {
+   "tris": 1492,
+   "size_cm": [
+    4.4,
+    5.43,
+    1.16
+   ],
+   "min": [
+    -0.0189,
+    -0.007,
+    -0.0
+   ],
+   "max": [
+    0.0251,
+    0.0046,
+    0.0543
+   ],
+   "ao": [
+    0.55,
+    0.93
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 1.46,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "plug_heatpad": {
+   "tris": 1142,
+   "size_cm": [
+    3.7,
+    5.51,
+    1.11
+   ],
+   "min": [
+    -0.0185,
+    -0.0083,
+    -0.0
+   ],
+   "max": [
+    0.0185,
+    0.0029,
+    0.0551
+   ],
+   "ao": [
+    0.55,
+    0.91
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.46,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "plug_gpu": {
+   "tris": 1490,
+   "size_cm": [
+    5.39,
+    4.98,
+    1.33
+   ],
+   "min": [
+    -0.0273,
+    -0.0086,
+    -0.0
+   ],
+   "max": [
+    0.0266,
+    0.0047,
+    0.0498
+   ],
+   "ao": [
+    0.55,
+    0.86
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.37,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "plug_boost": {
+   "tris": 1334,
+   "size_cm": [
+    2.96,
+    5.98,
+    2.41
+   ],
+   "min": [
+    -0.0148,
+    -0.0121,
+    0.0
+   ],
+   "max": [
+    0.0148,
+    0.0121,
+    0.0598
+   ],
+   "ao": [
+    0.55,
+    0.94
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0057,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "plug_saver": {
+   "tris": 1490,
+   "size_cm": [
+    3.82,
+    4.7,
+    2.42
+   ],
+   "min": [
+    -0.0119,
+    -0.0123,
+    -0.0
+   ],
+   "max": [
+    0.0263,
+    0.0119,
+    0.047
+   ],
+   "ao": [
+    0.55,
+    0.93
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "plug_net": {
+   "tris": 1494,
+   "size_cm": [
+    3.73,
+    5.38,
+    4.02
+   ],
+   "min": [
+    -0.0189,
+    -0.0195,
+    -0.0
+   ],
+   "max": [
+    0.0184,
+    0.0207,
+    0.0538
+   ],
+   "ao": [
+    0.55,
+    0.98
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "plug_firewall": {
+   "tris": 1478,
+   "size_cm": [
+    3.46,
+    5.64,
+    1.18
+   ],
+   "min": [
+    -0.0173,
+    -0.0082,
+    0.0
+   ],
+   "max": [
+    0.0173,
+    0.0036,
+    0.0564
+   ],
+   "ao": [
+    0.55,
+    0.9
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.838
+   },
+   "errors": []
+  },
+  "badge_companion": {
+   "tris": 1492,
+   "size_cm": [
+    3.6,
+    3.6,
+    1.34
+   ],
+   "min": [
+    -0.018,
+    -0.0066,
+    -0.0
+   ],
+   "max": [
+    0.018,
+    0.0068,
+    0.036
+   ],
+   "ao": [
+    0.55,
+    0.93
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0071,
+   "groups": 1,
+   "stretch_pct": 0.0,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.84
+   },
+   "errors": []
+  },
+  "wear_inner": {
+   "tris": 1720,
+   "size_cm": [
+    25.46,
+    5.15,
+    30.0
+   ],
+   "min": [
+    -0.1273,
+    -0.15,
+    0.0
+   ],
+   "max": [
+    0.1273,
+    0.15,
+    0.0515
+   ],
+   "ao": [
+    0.58,
+    0.87
+   ],
+   "sway_max": 0.0,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0017,
+   "groups": 1,
+   "stretch_pct": 2.72,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.871
+   },
+   "errors": []
+  },
+  "wear_sport": {
+   "tris": 3042,
+   "size_cm": [
+    72.24,
+    73.38,
+    15.63
+   ],
+   "min": [
+    -0.3584,
+    -0.0857,
+    -0.0
+   ],
+   "max": [
+    0.364,
+    0.0706,
+    0.7338
+   ],
+   "ao": [
+    0.58,
+    0.96
+   ],
+   "sway_max": 0.28,
+   "backface_pct": 0.0009,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 3.31,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.889
+   },
+   "errors": []
+  },
+  "wear_runner": {
+   "tris": 3020,
+   "size_cm": [
+    58.96,
+    83.88,
+    15.1
+   ],
+   "min": [
+    -0.293,
+    -0.0811,
+    0.0
+   ],
+   "max": [
+    0.2966,
+    0.0699,
+    0.8388
+   ],
+   "ao": [
+    0.58,
+    0.96
+   ],
+   "sway_max": 0.28,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0018,
+   "groups": 1,
+   "stretch_pct": 1.55,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.889
+   },
+   "errors": []
+  },
+  "wear_hoodie": {
+   "tris": 3740,
+   "size_cm": [
+    75.92,
+    79.18,
+    22.11
+   ],
+   "min": [
+    -0.3768,
+    -0.1109,
+    -0.0
+   ],
+   "max": [
+    0.3824,
+    0.1102,
+    0.7918
+   ],
+   "ao": [
+    0.58,
+    0.95
+   ],
+   "sway_max": 0.28,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0023,
+   "groups": 1,
+   "stretch_pct": 3.98,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.889
+   },
+   "errors": []
+  },
+  "wear_flame": {
+   "tris": 3768,
+   "size_cm": [
+    75.0,
+    77.38,
+    15.59
+   ],
+   "min": [
+    -0.372,
+    -0.0894,
+    -0.0
+   ],
+   "max": [
+    0.378,
+    0.0666,
+    0.7738
+   ],
+   "ao": [
+    0.58,
+    0.94
+   ],
+   "sway_max": 0.28,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0007,
+   "groups": 1,
+   "stretch_pct": 3.61,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.889
+   },
+   "errors": []
+  },
+  "wear_raincoat": {
+   "tris": 3532,
+   "size_cm": [
+    75.59,
+    104.78,
+    23.83
+   ],
+   "min": [
+    -0.3749,
+    -0.1264,
+    -0.0
+   ],
+   "max": [
+    0.381,
+    0.1118,
+    1.0478
+   ],
+   "ao": [
+    0.58,
+    0.96
+   ],
+   "sway_max": 0.28,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0002,
+   "groups": 1,
+   "stretch_pct": 3.77,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.908
+   },
+   "errors": []
+  },
+  "wear_windbreaker": {
+   "tris": 3728,
+   "size_cm": [
+    73.63,
+    80.4,
+    16.29
+   ],
+   "min": [
+    -0.3653,
+    -0.0889,
+    0.0
+   ],
+   "max": [
+    0.371,
+    0.074,
+    0.804
+   ],
+   "ao": [
+    0.58,
+    0.95
+   ],
+   "sway_max": 0.28,
+   "backface_pct": 0.0117,
+   "coplanar_pct": 0.0089,
+   "groups": 1,
+   "stretch_pct": 3.44,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.887
+   },
+   "errors": []
+  },
+  "wear_bluelight": {
+   "tris": 3918,
+   "size_cm": [
+    77.6,
+    111.58,
+    25.57
+   ],
+   "min": [
+    -0.3847,
+    -0.1346,
+    -0.0
+   ],
+   "max": [
+    0.3913,
+    0.1211,
+    1.1158
+   ],
+   "ao": [
+    0.58,
+    0.96
+   ],
+   "sway_max": 0.28,
+   "backface_pct": 0.0,
+   "coplanar_pct": 0.0,
+   "groups": 1,
+   "stretch_pct": 3.04,
+   "icon": {
+    "size": [
+     512,
+     512
+    ],
+    "mode": "RGBA",
+    "fill": 0.908
+   },
+   "errors": []
+  }
+ },
+ "sha256_16": {
+  "phone_player.fbx": "f4502f1101915386",
+  "lens_stock.fbx": "ad4ae1d351c38c09",
+  "lens_wide.fbx": "e386c4d9aa24a11c",
+  "lens_macro.fbx": "dee037ff8adeb3fd",
+  "lens_tele.fbx": "3a233dd48a554ef2",
+  "lens_night.fbx": "d304b528a2cae977",
+  "viewfinder.fbx": "c0fe4ba87a348dc1",
+  "ladle_wood.fbx": "288c616f09da7099",
+  "ladle_steel.fbx": "a809def2cb331143",
+  "ladle_large.fbx": "265e53317e41a318",
+  "ladle_thermo.fbx": "d1f83378d489be17",
+  "ladle_whalebone.fbx": "141fcc824ffa118a",
+  "chain_silver.fbx": "e4ae10f61e0d0548",
+  "chain_amethyst.fbx": "7beb382bd880d971",
+  "chain_tassel.fbx": "f1a208f558fa567c",
+  "chain_dragon.fbx": "aafb549a40cf73a2",
+  "book_pocket.fbx": "cce42458cd7f4607",
+  "book_hard.fbx": "ff4d100f52dee404",
+  "book_dictionary.fbx": "365e814a18f52b53",
+  "book_encyclopedia.fbx": "0f08fb4701f0394b",
+  "book_chrysanthemum.fbx": "17f491ac61104891",
+  "plug_ram.fbx": "4b0681573cf212ae",
+  "plug_context.fbx": "d34059eaecd22207",
+  "plug_thermostat.fbx": "9de9595c8c0ae365",
+  "plug_heatpad.fbx": "d376136f4b4757d4",
+  "plug_gpu.fbx": "dddd9f883e9e3021",
+  "plug_boost.fbx": "8887a93c758c5f74",
+  "plug_saver.fbx": "ed68a6717ee5d535",
+  "plug_net.fbx": "791c05811988de9f",
+  "plug_firewall.fbx": "dd378614515b5575",
+  "badge_companion.fbx": "d6578e0684c33a9f",
+  "wear_inner.fbx": "76b68aadad9b7e4e",
+  "wear_sport.fbx": "d12164e0d9c9faf5",
+  "wear_runner.fbx": "2a1223f35eaeef38",
+  "wear_hoodie.fbx": "b7650c116397ca8a",
+  "wear_flame.fbx": "194f99153d702b50",
+  "wear_raincoat.fbx": "5a9b175a4eca6d5c",
+  "wear_windbreaker.fbx": "bcf4d47c74289dcb",
+  "wear_bluelight.fbx": "b5e12bef3caaf032",
+  "icons/phone_player.png": "7596f7b1b6a57654",
+  "icons/lens_stock.png": "182ca3e3528271d0",
+  "icons/lens_wide.png": "eaa4bcce1b91f796",
+  "icons/lens_macro.png": "2d049e11f7e45ca8",
+  "icons/lens_tele.png": "7dc318e41cab5857",
+  "icons/lens_night.png": "041ba9b608efff7c",
+  "icons/viewfinder.png": "3926126249c73f12",
+  "icons/ladle_wood.png": "8e58746d3afd3ad7",
+  "icons/ladle_steel.png": "137cb75844f73f95",
+  "icons/ladle_large.png": "8dc279a73fcf1660",
+  "icons/ladle_thermo.png": "9289f23b2e14bf2e",
+  "icons/ladle_whalebone.png": "3cb9e24aedd2e068",
+  "icons/chain_silver.png": "b153925daf13b817",
+  "icons/chain_amethyst.png": "c32c94bbd555ca00",
+  "icons/chain_tassel.png": "5b7565eec8b29db0",
+  "icons/chain_dragon.png": "7d0838f86a78bad5",
+  "icons/book_pocket.png": "693df3f8c9c1101e",
+  "icons/book_hard.png": "22d5df7355103eb8",
+  "icons/book_dictionary.png": "2d75493c0382143b",
+  "icons/book_encyclopedia.png": "152164560184316c",
+  "icons/book_chrysanthemum.png": "7b95e1824edc3a8f",
+  "icons/plug_ram.png": "971674f1afbd78a6",
+  "icons/plug_context.png": "bd769d2078e4029c",
+  "icons/plug_thermostat.png": "cb0ebdd2ac6b4d7f",
+  "icons/plug_heatpad.png": "04f0c024760f429f",
+  "icons/plug_gpu.png": "2aceabe98b0a9006",
+  "icons/plug_boost.png": "cb40a9e786601a9e",
+  "icons/plug_saver.png": "dbb79b5331302e9e",
+  "icons/plug_net.png": "75184b24948b38d5",
+  "icons/plug_firewall.png": "3a728753cb739698",
+  "icons/badge_companion.png": "597895cb1c2166e9",
+  "icons/wear_inner.png": "6c996f2c010385c5",
+  "icons/wear_sport.png": "b9513cb20ddc27e7",
+  "icons/wear_runner.png": "8c9eff10d1f15a2c",
+  "icons/wear_hoodie.png": "4dae18ee73d3d694",
+  "icons/wear_flame.png": "3633bb5420fe0e9a",
+  "icons/wear_raincoat.png": "096163fb34f1d2ce",
+  "icons/wear_windbreaker.png": "602599e5b45c87ad",
+  "icons/wear_bluelight.png": "ae78770b3d92204a",
+  "tex/book.png": "cf37f579c04dff53",
+  "tex/chain.png": "f2b4d6d496e8fd6e",
+  "tex/ladle.png": "94adff40acafaeb9",
+  "tex/phone.png": "2a16f604ae3026c8",
+  "tex/plug.png": "e0568b54a78c55b0",
+  "tex/wear.png": "56535a11e49f60e2",
+  "materials.json": "fd8a9986dfabb80c",
+  "catalog.json": "0f1e1a6cbb10db8e"
+ }
+}

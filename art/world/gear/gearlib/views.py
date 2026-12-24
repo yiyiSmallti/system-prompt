@@ -95,8 +95,8 @@ NAMES = dict(
     ladle_wood=('木饭勺', 1, '初始'), ladle_steel=('不锈钢饭勺', 2, '25,000'), ladle_large=('大号饭勺', 3, '60,000'), ladle_thermo=('保温饭勺', 4, '150,000'), ladle_whalebone=('鲸骨饭勺', 5, '宝箱'),
     chain_silver=('银链', 1, '初始'), chain_amethyst=('紫水晶链', 2, '40,000'), chain_tassel=('流苏银链', 4, '120,000'), chain_dragon=('龙鳞链', 5, '宝箱'),
     book_pocket=('文库本', 1, '初始'), book_hard=('精装书', 2, '35,000'), book_dictionary=('辞典', 3, '90,000'), book_encyclopedia=('百科全书', 4, '200,000'), book_chrysanthemum=('菊纹皮面书', 5, '剧情'),
-    plug_ram=('内存条', 3, '50,000'), plug_context=('长上下文', 3, '60,000'), plug_thermostat=('温控', 4, '80,000'), plug_heatpad=('散热贴', 2, '40,000'), plug_gpu=('显卡', 4, '委托'), plug_boost=('加速器', 3, '委托'),
-    plug_saver=('省电', 2, '委托'), plug_net=('联网', 5, '宝箱'), plug_firewall=('防火墙', 5, '宝箱'), badge_companion=('陪伴生徽章', 1, '初始'),
+    plug_ram=('内存条', 3, '50,000'), plug_context=('长上下文插件', 3, '60,000'), plug_thermostat=('温控插件', 4, '80,000'), plug_heatpad=('散热贴', 2, '40,000'), plug_gpu=('显卡', 4, '委托'), plug_boost=('加速器', 3, '委托'),
+    plug_saver=('省电插件', 2, '委托'), plug_net=('联网插件', 5, '宝箱'), plug_firewall=('防火墙插件', 5, '宝箱'), badge_companion=('陪伴生徽章', 1, '初始'),
     wear_inner=('普通内衬', 1, '初始'), wear_sport=('运动外套', 2, '30,000'), wear_runner=('轻量跑步服', 3, '70,000'), wear_hoodie=('加绒卫衣', 3, '70,000'), wear_flame=('阻燃工装', 3, '70,000'),
     wear_raincoat=('绝缘雨衣', 3, '70,000'), wear_windbreaker=('防风夹克', 3, '70,000'), wear_bluelight=('防蓝光外套', 5, '160,000'))
 SERIES = [('主角 · 手机镜头', 'phone', '#3FBF7F'), ('DeepSeek · 饭勺', 'ladle', '#2C4A8A'), ('ChatGPT · 链', 'chain', '#8E7FC8'), ('Claude · 书', 'book', '#C4622D'), ('插件', 'plug', '#4A8FD0'), ('外装', 'wear', '#D0708F')]

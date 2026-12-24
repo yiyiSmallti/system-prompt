@@ -4,16 +4,15 @@ from .paint import *
 
 TEX = 'plug.png'
 SIZE = (1024, 1024)
-PL, MT, GN, GL, HO, CD = 'M_Plug_Body', 'M_Plug_Metal', 'M_Plug_Gloss', 'M_Plug_Glow', 'M_Plug_Clear', 'M_Plug_Cord'
+PL, MT, GN, GL, CD = 'M_Plug_Body', 'M_Plug_Metal', 'M_Plug_Gloss', 'M_Plug_Glow', 'M_Plug_Cord'
 MATS = {
     PL: dict(kind='opaque', color='#FFFFFF', shade='#A9A0D6', tex=TEX, night=0),
     MT: dict(kind='opaque', color='#FFFFFF', shade='#A6A2DA', tex=TEX, night=0),
     GN: dict(kind='opaque', color='#FFFFFF', shade='#A8B2EA', tex=TEX, night=0.2),
     GL: dict(kind='lamp', color='#FFFFFF', shade='#C8D6FF', tex=TEX, night=1.6),
-    HO: dict(kind='glass', color='#FFFFFF', shade='#B4C6F2', tex=TEX, night=0.2, alpha=0.36),
     CD: dict(kind='opaque', color='#FFFFFF', shade='#9C94CC', tex=TEX, night=0),
 }
-LOOK = {PL: dict(gloss=0.30), MT: dict(gloss=0.9, sharp=0.95), GN: dict(gloss=0.9, sharp=0.982, rim=0.6), GL: dict(line=0.55), HO: dict(line=0.5, gloss=0.9), CD: dict(gloss=0.0, rim=0.2)}
+LOOK = {PL: dict(gloss=0.30), MT: dict(gloss=0.9, sharp=0.95), GN: dict(gloss=0.9, sharp=0.982, rim=0.6), GL: dict(line=0.55), CD: dict(gloss=0.0, rim=0.2)}
 LAYOUT = {
     'ram_f': (330, 122), 'ram_pcb': (330, 60), 'rgb': (330, 20), 'paper': (130, 460), 'rod': (120, 40), 'dial': (220, 220), 'glassy': (60, 160),
     'pad': (200, 200), 'padback': (90, 90), 'film': (100, 100), 'gpu_f': (330, 180), 'gpu_b': (330, 180), 'fan': (100, 100), 'fingers': (200, 30),
@@ -322,7 +321,7 @@ def plug_context(A):
     d = np.concatenate([[0], np.cumsum([np.linalg.norm(path[i + 1] - path[i]) for i in range(n - 1)])])
     d /= d[-1]
     G = np.array([[(x, p[1], p[2]) for x in (-0.0125, 0.0, 0.0125)] for p in path])
-    q = grid(G, PL, pp, uvs=[[(0.5 + x / 0.025, 1 - t) for x in (-0.0125, 0.0, 0.0125)] for t in d], thick=0.0005, side=A.sw('#E6D9FF'), name='paper', ang=70, flip=True)
+    q = grid(G, PL, pp, uvs=[[(0.5 + x / 0.025, 1 - t) for x in (-0.0125, 0.0, 0.0125)] for t in d], thick=0.0005, side=A.sw('#E6D9FF'), back=A.vgrad('#B79CF2', '#E9DFFF'), name='paper', ang=70, flip=True)
     P.append(q.tag(closed=False))
     P.append(cbox(0.0010, 0.0008, 0.0040, 0.0002, GL, A.sw('#C79BFF'), name='caret').move(0.0085, -0.0086, 0.0265).tag(closed=False))
     # 绑带和小印

@@ -90,28 +90,32 @@ def catalog(out, cache, mats):
 
 
 def blend(path, out, cache, mats, fams):
+    """陈列用的 .blend：六个系列各占一排，矮的在前、高的在后，默认相机能看全。"""
     from . import bl
     items, place, families = {}, {}, {}
-    y = 0.0
-    for fam in dict.fromkeys(family(i) for i in NAMES):
+    y, W = 0.0, 0.0
+    for fam in ('phone', 'plug', 'book', 'chain', 'ladle', 'wear'):
         ids = [i for i in NAMES if family(i) == fam and os.path.exists(f'{cache}/{i}.pkl')]
-        x, dep = 0.0, 0.0
+        if not ids:
+            continue
         w = {}
         for i in ids:
             items[i] = load(cache, i)['arr']
             V = np.concatenate([a['V'] for a in items[i].values()])
             w[i] = (V.min(0), V.max(0))
-        tot = sum(float(w[i][1][0] - w[i][0][0]) * 1.25 + .03 for i in ids)
-        x = -tot / 2
+        gap = {'plug': 1.9, 'phone': 1.35}.get(fam, 1.18)
+        tot = sum(float(w[i][1][0] - w[i][0][0]) * gap + .04 for i in ids)
+        x, dep, hgt = -tot / 2, 0.0, 0.0
         for i in ids:
             lo, hi = w[i]
-            s = float(hi[0] - lo[0]) * 1.25 + .03
+            s = float(hi[0] - lo[0]) * gap + .04
             place[i] = (x + s / 2 - float(lo[0] + hi[0]) / 2, y, -float(lo[2]))
             x += s
-            dep = max(dep, float(hi[1] - lo[1]))
+            dep, hgt = max(dep, float(hi[1] - lo[1])), max(hgt, float(hi[2] - lo[2]))
         families[fam] = ids
-        y += dep + .55
-    bl.save_blend(path, items, mats, f'{out}/tex', place, families)
+        W = max(W, tot)
+        y += dep + hgt * 1.15 + .16                        # 后一排不被前一排挡住
+    bl.save_blend(path, items, mats, f'{out}/tex', place, families, aim=(0, y * .42, .25), dist=max(W, y) * 1.42)
 
 
 # ------------------------------------------------------------------ 单件检查
@@ -127,6 +131,8 @@ def views_check(a, mats):
     c, size = (lo + hi) / 2, float((hi - lo).max())
     n = 320
     back = seen = fight = 0
+    vis = np.zeros(len(T))
+    glb = np.flatnonzero(~gl)
     rs = np.random.RandomState(1)
     k = [1 + rs.uniform(-1, 1, P.max() + 1) * 1.2e-5 for _ in range(2)]
     To = T[~gl]
@@ -148,6 +154,7 @@ def views_check(a, mats):
         bk = np.sum(N[f[m]] * w, 1) > 0
         back += int(bk.sum())
         seen += int(m.sum())
+        vis += np.bincount(glb[f[m]], minlength=len(T))
         if bk.sum() > worst[0]:
             worst = (int(bk.sum()), (az, el), np.bincount(Po[f[m][bk]]).argmax().item())
         a0 = np.where(ids[0] >= 0, Po[ids[0]], -1)
@@ -161,7 +168,7 @@ def views_check(a, mats):
             q = (int(min(x, y)), int(max(x, y)))
             fp[q] = fp.get(q, 0) + 1
     top = sorted(fp.items(), key=lambda kv: -kv[1])[:3]
-    return dict(back=round(back / seen * 100, 4), back_worst=worst, coplanar=round(fight / seen * 100, 4), coplanar_pairs=[[*k_, v_] for k_, v_ in top])
+    return dict(back=round(back / seen * 100, 4), back_worst=worst, coplanar=round(fight / seen * 100, 4), coplanar_pairs=[[*k_, v_] for k_, v_ in top], vis=vis)
 
 
 def sample(V, T, step, rs):
@@ -206,28 +213,22 @@ def floating(a, size):
     return len(gs), [x[:4] for x in gs[1:6]]
 
 
-def stretch(a, mats, sizes):
-    """每面贴图密度（像素/米）和各向异性，找拉伸得厉害的大面。"""
+def stretch(a, mats, sizes, vis, rows):
+    """看得见的画图面里，一个方向比另一个方向拉长 4 倍以上的占多少。
+    图集最下面几行是色卡和渐变条，不算；只沿一个方向取色的面（页边、布料厚度）也不算。"""
     V, T, U_ = a['V'], a['T'], a['UV']
-    ar = area(V, T)
-    out = 0.0
-    tot = ar.sum()
-    bad = 0.0
-    for i in np.flatnonzero(ar > tot * 2e-4):
-        m = mats[a['MAT'][i]]
-        W, H = sizes[m['tex']]
-        e1, e2 = V[T[i, 1]] - V[T[i, 0]], V[T[i, 2]] - V[T[i, 0]]
-        x = e1 / max(np.linalg.norm(e1), 1e-12)
-        y = e2 - x * (e2 @ x)
-        y /= max(np.linalg.norm(y), 1e-12)
-        P2 = np.array([[e1 @ x, e2 @ x], [e1 @ y, e2 @ y]])
-        Q = np.array([[(U_[i, 1, 0] - U_[i, 0, 0]) * W, (U_[i, 2, 0] - U_[i, 0, 0]) * W], [(U_[i, 1, 1] - U_[i, 0, 1]) * H, (U_[i, 2, 1] - U_[i, 0, 1]) * H]])
-        if abs(np.linalg.det(P2)) < 1e-14:
-            continue
-        s = np.linalg.svd(Q @ np.linalg.inv(P2), compute_uv=False)
-        if s[1] > 1e-6 and s[0] / s[1] > 6 and s[0] > 400:
-            bad += ar[i]
-    return round(float(bad / tot * 100), 2)
+    wh = np.array([sizes[mats[m]['tex']] for m in a['MAT']], float)
+    pic = U_[:, :, 1].min(1) > 16 * rows / wh[:, 1]
+    e1, e2 = V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]]
+    l1 = np.maximum(np.linalg.norm(e1, axis=1), 1e-12)
+    x = e1 / l1[:, None]
+    k = np.sum(e2 * x, 1)
+    l2 = np.maximum(np.linalg.norm(e2 - x * k[:, None], axis=1), 1e-12)
+    d1, d2 = (U_[:, 1] - U_[:, 0]) * wh, (U_[:, 2] - U_[:, 0]) * wh
+    jx = d1 / l1[:, None]
+    s = np.linalg.svd(np.stack([jx, (d2 - jx * k[:, None]) / l2[:, None]], 2), compute_uv=False)
+    r = s[:, 0] / np.maximum(s[:, 1], 1e-9)
+    return round(float(vis[pic & (r > 4) & (r < 1000)].sum() / max(vis.sum(), 1) * 100), 2)
 
 
 def item(args):
@@ -290,7 +291,9 @@ def item(args):
         r['groups'] = g
         if g > 1 and iid != 'viewfinder':                  # 取景框是投影出来的光，框和碎光本来就浮着
             e.append(f'悬空 {g - 1} 处：' + '，'.join('+'.join(names[i] for i in q) for q in iso))
-    r['stretch_pct'] = stretch(a, mats, sizes)
+    import importlib
+    r['stretch_pct'] = stretch(a, mats, sizes, w['vis'], getattr(importlib.import_module(f'gearlib.{fam}'), 'SW_ROWS', 4))
+    need(r['stretch_pct'] < 8, f'贴图拉伸 {r["stretch_pct"]}%')
     ic = Image.open(f'{out}/icons/{iid}.png')
     A = np.asarray(ic)[..., 3]
     ys, xs = np.nonzero(A > 128)
