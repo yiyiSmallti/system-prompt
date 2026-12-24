@@ -220,7 +220,7 @@ def bibs(K, C, L):
             for i in range(11):
                 x = X0 + .36 + i * .625 + r.uniform(-.05, .05)
                 if abs(((x - X0) % 3.5) - 0) < .3 or abs(((x - X0) % 3.5) - 3.5) < .3 or (j == 1 and i in (4, 9) and o > 0) or (o < 0 and i % 5 == 3): continue
-                n = (i * 5 + j * 3 + (7 if o > 0 else 0)) % 12 + 1; vest(K, x, y + o, pts(x), n, r.uniform(-9, 9))
+                n = (i * 5 + j * 3 + (6 if o > 0 else 0)) % 12 + 1; vest(K, x, y + o, pts(x), n, r.uniform(-9, 9))
     for i, (x, c) in enumerate(((7.2, 'towel1'), (11.0, 'towel2'))): K.sheet([(x - .2, -22.6, 1.2), (x + .2, -22.6, 1.2), (x + .2, -22.6, 1.875), (x - .2, -22.6, 1.875)], 'c:prop/' + c, .012, [.35, .35, 0, 0]); K.beam((x - .4, -22.6, 1.88), (x + .4, -22.6, 1.88), .022, .015, 'p:straw', False)
     with K.at(8.3, -23.7, G0): K.lathe([(.24, 0), (.3, .26), (.32, .27), (.3, .28), (.27, .24), (0, .2)], 12, 'p:sky2'); [K.box(-.15 + i * .09, -.12, .2, -.08 + i * .09, .12, .29 + .02 * (i % 2), ['p:biby', 'p:bibb', 'p:bibp', 'p:biby'][i], .015) for i in range(4)]
     C.cbox(8.3, -23.7, 0, .5, .5, .5)

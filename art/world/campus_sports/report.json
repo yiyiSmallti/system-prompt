@@ -2,8 +2,8 @@
  "key": "campus_sports",
  "fbx": {
   "campus_sports": {
-   "bytes": 5723612,
-   "tris": 227206,
+   "bytes": 5724380,
+   "tris": 227254,
    "limit": 300000,
    "objects": {
     "A_canteen_door_l": 72,
@@ -15,10 +15,10 @@
     "A_vent_1": 146,
     "A_vent_2": 146,
     "V_0_0": 17682,
-    "V_0_1": 21383,
+    "V_0_1": 21391,
     "V_0_2": 27857,
     "V_1_0": 25621,
-    "V_1_1": 48805,
+    "V_1_1": 48845,
     "V_1_2": 43302,
     "V_2_0": 19173,
     "V_2_1": 11302,
@@ -84,11 +84,11 @@
    "max_coord_error_m": 1e-05
   },
   "campus_sports_far": {
-   "bytes": 162748,
-   "tris": 5958,
+   "bytes": 164572,
+   "tris": 5994,
    "limit": 6000,
    "objects": {
-    "Far": 5958
+    "Far": 5994
    },
    "root": [
     [
@@ -121,7 +121,7 @@
      0.86,
      1.0
     ],
-    "G_max": 0.0,
+    "G_max": 0.6,
     "B": [
      0.0,
      0.984
@@ -225,15 +225,6 @@
    "M_prop",
    "M_prop",
    [
-    -27.78,
-    22.89,
-    9.73
-   ]
-  ],
-  [
-   "M_prop",
-   "M_prop",
-   [
     -27.79,
     33.92,
     9.73
@@ -243,7 +234,7 @@
    "M_prop",
    "M_prop",
    [
-    4.79,
+    -27.78,
     22.89,
     9.73
    ]
@@ -254,6 +245,15 @@
    [
     4.78,
     33.92,
+    9.73
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    4.79,
+    22.89,
     9.73
    ]
   ],
@@ -298,7 +298,7 @@
   "stations": 197,
   "outside": 60,
   "rays": 216700,
-  "back_faces": 4,
+  "back_faces": 2,
   "holes": 0,
   "back_samples": [
    [
@@ -307,22 +307,6 @@
      -53.31,
      -4.58,
      7.33
-    ]
-   ],
-   [
-    "node40",
-    [
-     -7.19,
-     23.91,
-     9.76
-    ]
-   ],
-   [
-    "photo_sakura",
-    [
-     -3.07,
-     7.67,
-     2.27
     ]
    ],
    [
@@ -389,11 +373,11 @@
   ]
  },
  "texture_bytes": 4801486,
- "blend_bytes": 10110237,
+ "blend_bytes": 10114318,
  "sha256": {
-  "campus_sports.fbx": "529ff17be58c13a2a399e599cc7f468af97510980d449e9b8304ea18cb18fdce",
+  "campus_sports.fbx": "56b890ffef201a70e6b7ed5ffa4ff646996e036a9148a57f0cb119858437d0ef",
   "campus_sports_col.fbx": "dc31790d3d31872a7d0f075071a8d9034123e86fddf6651a937b4f7cd4c053db",
-  "campus_sports_far.fbx": "a5dce1c1084d92876f600c305b9c39fd406f43c170633bd13dad82d2d958117c",
+  "campus_sports_far.fbx": "9a8b775195fb4185d0e022dedf53cf794ba85acf9aedcda1817dcf3386750195",
   "layout.json": "3882f876062ea8854768f69f9607dd035364777e323aa8a83c2bb1c324b5c10b",
   "materials.json": "13a85f28a14b5e654ceea35eae32a79cb204c4dd50e28a8c294978fc7be47911",
   "tex/build.png": "5840d20729b12dfaa28de6454fa605c74d3cc0e82a8f43f0c79815181d1014bf",
@@ -409,7 +393,7 @@
  },
  "failed": [],
  "passed": true,
- "mesh_sha256": "16217fca05282aad2254ed03ef7dcea88b45d51393923ce87693270fd8b06a91",
+ "mesh_sha256": "174cccca9653ddbecdfc5870d8c064048bf2ef4ef2c2752bf285db1c79327270",
  "rebuild": {
   "files": 15,
   "identical": true,

@@ -405,7 +405,7 @@ def tent(K, w, d, h, c1, c2):
             u, v = lerp(p, q, k / n), lerp(p, q, (k + 1) / n); m = lerp(u, v, .5); c = c1 if (k + i) % 2 else c2
             mid = lambda r: (r[0] * .42, r[1] * .42, h + .42)
             K.poly([(*u, h), (*v, h), mid(v), mid(u)], c); K.poly([mid(u), mid(v), top], c); K.poly([(*v, h), (*u, h), (mid(u)[0], mid(u)[1], h + .4), (mid(v)[0], mid(v)[1], h + .4)], 'p:offwhite'); K.poly([(mid(v)[0], mid(v)[1], h + .4), (mid(u)[0], mid(u)[1], h + .4), (0, 0, h + .92)], 'p:offwhite')
-            K.sheet([(*u, h - .2), (*m, h - .3), (*v, h - .2), (*v, h), (*u, h)], c, .01, [.25, .3, .25, 0, 0], rim=(0, 1, 3))
+            K.sheet([(*u, h - .2), (*m, h - .3), (*v, h - .2), (*v, h), (*u, h)], c, .01, [.25, .3, .25, 0, 0], rim=(0, 1, 3) + (2,) * (k == n - 1) + (4,) * (k == 0))    # 转角两头也收口
     K.ball(0, 0, h + .98, .06, 'p:gold', 6, 4)
 
 
