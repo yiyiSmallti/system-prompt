@@ -715,14 +715,83 @@ def check_room(rid):
     # 任务里点名要的东西
     want = {
         'boutique': lambda: dict(rails=[k for k in info['by'] if '衣' in k], mannequins='人台' in ''.join(info['by']), fitting=any('fitting' in s['id'] for s in lay['spots']), mirror=any('mirror' in s['id'] for s in lay['spots'])),
-        'cafe': lambda: dict(date_pairs=pairs(lay)),
+        'cafe': lambda: dict(date_pairs=pairs(lay), **story_cafe(info, meshes)),
         'arcade': lambda: dict(machines=sorted({s['id'].split('_')[1] for s in lay['spots'] if s['kind'] == 'look'})),
-        'ramen': lambda: dict(stools=sum(s['id'].startswith('ramen_seat') for s in lay['spots'])),
+        'ramen': lambda: dict(stools=sum(s['id'].startswith('ramen_seat') for s in lay['spots']), **story_ramen(info, meshes)),
         'bakery': lambda: dict(breads=len(info.get('breads') or [])),
     }[rid]()
-    ok = {'boutique': lambda d: d['mannequins'] and d['fitting'] and d['mirror'], 'cafe': lambda d: len(d['date_pairs']) >= 3, 'arcade': lambda d: len(d['machines']) >= 6, 'ramen': lambda d: d['stools'] == 8, 'bakery': lambda d: d['breads'] >= 15}[rid](want)
+    ok = {'boutique': lambda d: d['mannequins'] and d['fitting'] and d['mirror'], 'cafe': lambda d: len(d['date_pairs']) >= 3 and d['clocks'] == d['kinds'] == 30 and d['closest_m'] > .25 and d['half_cup'] and d['desk_clock_intruders'] == 0 and d['desk_top_err_mm'] < 1, 'arcade': lambda d: len(d['machines']) >= 6, 'ramen': lambda d: d['stools'] == 8 and not d['rice'] and d['title'] and d['board_err_mm'] < 1 and d['board_intruders'] == 0, 'bakery': lambda d: d['breads'] >= 15}[rid](want)
     L.add('brief', ok, **want)
     return dict(room=rid, name=info['name'], ok=all(c['ok'] for c in L.checks.values()), checks=L.checks)
+
+
+def intruders(nodes, lo, hi):
+    """有多少个三角面伸进了这个长方体（Unity 坐标）。逐面用盒子的六个平面裁，裁完还有剩的就算；贴着边不算。"""
+    n = 0
+    lo, hi = np.array(lo) + .0005, np.array(hi) - .0005
+    for d in nodes.values():
+        P = d['unity'][d['tri']]
+        near = np.all((P.min(1) < hi) & (P.max(1) > lo), 1)
+        for t in P[near]:
+            poly = [tuple(map(float, p)) for p in t]
+            for k in range(3):
+                for s, q in ((1, lo[k]), (-1, -hi[k])):
+                    out = []
+                    for a, b in zip(poly, poly[1:] + poly[:1]):
+                        da, db = s * a[k] - q, s * b[k] - q
+                        if da > 0:
+                            out.append(a)
+                        if (da > 0) != (db > 0):
+                            out.append(tuple(a[i] + (b[i] - a[i]) * da / (da - db) for i in range(3)))
+                    poly = out
+                    if not poly:
+                        break
+                if not poly:
+                    break
+            n += bool(poly)
+    return n
+
+
+def firsthit(nodes, o, d, far=5):
+    """从 o 朝 d 看出去，第一眼碰到的面有多远（米）；没碰到是 None。"""
+    o, d = np.array(o, float), np.array(d, float)
+    best = far
+    for q in nodes.values():
+        P = q['unity'][q['tri']].astype(float)
+        a, e1, e2 = P[:, 0], P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]
+        h = np.cross(d, e2)
+        det = (e1 * h).sum(1)
+        ok = np.abs(det) > 1e-12
+        det = np.where(ok, det, 1)
+        s = o - a
+        u = (s * h).sum(1) / det
+        c = np.cross(s, e1)
+        v = (c * d).sum(1) / det
+        t = (e2 * c).sum(1) / det
+        t = t[ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6)]
+        if len(t):
+            best = min(best, float(t.min()))
+    return None if best == far else round(best, 4)
+
+
+def story_cafe(info, meshes):
+    """三十只钟；黑板上写了「半杯」；收银机旁边那块台面是空的，底下实实在在是台面。"""
+    q = info['slots']['desk_clock']
+    (x, y, z), (w, h, d) = q['pos'], q['size']
+    lo, hi = np.array([x - w / 2, y + .001, z - d / 2]), np.array([x + w / 2, y + h, z + d / 2])
+    drop = [firsthit(meshes, (x + i * w * .48, y + .05, z + j * d * .48), (0, -1, 0)) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+    C = info['clocks']
+    near = min(math.hypot(a[1] - b[1], a[2] - b[2]) for i, a in enumerate(C) for b in C[:i] if a[0] == b[0])
+    return dict(clocks=len(C), kinds=len({c[3] for c in C}), closest_m=round(near, 2), half_cup='半杯' in info['texts'], desk_clock_intruders=intruders(meshes, lo, hi), desk_top_err_mm=max(abs((v or 9) - .05) for v in drop) * 1000)
+
+
+def story_ramen(info, meshes):
+    """整间店没有一个「饭」字；小黑板的板面就在 README 写的那个位置，正前方没有东西挡着。"""
+    q = info['slots']['new_dish_board']
+    (x, y, z), (w, h) = q['pos'], q['size']
+    look = [firsthit(meshes, (x - .5, y + j * h * .47, z + i * w * .47), (1, 0, 0)) for i in (-1, 0, 1) for j in (-1, 0, 1)]
+    lo, hi = np.array([x - .30, y - h / 2, z - w / 2]), np.array([x - .001, y + h / 2, z + w / 2])
+    return dict(rice=[t for t in info['texts'] if '饭' in t], title='今晚的新菜：' in info['texts'], board_err_mm=round(max(abs((v or 9) - .5) for v in look) * 1000, 2), board_intruders=intruders(meshes, lo, hi))
 
 
 def pairs(lay):

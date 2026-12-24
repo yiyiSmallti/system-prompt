@@ -176,11 +176,9 @@ def counter(K):
     food.ramenbowl(K, -1.02, 5.02, 1.015, 'miso', full=False)
     for x, y in ((.48, 3.16), (3.30, 3.16), (-1.06, 4.82)):
         glass(K, x, y, 1.015)
-    # 出餐台上等着端走的两碗
+    # 出餐台上等着端走的一碗
     food.ramenbowl(K, 2.02, 3.66, 1.245, 'big', .125, RED)
     steam(K, 2.02, 3.66, 1.35, .50, .26)
-    with b.at(2.42, 3.65, 1.245, name='白米饭'):
-        rice(K)
     for i in range(3):
         for q in range(3):
             glass(K, 4.55 + i * .10, 3.60 + (q % 2) * .10, 1.245 + (0 if q < 2 else .0905), empty=True)
@@ -243,12 +241,6 @@ def glass(K, x, y, z, empty=False):
         if not empty:
             b.put(disc(.029, 9, .066), K.sw('#BFE0EE').flat(.8))
         b.put(disc(.026, 9, .004), K.sw('#D6E6F0').flat(.7))
-
-
-def rice(K):
-    b, sw = K.b, K.sw
-    b.put(lathe([(.032, 0), (.036, .01), (.066, .045), (.074, .062), (.068, .062)], 14, crease=50), sw('#2C4470'))
-    b.put(ball(.066, .066, .048, 13, 5, z0=0), K.cell('rice', 80, 40, lambda c: [c.vgrad(0, 0, 80, 40, '#FFFFFF', '#F2EEF0'), [c.ell((i * 23) % 80, (i * 13) % 40, 2.2, 1.2, '#E6E0E8') for i in range(40)]]), 0, 0, .056)
 
 
 def luckywhale(K):
@@ -396,7 +388,7 @@ def kitchen(K):
             else:
                 b.put(box(.05, .004, .09, 0), K.st, xx, -.90, 1.65)
         b.put(box(W + .02, .012, .09, .002, 'k'), {'f': K.cell('hoodtag', 420, 14, lambda c: [c.rect(0, 0, 420, 14, NAVY), [c.arc(i * 14, 16, 8, 8, 180, 360, '#F8EACB', 1.4) for i in range(31)]]), '*': K.nv}, 0, -.866, 2.055)
-    # 左段：备餐台、饭煲、水槽、碗塔架
+    # 左段：备餐台、卤蛋锅、水槽、碗塔架
     with b.at(.85, D, 0, name='备餐台'):
         W = 2.86
         b.put(box(W, .50, .08, 0, 'bkt'), K.ink, 0, -.25, 0)
@@ -406,12 +398,12 @@ def kitchen(K):
             b.put(box(.16, .02, .018, .004, 'k'), K.ink, -W / 2 + (i + .5) * W / 4, -.58, .68)
         b.put(box(W + .02, .62, .035, .008, 'k', n=(6, 2, 1)), K.st, 0, -.31, .86)
         r.col(W, .62, .90, 0, -.31)
-        # 电饭煲
-        with b.at(-1.08, -.30, .895, name='饭煲'):
+        # 卤蛋锅（这家店从来不卖米饭，牌子写清楚，别让人当成电饭煲）
+        with b.at(-1.08, -.30, .895, name='卤蛋锅'):
             b.put(lathe([(.17, 0), (.185, .02), (.185, .24), (.175, .26)], 18, crease=40), K.red)
             b.put(lathe([(.18, .26), (.17, .31), (.09, .345), (0, .35)], 18, crease=70), K.st)
             b.put(ball(.025, seg=8, rows=4), K.ink, 0, 0, .36)
-            b.put(card(.12, .10), K.cell('cooker', 60, 50, lambda c: [c.rect(0, 0, 60, 50, '#F4EEDF', 4), c.text(30, 17, '保温', 'sansb', 14, INK), c.ell(20, 37, 4, None, '#E9783C'), c.ell(40, 37, 4, None, '#C9C2C8')]), 0, -.190, .08)
+            b.put(card(.15, .12), K.cell('eggpot', 75, 60, eggpot, zoom=1.6), 0, -.190, .07)
         steam(K, -1.08, -.30, 1.28, .5, .24)
         # 水槽
         b.put(box(.52, .40, .006, .002, 'b'), K.sd, -.42, -.32, .894)
@@ -596,6 +588,18 @@ def left_wall(K):
             for q in range(6):
                 b.put(cyl(.032, .18, 8, .01), sw(('#8FD0C0', '#F2C66C', '#B8DCF0')[(i + q) % 3]), -.12 + (q % 3) * .12, -.07 + (q // 3) * .14, .02)
     r.col(.36, .46, .82, -2.70, 6.73)
+
+
+def eggpot(c):
+    """卤蛋锅正面的牌子：两个大字，边上一颗切开的溏心蛋。"""
+    w, h = c.w, c.h
+    c.rect(0, 0, w, h, '#C23C30')
+    c.rect(2, 2, w - 2, h - 2, '#F8EACB', 5)
+    c.text(w * .35, h * .40, '卤蛋', 'brush', 22, INK)
+    c.ell(w * .81, h * .40, 9, 11.5, '#A8603C')
+    c.ell(w * .81, h * .40, 7.4, 9.8, '#FFF9EE')
+    c.ell(w * .81, h * .44, 4.2, 4.6, '#F39A2E')
+    c.text(w * .5, h * .81, '一直温着', 'kuaile', 12, '#8A5A3A')
 
 
 def noren(K, x, y, z, w, h, cell, k):
@@ -792,8 +796,7 @@ def front(K):
     # 右墙：海报和挂钩
     with b.at(X1, 1.98, 1.42, face=270, name='海报'):
         b.put(box(.86, .014, 1.16, .003, 'k'), {'f': K.cell('freenoodle', 210, 284, freenoodle), '*': sw(PAPER)}, 0, -.007, 0)
-    with b.at(X1, 2.78, 1.62, face=270, name='小黑板'):
-        pic(K, K.cell('today', 120, 150, today), .38, .475, K.WD, f=.022)
+    newdish(K)
     # 门口地垫、伞架
     mat_rug(K, K.cell('mat', 180, 104, lambda c: [c.rect(0, 0, 180, 104, '#3A4F7C'), c.rect(6, 6, 174, 98, None, 2, '#C9D6EC', 2), c.text(66, 52, '欢迎', 'brush', 44, '#F8EACB'), c.whale(138, 54, 21, '#F8EACB', '#FFFFFF', eye=NAVY)]), 1.4, .80, 0, .78, 0, .014, 180, NAVY_D)
     with b.at(1.36, .34, 0, name='伞架'):
@@ -814,7 +817,7 @@ def ticketface(c):
     w, h = c.w, c.h
     c.vgrad(0, 0, w, h, '#E25A4A', '#C23C30')
     c.rect(10, 10, w - 10, h * .70, '#FFF6E0', 6)
-    it = [('鲸吞', '980'), ('酱油', '780'), ('豚骨', '820'), ('味噌', '820'), ('叉烧饭', '460'), ('煎饺', '320'), ('溏心蛋', '120'), ('白米饭', '150'), ('加面', '100'), ('汽水', '200'), ('乌龙茶', '180'), ('售罄', '—')]
+    it = [('鲸吞', '980'), ('酱油', '780'), ('豚骨', '820'), ('味噌', '820'), ('叉烧小碟', '460'), ('煎饺', '320'), ('溏心蛋', '120'), ('海带丝', '150'), ('加面', '100'), ('汽水', '200'), ('乌龙茶', '180'), ('售罄', '—')]
     for i, (n, p) in enumerate(it):
         x, y = 17 + (i % 3) * 53, 18 + (i // 3) * 64
         off = n == '售罄'
@@ -829,9 +832,19 @@ def ticketface(c):
         elif i == 6:
             c.ell(cx, cy, 10, 12, '#FFF9EE')
             c.ell(cx, cy + 1, 5, 6, '#F39A2E')
-        elif i in (4, 7):
-            c.ell(cx, cy - 4, 12, 9, '#FFFFFF')
-            c.poly([(cx - 14, cy), (cx + 14, cy), (cx + 8, cy + 12), (cx - 8, cy + 12)], NAVY)
+        elif i == 4:                                      # 一小碟叉烧
+            c.ell(cx, cy + 5, 17, 7, '#C9D0E2')
+            c.ell(cx, cy + 3.6, 17, 7, '#FFFFFF')
+            for q in range(3):
+                c.ell(cx - 7 + q * 7, cy - 1, 7, 7.6, '#A8603C')
+                c.ell(cx - 7 + q * 7, cy - 1, 5.6, 6.2, '#EDBFA6')
+                c.arc(cx - 7 + q * 7, cy - 1, 3, 3.4, 20, 250, '#C98468', 1.3)
+        elif i == 7:                                      # 凉拌海带丝
+            for q in range(7):
+                c.line(c.curve([(cx - 12 + q * 1.6, cy + 1), (cx - 9 + q * 2.6, cy - 9 - (q % 3) * 2), (cx - 3 + q * 2.2, cy - 5), (cx + 1 + q * 1.9, cy + 1)], 5), ('#2F6B4A', '#1F4F3A', '#46875C')[q % 3], 2.2)
+            c.ell(cx - 3, cy - 7, 1.1, None, '#F4E3B0')
+            c.ell(cx + 5, cy - 6, 1.1, None, '#F4E3B0')
+            c.poly([(cx - 15, cy), (cx + 15, cy), (cx + 8, cy + 12), (cx - 8, cy + 12)], NAVY)
         elif i == 5:
             for q in range(3):
                 c.ell(cx - 9 + q * 9, cy, 7, 9, '#F2CE92')
@@ -839,7 +852,7 @@ def ticketface(c):
             c.rect(cx - 6, cy - 12, cx + 6, cy + 13, ('#5CA8E8', '#C98A3E')[i - 9], 4)
         else:
             c.line(c.curve([(cx - 12, cy), (cx - 4, cy - 8), (cx + 4, cy + 6), (cx + 12, cy - 4)]), '#E9BE62', 4)
-        c.text(cx, y + 39, n, 'sansb', 12, INK)
+        c.text(cx, y + 39, n, 'sansb', 12, INK, maxw=45)
         c.text(cx, y + 51, p, 'sansb', 9.5, RED)
     c.rect(20, h * .73, 70, h * .79, '#2A2A3C', 3)
     c.text(45, h * .76, '投币', 'sansb', 11, WARM)
@@ -875,19 +888,60 @@ def freenoodle(c):
     c.text(w / 2, h * .92, '（反正也睡不着）', 'kuaile', 20, '#FFE6B4')
 
 
-def today(c):
-    c.rect(0, 0, c.w, c.h, '#2C3B37')
-    c.text(c.w / 2, 20, '今晚推荐', 'kuaile', 21, WARM)
-    c.line([(16, 35), (c.w - 16, 35)], '#F6F1E2', 1.4)
-    for i, t in enumerate(('豚骨 + 溏心蛋', '白米饭大份', '一杯热乌龙')):
-        c.text(c.w / 2, 54 + i * 24, t, 'kuaile', 16, '#F6F1E2')
-    c.whale(c.w / 2 - 4, 130, 14, '#8CC0E8', '#F6F1E2', eye='#2C3B37', spout='#F6F1E2')
+BOARD = dict(y=2.70, z=1.42, w=.38, h=.475, f=.022)     # 小黑板：沿墙位置、画框下沿、板面宽高、框宽
+# 剧情要在小黑板前面贴一块写好菜名的板子（Unity 坐标，yaw 270 朝西；验收会核对板面真在这里，改了要同步 README）
+SLOTS = {'new_dish_board': dict(pos=(X1 - .010, round(BOARD['z'] + BOARD['f'] + BOARD['h'] / 2, 4), BOARD['y']), yaw=270, size=(BOARD['w'], BOARD['h']))}
+
+
+def newdish(K):
+    """东墙的小黑板：老板只写了「今晚的新菜：」，后面空了两个礼拜，粉笔槽里落了一层粉。"""
+    b, sw = K.b, K.sw
+    q = BOARD
+    with b.at(X1, q['y'], q['z'], face=270, name='小黑板'):
+        pic(K, K.cell('newdish', 120, 150, newdishart, zoom=2), q['w'], q['h'], K.WD, f=q['f'])
+        W = q['w'] + 2 * q['f']
+        b.put(box(W, .052, .010, .002, 'k'), K.WD, 0, -.026, -.007)                 # 槽底
+        b.put(box(W + .006, .007, .019, .002), K.WD, 0, -.0535, -.010)               # 前沿
+        for s in (-1, 1):
+            b.put(box(.007, .046, .012, .001, 'kb'), K.WD, s * (W / 2 - .0075), -.024, .001)
+        rg = random.Random(21)
+        hh = [[rg.uniform(.0120, .0185) + .0035 * sin(i * .9) - .010 * abs(i / 14 - .5) - (.006 if j == 1 else 0) for j in range(5)] for i in range(15)]   # 靠着框堆得高，前沿外也看得见
+
+        def heap(u, v):
+            i, j = round(u * 14), round(v * 4)
+            edge = i in (0, 14) or j in (0, 4)
+            return (u - .5) * (W - .026), -.0495 + v * .0465, .0005 if edge else hh[i][j]
+        b.put(sheet(heap, 14, 4), K.cell('chalkdust', 160, 18, chalkdust))
+        for x, y, a, c in ((-.105, -.030, 14, '#FBF7EC'), (-.055, -.020, -22, '#F6D98E'), (.120, -.026, 6, '#FBF7EC')):
+            b.put(cyl(.0052, .030, 7, .0012, bottom=True), sw(c), x, y - .006, .0150, ry=90, rz=a)      # 半埋着的粉笔头
+
+
+def newdishart(c):
+    w, h = c.w, c.h
+    c.rect(0, 0, w, h, '#2C3B37')
+    with c.soft(5):                                       # 擦了又擦，留下几道灰印子，但一个字都没有
+        for i in range(8):
+            y = h * (.30 + i * .088)
+            c.stroke([(w * .08, y + 5 * (i % 2)), (w * .5, y - 3), (w * .93, y + 4 - 5 * (i % 2))], 6, 6, al('#C4D2C8', .13), 12)
+    with c.soft(2.5):                                     # 底边沾的粉
+        c.rect(0, h - 5, w, h, al('#F4F1E8', .42))
+        for i in range(9):
+            c.ell(w * (i + .5) / 9, h - 3, 7 + 3 * (i % 3), 4 + 1.5 * (i % 2), al('#F4F1E8', .30))
+    c.text(9, 20, '今晚的新菜：', 'kuaile', 18.5, '#FBF3DC', 'lm')
+
+
+def chalkdust(c):
+    w, h = c.w, c.h
+    c.vgrad(0, 0, w, h, '#FCFAF4', '#EDE8E2')
+    rg = random.Random(9)
+    for _ in range(90):
+        c.ell(rg.uniform(0, w), rg.uniform(0, h), rg.uniform(.5, 1.5), rg.uniform(.4, 1.0), rg.choice(('#FFFFFF', '#E2DCDA', '#F6E7B8', '#F3D3CE')))
 
 
 # ------------------------------------------------------------------ 吧台上方：木檐、手写菜单、吊灯
 
-MENU = [('鲸吞大碗', '九百八', RED), ('深夜酱油拉面', '七百八', INK), ('豚骨拉面', '八百二', INK), ('味噌拉面', '八百二', INK), ('溏心蛋', '一百二', INK), ('叉烧饭', '四百六', INK),
-        ('煎饺五只', '三百二', INK), ('白米饭大份', '一百五', RED), ('加面', '一百', INK), ('凉拌黄瓜', '二百四', INK), ('冰汽水', '二百', INK), ('热乌龙茶', '一百八', INK)]
+MENU = [('鲸吞大碗', '九百八', RED), ('深夜酱油拉面', '七百八', INK), ('豚骨拉面', '八百二', INK), ('味噌拉面', '八百二', INK), ('溏心蛋', '一百二', INK), ('叉烧小碟', '四百六', INK),
+        ('煎饺五只', '三百二', INK), ('凉拌海带丝', '一百五', RED), ('加面', '一百', INK), ('凉拌黄瓜', '二百四', INK), ('冰汽水', '二百', INK), ('热乌龙茶', '一百八', INK)]
 
 
 def slip(c, i):

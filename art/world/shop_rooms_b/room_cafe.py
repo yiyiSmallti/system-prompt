@@ -3,16 +3,19 @@
 import math
 import random
 
+import clocks
 import food
 import kit
-from kit import (G, Tile, archpoly, arcpts, ball, bar, box, card, cyl, disc, floor, frame, lathe, lerp, loft, prism, rrect, sheet, slab, smooth_path, soft, text3d, tube, wall)
+from kit import (G, Tile, archpoly, arcpts, ball, bar, box, card, cyl, disc, floor, lathe, lerp, loft, prism, rrect, sheet, slab, smooth_path, soft, text3d, tube, wall)
 from paint import al, cool, fontpath, hx, mat, mix, rgb, tone
-from props import (Kit, arcshell, board, books, bookstack, bottle, bulbs, casing, crate, cup, curtain, door_jamb, fluted, jar, leafcard, mat_rug, outside, pendant, pic, plant, pot, pothos, shell, spot, steam, swing_doors, track, trim, wainscot, window, wire, L_LONG)
+from props import (Kit, arcshell, books, bookstack, bottle, bulbs, casing, crate, cup, curtain, door_jamb, fluted, jar, leafcard, mat_rug, outside, pendant, pic, plant, pot, pothos, shell, spot, steam, swing_doors, track, trim, wainscot, window, wire, L_LONG)
 
 sin, cos, pi, tau = math.sin, math.cos, math.pi, math.tau
 GREEN, GREEN_D, GREEN_L = '#3B6350', '#274639', '#5B8A70'
 CREAM, BRASS, LEATHER, INK, PAPER = '#F6EBD4', '#E0B45C', '#B96A3C', '#2B3432', '#F8F0DE'
 X0, X1, D, H = -4.0, 8.0, 9.1, 3.5
+# 留给剧情摆东西的空位（Unity 坐标，yaw 0 朝北；验收会查它是空的，改了要同步 README）
+SLOTS = {'desk_clock': dict(pos=(.63, 1.085, 6.95), yaw=180, size=(.20, .30, .16))}     # 收银机旁边放小座钟：台面中心、宽高深
 
 
 def build():
@@ -129,57 +132,40 @@ def chalk_special(c):
     chalk_bg(c, 5)
     w, h = c.w, c.h
     c.rect(9, 9, w - 9, h - 9, None, 10, al(CH, .65), 1.6)
-    c.text(w * .60, 48, '凌晨三点特调', 'kuaile', 45, CHY, maxw=w * .62)
-    c.text(w * .60, 80, '3AM SPECIAL', 'kuaile', 18, CHP, sp=4)
+    m = w * .625
+    c.text(m - 172, 47, '凌晨三点特调', 'kuaile', 42, CHY, 'lm')
+    c.text(m + 90, 48, '半杯', 'kuaile', 41, CHP, 'lm')           # 后来用红粉笔添上去的
+    c.line(c.curve([(m + 90, 72), (m + 108, 69), (m + 126, 73), (m + 148, 69), (m + 170, 72)]), CHP, 2)
+    c.text(m, 84, '3AM SPECIAL', 'kuaile', 17, al(CH, .85), sp=4)
     for i, t in enumerate(('冷萃打底 · 蝶豆花 · 海盐奶盖', '杯底沉着一颗小星星糖')):
-        c.text(w * .60, 114 + i * 25, t, 'longcang', 23, CH, maxw=w * .62)
-    c.text(w * .60, 182, '喝完，就不怕三点了', 'kuaile', 24, CHB, maxw=w * .60)
-    c.line([(w * .33, 199), (w * .87, 198)], CHB, 1.6)
-    c.text(w * .60, 232, '680', 'kuaile', 44, CHY)
-    c.text(w * .75, 240, 'token', 'kuaile', 17, CH, 'lm')
-    # 杯子：夜空渐变
-    x, y = w * .16, h * .55
-    c.poly([(x - 41, y - 66), (x + 41, y - 66), (x + 31, y + 84), (x - 31, y + 84)], CH)
-    c.vgrad(x - 33, y - 30, x + 33, y + 20, '#5E6FC0', '#8FA8E8')
-    c.vgrad(x - 32, y + 20, x + 32, y + 78, '#8FA8E8', '#39407E')
-    c.poly([(x - 41, y - 66), (x - 38, y - 66), (x - 28, y + 82), (x - 32, y + 84)], '#2C3B37')
-    c.poly([(x + 41, y - 66), (x + 38, y - 66), (x + 28, y + 82), (x + 32, y + 84)], '#2C3B37')
-    c.ell(x, y - 40, 36, 13, '#FFFDF4')
-    c.ell(x - 15, y - 46, 16, 9, '#FFFFFF')
-    c.ell(x + 14, y - 45, 17, 9, '#FFFFFF')
-    c.star(x + 3, y + 58, 11, CHY)
-    c.star(x - 12, y + 6, 4, '#FFFFFF')
-    c.star(x + 13, y + 30, 3.4, '#FFFFFF')
-    c.line([(x + 14, y - 96), (x + 6, y - 40)], CHP, 5)
-    c.moon(x - 34, y - 92, 14, CHY, '#30403B')
-    c.star(x + 40, y - 98, 6, CH)
-    c.star(x + 56, y - 76, 4, CHY)
-
-
-def clockface(c, style, bg, ink, seed=0):
-    w = c.w
-    m = w / 2
-    c.rect(0, 0, w, w, bg)
-    c.ell(m, m, m * .97, m * .97, tone(bg, .02))
-    with c.soft(3):
-        c.ell(m, m + m * .15, m * .7, m * .7, al('#FFFFFF', .35))
-    for i in range(60):
-        a = tau * i / 60
-        l = .10 if i % 5 == 0 else .045
-        if style == 'dot':
-            if i % 5 == 0:
-                c.ell(m + sin(a) * m * .80, m - cos(a) * m * .80, 4 if i % 15 else 6, None, ink)
-        elif style != 'num' or i % 5:
-            c.line([(m + sin(a) * m * .90, m - cos(a) * m * .90), (m + sin(a) * m * (.90 - l), m - cos(a) * m * (.90 - l))], ink, 3 if i % 5 == 0 else 1.2)
-    if style in ('num', 'roman'):
-        lab = ['12', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'] if style == 'num' else ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI']
-        for i, t in enumerate(lab):
-            a = tau * i / 12
-            c.text(m + sin(a) * m * .70, m - cos(a) * m * .70, t, 'xiaowei', 15 if style == 'num' else 11, ink)
-    if style == 'moon':
-        c.moon(m, m + m * .36, 11, '#F2C75C', bg)
-        c.star(m - 22, m + 18, 4, '#F2C75C')
-        c.star(m + 20, m + 26, 3, '#F2C75C')
+        c.text(m, 114 + i * 24, t, 'longcang', 23, CH, maxw=w * .62)
+    c.text(m, 175, '喝完，就不怕三点了', 'kuaile', 23, CHB, maxw=w * .60)
+    c.line([(m - w * .25, 191), (m + w * .25, 190)], CHB, 1.6)
+    c.text(m - 12, 217, '680', 'kuaile', 38, CHY)
+    c.text(m + 40, 224, 'token', 'kuaile', 17, CH, 'lm')
+    # 杯子：夜空色只倒到一半，上半截是空玻璃
+    x, y = w * .155, h * .55
+    top, bot, rt, rb = y - 64, y + 86, 43, 32
+    half = lambda q: lerp(rt, rb, (q - top) / (bot - top))        # 这个高度上杯子的半宽
+    mid = (top + bot) / 2
+    c.poly([(x - rt, top), (x + rt, top), (x + rb, bot), (x - rb, bot)], '#35463F')
+    c.line([(x + 25, top - 30), (x + 11, mid)], CHP, 5)
+    for i in range(24):
+        a, z = lerp(mid, bot - 7, i / 24), lerp(mid, bot - 7, (i + 1) / 24) + .4
+        c.poly([(x - half(a) + 5, a), (x + half(a) - 5, a), (x + half(z) - 5, z), (x - half(z) + 5, z)], mix('#8FA8E8', '#39407E', i / 23))
+    c.ell(x, mid, half(mid) - 5, 7, '#FFFDF4')                    # 薄薄一层奶盖浮在一半的地方
+    c.ell(x - 9, mid - 1.5, 14, 4, '#FFFFFF')
+    c.star(x + 2, bot - 24, 10, CHY)
+    c.star(x - 13, mid + 24, 3.6, '#FFFFFF')
+    c.star(x + 13, mid + 36, 3.2, '#FFFFFF')
+    for k in (-1, 1):
+        c.line([(x + k * rt, top), (x + k * rb, bot)], CH, 2.6)
+    c.line([(x - rb, bot), (x + rb, bot)], CH, 4)
+    c.ell(x, top, rt, 6, None, CH, 2.2)
+    c.line([(x - half(top + 16) + 9, top + 16), (x - half(mid - 16) + 9, mid - 16)], al(CH, .55), 2.4)
+    c.moon(x - 30, y - 91, 13, CHY, '#30403B')
+    c.star(x + 50, y - 95, 5, CH)
+    c.star(x + 60, y - 74, 3.6, CHY)
 
 
 def poster(c, k):
@@ -969,34 +955,9 @@ def lounge(K):
             b.put(tube(smooth_path([(0, -.02, 0), (0, -.12, -.02), (0, -.15, .06)], 3), .009, 6, False), brass)
             b.put(cyl(.035, .03, 12, .004, bottom=True), brass, 0, -.15, .055)
             b.put(ball(.075, seg=14, rows=8), K.S.sw('#FFF0C4', k=.03), 0, -.15, .15)
-    # 一排停在三点的钟
-    faces = [('num', '#FBF4E2', INK, 'round', .20, '#7A4B34', '镜原'), ('line', '#33524A', '#F6EBD4', 'round', .155, BRASS, '东京'), ('roman', '#FFF9EC', '#4A3A34', 'oct', .19, '#3E2E2A', '巴黎'),
-             ('dot', '#E9785C', '#FFF6E4', 'round', .15, '#F6EBD4', '纽约'), ('moon', '#2B3A66', '#FFF0C8', 'round', .215, BRASS, '月球'), ('num', '#CFE0D2', '#2F5245', 'square', .16, '#5B8A70', '海底'), ('line', '#FFFDF4', '#B9543C', 'round', .18, '#B9543C', '这里')]
-    y = 2.0
-    for i, (st, bg, ink, shp, rr, fc, city) in enumerate(faces):
-        zc = 2.36 + (.05 if i % 2 else -.03)
-        with b.at(X0, y + rr, zc, face=90, name='钟'):
-            clock(K, st, bg, ink, shp, rr, fc, i)
-            board(K, K.cell('city%d' % i, 100, 40, lambda c, t=city: [c.rect(0, 0, 100, 40, '#EBC983', 3), c.rect(2.5, 2.5, 97.5, 37.5, None, 2, '#9C7434', 1.2), c.text(50, 20, t, 'xiaowei', 27, '#4A3420', sp=5)]), .28, .112, 0, 0, -.42 + (-.05 if i % 2 else .03), t=.010, edge='#C99A4A')
-        y += rr * 2 + .30
+    # 三十只停在三点的钟：这面墙挂满，拐过墙角到书架上方
+    clocks.hang(K, X0, D)
     r.spot('cafe_clocks', 'look', '停在三点的钟', -1.35, 3.0, 270)
-
-
-def clock(K, st, bg, ink, shp, rr, fc, i):
-    b, sw = K.b, K.sw
-    fcell = K.cell('clk%d' % i, 128, 128, lambda c: clockface(c, st, bg, ink))
-    n = {'round': 18, 'oct': 8, 'square': 4}[shp]
-    off = {'round': 0, 'oct': pi / 8, 'square': pi / 4}[shp]
-    k = {'round': 1, 'oct': 1.05, 'square': 1.32}[shp]
-    P = [(sin(-tau * q / n + off) * rr * k, cos(-tau * q / n + off) * rr * k) for q in range(n)]
-    Q = [(x * .84, z * .84) for x, z in P]
-    b.put(frame(P, Q, .055, .010), sw(fc), 0, -.055, 0)
-    g = prism(Q, .004, 0, side=False)
-    b.put(g, fcell, 0, -.030, 0)
-    hc = sw(ink)
-    b.put(box(.012, .004, rr * .60, 0, 'k'), hc, 0, -.036, -rr * .08)
-    b.put(box(.016, .004, rr * .44, 0, 'k'), hc, -rr * .068, -.041, 0, ry=90)
-    b.put(cyl(.010, .010, 8, .002), sw(BRASS), 0, -.036, 0, rx=90)
 
 
 def note_map(c):
@@ -1389,7 +1350,7 @@ def entry(K):
             b.put(box(.18, .11, .12, .012), sw('#C94F43'), 0, 0, 0)
             b.put(cyl(.035, .012, 12, .003), sw('#F6EBD4'), 0, -.055, .06, rx=90)
         with b.at(.20, -.13, 1.79):
-            clock_small(K)
+            cookietin(K)
         r.col(w + .04, d + .06, h + .05, 0, -d / 2)
         r.spot('cafe_bookshelf', 'item', '书架', 0, -.95, 0)
 
@@ -1408,14 +1369,11 @@ def globe(c):
             c.ell(x + rg.uniform(-10, 10), y + rg.uniform(-6, 6), rg.uniform(5, 11), rg.uniform(3, 7), rg.choice(['#8FBF7A', '#E3C97E']))
 
 
-def clock_small(K):
+def cookietin(K):
+    """书架上的小红饼干罐。"""
     b, sw = K.b, K.sw
-    b.put(cyl(.06, .05, 18, .008, bottom=True), {'t': K.cell('clk0', 128, 128, lambda c: None), '*': sw('#C94F43')}, 0, .025, .075, rx=90)
-    for s in (-1, 1):
-        b.put(ball(.022, .022, .015, 8, 4, z0=0), K.brass, s * .035, 0, .13, ry=s * 25)
-        b.put(cyl(.006, .03, 6, 0, top=False), K.brass, s * .035, 0, .0)
-    b.put(box(.006, .003, .036, 0), sw(INK), 0, -.028, .075)
-    b.put(box(.028, .003, .006, 0), sw(INK), .013, -.028, .073)
+    b.put(cyl(.052, .092, 12, 0), {'side': K.cell('cookietin', 160, 44, lambda c: [c.vgrad(0, 0, 160, 44, '#D8604F', '#B9443A'), c.rect(0, 5, 160, 7, '#F6E2B8'), c.rect(0, 37, 160, 39, '#F6E2B8'), c.text(80, 22, '曲奇', 'xiaowei', 20, '#FFF3D8')]), '*': sw('#C94F43')}, rz=-9)
+    b.put(cyl(.055, .018, 12, .005), sw('#E8CB7A', hi='#FFF3C8'), 0, 0, .088)
 
 
 # ------------------------------------------------------------------ 布局

@@ -9,7 +9,7 @@
   },
   "textures": {
    "ok": true,
-   "total_mb": 5.61,
+   "total_mb": 6.0,
    "limit_mb": 12,
    "bad_size": [],
    "unused": [],
@@ -57,7 +57,7 @@
     "cafe_atlas.png": [
      2048,
      2048,
-     797939
+     1164974
     ],
     "cafe_glow.png": [
      512,
@@ -97,7 +97,7 @@
     "ramen_atlas.png": [
      2048,
      2048,
-     651011
+     695548
     ],
     "ramen_glow.png": [
      512,
@@ -143,7 +143,7 @@
   },
   "blend": {
    "ok": true,
-   "mb": 7.61
+   "mb": 7.65
   },
   "preview": {
    "ok": true,
@@ -200,11 +200,11 @@
     "boutique.fbx": "5b80bdc8832345f4",
     "boutique.json": "b7f6bc2a2787c3d7",
     "boutique_col.fbx": "f2aecd587f066338",
-    "cafe.fbx": "10b800a59d473f67",
+    "cafe.fbx": "4e72d67087d28add",
     "cafe.json": "3bd2965c5e53a1c3",
     "cafe_col.fbx": "031f18611d6e66ff",
     "materials.json": "63617596efbd4bf3",
-    "ramen.fbx": "a9becc70276f3617",
+    "ramen.fbx": "9c7456f9e48b7187",
     "ramen.json": "ad9626ab96ef0c1f",
     "ramen_col.fbx": "7b976b4d92ad5283",
     "tex/arcade_atlas.png": "173e97a467ca0df1",
@@ -215,7 +215,7 @@
     "tex/boutique_atlas.png": "99132773d999f915",
     "tex/boutique_glow.png": "bafb123d65732ffc",
     "tex/brick.png": "ea29649ff5027f87",
-    "tex/cafe_atlas.png": "a0a69b4e055f8a73",
+    "tex/cafe_atlas.png": "4fd3645593a19014",
     "tex/cafe_glow.png": "1aac0e933ca69f04",
     "tex/carpet.png": "91571622052827a2",
     "tex/floor_herring.png": "36ec4cc5693f9b99",
@@ -223,7 +223,7 @@
     "tex/leaf.png": "03ae63112f862ae1",
     "tex/pixwall.png": "d68d951c51ad66ba",
     "tex/plaster.png": "4375c2a0071a3a23",
-    "tex/ramen_atlas.png": "0e954ce21c1190a0",
+    "tex/ramen_atlas.png": "5bc924903b960802",
     "tex/ramen_glow.png": "29e8ad355abf269f",
     "tex/sky.png": "1adc127c0c402173",
     "tex/steam.png": "055d308d5225a7f9",
@@ -619,7 +619,7 @@
     },
     "triangles": {
      "ok": true,
-     "total": 58771,
+     "total": 59934,
      "limit": 60000,
      "per_object": {
       "A_DoorL": 264,
@@ -628,7 +628,7 @@
       "A_Record": 116,
       "A_RoasterArm": 288,
       "Ceiling": 4728,
-      "V_0_0": 52415
+      "V_0_0": 53578
      }
     },
     "collider_triangles": {
@@ -890,7 +890,13 @@
        "cafe_date3",
        1.68
       ]
-     ]
+     ],
+     "clocks": 30,
+     "kinds": 30,
+     "closest_m": 0.43,
+     "half_cup": true,
+     "desk_clock_intruders": 0,
+     "desk_top_err_mm": 0.0
     }
    }
   },
@@ -1331,13 +1337,13 @@
     },
     "triangles": {
      "ok": true,
-     "total": 47781,
+     "total": 47892,
      "limit": 60000,
      "per_object": {
       "A_DoorL": 292,
       "A_DoorR": 292,
       "Ceiling": 4908,
-      "V_0_0": 42289
+      "V_0_0": 42400
      }
     },
     "collider_triangles": {
@@ -1502,7 +1508,7 @@
      "ok": true,
      "allowed": "不超过万分之二的视线（门扇和灯罩端头的细缝）",
      "rays": 62400,
-     "hits": 4,
+     "hits": 3,
      "where": [
       [
        "门/M_Ramen_WoodL",
@@ -1515,7 +1521,7 @@
       ],
       [
        "吊灯/M_Ramen_Props",
-       2,
+       1,
        [
         2.83,
         2.06,
@@ -1536,7 +1542,11 @@
     },
     "brief": {
      "ok": true,
-     "stools": 8
+     "stools": 8,
+     "rice": [],
+     "title": true,
+     "board_err_mm": 0.0,
+     "board_intruders": 0
     }
    }
   },

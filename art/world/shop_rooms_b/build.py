@@ -125,7 +125,8 @@ def stage_room(a):
     tx, ty, tw = TOP[rid]
     r.cam('top', (tx, ty, 30), (tx, ty, 0), 0, ortho=tw)
     info = dict(id=rid, name=r.name, cams=r.cams, mats=mats, tris=tris, by=by, used={k: ''.join(sorted(v)) for k, v in paint.USED.items() if v}, texts=sorted(set(paint.TEXTS)),
-                parts=[[q[0], q[1], bool(q[2]), q[3]] for q in r.b.parts], lamps=r.lay['lamps'], look=getattr(mod, 'LOOK', None), breads=sorted(getattr(sys.modules.get('food'), 'SHOWN', ())))
+                parts=[[q[0], q[1], bool(q[2]), q[3]] for q in r.b.parts], lamps=r.lay['lamps'], look=getattr(mod, 'LOOK', None), breads=sorted(getattr(sys.modules.get('food'), 'SHOWN', ())),
+                clocks=list(getattr(sys.modules.get('clocks'), 'HUNG', ())), slots=getattr(mod, 'SLOTS', {}))
     (WORK / f'{rid}.info.json').write_text(json.dumps(info, ensure_ascii=False), encoding='utf-8')
     np.savez_compressed(WORK / f'{rid}.parts.npz', **{o.name + '__part': o.part[o.own] for o in baked})
     root = bpy.data.objects.new(rid, None)
@@ -345,6 +346,9 @@ def rebuild():
     return dict(ok=not diff, files=len(one), different=diff, sha256={k: v[:16] for k, v in one.items()})
 
 
+KEEP = {'kuaile': '大'}      # 眼下没有哪里在写，但 FreeType 拿它当微调字形的参照，去掉后别的房间里同一种字体的字会差出半个像素
+
+
 def stage_fonts():
     """按五间实际用到的字抠子集，放进 fonts/。"""
     import bpy  # noqa: F401  先载入它，mathutils 才在
@@ -355,6 +359,8 @@ def stage_fonts():
     for r in ROOMS:
         for k, v in json.loads((WORK / f'{r}.info.json').read_text(encoding='utf-8'))['used'].items():
             use.setdefault(k, set()).update(v)
+    for k, v in KEEP.items():
+        use[k].update(v)
     paint.FONT_DIR.mkdir(exist_ok=True)
     for q in list(paint.FONT_DIR.glob('*.ttf')) + list(paint.FONT_DIR.glob('*.otf')):
         q.unlink()
