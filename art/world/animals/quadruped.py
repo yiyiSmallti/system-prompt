@@ -423,6 +423,11 @@ def body_weights(A, body, rig, J):
     b = np.clip(smooth_w({'a': b}, F, 3, .5)['a'], 0, 1); W = {q: w * (1 - b) for q, w in W.items()}; W['breath'] = b
     return limit4(W)
 
+def eye_light(A, M, keep=.30):
+    """眼睛附近皮肤的遮蔽只留三成，眼皮取旁边皮肤的亮度。"""
+    q = np.c_[np.abs(M.V[:, 0]), M.V[:, 1:]]; d = np.linalg.norm(q - A.eye.c, axis=1) / A.eye.R; k = sstep(2.6, 1.5, d) * (M.PI == 0) * (1 - keep); M.R = M.R + (1 - M.R) * k; b = M.PI == 0; tr = cKDTree(q[b])
+    for i, p in enumerate(M.parts):
+        if p.name.startswith('lid'): m = M.PI == i; t = p.tp; dd, j = tr.query(np.c_[np.abs(t[:, 0]), t[:, 1:]], 6); M.R[m] = M.R[b][j].mean(1)
 # ------------------------------------------------------------------ 贴图
 def paint_quad(A, M, kind, path, ss=2):
     if not hasattr(M, 'tx') or M.tx[1] != ss: M.texels(ss)
@@ -445,8 +450,13 @@ def collar(A, M, path, ss=2):
     V = np.stack([c + ax * o + D * r[:, None] for o, r in sec], 1).reshape(-1, 3); F = [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k)]
     N = vnormals(V, F); out = (N * np.repeat(D, k, 0)).sum(1).mean() > 0; F = F if out else [f[::-1] for f in F]; N = N if out else -N; uv = np.stack([np.repeat(np.minimum(th, 2 * np.pi - th) / np.pi, k), np.tile(np.arange(k) / (k - 1), n)], 1)
     kd = cKDTree(M.V[M.PI == 0]); idx = np.where(M.PI == 0)[0]; names = [b for b in ('spine2', 'chest', 'neck1', 'neck2', 'head') if b in M.W]; WA = np.stack([M.W[b][idx] for b in names], 1)
-    def wt(P, q=8): d, j = kd.query(P, q); w = 1 / (d + .002); return (WA[j] * w[..., None]).sum(1) / w.sum(1)[:, None]
-    w = wt(c + D * rm[:, None]); w = ndimage.gaussian_filter1d(w, 1.2, axis=0, mode='wrap'); w /= w.sum(1)[:, None]; band = Part(V, F, 'band', N, uvp=uv, W={b: np.repeat(w[:, i], k) for i, b in enumerate(names)}, island=[int(f[0] // k >= n // 2) * 2 + int(f[0] % k == k - 1) for f in F], line=.6)
+    TB = M.T[M.PI[M.T[:, 0]] == 0]; bvh = BVHTree.FromPolygons([tuple(v) for v in M.V], [tuple(map(int, t)) for t in TB]); full = np.zeros((len(M.V), len(names))); full[idx] = WA
+    def wt(P):
+        out = []
+        for p in P:
+            q, _, t, _ = bvh.find_nearest(Vector(p)); t = TB[t]; A3 = np.stack([M.V[t[1]] - M.V[t[0]], M.V[t[2]] - M.V[t[0]]], 1); b = np.linalg.lstsq(A3, np.array(q) - M.V[t[0]], rcond=None)[0]; b = np.clip([1 - b.sum(), *b], 0, 1); out.append((full[t] * b[:, None]).sum(0) / b.sum())
+        out = np.array(out) + 1e-9; return out / out.sum(1)[:, None]
+    w = np.stack([wt(c + ax * o + D * r[:, None]) for o, r in ((-H, rb), (0, rm), (H, rt))], 1); w = ndimage.gaussian_filter1d(w, .7, axis=0, mode='wrap'); wv = np.stack([lerp(w[:, 0], w[:, 1], min(1, (o + H) / H)) if o <= 0 else lerp(w[:, 1], w[:, 2], o / H) for o, _ in sec], 1).reshape(-1, len(names)); w = w[:, 1]; band = Part(V, F, 'band', N, uvp=uv, W=limit4({b: wv[:, i] for i, b in enumerate(names)}), island=[int(f[0] // k >= n // 2) * 2 + int(f[0] % k == k - 1) for f in F], line=.6)
     parts = [band]; f0 = D[0]; P0 = c + f0 * (rm[0] + .0030)
     def ball(ct, r, name, sq=1., seg=12, rings=8):
         vs, us = [], []
@@ -473,6 +483,8 @@ class Mover:
         for k, b, B in (('F', 'paw_L', s.A.ballF), ('H', 'toe_L', s.A.ballH)):
             q = M.V[(M.PI == 0) & (M.W[b] > .5) & (M.V[:, 2] < .034 * s.A.pk)] - V3(*B); a = np.radians(np.linspace(-60, 110, 341)); h = np.array([-(q[:, 1] * math.sin(x) + q[:, 2] * math.cos(x)).min() for x in a])
             c = np.r_[0, np.cumsum((h[1:] + h[:-1]) / 2 * np.diff(a))]; s.roll[k] = (np.degrees(a), h, -(c - np.interp(0, a, c)))
+        T, A = s.h['toe_L'], s.h['foot_L']; q = (M.PI == 0) & (M.W['foot_L'] > .30) & (M.V[:, 2] < A[2] + .012 * s.k) & (M.V[:, 1] > T[1] - .002 * s.k); s.heel = (M.V[q] - T, M.W['foot_L'][q], M.W['toe_L'][q])
+    def heel_z(s, Tt, Rm, Rt, sg): q, w, v = s.heel; q = q * V3(sg, 1, 1); u = np.clip(1 - w, 0, 1); return float((Tt[2] + (q @ Rm.T)[:, 2] * (1 - u) + (q @ Rt.T)[:, 2] * u).min())
     def contact(s, k, p): a, h, y = s.roll[k]; return float(np.interp(p, a, h)), float(np.interp(p, a, y))
     def new(s): s.P = {}; return s
     def r(s, b, x=0, y=0, z=0):
@@ -518,10 +530,19 @@ class Mover:
         gd = B[2] < .0006 if gd is None else gd
         sg = 1 if sd == '_L' else -1; h = s.h; H0, K, A, T = [h[n + sd] for n in ('thigh', 'shin', 'foot', 'toe')]; B0 = V3(*s.A.ballH) * V3(sg, 1, 1); Gh = s.M['hips'][:3, :3]; Hp = s.at('hips', H0)
         Rt = eul(pitch, roll * sg, yaw * sg); Tt = np.asarray(B, float) - Rt @ (B0 - T); a, b, c = K - H0, A - K, T - A; pl = unit(V3(pole[0] * sg, pole[1], pole[2]))
-        if foot is None: Rf = rot('x', flex); a2 = a + Rf @ c; tg = Tt
-        else: Rm = aim(c, V3(1, 0, 0), V3(foot[0] * sg, foot[1], foot[2]), V3(1, 0, 0)); a2 = a; tg = Tt - Rm @ c
-        da, db, m = ik2(Hp, tg, a2, b, pl); s.miss = max(s.miss, m if gd else 0); u0 = unit(a2 + b); n0 = np.cross(perp(a2, u0), u0); u = unit(tg - Hp); n = np.cross(perp(pl, u), u); R1 = aim(a2, n0, da, n); R2 = aim(b, n0, db, n)
-        if foot is None: Rm = R1 @ Rf
+        def solve(fx, fz):
+            if foot is None: Rf = rot('x', fx); a2 = a + Rf @ c; tg = Tt
+            else: Rm = aim(c, V3(1, 0, 0), V3(foot[0] * sg, foot[1], fz), V3(1, 0, 0)); a2 = a; tg = Tt - Rm @ c
+            da, db, m = ik2(Hp, tg, a2, b, pl); u0 = unit(a2 + b); n0 = np.cross(perp(a2, u0), u0); u = unit(tg - Hp); n = np.cross(perp(pl, u), u); R1 = aim(a2, n0, da, n); R2 = aim(b, n0, db, n); Rm = R1 @ Rf if foot is None else Rm; return R1, R2, Rm, m, s.heel_z(Tt, Rm, Rt, sg)
+        fx, fz = flex, foot[2] if foot is not None else 0.; q = solve(fx, fz)
+        if gd and q[4] < -.0002:   # 逐步抬脚跟，直到不穿地
+            for _ in range(14):
+                q1 = solve(fx + 1.2, fz - .015)
+                if q1[4] <= q[4]: q1 = solve(fx - 1.2, fz - .015); fx -= 1.2
+                else: fx += 1.2
+                fz -= .015; q = q1
+                if q[4] >= -.0002: break
+        R1, R2, Rm, m, _ = q; s.miss = max(s.miss, m if gd else 0)
         s.P['thigh' + sd] = dict(r=Gh.T @ R1); s.P['shin' + sd] = dict(r=R1.T @ R2); s.P['foot' + sd] = dict(r=R2.T @ Rm); s.P['toe' + sd] = dict(r=Rm.T @ Rt); return m
     def stand(s, F=(0, 0), H=(0, 0)):
         for sd, sg, i in (('_L', 1, 0), ('_R', -1, 1)): s.front(sd, V3(*s.A.ballF) * V3(sg, 1, 1) + V3(0, F[i], 0)); s.hind(sd, V3(*s.A.ballH) * V3(sg, 1, 1) + V3(0, H[i], 0))
@@ -608,7 +629,7 @@ class CatMoves:
         m = s.m.new(); T = 13 / FPS; f = math.cos(2 * math.pi * (t - .02)); g = math.cos(2 * math.pi * (t - .27)); z = -.007 + .013 * math.cos(4 * math.pi * (t - .385))
         m.t('hips', 0, -.014 * f - .004, z - .004 * f); m.spine(x=(-15 * f + 5 * g, 7 * f, 9 * f, 7 * f - 2 * g, -7 * f - 5 - 2 * g, -4 * f - 2, 3 * f + 6 - 1.5 * g)); m.ears(x=-20 - 4 * g); m.breath(0); m.lids(0); m.fk()
         m.tail([(4 * wave(t, 1, -.1 * i), (16, 22, 20, 14, 8, 4)[i] + 9 * math.cos(2 * math.pi * (t - .25 - .07 * i))) for i in range(6)])
-        s.gait(t, T, .160, .20, {'H_L': .00, 'H_R': .075, 'F_R': .47, 'F_L': .565}, (.044, .040), dict(scap=0, yF=RF, yH=RH, F=dict(roll=.60, toe=42, fold=78, over=.8, land=0), H=dict(roll=.60, toe=42, fold=70, over=.9, land=0))); s.pace['run'] = s.pace_now; return m
+        s.gait(t, T, .172, 3 / 13, {'H_L': 0., 'H_R': 1 / 13, 'F_R': 6 / 13, 'F_L': 7 / 13}, (.044, .040), dict(scap=0, yF=RF, yH=RH, F=dict(roll=.60, toe=42, fold=78, over=.8, land=0), H=dict(roll=.60, toe=42, fold=70, over=.9, land=0))); s.pace['run'] = s.pace_now; return m
     def table(s): return dict(idle=(120, 1, s.idle), sit=(120, 1, s.sit), groom=(72, 1, s.groom), sleep=(90, 1, s.sleep), walk=(18, 1, s.walk), run=(13, 1, s.run), stretch=(84, 0, s.stretch), meow=(42, 0, s.meow), pet=(60, 1, s.pet))
 
 class DogMoves(CatMoves):
@@ -646,5 +667,5 @@ class DogMoves(CatMoves):
     def run(s, t):
         m = s.m.new(); T = 14 / FPS; f = math.cos(2 * math.pi * (t - .02)); g = math.cos(2 * math.pi * (t - .27)); z = -.013 + .016 * math.cos(4 * math.pi * (t - .385)); m.t('hips', 0, -.014 * f - .004, z - .004 * f)
         m.spine(x=(-13 * f + 5 * g, 6 * f, 8 * f, 6 * f - 2 * g, -6 * f - 4 - 2 * g, -4 * f - 2, 3 * f + 5 - 1.5 * g)); m.ears(x=-20 - 7 * g); m.breath(0); s.pant(t, 13, 1); m.lids(.12); s.wagt(t, 5, 1, 6 * g); m.fk()
-        s.gait(t, T, .250, .21, {'H_L': .00, 'H_R': .075, 'F_R': .47, 'F_L': .565}, (.068, .062), dict(yF=RF2, yH=RH2, sw=1.2, F=dict(roll=.60, toe=42, fold=78, over=.8, land=0), H=dict(roll=.60, toe=42, fold=70, over=.9, land=0))); s.pace['run'] = s.pace_now; return m
+        s.gait(t, T, .258, 3 / 14, {'H_L': 0., 'H_R': 1 / 14, 'F_R': 7 / 14, 'F_L': 8 / 14}, (.068, .062), dict(yF=RF2, yH=RH2, sw=1.2, F=dict(roll=.60, toe=42, fold=78, over=.8, land=0), H=dict(roll=.60, toe=42, fold=70, over=.9, land=0))); s.pace['run'] = s.pace_now; return m
     def table(s): return dict(idle=(120, 1, s.idle), sit=(120, 1, s.sit), walk=(22, 1, s.walk), run=(14, 1, s.run), wag=(40, 1, s.wag), bark=(36, 0, s.bark), sniff=(80, 1, s.sniff))

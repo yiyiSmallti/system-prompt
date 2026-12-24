@@ -126,7 +126,8 @@ def one(id):
         if c['loop'] and d > 2e-5: bad(n, '首尾帧不一致 (mm)', d * 1000)
         q['lowest_mm'] = round(float(W[..., 1].min()) * 1000, 2); st = np.linalg.norm(W[:, E[ok, 0]] - W[:, E[ok, 1]], axis=2) / L0[ok]; sm = st.max(0); q['stretch'] = round(float(np.quantile(sm, .999)), 2); worst = np.argsort(-sm)[:8]; q['worst'] = sorted({'/'.join(sorted({nm[dom[a]], nm[dom[b]]})) for a, b in E[ok][worst]})
         q['step_max_mm'] = round(float(np.linalg.norm(np.diff(W, axis=0), axis=2).max()) * 1000, 1)
-        if n in cat.get('pace', {}):
+        if n == 'swim': q['pace'] = cat['pace'][n]   # 水里、空中游的没有落脚点，不查打滑
+        elif n in cat.get('pace', {}):
             v = cat['pace'][n]; D = np.diff(W, axis=0); con = (W[:-1, :, 1] < .0012) & (W[1:, :, 1] < .0012); e = np.linalg.norm(D - V3(0, 0, -v / FPS), axis=2)[con]
             q['pace'] = v; q['contact_samples'] = int(con.sum()); q['slip_mm_per_frame'] = [round(float(np.median(e)) * 1000, 3), round(float(np.quantile(e, .95)) * 1000, 3)]; q['frames_with_contact'] = int(con.any(1).sum())
             if con.sum() < 20 or np.quantile(e, .95) > .0015: bad(n, '脚打滑 (mm/帧)', q['slip_mm_per_frame'], '接触样本', int(con.sum()))

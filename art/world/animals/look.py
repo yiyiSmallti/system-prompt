@@ -73,10 +73,10 @@ def shoot(path, w, h, samples=12):
     sc = bpy.context.scene; sc.render.resolution_x, sc.render.resolution_y = w, h; sc.render.resolution_percentage = 100; sc.eevee.taa_render_samples = samples
     ext = os.path.splitext(path)[1].lower(); sc.render.image_settings.file_format = 'JPEG' if ext == '.jpg' else 'PNG'; sc.render.image_settings.quality = 92
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True); sc.render.filepath = path; bpy.ops.render.render(write_still=True)
-def label(path, items, size=22, out=None):
+def label(path, items, size=22, out=None, fill=(64, 52, 78)):
     from PIL import Image, ImageDraw, ImageFont
     im = Image.open(path).convert('RGB'); d = ImageDraw.Draw(im)
     fp = next((p for p in ('/usr/share/fonts/opentype/noto/NotoSansCJK-Medium.ttc', '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc') if os.path.exists(p)), None)
     for x, y, t, *o in items:
-        f = ImageFont.truetype(fp, o[0] if o else size, index=2) if fp else ImageFont.load_default(); d.text((x, y), t, fill=(64, 52, 78), font=f)
+        f = ImageFont.truetype(fp, o[0] if o else size, index=2) if fp else ImageFont.load_default(); d.text((x, y), t, fill=fill, font=f)
     im.save(out or path, quality=92)
