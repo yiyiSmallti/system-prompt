@@ -45,6 +45,20 @@ def i_drum(a, x, y, s, c, b): a.line([(x + s * .12, y + s * .92), (x + s * .5, y
 def i_skew(a, x, y, s, c, b): a.line([(x + s * .06, y + s * .94), (x + s * .94, y + s * .06)], '#E8C07A', s * .05); [a.circ(x + s * (.30 + k * .20), y + s * (.70 - k * .20), s * .125, col) for k, col in enumerate((c, lit(c, .35), c))]
 def i_mask(a, x, y, s, c, b): a.poly(P(smooth([(.10, .06), (.32, .24), (.68, .24), (.90, .06), (.92, .50), (.70, .82), (.5, .96), (.30, .82), (.08, .50)]), x, y, s), c); [a.line([(x + s * (.5 + q * .10), y + s * .52), (x + s * (.5 + q * .30), y + s * .42)], b, s * .06) for q in (-1, 1)]; a.circ(x + s * .5, y + s * .78, s * .05, b)
 def i_chip(a, x, y, s, c, b): [a.rect(x + s * (.18 + .16 * k), y + s * .04, x + s * (.24 + .16 * k), y + s * .96, c) for k in range(5)]; a.rect(x + s * .08, y + s * .16, x + s * .92, y + s * .84, c, s * .05); a.rect(x + s * .26, y + s * .32, x + s * .74, y + s * .68, b)
+def hand(a, x0, y0, x1, y1, s, c, seed=1, f='cursive', gap=0.):
+    """手写的一行：每个字的大小、高低、歪斜都差一点。"""
+    USED[f] |= set(s); r = np.random.default_rng(seed); n = len(s); size = y1 - y0
+    for _ in range(12):
+        F = font(f, size * SS); ws = [F.getlength(ch) / SS for ch in s]; tot = sum(ws) + gap * size * (n - 1); q = min((x1 - x0) / tot, (y1 - y0) / (size * .94), 1.6)
+        if .985 < q < 1.03: break
+        size *= q
+    x = (x0 + x1) / 2 - tot / 2
+    for ch, w in zip(s, ws):
+        m = Image.new('L', (int(size * SS * 2),) * 2, 0); ImageDraw.Draw(m).text((m.width / 2, m.height / 2), ch, font=font(f, size * SS * r.uniform(.95, 1.07)), fill=255, anchor='mm'); m = m.rotate(r.uniform(-4.5, 4.5), Image.BICUBIC)
+        M = Image.new('L', a.im.size, 0); M.paste(m, (int((x + w / 2) * SS - m.width / 2), int(((y0 + y1) / 2 + r.uniform(-.035, .035) * size) * SS - m.height / 2))); a.im.paste(Image.new('RGBA', a.im.size, (*rgb(c)[:3], 255)), (0, 0), M); x += w + gap * size
+    a.d = ImageDraw.Draw(a.im)
+
+
 def i_ball(a, x, y, s, c, b): a.circ(x + s * .5, y + s * .42, s * .37, c); a.circ(x + s * .38, y + s * .30, s * .10, '#FFFFFF'); a.poly([(x + s * .22, y + s * .78), (x + s * .78, y + s * .78), (x + s * .90, y + s * .96), (x + s * .10, y + s * .96)], b); star(a, x + s * .60, y + s * .52, s * .12, '#FFE9A8', 4, .3)
 def i_ring(a, x, y, s, c, b): [a.circ(x + s * u, y + s * v, s * .26, None, k, s * .09) for u, v, k in ((.32, .36, c), (.68, .36, b), (.5, .66, '#F8D45E'))]
 def i_potato(a, x, y, s, c, b): a.poly(P(smooth([(.04, .52), (.20, .24), (.52, .16), (.84, .26), (.98, .50), (.80, .74), (.46, .82), (.16, .74)]), x, y, s), c); a.poly(P(smooth([(.40, .24), (.60, .22), (.66, .50), (.52, .74), (.38, .66)]), x, y, s), '#F6B957')
@@ -129,7 +143,11 @@ def signs():
     a = Art(400, 96, '#F8CBD6'); [a.rect(x, 0, x + 20, 96, '#FBE1E6') for x in range(0, 400, 40)]; i_ring(a, 10, 8, 80, '#D9493E', '#5189CC'); a.fit(98, 10, 390, 64, '百发一中套圈', 'cute', '#A63C5C', .02); a.fit(130, 70, 360, 86, '套中就拿走', 'hei', '#5A3F70', .24); A.put('s_ring', a)
     a = Art(380, 96, '#3A3460'); i_mask(a, 10, 9, 78, '#FFFDF6', '#D9493E'); a.fit(98, 12, 368, 84, '千面面具', 'wei', '#FFE9A8', .10); frame(a, 380, 96, '#D9493E', 4, 2.4); A.put('s_mask', a)
     a = Art(440, 100, '#1E2B33'); [a.line([(0, y), (440, y)], '#243640', 1) for y in range(0, 100, 5)]; a.rect(4, 4, 436, 96, None, 4, '#3FBF7F', 2); a.text(16, 24, '> 收购 出售 续命', 'hei', 15, '#3FBF7F', 'lm'); a.fit(16, 38, 330, 90, '二手算力', 'fat', '#7CF2B0', .10); i_chip(a, 346, 14, 74, '#3FBF7F', '#1E2B33'); A.put('s_chip', a)
-    a = Art(420, 112, '#4A3A80'); [star(a, x, y, r, '#FFE9A8', 4, .3) for x, y, r in ((20, 22, 7), (402, 20, 9), (396, 92, 6), (24, 92, 8), (210, 9, 5))]; a.rect(6, 6, 414, 106, None, 14, '#C9A0F0', 2); i_ball(a, 32, 18, 76, '#B9A0F4', '#F4CE72'); a.fit(116, 16, 396, 76, '提示词占卜', 'wei', '#FFF3D0', .06); a.fit(134, 82, 380, 98, '心诚则灵 幻觉自负', 'hei', '#E6B8F8', .06); A.put('s_oracle', a)
+    # 占卜摊：摊主自己写的布招牌（深底浅字，夜里自发光才看得清），和一部旧手机的正面（黑边、听筒、圆键、亮屏）
+    a = Art(420, 112, '#40327A'); a.rect(0, 0, 420, 5, '#56459A'); a.rect(0, 107, 420, 112, '#56459A'); a.line([(9, 11), (120, 8.6), (260, 10.4), (411, 8.8), (409.6, 58), (411, 102), (270, 103.6), (130, 101.8), (9.4, 103.4), (10.6, 56), (9, 11)], '#A98BE6', 2.2)
+    hand(a, 48, 12, 372, 72, '提示词占卜', '#FFF3D0', 4, gap=.05); a.line([(66, 75.4), (170, 73.4), (268, 75.6), (356, 73.6)], '#F2A65A', 2.6); hand(a, 88, 77, 332, 103, '问得好，答得准', '#FFD27A', 9, gap=.06); [star(a, x, y, r, c, 4, .3) for x, y, r, c in ((30, 34, 13, '#F2A65A'), (392, 40, 15, '#C9A0F0'), (374, 86, 8, '#F2A65A'), (46, 84, 8, '#C9A0F0'))]; A.put('s_oracle', a)
+    a = Art(72, 144, '#26242E'); a.rect(29, 6, 43, 8.6, '#4B4957', 1); a.rect(5, 14, 67, 124, '#3E86CC'); a.rect(5, 14, 67, 27, '#234E8C'); a.text(9, 20.6, '提示词', 'hei', 8.4, '#FFFFFF', 'lm'); a.rect(56, 18, 63, 23, None, 0, '#FFFFFF', .8); a.rect(57, 19.2, 58.6, 21.8, '#FFD27A'); a.rect(9, 35, 60, 80, '#F4FBF7', 6); a.poly([(9, 70), (9, 86), (20, 78)], '#F4FBF7'); a.text(34.5, 48, '想问', 'hei', 18, '#17142E'); a.text(37, 68, '什么？', 'hei', 15, '#17142E')
+    a.rect(9, 104, 63, 119, '#D6EAFB', 5); a.rect(14, 107.5, 16.6, 115.5, '#17142E'); a.circ(36, 134, 6.4, '#4B4957'); a.circ(36, 134, 4.6, '#26242E'); [a.line(q, '#CFE6FA', .9) for q in ([(67, 84), (56, 90), (59, 97), (48, 101)], [(56, 90), (47, 88)])]; A.put('ph_ask', a)
     H('s_oden', 2.1, .46, '咕嘟关东煮', 'navy', 'brush', 'bowl', d=d, ic='#FFFDF6'); 
     a = Art(330, 92, '#CDEBDA'); i_wheel(a, 8, 8, 76, '#F4775F', '#fff'); a.fit(94, 12, 320, 80, '呼呼风车', 'cute', '#2F6A56', .06); a.rect(0, 0, 330, 5, '#3FBF7F'); a.rect(0, 87, 330, 92, '#3FBF7F'); A.put('s_wheel', a)
     H('s_lamp', 2.2, .48, '千盏花灯', 'red', 'brush', 'lant', d=d, ic='#FFD078'); a = Art(230, 74, '#B8363A'); a.fit(10, 8, 220, 66, '冰糖葫芦', 'brush', '#FFF3D6', .06); frame(a, 230, 74, '#F4CE72', 3, 2); A.put('s_haw', a)

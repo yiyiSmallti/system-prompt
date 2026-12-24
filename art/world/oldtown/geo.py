@@ -425,6 +425,9 @@ class Geo:
     def cquad(self, p0, p1, p2, p3, name='C_static'):
         self.col.append((name, np.array([p0, p1, p2, p3], float) @ self.M[:3, :3].T + self.M[:3, 3], np.array([[0, 1, 2], [0, 2, 3]])))
 
+    def ctri(self, p0, p1, p2, name='C_static'):
+        self.col.append((name, np.array([p0, p1, p2], float) @ self.M[:3, :3].T + self.M[:3, 3], np.array([[0, 1, 2]])))
+
     def cwall(self, P, h, z=None, name='C_static'):
         """沿折线的竖直薄墙（双面）。P 为局部 (x,y[,z])。"""
         P = np.asarray(P, float)

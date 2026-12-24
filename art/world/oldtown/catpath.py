@@ -86,7 +86,7 @@ def ironstair(g, L_):
 
 def roofdeck(g, L_):
     """屋顶平台：在录像带店自己的坐标里。"""
-    z = TOPZ; S = D('plank'); x0, x1, y0, y1, zd = -2.55, 1.15, .42, 3.55, z + .30
+    z = TOPZ; S = D('plank'); x0, x1, y0, y1, zd = -2.55, 1.15, .42, 3.50, z + .30     # 平台外 (-1.89, 4.33) 周围 0.8 米留空：剧情里三只猫守着一只箱子
     g.boxes([[x0, y0, z, x1, y1, zd - .04]], D('beam_d'), 'xXyY'); n = 9; w = (x1 - x0) / n; [g.quad((x0 + w * i + .008, y0 - .02, zd), (x0 + w * (i + 1) - .008, y0 - .02, zd), (x0 + w * (i + 1) - .008, y1 + .02, zd), (x0 + w * i + .008, y1 + .02, zd), S) for i in range(n)]; g.quad((x0, y0, zd - .03), (x1, y0, zd - .03), (x1, y1, zd - .03), (x0, y1, zd - .03), D('beam_d'), ao=.6); g.boxes([[-1.1, y1 + .02, z, .4, y1 + .36, z + .15]], D('beam_w'), 'xXyYZ')
     # 长椅、猫屋、花盆、小桌
     bench(g, -.7, .72, zd, 1.7, .34, .42); g.boxes([[-2.45, 2.35, zd, -1.75, 3.05, zd + .55]], D('warm'), 'xXyY'); gable(g, -2.52, -1.68, 2.3, 3.1, zd + .55, 32, ov=.10, os_=.08, col='brick', wood=D('beam_w'), q=0, vent=False)
@@ -99,11 +99,11 @@ def roofdeck(g, L_):
     X = np.linspace(-2.35, -.55, 8); g.tube([(-2.5, 5.35, z), (-2.5, 5.35, z + 1.55)], .025, 5, D('beam_w')); g.tube([(-.4, 5.35, z), (-.4, 5.35, z + 1.55)], .025, 5, D('beam_w')); g.tube([(-2.5, 5.35, z + 1.48), (-.4, 5.35, z + 1.48)], .010, 3, P('straw')); SF = F('gold2'); u0, v0, u1, v1 = SF.r
     for i, x in enumerate(X): zz = z + 1.32; [g.add([(x - .045, 5.35 + f * .004, zz - .11), (x + .045, 5.35 + f * .004, zz - .11), (x + .045, 5.35 + f * .004, zz + .11), (x - .045, 5.35 + f * .004, zz + .11)], [[0, 1, 2, 3]] if f < 0 else [[3, 2, 1, 0]], [[(u1, v0), (u1, v1), (u0, v1), (u0, v0)]] if f < 0 else [[(u0, v0), (u0, v1), (u1, v1), (u1, v0)]], SF.mat, wind=.15) for f in (-1, 1)]; g.tube([(x, 5.35, zz + .10), (x, 5.35, z + 1.48)], .004, 3, P('straw'))
     # 四角灯杆和灯泡
-    C = [(-2.55, .30), (2.45, .30), (2.45, 4.9), (-2.55, 4.4)]; [g.tube([(x, y, z), (x, y, z + 2.45)], .028, 5, D('beam_w')) for x, y in C]; [bulbline(g, (*C[i], z + 2.40), (*C[j], z + 2.40), 5, .22, ('bulb', 'orange')) for i, j in ((0, 1), (1, 2), (2, 3), (3, 0))]; L_.lamp(g, (0, 1.6, z + 2.0), '#FFC987', 6.5, 'lantern'); lantern(g, 2.45, .62, z + 2.20, .16, .38, 'ln_fu', 9, tassel=True)
+    C = [(-2.55, .30), (2.45, .30), (2.45, 4.9), (-2.55, 5.75)]; [g.tube([(x, y, z), (x, y, z + 2.45)], .028, 5, D('beam_w')) for x, y in C]; [bulbline(g, (*C[i], z + 2.40), (*C[j], z + 2.40), 5, .22, ('bulb', 'orange')) for i, j in ((0, 1), (1, 2), (2, 3), (3, 0))]; L_.lamp(g, (0, 1.6, z + 2.0), '#FFC987', 6.5, 'lantern'); lantern(g, 2.45, .62, z + 2.20, .16, .38, 'ln_fu', 9, tassel=True)
     g.tube([(2.45, .30, z + 2.26), (2.45, .66, z + 2.26)], .012, 4, P('iron')); antenna(g, -2.3, 6.2, z, 2.1); water_tank(g, .35, 5.9, z, 'steel'); board(g, 2.05, 6.80, z + .62, .60, 'rd_cat', None, rz=math.pi)
-    L_.spot(g, 'cat_roof_item', 'item', '猫道尽头的铁盒', (.10, 2.75, zd)); L_.spot(g, 'cat_roof', 'cat', '屋顶的猫', (-1.15, 2.95, zd + .11), 0); L_.spot(g, 'roof_view', 'sit', '录像带店屋顶的长椅', (-.55, .72, zd + .42), 0)
+    L_.spot(g, 'cat_roof_item', 'item', '猫道尽头的铁盒', (.10, 2.75, zd)); L_.spot(g, 'roof_view', 'sit', '录像带店屋顶的长椅', (-.55, .72, zd + .42), 0)
     for a, b in (((-2.66, .14), (2.66, .14)), ((-2.66, .14), (-2.66, 6.86)), ((2.66, .14), (2.66, 6.86)), ((-2.66, 6.86), (GAP[0], 6.86)), ((GAP[1], 6.86), (2.66, 6.86))): g.cwall([(*a, z), (*b, z)], 1.45)
-    g.cquad((x0 - .02, y0, zd), (x1, y0, zd), (x1, y1, zd), (x0 - .02, y1, zd)); g.cquad((x0, y1, zd), (x1, y1, zd), (x1, y1 + .62, z), (x0, y1 + .62, z)); g.cquad((x1, y0, zd), (x1, y0, z), (x1, y1, z), (x1, y1, zd)); g.cbox(-1.55, .5, zd, .15, .92, zd + .46); g.cbox(-2.55, 2.28, zd, -1.66, 3.12, zd + .9); g.cbox(.45, 1.25, zd, 1.05, 1.85, zd + .7); g.cbox(-.3, 5.2, z, 1.0, 6.6, z + 1.8); g.cbox(-2.6, 5.25, z, -.3, 5.45, z + 1.5)
+    g.cquad((x0 - .02, y0, zd), (x1, y0, zd), (x1, y1, zd), (x0 - .02, y1, zd)); xr = -1.08; g.cquad((xr, y1, zd), (x1, y1, zd), (x1, y1 + .62, z), (xr, y1 + .62, z)); g.ctri((xr, y1, zd), (xr, y1 + .62, z), (xr, y1, z)); g.cquad((xr, y1, zd), (xr, y1, z), (x0 - .02, y1, z), (x0 - .02, y1, zd)); g.cquad((x1, y0, zd), (x1, y0, z), (x1, y1, z), (x1, y1, zd)); g.cbox(-1.55, .5, zd, .15, .92, zd + .46); g.cbox(-2.55, 2.28, zd, -1.66, 3.12, zd + .9); g.cbox(.45, 1.25, zd, 1.05, 1.85, zd + .7); g.cbox(-.3, 5.2, z, 1.0, 6.6, z + 1.8); g.cbox(-2.6, 5.25, z, -.3, 5.45, z + 1.5)
 
 
 def colliders(g):

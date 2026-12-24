@@ -334,7 +334,8 @@ def st_chip(g, L_):
     # 显示器墙
     g.boxes([[-2.0, 1.95, z, 2.0, 2.5, z + .04] for z in (.75, 1.32)] , D('plank'), 'yzZ'); [post(g, x, y, 0, 1.36, M_, .022) for x in (-1.98, 0, 1.98) for y in (1.97, 2.48)]
     for k, (x, z, s, sc) in enumerate(((-1.62, .79, .56, 'crt0'), (-1.0, .79, .50, 'prompt'), (-.42, .79, .54, 'crt1'), (.20, .79, .50, 'crt0'), (.86, .79, .60, 'prompt'), (1.55, .79, .54, 'crt1'), (-1.45, 1.36, .54, 'prompt'), (-.80, 1.36, .58, 'crt1'), (.62, 1.36, .56, 'crt0'), (1.28, 1.36, .52, 'prompt'))): crt(g, x, 2.18, z, s, sc, ['offwhite', 'grey2', 'tan', 'dark'][k % 4], g.rng.uniform(-.10, .10))
-    # 长桌 + 小山
+    # 长桌 + 小山。两堆之间、桌沿往里空出 0.6×0.45 米 (x -.80..-.20, y .26 到 .71)：游戏在那儿铺红布、供一张显卡
+    gx, gy, GR, rx, ry, RR = -1.38, .77, .43, .25, .74, .36
     table(g, -.62, .72, 0, 2.7, 1.0, .74, S=M_, top=D('plank')); mound = lambda x, y, cx, cy, h, r: h * max(0, 1 - ((x - cx) ** 2 + (y - cy) ** 2) / r ** 2)
     with g.record() as gp:                                  # 显卡：散热罩印在贴图上
         gp.boxes([[-.17, -.068, 0, .17, .068, .045]], P('dark'), 'xXyY'); gp.quad((-.17, -.068, .0452), (.17, -.068, .0452), (.17, .068, .0452), (-.17, .068, .0452), I('gpu0'))
@@ -342,46 +343,56 @@ def st_chip(g, L_):
     with g.record() as gr: gr.boxes([[-.17, -.068, 0, .17, .068, .045]], P('white'), 'xXyY'); gr.quad((-.17, -.068, .0452), (.17, -.068, .0452), (.17, .068, .0452), (-.17, .068, .0452), I('gpu2'))
     ms = [[], [], []]
     pile = lambda cx, cy, z0, R_, h, a, q, dz: T(cx + math.cos(a) * q * R_, cy + math.sin(a) * q * R_, z0 + h * (1 - q ** 1.5) + dz) @ Rz(a) @ Ry(math.atan(1.5 * h / R_ * math.sqrt(q))); k = 0
-    for q, m in ((.96, 13), (.80, 11), (.62, 9), (.44, 7), (.26, 5), (.08, 2)):
-        for j in range(m): a = TAU * (j + .37 * k) / m + g.rng.uniform(-.12, .12); ms[k % 3].append(pile(-1.20, .72, .745, .50, .52, a, q, .012 + .02 * g.rng.random()) @ Rz(math.pi / 2 + g.rng.uniform(-.5, .5)) @ Rx(g.rng.uniform(-.12, .12)) @ Ry(g.rng.uniform(-.14, .14))); k += 1
+    for q, m in ((.96, 12), (.80, 10), (.62, 8), (.44, 6), (.26, 5), (.08, 2)):
+        for j in range(m): a = TAU * (j + .37 * k) / m + g.rng.uniform(-.12, .12); ms[k % 3].append(pile(gx, gy, .745, GR, .52, a, q, .012 + .02 * g.rng.random()) @ Rz(math.pi / 2 + g.rng.uniform(-.5, .5)) @ Rx(g.rng.uniform(-.12, .12)) @ Ry(g.rng.uniform(-.14, .14))); k += 1
     for s, m in zip((gp, gq, gr), ms): g.stamp(s, m)
-    g.lathe([(.50, 0), (.36, .20), (.18, .40), (.001, .50)], 9, P('grey3'), True, -1.20, .72, .74, ao=.6); rs = []
+    g.lathe([(GR, 0), (GR * .72, .20), (GR * .36, .40), (.001, .50)], 9, P('grey3'), True, gx, gy, .74, ao=.6); rs = []
     for n in range(3):
         with g.record() as s: q = I(f'ram{n}'); s.quad((-.066, 0, 0), (.066, 0, 0), (.066, 0, .024), (-.066, 0, .024), q); s.quad((.066, .003, 0), (-.066, .003, 0), (-.066, .003, .024), (.066, .003, .024), q)
         rs.append(s)
-    ms = [[], [], []]; g.lathe([(.40, 0), (.29, .15), (.14, .29), (.001, .35)], 9, P('pcb2'), True, .02, .70, .735, ao=.7); k = 0
-    for q, m in ((1.0, 26), (.86, 24), (.72, 20), (.58, 17), (.44, 13), (.30, 9), (.14, 5)):
-        for j in range(m): a = TAU * (j + .37 * k) / m; ms[k % 3].append(pile(.02, .70, .74, .42, .37, a, q, .010 + .016 * g.rng.random()) @ Rz(math.pi / 2 + g.rng.uniform(-.9, .9)) @ Rx(-math.pi / 2 + g.rng.uniform(-.25, .5)) @ T(0, 0, -.015) @ Sc(1.3)); k += 1
+    ms = [[], [], []]; g.lathe([(RR * .95, 0), (RR * .69, .15), (RR * .333, .29), (.001, .35)], 9, P('pcb2'), True, rx, ry, .735, ao=.7); k = 0
+    for q, m in ((1.0, 24), (.86, 22), (.72, 18), (.58, 16), (.44, 12), (.30, 8), (.14, 5)):
+        for j in range(m): a = TAU * (j + .37 * k) / m; ms[k % 3].append(pile(rx, ry, .74, RR, .37, a, q, .010 + .016 * g.rng.random()) @ Rz(math.pi / 2 + g.rng.uniform(-.9, .9)) @ Rx(-math.pi / 2 + g.rng.uniform(-.25, .5)) @ T(0, 0, -.015) @ Sc(1.3)); k += 1
     for s, m in zip(rs, ms): g.stamp(s, m)
-    board(g, -2.02, .26, 1.18, .62, 'm_chip', M_, rz=-.35); [tag(g, x, .24, .745, n, .17) for x, n in ((-1.5, 'tag30'), (-.92, 'tag48'), (.10, 'tag5'))]
+    board(g, -2.02, .26, 1.18, .62, 'm_chip', M_, rz=-.35); [tag(g, x, .235, .745, n, .17) for x, n in ((-1.64, 'tag30'), (-1.08, 'tag48'), (rx, 'tag5'))]
     # 右边：机箱、主板、线材筐
     for x, y, rz in ((.98, .62, .1), (1.30, .58, -.08), (1.66, .70, .2)):
         with g.at(x, y, 0, rz=rz): g.boxes([[-.10, -.22, .02, .10, .24, .48]], P('dark' if x < 1.2 else 'offwhite'), 'xXyYZ'); g.quad((-.10, -.226, .02), (.10, -.226, .02), (.10, -.226, .48), (-.10, -.226, .48), I('tower'))
-    [g.quad((x - .19, .30 + .02 * k, .50 + .001), (x + .19, .30 + .02 * k, .50), (x + .19, .46 + .02 * k, .82), (x - .19, .46 + .02 * k, .82), I('mobo')) for k, x in enumerate((1.02, 1.46))]; crate(g, 1.86, .10, 0, .46, .40, .28, col='blue'); [g.tube([(1.86 + .13 * math.cos(t + k), .10 + .10 * math.sin(t + k), .24 + .03 * k + .015 * t) for t in np.linspace(0, 5, 7)], .014, 4, P(c)) for k, c in enumerate(('black', 'yellow', 'grey2'))]; g.boxes([[.42, .26, .745, .86, .42, .77]], P('dark'), 'xXyZ'); g.quad((.43, .265, .7715), (.85, .265, .7715), (.85, .415, .7715), (.43, .415, .7715), I('kbd'))
+    for x, y, a in ((1.03, .60, .12), (1.49, .63, -.09)):   # 两块主板平放在机箱顶上
+        with g.at(x, y, .481, rz=a): g.boxes([[-.19, -.17, 0, .19, .17, .010]], P('pcb2'), 'xXyY'); g.quad((-.19, -.17, .0105), (.19, -.17, .0105), (.19, .17, .0105), (-.19, .17, .0105), I('mobo'))
+    crate(g, 1.86, .10, 0, .46, .40, .28, col='blue'); [g.tube([(1.86 + .13 * math.cos(t + k), .10 + .10 * math.sin(t + k), .24 + .03 * k + .015 * t) for t in np.linspace(0, 5, 7)], .014, 4, P(c)) for k, c in enumerate(('black', 'yellow', 'grey2'))]
+    with g.at(1.75, .195, .03, rz=.22, rx=-.20): g.boxes([[-.08, 0, 0, .08, .025, .44]], P('dark'), 'xXyYZ'); g.quad((.075, -.0015, .010), (.075, -.0015, .430), (-.075, -.0015, .430), (-.075, -.0015, .010), I('kbd'))      # 筐里竖插一把键盘
     sign_board(g, 0, 2.56, 3.1, 's_chip', y=-.16, S=P('dark'), r=.98); g.boxes([[-1.5, .5, 2.20, -.2, .56, 2.24], [.3, .5, 2.20, 1.6, .56, 2.24]], L('cyan'), 'yYz', rnd=.95); stool(g, .75, 1.35, 0, .44, .16, 'blue'); g.cbox(-2.1, .2, 0, .8, 1.25, 1.2); g.cbox(.8, .0, 0, 2.15, .95, .8); g.cbox(-2.05, 1.9, 0, 2.05, 2.6, 2.0); front(g, L_, 'stall_chip', '二手算力', -.5, (.75, 1.55), .75, cust=[(-1.75, -.65, math.pi - .3, 'phone', 'student'), (.65, -.6, math.pi, 'stand', 'adult')]); L_.lamp(g, (0, .6, 1.9), '#8FE9FF', 6.5, 'neon'); L_.lamp(g, (0, 1.7, 1.3), '#7FD0FF', 4, 'neon')
 
 
 # ---------------------------------------------------------------- 16 提示词占卜
 def st_oracle(g, L_):
-    """紫色尖顶帐篷，门帘掀开一半，桌上一颗会发光的水晶球，球里是闪着的光标。"""
+    """紫色尖顶帐篷，门帘掀开一半。桌上没有水晶球，只有一部架在三脚架上的旧手机，屏幕亮着；手机前摊着塔罗牌。"""
     n = 10; a = TAU * np.arange(n) / n - math.pi / 2 + TAU / n / 2; R0, zt, za = 1.55, 1.95, 3.35; c = (0, 1.55); pt = lambda k, r, z: (c[0] + r * math.cos(a[k % n]), c[1] + r * math.sin(a[k % n]), z); Sp, Si = I('cl_star'), P('violet'); k_ = lambda S, m: [[(S.u, (S.v0 + S.v1) / 2)] * 3] * m
     for k in range(n):
         front_ = k == n - 1; S = P('violet' if k % 2 else 'indigo'); q0, q1, q2, q3, top = pt(k, R0, 0), pt(k + 1, R0, 0), pt(k + 1, R0 * .92, zt), pt(k, R0 * .92, zt), (c[0], c[1], za); m0, m1 = pt(k, R0 * .38, 2.62), pt(k + 1, R0 * .38, 2.62)
         inn = lambda p: (c[0] + (p[0] - c[0]) * .982, c[1] + (p[1] - c[1]) * .982, p[2])
         if not front_: g.quad(q0, q1, q2, q3, Sp if k % 2 else S); g.quad(*map(inn, (q1, q0, q3, q2)), P('plum'), ao=.7)
-        e0, e1 = pt(k, R0 * 1.04, zt + .02), pt(k + 1, R0 * 1.04, zt + .02); g.quad(e0, e1, m1, m0, S); g.quad(m0, m1, top, top, S); g.quad(*[(p[0], p[1], p[2] - .025) for p in (e1, e0, m0, m1)], P('plum'), ao=.7); d0, d1 = pt(k, R0 * 1.05, zt - .16), pt(k + 1, R0 * 1.05, zt - .16); md = ((d0[0] + d1[0]) / 2, (d0[1] + d1[1]) / 2, zt - .28); g.add([e0, d0, md, d1, e1], [[0, 1, 2], [0, 2, 4], [2, 3, 4]], k_(P('gold'), 3), 'M_OT_Paint', wind=(0, .2, .4, .2, 0)); g.add([inn(p) for p in (e0, d0, md, d1, e1)], [[2, 1, 0], [4, 2, 0], [4, 3, 2]], k_(P('gold'), 3), 'M_OT_Paint', ao=.8, wind=(0, .2, .4, .2, 0))
+        e0, e1 = pt(k, R0 * 1.04, zt + .02), pt(k + 1, R0 * 1.04, zt + .02); g.quad(e0, e1, m1, m0, S); g.quad(m0, m1, top, top, S); g.quad(*[(p[0], p[1], p[2] - .025) for p in (e1, e0, m0, m1)], P('plum'), ao=.7); g.quad(*[(p[0], p[1], p[2] - .025) for p in (m1, m0, top, top)], P('plum'), ao=.6); d0, d1 = pt(k, R0 * 1.05, zt - .16), pt(k + 1, R0 * 1.05, zt - .16); md = ((d0[0] + d1[0]) / 2, (d0[1] + d1[1]) / 2, zt - .28); g.add([e0, d0, md, d1, e1], [[0, 1, 2], [0, 2, 4], [2, 3, 4]], k_(P('gold'), 3), 'M_OT_Paint', wind=(0, .2, .4, .2, 0)); g.add([inn(p) for p in (e0, d0, md, d1, e1)], [[2, 1, 0], [4, 2, 0], [4, 3, 2]], k_(P('gold'), 3), 'M_OT_Paint', ao=.8, wind=(0, .2, .4, .2, 0))
     p, q = pt(n - 1, R0 * .99, 0), pt(n, R0 * .99, 0)       # 两边束起来的门帘
     for s, e in ((1, p), (-1, q)):
         x0 = e[0]; y0 = e[1]; g.sheet(lambda u, v: (x0 + s * (.06 + (.34 - .22 * math.sin(math.pi * min(1, v * 1.2))) * u), y0 - .03 - .03 * math.sin(u * 9), zt * v), 3, 4, Sp, lambda u, v: .2 * (1 - v) * u, two=.012, W=1, H=1)
     g.lathe([(.05, za), (.10, za + .08), (.05, za + .16), (.02, za + .30)], 8, P('gold'), True, *c, 0); g.lathe([(.001, za + .28), (.13, za + .40), (.13, za + .48), (.001, za + .60)], 8, L('yellow'), True, *c, 0, rnd=.95)
-    g.lathe([(.60, 0), (.55, .30), (.50, .70), (.52, .72), (.001, .725)], 12, P('plum'), True, 0, .72, 0); g.lathe([(.525, .60), (.535, .66), (.525, .72)], 12, P('gold'), True, 0, .72, 0); g.lathe([(.14, .72), (.11, .78), (.13, .84)], 8, P('gold'), True, 0, .78, 0); g.lathe([(.001, .82), (.12, .87), (.175, .98), (.13, 1.10), (.001, 1.16)], 12, L('purple'), True, 0, .78, 0, rnd=.96)
-    S = I('prompt')
+    g.lathe([(.60, 0), (.55, .30), (.50, .70), (.52, .72), (.001, .725)], 12, P('plum'), True, 0, .72, 0); g.lathe([(.525, .60), (.535, .66), (.525, .72)], 12, P('gold'), True, 0, .72, 0)
+    # 小三脚架：三条两节的腿、云台、夹子；手机略后仰，屏幕朝客人，充电线垂到桌后
+    x, y, zb = 0, .82, .726; B_, M_ = P('dark'), P('steel2'); hub = zb + .185
+    for t in (-math.pi / 2, math.pi / 6, math.pi * 5 / 6): ex, ey = math.cos(t), math.sin(t); q = lambda r_, z: (x + ex * r_, y + ey * r_, z); g.tube([q(.016, hub), q(.075, zb + .085)], .0095, 5, B_); g.tube([q(.070, zb + .093), q(.125, zb + .010)], .0065, 5, M_); g.lathe([(.011, 0), (.013, .008), (.006, .018)], 5, B_, True, *q(.125, zb))
+    g.lathe([(.013, -.020), (.024, -.006), (.024, .020), (.011, .030)], 8, B_, True, x, y, hub); g.tube([(x, y, hub + .02), (x, y, hub + .115)], .0075, 6, M_); g.tube([(x + .020, y, hub + .006), (x + .058, y - .004, hub + .012)], .006, 5, B_, cap=True); g.lathe([(.008, 0), (.018, .010), (.018, .022), (.008, .034)], 7, B_, True, x, y, hub + .105)
+    with g.at(x, y - .012, hub + .128, rx=-.16):
+        w, h = .104, .208; g.bx(-w / 2, 0, 0, w / 2, .015, h, P('offwhite'), bev=.005); g.quad((-w / 2 + .002, -.0015, .002), (w / 2 - .002, -.0015, .002), (w / 2 - .002, -.0015, h - .002), (-w / 2 + .002, -.0015, h - .002), SG('ph_ask'), rnd=.99)
+        g.boxes([[-w / 2 - .012, .016, .060, w / 2 + .012, .028, .098], [-w / 2 - .013, -.007, .064, -w / 2 - .001, .017, .094], [w / 2 + .001, -.007, .064, w / 2 + .013, .017, .094]], B_, 'xXyYzZ'); g.boxes([[-.014, .010, -.012, .014, .028, .062]], B_, 'xXyYz')
+    g.tube([(x, y + .004, hub + .124), (.016, .858, hub + .045), (.050, .915, zb + .070), (.095, .968, zb + .018), (.160, 1.020, zb + .009), (.250, 1.082, zb + .007), (.330, 1.140, zb + .005), (.358, 1.180, .655), (.385, 1.235, .44), (.425, 1.330, .20), (.470, 1.485, .012)], .0042, 3, P('white'))
     for k in range(5):                                      # 摊开的提示词牌
         t = -.62 + .31 * k
         with g.at(math.sin(t) * .36, .72 - math.cos(t) * .36 + .02, .732 + .002 * k, rz=t, rx=-math.pi / 2): g.quad((-.052, 0, -.075), (.052, 0, -.075), (.052, 0, .075), (-.052, 0, .075), I(f'cd{k}'))
-    crt(g, .02, 1.75, .74, .56, 'prompt', 'violet'); g.boxes([[-.5, 1.5, .0, .5, 2.0, .74]], P('indigo'), 'xXyZ'); [g.cyl(s * .33, .86, .725, .03, .12 + .05 * (s > 0), 6, P('offwhite')) or bulbs(g, [(s * .33, .86, .875 + .05 * (s > 0))], 'yellow', .028) for s in (-1, 1)]; stool(g, 0, -.12, 0, .44, .17, 'violet', 'gold'); L_.stand(g, (0, -.12, .44), math.pi, 'sit', 'student')
+    crt(g, .02, 1.75, .74, .56, 'prompt', 'violet'); g.boxes([[-.5, 1.5, .0, .5, 2.0, .74]], P('indigo'), 'xXyZ'); [g.cyl(s * .40, 1.62, .74, .03, .12 + .05 * (s > 0), 6, P('offwhite')) or bulbs(g, [(s * .40, 1.62, .89 + .05 * (s > 0))], 'yellow', .028) for s in (-1, 1)]; stool(g, 0, -.12, 0, .44, .17, 'violet', 'gold'); L_.stand(g, (0, -.12, .44), math.pi, 'sit', 'student')
     board(g, 0, -.03, 2.18, 1.9, 's_oracle', P('gold'), kind='sign', r=.98, tilt=-.0); [g.tube([(s * .72, -.0, 2.2), (s * .72, .35, 2.25)], .012, 4, P('gold')) for s in (-1, 1)]; board(g, -1.42, -.05, .42, .56, 'm_oracle', P('gold'), rz=-.25, legs=.42); flag(g, 1.62, .30, 0, 'fl_oracle', rz=-.3); [lantern(g, s * 1.12, -.10, 2.18, .14, .34, 'ln_pink' if s < 0 else 'ln_navy', 9, tassel=True) for s in (-1, 1)]
-    [g.lathe([(.001, 0), (.05, .05), (.001, .10)], 4, L('yellow'), False, x, y, z, rnd=.95) for x, y, z in ((-.5, .7, 1.72), (.45, .9, 1.62), (.1, 1.2, 1.85), (-.25, 1.3, 1.60))]; w = [pt(k, R0, 0)[:2] for k in range(n)]; g.cwall([(*q_, 0) for q_ in w], 2.2); g.cbox(-.55, .2, 0, .55, 1.25, 1.0); front(g, L_, 'stall_oracle', '提示词占卜', .0, (0, 1.42), .95, 'any'); L_.lamp(g, (0, .6, 1.5), '#C79BFF', 5.5, 'neon'); L_.lamp(g, (0, -.4, 1.9), '#FFB0E0', 4.5, 'lantern')
+    [g.lathe([(.001, 0), (.05, .05), (.001, .10)], 4, L('yellow'), False, x, y, z, rnd=.95) for x, y, z in ((-.5, .7, 1.72), (.45, .9, 1.62), (.1, 1.2, 1.85), (-.25, 1.3, 1.60))]; w = [pt(k, R0, 0)[:2] for k in range(n)]; g.cwall([(*q_, 0) for q_ in w], 2.2); g.cbox(-.55, .2, 0, .55, 1.25, 1.0); front(g, L_, 'stall_oracle', '提示词占卜', .0, (0, 1.42), .95); L_.lamp(g, (0, .6, 1.5), '#C79BFF', 5.5, 'neon'); L_.lamp(g, (0, -.4, 1.9), '#FFB0E0', 4.5, 'lantern')
 
 
 # ---------------------------------------------------------------- 17 关东煮

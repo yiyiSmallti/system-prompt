@@ -21,6 +21,18 @@ def eyes(I):
     A += [np.array([[R * math.cos(a), R * math.sin(a), z] for a in np.arange(n) * 2 * math.pi / n]) for R, z, n in ((112, 14, 40), (100, 38, 40), (62, 62, 24), (30, 80, 10))]; return np.vstack(A)
 
 
+def story():
+    """剧情镜头会到的机位 {地点: (中心, 机位)}：坐在占卜桌前、绕到摊主身后、算力桌两侧、猫道尽头的屋顶、土地庙供桌前、拉面店门口。街面的观察点离得远，这些近景要单独查。"""
+    import market as MK, catpath as C; from geo import T, face_yaw
+    grid = lambda xs, ys, zs: [(x, y, z) for x in xs for y in ys for z in zs]; O = {}
+    def put(n, x, y, z, yaw, c, P_): f = lambda p: (T(x, y, z) @ face_yaw(yaw) @ np.array([*p, 1.]))[:3]; O[n] = (f(c), np.array([f(p) for p in P_]))
+    x, y, w, z = MK.POS['oracle']; put('oracle', x, y, z, w, (0, .8, 1.1), grid((-.5, -.25, 0, .25, .5), (-.3, -.9, -1.7), (1.1, 1.5, 1.9)) + grid((-.6, 0, .6), (1.36, 2.3), (1.2, 1.65)))
+    x, y, w, z = MK.POS['chip']; put('chip', x, y, z, w, (-.2, .8, 1.1), grid((-1.7, -1.1, -.5, .1, .8, 1.5), (-.3, -.9, -1.7), (1.2, 1.6, 2.)) + grid((-1.3, -.5, .3), (1.5,), (1.25, 1.65)))
+    c = C._p3['c']; put('roof', *c, PL.H0, C._p3['yaw'], (-1.9, 4.3, C.TOPZ + .3), grid((-2.1, -.9, .2), (3.0, 4.3, 5.1), (C.TOPZ + .8, C.TOPZ + 1.3, C.TOPZ + 1.8)))
+    c = PL.bs(26.2, 0); put('shrine', *c, PL.H2, math.degrees(math.atan2(-PL.AA[0], -PL.AA[1])), (.4, -.5, .8), grid((-.8, 0, .8, 1.4), (-1.3, -1.9, -2.7), (.7, 1.2, 1.7)))
+    put('ramen', -3.689, 19.82, PL.H0, 149.7, (0, 0, 1.5), grid((-3., -2., -1., 0, 1., 2.), (-1., -2.2), (1.2, 1.6))); return O
+
+
 _G = {}
 
 
@@ -36,6 +48,28 @@ def _work(ij):
             if seen > 0: break
         out.append(seen)
     return out
+
+
+def _close(job):
+    G = _G; cast = G['cast']; V, F, N, C = G['V'], G['F'], G['N'], G['C']; E, ids = job; out = []; W = np.array([(1, 1, 1), (2.6, .2, .2), (.2, 2.6, .2), (.2, .2, 2.6), (1.4, 1.4, .2), (.2, 1.4, 1.4), (1.4, .2, 1.4)]) / 3
+    for i in ids:
+        n = N[i]; r = E - C[i]; d = np.linalg.norm(r, axis=1); q = [Vector(p) for p in W @ V[F[i]] + n * .003]; best = -1.
+        for j in np.argsort(d):
+            if r[j] @ n < .004: continue
+            t = Vector(E[j])
+            if any(cast(o, t - o, (t - o).length)[0] is None for o in q): best = d[j]; break
+        out.append(best)
+    return out
+
+
+def close(a, s, opaque, R=4.2, workers=4):
+    """剧情机位专查：每处四米内的面撒七个点，从任一机位看得到就留下，并把最近距离记进 s（紧跟在 sight 后面用，借它的遮挡体）。"""
+    s = s.copy(); ok = np.isin(a['MI'], opaque) & (a['OB'] == 0) & (_G['L'] > 1e-10)
+    for c, E in story().values():
+        ix = np.nonzero(ok & (np.linalg.norm(_G['C'] - c, axis=1) < R))[0]; jobs = [(E, ix[k:k + 400]) for k in range(0, len(ix), 400)]
+        with mp.get_context('fork').Pool(workers) as p: d = np.array([v for q in p.map(_close, jobs, chunksize=1) for v in q])
+        hit = d > 0; ix, d = ix[hit], d[hit]; s[ix] = np.where(s[ix] < 0, d, np.minimum(s[ix], d))
+    return s
 
 
 def _first(j):
@@ -89,8 +123,8 @@ def _shoot(j):
 
 
 def leaks(a, keep, E, skip=(), n=6400, K=1300, workers=4):
-    """找出会从背后看到的单面。游戏里背面不画，不补就是洞。返回要补背面的面号、露空射线数、逐面次数。"""
-    ix = np.nonzero(keep & ~np.isin(a['MI'], skip))[0]; F = a['F'][ix]; V = a['V']; k = np.arange(K) + .5; ph = np.arccos(1 - 2 * k / K); th = math.pi * (1 + 5 ** .5) * k; E = E[np.sort(np.random.default_rng(5).permutation(len(E) - 114)[:n])]
+    """找出会从背后看到的单面。游戏里背面不画，不补就是洞。返回要补背面的面号、露空射线数、逐面次数。n 为空就用全部观察点。"""
+    ix = np.nonzero(keep & ~np.isin(a['MI'], skip))[0]; F = a['F'][ix]; V = a['V']; k = np.arange(K) + .5; ph = np.arccos(1 - 2 * k / K); th = math.pi * (1 + 5 ** .5) * k; E = E[np.sort(np.random.default_rng(5).permutation(len(E) - 114)[:n])] if n else E
     P = V[F]; N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); A = np.linalg.norm(N, axis=1) / 2; N /= np.maximum(2 * A, 1e-12)[:, None]; r = np.round(P * 1000).astype(np.int64); r = np.take_along_axis(r, np.lexsort((r[..., 2], r[..., 1], r[..., 0]), axis=1)[..., None], 1).reshape(len(F), 9)
     _, inv, cnt = np.unique(r, axis=0, return_inverse=True, return_counts=True); pair = cnt[inv.ravel()] > 1      # 正反两片叠在一处的双面片
     _G.update(E=E.tolist(), S=np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1).tolist(), cast=BVHTree.FromPolygons(V.tolist(), F.tolist(), all_triangles=True).ray_cast)

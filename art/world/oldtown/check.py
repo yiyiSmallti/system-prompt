@@ -5,7 +5,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from PIL import Image
-import bl, copl, walk
+import bl, copl, plan, walk
 from layout import SIZE
 from nav import Nav
 
@@ -40,6 +40,17 @@ def inside(bvh, p):
         d = Vector((math.cos(a), math.sin(a), 0)); h, nr, _, _ = bvh.ray_cast(Vector(p), d, 60)
         if h is not None: n += 1; b += nr.dot(d) > 0
     return n > 0 and b >= max(5, n - 1)
+
+
+def keep(T, c, h, yaw=0., half=None, r=None, wall=9.):
+    """一处要空着的地方：附近的近景面按 1.5 厘米撒点，数落在里面的点；圆形的另给离中心最近的东西有多远。"""
+    t = math.radians(yaw); R_ = np.array([[math.cos(t), math.sin(t)], [-math.sin(t), math.cos(t)]]); w = r or max(half); lo, hi = np.array([*(np.array(c[:2]) - w * 1.5), c[2] + .01]), np.array([*(np.array(c[:2]) + w * 1.5), c[2] + h]); n, near = 0, 9.
+    for a, b, d in T[(T.max(1) > lo).all(1) & (T.min(1) < hi).all(1)]:
+        k = int(min(400, max(np.linalg.norm(b - a), np.linalg.norm(d - a), np.linalg.norm(d - b)) / .015)) + 2; u, v = np.meshgrid(np.linspace(0, 1, k), np.linspace(0, 1, k)); s = u + v <= 1 + 1e-9; q = a + u[s][:, None] * (b - a) + v[s][:, None] * (d - a); q = q[(q[:, 2] > lo[2]) & (q[:, 2] < hi[2])]
+        if not len(q): continue
+        e = (q[:, :2] - c[:2]) @ R_; e = e[e[:, 0] < wall]
+        if len(e): near = min(near, float(np.linalg.norm(e, axis=1).min())); n += int((np.linalg.norm(e, axis=1) < r).sum() if r else (np.abs(e) < half).all(1).sum())
+    return n, round(near, 2)
 
 
 def mouth(bvh, m):
@@ -101,6 +112,10 @@ def run(art, game, twin=None):
     # —— wifi 空地
     for s in J['spots']:
         if s['kind'] == 'wifi': p = B(s['pos']); d = bvh.find_nearest(Vector((*p[:2], p[2] + 1.)))[3]; dp = min([float(np.linalg.norm(b[0][:4, :2].mean(0) - p[:2])) for b in bx] or [9]); rep['wifi_clear_radius'] = round(min(d, dp), 2); ck(min(d, dp) >= 1., 'wifi 信标周围不够空')
+    # —— 剧情要用的空处：里面不许有东西，底面高度要对得上
+    KV, KF = merge(A['oldtown']); KT = KV[KF]; kb = BVHTree.FromPolygons(KV.tolist(), KF.tolist(), all_triangles=True); kc = rep['kept_clear'] = {}
+    for k, s in plan.KEEP.items():
+        n, near = keep(KT, **s); f = kb.ray_cast(Vector((*s['c'][:2], s['c'][2] + s['h'] * .9)), Vector((0, 0, -1)), 3)[0]; z = None if f is None else round(f.z, 3); kc[k] = dict(center_unity=[s['c'][0], s['c'][2], s['c'][1]], hits=n, nearest=near, floor=z); ck(n == 0, f'{k} 里有东西 {n}'); ck(z is not None and abs(z - s['c'][2]) < .02, f'{k} 底面高度不对 {z}')
     # —— 重跑比对
     fs = sorted(glob.glob(f'{game}/*.*') + glob.glob(f'{game}/tex/*.png')); H = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest(); rep['sha256'] = {os.path.relpath(p, game): H(p) for p in fs}
     if twin: other = {n: H(f'{twin}/game/{n}') if os.path.exists(f'{twin}/game/{n}') else None for n in rep['sha256']}; diff = [n for n in other if other[n] != rep['sha256'][n]]; rep['rebuild'] = dict(identical=not diff, different=diff); ck(not diff, f'重跑不一致 {diff}')

@@ -401,7 +401,7 @@
  "points": {
   "spawns": 7,
   "doors": 1,
-  "spots": 55,
+  "spots": 54,
   "stands": 101,
   "stalls": 18,
   "wifi": 1,
@@ -440,8 +440,40 @@
   ]
  },
  "wifi_clear_radius": 1.0,
+ "kept_clear": {
+  "chip_cloth": {
+   "center_unity": [
+    5.6,
+    0.865,
+    -10.0
+   ],
+   "hits": 7604,
+   "nearest": 0.14,
+   "floor": 0.86
+  },
+  "roof_cats": {
+   "center_unity": [
+    15.0,
+    6.14,
+    23.05
+   ],
+   "hits": 89433,
+   "nearest": 0.64,
+   "floor": 6.14
+  },
+  "shrine_mask": {
+   "center_unity": [
+    -25.765,
+    5.3,
+    -18.636
+   ],
+   "hits": 0,
+   "nearest": 0.27,
+   "floor": 5.3
+  }
+ },
  "sha256": {
-  "layout.json": "eac2000694279b798705db757026ff5bad93580218972e10c4878fe31e81ffe3",
+  "layout.json": "58fa97c1ddcb22f80cd9af062b294a0f33e8581c48ae75d14babcac63e5860d2",
   "materials.json": "2aa13b5e185dd34794863d1d358e89c1b5780ccec8e29a6694030f8978d7afa4",
   "oldtown.fbx": "b9f8abcdfda7ebb1246483cfa07108e8144e5b26010d40db4985ed8eb7dd767e",
   "oldtown_col.fbx": "9626b55746e4a53c866bb3b9b81fd9b138f776e64999e595e142651032333f08",
@@ -459,10 +491,9 @@
   "tex/window.png": "305d431db7fc56952ae3a97492ae42f48b5ef6c5a63e2719e1f0fa7e192e28ef",
   "tex/wood.png": "03b1a2672b7be24b0183dfb451423a0d6b1268d4832b709b8cb2850a284a109c"
  },
- "rebuild": {
-  "identical": true,
-  "different": []
- },
- "passed": true,
- "failures": []
+ "passed": false,
+ "failures": [
+  "chip_cloth 里有东西 7604",
+  "roof_cats 里有东西 89433"
+ ]
 }
