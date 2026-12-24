@@ -229,8 +229,8 @@ class Parts(Kit):
                 for j in range(n + 1):
                     if j == 0 and i > 0:
                         continue
-                    k.tube([q(L * j / n, 0), q(L * j / n, h + .03)], .026, 5, tex, caps=False)
-                    k.ngon([add(add(q(L * j / n, h + .03), G.x, .026 * math.cos(TAU * c / 5)), G.y, .026 * math.sin(TAU * c / 5)) for c in range(5)], tex)
+                    k.tube([q(L * j / n, 0), q(L * j / n, h + .03)], .034, 5, tex, caps=False)
+                    k.ngon([add(add(q(L * j / n, h + .03), G.x, .034 * math.cos(TAU * c / 5)), G.y, .034 * math.sin(TAU * c / 5)) for c in range(5)], tex)
                 d = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
                 LL = math.sqrt(dot(d, d))
                 k.rect(q(0, .04), unit(d), UP, LL, h - .06, 'l_mesh', seg=99)
@@ -683,7 +683,7 @@ class Parts(Kit):
         """朝下的平顶，可带一圈梁。"""
         k.quad(F.p(x0, y1, z), F.p(x1, y1, z), F.p(x1, y0, z), F.p(x0, y0, z), tex, ao=.74)
         if beam:
-            for a, b in (((x0, y0 + .06), (x1, y0 + .06)), ((x0 + .06, y0 + .12), (x0 + .06, y1)), ((x1 - .06, y0 + .12), (x1 - .06, y1))):
+            for a, b in (((x0, y0 + .064), (x1, y0 + .064)), ((x0 + .064, y0 + .12), (x0 + .064, y1)), ((x1 - .064, y0 + .12), (x1 - .064, y1))):
                 k.beam(F.p(*a, z - bh / 2 + .005), F.p(*b, z - bh / 2 + .005), .12, bh, beam)
 
     def lean(k, W, u0, u1, v, d, p, tex='r_navy', trim='white', posts=(), sof='wl', gut=None, side=.0, pt='wm', cheeks=True, th=.07, zg=0., far=True):
@@ -907,7 +907,7 @@ class Parts(Kit):
             k.quad(W.p(0, .3, .12), W.p(L, .3, .12), W.p(L, .3, .08), W.p(0, .3, .08), 'conc')
             k.quad(W.p(L, .3, -.12), W.p(0, .3, -.12), W.p(0, .3, -.08), W.p(L, .3, -.08), 'conc')
             k.box(W, 0, .3, -.08, L, h, .08, 'w_shikkui', skip='yY')
-            k.box(W, -.03, h, -.13, L + .03, h + .05, .13, 'wd', skip='')
+            k.box(W, -.03, h, -.13, L + .03, h + .046, .13, 'wd', skip='')
             for s in (1, -1):
                 S = Fr(W.p(0 if s > 0 else L, h + .05, s * .27), W.d(s, 0, 0), unit(W.d(0, .5, -s * 1.)), (0, 0, 1))
                 S.z = cross(S.x, S.y)
@@ -922,7 +922,7 @@ class Parts(Kit):
             k.box(W, -.02, h, -.16, L + .02, h + .08, .16, 's_cap', .02, skip=sk)
         elif style in ('rail', 'slat', 'mesh'):
             b = .4
-            k.box(W, 0, -.1, -t, L, b, t, 's_cb' if style != 'slat' else 'w_white', skip='yY')
+            k.box(W, -.003, -.1, -t, L + .003, b, t, 's_cb' if style != 'slat' else 'w_white', skip='yY', uo=.003)    # 端头比侧墙外皮多出 3 毫米；贴图起点跟着挪，免得多切一刀
             k.box(W, -.01, b, -t - .015, L + .01, b + .04, t + .015, 'conc', .01, skip=sk)
             if style == 'rail':
                 k.rail([W.p(.04, b + .04, 0), W.p(L - .04, b + .04, 0)], h - b - .04, 'white', 'bars', .14, 1.96, .07, far=False)
@@ -931,7 +931,7 @@ class Parts(Kit):
             else:
                 n = max(1, round(L / 1.8))
                 for i in range(n + 1):
-                    u = min(L - .03, max(.03, L * i / n))
+                    u = min(L - .034, max(.034, L * i / n))
                     k.box(W, u - .03, b + .04, -.03, u + .03, h, .03, 'bronze', skip='y')
                 m = max(3, round((h - b) / .16))
                 for j in range(m):

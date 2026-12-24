@@ -4,10 +4,10 @@
   "residential.fbx": {
    "ok": true,
    "problems": [],
-   "triangles": 299457,
+   "triangles": 299817,
    "limit": 300000,
    "objects": 28,
-   "mb": 8.8,
+   "mb": 8.84,
    "bounds_error_m": 0.0,
    "object_error_m": 1e-05,
    "max_slots": 11,
@@ -203,7 +203,7 @@
    "connected": true
   },
   "reach": {
-   "cells": 262778,
+   "cells": 262786,
    "area_m2": 10511,
    "radius_m": 0.4,
    "mouths_m": {
@@ -218,8 +218,8 @@
  "sha256": {
   "layout.json": "255d359045bd654f5753b0756a5d050d8ba2611c9f01800e25fa486d13890e53",
   "materials.json": "faf3aa1da6b6818112f166f8250ed49207521d6e2a6119a15b6ab86614863478",
-  "residential.fbx": "431d7f65f02d021632fb7e3d234502a5c71edd3baa10d9bfde793e95f83366db",
-  "residential_col.fbx": "b56d0460a736a9bf1eeab87bad4d62cde9ac3a923d67b93a3ba4581a734319ee",
+  "residential.fbx": "8d586f810d756f37fb914bafd77bae6031d221c9a757b02aa7ff9fd676e03818",
+  "residential_col.fbx": "f22611a44002355a7b62a1d185873a86ec948c5eef2385165b21e07dfeb6f07f",
   "residential_far.fbx": "9bc6da7effb43192bf52383929f940659e47d9989af3a48a0b3508934bc87d8a",
   "tex/ground.png": "cf63a00bce131a99959693b81c7a79ead98069a3e0b1f1f1fa0acc9231423826",
   "tex/leaf.png": "2039565a8d82e47948e165e58174468298bf022902bb9097629e68fb555f09dc",

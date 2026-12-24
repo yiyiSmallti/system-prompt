@@ -994,7 +994,7 @@ def nisetai(k, **s):
     z2, ze = 3.0, 5.8
     a = h.body(x0, y0, x1, y1, 0, z2, w1, base=.4)
     u = h.body(x0, y0, x1, y1, z2, ze, w2, corner=h.trim)
-    h.band(a, z2 - .06, .16, .05, h.trim, .012)
+    h.band(a, z2 - .06, .16, .058, h.trim, .012)
     k.gable(F, *h.R(x0, y0, x1, y1), ze, .42, roof, .6, .42, wall=w2, trim=h.trim, gut=h.trim, downs=(0, 1, 2, 3))
     if s.get('solar', 1):
         c = 1 / math.sqrt(1 + .42 ** 2)

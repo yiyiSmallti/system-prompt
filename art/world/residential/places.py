@@ -312,7 +312,7 @@ def apartment(k):
     # ---- 楼梯塔
     k.mark('公寓楼梯')
     tx0, tx1, ty0, ty1 = 19.4, 23.8, 7.9, 13.5
-    k.box(F, tx0, 12.2, -.05, x1, ty1, AZ[0], 'conc', 0, skip='zY', top='g_conc')
+    k.box(F, tx0 + .008, 12.2, -.05, x1, ty1, AZ[0], 'conc', 0, skip='zY', top='g_conc')
     for f in range(3):
         z, zm, z2 = AZ[f], AZ[f] + 1.45, AZ[f + 1]
         flight(k, 19.55, 21.5, 12.2, 9.6, z, zm)
@@ -323,9 +323,9 @@ def apartment(k):
         k.cbox(F, tx0, 12.2, z2 - .2, tx1, ty1, z2)
         # 栏杆
         a, b = z + .16, zm
-        for x in (19.5, 21.46):
+        for x in (19.5, 21.466):
             k.rail([(x, 12.15, z + .1), (x, 9.6, zm + .1)], 1., 'sky', 'bars', .13, 9, .07, far=False, ends=False)
-        for x in (21.74, 23.66):
+        for x in (21.734, 23.66):
             k.rail([(x, 9.6, zm + .1), (x, 12.2, z2 + .1)], 1., 'sky', 'bars', .13, 9, .07, far=False, ends=False)
         k.rail([(19.5, 9.55, zm), (19.5, 8.1, zm)], 1.08, 'sky', 'bars', .13, 9, .07)
         k.rail([(21., 8., zm), (23.6, 8., zm)], 1.08, 'sky', 'bars', .13, 9, .07)
@@ -343,7 +343,7 @@ def apartment(k):
     k.rail([(19.5, 12.28, AZ[3]), (21.5, 12.28, AZ[3])], 1.08, 'sky', 'bars', .13, 9, .07)
     k.crail((19.4, 12.25, AZ[3]), (21.6, 12.25, AZ[3]), 1.2)
     zt = AZ[4]
-    for x, y in ((tx0, ty0), (tx1 - .24, ty0), (tx1 - .24, 9.6), (tx0, 9.6), (tx0, 12.96), ):
+    for x, y in ((tx0, ty0), (tx1 - .24, ty0), (tx1 - .24, 9.606), (tx0, 9.606), (tx0, 12.96), ):
         k.box(F, x, y, Z0 - .05, x + .24, y + .24, zt, 'w_cream', skip='zZ')
         k.cbox(F, x, y, 0, x + .24, y + .24, zt)
     k.box(F, tx0, ty0, Z0, tx1, ty0 + .1, zt, 'cream', skip='zZ', sink=k.far)
@@ -377,7 +377,7 @@ def apartment(k):
     k.quad(G2.p(0, Z0, 0), G2.p(2.08, Z0, 0), G2.p(2.08, 2.45, 0), G2.p(0, 2.45, 0), 'cream')
     G3 = F.wall(20.96, ty0 + .05, tx1, ty0 + .05, 0)[0]
     k.quad(G3.p(0, Z0, 0), G3.p(tx1 - 20.96, Z0, 0), G3.p(tx1 - 20.96, 1.54, 0), G3.p(0, 1.54, 0), 'cream')
-    k.box(G3, 0, 0, 0, tx1 - 20.96, .5, .045, 'w_tile_gray', skip='z', top='conc')
+    k.box(G3, 0, 0, 0, tx1 - 20.968, .5, .045, 'w_tile_gray', skip='z', top='conc')
     for u in (.42, 1.62):
         k.box(G3, u, .78, 0, u + .66, 1.22, .03, 'offwhite', .008, skip='z', front=('Z', 'louver'))
     for i, (u, c, t) in enumerate(((.3, 'fpink', 'terra'), (.72, 'fyellow', 'white'), (1.26, 'tuft', 'terra'), (1.9, 'fwhite', 'mint'), (2.34, 'fpink', 'terra'))):
@@ -756,7 +756,7 @@ def park(k):
     k.decal(F, 54.3, 12.9, 1.1, 2.6, 'l_chalk', Z0 + .013, 62)
     for i, (x, y, c) in enumerate(((61.6, 10.5, 'sky'), (62.9, 11.0, 'yellow'), (64.1, 11.8, 'red'))):      # 半埋的彩色轮胎
         G = F.at(x, y, Z0, 24 + 8 * i)
-        k.tube([G.p(0, .36 * math.cos(TAU * t / 16), .06 + .36 * math.sin(TAU * t / 16)) for t in range(-1, 10)], .125, 8, c, caps=False)
+        k.tube([G.p(0, .36 * math.cos(TAU * t / 24), .06 + .36 * math.sin(TAU * t / 24)) for t in range(-1, 14)], .125, 10, c, caps=False)
         k.cbox(G, -.13, -.48, 0, .13, .48, .55)
     Q = [(43., 8.2), (62.5, 8.2), (66.5, 11.5), (66.8, 21.), (63., 25.6), (45., 25.6), (41.6, 22.5), (41.6, 10.)]          # 土地边上的草
     P = []
@@ -1355,18 +1355,8 @@ def catlot(k):
     def pipe(x, y, z, yaw):
         G = F.at(x, y, z, yaw)
         Q = Fr(G.p(-1.15, 0, .66), G.y, G.z, G.x)
-        for s, r in ((1, .66), (-1, .54)):
-            n = 26
-            for j in range(n):
-                t0, t1 = TAU * j / n, TAU * (j + 1) / n
-                p = [Q.p(math.cos(t0) * r, math.sin(t0) * r, 0), Q.p(math.cos(t1) * r, math.sin(t1) * r, 0), Q.p(math.cos(t1) * r, math.sin(t1) * r, 2.3), Q.p(math.cos(t0) * r, math.sin(t0) * r, 2.3)]
-                k.quad(*(p if s > 0 else p[::-1]), 'conc' if s > 0 else 'concd', smooth=True, ao=1. if s > 0 else .72)
-        for z_, s in ((0, -1), (2.3, 1)):
-            n = 26
-            for j in range(n):
-                t0, t1 = TAU * j / n, TAU * (j + 1) / n
-                p = [Q.p(math.cos(t0) * .54, math.sin(t0) * .54, z_), Q.p(math.cos(t0) * .66, math.sin(t0) * .66, z_), Q.p(math.cos(t1) * .66, math.sin(t1) * .66, z_), Q.p(math.cos(t1) * .54, math.sin(t1) * .54, z_)]
-                k.quad(*(p if s > 0 else p[::-1]), 'offwhite')
+        for prof, t, a in (([(.66, 0), (.66, 2.3)], 'conc', 1.), ([(.54, 2.3), (.54, 0)], 'concd', .72), ([(.54, 0), (.66, 0)], 'offwhite', 1.), ([(.66, 2.3), (.54, 2.3)], 'offwhite', 1.)):
+            k.lathe(Q, prof, 26, t, a=a)                      # 外壁、内壁、两头的环
         k.cbox(G, -1.15, -.6, 0, 1.15, .6, 1.25)
     pipe(37.2, -23.9, Z0, 14)
     pipe(36.85, -25.28, Z0, 14)

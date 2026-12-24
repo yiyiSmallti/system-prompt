@@ -156,6 +156,10 @@ def bake_ao(d, occl, jobs=4):
     inv = inv.reshape(-1)
     m = np.bincount(inv, occ) / np.bincount(inv)
     occ = m[inv].reshape(-1, 3)
+    sm = d['S']                                  # 曲面：共用顶点的角取平均，圆管、球、罐子上才不会一格格的
+    if sm.any():
+        t, n = d['T'][sm].reshape(-1), len(d['V'])
+        occ[sm] = (np.bincount(t, occ[sm].reshape(-1), n) / np.maximum(np.bincount(t, minlength=n), 1))[t].reshape(-1, 3)
     R = np.clip(1.03 - .66 * occ, .52, 1.) * d['A'][:, None]
     R[np.isin(d['M'], [ORDER.index(n) for n in ('M_leaf', 'M_lamp', 'M_glass')])] = 1.
     return np.clip(R, .5, 1.)
