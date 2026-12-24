@@ -1,0 +1,16 @@
+{
+ "M_Stone": {"kind": "opaque", "color": "#F6ECDD", "shade": "#ABA0BC", "tex": "stone.png", "night": 0},
+ "M_Trim": {"kind": "opaque", "color": "#FFF6E8", "shade": "#B4A8C4", "tex": "trim.png", "night": 0},
+ "M_Slate": {"kind": "opaque", "color": "#6C80AE", "shade": "#46507E", "tex": "slate.png", "night": 0},
+ "M_Concrete": {"kind": "opaque", "color": "#FFF9EE", "shade": "#B3AFD0", "tex": "wall.png", "night": 0},
+ "M_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#A8A4CE", "tex": "paint.png", "night": 0},
+ "M_Pave": {"kind": "ground", "color": "#F1E4D3", "shade": "#A89BB8", "tex": "pave.png", "night": 0},
+ "M_Grass": {"kind": "ground", "color": "#A6CF74", "shade": "#5F9A72", "tex": "grass.png", "night": 0},
+ "M_Deck": {"kind": "ground", "color": "#DAD6D3", "shade": "#9A97B4", "tex": "deck.png", "night": 0},
+ "M_Window": {"kind": "window", "color": "#FFFFFF", "shade": "#A9B6DE", "tex": "window.png", "night": 1.4},
+ "M_Glass": {"kind": "glass", "color": "#D8F0FA", "shade": "#A9C4E4", "tex": "glass.png", "night": 0, "alpha": 0.28},
+ "M_Cut": {"kind": "cutout", "color": "#FFFFFF", "shade": "#C0AAD4", "tex": "cut.png", "night": 0},
+ "M_Sign": {"kind": "sign", "color": "#FFFFFF", "shade": "#B6B2D6", "tex": "sign.png", "night": 1.6},
+ "M_Lamp": {"kind": "lamp", "color": "#FFF1CF", "shade": "#E9D6C2", "tex": "lamp.png", "night": 2.4},
+ "M_Water": {"kind": "water", "color": "#A6DDF0", "shade": "#6FA9D0", "tex": "water.png", "night": 0.1}
+}

@@ -1,0 +1,658 @@
+{
+ "key": "campus_main",
+ "fbx": {
+  "campus_main.fbx": {
+   "mb": 15.2,
+   "objects": 30,
+   "triangles": 391511,
+   "limit": 400000,
+   "bounds_unity": {
+    "min": [
+     -87.0,
+     -0.427,
+     -73.0
+    ],
+    "max": [
+     87.0,
+     30.15,
+     73.0
+    ]
+   },
+   "root": [
+    "campus_main"
+   ],
+   "materials": [
+    "M_Concrete",
+    "M_Cut",
+    "M_Deck",
+    "M_Glass",
+    "M_Grass",
+    "M_Lamp",
+    "M_Paint",
+    "M_Pave",
+    "M_Sign",
+    "M_Slate",
+    "M_Stone",
+    "M_Trim",
+    "M_Water",
+    "M_Window"
+   ],
+   "fbx_version": 7400,
+   "axis_units": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0
+   },
+   "identity_transforms": true,
+   "ao_range": [
+    0.549,
+    1.0
+   ],
+   "alpha_one": true,
+   "uv_nan": false,
+   "slots_max": 12,
+   "chunks": {
+    "V_0_0": 11128,
+    "V_0_1": 5996,
+    "V_0_2": 17502,
+    "V_1_0": 17923,
+    "V_1_1": 73107,
+    "V_1_2": 52723,
+    "V_2_0": 24267,
+    "V_2_1": 73339,
+    "V_2_2": 57343,
+    "V_3_0": 16002,
+    "V_3_1": 16748,
+    "V_3_2": 18111
+   },
+   "animated": {
+    "A_ClockHour_E": {
+     "tris": 81,
+     "pivot_unity": [
+      4.3,
+      19.55,
+      -2.4
+     ]
+    },
+    "A_ClockHour_N": {
+     "tris": 81,
+     "pivot_unity": [
+      -0.0,
+      19.55,
+      1.9
+     ]
+    },
+    "A_ClockHour_S": {
+     "tris": 81,
+     "pivot_unity": [
+      -0.0,
+      19.55,
+      -6.7
+     ]
+    },
+    "A_ClockHour_W": {
+     "tris": 81,
+     "pivot_unity": [
+      -4.3,
+      19.55,
+      -2.4
+     ]
+    },
+    "A_ClockMinute_E": {
+     "tris": 81,
+     "pivot_unity": [
+      4.335,
+      19.55,
+      -2.4
+     ]
+    },
+    "A_ClockMinute_N": {
+     "tris": 81,
+     "pivot_unity": [
+      -0.0,
+      19.55,
+      1.935
+     ]
+    },
+    "A_ClockMinute_S": {
+     "tris": 81,
+     "pivot_unity": [
+      -0.0,
+      19.55,
+      -6.735
+     ]
+    },
+    "A_ClockMinute_W": {
+     "tris": 81,
+     "pivot_unity": [
+      -4.335,
+      19.55,
+      -2.4
+     ]
+    },
+    "A_Fan_1": {
+     "tris": 40,
+     "pivot_unity": [
+      29.6,
+      17.11,
+      53.0
+     ]
+    },
+    "A_Fan_2": {
+     "tris": 40,
+     "pivot_unity": [
+      32.15,
+      17.11,
+      53.0
+     ]
+    },
+    "A_Fan_3": {
+     "tris": 40,
+     "pivot_unity": [
+      34.7,
+      17.11,
+      53.0
+     ]
+    },
+    "A_Fan_4": {
+     "tris": 40,
+     "pivot_unity": [
+      37.25,
+      17.11,
+      53.0
+     ]
+    },
+    "A_Flag_1": {
+     "tris": 224,
+     "pivot_unity": [
+      -26.73,
+      7.85,
+      -21.8
+     ]
+    },
+    "A_Flag_2": {
+     "tris": 224,
+     "pivot_unity": [
+      -24.43,
+      8.65,
+      -21.8
+     ]
+    },
+    "A_Flag_3": {
+     "tris": 224,
+     "pivot_unity": [
+      -22.13,
+      7.85,
+      -21.8
+     ]
+    },
+    "A_Gate_L": {
+     "tris": 2890,
+     "pivot_unity": [
+      -3.71,
+      0.14,
+      -70.9
+     ]
+    },
+    "A_Gate_R": {
+     "tris": 2890,
+     "pivot_unity": [
+      3.71,
+      0.14,
+      -70.9
+     ]
+    },
+    "A_Vane": {
+     "tris": 62,
+     "pivot_unity": [
+      -8.6,
+      20.93,
+      50.7
+     ]
+    }
+   },
+   "bounds_error_m": 0.0,
+   "normal_drift": 1e-05
+  },
+  "campus_main_col.fbx": {
+   "mb": 0.08,
+   "objects": 3,
+   "triangles": 4790,
+   "limit": 8000,
+   "bounds_unity": {
+    "min": [
+     -87.0,
+     -0.0,
+     -73.0
+    ],
+    "max": [
+     87.0,
+     22.6,
+     73.0
+    ]
+   },
+   "root": [
+    "campus_main_col"
+   ],
+   "materials": [
+    "M_Concrete"
+   ],
+   "fbx_version": 7400,
+   "axis_units": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0
+   },
+   "identity_transforms": true,
+   "bounds_error_m": 1e-05,
+   "normal_drift": 0.0
+  },
+  "campus_main_far.fbx": {
+   "mb": 0.18,
+   "objects": 1,
+   "triangles": 4535,
+   "limit": 6000,
+   "bounds_unity": {
+    "min": [
+     -87.0,
+     -0.0,
+     -73.0
+    ],
+    "max": [
+     87.0,
+     30.0,
+     73.0
+    ]
+   },
+   "root": [
+    "campus_main_far"
+   ],
+   "materials": [
+    "M_Concrete",
+    "M_Deck",
+    "M_Glass",
+    "M_Grass",
+    "M_Lamp",
+    "M_Paint",
+    "M_Pave",
+    "M_Sign",
+    "M_Slate",
+    "M_Stone",
+    "M_Trim",
+    "M_Water",
+    "M_Window"
+   ],
+   "fbx_version": 7400,
+   "axis_units": {
+    "UpAxis": 1,
+    "UpAxisSign": 1,
+    "FrontAxis": 2,
+    "FrontAxisSign": 1,
+    "CoordAxis": 0,
+    "CoordAxisSign": 1,
+    "UnitScaleFactor": 100.0
+   },
+   "identity_transforms": true,
+   "ao_range": [
+    0.561,
+    1.0
+   ],
+   "alpha_one": true,
+   "uv_nan": false,
+   "bounds_error_m": 1e-05,
+   "normal_drift": 0.0
+  }
+ },
+ "textures": {
+  "total_mb": 5.2,
+  "files": {
+   "cut.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "kb": 1707
+   },
+   "deck.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 83
+   },
+   "glass.png": {
+    "size": [
+     256,
+     256
+    ],
+    "kb": 1
+   },
+   "grass.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 172
+   },
+   "lamp.png": {
+    "size": [
+     64,
+     64
+    ],
+    "kb": 0
+   },
+   "paint.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "kb": 1372
+   },
+   "pave.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 92
+   },
+   "sign.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 188
+   },
+   "slate.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 129
+   },
+   "stone.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 92
+   },
+   "trim.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 92
+   },
+   "wall.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "kb": 59
+   },
+   "water.png": {
+    "size": [
+     512,
+     512
+    ],
+    "kb": 46
+   },
+   "window.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "kb": 1295
+   }
+  }
+ },
+ "reach": {
+  "cells": 327820,
+  "area_m2": 20489,
+  "unreachable": [],
+  "one_way_drop_cells": 0,
+  "below_ground": 0,
+  "roof_reached": true,
+  "trap_samples": []
+ },
+ "layout": {
+  "problems": [],
+  "counts": {
+   "spawns": 7,
+   "doors": 4,
+   "spots": 57,
+   "stands": 96,
+   "props": 311,
+   "lamps": 81,
+   "sounds": 12,
+   "movers": 18,
+   "areas": 15
+  },
+  "walk_nodes": 97,
+  "walk_edges": 110
+ },
+ "prop_clash": [],
+ "overlap": {
+  "coplanar_same_facing": 0,
+  "samples": []
+ },
+ "backface": {
+  "rays": 408000,
+  "hits": 67,
+  "samples": [
+   [
+    -30.35,
+    -67.43,
+    2.44,
+    "M_Paint",
+    2
+   ],
+   [
+    26.37,
+    -26.6,
+    0.63,
+    "M_Paint",
+    2
+   ],
+   [
+    -42.83,
+    60.4,
+    3.58,
+    "M_Paint",
+    2
+   ],
+   [
+    -8.0,
+    56.4,
+    17.23,
+    "M_Concrete",
+    1
+   ],
+   [
+    -67.64,
+    60.03,
+    0.75,
+    "M_Paint",
+    1
+   ],
+   [
+    -7.73,
+    -52.3,
+    2.82,
+    "M_Slate",
+    1
+   ],
+   [
+    21.12,
+    -26.6,
+    0.63,
+    "M_Paint",
+    1
+   ],
+   [
+    26.29,
+    -26.59,
+    0.4,
+    "M_Paint",
+    1
+   ],
+   [
+    2.59,
+    10.86,
+    2.53,
+    "M_Trim",
+    1
+   ],
+   [
+    16.76,
+    42.0,
+    3.65,
+    "M_Concrete",
+    1
+   ],
+   [
+    -26.43,
+    24.91,
+    1.53,
+    "M_Paint",
+    1
+   ],
+   [
+    17.07,
+    -26.59,
+    0.4,
+    "M_Paint",
+    1
+   ],
+   [
+    25.09,
+    -26.6,
+    0.63,
+    "M_Paint",
+    1
+   ],
+   [
+    -52.4,
+    -67.43,
+    2.44,
+    "M_Paint",
+    1
+   ],
+   [
+    -58.6,
+    29.3,
+    0.71,
+    "M_Trim",
+    1
+   ],
+   [
+    8.72,
+    -66.6,
+    3.47,
+    "M_Slate",
+    1
+   ],
+   [
+    -23.92,
+    11.1,
+    9.15,
+    "M_Trim",
+    1
+   ],
+   [
+    -21.8,
+    -69.08,
+    2.66,
+    "M_Paint",
+    1
+   ],
+   [
+    -2.41,
+    -5.95,
+    4.58,
+    "M_Trim",
+    1
+   ],
+   [
+    4.2,
+    -3.28,
+    18.01,
+    "M_Stone",
+    1
+   ],
+   [
+    -67.36,
+    60.36,
+    0.75,
+    "M_Paint",
+    1
+   ],
+   [
+    -30.07,
+    10.81,
+    13.29,
+    "M_Trim",
+    1
+   ],
+   [
+    -11.75,
+    -6.62,
+    13.09,
+    "M_Trim",
+    1
+   ],
+   [
+    7.73,
+    -50.7,
+    2.82,
+    "M_Slate",
+    1
+   ]
+  ]
+ },
+ "floating": {
+  "components": 1,
+  "floating_groups": 0,
+  "samples": []
+ },
+ "errors": [],
+ "passed": true,
+ "triangles_by_part": {
+  "ground": 84545,
+  "gate": 9324,
+  "hall": 115820,
+  "yard": 67302,
+  "block": 49370,
+  "roof": 24550,
+  "dress": 27304
+ },
+ "sha256_16": {
+  "campus_main.fbx": "194bd926fed513a9",
+  "campus_main_col.fbx": "b891eb87bc06969b",
+  "campus_main_far.fbx": "055c44b6d21c1a98",
+  "layout.json": "47ed1aed4c9d7889",
+  "materials.json": "f3aaa285c7eff997",
+  "tex/cut.png": "882a3ee129c02181",
+  "tex/deck.png": "84444cf9b713d24c",
+  "tex/glass.png": "f45b2fe9d3d92eb1",
+  "tex/grass.png": "c2e5ae3bc3ecca89",
+  "tex/lamp.png": "6215da74ab925a2a",
+  "tex/paint.png": "a09b124c079cee62",
+  "tex/pave.png": "387c71643147b88a",
+  "tex/sign.png": "a2bb39cbb2e78f13",
+  "tex/slate.png": "4ff1233975e279ff",
+  "tex/stone.png": "a940b1ae8f2e3170",
+  "tex/trim.png": "c32c1cf50acc754c",
+  "tex/wall.png": "f2709beef4f0d409",
+  "tex/water.png": "b1e71a0189721767",
+  "tex/window.png": "2af1745a05a3e4d1"
+ }
+}
