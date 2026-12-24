@@ -451,8 +451,8 @@ def art(R):
     s.add('h_drink', 1230, 104, _header, '饮料', 'DRINKS', '冰到刚刚好', '#2A9BD8', '#BBDD4C')
     s.add('h_fresh', 1230, 104, _header, '饭团 · 便当 · 三明治', 'FRESH', '每日现做', G, '#FFD451')
     s.add('half', 480, 660, _half); s.add('half_w', 1060, 330, _half_wide)
-    s.add('menu1', 460, 282, _food_menu, '热食', (('炸鸡块', '600', 'cookie', '#DC9040'), ('可乐饼', '400', 'egg', None), ('烤肠', '500', 'flame', None)), '#E8602C')
-    s.add('menu2', 460, 282, _food_menu, '包子', (('肉包', '500', 'cloud', '#FBEFD8'), ('豆沙包', '450', 'cloud', '#F3E3E6'), ('披萨包', '600', 'cloud', '#FFE3B8')), '#C9352F')
+    s.add('menu1', 460, 282, _food_menu, '热食', (('炸鸡块', '600', 'cookie', '#DC9040'), ('可乐饼', '400', 'egg', None), ('烤肠', '500', 'flame', None)), '#EE752E')
+    s.add('menu2', 460, 282, _food_menu, '包子', (('肉包', '500', 'cloud', '#FBEFD8'), ('豆沙包', '450', 'cloud', '#F3E3E6'), ('披萨包', '600', 'cloud', '#FFE3B8')), '#D2454B')
     s.add('menu3', 460, 282, lambda v: (_food_menu(v, '囤囤会员卡', (('积分双倍', '周三', 'crown', None), ('生日礼', '免费', 'heart', None), ('命中返现', '10%', 'bolt', '#FFB836')), G)))
     s.add('cap_a', 420, 110, _cap, '第二件半价', '仅限缓存命中', '#D8323C', '#FFE14A'); s.add('cap_b', 420, 110, _cap, '囤囤会员日', '每周三 积分双倍', DG, '#EAF7D0')
     s.add('coffee', 660, 190, _coffee); s.add('oden', 150, 300, _oden_flag)
@@ -527,7 +527,7 @@ def fridge(b, x0, n, w, bo, big, ca):
         a, c = x0 + i * w + .03, x0 + (i + 1) * w - .03
         for j, z in enumerate(lv):
             if j:
-                b.box(a - .01, yf + .13, z - .016, c + .01, yb, z, 'white', skip='nbwe', k=-1.)
+                b.box(a - .01, yf + .13, z - .016, c + .01, yb, z, 'white', skip='nwe', k=-1.)
                 P.price_rail(b, a - .01, c + .01, yf + .13, z, per=.9, h=.03)
             items = [big[k] for k in (kb[(i * 3) % len(kb):] + kb)[:3]] if j == 0 else ([bo[k] for k in (kb[(i * 2 + j * 3) % len(kb):] + kb)[:4]] if j < 4 else [ca[k] for k in (kc[(i * 3 + j * 5) % len(kc):] + kc)[:4]])
             P.fill(b, a, c, yf + .2, z, items, gap=.004, jit=.003, reps=(2, 3), rot=6)
@@ -561,7 +561,7 @@ def fresh(b, x0, x1, R):
     sh = ((.52, yf + .05), (.86, yf + .3), (1.12, yf + .37), (1.40, yf + .43), (1.68, yf + .49))
     for i, (z, y) in enumerate(sh):
         if i:
-            b.box(x0 + .03, y, z - .018, x1 - .03, yb, z, 'white', skip='nbwe')
+            b.box(x0 + .03, y, z - .018, x1 - .03, yb, z, 'white', skip='nwe')
             b.box(x0 + .03, y + .012, z - .028, x1 - .03, y + .022, z - .018, '!led', skip='t')
         P.price_rail(b, x0 + .03, x1 - .03, y, z, per=1.0)
     a, c = x0 + .05, x1 - .05
@@ -600,19 +600,19 @@ def counter(b, R, bx):
         # 收银区前的小糖果架
         for x in (.95, -.85):
             for i, z in enumerate((.32, .56)):
-                b.box(x - .36, -.2 + i * .05, z - .015, x + .36, 0, z, 'white', .004, skip='n'); b.box(x - .36, -.205 + i * .05, z - .01, x + .36, -.197 + i * .05, z + .05, 'green', .002)
+                b.box(x - .36, -.2 + i * .05, z - .015, x + .36, 0, z, 'white', .004, skip='n'); b.box(x - .36, -.205 + i * .05, z - .018, x + .36, -.197 + i * .05, z + .020, 'green', .002)
                 P.fill(b, x - .34, x + .34, -.10 + i * .02, z, [(.088, lambda b, k=k: P.boxp(b, '@' + k, 'white', .084, .1, .06 + .03 * (len(k) % 2))) for k in ('gum1', 'gum2', 'gum3', 'gum4', 'gum5', 'gum6')], reps=(1, 2), rot=1, gap=.004)
             for s in (-1, 1):
                 b.box(x + s * .37 - .008, -.21, .26, x + s * .37 + .008, 0, .66, 'lgrey', .003, skip='n')
         z = .945
         # 热食柜
         with b.at(2.0, .33, z):
-            b.rbox(-.34, -.24, 0, .34, .24, .06, .03, 'steel', bev=.006); b.rbox(-.34, -.24, .5, .34, .24, .58, .03, 'dorange', bev=.012); b.sheet(-.3, .515, .3, .565, -.2425, b.sub('@menu1', .02, .81, .72, .99))
+            b.rbox(-.34, -.24, 0, .34, .24, .06, .03, 'steel', bev=.006); b.rbox(-.34, -.24, .5, .34, .24, .58, .03, 'dorange', bev=.012, bottom='cream'); b.sheet(-.3, .515, .3, .565, -.2425, b.sub('@menu1', .02, .81, .72, .99))
             for sx in (-1, 1):
                 for sy in (-1, 1):
                     b.box(sx * .325 - .01, sy * .225 - .01, .06, sx * .325 + .01, sy * .225 + .01, .5, 'chrome', skip='tb')
             P.pane(b, -.32, .06, .32, .5, -.23); b.face(((.33, -.22, .06), (.33, .22, .06), (.33, .22, .5), (.33, -.22, .5)), '~glass'); b.face(((-.33, .22, .06), (-.33, -.22, .06), (-.33, -.22, .5), (-.33, .22, .5)), '~glass')
-            b.box(-.3, -.03, .485, .3, .03, .5, '!amber', skip='t'); b.box(-.32, -.2, .27, .32, .22, .285, 'steel', skip='b')
+            b.box(-.3, -.03, .485, .3, .03, .5, '!amber', skip='t'); b.box(-.32, -.2, .27, .32, .22, .285, 'steel')
             for i in range(9):
                 b.ball(-.26 + (i % 5) * .125 + (i // 5) * .05, -.11 + (i // 5) * .15, .315 + (i % 2) * .008, .046, ('fry', 'fryl')[i % 2], 11, 6, sy=.85, sz=.75, k=-1.)
             for i in range(6):
@@ -621,11 +621,11 @@ def counter(b, R, bx):
                 b.tube([(-.25 + i * .12, .02, .09), (-.25 + i * .12, .19, .09)], .024, ('meat', 'fryd')[i % 2], 9, k=-1.); b.tube([(-.25 + i * .12, -.04, .09), (-.25 + i * .12, .02, .09)], .005, 'birch', 4, caps=False)
         # 包子蒸箱
         with b.at(1.42, .34, z):
-            b.rbox(-.2, -.18, 0, .2, .18, .07, .05, 'steel', bev=.006); b.rbox(-.2, -.18, .52, .2, .18, .6, .05, 'red', bev=.015); b.sheet(-.075, .529, .075, .591, -.1825, b.sub('@menu2', .03, .81, .3, .99))
+            b.rbox(-.2, -.18, 0, .2, .18, .07, .05, 'steel', bev=.006); b.rbox(-.2, -.18, .52, .2, .18, .6, .05, 'red', bev=.015, bottom='cream'); b.sheet(-.075, .529, .075, .591, -.1825, b.sub('@menu2', .03, .81, .3, .99))
             b.prism(b.rrect(-.185, -.165, .185, .165, .06, 3), .07, .52, '~glass', False, False)
             for k in range(3):
                 zz = .085 + k * .145
-                b.cyl(0, 0, zz, zz + .01, .15, 'chrome', n=12)
+                b.cyl(0, 0, zz, zz + .01, .15, 'chrome', n=12, bottom=True)
                 for i in range(5):
                     a = i * 72 + k * 30
                     with b.at(.09 * math.cos(math.radians(a)), .09 * math.sin(math.radians(a)), zz + .01):
@@ -638,7 +638,8 @@ def counter(b, R, bx):
             b.rbox(-.355, -.245, 0, .355, .245, .132, .03, 'steel', bev=.0, seg=2, top=False)
             for r in ((-.36, -.25, .36, -.225), (-.36, .225, .36, .25), (-.36, -.225, -.335, .225), (.335, -.225, .36, .225)):
                 b.box(*r[:2], .13, *r[2:], .16, 'chrome', .006, skip='b')
-            b.face(((-.335, -.225, .118), (.335, -.225, .118), (.335, .225, .118), (-.335, .225, .118)), 'broth', t=(.9, .9, .6, .6))
+            b.face(((-.336, -.226, .118), (.336, -.226, .118), (.336, .226, .118), (-.336, .226, .118)), 'broth', t=(.9, .9, .6, .6))
+            for p, q in (((-.336, -.226), (.336, -.226)), ((.336, -.226), (.336, .226)), ((.336, .226), (-.336, .226)), ((-.336, .226), (-.336, -.226))): b.face(((*q, .117), (*p, .117), (*p, .1355), (*q, .1355)), 'steel', t=(.3, .3, .6, .6))
             b.box(-.335, -.008, .06, .335, .008, .15, 'chrome', skip='bwe')
             for x in (-.112, .112):
                 b.box(x - .008, -.225, .06, x + .008, .225, .147, 'chrome', skip='bns')
@@ -788,7 +789,7 @@ def coffee_corner(b):
         b.box(-.74, -.09, 1.82, .74, 0, 2.27, 'walnutd', .015, skip='n'); b.sheet(-.72, 1.84, .72, 2.25, -.0925, '@coffee')
         for x in (-.5, 0, .5):
             with b.at(x, -.2, 2.42):
-                b.tube([(0, .2, .1), (0, .05, .14), (0, 0, .08)], .008, 'ink', 5, caps=False); b.lathe([(.075, 0), (.05, .05), (.02, .08), (0, .082)], 'ink', 12); b.face([(p[0], p[1], .004) for p in b.ngon(0, 0, .068, 12)][::-1], '!amber')
+                b.tube([(0, .2, .1), (0, .05, .14), (0, 0, .08)], .008, 'ink', 5, caps=False); b.lathe([(.075, 0), (.05, .05), (.02, .08), (0, .082)], 'ink', 12); b.face([(p[0], p[1], .001) for p in b.ngon(0, 0, .0745, 12)][::-1], '!amber')
 
 
 def eat_in(b):
@@ -814,7 +815,7 @@ def west_wall(b, bx):
             with b.at(1.25, -.02, 0):
                 b.rbox(-.32, -.5, 0, .32, 0, 1.0, .04, 'white', bev=0, seg=3); b.rbox(-.32, -.32, 1.0, .32, 0, 1.55, .04, 'white', bev=.015, seg=3); b.box(-.33, -.505, .3, .33, -.49, .42, 'dblue', .004, skip='n')
                 b.face(((-.32, -.46, 1.0), (.32, -.46, 1.0), (.32, -.3, 1.08), (-.32, -.3, 1.08)), 'lgrey', t=(.9,) * 4)
-                b.sheet(-.2, 1.14, .2, 1.42, -.324, '@atm'); b.box(-.23, -.33, 1.11, .23, -.318, 1.45, 'dgrey', .006, skip='ns')
+                b.box(-.222, -.331, 1.130, .222, -.318, 1.436, 'dgrey', .006, skip='n'); b.sheet(-.2, 1.14, .2, 1.42, -.3325, '@atm')
                 b.box(-.22, -.345, 1.10, .22, -.32, 1.125, 'dgrey', .004); b.box(-.3, -.5, 1.0, .3, -.46, 1.03, 'grey', .006)
                 for i in range(3):
                     for j in range(3):
@@ -858,9 +859,9 @@ def west_wall(b, bx):
                 b.box(s * L - (.03 if s > 0 else 0), -.45, 0, s * L + (.03 if s < 0 else 0), 0, 2.02, 'navy', .008, skip='nb')
             b.box(-L, -.47, 2.02, L, 0, 2.36, 'navy', .012, skip='n'); b.sheet(-L + .03, 2.045, L - .03, 2.045 + 1.9 * 120 / 760 - .005, -.4725, '@emerg')
             b.box(-L + .06, -.44, 2.0, L - .06, -.4, 2.02, '!amber', skip='t')
-            for i, z in enumerate((.12, .55, .95, 1.33, 1.68)):
+            for i, z in enumerate((.14, .55, .95, 1.33, 1.68)):
                 dd = .42 - .03 * i
-                b.box(-L + .03, -dd, z - .02, L - .03, -.03, z, 'dblue', skip='nbwe'); P.price_rail(b, -L + .03, L - .03, -dd, z, per=1.0)
+                b.box(-L + .03, -dd, z - .02, L - .03, -.03, z, 'dblue', skip='nwe'); P.price_rail(b, -L + .03, L - .03, -dd, z, per=1.0)
                 ks = [('d_tissue', 'd_note', 'd_tissue'), ('d_aid', 'd_backup', 'd_warm'), ('d_cell', 'd_fan', 'd_sim'), ('d_mute', 'd_retry', 'd_warm'), ('box_mint', 'd_backup', 'd_aid')][i]
                 P.fill(b, -L + .05, L - .05, -dd + .13, z, [bx[k] for k in ks], reps=(2, 3), rot=2)
         b.box(7.42, -.55, 0, 7.98, 0, H, 'white', .02, skip='nbt'); b.box(7.42, -.556, .9, 7.98, -.55, 1.02, 'green', skip='n'); b.box(7.42, -.555, 1.04, 7.98, -.55, 1.065, 'lime', skip='n')
@@ -877,7 +878,7 @@ def build(R):
         P.window(b, -6.95, -1.35, .42, 2.62, 4, 'white', sill='white'); P.window(b, 1.35, 4.55, .42, 2.62, 2, 'white', sill='white')
         for x0, x1 in ((-6.9, -1.4), (1.4, 4.5)):
             b.box(x0, .014, .92, x1, .018, 1.02, 'green'); b.box(x0, .014, 1.035, x1, .018, 1.06, 'lime')
-        b.box(-1.96, .12, 2.3, 1.96, .27, 2.52, 'white', .012, skip='s'); b.box(-1.96, .265, 2.34, 1.96, .272, 2.4, 'green', skip='s')
+        b.box(-1.96, .12, 2.3, 1.96, .27, 2.52, 'white', .012); b.box(-1.96, .265, 2.34, 1.96, .272, 2.4, 'green', skip='s')
         b.box(-.1, .27, 2.42, .1, .3, 2.48, 'ink', .008, skip='s')
         with b.at(0, .148, 2.72, rz=180):
             P.exit_sign(b, 0, 0, 0, '@exit')
@@ -887,7 +888,7 @@ def build(R):
                 f = lambda *a: b.box(*a, 'chrome', .005)
                 f(x0, .14, .02, x1, .18, .1); f(x0, .14, 2.2, x1, .18, 2.3); f(x0, .14, .1, x0 + .05, .18, 2.2); f(x1 - .05, .14, .1, x1, .18, 2.2)
                 P.pane(b, x0 + .05, .1, x1 - .05, 2.2, .16); P.glare_on(b, x0 + .06, .1, x1 - .06, 2.2, .16)
-                b.box(x0 + .05, .152, .92, x1 - .05, .168, 1.02, 'green', skip='wetb'); b.box(x0 + .05, .152, 1.035, x1 - .05, .168, 1.06, 'lime', skip='wetb')
+                b.box(x0 + .05, .152, .92, x1 - .05, .168, 1.02, 'green', skip='web'); b.box(x0 + .05, .152, 1.035, x1 - .05, .168, 1.06, 'lime', skip='web')
                 xh = x1 - .13 if s < 0 else x0 + .13
                 b.box(xh - .012, .185, .95, xh + .012, .205, 1.3, 'dgreen', .004); b.box(xh - .012, .115, .95, xh + .012, .135, 1.3, 'dgreen', .004)
             R.col(x0, .13, 0, x1, .19, 2.3, 'C_' + nm)
@@ -908,7 +909,7 @@ def build(R):
         fresh(b, W0 + .02, -2.27, R)
     with b.tag('冷柜灯箱'):
         for x0, x1, k in ((W0 + .02, -2.27, 'h_fresh'), (-2.25, 2.55, 'h_drink')):
-            b.box(x0, 7.98, 2.12, x1, 8.93, 2.56, 'white', .015, skip='nb'); b.sheet(x0 + .03, 2.14, x1 - .03, 2.14 + (x1 - x0 - .06) * 104 / 1230, 7.9775, '@' + k)
+            b.box(x0, 7.98, 2.12, x1, 8.93, 2.56, 'white', .015, skip='n'); b.sheet(x0 + .03, 2.14, x1 - .03, 2.14 + (x1 - x0 - .06) * 104 / 1230, 7.9775, '@' + k)
         b.box(W0, 8.35, 2.56, 2.55, D, H, 'white', skip='nbtw');
         for z0, z1, s in ((2.74, 2.92, 'dgreen'), (2.95, 2.99, 'lime'), (3.02, 3.1, 'green')):
             b.box(W0, 8.335, z0, 2.565, 8.35, z1, s, .004, skip='nw')
@@ -949,10 +950,10 @@ def build(R):
                         if what == 'cups':
                             P.fill(b, -1.66, 1.66, y + .11, z, it, gap=.008, jit=.006, reps=(3, 5), rot=2.5)
         # 端架，朝东对着主通道
-        with b.at(-1.47, gy, 0, rz=90), b.tag('端架'):
-            b.box(-.42, -.4, 0, .42, 0, .09, 'dgreen', .006, skip='nb'); b.box(-.42, -.03, .09, .42, 0, 1.5, 'white', skip='nb')
+        with b.at(-1.465, gy, 0, rz=90), b.tag('端架'):
+            b.box(-.42, -.4, 0, .42, 0, .09, 'dgreen', .006, skip='nb'); b.box(-.42, -.03, .09, .42, 0, 1.5, 'white', skip='b')
             for s in (-1, 1):
-                b.box(s * .43 - .012, -.38, .09, s * .43 + .012, 0, 1.5, 'white', .006, skip='nb')
+                b.box(s * .43 - .012, -.38, .09, s * .43 + .012, 0, 1.5, 'white', .006, skip='b')
                 with b.at(s * .4445, -.19, 0, rz=90 * s):
                     b.sheet(-.18, .24, .18, 1.44, 0, '@side')
             ks = (['cup_over', 'cup_tom'], ['bag_hot', 'bag_latiao'], ['bag_nut'], ['box_mint', 'box_gummy']) if gy < 4 else (['box_stick', 'box_cookie'], ['bag_puff', 'bag_pop'], ['box_berry', 'box_cat'], ['d_warm', 'd_cell'])
@@ -960,7 +961,7 @@ def build(R):
                 b.box(-.42, -.38 + i * .025, z - .02, .42, -.03, z, 'white', skip='nbwe'); P.price_rail(b, -.42, .42, -.38 + i * .025, z, per=.84)
                 it = [(cu.get(k) or bags.get(k) or bx.get(k)) for k in ks[i]]
                 P.fill(b, -.405, .405, -.38 + i * .025 + .1, z, it, reps=(2, 4), rot=3, gap=.01)
-            b.box(-.44, -.36, 1.5, .44, 0, 1.76, 'red' if gy < 4 else 'green', .015, skip='n')
+            b.box(-.44, -.36, 1.5, .44, 0, 1.76, 'red' if gy < 4 else 'green', .015)
             b.sheet(-.42, 1.52, .42, 1.74, -.3625, '@cap_a' if gy < 4 else '@cap_b')
     magazine_rack(b, -6.85, -2.75)
     west_wall(b, bx)

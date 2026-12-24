@@ -302,10 +302,10 @@ def dome(b, r, h, base='silver', n=16):
 def bottle_star(b, k, r=.045, h=.13):
     """星屑瓶：玻璃罐里装着彩色小星星。"""
     c = ('crystal', 'pink', 'yellowl', 'skyl', 'amethyst', 'mintl')[k % 6]
-    b.lathe([(r * .9, .004), (r * .9, h * .50), (0, h * .56)], c, 8)
+    b.lathe([(r * .92, .004), (r * .92, h * .73), (0, h * .78)], c, 9)
     for q in range(2):
-        with b.at(r * .42 * (1 - 2 * q), -r * .3 * q, h * .60 + .01 * q, rz=40 * q - 20, ry=25 * q): b.star(r * .34, r * .2, ('snow', c)[q])
-    b.lathe([(r, 0), (r, h * .78), (r * .7, h * .90)], '~glass', 9); b.lathe([(r * .74, h * .90), (r * .74, h * 1.04), (0, h * 1.05)], 'cork', 8)
+        with b.at(r * .42 * (1 - 2 * q), -r * .3 * q, h * .785 + .004 * q, rz=40 * q - 20, ry=25 * q): b.star(r * .34, r * .2, ('snow', c)[q])
+    b.lathe([(r, 0), (r, h * .86)], '~glass', 9); b.lathe([(0, h * .86), (r * 1.05, h * .86), (r * 1.05, h * 1.0), (r * .96, h * 1.04), (0, h * 1.04)], 'cork', 9)
 
 
 def spark_at(b, x, y, z, r, c):
@@ -373,7 +373,7 @@ def front(b, R):
                 for y in (-1, 1):                                     # 星星把手
                     b.tube([(xh, y * .045, .82), (xh, y * .045, 1.42)], .011, 'silver', 6)
                     for z in (.86, 1.38): b.tube([(xh, 0, z), (xh, y * .045, z)], .007, 'silver', 5, caps=False)
-                    with b.at(xh, y * .060, 1.12, rz=0 if y < 0 else 180): b.star(.085, .045, 'silver', back=False)
+                    with b.at(xh, y * .060, 1.12, rz=0 if y < 0 else 180): b.star(.085, .045, 'silver')
                 for x, z, r in ((.30, 1.86, .05), (.52, 1.92, .034), (.62, 1.80, .024)): X = a + .10 + x if s < 0 else c - .10 - x; [b.face([(p[0], y * .0045, p[1]) for p in star2(X, z, r)][::-y], 'snow', t=(.9,) * 10, convex=False) for y in (-1, 1)]
             R.col(a, -.03, 0, c, .03, 2.2, 'C_' + nm)
         P.rug(b, 0, .72, 1.05, .57, '@mat', edge='lilac')
@@ -391,7 +391,7 @@ def center_table(b, R, rng):
         b.prism(b.ngon(0, 0, 1.72, n), .001, .012, 'lilac', False, smooth=50); b.face([(p[0], p[1], .012) for p in b.ngon(0, 0, 1.72, n)], '@rug', uv=[(.5 + p[0] / 2, .5 + p[1] / 2) for p in b.ngon(0, 0, 1, n)])
         m = 64                                                        # 垂到地面的丝绒桌布
         G = [[((r + a * math.sin(j * math.tau / 4)) * math.cos(math.tau * j / m), (r + a * math.sin(j * math.tau / 4)) * math.sin(math.tau * j / m), z) for j in range(m + 1)] for r, a, z in ((.86, .045, .016), (.80, .032, .36), (.755, .010, .70), (.745, 0, .74))]
-        b.grid(G, 'velvetl', g=lambda p: .25 * max(0, .7 - p.z)); b.lathe([(.745, .74), (.735, .755), (0, .755)], 'velvetl', 32); b.lathe([(.757, .700), (.768, .710), (.757, .720)], 'silver', 32)
+        b.grid(G, 'velvetl', g=lambda p: .25 * max(0, .7 - p.z)); b.lathe([(.7495, .7385), (.735, .755), (0, .755)], 'velvetl', 32); b.lathe([(.742, .699), (.768, .710), (.742, .721)], 'silver', 32)
         for r0, r1, z0, z1, sk in ((.50, .49, .755, .90, 'velvet'), (.25, .24, .90, 1.07, 'velvetl')): b.lathe([(r0, z0), (r1, z1 - .012), (r1 - .012, z1), (0, z1)], sk, 28); b.lathe([(r0 + .002, z0 + .010), (r0 + .010, z0 + .016), (r0 + .002, z0 + .022)], 'silver', 28)
         with b.at(z=1.07): dome(b, .15, .40); [_c3(b, q, .024) for q in range(5)]
         with b.at(z=1.07 + .245): spark(b, .085, '!warmglow', .24)
@@ -412,7 +412,7 @@ def center_table(b, R, rng):
                     b.box(-.075, -.04, 0, .075, .05, .012, 'snow', .003, skip='b')
                     for j in range(2):
                         with b.at(-.036 + j * .072, .02, .012, rx=-18): b.box(-.030, 0, 0, .030, .003, .083, 'snow', skip='b', south=f'@ec{(i + j * 5) % 14}')
-        P.tent(b, 0, -.215, 1.07 - .17, .17, .0697, '@l_star', 0)
+        P.tent(b, 0, -.188, 1.07, .14, .0574, '@l_star', 0)
     R.colcyl(x, y, .86, 0, 1.5, 14)
 
 
@@ -444,7 +444,7 @@ def counter(b, R):
         b.lathe([(RO - .01, .645), (RI + .34, .645)], 'velvet', n, A0, A1); b.lathe([(RO, .64), (RO, .985)], '~glass', n, A0, A1); b.lathe([(RO, .985), (RI + .36, .985)], '~glass', n, A0, A1)
         P.arc_solid(b, [(RI + .40, .97), (RI + .40, 1.005), (RI - .04, 1.005), (RI - .04, .97)], 'white', n, A0 - .6, A1 + .6); P.arc_solid(b, [(RO + .012, .972), (RO + .012, .998), (RO - .014, .998), (RO - .014, .972)], 'silver', n, A0 - .3, A1 + .3); b.lathe([(RI + .335, .955), (RI + .345, .945)][::-1], '!lilacglow', n, A0, A1)
         for a in (A0 + .3, A1 - .3):                                  # 两端：白色侧板
-            with b.at(rz=a + 90): b.box(-.014, -RO - .004, .64, .014, -RI - .34, .972, 'white', .004, skip='tb')
+            with b.at(rz=a + 90): b.box(-.014, -RO - .004, .64, .014, -RI - .34, .972, 'white', .004, skip='b')
         for i in range(17):                                           # 柜里：戒指、手链、耳环、首饰盒
             a = A0 + 4 + i * 4.75
             with b.at(rz=a + 90):
@@ -520,7 +520,7 @@ def back_wall(b, R):
         with b.at(rz=180): molding(b, [(-1.18, .97)] + q + [(1.18, .97)], .13, 0, .10, 'white', 'silver')
         b.box(-1.95, -.46, 0, 1.95, 0, .08, 'violet', skip='nb'); b.box(-1.95, -.48, .08, 1.95, 0, .93, 'white', .012, skip='n'); b.box(-1.98, -.50, .93, 1.98, 0, .97, 'snow', .010, skip='n')
         for i in range(6): x = -1.93 + i * .645; b.box(x, -.492, .13, x + .62, -.48, .88, ('lilacl', 'white')[i % 2], .007, skip='n'); b.ball(x + (.56 if i % 2 == 0 else .06), -.502, .52, .014, 'silver', 7, 5)
-        for z, w in ((1.30, 1.06), (1.60, .98)): b.box(-w, -.24, z, -.36, -.012, z + .022, '~glass'); b.box(.36, -.24, z, w, -.012, z + .022, '~glass'); [b.box(x - .012, -.24, z - .010, x + .012, -.012, z, 'silver', skip='tn') for x in (-w + .05, -.42, .42, w - .05)]
+        for z, w in ((1.30, 1.06), (1.60, .98)): b.box(-w, -.24, z, -.36, -.012, z + .022, '~glass', skip='n'); b.box(.36, -.24, z, w, -.012, z + .022, '~glass', skip='n'); [b.box(x - .012, -.24, z - .010, x + .012, -.012, z - .001, 'silver', skip='n') for x in (-w + .05, -.42, .42, w - .05)]
         with b.at(0, -.10, 1.62): moon(b, .30, .07, '!warmglow', 'silver', 24)                       # 月亮灯
         with b.at(.10, -.12, 1.62): b.star(.085, .05, '!bulb', back=True)
         b.tube([(.10, -.12, 1.70), (.10, -.10, 1.90)], .003, 'silver', 3, caps=False); b.tube([(0, -.10, 1.90), (0, -.07, 2.24)], .004, 'silver', 4, caps=False)      # 月亮挂在拱顶，星星挂在月亮上
@@ -600,7 +600,7 @@ def drawers(b, R, rng):
         nx, nz = 12, 8
         w, h, z0 = (c - a - .10) / nx, .178, .42
         b.box(a, -.36, 0, c, 0, .08, 'violet', skip='nb'); b.box(a, -.38, .08, c, 0, z0 - .02, 'white', .012, skip='nt'); b.box(a - .02, -.40, z0 - .04, c + .02, 0, z0 - .01, 'silver', .006, skip='n'); b.box(a + .006, -.36, z0 - .01, c - .006, 0, z0 + nz * h + .03, 'violet', skip='nbwe'); b.box(a - .03, -.41, z0 + nz * h + .03, c + .03, 0, z0 + nz * h + .07, 'snow', .010, skip='n')
-        for x in (a, c - .05): b.box(x, -.385, z0 - .01, x + .05, -.30, z0 + nz * h + .03, 'white', .006, skip='ntb')
+        for x in (a, c - .05): b.box(x, -.385, z0 - .01, x + .05, 0, z0 + nz * h + .03, 'white', .006, skip='ntb')
         for i in range(4): x = a + .03 + i * .79; b.box(x, -.394, .12, x + .765, -.38, .35, 'lilacl', .007, skip='n'); b.ball(x + .38, -.404, .235, .014, 'silver', 7, 5)
         op = {(2, 5): .16, (3, 5): .09, (7, 3): .18, (9, 6): .12, (5, 2): .14}
         for i in range(nx):
@@ -632,16 +632,16 @@ def plugins(b, R):
         L, d = .66, .52
         b.box(-L + .03, -d + .03, 0, L - .03, 0, .08, 'plum', skip='nb'); b.box(-L, -d, .08, L, 0, .80, 'plum', .014, skip='n'); b.box(-L - .02, -d - .02, .80, L + .02, 0, .84, 'silver', .008, skip='n'); b.box(-L + .08, -d - .010, .16, L - .08, -d, .72, 'violet', .008, skip='n')
         with b.at(0, -d - .012, .44): b.star(.13, .04, '!lilacglow', back=False)
-        b.box(-L, -.03, .84, L, 0, 2.02, 'violet', skip='nbwe', k=-.90, south='@plugbg'); b.box(-L - .02, -d + .10, 2.02, L + .02, 0, 2.26, 'plum', .012, skip='n'); b.sheet(-L + .01, 2.055, L - .01, 2.055 + (2 * L - .02) * 100 / 760, -d + .0975, '@plug'); b.box(-L + .05, -.40, 2.005, L - .05, -.36, 2.02, '!lilacglow', skip='t')
+        b.box(-L, -.03, .84, L, 0, 2.02, 'violet', skip='nb', k=-.90, south='@plugbg'); b.box(-L - .02, -d + .10, 2.02, L + .02, 0, 2.26, 'plum', .012, skip='n'); b.sheet(-L + .01, 2.055, L - .01, 2.055 + (2 * L - .02) * 100 / 760, -d + .0975, '@plug'); b.box(-L + .05, -.40, 2.005, L - .05, -.36, 2.02, '!lilacglow', skip='t')
         for x in (-L, L - .025): b.box(x, -d + .01, .84, x + .025, -d + .035, 2.02, 'silver', .004, skip='tb')
         b.face(((-L, -d + .02, .84), (L, -d + .02, .84), (L, -d + .02, 2.02), (-L, -d + .02, 2.02)), '~glass')
-        for s in (-1, 1): b.face(((s * L, -d + .035, .84), (s * L, 0, .84), (s * L, 0, 2.02), (s * L, -d + .035, 2.02))[::s], '~glass')
-        b.box(-L + .03, -.44, 1.42, L - .03, -.03, 1.44, '~glass'); [b.box(x, -.44, 1.412, x + .02, -.03, 1.42, 'silver', skip='n') for x in (-L + .05, L - .07)]
+        for s in (-1, 1): b.face(((s * L, -d + .035, .84), (s * L, -.03, .84), (s * L, -.03, 2.02), (s * L, -d + .035, 2.02))[::s], '~glass')
+        b.box(-L + .03, -.44, 1.42, L - .03, -.03, 1.44, '~glass', skip='n'); [b.box(x, -.44, 1.411, x + .02, -.03, 1.419, 'silver', skip='n') for x in (-L + .05, L - .07)]
         for i in range(4):
-            x, z = (-.32, .32)[i % 2], (1.44, .84)[i // 2]
+            x, z = (-.32, .32)[i % 2], (1.441, .84)[i // 2]
             with b.at(x, -.22, z):
-                b.cyl(0, 0, 0, .05, .115, 'snow', 'snow', 18, bev=.006); b.cyl(0, 0, .0505, .054, .092, '!lilacglow', n=18)
-                P.tent(b, 0, -.165, 0, .24, .0984, f'@pg{i}')
+                b.cyl(0, 0, 0, .05, .115, 'snow', 'snow', 18, bev=.006, bottom=i < 2); b.cyl(0, 0, .0505, .054, .092, '!lilacglow', n=18)
+                P.tent(b, 0, -.165, 0, .24, .0984, f'@pg{i}', under=i < 2)
                 with b.at(0, 0, .055, rz=-12, s=1.45):
                     if i == 0:                                        # 内存条
                         with b.at(z=-.021, rx=-10): b.box(-.13, -.006, .02, .13, .006, .125, 'navy', .002, south='@chip', north='@chip'); b.box(-.132, -.009, .100, .132, .009, .128, 'silver', .003)
@@ -703,7 +703,7 @@ def side_tables(b, R, rng):
     # 右侧小圆桌：发夹、发饰
     x, y = 2.45, 3.35
     with b.at(x, y, 0), b.tag('发饰桌'):
-        P.rtable(b, 0, 0, .44, .78, 'white', 'silver', n=26); b.lathe([(.445, .745), (.452, .757), (.445, .769)], 'silver', 26)
+        P.rtable(b, 0, 0, .44, .78, 'white', 'silver', n=26); b.lathe([(.436, .745), (.452, .757), (.436, .769)], 'silver', 26)
         b.cyl(0, 0, .78, .80, .15, 'velvetl', n=20, bev=.004); b.cyl(0, 0, .80, 1.22, .010, 'silver', False, 7)
         for j, (z, r) in enumerate(((.98, .15), (1.16, .10))):
             with b.at(z=z): b.torus(r, .005, 'silver', 20, 4)
@@ -769,7 +769,7 @@ def ceiling(b, R):
         for x0, y0, x1, y1 in ((X0, .12, X1, .30), (X0, D - .18, X1, D), (X0, .30, X0 + .18, D - .18), (X1 - .18, .30, X1, D - .18)): b.box(x0, y0, H - .09, x1, y1, H - .002, 'white', .010, skip='t')
         for x0, y0, x1, y1 in ((X0 + .18, .30, X1 - .18, .325), (X0 + .18, D - .205, X1 - .18, D - .18)): b.box(x0, y0, H - .05, x1, y1, H - .03, '!lilacglow')
         for x, y in ((-3.3, 1.2), (3.3, 1.2), (-3.3, 3.6), (3.3, 3.6), (-3.2, 5.8), (3.2, 5.8)):
-            with b.at(x, y, H - .002, rx=180): b.lathe([(.085, 0), (.080, .014), (.060, .014)], 'silver', 14); b.face([(p[0], p[1], .008) for p in b.ngon(0, 0, .060, 14)], '!bulb')
+            with b.at(x, y, H - .002, rx=180): b.lathe([(.085, 0), (.080, .014), (.060, .014)], 'silver', 14); b.face([(p[0], p[1], .0138) for p in b.ngon(0, 0, .060, 14)], '!bulb')
     with b.tag('星星吊灯'):
         r = random.Random(5)
         S = [(0, 0, 2.52, .20)] + [((.30 + .36 * (i % 3)) * math.cos(i * 2.4), (.30 + .36 * (i % 3)) * math.sin(i * 2.4), 2.34 + .085 * ((i * 5) % 8), (.115, .075, .095, .06)[i % 4]) for i in range(15)]

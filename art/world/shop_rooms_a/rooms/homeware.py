@@ -224,17 +224,18 @@ def textures():
 
 
 # ================================================================ 器皿
-def pan(b, r, out, inn, hd='ink', deep=.045, hl=.18, rim='steel', bev=.005):
+def pan(b, r, out, inn, hd='ink', deep=.045, hl=.18, rim='steel'):
     """挂在墙上的平底锅：锅柄朝上，锅里朝外（-Y）。原点在挂钩处。"""
     with b.at(0, -.012, -hl - r, rx=90):
-        b.lathe([(r * .80, 0), (r, deep), (r * 1.02, deep), (r * .80, .006), (0, .006)], None, 18 if r > .13 else 14, skins=[out, rim, inn, inn], hard=50)
-        b.box(-.014, r * .97, deep * .55, .014, r + hl * .45, deep * .55 + .016, 'steel', skip='b'); b.box(-.017, r + hl * .30, deep * .55 - .004, .017, r + hl - .012, deep * .55 + .020, hd, bev, skip='b')
+        b.lathe([(0, 0), (r * .80, 0), (r * 1.02, deep), (r * .975, deep), (r * .79, .007), (0, .007)], None, 18 if r > .13 else 14, skins=[out, out, rim, inn, inn], hard=50)
+        b.box(-.014, r * .97, deep * .55, .014, r + hl * .45, deep * .55 + .016, 'steel', skip='n'); z = deep * .55 - .004
+        P.poly_y(b, r + hl * .30, hl * .70 - .012, [(-.017, z), (.017, z), (.017, z + .017), (.010, z + .024), (-.010, z + .024), (-.017, z + .017)], hd, hd, hd)
 
 
 def wok(b, r, out='ink', inn='slate', hl=.16):
     with b.at(0, -.012, -hl - r, rx=90):
-        b.lathe([(r * .35, 0), (r * .78, r * .16), (r, r * .40), (r * 1.02, r * .40), (r * .72, r * .13), (0, r * .02)], None, 18, skins=[out, out, 'steel', inn, inn])
-        b.box(-.016, r * .95, r * .30, .016, r + hl - .01, r * .30 + .022, 'oak', .006, skip='b')
+        b.lathe([(0, 0), (r * .35, 0), (r * .78, r * .16), (r * 1.02, r * .40), (r * .975, r * .40), (r * .74, r * .17), (0, r * .04)], None, 18, skins=[out, out, out, 'steel', inn, inn])
+        b.box(-.016, r * .95, r * .30, .016, r + hl - .01, r * .30 + .022, 'oak', .006)
         b.tube([(-.04, -r * .98, r * .36), (-.036, -r * 1.14, r * .38), (.036, -r * 1.14, r * .38), (.04, -r * .98, r * .36)], .008, 'steel', 5, caps=False)
 
 
@@ -270,7 +271,7 @@ def bowl(b, k, r=.072, h=.052, n=1, inn='white', step=.021, seg=9):
             if i == 0: b.lathe([(r * .42, 0), (r * .80, h * .44), (r, h)], f'@bw{k}', seg)
             else: b.lathe([(r * .84, h * .55), (r, h)], f'@bw{k}', seg)
             if i == n - 1: b.lathe([(r, h), (r * .94, h - .002), (r * .66, h * .36), (0, h * .20)], inn, seg)
-            else: b.lathe([(r, h), (r * .90, h - .002)], inn, seg)
+            else: b.lathe([(r, h), (r * .83, step + h * .55 - .001)], inn, seg)          # 接到上一只碗的外壁，不留缝
     return h + (n - 1) * step
 
 
@@ -303,8 +304,8 @@ def tray(b, k, r=.15):
 def linen(b, k):
     """叠好的餐布。"""
     c = (('orange', 'butter', 'teal', 'offwhite'), ('redwood', 'offwhite', 'gold', 'mint'), ('skyl', 'offwhite', 'dustyblue', 'butter'))[k % 3]
-    for i in range(4):
-        with b.at(0, 0, i * .034, rz=(3, -4, 2, -2)[i]): b.box(-.125, -.10, 0, .125, .10, .032, c[i], .007, skip='b' if i else 'b')
+    for i in range(3):
+        with b.at(0, 0, i * .043, rz=(2, -3, 1)[i]): b.box(-.125, -.10, 0, .125, .10, .0428, c[i], .010, skip='' if i else 'b')
 
 
 def mug(b, k, rz=0, seg=8):
@@ -419,9 +420,9 @@ def cooker(b, skin, k, lid='offwhite', open_=False):
     b.rbox(-.135, -.155, .010, .135, .155, .150, .075, skin, bev=0, seg=3, top=False)
     if open_:
         b.prism(b.rrect(-.122, -.140, .122, .140, .066, 3), .150, .154, 'steel', 'steel', smooth=50); b.prism(b.ngon(0, 0, .100, 16, ry=.115), .154, .156, 'dgrey', 'dgrey'); b.ball(0, 0, .148, .092, 'rice', 12, 5, sy=1.12, sz=.42, a0=0)
-        with b.at(0, .150, .160, rx=-78): b.rbox(-.132, -.300, 0, .132, 0, .045, .07, lid, bev=.018, seg=3)
+        with b.at(0, .150, .160, rx=-78): b.rbox(-.132, -.300, 0, .132, 0, .045, .07, lid, bev=.018, seg=3, bottom='steel')
     else:
-        b.rbox(-.132, -.152, .153, .132, .152, .212, .073, lid, bev=.028, seg=3); b.cyl(0, .07, .212, .219, .022, 'dgrey', n=10); b.tube([(-.137, .03, .13), (-.142, .03, .238), (.142, .03, .238), (.137, .03, .13)], .010, 'lgrey', 4, caps=False)
+        b.rbox(-.1370, -.1570, .1485, .1370, .1570, .212, .0770, lid, bev=.030, seg=3); b.cyl(0, .07, .212, .219, .022, 'dgrey', n=10); b.tube([(-.140, .03, .13), (-.145, .03, .238), (.145, .03, .238), (.140, .03, .13)], .010, 'lgrey', 4, caps=False)
     b.box(-.070, -.166, .030, .070, -.150, .122, 'lgrey', .006, skip='n'); b.sheet(-.064, .036, .064, .116, -.1675, f'@rc{k % 3}')
 
 
@@ -436,7 +437,7 @@ def lunch(b, k, n=1, w=.19, d=.13, h=.062):
 
 def bamboo(b, r=.13, n=2):
     """竹蒸笼。"""
-    for i in range(n): b.lathe([(r, i * .062), (r, i * .062 + .054), (r * .94, i * .062 + .054)], None, 12, skins=['oakl' if i % 2 else 'oak', 'oakl']); b.lathe([(r * 1.004, i * .062 + .014), (r * 1.018, i * .062 + .020), (r * 1.004, i * .062 + .026)], 'walnutl', 12)
+    for i in range(n): b.lathe([(r, i * .062), (r, i * .062 + .054), (r * .94, i * .062 + .054), (r * .94, i * .062 + .062)], None, 12, skins=['oakl' if i % 2 else 'oak', 'oakl', 'oak']); b.lathe([(r * 1.004, i * .062 + .014), (r * 1.018, i * .062 + .020), (r * 1.004, i * .062 + .026)], 'walnutl', 12)
     b.lathe([(r, n * .062), (r * .96, n * .062 + .020), (r * .5, n * .062 + .040), (0, n * .062 + .044)], 'oakl', 12); b.tube([(-.03, 0, n * .062 + .040), (0, 0, n * .062 + .064), (.03, 0, n * .062 + .040)], .006, 'walnut', 5)
 
 
@@ -460,7 +461,7 @@ def awning(b, x0, x1, z, dep, drop, n, skins=('orange', 'offwhite'), y=0.):
         b.face(((a, y1, zf), (c, y1, zf), (c, y, z), (a, y, z)), s, t=(.55, .55, .95, .95)); b.face(((a, y, z - .012), (c, y, z - .012), (c, y1, zf - .012), (a, y1, zf - .012)), s, t=(.25,) * 4)
         q = [(a, zf), (a, zf - .07)] + [((a + c) / 2 - w / 2 * math.cos(math.pi * k / 6), zf - .07 - w * .30 * math.sin(math.pi * k / 6)) for k in range(1, 6)] + [(c, zf - .07), (c, zf)]
         gg = [.0 if p[1] > zf - .01 else .35 for p in q]
-        b.face([(p[0], y1 - .002, p[1]) for p in q], s, t=[.9 if p[1] > zf - .01 else .5 for p in q], g=gg); b.face([(p[0], y1 + .004, p[1]) for p in q[::-1]], s, t=(.4,) * len(q), g=gg[::-1])
+        b.face([(p[0], y1 - .002, p[1]) for p in q], s, t=[.9 if p[1] > zf - .01 else .5 for p in q], g=gg); b.face([(p[0], y1, p[1]) for p in q[::-1]], s, t=(.4,) * len(q), g=gg[::-1])
     for x in (x0, x1): b.tube([(x, y, z - .02), (x, y1, zf - .008)], .012, 'white', 5)
     b.tube([(x0, y1 + .01, zf - .010), (x1, y1 + .01, zf - .010)], .011, 'white', 5)
 
@@ -487,7 +488,7 @@ def pot_wall(b, R, rng):
                         if q == 4: wok(b, r * 1.05)
                         elif q == 7: lidd(b, r * .9, ('glassy', 'orange')[j], 'ink')
                         elif q == 2: utensil(b, 0, .34)
-                        else: pan(b, r, o, inn, hd, .045 + .02 * (i % 2), bev=0 if j == 0 else .005)
+                        else: pan(b, r, o, inn, hd, .045 + .02 * (i % 2))
                     if q == 2:
                         for u, dx in ((1, -.085), (3, .085), (2, .16)):
                             with b.at(x + dx, -.07, z): utensil(b, u, .32)
@@ -574,10 +575,10 @@ def knives(b, R):
         L, d = 1.42, .52
         b.box(-L, -d + .02, 0, L, 0, .08, 'walnut', skip='nb'); b.box(-L, -d, .08, L, 0, .84, '#wood', .012, skip='nb')
         for i in range(4): x = -L + .04 + i * .69; b.box(x, -d - .012, .12, x + .66, -d, .80, 'brick', .01, skip='n'); b.ball(x + (.58 if i % 2 == 0 else .08), -d - .022, .5, .014, 'brass', 8, 5)
-        b.box(-L, -.03, .84, L, 0, 2.18, 'butter', skip='nbwe', k=-.96); b.box(-L - .02, -d - .02, 2.18, L + .02, 0, 2.52, '#wood', .015, skip='n'); b.sheet(-1.27, 2.195, 1.27, 2.195 + 2.54 * 110 / 900, -d - .0225, '@knife'); b.box(-L + .08, -d + .05, 2.16, L - .08, -d + .09, 2.18, '!warmglow', skip='t')
+        b.box(-L, -.03, .84, L, 0, 2.18, 'butter', skip='nb', k=-.96); b.box(-L - .02, -d - .02, 2.18, L + .02, 0, 2.52, '#wood', .015, skip='n'); b.sheet(-1.27, 2.195, 1.27, 2.195 + 2.54 * 110 / 900, -d - .0225, '@knife'); b.box(-L + .08, -d + .05, 2.16, L - .08, -d + .09, 2.18, '!warmglow', skip='t')
         for x in (-L, -.02, L - .04): b.box(x, -d, .84, x + .04, -d + .04, 2.18, '#wood', .006, skip='tb')
         b.face(((-L, -d + .02, .84), (L, -d + .02, .84), (L, -d + .02, 2.18), (-L, -d + .02, 2.18)), '~glass')
-        for s in (-1, 1): b.face(((s * L, -d + .04, .84), (s * L, 0, .84), (s * L, 0, 2.18), (s * L, -d + .04, 2.18))[::s], '~glass')
+        for s in (-1, 1): b.face(((s * L, -d + .04, .84), (s * L, -.03, .84), (s * L, -.03, 2.18), (s * L, -d + .04, 2.18))[::s], '~glass')
         b.box(-.035, -d - .016, 1.36, .035, -d, 1.46, 'brass', .006)
         for z, m in ((2.02, 0), (1.56, 3)):
             for sx in (-1, 1): b.box(sx * .70 - .60, -.055, z - .10, sx * .70 + .60, -.03, z - .04, 'walnut', .006, skip='n')
@@ -592,7 +593,7 @@ def knives(b, R):
                     with b.at(-.036 + i * .018, .02 - .0 * i, .215, rx=22): b.box(-.007, -.012, -.01, .007, .012, .10, 'ink', .003, skip='b')
         for i, (x, s) in enumerate(((.95, 'oak'), (1.10, 'walnutl'), (1.24, 'birch'))):   # 砧板
             with b.at(x, -.15 - .05 * i, .84, rx=-9): b.box(-.13, 0, 0, .13, .02, .34 - .04 * i, s, .012, skip='b'); b.box(-.03, -.0015, .28 - .04 * i, .03, 0, .30 - .04 * i, 'walnutd', skip='n')
-        P.tent(b, .02, -.42, .84, .24, .153, '@p_knife')
+        P.tent(b, -.215, -.42, .84, .24, .153, '@p_knife')
     R.col(2.28, D - .58, 0, 5.16, D, 2.6)
 
 
@@ -669,7 +670,7 @@ def relic(b, R):
                 b.grid([[(s * (.010 + .055 * i / 5 + .012 * math.sin(i * 1.5)) + (.017 * (1 if j else -1)), -.034 - .010 * math.sin(i * 1.3 + j), .478 - .215 * i / 5 - (.016 if i == 5 and j == (s > 0) else 0)) for j in range(2)] for i in range(5, -1, -1)], 'red', double=.002)
             b.ball(0, -.046, .486, .024, 'red', 10, 6, sy=.75)
         with b.at(0, .30, 1.66):                                      # 光芒
-            P.arch_ring(b, .40, .035, .03, 'brass', 44)
+            P.arch_ring(b, .40, .035, .03, 'brass', 36, back=True)
             for i in range(24):
                 a = i * 15
                 r1 = .66 if i % 2 == 0 else .56
@@ -691,9 +692,9 @@ def relic(b, R):
             b.cyl(s * .50, -.12, .30, .62, .11, 'walnut', '#wood', 16, bev=.008)
             with b.at(s * .50, -.12, .62): bowl(b, 2, .088, .062, 1, 'white', seg=13); b.ball(0, 0, .048, .078, 'rice', 12, 5, sz=.85, a0=0); b.tube([(-.02, 0, .10), (.02, -.0, .22)], .0035, 'redwood', 4); b.tube([(.01, .01, .10), (.045, .01, .22)], .0035, 'redwood', 4)
             with b.at(s * .52, .34, .30): b.tube([(0, 0, 0), (0, 0, .92)], .012, 'walnut', 6); b.tube([(0, 0, .92), (0, -.10, .96)], .010, 'walnut', 5)
-            with b.at(s * .52, .24, 1.06): b.lathe([(.035, -.13), (.064, -.112), (.083, -.066), (.090, 0), (.083, .066), (.064, .112), (.035, .13)], '!warmglow', 16); [b.lathe([(q, z - .010), (q + .004, z), (q, z + .010)], 'walnut', 12) for q, z in ((.036, -.13), (.036, .13))]; b.tube([(0, .10, .165), (0, 0, .165), (0, 0, .13)], .007, 'walnut', 5)
+            with b.at(s * .52, .24, 1.06): b.lathe([(.035, -.13), (.064, -.112), (.083, -.066), (.090, 0), (.083, .066), (.064, .112), (.035, .13)], '!warmglow', 16); [b.lathe([(q, z - .010), (q + .004, z), (q, z + .010), (0, z + .010)][:3 + (z > 0)], 'walnut', 12) for q, z in ((.036, -.13), (.036, .13))]; b.tube([(0, .10, .165), (0, 0, .165), (0, 0, .13)], .007, 'walnut', 5)
         with b.at(0, -DR + .03, .15, rx=0):                           # 说明牌
-            b.box(-.05, .04, 0, .05, .08, .20, 'walnut', skip='b')
+            b.box(-.05, .045, 0, .05, .085, .178, 'walnut', skip='b')
             with b.at(0, .02, .16, rx=-38): b.box(-.34, 0, 0, .34, .016, .215, 'walnutd', .005); b.sheet(-.33, .006, .33, .006 + .66 * 190 / 620, -.0015, '@relic')
         for i in range(6):                                             # 围栏
             a, a1 = math.radians(i * 60), math.radians(60 + i * 60)       # 正前方留给说明牌
@@ -737,7 +738,7 @@ def middle_table(b, R, rng):
         for x in (-.68, .68):
             for y in (-.40, .40): b.box(x - .032, y - .032, 0, x + .032, y + .032, .72, '#wood', .008, skip='tb')
         for i in range(3):
-            with b.at(-.44 + i * .44, 0, .21): b.lathe([(.14, 0), (.17, .20), (.18, .20), (.16, .19), (.13, .02), (0, .02)], None, 14, skins=['@weave', 'oakl', 'oakl', 'oak', 'oakl']); [b.tube([(q * .08, -.10, .17), (q * .08, .10, .17)], .040, ('orange', 'offwhite', 'teal')[(i + q) % 3], 8) for q in (-1, 0, 1)]
+            with b.at(-.44 + i * .44, 0, .21): b.lathe([(.14, 0), (.17, .195), (.18, .20), (.16, .20), (.13, .02), (0, .02)], None, 14, skins=['@weave', 'oakl', 'oakl', 'oak', 'oakl']); [b.tube([(q * .08, -.10, .17), (q * .08, .10, .17)], .040, ('orange', 'offwhite', 'teal')[(i + q) % 3], 8) for q in (-1, 0, 1)]
         for s in (0, 180):
             with b.at(rz=s, z=.77):
                 for i in range(5):
@@ -792,12 +793,12 @@ def storage(b, R, rng):
     R.colprism(q, 0, 1.3); R.colcyl(4.95, 2.72, .26, 0, .6, 8); R.colcyl(2.92, .62, .24, 0, .5, 8); R.colprism([(4.45, .12), (X1, .12), (X1, 2.4), (4.9, 1.9)], 0, 1.3)
     with b.tag('米堆'), b.at(1.92, 1.42, 0, rz=-24):
         for i in range(5): b.box(-.62, -.40 + i * .175, .06, .62, -.28 + i * .175, .10, 'oakl', .004)
-        for x in (-.56, 0, .56): b.box(x - .04, -.40, 0, x + .04, .42, .06, 'oak', skip='tb')
+        for x in (-.56, 0, .56): b.box(x - .04, -.40, 0, x + .04, .42, .06, 'oak', skip='b')
         for z, items in ((.103, ((-.32, .0, 0, 3), (.31, .0, 0, -4))), (.253, ((-.32, .02, 1, -4), (.33, .02, 0, 3))), (.403, ((-.06, .03, 0, 6),))):
             for x, y, k, rz in items:
                 with b.at(x, y - .33, z, rz=rz):
                     P2 = [[(-.27 + .54 * j / 6, .70 * i / 6, .15 * (max(0, 1 - (2 * j / 6 - 1) ** 4) * max(0, 1 - (2 * i / 6 - 1) ** 4)) ** .45) for j in range(7)] for i in range(7)]
-                    b.grid(P2, f'@sk{k}'); b.grid([[(-.27 + .54 * j / 6, .70 * i / 6, .0) for j in (0, 3, 6)] for i in (0, 3, 6)], 'offwhite', flip=True)
+                    b.grid(P2, f'@sk{k}', pinch=True); b.grid([[(-.27 + .54 * j / 6, .70 * i / 6, .0) for j in (0, 3, 6)] for i in (0, 3, 6)], 'offwhite', flip=True)
         with b.at(.02, -.62, 0):                                       # 木桶装的散米
             b.lathe([(.17, 0), (.20, .34), (.185, .34), (.18, .30), (0, .30)], None, 16, skins=['oak', 'oakl', 'oak', 'rice']); [b.lathe([(.17 + .03 * z / .34 + .002, z), (.176 + .03 * z / .34, z + .014), (.172 + .03 * z / .34, z + .028)], 'brass', 16) for z in (.05, .26)]; b.ball(0, 0, .295, .15, 'rice', 12, 4, sz=.35, a0=0)
             with b.at(.05, -.02, .33, rx=0, ry=20): b.box(-.055, -.055, 0, .055, .055, .07, 'oakl', .004, skip='t'); b.box(-.045, -.045, .055, .045, .045, .06, 'rice', skip='b')
@@ -818,7 +819,7 @@ def front(b, R):
         with b.at(0, .16, 2.80, rz=180): P.exit_sign(b, 0, 0, 0, '@exit')
         for i in range(4):                                             # 门帘：锅碗瓢盆，两面都能读
             a = -.94 + i * .47
-            for s, y in ((1, .30), (-1, .306)):
+            for s, y in ((1, .30), (-1, .302)):
                 with b.at(rz=0 if s > 0 else 180):
                     xx = (a, a + .46) if s > 0 else (-a - .46, -a)
                     P3 = [[(xx[0] + .46 * j / 6, (y if s > 0 else -y) - .012 * math.sin(j / 6 * math.tau + i * s), 1.88 + .47 * k / 3) for j in range(7)] for k in range(4)]

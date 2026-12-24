@@ -207,6 +207,26 @@ def inverted(P, lab, want=None):
     return out
 
 
+def see_back(P, lab, Q, n=120000):
+    """站在能走到的地方朝四面八方看：第一眼撞到的是反面，引擎里那儿就是个洞。返回条数和最集中的几处；玻璃当作透明。"""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    ok = np.array([q != 'glass' for q in lab]); P, lab = P[ok], [q for q, k in zip(lab, ok) if k]
+    bv = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), np.arange(len(P) * 3).reshape(-1, 3).tolist())
+    N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    rng = np.random.default_rng(5)
+    C = Q[rng.integers(len(Q), size=600)] + np.stack([np.zeros(600), np.zeros(600), rng.choice((1.1, 1.6, 2.1), 600)], 1)
+    C = [c for c in map(Vector, C.tolist()) if bv.find_nearest(c, .12)[3] is None]
+    D = rng.normal(size=(n, 3)); D /= np.linalg.norm(D, axis=1)[:, None]
+    hit, at = 0, {}
+    for i, d in enumerate(D):
+        q, _, f, r = bv.ray_cast(C[i % len(C)], Vector(d), 40)
+        if f is None or N[f] @ d <= 0: continue
+        hit += 1; k = tuple(int(math.floor(v / .3)) for v in q); g = at.setdefault(k, [0, r3(q), lab[f], round(r, 2)]); g[0] += 1
+        if r < g[3]: g[1:] = [r3(q), lab[f], round(r, 2)]
+    return dict(rays=n, hit=hit, worst=[dict(n=g[0], at=g[1], mat=g[2], dist=g[3]) for g in sorted(at.values(), key=lambda g: -g[0])[:6]])
+
+
 def stretch(d, tex):
     """贴图拉伸：每个面 UV->世界 的两个主拉伸比。纯色块（UV 缩成一点）不算。"""
     P, uv = d['co'][d['tri']], d['uv']
@@ -445,6 +465,9 @@ def check_room(key, out, work=None):
     ex = r3(Q.min(0)) + r3(Q.max(0))
     rep['reach_box'] = ex
     if ex[0] < x0 or ex[3] > x1 or ex[4] > D or ex[1] < -1.5: err('走出了房间', ex)
+    vis = np.concatenate([d['co'][d['tri']] for d in ms.values()]); vl = [d['mats'][i].split(key + '_')[-1] for d in ms.values() for i in d['mi']]
+    sb = rep['see_back'] = see_back(vis, vl, Q); tm['see_back'] = time.time() - T0; T0 = time.time()
+    if sb['hit'] > sb['rays'] * .001 or sb['worst'] and sb['worst'][0]['n'] > 12: err('看得到反面', sb['hit'], sb['worst'][:3])
     miss = []
     for q in lay['doors'] + lay['spots'] + [s for s in lay['stands'] if s['who'] != 'staff']:
         p = B(q['pos']); sit = q.get('kind') in ('sit', 'cat') or q.get('pose') == 'sit'

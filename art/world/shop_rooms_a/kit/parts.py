@@ -147,7 +147,8 @@ def ceiling(b, x0, x1, D, H, skin='#ceil', step=.9, y0=.12):
 def troffer(b, x, y, H, w=1.2, d=.2, rz=0, skin='!led', rim='white'):
     with b.at(x, y, H, rz=rz):
         b.box(-w / 2 - .03, -d / 2 - .03, -.035, w / 2 + .03, d / 2 + .03, 0, rim, .012, skip='tb')
-        b.face(((-w / 2 - .018, d / 2 + .018, -.035), (w / 2 + .018, d / 2 + .018, -.035), (w / 2 + .018, -d / 2 - .018, -.035), (-w / 2 - .018, -d / 2 - .018, -.035)), rim, t=(.6,) * 4)
+        X, Y, c = w / 2 + .03, d / 2 + .03, .012
+        b.face([(p, q, -.035) for p, q in ((c - X, -Y), (-X, c - Y), (-X, Y - c), (c - X, Y), (X - c, Y), (X, Y - c), (X, c - Y), (X - c, -Y))], rim, t=(.6,) * 8)
         b.face(((-w / 2, d / 2, -.038), (w / 2, d / 2, -.038), (w / 2, -d / 2, -.038), (-w / 2, -d / 2, -.038)), skin)
 
 
@@ -219,7 +220,7 @@ def exit_sign(b, x, y, z, region, rz=0):
 # ================================================================ 家具
 def price_rail(b, x0, x1, y, z, tag='@tags', per=1.0, h=.032, body='white'):
     """层板前沿的价签条，朝 -Y。"""
-    b.box(x0, y - .008, z - h, x1, y, z + .004, body, skip='nb')
+    b.box(x0, y - .008, z - h, x1, y, z + .004, body, skip='nb' if z < 1.25 else 'n')          # 高过视线的要封底
     n = max(1, round((x1 - x0) / per))
     for i in range(n):
         b.sheet(x0 + (x1 - x0) * i / n, z - h + .002, x0 + (x1 - x0) * (i + 1) / n, z, y - .0105, tag)
@@ -297,7 +298,7 @@ def leaf(b, L, w, bend, skin, g0=.2, g1=1., n=3):
         y, z = L * t * (1 - .15 * bend * t), L * (.75 * t * (1 - t) - bend * t * t * .55)
         q = ww * (.22 - .10 * t)
         P.append([(-ww / 2, y, z + q), (0, y, z), (ww / 2, y, z + q)])
-    b.grid(P, skin, double=.003, g=lambda p: min(1, g0 + (g1 - g0) * math.hypot(p.x, p.y) / L), t=lambda i, j: .3 + .7 * i if j != .5 else .15 + .5 * i)
+    b.grid(P, skin, double=.002, g=lambda p: min(1, g0 + (g1 - g0) * math.hypot(p.x, p.y) / L), t=lambda i, j: .3 + .7 * i if j != .5 else .15 + .5 * i)
 
 
 def plant(b, x, y, z=0, h=.9, pot='white', ph=.3, pr=.16, leaves=12, skins=('leaf', 'leafd', 'leafl'), kind='broad', soil='choco', stems=True):
@@ -343,7 +344,7 @@ def frame(b, x, z, w, h, y, region, fr='white', th=.025, m=.03, rz=0, X=0, Y=0, 
 def stanchion(b, x, y, h=.92, body='brass', base=None):
     with b.at(x, y):
         b.lathe([(.14, 0), (.14, .018), (.03, .04), (.018, .06), (.018, h - .05), (.03, h - .045), (.03, h - .02), (.018, h - .015)], base or body, 9)
-        b.ball(0, 0, h + .01, .032, body, 8, 5)
+        b.ball(0, 0, h + .01, .032, body, 8, 4)
 
 
 def rope(b, p, q, sag=.16, r=.014, skin='wine', n=8):
@@ -351,7 +352,7 @@ def rope(b, p, q, sag=.16, r=.014, skin='wine', n=8):
     for i in range(n + 1):
         t = i / n
         P.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t - sag * 4 * t * (1 - t)))
-    b.tube(P, r, skin, 6, caps=False)
+    b.tube(P, r, skin, 5, caps=False)
 
 
 def basket(b, x, y, z, n=1, w=.44, d=.3, h=.24, skin='green', rz=0, grip='ink'):
@@ -371,6 +372,9 @@ def basket(b, x, y, z, n=1, w=.44, d=.3, h=.24, skin='green', rz=0, grip='ink'):
                 k = lo / h
                 b.face(((*f(p, s, k), zz + lo), (*f(q, r, k), zz + lo), (*r, zz + h), (*s, zz + h)), skin, t=(.1, .1, .9, .9))
             b.box(-w / 2 - .012, -d / 2 - .012, zz + h - .02, w / 2 + .012, d / 2 + .012, zz + h, skin, .006, skip='tb')
+            e = [(p[0] + math.copysign(.012, p[0]), p[1] + math.copysign(.012, p[1])) for p in u]
+            v = u if i == n - 1 else [f(p, q, (h - .058) / h) for p, q in zip(o, u)]          # 摞着的口沿接到上一只的外壁
+            for j in range(4): b.face(((*e[j], zz + h), (*e[(j + 1) % 4], zz + h), (*v[(j + 1) % 4], zz + h), (*v[j], zz + h)), skin, hl=True)
             if i == n - 1:
                 iw = [(p[0] * .96, p[1] * .94) for p in u]
                 io = [(p[0] * .96, p[1] * .94) for p in o]
@@ -510,7 +514,7 @@ def curtain(b, x0, x1, z0, z1, y, skin, n=6, amp=.05, sway=.8, tie=None, rod=Non
                 s = ((t - q) / (1 - q)) ** .8
                 a, c = tie[0] - tie[2] / 2 + (x0 - tie[0] + tie[2] / 2) * s, tie[0] + tie[2] / 2 + (x1 - tie[0] - tie[2] / 2) * s
         P.append([(a + (c - a) * j / (4 * n), y - k * (1 + math.sin(math.pi / 2 * j)) * .5, z0 + (z1 - z0) * t) for j in range(4 * n + 1)])
-    b.grid(P, skin, double=.004, g=lambda p: sway * max(0., z1 - p.z) / (z1 - z0))
+    b.grid(P, skin, double=.002, g=lambda p: sway * max(0., z1 - p.z) / (z1 - z0))
     if tie:
         with b.at(tie[0], y - amp * .5, tie[1], s=(1, (amp * .7 + .03) / (tie[2] * .55), 1)):
             b.lathe([(tie[2] * .52, -.025), (tie[2] * .55, 0), (tie[2] * .52, .025)], tie[3] if len(tie) > 3 else skin, 10)
@@ -521,7 +525,7 @@ def curtain(b, x0, x1, z0, z1, y, skin, n=6, amp=.05, sway=.8, tie=None, rod=Non
 def bunting(b, p, q, n, skins, size=.17, sag=.25, cord='white', regions=None):
     """拉旗：一根下垂的绳子挂三角旗，旗尖随风。"""
     d = Vector((q[0] - p[0], q[1] - p[1], 0)).normalized()
-    o = Vector((-d.y, d.x, 0)) * .003
+    o = Vector((-d.y, d.x, 0)) * .001
     pt = lambda t: Vector((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t - sag * 4 * t * (1 - t)))
     b.tube([pt(i / (2 * n)) for i in range(2 * n + 1)], .006, cord, 3, caps=False, g=.25)
     for i in range(n):
@@ -595,7 +599,7 @@ def cushion(b, w, h, d, skin, back=None, n=4):
         for i in range(n + 1):
             v = -1 + 2 * i / n
             P.append([((-1 + 2 * j / n) * w / 2 * (1 - .08 * (1 - abs(v)) * abs(-1 + 2 * j / n)), s * d / 2 * ((1 - v * v) * (1 - (-1 + 2 * j / n) ** 2)) ** .5, h / 2 + v * h / 2 * (1 - .08 * (1 - abs(-1 + 2 * j / n)) * abs(v))) for j in range(n + 1)])
-        b.grid(P, sk, flip=s > 0)
+        b.grid(P, sk, flip=s > 0, pinch=True)
 
 
 def arc_solid(b, prof, skin, n, a0, a1, skins=None, cap=None, hard=40):
@@ -632,18 +636,35 @@ def vase(b, x, y, z, prof, skin, n=14):
         b.lathe(prof, skin, n, hard=50)
 
 
-def tent(b, x, y, z, w, h, region, rz=0, tilt=16, back='white'):
-    """桌面立牌：稍微后仰的薄卡片，带底座。"""
+def tent(b, x, y, z, w, h, region, rz=0, tilt=16, back='white', under=False):
+    """桌面立牌：稍微后仰的薄卡片，带底座；摆在玻璃层板上的要 under，从下面看得到。"""
     with b.at(x, y, z, rz=rz):
-        b.box(-w * .3, -.012, 0, w * .3, .03, .008, back, skip='b')
+        b.box(-w * .3, -.012, 0, w * .3, .03, .008, back, skip='' if under else 'b')
         with b.at(0, 0, .006, rx=-tilt):
-            b.box(-w / 2, 0, 0, w / 2, .006, h, back, skip='b', south=region, north=region)
+            b.box(-w / 2, 0, 0, w / 2, .006, h, back, skip='' if under else 'b', south=region, north=region)
 
 
-def arch_ring(b, r, w, d, skin, n=24, a0=0, a1=360, flat=None):
-    """圆环形边框，朝 -Y，中心在原点；w 环宽，d 厚。"""
+def rim(b, o, q, z0, z1, skin):
+    """两圈点数相同的轮廓之间的一圈边框，里外上下都封好；o 外圈、q 内圈，都逆时针。"""
+    n = len(o)
+
+    def nor(p):
+        E = [(p[(i + 1) % n][1] - p[i][1], p[i][0] - p[(i + 1) % n][0]) for i in range(n)]; L = [math.hypot(*e) for e in E]; out = []
+        for i in range(n):                                       # 长直边的端点就用直边的法线，转角才平均
+            a, c = Vector((*E[i - 1], 0)).normalized(), Vector((*E[i], 0)).normalized()
+            out.append(a if L[i - 1] > 3 * L[i] else c if L[i] > 3 * L[i - 1] else (a + c).normalized())
+        return out
+    A, B = nor(o), nor(q)
+    for i in range(n):
+        j = (i + 1) % n
+        b.face(((*o[j], z0), (*o[i], z0), (*q[i], z0), (*q[j], z0)), skin, t=(.35,) * 4); b.face(((*o[i], z1), (*o[j], z1), (*q[j], z1), (*q[i], z1)), skin, t=(1,) * 4)
+        b.face(((*o[i], z0), (*o[j], z0), (*o[j], z1), (*o[i], z1)), skin, t=(.5, .5, .9, .9), n=(A[i], A[j], A[j], A[i])); b.face(((*q[j], z0), (*q[i], z0), (*q[i], z1), (*q[j], z1)), skin, t=(.4, .4, .8, .8), n=(-B[j], -B[i], -B[i], -B[j]))
+
+
+def arch_ring(b, r, w, d, skin, n=24, a0=0, a1=360, back=False):
+    """圆环形边框，朝 -Y，中心在原点；w 环宽，d 厚；back 连背面也封上（两面都看得到时用）。"""
     with b.at(rx=90):
-        b.lathe([(r + w, 0), (r + w, d * .7), (r + w * .8, d), (r + w * .2, d), (r, d * .7), (r, 0)], skin, n, a0, a1, hard=35)
+        b.lathe([(r + w, 0), (r + w, d * .7), (r + w * .8, d), (r + w * .2, d), (r, d * .7), (r, 0)] + [(r + w, 0)] * back, skin, n, a0, a1, hard=35)
 
 
 def disc(b, x, z, r, y, skin, n=24, uv=True, k=1.):

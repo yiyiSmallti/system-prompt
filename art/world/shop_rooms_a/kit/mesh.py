@@ -485,8 +485,9 @@ class Builder:
             self.face(rings[-1], sk, t=(.8,) * n, k=k, g=g)
 
     # ------------------------------------------------ 曲面网格
-    def grid(self, P, skin, uv=None, smooth=True, flip=False, wrap=False, k=1., g=0., double=0., t=None):
-        """P[i][j]：i 从下到上、j 从左到右（从正面看）。double>0 时背面再铺一层，间隔 double 米。"""
+    def grid(self, P, skin, uv=None, smooth=True, flip=False, wrap=False, k=1., g=0., double=0., t=None, pinch=False):
+        """P[i][j]：i 从下到上、j 从左到右（从正面看）。double>0 时背面再铺一层，间隔 double 米。
+        pinch：抱枕、米袋这种四边压扁的，角上的格子换一条对角线，不留贴死的平三角。"""
         m, n = len(P), len(P[0])
         Q = [[V(p) for p in row] for row in P]
         N = [[None] * n for _ in range(m)]
@@ -510,7 +511,8 @@ class Builder:
                 for j in range(n - 1):
                     ij = ((i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j))
                     if flip != (layer < 0):
-                        ij = ij[::-1]
+                        ij = (ij[0], ij[3], ij[2], ij[1])          # 两层走同一条对角线，不然薄布会互相穿
+                    if pinch and (i, j) in ((0, n - 2), (m - 2, 0)): ij = ij[1:] + ij[:1]
                     off = double if layer < 0 else 0
                     pts = [Q[a][b] - N[a][b] * off for a, b in ij]
                     nr = [N[a][b] * layer for a, b in ij] if smooth else None
@@ -657,7 +659,7 @@ def _smooth_small(p, res, open_mats, size=.62):
 
 
 # ---------------------------------------------------------------- 看不到的面
-def unseen(parts, box, clear=('glass',), near=.24, most=120, big=.20, tries=160):
+def unseen(parts, box, clear=('glass',), near=.24, most=120, big=.45, tries=160):
     """从屋里所有放得下相机的位置看一遍，谁也看不到的面标成 False（货品贴着背板的那一半、压在下面的面）。
     box=(x0, x1, y0, y1, 顶)。天花板和会动的物体不参与：前者俯视时会隐藏，后者动了以后会露出别处。"""
     skip = lambda n: n == 'Ceiling' or n.startswith('A_')
@@ -726,7 +728,7 @@ def unseen(parts, box, clear=('glass',), near=.24, most=120, big=.20, tries=160)
                         if not blocked(o, g / h, h): seen = True; break
             keep[i] = seen
         out[n] = keep
-    # 复查：每个要删的面，拿「面上随机一点 + 随机机位」再试上百次，看到一次就留下
+    # 复查：每个要删的面，拿「面上随机一点 + 随机机位」再试上百次，面越大试得越多，看到一次就留下
     rng = np.random.default_rng(11)
     q, w = rng.uniform((x0 + .2, y0 + .2, .3), (x1 - .2, y1 - .2, top - .1), (5000, 3)), rng.normal(size=(5000, 60, 3))
     q = q[[full.find_nearest(V(a), .2)[3] is None for a in q]]
@@ -736,7 +738,8 @@ def unseen(parts, box, clear=('glass',), near=.24, most=120, big=.20, tries=160)
             t = T[i]; m = np.cross(t[1] - t[0], t[2] - t[0]); m /= max(np.linalg.norm(m), 1e-12)
             f = np.flatnonzero((q - t.mean(0)) @ m > .01)
             if not len(f): continue
-            e = q[rng.choice(f, tries)]; u, v = rng.random((2, tries)); z = u + v > 1; u[z], v[z] = 1 - u[z], 1 - v[z]
+            l2 = max((t[a] - t[b]) @ (t[a] - t[b]) for a, b in ((0, 1), (1, 2), (2, 0))); s = tries if l2 < .04 else int(tries * l2 / .02)
+            e = q[rng.choice(f, s)]; u, v = rng.random((2, s)); z = u + v > 1; u[z], v[z] = 1 - u[z], 1 - v[z]
             for o, g in zip(t[0] + u[:, None] * (t[1] - t[0]) + v[:, None] * (t[2] - t[0]) + m * .0008, e):
                 o = V(o); g = V(g) - o; h = g.length
                 if not blocked(o, g / h, h): keep[i] = True; break

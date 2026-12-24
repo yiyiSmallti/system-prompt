@@ -328,7 +328,7 @@ def standing(b, i, w=.128, h=.182, th=.022, lean=12):
     """封面朝外立着的一本，靠在小铜架上。"""
     i = i if i in COVERS else COVERS[i % len(COVERS)]
     with b.at(rx=-lean):
-        b.box(-w / 2, 0, .012, w / 2, th, .012 + h, 'paper', skip='bn', south=f'@c{i}', west=SIDE[i])
+        b.box(-w / 2, 0, .012, w / 2, th, .012 + h, 'paper', skip='b', south=f'@c{i}', west=SIDE[i], north=SIDE[i])
         b.box(-w * .315, -.021, .006, w * .315, .0, .014, 'brass', skip='ns'); b.box(-w * .32, -.026, .004, w * .32, -.02, .026, 'brass')
 
 
@@ -357,7 +357,7 @@ def case(b, x0, x1, zs, top, d, bays, rng, pools, real, ks=(0, 1, 2, 3, 4, 5), b
             else:
                 strips(b, a, c, -d + .06, z, min(hh - .012, .27), rng, ks)
     if cap:
-        b.box(x0 - .02, -d - .03, top, x1 + .02, 0, top + cap * .45, wood, .012, skip='n'); b.box(x0 - .04, -d - .055, top + cap * .45, x1 + .04, 0, top + cap, wood, .014, skip='n')
+        b.box(x0 - .02, -d - .03, top, x1 + .02, 0, top + cap * .45, wood, .012); b.box(x0 - .04, -d - .055, top + cap * .45, x1 + .04, 0, top + cap, wood, .014)
 
 
 # 书格里的摆件
@@ -429,7 +429,7 @@ def west_shelf(b, R, rng):
                 b.cyl(0, 0, 0, .03, .045, 'brass', n=12, bottom=True)
         for i in range(10):
             t = .09 + i * .092
-            b.box(xb + (xt - xb) * t - .045, yy - .2, .07 + 3.05 * t - .012, xb + (xt - xb) * t + .035, yy + .2, .07 + 3.05 * t + .012, '#oak', .004, skip='ns')
+            b.box(xb + (xt - xb) * t - .045, yy - .2, .07 + 3.05 * t - .012, xb + (xt - xb) * t + .035, yy + .2, .07 + 3.05 * t + .012, '#oak', .004)
     R.col(xt - .06, yy - .25, 0, xb + .03, yy + .25, 3.0, 'C_A_ladder')
     R.col(X0, .12, 0, X0 + .37, YM, H)
 
@@ -438,7 +438,7 @@ def stairs(b, R, rng):
     with b.tag('楼梯'):
         for i in range(SN - 1):
             y, z = SY + i * SG, (i + 1) * SR
-            b.box(SX - .03, y - .03, z - .038, X1, y + SG, z, '#oak', .008, skip='neb'); b.face(((SX, y, z - SR), (X1, y, z - SR), (X1, y, z - .038), (SX, y, z - .038)), 'cream', t=(.2, .2, .9, .9))
+            b.box(SX - .03, y - .03, z - .038, X1, y + SG, z, '#oak', .008, skip='e'); b.face(((SX, y, z - SR), (X1, y, z - SR), (X1, y, z - .038), (SX, y, z - .038)), 'cream', t=(.2, .2, .9, .9))
         b.face(((SX, YE, MZ - SR), (X1, YE, MZ - SR), (X1, YE, MZ - .035), (SX, YE, MZ - .035)), 'cream', t=(.2, .2, .9, .9)); b.box(SX, YE - .03, MZ - .038, X1, YE + .08, MZ + .003, '#oak', .008, skip='ebn')
         # 西侧：梯板下面做成一格格书架，朝西
         n0 = 4
@@ -476,7 +476,7 @@ def stairs(b, R, rng):
                 b.box(x - .011, y - .011, (i + 1) * SR, x + .011, y + .011, SR + (y - SY) / SG * SR + .87, 'cream', skip='tb')
         zc = (int((YM + .05 - SY) / SG) + 1) * SR - .1          # 转角柱落在的那一级
         for x, y, z0, h in ((x + .004, SY - .03, 0, 1.18), (SX, YM + .05, zc, MZ + 1.04 - zc), (SX, YE - .01, MZ - .06, 1.10)):
-            b.box(x - .05, y - .05, z0, x + .05, y + .05, z0 + h, 'walnut', .012, skip='b'); b.box(x - .06, y - .06, z0 + h, x + .06, y + .06, z0 + h + .025, 'walnutl', .006, skip='b'); b.ball(x, y, z0 + h + .075, .055, 'brass', 12, 7)
+            b.box(x - .05, y - .05, z0, x + .05, y + .05, z0 + h, 'walnut', .012, skip='' if z0 else 'b'); b.box(x - .06, y - .06, z0 + h, x + .06, y + .06, z0 + h + .025, 'walnutl', .006, skip='b'); b.ball(x, y, z0 + h + .075, .055, 'brass', 12, 7)
         # 夹层凹口西边：封边梁和一段平栏杆，和楼梯扶手在转角柱上接住
         b.box(SX - .08, YM + .03, MZ - .22, SX - .001, YE, MZ + .03, '#wood', .008, skip='ns'); b.box(SX - .10, YM + .06, MZ + .03, SX + .012, YE, MZ + .055, 'walnutl', .008, skip='ns')
         b.box(SX - .035, YM + .09, MZ + .95, SX + .035, YE - .05, MZ + 1.0, 'walnut', .014, skip='ns'); b.box(SX - .02, YM + .09, MZ + .12, SX + .02, YE - .05, MZ + .15, 'walnut', .005, skip='nsb')
@@ -494,7 +494,7 @@ def stairs(b, R, rng):
                 z = 2.02 + (y - SY) / SG * SR
                 b.box(-y - .035, -.02, z - .1, -y + .035, 0, z + .1, 'brass', .006, skip='n'); b.tube([(-y, -.01, z), (-y, -.09, z - .03), (-y, -.11, z + .02)], .009, 'brass', 6, caps=False)
                 with b.at(-y, -.11, z + .02):
-                    b.lathe([(.03, 0), (.055, .03), (.075, .13)], 'cream', 12); b.lathe([(.072, .13), (.05, .03), (0, .025)], '!warmglow', 12)
+                    b.lathe([(.03, 0), (.055, .03), (.075, .13)], 'cream', 12); b.lathe([(.075, .13), (.05, .03), (0, .025)], '!warmglow', 12)
     R.colprism([(SX, SY - SG), (X1, SY - SG), (X1, YE), (SX, YE)], 0, [0, 0, MZ, MZ])
     zr = 1.15 + (YM - SY) / SG * SR
     R.colprism([(SX, SY - .09), (SX + .1, SY - .09), (SX + .1, YM), (SX, YM)], 0, [1.15, 1.15, zr, zr]); R.col(SX - .05, YM, zr - 1.4, SX + .05, YE + .04, MZ + 1.1)
@@ -509,7 +509,7 @@ def mezzanine(b, R, rng):
         b.box(X0, YM - .03, MZ - .2, SX, YM + .03, MZ + .03, '#wood', .012, skip='w'); b.box(X0, YM - .045, MZ + .03, SX + .02, YM + .06, MZ + .055, 'walnutl', .008, skip='w'); b.box(X0, YM - .036, MZ - .12, SX, YM - .03, MZ - .10, 'brass', skip='nwe')
         # 栏杆
         yb = YM + .05
-        b.box(X0, yb - .035, MZ + .95, SX, yb + .035, MZ + 1.0, 'walnut', .014, skip='w'); b.box(X0, yb - .02, MZ + .12, SX, yb + .02, MZ + .15, 'walnut', .005, skip='wb')
+        b.box(X0, yb - .035, MZ + .95, SX, yb + .035, MZ + 1.0, 'walnut', .014, skip='w'); b.box(X0, yb - .02, MZ + .12, SX, yb + .02, MZ + .15, 'walnut', .005, skip='w')
         n = 64
         for i in range(n):
             x = X0 + .06 + (SX - X0 - .1) * i / (n - 1)
@@ -519,7 +519,7 @@ def mezzanine(b, R, rng):
             b.box(x - .05, yb - .05, MZ + .055, x + .05, yb + .05, MZ + 1.04, 'walnut', .012, skip='b'); b.ball(x, yb, MZ + 1.09, .05, 'brass', 10, 6)
         # 立柱
         for x in (-1.62, 2.22):
-            b.box(x - .085, YM + .06, 0, x + .085, YM + .23, MZ - .1, '#wood', .015, skip='tb'); b.box(x - .11, YM + .035, 0, x + .11, YM + .255, .14, 'walnutd', .012, skip='b'); b.box(x - .115, YM + .03, MZ - .27, x + .115, YM + .26, MZ - .1, 'walnutl', .015, skip='t'); b.box(x - .1, YM + .045, 1.16, x + .1, YM + .245, 1.2, 'brass', .005, skip='tb')
+            b.box(x - .085, YM + .06, 0, x + .085, YM + .23, MZ - .1, '#wood', .015, skip='tb'); b.box(x - .11, YM + .035, 0, x + .11, YM + .255, .14, 'walnutd', .012, skip='b'); b.box(x - .115, YM + .03, MZ - .27, x + .115, YM + .26, MZ - .1, 'walnutl', .015, skip='t'); b.box(x - .1, YM + .045, 1.16, x + .1, YM + .245, 1.2, 'brass', .005)
         # 招牌
         b.box(-1.52, YM - .16, MZ + .16, 2.12, YM - .10, MZ + .16 + .756, 'walnutd', .02); b.sheet(-1.49, MZ + .185, 2.09, MZ + .185 + .706, YM - .1625, '@brand')
         for x in (-1.2, 1.8):
@@ -571,13 +571,13 @@ def upstairs(b, R, rng):
             cup(b, .09, -.05, 0)
         # 落地灯
         with b.at(-1.72, 8.2, 0):
-            b.lathe([(.15, 0), (.15, .02), (.03, .04), (.012, .07), (.012, 1.46)], 'brass', 14); b.lathe([(.20, 1.38), (.13, 1.66)], 'cream', 16); b.lathe([(.125, 1.655), (.195, 1.385)], '!warmglow', 16); b.lathe([(.13, 1.66), (.125, 1.655)], 'cream', 16); b.ball(0, 0, 1.47, .04, '!warmglow', 8, 5)
+            b.lathe([(.15, 0), (.15, .02), (.03, .04), (.012, .07), (.012, 1.46)], 'brass', 14); b.lathe([(.20, 1.38), (.13, 1.66)], 'cream', 16); b.lathe([(.125, 1.655), (.20, 1.38)], '!warmglow', 16); b.lathe([(.13, 1.66), (.125, 1.655)], 'cream', 16); b.ball(0, 0, 1.47, .04, '!warmglow', 8, 5)
             for a in (0, 120, 240): b.tube([(0, 0, 1.44), (.176 * math.cos(math.radians(a)), .176 * math.sin(math.radians(a)), 1.44)], .004, 'brass', 3, caps=False)
         # 西侧书桌：留言本
         b.box(-5.36, 6.75, .70, -4.66, 8.05, .74, '#oak', .01)
         for x in (-5.3, -4.72):
             for y in (6.82, 7.98): b.tube([(x, y, 0), (x, y, .7)], .02, 'walnut', 7, r1=.028)
-        b.box(-5.34, 6.8, .58, -4.7, 8.0, .7, '#wood', .006, skip='tb')
+        b.box(-5.34, 6.8, .58, -4.7, 8.0, .7, '#wood', .006, skip='t')
         with b.at(-4.96, 7.35, .74, rz=82):
             openbook(b, .34, .24); P.tent(b, .0, .24, 0, .26, .095, '@guest', rz=0)
         with b.at(-5.12, 7.82, .74): dlamp(b, 'forest', -50)
@@ -585,7 +585,8 @@ def upstairs(b, R, rng):
         P.stool(b, -4.32, 7.35, .46, .19, 'leather', 'walnut', foot=False)
         P.plant(b, 4.95, 8.35, 0, 1.25, 'cream', .34, .19, 16); P.plant(b, -2.55, 6.42, 0, .62, 'brick', .2, .12, 12, kind='sword')
         # 楼梯口旁边的小书车
-        with b.at(3.35, 6.62, 0):
+        with b.at(3.35, 6.62, 0, rz=180):
+            b.box(-.41, .160, .15, .41, .176, .985, '#wood', .003)
             for z in (.18, .52, .86):
                 b.box(-.42, -.17, z - .02, .42, .17, z, '#oak', .005); b.box(-.42, -.18, z, .42, -.165, z + .05, '#wood', .003, skip='b')
             for s in (-1, 1):
@@ -696,14 +697,14 @@ def stationery(b, R):
                 with b.at(rz=a): b.tube([(0, 0, zz), (0, -.13, zz + .01)], .003, 'brass', 4); b.box(-.012, -.129, zz - .090, .012, -.126, zz + .004, ('brass', 'copper', 'steel')[(i + k) % 3]); b.box(-.0045, -.1285, zz - .130, .0045, -.1265, zz - .090, ('wine', 'forest', 'navy')[(i + k) % 3], skip='t')
         b.ball(0, 0, 1.13, .022, 'brass', 8, 5)
         for i, c in enumerate(('leather', 'forest', 'wine', 'navy')):
-            with b.at(.35 * math.cos(math.radians(-150 + i * 27)), .35 * math.sin(math.radians(-150 + i * 27)), .74, rz=-60 + i * 27):
+            with b.at(.328 * math.cos(math.radians(-150 + i * 27)), .328 * math.sin(math.radians(-150 + i * 27)), .74, rz=-60 + i * 27):
                 for k in range(3): b.box(-.055, -.08, k * .02, .055, .08, k * .02 + .018, c, .004, skip='b', west='paper', north='paper')
                 b.box(.03, -.081, .0, .036, .081, .0615, 'brass', skip='b')
         for i, c in enumerate(('yellowl', 'pink', 'mint', 'skyl')):
             with b.at(.36 * math.cos(math.radians(20 + i * 24)), .36 * math.sin(math.radians(20 + i * 24)), .74, rz=i * 20):
                 b.box(-.038, -.038, 0, .038, .038, .035 + .012 * (i % 3), c, .003, skip='b')
         with b.at(-.33, .12, .74): pens(b, 'forest')
-        P.tent(b, -.10, -.42, .74, .16, .058, '@g3', -8); P.tent(b, .36, -.18, .74, .16, .058, '@g2', 40); P.tent(b, .12, .42, .74, .16, .058, '@g1', 170)
+        P.tent(b, -.075, -.448, .74, .15, .0544, '@g3', -8); P.tent(b, .36, -.18, .74, .16, .058, '@g2', 40); P.tent(b, .12, .42, .74, .16, .058, '@g1', 170)
     R.colcyl(x, y, .52, 0, 1.0, 10)
 
 
@@ -759,7 +760,7 @@ def counter(b, R, rng):
             for i in range(3): b.box(-.12 + i * .01, -.02 - i * .014, .0, .10 + i * .01, -.008 - i * .014, .12 + .02 * i, ('paperd', 'cream', 'dustyblue')[i], skip='')
         for i in range(3):
             b.ball(.62 + i * .09, -.27, 1.34, .008, 'brass', 6, 4); b.tube([(.62 + i * .09, -.275, 1.335), (.62 + i * .09, -.275, 1.26)], .004, ('brass', 'copper', 'brass')[i], 4); b.box(.612 + i * .09, -.279, 1.25, .632 + i * .09, -.272, 1.27, 'brass')
-        with b.at(0, 0, 0, rz=180): b.sheet(-1.98, 0, 1.98, 2.56, -.004, '#wood')
+        with b.at(0, 0, 0, rz=180): b.box(-1.98, -.0008, 0, 1.98, 0, 2.56, '#wood', skip='ntb')
     R.col(cx - 2.02, 7.13, 0, cx + 2.02, 7.44, 2.75)
     # 从柜台到屏风的小半门
     for x in (cx - 1.9,):
@@ -936,7 +937,7 @@ def build(R):
     west_shelf(b, R, rng); stairs(b, R, rng); mezzanine(b, R, rng); upstairs(b, R, rng)
     new_table(b, R, rng); stationery(b, R); counter(b, R, rng); used_corner(b, R, rng); reference(b, R); south_side(b, R, rng); lights(b, R)
     with b.tag('海报'), b.at(X1, 0, 0, rz=-90):
-        for i, k in enumerate(('club', 'prize')): P.frame(b, -6.75 - i * .72, 1.72, .54, .76, 0, '@po_' + k, 'walnut', .025, .025)
+        for i, k in enumerate(('club', 'prize')): P.frame(b, -7.32 - i * .72, 1.72, .54, .76, 0, '@po_' + k, 'walnut', .025, .025)
     with b.tag('夹层指示'), b.at(SX, SY - .03, 0, rz=-90): b.box(-.23, -.03, .80, .23, .004, .93, 'walnutd', .006, skip=''); b.sheet(-.225, .805, .225, .925, -.0325, '@up')
 
 
