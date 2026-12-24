@@ -31,7 +31,9 @@ class Col:
             if bottom: s.tris(H(z0)[F][:, ::-1])
 
     def ramp(s, x0, x1, y0, y1, z0, z1, axis='y', base=0.0):
-        """斜坡：沿 axis 正方向从 z0 升到 z1，两侧和高端有立面。"""
+        """斜坡：沿 axis 从起点的 z0 升到终点的 z1，两侧和高端有立面。终点坐标可以比起点小，这时对调另一轴，面才不会朝里。"""
+        if axis == 'y' and y1 < y0: x0, x1 = x1, x0
+        if axis != 'y' and x1 < x0: y0, y1 = y1, y0
         if axis == 'y': lo = [(x0, y0, z0), (x1, y0, z0)]; hi = [(x1, y1, z1), (x0, y1, z1)]
         else: lo = [(x0, y1, z0), (x0, y0, z0)]; hi = [(x1, y0, z1), (x1, y1, z1)]
         a, b = lo; c, d = hi; f = lambda p: (p[0], p[1], base)

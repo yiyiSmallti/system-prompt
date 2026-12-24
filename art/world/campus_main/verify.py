@@ -182,16 +182,28 @@ def layout(L, col, rep):
     if len(seen) != len(N): bad.append(f'路网不连通 {sorted(set(range(len(N)))-seen)}')
     gates = dict(south=(0, -73), east_s=(87, -30), east_m=(87, 0), east_n=(87, 40)); [bad.append(f'路网没接到口子 {k}') for k, g in gates.items() if not any(math.hypot(p[0]-g[0], p[1]-g[1]) < .05 for p in N)]
     for i, j, w in L['walk']['edges']:
-        a, c = np.array(N[i]), np.array(N[j]); l = np.linalg.norm(c[:2]-a[:2]); m = max(2, int(l/.4))
+        a, c = np.array(N[i]), np.array(N[j]); l = np.linalg.norm(c[:2]-a[:2]); m = max(2, int(l/.4)); r = .75 if w >= 1.5 else .40          # 标宽不到 1.5 米的是门口接线，容得下 0.4 米半径的人就行
         for t in np.linspace(0, 1, m):
             p = a+(c-a)*t; h = st.ray_cast((p[0], p[1], p[2]+.9), (0, 0, -1), 3); z = h[0][2] if h[0] is not None else p[2]
-            if abs(z-p[2]) > .5 or any(full.ray_cast((p[0], p[1], z+hh), d, .75)[0] is not None for hh in (.42, 1.0, 1.6) for d in DIR): bad.append(f'路网边 {i}-{j} 在 {[round(float(v), 1) for v in p]} 净宽不足 1.5 米'); break
+            if abs(z-p[2]) > .5 or any(full.ray_cast((p[0], p[1], z+hh), d, r)[0] is not None for hh in (.42, 1.0, 1.6) for d in DIR): bad.append(f'路网边 {i}-{j} 在 {[round(float(v), 1) for v in p]} 净宽不足 {r*2:.1f} 米'); break
     # 可达性
     xs, ys, cells, near, R, D = flood(full, [b(s['pos']) for s in L['spawns'] if s['id'] == 'gate']); idx = collections.defaultdict(list); [idx[i, j].append(z) for i, j, z in R]; miss = []
     def reach(p, r):
         k = int(r/.25)+1; i0, j0 = round((p[0]-xs[0])/.25), round((p[1]-ys[0])/.25); return any(math.hypot(xs[i]-p[0], ys[j]-p[1]) <= r and abs(z-p[2]) < .75 for i in range(i0-k, i0+k+1) for j in range(j0-k, j0+k+1) if 0 <= i < len(xs) and 0 <= j < len(ys) for z in idx.get((i, j), []))
     for k, r in (('spawns', .4), ('doors', .75), ('spots', .75), ('stands', .75)): miss += [f"{k}:{s.get('id', i)}" for i, s in enumerate(L[k]) if not reach(b(s['pos']), 1.05 if 'sit' in (s.get('kind'), s.get('pose')) or s.get('kind') == 'wifi' else r)]
     miss += [f'口子 {k}' for k, g in gates.items() if not reach((*g, .12), .6)]; trap = D-R; low = [c for c in D if c[2] < 0]; rep['reach'] = dict(cells=len(R), area_m2=round(len(R)*.0625), unreachable=miss, one_way_drop_cells=len(trap), below_ground=len(low), roof_reached=any(c[2] > 15 for c in R), trap_samples=[[round(float(xs[i]), 1), round(float(ys[j]), 1), round(z, 2)] for i, j, z in sorted(trap)[::max(1, len(trap)//12)]][:12]); rep['layout'] = dict(problems=bad, counts={k: len(v) for k, v in L.items() if isinstance(v, list)}, walk_nodes=len(N), walk_edges=len(L['walk']['edges'])); return bad, miss, R, xs, ys
+
+
+def footing(L, col, step=.15):
+    """Unity 的碰撞只认正面。沿每条行走线每隔 0.15 米，从线上方 0.9 米往下打射线，先碰到的面必须朝上，不然人会从反面穿过去。"""
+    st = bvh(np.concatenate([d['P'] for d in col.values()])); bad = []; n = k = 0; low = 1.0
+    N = [np.array((np.clip(p[0], -86.99, 86.99), np.clip(p[2], -72.99, 72.99), p[1]), float) for p in L['walk']['nodes']]      # 口子的节点正好压在街区边线上，收进 1 厘米
+    for i, j, _ in L['walk']['edges']:
+        a, c = N[i], N[j]; hit = []
+        for t in np.linspace(0, 1, math.ceil(np.linalg.norm(c-a)/step)+1):
+            p = a+(c-a)*t; h = st.ray_cast((p[0], p[1], p[2]+.9), (0, 0, -1), 3); up = h[1][2] if h[0] is not None else -1.0; n += 1; low = min(low, up); hit += [p] if up < .67 else []
+        if hit: k += len(hit); bad.append(f'行走线 {i}-{j} 从 {[round(float(v), 1) for v in hit[0]]} 起有 {len(hit)} 处，脚下的碰撞面没朝上')
+    return bad, dict(step_m=step, samples=n, bad_samples=k, min_up=round(low, 3))
 
 
 def _over(items):
@@ -278,6 +290,7 @@ def run(expect=None, geo=True):
     mb = sum(v['kb'] for v in tx.values())/1024; rep['textures'] = dict(total_mb=round(mb, 2), files=tx); err += ['贴图超过 12 MB'] if mb > 12 else []; err += [f"贴图不存在 {m['tex']}" for m in mats.values() if m['tex'] not in tx]
     bad, miss, R, xs, ys = layout(L, data['_col'], rep); err += bad+[f'走不到 {m}' for m in miss]; c = rep['layout']['counts']; err += [f'{k} 数量不够 {c[k]}<{n}' for k, n in (('stands', 25), ('spots', 12)) if c[k] < n]; err += ['没有 wifi 信标位'] if not any(s['kind'] == 'wifi' for s in L['spots']) else []; err += [f'缺出生点 {k}' for k in ('gate', 'rooftop', 'courtyard') if k not in {s['id'] for s in L['spawns']}]; err += [f'缺门 {k}' for k in ('library', 'corridor_2f', 'infirmary', 'rooftop') if k not in {s['id'] for s in L['doors']}]
     if rep['reach']['one_way_drop_cells'] > 0: err.append(f"有 {rep['reach']['one_way_drop_cells']} 格掉下去上不来")
+    c, rep['walk_footing'] = footing(L, data['_col']); err += c
     c = clash(data[''], L['props']); rep['prop_clash'] = c; err += c
     if geo: geometry(data[''], mats, R, xs, ys, rep)
     rep['errors'] = err; rep['passed'] = not err; return rep
