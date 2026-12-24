@@ -874,7 +874,7 @@ def record(W, nf):
         k.lamp(0, -1.1, 5.2, '#FFB38A', 5, 'neon')
     r = signbox('record_main', W * .42, 2.95, 5.4, .14, 0, 'c:charcoal', neon='l:orange')
     vsign('v_record', .3, 3.0, 3.1, .16, .16, 'c:charcoal')
-    # 门外的唱片箱
+    # 门外的唱片箱。x 2.45 到 3.15 贴墙空着，游戏在这儿放落地唱机
     for i in range(3):
         x = 4.0 + i * 1.0
         crate(x, -.5, .42, .8, .42, .3, 'c:wood')

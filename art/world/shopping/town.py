@@ -544,18 +544,19 @@ def tower_front(W, nf):
         k.lathe(0, -2.1, [(.17, .47), (.17, .5), (.015, .52), (.015, 1.55)], 'c:gray3', 8)   # 话筒架
         k.rod((0, -2.1, 1.55), (0, -2.24, 1.64), .018, 'c:charcoal', 6)
         k.ball(0, -2.27, 1.66, .04, 'c:steel', 7, 4)
-        k.box(-1.9, -.95, .47, -1.2, -.5, 1.0, 'c:gray3', 'fblrt', .02)                      # 返送音箱、琴
-        k.box(1.0, -1.35, 1.28, 2.3, -1.0, 1.38, {'t': 'c:white', '*': 'c:charcoal'}, 'fblrtd', .015)
-        for x in (1.15, 2.1):
+        # 后排中间 x ±1、y -.03 到 -1.43 空着，游戏在这儿放架子鼓；返送音箱和琴让到两边
+        k.box(-2.05, -.95, .47, -1.35, -.5, 1.0, 'c:gray3', 'fblrt', .02)
+        k.box(1.3, -1.35, 1.28, 2.6, -1.0, 1.38, {'t': 'c:white', '*': 'c:charcoal'}, 'fblrtd', .015)
+        for x in (1.45, 2.4):
             k.rod((x, -1.3, .47), (x + .12, -1.05, 1.28), .015, 'c:steel', 4)
             k.rod((x + .12, -1.3, .47), (x, -1.05, 1.28), .015, 'c:steel', 4)
         for i in range(12):
-            k.box(1.08 + i * .095, -1.34, 1.38, 1.13 + i * .095, -1.2, 1.395, 'c:charcoal', 'flrt')
-        k.solid(1.0, -1.35, .47, 2.3, -.95, 1.4)
-        k.solid(-1.9, -.95, .47, -1.2, -.5, 1.0)
+            k.box(1.38 + i * .095, -1.34, 1.38, 1.43 + i * .095, -1.2, 1.395, 'c:charcoal', 'flrt')
+        k.solid(1.3, -1.35, .47, 2.6, -.95, 1.4)
+        k.solid(-2.05, -.95, .47, -1.35, -.5, 1.0)
         spot('stage', 'talk', '广场舞台', 0, -1.6, .47)
         stand(0, -1.95, (0, -1), 'work', 'student', .47)
-        stand(1.65, -.68, (0, -1), 'work', 'student', .47)
+        stand(1.95, -.68, (0, -1), 'work', 'student', .47)
         for x, y, w_ in ((-2.2, -5.4, 'student'), (-.8, -5.9, 'student'), (.9, -5.5, 'adult'), (2.3, -6.1, 'child')):
             stand(x, y, (0, 1), 'stand', w_)
     k.lamp(c, -3.2, 4.2, '#FFC8E0', 9, 'neon')
@@ -1055,8 +1056,8 @@ def plaza():
     # 边角：信息牌、路标、长椅、咖啡座
     prop('notice_board', -16.4, 3.75, face=(0, -1))
     spot('plaza_board', 'board', '广场布告栏', -16.4, 2.5, face=(0, 1))
-    prop('phone_booth', 12.4, 5.2, face=(-1, -.6))
-    spot('phone_booth', 'phone', '电话亭', 11.3, 4.4, face=(1, .7))
+    prop('phone_booth', 15.0, 3.7)                        # 贴着像素乐园南墙，不挡扭蛋机
+    spot('phone_booth', 'phone', '电话亭', 15.0, 2.4, face=(0, 1))
     prop('lamp_retro', 5.2, 10.4, face=(-1, -1))
     prop('lamp_retro', -10.6, 3.6, face=(1, -1))
     prop('lamp_retro', 10.6, -3.6, face=(-1, 1))
@@ -1241,8 +1242,7 @@ def alleys():
     spot('alley_a_look', 'look', '后巷尽头的墙画', 27.5, 56.6, face=(0, 1))
     spot('alley_a_seat', 'sit', '啤酒箱凳子', 28.55, 55.4, .38, (-1, 0))
     spot('alley_a_cat', 'cat', '啤酒箱上的猫', 27.0, 39.7, face=(1, 0))
-    k.box(26.13, 40.04, .7, 26.6, 40.56, .73, 'd:carton', 'fblrtd')      # 瓶口上垫一块纸板
-    S.alleycat(26.38, 40.3, .73, 90, 'c:orange', 'c:cream')
+    k.box(26.13, 40.04, .7, 26.6, 40.56, .73, 'd:carton', 'fblrtd')      # 瓶口上垫一块纸板，猫由游戏放
     stand(28.7, 48.8, (-1, 0), 'lean', 'staff')
     stand(12.8, 45.6, (0, -1), 'phone', 'staff')
     # 乙巷（猫巷）
