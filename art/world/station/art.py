@@ -180,7 +180,7 @@ def routemap():
     q = [(x0 + r, y1), (x1 - r, y1)] + [(x1 - r + math.sin(t * math.pi / 12) * r, (y0 + y1) / 2 + math.cos(t * math.pi / 12) * r) for t in range(13)] + [(x1 - r, y0), (x0 + r, y0)] + \
         [(x0 + r - math.sin(t * math.pi / 12) * r, (y0 + y1) / 2 - math.cos(t * math.pi / 12) * r) for t in range(13)]
     p.line(q + [q[0], q[1]], '#CFE3F5', 26); p.line(q + [q[0], q[1]], LINE, 15)
-    p.text(765, 150, '镜原环线', 25, LINE, sp=6); p.text(765, 178, '绕行一周约 34 分钟', 17, '#6C7FA6')
+    p.text(765, 150, '镜原环线', 25, LINE, sp=6); p.text(765, 178, '绕行一周约 47 分钟', 17, '#6C7FA6')
     n = 6
     for i, (a, b) in enumerate(STATIONS):
         bot = i < n
