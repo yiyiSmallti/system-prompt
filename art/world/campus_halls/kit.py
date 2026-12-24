@@ -492,7 +492,7 @@ def ceiling(R, z, m='wall:white', nx=4, ny=4, box_=None, holes=()):
             if b - a < 1e-6 or d - c < 1e-6 or any(h[0] < (a + b) / 2 < h[1] and h[2] < (c + d) / 2 < h[3] for h in holes): continue
             R.add(quad4([(a, d, z), (b, d, z), (b, c, z), (a, c, z)], m, t=.8).tag(10), to='Ceiling')
 def shafts(R, pts, d, m='beam:white', to='V_0_1', z=.015):
-    """一束斜射进来的光：pts 是窗口四角，d 是光走的方向。只建四个侧面，正面朝外。放在 V_0_1 里，夜里藏掉。"""
+    """一束斜射进来的光：pts 是窗口四角，d 是光走的方向。只建四个侧面，正面朝外。放在 V_0_1 里；M_beam 的 night=-1，浓淡由引擎按太阳定。"""
     d = np.array(d, float); a = [np.array(v, float) for v in pts]; e = [v + d * ((v[2] - z) / -d[2]) for v in a]; c0 = np.mean(a + e, 0)
     for i in range(4): q = quad4([a[i], a[(i + 1) % 4], e[(i + 1) % 4], e[i]], m, t=.8); R.add(q if ((q.n[0, 0] * (q.p[0].mean(0) - c0)).sum() > 0) else q.back(), to=to)
 def rects(x0, y0, x1, y1, w):

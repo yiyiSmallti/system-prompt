@@ -5,7 +5,7 @@ import kit as K
 from kit import shafts, Room, quad4, rects, rect, vista
 
 F2, SL, SY, SH = 3.3, .28, 26.8, 1.0      # 看台面高、楼板厚、台口墙的位置、舞台高
-BEAMS = 'V_0_1'                            # 高窗的光束单独一个对象，夜里可以藏掉
+BEAMS = 'V_0_1'                            # 高窗的光束单独一个对象
 
 def ring_poly(r, n=28, c=(0, 0), a0=0, a1=360): a = np.radians(np.linspace(a0, a1, n + (a1 - a0 < 359))[:None]); a = a[:-1] if a1 - a0 >= 359.9 and len(a) == n + 1 else a; return [(c[0] + r * math.cos(q), c[1] + r * math.sin(q)) for q in (a if a1 - a0 < 359.9 else np.arange(n) * math.tau / n)]
 def sphere(r, kind): return ball(r, 'pr:' + kind, 10, 6)
