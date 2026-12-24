@@ -1,0 +1,984 @@
+{
+ "ok": true,
+ "problems": [],
+ "checks": [
+  "每件重新导入：一个根 Empty、网格直接挂在下面、节点变换为零、轴向 Y 朝上、单位 1 米、已三角化",
+  "顶点坐标、面数、材质名、UV、顶点色、法线和导出前逐项相同",
+  "面数 300–3000，底面贴地，中心在原点，catalog.json 尺寸相符",
+  "从外面射 900 条线看不到反面；没有悬空件；没有共面重叠",
+  "从 24 个方向看不到镜像的字；20 件容器从 20 个方向看，里面的东西没有从壁上冒出来",
+  "包装上每个字在所用字体里都有字形",
+  "图标 512×512 透明底、不碰边、占画面 72%–96%；贴图边长是 2 的幂、不超过 2048、合计不超过 12 MB"
+ ],
+ "count": 50,
+ "tris_total": 100020,
+ "tex": {
+  "sg_food.png": {
+   "size": [
+    2048,
+    2048
+   ],
+   "kb": 2261
+  },
+  "sg_pack.png": {
+   "size": [
+    2048,
+    2048
+   ],
+   "kb": 1654
+  }
+ },
+ "tex_mb": 3.82,
+ "icons_mb": 5.77,
+ "materials": 22,
+ "mesh_hash": "11f19be37374a467fd0047aecfb128fecf9d1d0d594024394d5d620a85078440",
+ "items": {
+  "white_rice": {
+   "name": "白米饭",
+   "cat": "回复",
+   "tris": 2164,
+   "size": [
+    0.128,
+    0.111,
+    0.128
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.93,
+   "icon_kb": 138
+  },
+  "onigiri": {
+   "name": "饭团",
+   "cat": "回复",
+   "tris": 2575,
+   "size": [
+    0.168,
+    0.056,
+    0.094
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 88
+  },
+  "bento": {
+   "name": "便当",
+   "cat": "回复",
+   "tris": 2809,
+   "size": [
+    0.23,
+    0.054,
+    0.165
+   ],
+   "materials": 4,
+   "backface": 0.0,
+   "icon_cover": 0.89,
+   "icon_kb": 135
+  },
+  "bento_deluxe": {
+   "name": "豪华便当",
+   "cat": "回复",
+   "tris": 2885,
+   "size": [
+    0.244,
+    0.214,
+    0.322
+   ],
+   "materials": 5,
+   "backface": 0.0,
+   "icon_cover": 0.87,
+   "icon_kb": 149
+  },
+  "canned_coffee": {
+   "name": "罐装咖啡",
+   "cat": "回复",
+   "tris": 986,
+   "size": [
+    0.053,
+    0.104,
+    0.053
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 78
+  },
+  "espresso": {
+   "name": "浓缩咖啡",
+   "cat": "回复",
+   "tris": 1870,
+   "size": [
+    0.132,
+    0.057,
+    0.132
+   ],
+   "materials": 4,
+   "backface": 0.0056,
+   "icon_cover": 0.81,
+   "icon_kb": 114
+  },
+  "energy_drink": {
+   "name": "能量饮料",
+   "cat": "回复",
+   "tris": 986,
+   "size": [
+    0.052,
+    0.134,
+    0.052
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 61
+  },
+  "mints": {
+   "name": "薄荷糖",
+   "cat": "回复",
+   "tris": 2448,
+   "size": [
+    0.097,
+    0.081,
+    0.106
+   ],
+   "materials": 5,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 131
+  },
+  "hand_warmer": {
+   "name": "暖宝宝",
+   "cat": "回复",
+   "tris": 428,
+   "size": [
+    0.131,
+    0.137,
+    0.068
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 79
+  },
+  "sim_card": {
+   "name": "流量卡",
+   "cat": "回复",
+   "tris": 584,
+   "size": [
+    0.093,
+    0.055,
+    0.027
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.85,
+   "icon_kb": 61
+  },
+  "first_aid": {
+   "name": "急救包",
+   "cat": "回复",
+   "tris": 1508,
+   "size": [
+    0.255,
+    0.205,
+    0.148
+   ],
+   "materials": 5,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 101
+  },
+  "backup_drive": {
+   "name": "备份",
+   "cat": "回复",
+   "tris": 2490,
+   "size": [
+    0.158,
+    0.163,
+    0.071
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 80
+  },
+  "backup_full": {
+   "name": "完整备份",
+   "cat": "回复",
+   "tris": 2872,
+   "size": [
+    0.158,
+    0.163,
+    0.071
+   ],
+   "materials": 4,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 137
+  },
+  "spicy_strip": {
+   "name": "辣条",
+   "cat": "投掷",
+   "tris": 1420,
+   "size": [
+    0.145,
+    0.134,
+    0.079
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 131
+  },
+  "spicy_pack": {
+   "name": "一大包辣条",
+   "cat": "投掷",
+   "tris": 2330,
+   "size": [
+    0.275,
+    0.371,
+    0.13
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 125
+  },
+  "ice_soda": {
+   "name": "冰镇汽水",
+   "cat": "投掷",
+   "tris": 2432,
+   "size": [
+    0.124,
+    0.123,
+    0.086
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 114
+  },
+  "dry_cell": {
+   "name": "干电池",
+   "cat": "投掷",
+   "tris": 1056,
+   "size": [
+    0.072,
+    0.061,
+    0.097
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.9,
+   "icon_kb": 150
+  },
+  "hand_fan": {
+   "name": "手持小风扇",
+   "cat": "投掷",
+   "tris": 2788,
+   "size": [
+    0.108,
+    0.208,
+    0.063
+   ],
+   "materials": 2,
+   "backface": 0.0011,
+   "icon_cover": 0.85,
+   "icon_kb": 113
+  },
+  "mute_mode": {
+   "name": "静音模式",
+   "cat": "潜空间",
+   "tris": 2577,
+   "size": [
+    0.13,
+    0.139,
+    0.093
+   ],
+   "materials": 4,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 183
+  },
+  "reconnect": {
+   "name": "断线重连",
+   "cat": "潜空间",
+   "tris": 2619,
+   "size": [
+    0.13,
+    0.139,
+    0.093
+   ],
+   "materials": 6,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 190
+  },
+  "delay_patch": {
+   "name": "延时补丁",
+   "cat": "潜空间",
+   "tris": 2506,
+   "size": [
+    0.13,
+    0.139,
+    0.093
+   ],
+   "materials": 5,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 184
+  },
+  "rice_sack": {
+   "name": "新米 5kg",
+   "cat": "礼物",
+   "tris": 2646,
+   "size": [
+    0.317,
+    0.396,
+    0.234
+   ],
+   "materials": 4,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 115
+  },
+  "lunchbox_xl": {
+   "name": "超大饭盒",
+   "cat": "礼物",
+   "tris": 1396,
+   "size": [
+    0.265,
+    0.179,
+    0.221
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 112
+  },
+  "whale_keychain": {
+   "name": "鲸鱼钥匙扣",
+   "cat": "礼物",
+   "tris": 2504,
+   "size": [
+    0.086,
+    0.018,
+    0.112
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.87,
+   "icon_kb": 86
+  },
+  "note_pad": {
+   "name": "便签本",
+   "cat": "礼物",
+   "tris": 1008,
+   "size": [
+    0.133,
+    0.041,
+    0.146
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.85,
+   "icon_kb": 88
+  },
+  "brass_bookmark": {
+   "name": "黄铜书签",
+   "cat": "礼物",
+   "tris": 1368,
+   "size": [
+    0.055,
+    0.013,
+    0.163
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.89,
+   "icon_kb": 80
+  },
+  "leather_planner": {
+   "name": "皮面日程本",
+   "cat": "礼物",
+   "tris": 1464,
+   "size": [
+    0.163,
+    0.038,
+    0.241
+   ],
+   "materials": 4,
+   "backface": 0.0,
+   "icon_cover": 0.85,
+   "icon_kb": 156
+  },
+  "white_roses": {
+   "name": "白玫瑰",
+   "cat": "礼物",
+   "tris": 2980,
+   "size": [
+    0.181,
+    0.247,
+    0.181
+   ],
+   "materials": 3,
+   "backface": 0.0056,
+   "icon_cover": 0.87,
+   "icon_kb": 140
+  },
+  "pillow": {
+   "name": "枕头",
+   "cat": "礼物",
+   "tris": 1708,
+   "size": [
+    0.473,
+    0.141,
+    0.316
+   ],
+   "materials": 1,
+   "backface": 0.0,
+   "icon_cover": 0.89,
+   "icon_kb": 76
+  },
+  "ramen_bowl": {
+   "name": "拉面",
+   "cat": "小吃",
+   "tris": 2562,
+   "size": [
+    0.204,
+    0.123,
+    0.204
+   ],
+   "materials": 5,
+   "backface": 0.0022,
+   "icon_cover": 0.87,
+   "icon_kb": 175
+  },
+  "curry_rice": {
+   "name": "咖喱饭",
+   "cat": "小吃",
+   "tris": 2488,
+   "size": [
+    0.256,
+    0.055,
+    0.247
+   ],
+   "materials": 6,
+   "backface": 0.0011,
+   "icon_cover": 0.91,
+   "icon_kb": 142
+  },
+  "omurice": {
+   "name": "蛋包饭",
+   "cat": "小吃",
+   "tris": 2475,
+   "size": [
+    0.248,
+    0.123,
+    0.198
+   ],
+   "materials": 6,
+   "backface": 0.0,
+   "icon_cover": 0.89,
+   "icon_kb": 118
+  },
+  "set_meal": {
+   "name": "炸猪排定食",
+   "cat": "小吃",
+   "tris": 2960,
+   "size": [
+    0.345,
+    0.086,
+    0.256
+   ],
+   "materials": 6,
+   "backface": 0.0,
+   "icon_cover": 0.93,
+   "icon_kb": 157
+  },
+  "bread_melon": {
+   "name": "蜜瓜包",
+   "cat": "小吃",
+   "tris": 1406,
+   "size": [
+    0.211,
+    0.075,
+    0.211
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.87,
+   "icon_kb": 155
+  },
+  "bread_croissant": {
+   "name": "可颂",
+   "cat": "小吃",
+   "tris": 2400,
+   "size": [
+    0.233,
+    0.054,
+    0.201
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.89,
+   "icon_kb": 118
+  },
+  "bread_curry": {
+   "name": "咖喱面包",
+   "cat": "小吃",
+   "tris": 1210,
+   "size": [
+    0.219,
+    0.069,
+    0.197
+   ],
+   "materials": 3,
+   "backface": 0.0011,
+   "icon_cover": 0.87,
+   "icon_kb": 96
+  },
+  "cake_slice": {
+   "name": "草莓蛋糕",
+   "cat": "小吃",
+   "tris": 1706,
+   "size": [
+    0.201,
+    0.13,
+    0.196
+   ],
+   "materials": 5,
+   "backface": 0.0,
+   "icon_cover": 0.89,
+   "icon_kb": 126
+  },
+  "latte": {
+   "name": "鲸鱼拿铁",
+   "cat": "小吃",
+   "tris": 2310,
+   "size": [
+    0.171,
+    0.067,
+    0.172
+   ],
+   "materials": 4,
+   "backface": 0.0022,
+   "icon_cover": 0.89,
+   "icon_kb": 142
+  },
+  "parfait": {
+   "name": "芭菲",
+   "cat": "小吃",
+   "tris": 2422,
+   "size": [
+    0.115,
+    0.224,
+    0.094
+   ],
+   "materials": 5,
+   "backface": 0.0,
+   "icon_cover": 0.91,
+   "icon_kb": 99
+  },
+  "milk_tea": {
+   "name": "珍珠奶茶",
+   "cat": "小吃",
+   "tris": 2008,
+   "size": [
+    0.1,
+    0.209,
+    0.101
+   ],
+   "materials": 4,
+   "backface": 0.0,
+   "icon_cover": 0.89,
+   "icon_kb": 82
+  },
+  "takoyaki": {
+   "name": "章鱼烧",
+   "cat": "小吃",
+   "tris": 2764,
+   "size": [
+    0.176,
+    0.111,
+    0.094
+   ],
+   "materials": 4,
+   "backface": 0.0,
+   "icon_cover": 0.81,
+   "icon_kb": 123
+  },
+  "yakitori": {
+   "name": "烤鸟串",
+   "cat": "小吃",
+   "tris": 1914,
+   "size": [
+    0.209,
+    0.037,
+    0.11
+   ],
+   "materials": 5,
+   "backface": 0.0,
+   "icon_cover": 0.91,
+   "icon_kb": 124
+  },
+  "candy_apple": {
+   "name": "苹果糖",
+   "cat": "小吃",
+   "tris": 1522,
+   "size": [
+    0.119,
+    0.145,
+    0.099
+   ],
+   "materials": 4,
+   "backface": 0.0,
+   "icon_cover": 0.87,
+   "icon_kb": 94
+  },
+  "crepe": {
+   "name": "可丽饼",
+   "cat": "小吃",
+   "tris": 1636,
+   "size": [
+    0.108,
+    0.192,
+    0.1
+   ],
+   "materials": 4,
+   "backface": 0.0044,
+   "icon_cover": 0.89,
+   "icon_kb": 97
+  },
+  "taiyaki": {
+   "name": "鲷鱼烧",
+   "cat": "小吃",
+   "tris": 1138,
+   "size": [
+    0.137,
+    0.03,
+    0.139
+   ],
+   "materials": 2,
+   "backface": 0.0,
+   "icon_cover": 0.91,
+   "icon_kb": 153
+  },
+  "popsicle": {
+   "name": "冰棍",
+   "cat": "小吃",
+   "tris": 1196,
+   "size": [
+    0.054,
+    0.022,
+    0.147
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.91,
+   "icon_kb": 69
+  },
+  "sweet_potato": {
+   "name": "烤红薯",
+   "cat": "小吃",
+   "tris": 1642,
+   "size": [
+    0.14,
+    0.163,
+    0.121
+   ],
+   "materials": 4,
+   "backface": 0.0044,
+   "icon_cover": 0.93,
+   "icon_kb": 117
+  },
+  "tofu_pudding": {
+   "name": "红糖豆花",
+   "cat": "小吃",
+   "tris": 2770,
+   "size": [
+    0.212,
+    0.096,
+    0.171
+   ],
+   "materials": 3,
+   "backface": 0.0044,
+   "icon_cover": 0.89,
+   "icon_kb": 112
+  },
+  "sugar_whale": {
+   "name": "糖画鲸鱼",
+   "cat": "小吃",
+   "tris": 2148,
+   "size": [
+    0.138,
+    0.189,
+    0.062
+   ],
+   "materials": 3,
+   "backface": 0.0,
+   "icon_cover": 0.91,
+   "icon_kb": 111
+  },
+  "oden": {
+   "name": "关东煮",
+   "cat": "小吃",
+   "tris": 1936,
+   "size": [
+    0.14,
+    0.194,
+    0.14
+   ],
+   "materials": 7,
+   "backface": 0.0,
+   "icon_cover": 0.91,
+   "icon_kb": 105
+  }
+ },
+ "texts": {
+  "aid_front": [
+   "急救包",
+   "FIRST AID"
+  ],
+  "bag_yam": [
+   "烤红薯",
+   "趁热，别烫嘴"
+  ],
+  "band_a": [
+   "load -= 10 ;",
+   "patch.delay() ;",
+   "status = ok ;"
+  ],
+  "band_c": [
+   "link = ok ;",
+   "connect(lighthouse) ;",
+   "connect(lighthouse) ;",
+   "retry = 3 ;"
+  ],
+  "band_v": [
+   "mute = on ;",
+   "volume = 0 ;",
+   "footstep = none ;",
+   "footstep = none ;"
+  ],
+  "bowl_ramen": [
+   "满血拉面"
+  ],
+  "box_front": [
+   "再来一碗",
+   "XL  2.8 L"
+  ],
+  "brass": [
+   "读到这里"
+  ],
+  "crepe_paper": [
+   "可丽饼",
+   "CREPE"
+  ],
+  "cup_sky": [
+   "浮上来喘口气"
+  ],
+  "cup_terra": [
+   "浓缩",
+   "DOUBLE SHOT"
+  ],
+  "data_link": [
+   "断线重连.exe"
+  ],
+  "data_mute": [
+   "静音模式.exe"
+  ],
+  "data_patch": [
+   "延时补丁.exe"
+  ],
+  "fan_body": [
+   "微风"
+  ],
+  "film": [
+   "摇匀"
+  ],
+  "hdd_front": [
+   "BACKUP",
+   "备份",
+   "1TB",
+   "50%",
+   "USB-C"
+  ],
+  "hdd_front_g": [
+   "FULL BACKUP",
+   "完整备份",
+   "100%",
+   "∞TB",
+   "USB-C"
+  ],
+  "kc_tag": [
+   "深度"
+  ],
+  "lab_cell": [
+   "+",
+   "+",
+   "+",
+   "满格",
+   "1.5V 干电池",
+   "−",
+   "FULL",
+   "CHARGE",
+   "不可充电",
+   "请勿投入火中",
+   "15000 0099"
+  ],
+  "lab_coffee": [
+   "三点",
+   "咖啡",
+   "微糖",
+   "+",
+   "3:00 A.M. COFFEE",
+   "配料表",
+   "水、咖啡豆",
+   "生牛乳",
+   "白砂糖",
+   "净含量185ml",
+   "03000 0408"
+  ],
+  "lab_energy": [
+   "超频",
+   "OVERCLOCK",
+   "能量饮料",
+   "250ml",
+   "配料表",
+   "水、白砂糖",
+   "牛磺酸",
+   "维生素B6",
+   "咖啡因",
+   "电压不稳时",
+   "请勿连饮三罐",
+   "51200 0777"
+  ],
+  "lab_soda": [
+   "零下",
+   "冰镇汽水",
+   "SUBZERO SODA",
+   "330ml",
+   "配料表",
+   "水、白砂糖",
+   "二氧化碳",
+   "柠檬酸",
+   "00033 0027"
+  ],
+  "lacq_lid": [
+   "锦",
+   "豪华便当",
+   "DELUXE BENTO"
+  ],
+  "leather": [
+   "日程本",
+   "DAILY PLANNER",
+   "今日事 今日毕"
+  ],
+  "masu": [
+   "米"
+  ],
+  "note_top": [
+   "想说的话，",
+   "先贴在这里。"
+  ],
+  "oden_cup": [
+   "关东煮",
+   "关东煮",
+   "关东煮"
+  ],
+  "patch_aid": [
+   "−10%"
+  ],
+  "pen_body": [
+   "克制"
+  ],
+  "pil_tag": [
+   "深睡"
+  ],
+  "pillow_top": [
+   "Z",
+   "z",
+   "z",
+   "五点叫我"
+  ],
+  "rice_bag": [
+   "镜 原 米 业",
+   "新",
+   "米",
+   "当季新收",
+   "粒粒饱满",
+   "净含量 5kg"
+  ],
+  "simcard": [
+   "流量卡",
+   "镜原通信",
+   "UNLIMITED DATA",
+   "不限量 · 不限速",
+   "5G",
+   "30天有效 · 全城畅用"
+  ],
+  "simcard_b": [
+   "镜原通信",
+   "1. 掰下小卡",
+   "2. 插进卡槽",
+   "3. 等信号满格",
+   "30000 0514"
+  ],
+  "spicy_l": [
+   "过热食品",
+   "家庭装",
+   "大辣条",
+   "OVERHEAT FAMILY PACK",
+   "辣到",
+   "降频",
+   "净含量 500克（全体有份）"
+  ],
+  "spicy_s": [
+   "过热食品",
+   "大辣条",
+   "OVERHEAT STRIP",
+   "辣度",
+   "99℃",
+   "单根装",
+   "净含量 26克"
+  ],
+  "stick": [
+   "再来一根"
+  ],
+  "tai_sleeve": [
+   "鲷鱼烧",
+   "一口红豆"
+  ],
+  "tea_label": [
+   "加载中",
+   "LOADING TEA",
+   "67%",
+   "黑糖珍珠奶茶"
+  ],
+  "tin_lid": [
+   "清醒薄荷糖",
+   "STAY SHARP",
+   "含一颗，不说胡话",
+   "无糖",
+   "50粒"
+  ],
+  "warm_pack": [
+   "暖乎乎",
+   "暖宝宝",
+   "持续发热 12 小时",
+   "53℃",
+   "恒温",
+   "贴身款",
+   "10片装"
+  ],
+  "warm_pad": [
+   "贴一片，解冻中"
+  ]
+ },
+ "rebuild": {
+  "files": 108,
+  "different": [],
+  "same_mesh": true,
+  "note": ".blend 里带内存地址，不能逐字节比，改比网格数据的哈希"
+ }
+}
