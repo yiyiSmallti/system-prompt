@@ -49,7 +49,7 @@ class Koi:
         for p0, p1, p2 in (((.0085, -.1960, -.0120), (.0165, -.1960, -.0190), (.0215, -.1900, -.0260)), ((.0100, -.1920, -.0100), (.0190, -.1890, -.0130), (.0250, -.1810, -.0165))): q, _ = tube_part([p0, p1, p2], [.0015, .0012, .0004], 'barbel', 4, 4, dens=.6, ao=1., line=.3); q.W = {'head': np.ones(len(q.V))}; out += [q, q.mirrored()]
         # 鳍
         L = lambda a, b, n: np.linspace(a, b, n)
-        y = L(-.052, .066, 11); B = np.stack([0 * y, y, s.dims(y)[0] - .004], 1); h = np.interp(y, [-.052, -.040, -.020, .066], [.018, .046, .052, .026]); out.append(sheet(B, B + np.stack([0 * y, .024 + .16 * h + .010 * sstep(-.052, .0, y), h], 1), 3, 'dorsal', .0018))
+        y = L(-.052, .066, 11); B = np.stack([0 * y, y, s.dims(y)[0] - .004], 1); h = np.interp(y, [-.052, -.040, -.020, .066], [.024, .044, .052, .026]); out.append(sheet(B, B + np.stack([0 * y, .020 + .16 * h + .014 * sstep(-.052, .0, y), h], 1), 3, 'dorsal', .0018))
         z = L(.0165, -.0165, 13); a = np.radians(L(44, -44, 13)); k = np.abs(L(-1, 1, 13)); ln = .062 + .052 * k ** 1.3 - .020 * sstep(.88, 1.0, k); out.append(sheet(np.stack([0 * z, 0 * z + .1440, z], 1), np.stack([0 * z, .1440 + np.cos(a) * ln, z + np.sin(a) * ln * 1.05], 1), 5, 'caudal', .0020))
         y = L(.078, .104, 5); B = np.stack([0 * y, y, s.dims(y)[1] + .003], 1); out.append(sheet(B, B + np.stack([0 * y, L(.030, .018, 5), -L(.036, .020, 5)], 1), 3, 'anal', .0014))
         def fan(o, d0, d1, base, ln, nm, bone, bow):
@@ -66,17 +66,17 @@ class Koi:
         return [(n, p, V3(*h) + (V3(0, 0, s.z0) if n != 'root' else 0), V3(*t) + (V3(0, 0, s.z0) if n != 'root' else 0)) for n, p, h, t in B]
     # ---- 上色：鳞片一片一片地定颜色，花斑的边就是鳞片的边
     def scale(s, y, a):
-        g = np.linspace(-.104, .150, 300); t, b, _ = s.dims(g); u = np.cumsum(np.r_[0, np.diff(g) / (.215 * (t - b)[1:] / 2 + .0016)]); sx = np.interp(y, g, u); sy = np.abs((a - 90 + 180) % 360 - 180) / 180 * 13.5; d, rid = scallop(sx, sy, .70); r = np.floor(sx); return d, rid, np.interp(r + .5, u, g), sx, sy
+        g = np.linspace(-.104, .150, 300); t, b, _ = s.dims(g); u = np.cumsum(np.r_[0, np.diff(g) / (.215 * (t - b)[1:] / 2 + .0016)]); sx = np.interp(y, g, u); sy = np.abs((a - 90 + 180) % 360 - 180) / 180 * 13.5; d, rid, _ = scallop(sx, sy, .70); r = np.floor(sx); return d, rid, np.interp(r + .5, u, g), sx, sy
     def spots(s, P, L, n): return np.max([1 - np.linalg.norm((P - V3(*c)) / V3(*r), axis=1) for c, r in L], 0) + n
     def body_col(s, P, uv, kind):
-        y, a = uv.T; x, _, z = P.T; hd = sstep(-.100, -.108, y - .010 * np.cos(np.radians(a))); d, rid, y0, sx, sy = s.scale(y, a); n = .55 * (fbm(P, 38, 5) - .5); Q = P.copy(); Q[:, 1] = np.where(hd > .5, y, y0); bel = sstep(-.010, -.036, z)
+        y, a = uv.T; x, _, z = P.T; hd = sstep(-.100, -.108, y - .010 * np.cos(np.radians(a))); d, rid, y0, sx, sy = s.scale(y, a); n = .62 * (fbm(P, 38, 5) - .5) + .16 * (np.sin(rid * 12.9898) * 43758.5453 % 1 - .5) * (1 - hd); Q = P.copy(); Q[:, 1] = np.where(hd > .5, y, lerp(y, y0, .42)); bel = sstep(-.010, -.036, z)
         if kind == 'ogon':
             c = mix(np.broadcast_to(hexc('#F6BE3E'), P.shape), hexc('#FFE9A8'), bel * .85); c = mix(c, hexc('#E79A2C'), sstep(.022, .046, z) * .45); c = mix(c, hexc('#FFF0B4'), sstep(.60, .92, d) * (1 - hd) * (1 - .6 * bel) * .95); c = mix(c, hexc('#DB8B26'), sstep(.34, .06, d) * (1 - hd) * (1 - bel) * .55); c = mix(c, hexc('#FFDF86'), hd * .55 * sstep(.0, .03, z))
         else:
             W = hexc('#FFFCF6'); c = mix(np.broadcast_to(W, P.shape), hexc('#F6EDEE'), bel * .6); c = mix(c, hexc('#DCD6E4'), sstep(.80, .97, d) * (1 - hd) * (1 - bel) * .75)
             RED = [((0, -.140, .050), (.027, .034, .060)), ((.010, -.066, .038), (.050, .040, .058)), ((-.012, .018, .034), (.040, .034, .058)), ((.006, .098, .020), (.026, .026, .046))] if kind == 'kohaku' else [((0, -.138, .050), (.026, .026, .060)), ((-.010, -.050, .040), (.044, .052, .056)), ((.012, .062, .026), (.032, .036, .050))]
             m = sstep(-.03, .03, s.spots(Q, RED, n)); r = mix(np.broadcast_to(hexc('#F0502F'), P.shape), hexc('#D9391F'), sstep(.55, .95, d) * (1 - hd) * .8); r = mix(r, hexc('#FF7A4E'), sstep(.35, .05, d) * (1 - hd) * .45); c = mix(c, r, m)
-            if kind == 'sanke': K = [((.022, -.082, .040), (.017, .019, .026)), ((-.024, -.018, .036), (.016, .021, .024)), ((.018, .006, .038), (.014, .014, .020)), ((-.010, .036, .040), (.015, .015, .018)), ((.014, .088, .022), (.013, .018, .022)), ((-.012, .118, .014), (.012, .013, .018)), ((-.030, -.074, .012), (.012, .014, .016))]; m = sstep(-.03, .03, s.spots(Q, K, n * .8)); c = mix(c, mix(np.broadcast_to(hexc('#3B3648'), P.shape), hexc('#5A5470'), sstep(.6, .95, d) * .7), m)
+            if kind == 'sanke': K = [((.024, -.086, .038), (.018, .023, .030)), ((-.022, -.004, .036), (.018, .027, .028)), ((.020, .034, .034), (.013, .019, .022)), ((-.010, .098, .020), (.014, .022, .022)), ((-.034, -.070, .010), (.011, .014, .015))]; m = sstep(-.03, .03, s.spots(Q, K, n * .8)); c = mix(c, mix(np.broadcast_to(hexc('#3B3648'), P.shape), hexc('#5A5470'), sstep(.6, .95, d) * .7), m)
         g = np.abs(y + .1085 - .012 * np.cos(np.radians(a))) ; c = mix(c, c * V3(.80, .74, .80), sstep(.0022, .0007, g) * sstep(.044, .034, z) * .9); q = np.c_[np.abs(x), y, z]; c = mix(c, hexc('#FFB9A8'), sstep(1., .2, np.linalg.norm((q - s.at(-.172, -14)) / V3(.012, .012, .010), axis=1)) * .55)   # 鳃盖线、腮红
         nz = np.linalg.norm((q - s.at(-.1905, 42)) / .0022, axis=1); return mix(c, c * .45, sstep(1., .7, nz) * .8)
     def paint(s, M, kind, path, ss):
@@ -98,7 +98,7 @@ class Koi:
 
 # ================================================================== 空中小鲸
 class Whale:
-    id = 'whale_sky'; S = 6.; kinds = ('',); eye = dict(R=.0190, cap=45); pose0 = 'swim'; tex = 1024; GLOW = '#7FD8FF'
+    id = 'whale_sky'; S = 6.; kinds = ('',); eye = dict(R=.0234, cap=35, seg=22, skirt=3); pose0 = 'swim'; tex = 1024; GLOW = '#7FD8FF'
     fp = [V3(.066, -.078, -.036), V3(.108, -.062, -.050), V3(.150, -.024, -.058), V3(.176, .024, -.058)]; fr = [.022, .0285, .0230, .0085]; fa = (V3(.34, .06, .94), .30)
     fk = [V3(.004, .208, .022), V3(.044, .222, .024), V3(.084, .250, .028), V3(.112, .284, .034)]; kr = [.0180, .0290, .0230, .0070]; ka = (V3(0, -.10, 1), .27)
     JY = [('head', -.2), ('body', -.075), ('s1', .040), ('s2', .090), ('s3', .138), ('s4', .184)]; lo = V3(-.205, -.245, -.125); hi = V3(.205, .315, .115)
@@ -115,7 +115,7 @@ class Whale:
     def line(s, pts, r, n=24, name='line', on=True, closed=False, taper=True):
         """贴着表面的发光细线。"""
         C = path(pts, [1] * len(pts), n)[0] if not closed else np.array(pts, float)
-        if on: C = project(s, C, 10, .02); h = [s.bvh.find_nearest(Vector(c)) for c in C]; C = np.array([np.array(x[0]) + np.array(x[1]) * r * .30 for x in h])
+        if on: C = project(s, C, 10, .02); h = [s.bvh.find_nearest(Vector(c)) for c in C]; C = np.array([np.array(x[0]) for x in h]); C = ndimage.gaussian_filter1d(C, 1.1, axis=0, mode='nearest') if name == 'rim' else C; h = [s.bvh.find_nearest(Vector(c)) for c in C]; C = np.array([(c + np.array(x[0])) / 2 + np.array(x[1]) * r * .35 for c, x in zip(C, h)])
         rr = np.full(len(C), r) * (np.clip(np.minimum(np.arange(len(C)), np.arange(len(C))[::-1]) / 4, .30, 1) if taper else 1); p, _ = tube_part(C, rr, name, 4, len(C), dens=.05, ao=1., line=0, mat=2); p.W = s.w(p.V); p.occl = False; return p
     def ray(s, C, d, tmax=.3): t = np.linspace(0, tmax, 900); q = C + d * t[:, None]; return q[np.argmax(s.core(q) > 0)]
     def parts(s):
@@ -171,7 +171,7 @@ class Whale:
     def breach(s, t):
         """从 z=0 下面斜冲上来，转着身翻过最高点，肚皮朝天落回去；首尾都整条沉在 z=0 以下。"""
         n = 120; f = t * n; ia = lambda a, b: float(sstep(a, b, f)); u = np.clip(t, 0, 1); z0, zp = -.52, .40; z = z0 + (zp - z0) * 4 * u * (1 - u); y = .27 - .54 * u; pt = -math.degrees(math.atan2((zp - z0) * 4 * (1 - 2 * u), .54)) * .94; roll = 205 * float(sstep(.24, .90, u)); kick = (1 - ia(38, 66)) + .45 * ia(100, 118); arch = math.sin(math.pi * np.clip((u - .22) / .62, 0, 1)); sp = math.sin(math.pi * np.clip((u - .26) / .58, 0, 1)) ** .8; S = math.sin
-        R = rot('x', pt) @ rot('y', roll); P = dict(body=dict(r=R, t=V3(0, y, z)), head=dict(r=eul(-9 * arch + 2 * S(12 * t), 0, 4 * S(9 * t) * arch))); s.tail(P, t, 3.2, 1.25 * kick, -34 * arch); s.info = {'breach': {'leave': 1.0, 'apex': 2.0, 'splash': 3.0}}; bl = bump(t, .56, .030)
+        R = rot('x', pt) @ rot('y', roll); P = dict(body=dict(r=R, t=V3(0, y, z)), head=dict(r=eul(-9 * arch + 2 * S(12 * t), 0, 4 * S(9 * t) * arch))); s.tail(P, t, 3.2, 1.25 * kick, -34 * arch); bl = bump(t, .56, .030)
         for sd, sg in (('_L', 1), ('_R', -1)): o = S(2 * math.pi * (2.2 * t) + (0 if sg > 0 else 1.1)); P['fp1' + sd] = dict(r=eul(6 * o * sp, (34 * (1 - sp) - 40 * sp + 9 * o * sp) * sg, (26 * (1 - sp) - 12 * sp) * sg)); P['fp2' + sd] = dict(r=eul(0, (10 * (1 - sp) - 18 * sp + 12 * S(2 * math.pi * 2.2 * t - 1.) * sp) * sg, 0)); P['eye' + sd] = dict(s=(1, 1, 1 - .90 * bl))
         return P
     def table(s): return dict(swim=(90, 1, s.swim), breach=(120, 0, s.breach))
@@ -193,5 +193,8 @@ def make(id, ss, OUT, mat, anim=False, cache=None):
     for i in range(f): m = rig.fk(sc(fn(i / f))); q.append((m[b] @ np.r_[off * A.S, 1])[:3])
     amp = np.ptp(np.array(q)[:, 2 if wh else 0]); hz = (1 if wh else 2) * FPS / f; pace = {'swim': amp * hz / .30}; extra = {'clip_info': getattr(A, 'info', {})}
     if len(A.kinds) > 1: extra['variants'] = {k: [f'M_{id}{tag(k)}', f'M_{id}_eye{tag(k)}'] for k in A.kinds}
+    if wh:   # 出水、最高点、落水的时刻：从骨架上量
+        n, _, fn = tab['breach']; Z = np.array([[(m[b] @ np.r_[V3(*o) * A.S, 1])[2] for b, o in (('body', (0, 0, 0)), ('head', (0, -.139, 0)), ('s4', (0, .090, .010)), ('fk_L', (.070, .070, .010)), ('fk_R', (-.070, .070, .010)))] for m in (rig.fk(sc(fn(i / n))) for i in range(n + 1))])
+        top = int(Z[:, 0].argmax()); extra['clip_info'] = {'breach': {'leave': round(int(np.argmax(Z.max(1) > 0)) / FPS, 3), 'apex': round(top / FPS, 3), 'splash': round((top + int(np.argmax(Z[top:].min(1) < 0))) / FPS, 3)}}; print('跃水', extra['clip_info'])
     if wh: extra['lamps'] = [{'pos': [0, round(A.z0 * A.S, 2), 0], 'color': A.GLOW, 'range': 4.5}]
     return dict(rig=rig, meshes=[(o, G)], clips=clips, mats=mats, pace=pace, collider='none', extra=extra, far=(290, ('dot', 'link', 'pleat', 'ridge', 'mouth', 'rim')) if wh else None, pose0='swim', sc=1.1 if not wh else 6.)

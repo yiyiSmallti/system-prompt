@@ -17,7 +17,7 @@ def mat(tex=None, color='#FFFFFF', shade=SHADE, kind='opaque', night=0, **kw):
 def quad(id, ss, anim=False):
     from kit import Rig, Model, attach; import quadruped as q, pickle
     A = {'cat': q.Cat, 'dog': q.Dog}[id](); A.setup(); B, J = q.joints(A); rig = Rig(id, B); arm = rig.make(); pk = TMP / f'{id}.pkl'
-    if not anim: parts = q.assemble(A, 3000); parts[0].W = q.body_weights(A, parts[0], rig, J)
+    if not anim: parts = q.assemble(A, 3000); parts[0].W = q.body_weights(A, parts[0], rig, J); q.seal_mouth(parts)
     k0 = A.kinds[0]; mt = [f'M_{id}_{k0}', f'M_{id}_eye_{k0}'] + ([f'M_{id}_whisker'] if A.whisk else []); M = pickle.load(open(pk, 'rb')) if anim else Model(id.capitalize(), parts, mt, 1024); mats = {}; anim or q.eye_light(A, M)
     for k in A.kinds:
         t = f'{id}_{k}.png'; anim or q.paint_quad(A, M, k, str(OUT / 'tex' / t), ss); mats[f'M_{id}_{k}'] = mat(t); mats[f'M_{id}_eye_{k}'] = mat(t, shade=EYE, night=.4 if id == 'cat' else .1)

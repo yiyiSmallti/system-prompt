@@ -16,6 +16,7 @@ class Eye:
         e = ((np.abs(a) / s.ax) ** s.m + (np.abs(b) / np.where(b > 0, s.up, s.dn)) ** s.m) ** (1 / s.m) - 1
         return np.minimum(e, 2.) * math.radians(min(s.ax, s.up, s.dn)) * s.R, r
     def carve(s, P, d, k=.0045):
+        if getattr(s, 'off', False): return d   # 求眼周法线时当作没有眼窝
         m = np.linalg.norm(P - s.c, axis=1) < s.R * 2.2; d = d.copy()
         if m.any(): g, r = s.g(P[m]); a = smin(d[m], r - (s.R + s.lip), .008); d[m] = smax(a, -smax(g, (s.R - s.sink) - r, k * .6), k)
         return d
@@ -43,7 +44,7 @@ def unit3(v): return v / (np.linalg.norm(v, axis=1)[:, None] + 1e-12)
 def fix_wind(V, F, N):
     out = []
     for f in F:
-        n = np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[1]]); out.append(f if n @ N[list(f)].mean(0) > 0 else f[::-1])
+        n = np.cross(V[f[2]] - V[f[0]], V[f[-1]] - V[f[1]]); out.append(f if n @ N[list(f)].mean(0) > 0 else f[::-1])   # 四边形用两条对角线定朝向，扭曲或有重合点也算得准
     return out
 class Ear:
     """锥形耳廓挖空：背面厚、边缘圆，正面是耳窝。"""
@@ -239,14 +240,14 @@ class Dog(Quad):
         return smin(d, ell(h, (0, -.1055, -.0150), (.0124, .0088, .0090)), .0035)
     def body_sdf(s, Q):
         d = s.torso(Q)
-        for a, b, r in (((0, -.172, .295), (0, -.212, .222), .036), ((.030, -.162, .285), (.044, -.192, .215), .030), ((0, -.180, .340), (0, -.226, .285), .036)): d = smin(d, cone(Q, a, b, r, .004), .015)
+        for a, b, r, e in (((0, -.172, .295), (0, -.200, .232), .036, .017), ((.030, -.162, .285), (.042, -.184, .226), .030, .014), ((0, -.180, .340), (0, -.219, .290), .036, .012)): d = smin(d, cone(Q, a, b, r, e), .026)
         return d
     def fur(s, P, kind):
         h = s.h(P); hx, hy, hz = h.T; x, y, z = P.T; ax = np.abs(x); n1 = fbm(P, 16, 3) - .5; n2 = fbm(P, 40, 9) - .5; nz = .55 * n1 + .25 * n2; hd = (y < -.165) & (z > .335)
         A = np.stack([ax, y, z], 1); el = lambda Q, c, r: 1 - np.linalg.norm((Q - V3(*c)) / V3(*r), axis=1); tt, j = s.tail_t(P); tl = tt > .10
         bridge = np.maximum(el(h, (0, -.075, .012), (.0150, .070, .034)), el(h, (0, -.02, .05), (.05, .06, .05)))
         f = np.maximum.reduce([el(h, (.038, -.046, -.038), (.048, .062, .034)), el(h, (0, -.080, -.040), (.048, .062, .036))]); f = np.where(bridge > .0, np.minimum(f, -bridge * 1.0), f); f = np.where(hd, f, -9)
-        b = np.maximum.reduce([el(A, (0, -.195, .355), (.062, .062, .066)), el(A, (0, -.205, .262), (.068, .066, .092)), np.where((ax < .078) & (y > -.12), (.196 - z) / .035 - np.clip(ax - .045, 0, 1) / .02, -9), np.where(z < .19, (.046 - ax) / .014, -9), (.052 - z) / .022, el(A, (0, .214, .282), (.050, .040, .060))])
+        b = np.maximum.reduce([el(A, (0, -.195, .355), (.062, .062, .066)), el(A, (0, -.205, .262), (.068, .066, .092)), np.where((ax < .078) & (y > -.12) & (z > .152), (.196 - z) / .035 - np.clip(ax - .045, 0, 1) / .02, -9), np.where(z < .19, (.043 - ax) / .012, -9), (.080 - z) / .026, el(A, (0, .214, .282), (.050, .040, .060))])
         rc = P - s.tC[j]; out = s.tC[j] - V3(0, .182, .398); out /= np.linalg.norm(out, axis=1)[:, None] + 1e-9; t = (rc * out).sum(1) / s.tr[j] * 1.1 - .15
         m = np.where(tl, t, np.where(hd, f, b)) + np.where((z < .215) & ~hd, .10 * n1, .8 * nz); cream = hexc('#FFF4E4')
         if kind == 'red':
@@ -362,7 +363,8 @@ def assemble(A, faces, seed=3, verbose=True):
         n *= (2 * faces / t) ** .9
     V, F, low, bag = cut_mouth(A, V, F); f = A.fields(V); q = sstep(.0, .020 * A.sc, np.minimum(f['head'], f['ear'])) * sstep(.018 * A.sc, .040 * A.sc, V[:, 2]); un = lambda n: n / (np.linalg.norm(n, axis=1)[:, None] + 1e-12)
     N = un(un(grad(A, V, .0016 * A.sc)) * (1 - q[:, None]) + un(soft_grad(A, V)) * q[:, None])
-    Qv = np.c_[np.abs(V[:, 0]), V[:, 1:]]; iv = np.zeros(len(V)); e = f['ear'] < .002 * k; iv[e] = sstep(.0030 * k, .0008 * k, np.abs(metric(A.ear.inner, Qv[e]))); fr = np.where(V[:, :1] < 0, V3(-1, 1, 1), 1.) * unit(A.ear.E[:, 2] + V3(0, 0, .25)); N = un(N * (1 - .8 * iv[:, None]) + fr * .8 * iv[:, None])   # 耳窝里明暗统一
+    Qv = np.c_[np.abs(V[:, 0]), V[:, 1:]]; A.eye.off = True; ns = un(grad(A, V, .010 * A.sc)); A.eye.off = False; w = sstep(1.80, 1.12, np.linalg.norm(Qv - A.eye.c, axis=1) / A.eye.R)[:, None] * .92; N = un(N * (1 - w) + ns * w)   # 眼窝边缘用平顺的头形法线，不出月牙影
+    iv = np.zeros(len(V)); e = f['ear'] < .002 * k; iv[e] = sstep(.0030 * k, .0008 * k, np.abs(metric(A.ear.inner, Qv[e]))); fr = np.where(V[:, :1] < 0, V3(-1, 1, 1), 1.) * unit(A.ear.E[:, 2] + V3(0, 0, .25)); N = un(N * (1 - .8 * iv[:, None]) + fr * .8 * iv[:, None])   # 耳窝里明暗统一
     reg = np.array(['head', 'ear', 'neck', 'torso', 'fl', 'hl', 'tail']); D = np.stack([f[r] for r in reg], 1); R = reg[D.argmin(1)]
     # UV 分片
     c = np.array([V[list(q)].mean(0) for q in F]); fd = A.fields(c); lab = reg[np.stack([fd[r] for r in reg], 1).argmin(1)]; hc = A.h(c, False); code = {r: i * 4 for i, r in enumerate(reg)}; code['neck'] = code['torso']
@@ -423,6 +425,16 @@ def body_weights(A, body, rig, J):
     b = np.clip(smooth_w({'a': b}, F, 3, .5)['a'], 0, 1); W = {q: w * (1 - b) for q, w in W.items()}; W['breath'] = b
     return limit4(W)
 
+def seal_mouth(parts):
+    """口腔最外圈的权重直接抄嘴唇，往里逐圈减弱，最里一圈上下重合：张嘴不裂缝。"""
+    b = parts[0]; g = next(p for p in parts if p.name == 'bag'); n = len(g.V) // 8; kd = cKDTree(b.V); W = {k: np.zeros(len(g.V)) for k in b.W}
+    for h in (0, 4):   # 0 上半，4 下半
+        for i in range(n):
+            q = kd.query_ball_point(g.V[h * n + i], 1e-5); assert q, '口腔边没对上嘴唇'; q = [k for k in q if b.low[k] == (h == 4)] or q; w = {k: v[q[0]] for k, v in b.W.items()}
+            for r, m in enumerate((1., .95, .70, 0.)):
+                for k, v in w.items(): W[k][(h + r) * n + i] = v * m
+                W['head'][(h + r) * n + i] += 1 - m
+    g.W = limit4(W)
 def eye_light(A, M, keep=.30):
     """眼睛附近皮肤的遮蔽只留三成，眼皮取旁边皮肤的亮度。"""
     q = np.c_[np.abs(M.V[:, 0]), M.V[:, 1:]]; d = np.linalg.norm(q - A.eye.c, axis=1) / A.eye.R; k = sstep(2.6, 1.5, d) * (M.PI == 0) * (1 - keep); M.R = M.R + (1 - M.R) * k; b = M.PI == 0; tr = cKDTree(q[b])
@@ -434,7 +446,7 @@ def paint_quad(A, M, kind, path, ss=2):
     S = M.sample(); P, N, uvp, part = S['P'], S['N'], S['uvp'], S['part']; nm = [p.name for p in M.parts]; pal = A.pal[kind]; C = np.zeros((len(P), 3), np.float32); sel = lambda n: np.isin(part, [i for i, x in enumerate(nm) if x == n])
     b = sel('body'); bt = M.T[M.PI[M.T[:, 0]] == 0]; tf = Tufts(M.V, bt, A.flow, seed=5, size=A.tuft_size, **A.tuft); C[b] = tf(P[b], N[b], A.fur(tf.C, kind), under=A.fur(P[b], kind), shade=.055 if kind not in ('black',) else .10); C[b] = A.details(P[b], N[b], C[b], kind)
     for n, i2 in (('eye_L', None), ('eye_R', pal.get('iris2'))): m = sel(n); C[m] = eye_paint(uvp[m], *(i2 or (pal['iris'], pal['deep'], pal['glow'])))
-    m = sel('lid_L') | sel('lid_R'); Q = P[m]; c = tf(Q, unit3(Q - V3(0, *A.eye.c[1:]) - np.sign(Q[:, :1]) * V3(A.eye.c[0], 0, 0)), A.fur(tf.C, kind), under=A.fur(Q, kind), shade=.05); la, v = uvp[m].T; th = .175 * (1 - .42 * (la / 1.2) ** 2) + .030 * la
+    m = sel('lid_L') | sel('lid_R'); Q = P[m]; c = tf(Q, unit3(Q - V3(0, *A.eye.c[1:]) - np.sign(Q[:, :1]) * V3(A.eye.c[0], 0, 0)), A.fur(tf.C, kind), under=A.fur(Q, kind), shade=.05); la, v = uvp[m].T; th = .118 * (1 - .52 * (la / 1.2) ** 2) + .022 * la
     C[m] = mix(c, hexc(pal['liner']), sstep(th + .014, th, v))
     m = sel('bag'); d = uvp[m][:, 1] % 10; C[m] = mix(mix(np.broadcast_to(hexc(pal['line']), (m.sum(), 3)), hexc('#B4505F'), sstep(.10, .33, d)), hexc('#4A1F30'), sstep(.4, 1., d))
     m = sel('tongue'); u = uvp[m]; C[m] = mix(mix(np.broadcast_to(hexc('#F58F98'), (m.sum(), 3)), hexc('#D96A78'), sstep(.5, .0, u[:, 1])), hexc('#DE7480'), sstep(.10, .03, np.abs((u[:, 0] + .125) % .5 - .25)) * .35)
@@ -444,7 +456,7 @@ def paint_quad(A, M, kind, path, ss=2):
 def collar(A, M, path, ss=2):
     """项圈：贴着脖子的一圈皮带、铃铛和小圆牌。单独网格，权重取最近的脖子皮肤，跟着脖子走。"""
     c, ax = V3(0, -.1035, .2035), unit(V3(0, -.34, .94)); u = V3(1, 0, 0); v = np.cross(ax, u); n = 30; th = np.arange(n) * 2 * np.pi / n; D = np.outer(np.sin(th), u) - np.outer(np.cos(th), v); ts = np.linspace(.02, .10, 161)
-    def skin(P): f = A.fields(P); return smin(smin(f['torso'], f['neck'], A.k['neck']), f['fl'], A.k['fl'])
+    skin = A   # 连脸颊、肩膀一起算，项圈才会压在毛外面
     def rad(o): q = c + ax * o; r = np.array([ts[np.argmax(skin(q + d * ts[:, None]) > 0)] for d in D]); return ndimage.gaussian_filter1d(np.maximum(r, ndimage.gaussian_filter1d(r, 1.5, mode='wrap')), 1.0, mode='wrap')
     H = .0048; rb, rm, rt = rad(-H), rad(0), rad(H); sec = [(-H, rb - .0012), (-H, rb + .0016), (-H * .5, (rb + rm) / 2 + .0030), (H * .5, (rt + rm) / 2 + .0030), (H, rt + .0016), (H, rt - .0012)]; k = len(sec)
     V = np.stack([c + ax * o + D * r[:, None] for o, r in sec], 1).reshape(-1, 3); F = [(i * k + j, ((i + 1) % n) * k + j, ((i + 1) % n) * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(n) for j in range(k)]
@@ -459,11 +471,11 @@ def collar(A, M, path, ss=2):
     w = np.stack([wt(c + ax * o + D * r[:, None]) for o, r in ((-H, rb), (0, rm), (H, rt))], 1); w = ndimage.gaussian_filter1d(w, .7, axis=0, mode='wrap'); wv = np.stack([lerp(w[:, 0], w[:, 1], min(1, (o + H) / H)) if o <= 0 else lerp(w[:, 1], w[:, 2], o / H) for o, _ in sec], 1).reshape(-1, len(names)); w = w[:, 1]; band = Part(V, F, 'band', N, uvp=uv, W=limit4({b: wv[:, i] for i, b in enumerate(names)}), island=[int(f[0] // k >= n // 2) * 2 + int(f[0] % k == k - 1) for f in F], line=.6)
     parts = [band]; f0 = D[0]; P0 = c + f0 * (rm[0] + .0030)
     def ball(ct, r, name, sq=1., seg=12, rings=8):
-        vs, us = [], []
+        vs, us = [], []   # 两极用三角形
         for i in range(rings + 1):
             p = math.pi * i / rings
             for j in range(seg + 1): t = 2 * math.pi * j / seg; d = ax * math.cos(p) + (u * math.sin(t) + f0 * math.cos(t) * sq) * math.sin(p); vs.append(ct + d * r); us.append((j / seg, i / rings))
-        fs = [f for f in grid_faces(rings + 1, seg + 1)]; vs = np.array(vs); nn = unit3(vs - ct); q = Part(vs, [tuple(x for x in f) for f in fix_wind(vs, fs, nn)], name, nn, uvp=us, island=[int(f[0] % (seg + 1) >= seg // 2) for f in fs], line=.6); q.W = {b: np.full(len(vs), w[0, i]) for i, b in enumerate(names)}; return q
+        fs = [(f[0], f[2], f[3]) if i < seg else (f[0], f[1], f[2]) if i >= seg * (rings - 1) else f for i, f in enumerate(grid_faces(rings + 1, seg + 1))]; vs = np.array(vs); nn = unit3(vs - ct); q = Part(vs, [tuple(x for x in f) for f in fix_wind(vs, fs, nn)], name, nn, uvp=us, island=[int(f[0] % (seg + 1) >= seg // 2) for f in fs], line=.6); q.W = {b: np.full(len(vs), w[0, i]) for i, b in enumerate(names)}; return q
     parts += [ball(P0 + f0 * .0078 - ax * .0082, .0090, 'bell'), ball(P0 + f0 * .0012 - ax * .0004, .0030, 'ring', seg=8, rings=5)]
     m = Model('Collar', parts, ['M_cat_collar'], 256, 6); m.texels(ss); S = m.sample(); q = S['part']; uvp = S['uvp']; C = np.zeros((len(q), 3)); b = q == 0; x, y = uvp[b].T
     r = hexc('#E5544E'); C[b] = mix(mix(np.broadcast_to(r, (b.sum(), 3)), hexc('#C93F46'), sstep(.24, .12, np.minimum(y, 1 - y))), hexc('#FFD9A8'), sstep(.10, .06, np.abs(y - .5)) * sstep(.16, .12, np.abs((x * 17) % 1 - .5)))
@@ -483,8 +495,10 @@ class Mover:
         for k, b, B in (('F', 'paw_L', s.A.ballF), ('H', 'toe_L', s.A.ballH)):
             q = M.V[(M.PI == 0) & (M.W[b] > .5) & (M.V[:, 2] < .034 * s.A.pk)] - V3(*B); a = np.radians(np.linspace(-60, 110, 341)); h = np.array([-(q[:, 1] * math.sin(x) + q[:, 2] * math.cos(x)).min() for x in a])
             c = np.r_[0, np.cumsum((h[1:] + h[:-1]) / 2 * np.diff(a))]; s.roll[k] = (np.degrees(a), h, -(c - np.interp(0, a, c)))
-        T, A = s.h['toe_L'], s.h['foot_L']; q = (M.PI == 0) & (M.W['foot_L'] > .30) & (M.V[:, 2] < A[2] + .012 * s.k) & (M.V[:, 1] > T[1] - .002 * s.k); s.heel = (M.V[q] - T, M.W['foot_L'][q], M.W['toe_L'][q])
-    def heel_z(s, Tt, Rm, Rt, sg): q, w, v = s.heel; q = q * V3(sg, 1, 1); u = np.clip(1 - w, 0, 1); return float((Tt[2] + (q @ Rm.T)[:, 2] * (1 - u) + (q @ Rt.T)[:, 2] * u).min())
+        T, A = s.h['toe_L'], s.h['foot_L']; q = (M.PI == 0) & (M.W['foot_L'] > .30) & (M.V[:, 2] < A[2] + .012 * s.k) & (M.V[:, 1] > T[1] - .002 * s.k); s.heel = (M.V[q] - T, M.W['foot_L'][q], M.W['shin_L'][q], T - A)
+    def heel_z(s, Tt, Rm, Rt, Rs, sg):
+        """脚背、趾、小腿三根骨头混合之后，脚跟底面最低处的高度。"""
+        q, w, v, c = s.heel; m = V3(sg, 1, 1); q, c = q * m, c * m; return float((Tt[2] + (q @ Rm.T)[:, 2] * w + (q @ Rt.T)[:, 2] * np.clip(1 - w - v, 0, 1) + (((q + c) @ Rs.T)[:, 2] - (Rm @ c)[2]) * v).min())
     def contact(s, k, p): a, h, y = s.roll[k]; return float(np.interp(p, a, h)), float(np.interp(p, a, y))
     def new(s): s.P = {}; return s
     def r(s, b, x=0, y=0, z=0):
@@ -533,10 +547,10 @@ class Mover:
         def solve(fx, fz):
             if foot is None: Rf = rot('x', fx); a2 = a + Rf @ c; tg = Tt
             else: Rm = aim(c, V3(1, 0, 0), V3(foot[0] * sg, foot[1], fz), V3(1, 0, 0)); a2 = a; tg = Tt - Rm @ c
-            da, db, m = ik2(Hp, tg, a2, b, pl); u0 = unit(a2 + b); n0 = np.cross(perp(a2, u0), u0); u = unit(tg - Hp); n = np.cross(perp(pl, u), u); R1 = aim(a2, n0, da, n); R2 = aim(b, n0, db, n); Rm = R1 @ Rf if foot is None else Rm; return R1, R2, Rm, m, s.heel_z(Tt, Rm, Rt, sg)
+            da, db, m = ik2(Hp, tg, a2, b, pl); u0 = unit(a2 + b); n0 = np.cross(perp(a2, u0), u0); u = unit(tg - Hp); n = np.cross(perp(pl, u), u); R1 = aim(a2, n0, da, n); R2 = aim(b, n0, db, n); Rm = R1 @ Rf if foot is None else Rm; return R1, R2, Rm, m, s.heel_z(Tt, Rm, Rt, R2, sg)
         fx, fz = flex, foot[2] if foot is not None else 0.; q = solve(fx, fz)
         if gd and q[4] < -.0002:   # 逐步抬脚跟，直到不穿地
-            for _ in range(14):
+            for _ in range(36):
                 q1 = solve(fx + 1.2, fz - .015)
                 if q1[4] <= q[4]: q1 = solve(fx - 1.2, fz - .015); fx -= 1.2
                 else: fx += 1.2
@@ -644,7 +658,7 @@ class DogMoves(CatMoves):
     def wag(s, t):
         m = s.m.new(); w = wave(t, 3); b = .5 - .5 * math.cos(4 * math.pi * t); m.t('hips', .005 * w, 0, -.0065 + .0015 * wave(t, 6)); m.spine(x=(0, 0, 0, -1, -6 - 2 * b, -3, 4), y=(2.5 * w, 0, 0, -2 * w, 0, 0, 6 * wave(t, 1)), z=(6 * w, -3 * w, -2.5 * w, -2 * w, 0, 1.5 * w, 3 * wave(t, 1))); m.breath(wave(t, 4)); m.ears(x=-14 - 4 * b, y=5); s.pant(t, 15, 4); m.lids(float(sstep(.22, .27, t) - sstep(.78, .83, t))); s.wagt(t, 34, 3, 4); m.fk(); return s.feet()
     def bark(s, t):
-        m = s.m.new(); e = lambda c: max(0., float(keyed(t, [(0, 0), (c - .10, 0), (c - .045, -.45), (c, 1), (c + .07, .75), (c + .17, 0), (1, 0)]))) ; d = lambda c: min(0., float(keyed(t, [(0, 0), (c - .10, 0), (c - .045, -.6), (c, 0), (1, 0)]))); o = max(e(.24), e(.60)); q = d(.24) + d(.60); al = keyed(t, [(0, 0), (.12, 1), (.80, 1), (1, 0)])
+        m = s.m.new(); e = lambda c: float(keyed(t, [(0, 0), (c - .085, 0), (c, 1), (c + .06, .80), (c + .17, 0), (1, 0)])); d = lambda c: float(keyed(t, [(0, 0), (c - .16, 0), (c - .070, -.6), (c + .01, 0), (1, 0)])); o = max(e(.24), e(.60)); q = d(.24) + d(.60); al = keyed(t, [(0, 0), (.12, 1), (.80, 1), (1, 0)])
         m.t('hips', 0, .003 * al - .010 * o, -.0040 + .012 * q + .005 * o); m.spine(x=(-1.5 * o - 2 * q, 0, -1.5 * o, -3 * o - 4 * q, -5 * al - 5 * o - 8 * q, -3 * al - 4 * o, 3 * al - 3 * o + 6 * q)); m.mouth(3 + 25 * o); m.r('tongue1', 4 * o); m.ears(x=8 * al - 14 * o); m.breath(1.1 * al - 1.8 * o); m.lids(.0); s.wagt(t, 10 * (1 - al) * 0 + 6 * al * math.sin(math.pi * t), 3, 6 * al); m.fk()
         for sd, sg in (('_L', 1), ('_R', -1)): m.front(sd, V3(*s.A.ballF) * V3(sg, 1, 1) + V3(0, -.012 * o, .012 * o)); m.hind(sd, V3(*s.A.ballH) * V3(sg, 1, 1))
         return m

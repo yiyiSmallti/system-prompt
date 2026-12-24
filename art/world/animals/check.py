@@ -4,6 +4,8 @@ python check.py [--only cat,dog] [--rebuild]    --rebuild 会从零再建一遍�
 import sys, os, json, math, hashlib, time, subprocess, tempfile, shutil
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 import numpy as np
 HERE = Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 from build import OUT, IDS, TMP
@@ -58,6 +60,8 @@ class Fbx:
         lu, lc, lm = s.sub(e, b'LayerElementUV'), s.sub(e, b'LayerElementColor'), s.sub(e, b'LayerElementMaterial'); r = dict(V=V, F=F, ct=ct)
         if lu: uv = np.array(s.sub(lu, b'UV').props[0], float).reshape(-1, 2); r['uv'] = uv[np.array(s.sub(lu, b'UVIndex').props[0])]
         if lc: c = np.array(s.sub(lc, b'Colors').props[0], float).reshape(-1, 4); q = s.sub(lc, b'ColorIndex'); r['col'] = c[np.array(q.props[0])] if q else c; r['colname'] = s.sub(lc, b'Name').props[0].decode()
+        ln = s.sub(e, b'LayerElementNormal')
+        if ln: n = np.array(s.sub(ln, b'Normals').props[0], float).reshape(-1, 3); q = s.sub(ln, b'NormalsIndex'); r['nrm'] = n[np.array(q.props[0])] if q else n
         r['matidx'] = np.array(s.sub(lm, b'Materials').props[0]) if lm else np.zeros(1); r['mats'] = [s.name[a] for a, _ in s.kids[k] if s.obj[a].id == b'Material']; r['cl'] = []
         for d, _ in s.kids.get(g, []):
             if s.obj[d].id != b'Deformer': continue
@@ -92,6 +96,11 @@ def one(id):
         ar = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) / 2; q = {'tris': len(T), 'verts': len(P), 'max_influences': int(c.max()), 'materials': m['mats'], 'zero_area': int((ar < 1e-10).sum())}
         if c.max() > 4: bad(n, '有顶点超过 4 个权重', int(c.max()))
         if np.abs(w - 1).max() > 2e-3: bad(n, '权重和不为 1', float(np.abs(w - 1).max()))
+        t = m['F'].reshape(-1, 3); Q3 = m['V'][t]; g = np.cross(Q3[:, 1] - Q3[:, 0], Q3[:, 2] - Q3[:, 0]); ar = np.linalg.norm(g, axis=1); g /= np.maximum(ar, 1e-15)[:, None]; back = (np.einsum('ij,ij->i', g, m['nrm'].reshape(-1, 3, 3).mean(1)) < -.05) & (ar > 1e-10)   # 三角面朝向要和法线一致
+        _, wd = np.unique(np.round(m['V'], 7), axis=0, return_inverse=True); wd = wd.ravel(); nw = wd.max() + 1; e = np.concatenate([wd[t][:, [i, (i + 1) % 3]] for i in range(3)]); e = e[e[:, 0] != e[:, 1]]; lo, hi = e.min(1), e.max(1); un, iv = np.unique(lo * nw + hi, return_inverse=True); bal = np.bincount(iv.ravel(), np.where(e[:, 0] < e[:, 1], 1, -1)); odd = int((np.abs(bal) >= 2).sum())   # 相邻两面共用的边方向应相反（嘴缝处四面共边，两两抵消）
+        cc = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (nw, nw)), directed=False)[1][wd[t[:, 0]]]; out = np.bincount(cc, ar * np.einsum('ij,ij->i', g, m['nrm'].reshape(-1, 3, 3).mean(1)), cc.max() + 1); inside = [int(c) for c in np.unique(cc) if out[c] <= 0 and ar[cc == c].sum() > 1e-9]   # 每个连通块整体朝外
+        R.setdefault('winding', {})[n] = {'normal_against_face': int(back.sum()), 'flipped_edges': odd, 'inside_out_parts': len(inside), 'parts': len(np.unique(cc))}
+        if odd or inside: bad(n, '有面朝向反了', R['winding'][n], [np.round(Q3[cc == c].mean((0, 1)), 3).tolist() for c in inside][:4])
         if 'uv' not in m or m['uv'].min() < -1e-4 or m['uv'].max() > 1 + 1e-4: bad(n, 'UV 缺失或越界')
         if m.get('colname') != 'Col': bad(n, '顶点色缺失')
         else: q['ao'] = [round(float(m['col'][:, 0].min()), 3), round(float(m['col'][:, 0].max()), 3)]

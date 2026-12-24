@@ -18,9 +18,9 @@ class Bird:
     tail = dict(at=(0, .098, .0985), d=(0, .955, -.29), L=.104, w0=.018, w1=.037, n=5, shape=.10, arch=.30)
     hip, ank, foot = V3(.0260, .014, .094), V3(.0280, .031, .046), V3(.0285, .008, .0085); pants = (.0235, .0078); lr = (.0046, .0038); toe = dict(L=.034, back=.018, spread=27, r=.0036)
     fold = dict(a=(-.054, .163), b=(.152, .094), w=.0405, sag=.010, tipx=.014, cov=.60, th=.0052)
-    wing = dict(at=(.034, -.026, .166), arm=[(0, 0), (.075, .020), (.150, -.022), (.212, .004)], ln=[.105, .108, .118, .128], ang=[92, 84, 62, 14], nf=8, cam=.012, th=.0060, finger=1.)
+    wing = dict(at=(.034, -.026, .166), arm=[(0, 0), (.075, .020), (.150, -.022), (.212, -.012)], ln=[.105, .108, .118, .124], ang=[92, 84, 62, 30], nf=8, cam=.012, th=.0060, finger=1.)
     spine = [(0, .050, .120), (0, .008, .134), (0, -.034, .162), (0, -.054, .192), (0, -.057, .2190)]; tuft = dict(spacing=.0085, length=.0215, width=.0135)
-    walk = dict(kind='walk', T=16, stroke=.066, duty=.62, lift=.026, bob=.020); fly = dict(T=9, up=58, dn=40, bob=.010, pitch=8); peck = dict(n=3, frames=72, hp=62); to, ld, td, beats = 24, 24, 11., 2; look = 1.
+    walk = dict(kind='walk', T=16, stroke=.066, duty=.62, lift=.026, bob=.020); fly = dict(T=9, up=58, dn=40, bob=.010, pitch=8); peck = dict(n=3, frames=72, hp=62); to, ld, td, beats = 26, 32, 15., 2; look = 1.; low = .72; lowl = .78
     def __init__(s):
         e = s.eye; y, p = math.radians(e['yaw']), math.radians(e['pitch']); f = V3(math.sin(y) * math.cos(p), -math.cos(y) * math.cos(p), math.sin(p)); t = np.linspace(0, .12, 600); d = s.head(s.H + f * t[:, None]); q = s.H + f * t[np.argmax(d > 0)]
         s.en = unit(f); s.ec = q - s.en * e['R'] * math.cos(math.radians(e['cap'])); w = unit(np.cross(V3(0, 0, 1), s.en)); s.ew = -w if w[1] > 0 else w; u = unit(np.cross(s.en, s.ew)); s.eu = u if u[2] > 0 else -u; s.lsw = 2 * e['cap'] + 14
@@ -36,7 +36,7 @@ class Bird:
         d = smin(d, cone(P, *s.rump), k); d = smin(d, tube(P, s.neck, s.nr, 9), k); d = smin(d, s.head(P), s.kh * getattr(s, 'soft', 1.)); return smin(d, s.pant(P), k * .5)
     def t(s, P): _, j = cKDTree(s.C).query(P); return s.ct[j], j
     def flow(s, P): _, j = s.t(P); T = -np.gradient(s.C, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]; return T[j] * .8 + np.where((P[:, 1] > s.H[1] - .01)[:, None], V3(0, .6, -.25), V3(0, .2, -.6)) * .6
-    def step(s, t): """收拢翅膀上覆羽的下缘：几片圆弧。"""; n = s.fold.get('nt', 6); return np.interp(t, np.linspace(-1, 1, n), s.fold['cov'] + .032 * np.where(np.arange(n) % 2, 1, -1))
+    def step(s, t): """收拢翅膀上覆羽的下缘：几片圆弧。"""; n = s.fold.get('nt', 6); return np.interp(t, np.linspace(-1, 1, n), s.fold['cov'] + .016 * np.where(np.arange(n) % 2, 1, -1))
     def extras(s): return []
     def extrac(s, name, uv, kind): return np.zeros((len(uv), 3))
 
@@ -53,8 +53,8 @@ def beak_parts(A):
         out.append(Part(V, F, part, uvp=UV, W={'head' if sg > 0 else 'beak': np.ones(len(V))}, dens=1.5, line=.6, ao=1., island=[int(min(q) % m == 0 and max(q) % m == m - 1) for q in F]))
     return out
 def eye_parts(A):
-    R, cap = A.eye['R'], A.eye['cap']; n, w, u = A.en, A.ew, A.eu; q = math.sin(math.radians(cap + 1)); V, UV = [A.ec + n * R], [(0, 0)]; seg = 12
-    for a in (cap * .5, cap * .88, cap + 13):
+    R, cap = A.eye['R'], A.eye['cap']; n, w, u = A.en, A.ew, A.eu; q = math.sin(math.radians(cap + 1)); V, UV = [A.ec + n * R], [(0, 0)]; seg = A.eye.get('seg', 12)
+    for a in (cap * .5, cap * .88, cap + A.eye.get('skirt', 13)):
         for j in range(seg): t = 2 * math.pi * j / seg; d = n * math.cos(math.radians(a)) + (w * math.cos(t) + u * math.sin(t)) * math.sin(math.radians(a)); V.append(A.ec + d * R); UV.append(((d @ w) / q, (d @ u) / q))
     V = np.array(V); N = (V - A.ec) / R; F = fix_wind(V, [(0, 1 + j, 1 + (j + 1) % seg) for j in range(seg)] + grid_faces(3, seg, True, 1), N); N = unit3(N * .35 + n * .65); e = Part(V, F, 'eye_L', N, uvp=UV, mat=1, W={'head': np.ones(len(V))}, dens=2.8, ao=1., line=0); r = e.mirrored('eye_R')
     # 眼睑：睁眼时整片藏在头里
@@ -72,7 +72,7 @@ def tail_part(A):
         for r in (0, .5, 1.):
             for j in range(n):
                 a = -1 + 2 * j / (n - 1); sh = T['shape']; tip = 1 - (sh * a * a if sh > 0 else -sh * (1 - abs(a))) - (.075 if j % 2 == 0 else 0); rr = r * (tip if r == 1 else 1); w = lerp(T['w0'], T['w1'], rr ** .8)
-                V.append(b + d * T['L'] * rr + V3(1, 0, 0) * a * w + u * (-T['arch'] * w * a * a * .6 + sg * (.0016 + .0016 * (1 - r)) * (0 if r == 1 or abs(a) == 1 else 1))); UV.append((a, r if sg > 0 else r + 2))
+                V.append(b + d * T['L'] * rr + V3(1, 0, 0) * a * w + u * (-T['arch'] * w * a * a * .6 + sg * (.0028 + .0026 * (1 - r)) * (0 if r == 1 or abs(a) == 1 else 1))); UV.append((a, r if sg > 0 else r + 2))
     V = np.array(V); m = 3 * n; F = grid_faces(3, n) + grid_faces(3, n, off=m); N = np.array([u if i < m else -u for i in range(2 * m)]); F = fix_wind(V, F, N); x = np.array([q[0] for q in UV]); N = unit3(N + np.outer(x * .5, V3(1, 0, 0)) * np.sign(N @ u)[:, None])
     return Part(V, F, 'tail', N, uvp=UV, W={'tail': np.ones(len(V))}, island=[int(f[0] >= m) for f in F], dens=1.15, ao=None)
 def leg_parts(A):
@@ -91,7 +91,11 @@ def fold_parts(A):
     rows = [(0, 1), (.07, 1), (.19, 1), (.34, 1), (.48, 1), ('s', 1), ('s', 0), (lerp(cov, 1, .40), 0), (lerp(cov, 1, .74), 0), (1., 0)]; nr = len(rows); R = np.zeros((nr, nt)); hi = np.array([k for _, k in rows], float)[:, None]
     for i, (r, k) in enumerate(rows): R[i] = (A.step(T) - (0 if k else .012)) if r == 's' else r
     R[-1] -= .035 * (np.arange(nt) % 2 == 0) ; g = np.linspace(0, 1, 60); wp = ndimage.gaussian_filter1d(np.interp(g, f.get('wr', [0, .10, .30, .55, .80, .93, 1]), f.get('wk', [.34, .78, 1., .92, .58, .36, .12])), 2); W = f['w'] * np.interp(R, g, wp)
-    c = a + R[..., None] * (b - a) - up * (f['sag'] * np.sin(np.pi * R))[..., None]; Q = c + up * (np.tile(T, (nr, 1)) * W)[..., None]
+    c = a + R[..., None] * (b - a) - up * (f['sag'] * np.sin(np.pi * R))[..., None]; tp = np.ones(nr); u_ = np.linspace(0, 1, 60)
+    for i in range(nr):   # 上缘高出背脊的地方往下收，两翅之间不留槽
+        ok = A(np.c_[np.full(60, .0015), c[i, -1] + up * (u_ * W[i, -1])[:, None]]) < -.0040
+        if ok[0] and not ok.all(): tp[i] = max(.30, u_[np.argmin(ok) - 1])
+    tp = ndimage.gaussian_filter1d(np.minimum(tp, ndimage.minimum_filter1d(tp, 3)), .8); A.tp = tp; TT = np.tile(T, (nr, 1)); Q = c + up * (np.where(TT > 0, TT * tp[:, None], TT) * W)[..., None]
     q = np.stack([np.tile(ax, nr * nt), np.repeat(Q[..., 0].ravel(), len(ax)), np.repeat(Q[..., 1].ravel(), len(ax))], 1); ins = (A(q) < 0).reshape(nr * nt, -1); X = np.where(ins.any(1), ax[ins.shape[1] - 1 - np.argmax(ins[:, ::-1], 1)], np.nan).reshape(nr, nt); on = ~np.isnan(X)
     for j in range(nt):   # 身体以外的地方：从身体边缘向翼尖收
         ok = on[:, j]; xs = np.r_[R[ok, j], 1.001]; X[:, j] = np.interp(R[:, j], xs, np.r_[X[ok, j], f['tipx']]) if ok.any() else f['tipx']
@@ -110,7 +114,7 @@ def wing_parts(A):
     for sd in (1, 0):
         for v in (rows if sd else (0, 1.)):
             for i in range(nc):
-                l = ln[i] * (v * tl[i] if v == 1 else v); z = W['cam'] * math.sin(math.pi * min(1, u[i] * .9 + .05)) * .6 + W['cam'] * (math.sin(math.pi * v ** .75) if v < 1 else 0) + (W['th'] * (1 - u[i] * .6) if sd and 0 < v < 1 else 0) * (1 - v * .5)
+                l = ln[i] * (v * tl[i] if v == 1 else v * lerp(1., tl[i], float(sstep(.9, 1., u[i])))); z = W['cam'] * math.sin(math.pi * min(1, u[i] * .9 + .05)) * .6 + (W['cam'] * math.sin(math.pi * v ** .75) + W['th'] * (1 - u[i] * .6) * (1 - v * .5)) * float(sstep(1., .72, u[i])) * (sd and 0 < v < 1)   # 拱度到翼尖收成零，上下两面在末端合上
                 V.append(at + V3(Le[i, 0] + math.cos(ang[i]) * l, Le[i, 1] + math.sin(ang[i]) * l, z)); UV.append((u[i] * n, v if sd else v + 2)); vv.append(u[i])
     V = np.array(V); m = 4 * nc; F = grid_faces(4, nc) + grid_faces(2, nc, off=m); N = np.array([V3(0, 0, 1.)] * m + [V3(0, 0, -1.)] * (2 * nc)); F = fix_wind(V, F, N); vv = np.array(vv); a = sstep(L[1] - .10, L[1] + .10, vv); b = sstep(L[2] - .09, L[2] + .09, vv)
     p = Part(V, F, 'wing', N, uvp=UV, W={'wing1_L': 1 - a, 'wing2_L': a * (1 - b), 'wing3_L': a * b}, island=[int(f[0] >= m) for f in F], dens=.95, ao=1., line=.8); p.occl = False; A.wp = [at] + [at + V3(np.interp(q, u, Le[:, 0]), np.interp(q, u, Le[:, 1]), W['cam'] * .6) for q in L[1:]]; return [p, p.mirrored()]
@@ -138,11 +142,11 @@ def assemble(A, seed=3):
 
 # ================================================================== 画法
 def scallop(x, y, R=.74):
-    """羽片：一行压一行的圆弧。x 顺着羽毛（前压后），y 横向；返回 (离羽缘 0–1, 随机数)。"""
-    out = np.full(len(x), 1.); rid = np.zeros(len(x)); done = np.zeros(len(x), bool)
+    """羽片：一行压一行的圆弧。x 顺着羽毛（前压后），y 横向；返回 (离羽缘 0–1, 随机数, 第几行)。"""
+    out = np.full(len(x), 1.); rid = np.zeros(len(x)); row = np.full(len(x), -1); done = np.zeros(len(x), bool)
     for dr in (-1, 0, 1):
-        r = np.floor(x) + dr; yy = y + .5 * (r % 2); k = np.floor(yy); d = np.hypot((x - r) * .80, yy - k - .5) / R; m = (d < 1) & ~done; out[m] = d[m]; rid[m] = ((np.sin(r[m] * 12.9 + k[m] * 78.2) * 43758.5) % 1); done |= m
-    return out, rid
+        r = np.floor(x) + dr; yy = y + .5 * (r % 2); k = np.floor(yy); d = np.hypot((x - r) * .80, yy - k - .5) / R; m = (d < 1) & ~done; out[m] = d[m]; rid[m] = ((np.sin(r[m] * 12.9 + k[m] * 78.2) * 43758.5) % 1); row[m] = r[m]; done |= m
+    return out, rid, row
 def vane(f, v, line=.075):
     """飞羽：f 是第几根（小数部分横过一根），v 顺着羽毛。返回 (缝线, 羽轴)。"""
     g = f % 1; e = np.minimum(g, 1 - g); return sstep(line, line * .30, e), sstep(.050, .02, np.abs(g - .5)) * sstep(.95, .6, v)
@@ -155,11 +159,11 @@ class Look:
     def tailc(s, uv, kind):
         w = s.pal[kind]['wing']; a, r = uv[:, 0], uv[:, 1] % 2; e, sh = vane((a + 1) * s.tail['n'] / 2, r); c = np.broadcast_to(hexc(w.get('tail', w['flight'])), (len(a), 3)); T = w.get('tband'); c = mix(c, hexc(T[0]), sstep(T[1], T[1] + .05, r) * T[2]) if T else c; c = mix(c, c * 1.08, sh * .5); return mix(c, c * .74, e * sstep(.15, .4, r) * w.get('seam', .8))
     def foldc(s, uv, kind):
-        w = s.pal[kind]['wing']; r, t = uv[:, 0] % 2, uv[:, 1]; st = s.step(t); up = r < st; q, rid = scallop(r * w.get('n', 15), t * w.get('m', 3.0)); b = hexc(w['base']); c = np.broadcast_to(b, (len(r), 3)); c = mix(c, hexc(w['core']), sstep(.62, .25, q) * .9) if 'core' in w else c; c = mix(c, hexc(w['edge']), sstep(.78, .98, q) * w.get('ek', .8)); c = mix(c, c * 1.05, (rid > .6) * .5)
+        w = s.pal[kind]['wing']; r, t = uv[:, 0] % 2, uv[:, 1]; st = s.step(t); up = r < st; q, rid, _ = scallop(r * w.get('n', 15), t * w.get('m', 3.0)); b = hexc(w['base']); c = np.broadcast_to(b, (len(r), 3)); c = mix(c, hexc(w['core']), sstep(.62, .25, q) * .9) if 'core' in w else c; c = mix(c, hexc(w['edge']), sstep(.78, .98, q) * w.get('ek', .8)); c = mix(c, c * 1.05, (rid > .6) * .5)
         e, sh = vane((t + 1) * 2.5 + r * .8, r); f = mix(np.broadcast_to(hexc(w['flight']), (len(r), 3)), hexc(w['tip']), sstep(w.get('t0', .84), w.get('t0', .84) + .07, r) * w.get('tk', .9)); f = mix(f, f * 1.10, sh * .5); f = mix(f, hexc(w['line']) if 'line' in w else f * .70, e * w.get('lk', .85)); f = mix(f, f * .70, sstep(.045, .0, r - st)); return s.fold2(np.where(up[:, None], c, f), r, t, kind)
     def fold2(s, c, r, t, kind): return c
     def wingc(s, uv, kind):
-        w = s.pal[kind]['wing']; f, v = uv[:, 0], uv[:, 1]; un = v >= 1.5; v = v % 2; u = f / s.wing['nf']; e, sh = vane(f, v); q, rid = scallop(v * 9, f * 1.3); b = hexc(w['base']); c = np.broadcast_to(b, (len(f), 3)); c = mix(c, hexc(w['core']), sstep(.62, .25, q) * .9) if 'core' in w else c; c = mix(c, hexc(w['edge']), sstep(.78, .98, q) * w.get('ek', .8))
+        w = s.pal[kind]['wing']; f, v = uv[:, 0], uv[:, 1]; un = v >= 1.5; v = v % 2; u = f / s.wing['nf']; e, sh = vane(f, v); q, rid, _ = scallop(v * 9, f * 1.3); b = hexc(w['base']); c = np.broadcast_to(b, (len(f), 3)); c = mix(c, hexc(w['core']), sstep(.62, .25, q) * .9) if 'core' in w else c; c = mix(c, hexc(w['edge']), sstep(.78, .98, q) * w.get('ek', .8))
         g = mix(np.broadcast_to(hexc(w['base2'] if 'base2' in w else w['base']), (len(f), 3)), hexc(w['flight']), sstep(.30, .65, u)); g = mix(g, hexc(w['tip']), sstep(w.get('v0', .80), w.get('v0', .80) + .08, v) * sstep(.2, .5, u) * w.get('tk', .9)); g = mix(g, g * 1.08, sh * .5); g = mix(g, hexc(w['line']) if 'line' in w else g * .72, e * w.get('lk', .85)); c = mix(c, g, sstep(.44, .48, v)); c = s.wing2(c, u, v, f, kind); return mix(c, hexc(w['under']), un * w.get('uk', .75))
     def wing2(s, c, u, v, f, kind): return c
 def paint(A, M, kind, path, ss=2):
@@ -187,7 +191,11 @@ class Pose:
         q = {**s.D, **kw}; A, h = s.A, s.h; P = {}; Rb = eul(q['pitch'], q['roll'], q['yaw']); tb = V3(q['x'], q['y'], q['z']); P['body'] = dict(r=Rb, t=tb * A.S); at = lambda p: Rb @ (np.asarray(p, float) - h['body']) + h['body'] + tb; sx = V3(1, 0, 0)
         # 脖子：头的位置和朝向按世界坐标给，身体怎么动头都稳
         N0, N1, Hj = h['neck1'], h['neck2'], h['head']; tg = lerp(at(Hj), Hj + tb, q['stab']) + V3(q['hx'], q['hy'], q['hz']); tg = lerp(tg, V3(*q['J']), q['jw']); Rh = eul(q['hp'], q['hroll'], q['hyaw']); a, b = N1 - N0, Hj - N1; da, db, m = ik2(at(N0), tg, a, b, Rb @ V3(0, -1, .25)); s.neck = max(s.neck, m); hs = Rh[:, 0] * .5 + Rb[:, 0] * .5; R1 = aim(a, sx, da, hs); R2 = aim(b, sx, db, hs)
-        P['neck1'] = dict(r=Rb.T @ R1); P['neck2'] = dict(r=R1.T @ R2); P['head'] = dict(r=R2.T @ Rh); P['beak'] = dict(r=eul(q['beak'])); P['breath'] = dict(s=(1 + .035 * q['br'],) * 3); P['tail'] = dict(r=eul(q['tp'], 0, q['ty']), s=(q['ts'], 1, 1))
+        P['neck1'] = dict(r=Rb.T @ R1); P['neck2'] = dict(r=R1.T @ R2); P['head'] = dict(r=R2.T @ Rh); P['beak'] = dict(r=eul(q['beak'])); P['breath'] = dict(s=(1 + .035 * q['br'],) * 3); tp = q['tp']
+        if not A.water:   # 仰身时尾巴碰到地就往上翘
+            T0 = V3(*A.tail['at']); dt = unit(V3(*A.tail['d'])) * A.tail['L']; zt = lambda e: (at(T0) + Rb @ eul(e, 0, 0) @ dt)[2]
+            while zt(tp) < .0065 and tp < q['tp'] + 62: tp += 1.
+        P['tail'] = dict(r=eul(tp, 0, q['ty']), s=(q['ts'], 1, 1))
         for sd, sg in (('_L', 1), ('_R', -1)):
             c = V3(sg, 1, 1); mr = lambda e: eul(e[0], e[1] * sg, e[2] * sg); th = math.radians(A.lsw) * q['lid']; ax = np.cross(A.eu, A.en); K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]]); R = np.eye(3) + math.sin(th) * K + (1 - math.cos(th)) * K @ K; MX = np.diag([-1., 1, 1]); P['lid' + sd] = dict(r=R if sg > 0 else MX @ R @ MX)
             if A.open: o = min(max(q['open'], 0), 1); P['wing1' + sd] = dict(r=mr(q['w1']), s=max(o, .012)); P['wing2' + sd] = dict(r=mr(q['w2'])); P['wing3' + sd] = dict(r=mr(q['w3'])); P['fold' + sd] = dict(s=max(1 - sstep(.25, .75, o), .012))
@@ -244,19 +252,22 @@ class Moves:
         for i, sd in enumerate('LR'): y, h, p, gd = swing((u - .035 * i) % 1, du, w['stroke'], w['lift'] * .35, roll=.42, toe=52, fold=64, land=-6, over=.55); f['f' + sd] = (y, h + w['lift'] * air * .75, p)
         return dict(z=z - .002, pitch=9 * c - 3, hy=-.004 + .003 * c, hz=-.10 * z, stab=.75, tp=-10 * c + 4, **f)
     # ---- 飞
+    def phase(s, f, beats, keys):
+        """拍翅的相位：keys=[(帧, 相对快慢)…] 平滑过渡，积分后总数正好是 beats 下。"""
+        x = np.linspace(keys[0][0], keys[-1][0], 401); y = keyed(x, keys); c = np.concatenate([[0.], np.cumsum((y[1:] + y[:-1]) / 2)]); return float(np.interp(f, x, c / c[-1])) * beats
     def flyc(s, t):
         """第 0 帧翅膀在最高处。下拍展开发力，上拍收腕。"""
-        F = s.A.fly; c = math.cos(2 * math.pi * t); v = math.sin(2 * math.pi * t); dn, up = max(0., v), max(0., -v); a = (F['up'] - F['dn']) / 2 + (F['up'] + F['dn']) / 2 * c; lag = math.cos(2 * math.pi * (t - .10)); lag2 = math.cos(2 * math.pi * (t - .19)); k = F.get('fold', 1.)
+        F = s.A.fly; c = math.cos(2 * math.pi * t); v = math.sin(2 * math.pi * t); dn, up = float(sstep(0, 1, v)), float(sstep(0, 1, -v)); a = (F['up'] - F['dn']) / 2 + (F['up'] + F['dn']) / 2 * c; lag = math.cos(2 * math.pi * (t - .10)); lag2 = math.cos(2 * math.pi * (t - .19)); k = F.get('fold', 1.)
         return dict(z=F['bob'] * math.cos(2 * math.pi * (t - .62)), pitch=F['pitch'] + 2.5 * math.cos(2 * math.pi * (t - .5)), open=1., w1=(9 * dn - 12 * up, -a, (-8 * dn + 14 * up) * k), w2=(4 * dn - 6 * up, -(lag - c) * 16 - 7 * up * k, (22 * up - 3) * k), w3=(6 * dn - 14 * up, -(lag2 - lag) * 26 + 16 * up * k, (34 * up - 5) * k), tuck=1., hy=-.010, hz=-.012 + F.get('hz', 0), hp=2., stab=.35, tp=-F['pitch'] * .5 - 3 * v, ts=F.get('ts', 1.25))
     def takeoff(s, t):
         """蹲、展翅、蹬地，几下大拍，收腿，接 fly 第 0 帧。"""
-        A = s.A; n = A.to; f = t * n; s.info['takeoff'] = {'leave': round(9 / FPS, 3), 'next': 'fly'}; ia = lambda a, b: float(sstep(a, b, f)); W = ('w1', 'w2', 'w3'); base = mixp(s.idle(0), dict(z=-.026, pitch=-6., hz=-.012, hy=-.010, hp=-4., stab=.8, tp=8.), ia(0, 5) - ia(5.5, 8.5)); ph = max(0., (f - 7.) / (n - 7.)) * A.beats; F = s.flyc(ph % 1 if f > 7 else 0.); k = 1.12 - .12 * ia(n - 6, n); F['w1'] = (F['w1'][0], F['w1'][1] * k, F['w1'][2]); shallow(F, .72 * (1 - ia(n - 9, n - 1))); q = mixp(base, F, ia(6, n - 3)); w = mixp(s.FOLD, dict(w1=(-14., -A.fly['up'] * 1.05, 18.), w2=(0., -6., 14.), w3=(0., -8., 18.)), ia(3.5, 7.)); w = mixp(w, {k_: F[k_] for k_ in W}, ia(6.5, 8.5)); q.update({k_: w[k_] for k_ in W}); q['open'] = ia(3.5, 7.)
+        A = s.A; n = A.to; f = t * n; s.info['takeoff'] = {'leave': round(9 / FPS, 3), 'next': 'fly'}; ia = lambda a, b: float(sstep(a, b, f)); W = ('w1', 'w2', 'w3'); base = mixp(s.idle(0), dict(z=-.026, pitch=-6., hz=-.012, hy=-.010, hp=-4., stab=.8, tp=8.), ia(0, 5) - ia(5.5, 8.5)); r = (n - 7.) / A.beats / A.fly['T']; ph = s.phase(f, A.beats, [(6., 0.), (9.5, 1.15), (n - 7., 1.1), (n, min(r, 1.1))]); F = s.flyc(ph % 1); k = 1.12 - .12 * ia(n - 6, n); F['w1'] = (F['w1'][0], F['w1'][1] * k, F['w1'][2]); shallow(F, A.low * (1 - ia(n - 9, n - 1))); q = mixp(base, F, ia(6, n - 3)); w = mixp(s.FOLD, dict(w1=(-14., -A.fly['up'] * 1.05, 18.), w2=(0., -6., 14.), w3=(0., -8., 18.)), ia(3.5, 7.)); w = mixp(w, {k_: F[k_] for k_ in W}, ia(6., 10.)); q.update({k_: w[k_] for k_ in W}); q['open'] = ia(3.5, 7.)
         q['z'] += .020 * (ia(6, 9) - ia(11, n)); q['pitch'] -= 26 * (ia(5, 9) - ia(10, n - 1)); q['hz'] += .006 * (ia(6, 9) - ia(11, n)); q['tuck'] = ia(9, n - 5); lf = ia(8.6, 11) * (1 - q['tuck']); q['fL'] = q['fR'] = (.006 * lf, .016 * lf, 48 * ia(6.5, 9.5)); q['ts'] = lerp(q.get('ts', 1.), 1.7, ia(6, 10) - ia(13, n)); return q
     def land(s, t):
         """接 fly 第 0 帧：抬身刹车，伸腿，扑几下，触地下蹲，收翅站稳。"""
-        A = s.A; n = A.ld; f = t * n; td = A.td; s.info['land'] = {'touch': round(td / FPS, 3), 'next': 'idle'}; ia = lambda a, b: float(sstep(a, b, f)); W = ('w1', 'w2', 'w3'); ph = min(f / td, 1.) * A.beats; F = shallow(s.flyc(ph % 1 if ph < A.beats else 0.), .78 * ia(0, td * .45)); q = mixp(F, dict(s.idle(0), open=1.), ia(4, td + 3)); fl = ia(0, 6) - ia(td, td + 7)
+        A = s.A; n = A.ld; f = t * n; td = A.td; s.info['land'] = {'touch': round(td / FPS, 3), 'next': 'idle'}; ia = lambda a, b: float(sstep(a, b, f)); W = ('w1', 'w2', 'w3'); r = (td + 1.) / A.beats / A.fly['T']; ph = s.phase(f, A.beats, [(0., min(r, 1.)), (4., 1.2), (td - 4., 1.1), (td + 3., 0.)]); F = shallow(s.flyc(ph % 1), A.lowl * ia(0, td * .45)); q = mixp(F, dict(s.idle(0), open=1.), ia(4, td + 3)); fl = ia(0, 6) - ia(td, td + 7)
         q['pitch'] -= 34 * fl; q['z'] += .014 * (ia(1, 6) - ia(8, td)) - .020 * (ia(td - 1, td + 2.5) - ia(td + 3, td + 9)); q['hz'] -= .004 * fl; q['tuck'] = 1 - ia(3, td - 2); q['tuckp'] = -95 * ia(1, 7); lf = 1 - ia(td - 3, td); q['fL'] = q['fR'] = (-.010 * lf, .014 * lf, -16 * lf); q['ts'] = lerp(q.get('ts', 1.), 1.9, fl); q['tp'] += 16 * fl
-        w = mixp({k_: F[k_] for k_ in W}, dict(w1=(-12., -46., 22.), w2=(0., -4., 18.), w3=(0., -4., 24.)), ia(td - 2, td + 1)); w = mixp(w, s.FOLD, ia(td + 1, td + 6)); q.update({k_: w[k_] for k_ in W}); q['open'] = 1 - ia(td + 3, td + 6.5); q['lid'] = bump(t, (td + 1) / n, .05); return q
+        w = mixp({k_: F[k_] for k_ in W}, dict(w1=(-12., -46., 22.), w2=(0., -4., 18.), w3=(0., -4., 24.)), ia(td - 3, td + 2.5)); w = mixp(w, s.FOLD, ia(td + 1, td + 7)); q.update({k_: w[k_] for k_ in W}); q['open'] = 1 - ia(td + 3.5, td + 7); q['lid'] = bump(t, (td + 1) / n, .05); return q
     def table(s): A = s.A; w = A.walk; return dict(idle=(120, 1, s.idle), peck=(A.peck['frames'], 1, s.pecks), **{w['kind']: (w['T'], 1, s.step)}, takeoff=(A.to, 0, s.takeoff), fly=(A.fly['T'], 1, s.flyc), land=(A.ld, 0, s.land))
 class DuckMoves(Moves):
     """绿头鸭：水面在 z=0。脚在水下轮流划。"""
@@ -288,8 +299,8 @@ class Pigeon(Bird, Look):
         c = mix(np.broadcast_to(hexc('#FDFAF5'), P.shape), hexc('#EFE6E6'), bel * .6); c = mix(c, hexc('#C79A7E'), blob(P, (0, -.012, .182), (.040, .034, .026), 1.0 * n) * .95); return mix(c, hexc('#CBA48C'), sstep(-.05, .05, 1 - np.linalg.norm((P - V3(.010, -.052, .275)) / V3(.026, .032, .018), axis=1) + 1.0 * n) * .9)
     def beakc(s, uv, kind, low): c = Look.beakc(s, uv, kind, low); return c if low else mix(c, hexc('#FBF8F6'), sstep(.38, .30, uv[:, 0]))
     def fold2(s, c, r, t, kind):
-        d = hexc('#474C62' if kind == 'grey' else '#B98468'); k = s.fold['cov'] + .018 * np.cos(2.2 * t) + .010 * np.cos(np.pi * 2.5 * (t + 1))
-        for x0, w in ((-.150, .028), (.030, .032)): c = mix(c, d, sstep(w, w * .75, np.abs(r - k - x0)) * sstep(-.97, -.90, t) * sstep(.90, .80, t) * .97)
+        d = hexc('#474C62' if kind == 'grey' else '#B98468'); k = s.fold['cov'] + .026 * np.cos(2.0 * t)
+        for x0, w in ((-.165, .027), (.070, .031)): c = mix(c, d, sstep(w, w * .75, np.abs(r - k - x0)) * sstep(-.97, -.90, t) * sstep(.90, .80, t) * .97)
         return c
     def wing2(s, c, u, v, f, kind):
         d = hexc('#474C62' if kind == 'grey' else '#B98468')
@@ -297,15 +308,16 @@ class Pigeon(Bird, Look):
         return c
 class Crow(Bird, Look):
     """大嘴乌鸦：额头陡，嘴又厚又长，黑里泛蓝紫光。"""
-    id = 'crow'; S = 1.50; faces = 400
+    id = 'crow'; S = 1.50; faces = 400; low = .95; lowl = 1.
     body = [((0, .012, .136), (.0530, .0880, .0555), -27), ((0, -.036, .152), (.0500, .0470, .0525), -12)]; rump = ((0, .054, .114), (0, .124, .082), .0400, .0165)
     neck = [(0, -.036, .168), (0, -.056, .196), (0, -.060, .222)]; nr = [.0430, .0350, .0310]; H = V3(0, -.067, .2400); hr = (.0355, .0405, .0345); cheek = ((.0140, -.014, -.009), (.0205, .0240, .0190)); bb = ((0, -.0330, -.0050), (.0145, .0165, .0135))
-    eye = dict(yaw=47, pitch=10, R=.0168, cap=42); beak = dict(at=(0, -.037, -.0060), L=.0430, W=.0100, H=.0112, h=.0062, hook=.42, droop=-10, bump=.0010, n=6, wk=[(0, 1.), (.4, .82), (.75, .50), (1, .12)], hk=[(0, 1.), (.35, 1.0), (.75, .66), (1, .12)])
+    eye = dict(yaw=47, pitch=10, R=.0168, cap=42); beak = dict(at=(0, -.036, -.0070), L=.0470, W=.0118, H=.0150, h=.0078, hook=.40, droop=-11, bump=.0008, n=6, wk=[(0, 1.), (.4, .84), (.75, .52), (1, .12)], hk=[(0, .96), (.30, 1.0), (.70, .70), (1, .12)])
     tail = dict(at=(0, .102, .0930), d=(0, .93, -.36), L=.122, w0=.019, w1=.041, n=5, shape=.12, arch=.30); hip, ank, foot = V3(.0255, .012, .096), V3(.0275, .032, .049), V3(.0285, .008, .0092); pants = (.0245, .0084); lr = (.0050, .0042); toe = dict(L=.036, back=.022, spread=24, r=.0040)
-    fold = dict(a=(-.056, .168), b=(.168, .082), w=.0385, sag=.010, tipx=.012, cov=.58, th=.0050); wing = dict(at=(.032, -.028, .170), arm=[(0, 0), (.080, .022), (.158, -.018), (.222, .006)], ln=[.108, .114, .128, .136], ang=[92, 85, 64, 18], nf=8, cam=.013, th=.0060, finger=1.65)
-    spine = [(0, .050, .118), (0, .008, .136), (0, -.036, .168), (0, -.056, .196), (0, -.061, .2200)]; walk = dict(kind='hop', T=15, stroke=.070, duty=.40, lift=.040, crouch=.016); fly = dict(T=14, up=48, dn=36, bob=.014, pitch=8); peck = dict(n=2, frames=72, hp=48); to, ld, td, beats = 28, 28, 13., 2
-    pal = {'': dict(iris='#8E7BD6', deep='#2C2450', glow='#CDBEFF', ring='#6D7090', leg='#565769', claw='#343443', sh=.13, ph=.70, beak=('#5A5B6D', '#434454', .3, .9), wing=dict(base='#525569', edge='#8790B4', ek=.62, flight='#494C61', tip='#3F4155', line='#858EB6', lk=.60, tail='#4A4D62', seam=-.55, under='#666A84'))}
+    fold = dict(a=(-.056, .168), b=(.168, .082), w=.0385, sag=.010, tipx=.012, cov=.58, th=.0050); wing = dict(at=(.032, -.028, .170), arm=[(0, 0), (.080, .022), (.158, -.018), (.222, -.009)], ln=[.108, .114, .128, .132], ang=[92, 85, 64, 32], nf=8, cam=.013, th=.0060, finger=1.65)
+    spine = [(0, .050, .118), (0, .008, .136), (0, -.036, .168), (0, -.056, .196), (0, -.061, .2200)]; walk = dict(kind='hop', T=15, stroke=.070, duty=.40, lift=.040, crouch=.016); fly = dict(T=14, up=48, dn=36, bob=.014, pitch=8); peck = dict(n=2, frames=72, hp=48); to, ld, td, beats = 32, 38, 20., 2
+    pal = {'': dict(iris='#8E7BD6', deep='#2C2450', glow='#CDBEFF', ring='#6D7090', leg='#565769', claw='#343443', sh=.13, ph=.70, beak=('#686B80', '#4C4E60', .35, .95), wing=dict(base='#525569', edge='#8790B4', ek=.62, flight='#494C61', tip='#3F4155', line='#858EB6', lk=.60, tail='#4A4D62', seam=-.55, under='#666A84'))}
     def plume(s, P, kind): x, y, z = P.T; n = fbm(P, 40, 3) - .5; c = np.broadcast_to(hexc('#505264'), P.shape); c = mix(c, hexc('#555D82'), sstep(.150, .185, z + .02 * n) * .85); c = mix(c, hexc('#6B78A8'), sstep(.06, .30, n) * .65 * (z > .12)); c = mix(c, hexc('#4C4E60'), sstep(.212, .236, z + .012 * n) * .85); return mix(c, hexc('#464758'), sstep(.110, .080, z) * .8)
+    def beakc(s, uv, kind, low): c = Look.beakc(s, uv, kind, low); return c if low else mix(c, hexc('#A3ABC8'), sstep(1.50, 1.92, np.abs(uv[:, 1])) * sstep(.04, .16, uv[:, 0]) * sstep(.96, .66, uv[:, 0]) * .80)
 class Sparrow(Bird, Look):
     """树麻雀：圆滚滚，栗色头顶，白脸蛋上一点黑，黑下巴。"""
     id = 'sparrow'; S = .455; faces = 420
@@ -313,8 +325,8 @@ class Sparrow(Bird, Look):
     neck = [(0, -.028, .146), (0, -.040, .170), (0, -.044, .192)]; nr = [.0500, .0430, .0380]; H = V3(0, -.050, .2060); hr = (.0425, .0440, .0400); cheek = ((.0190, -.014, -.012), (.0225, .0250, .0205)); bb = ((0, -.0370, -.0080), (.0130, .0140, .0110))
     eye = dict(yaw=44, pitch=6, R=.0182, cap=42); beak = dict(at=(0, -.041, -.0080), L=.0205, W=.0100, H=.0088, h=.0062, hook=.10, droop=-7, bump=.0006, wk=[(0, 1.), (.5, .66), (1, .12)], hk=[(0, 1.), (.5, .62), (1, .10)])
     tail = dict(at=(0, .078, .0980), d=(0, .98, -.12), L=.084, w0=.015, w1=.027, n=4, shape=-.08, arch=.30); hip, ank, foot = V3(.0240, .010, .080), V3(.0255, .026, .040), V3(.0260, .005, .0080); pants = (.0230, .0074); lr = (.0040, .0034); toe = dict(L=.030, back=.018, spread=22, r=.0034)
-    fold = dict(a=(-.050, .142), b=(.112, .092), w=.0370, sag=.008, tipx=.013, cov=.62, th=.0050); wing = dict(at=(.036, -.022, .146), arm=[(0, 0), (.062, .018), (.118, -.016), (.160, .006)], ln=[.088, .090, .096, .098], ang=[92, 85, 64, 20], nf=7, cam=.012, th=.0060, finger=.8)
-    spine = [(0, .042, .110), (0, .006, .118), (0, -.028, .146), (0, -.040, .170), (0, -.045, .1880)]; walk = dict(kind='hop', T=10, stroke=.060, duty=.40, lift=.038, crouch=.014); fly = dict(T=6, up=56, dn=42, bob=.010, pitch=8); peck = dict(n=4, frames=64, hp=58); to, ld, td, beats = 18, 20, 9., 2; look = 1.25
+    fold = dict(a=(-.050, .142), b=(.112, .092), w=.0370, sag=.008, tipx=.013, cov=.62, th=.0050); wing = dict(at=(.036, -.022, .146), arm=[(0, 0), (.062, .018), (.118, -.016), (.160, -.009)], ln=[.088, .090, .096, .096], ang=[92, 85, 64, 34], nf=7, cam=.012, th=.0060, finger=.8)
+    spine = [(0, .042, .110), (0, .006, .118), (0, -.028, .146), (0, -.040, .170), (0, -.045, .1880)]; walk = dict(kind='hop', T=10, stroke=.060, duty=.40, lift=.038, crouch=.014); fly = dict(T=6, up=56, dn=42, bob=.010, pitch=8); peck = dict(n=4, frames=64, hp=58); to, ld, td, beats = 20, 26, 11., 2; look = 1.25
     pal = {'': dict(iris='#6B4430', deep='#33201C', glow='#C68A58', ring='#3A2C30', leg='#D9A08C', claw='#7A5648', beak=('#5B4C50', '#40353C', .3, .9), wing=dict(base='#BE8557', core='#6B4636', edge='#EBCDA6', ek=.85, n=11, m=2.4, flight='#8E6448', tip='#6A4A3C', line='#E6C49A', lk=.75, tail='#8B6650', seam=.8, under='#EADFD2', base2='#A97650'))}
     def plume(s, P, kind):
         x, y, z = P.T; ax = np.abs(x); n = fbm(P, 45, 3) - .5; c = np.broadcast_to(hexc('#F4EADC'), P.shape); c = mix(c, hexc('#DCC8B2'), sstep(.012, .050, y + .02 * n) * .5); q = (z - .118) * .8 + (y + .020) * .75 + .012 * n; bk = sstep(.022, .034, q) * (z < .196); c = mix(c, hexc('#B98458'), bk); return mix(c, hexc('#C9A07A'), sstep(.075, .095, y) * .8)
@@ -327,20 +339,20 @@ class Sparrow(Bird, Look):
         c = mix(c, K, hd * (a < 40) * sstep(1.12, .9, np.abs(b + 1 - .10 * a) / np.interp(a, [0, 14, 34], [7.5, 6., 3.2]) + .7 * n))   # 喙到眼睛的黑
         wd = np.interp(h[:, 2], [-.052, -.040, -.028, -.016, -.006], [.002, .0105, .0135, .0110, .0070]); return mix(c, K, (h[:, 1] < -.012) * sstep(1.10, .94, ax / wd + 1.0 * n) * (h[:, 2] < -.006) * (h[:, 2] > -.050))   # 黑下巴
     def fold2(s, c, r, t, kind):
-        for x0, w in ((.36, .022), (.555, .020)): c = mix(c, hexc('#FBF3E4'), sstep(w, w * .7, np.abs(r - x0 - .02 * np.cos(t * 9))) * (t < .75) * .95)
-        return c
+        q, _, row = scallop(r * 11, t * 2.4); return mix(c, hexc('#FBF3E4'), np.isin(row, (3, 5)) * sstep(.52, .60, q) * (r < s.step(t)) * sstep(.95, .75, t) * .95)   # 两行覆羽的白尖连成翅斑
 class Gull(Bird, Look):
     """红嘴鸥（冬羽）：白身子浅灰背，红嘴红脚，眼后一点黑，翼尖黑里带白点。"""
-    id = 'gull'; S = 1.22; faces = 430; web = True
+    id = 'gull'; S = 1.22; faces = 430; lowl = .98; web = True
     body = [((0, .016, .130), (.0520, .0920, .0520), -15), ((0, -.040, .140), (.0490, .0500, .0490), -6)]; rump = ((0, .056, .124), (0, .128, .108), .0390, .0165); neck = [(0, -.044, .158), (0, -.062, .184), (0, -.064, .210)]; nr = [.0400, .0320, .0280]; H = V3(0, -.071, .2260); hr = (.0365, .0395, .0352); cheek = ((.0150, -.012, -.009), (.0205, .0235, .0190)); bb = ((0, -.0330, -.0060), (.0110, .0160, .0100))
     eye = dict(yaw=46, pitch=6, R=.0172, cap=42); beak = dict(at=(0, -.037, -.0075), L=.0310, W=.0074, H=.0078, h=.0048, hook=.50, droop=-9, bump=.0006, hk=[(0, 1.), (.4, .84), (.75, .62), (1, .10)]); tail = dict(at=(0, .108, .1090), d=(0, .985, -.17), L=.082, w0=.018, w1=.034, n=5, shape=.04, arch=.30)
     hip, ank, foot = V3(.0245, .014, .092), V3(.0265, .031, .048), V3(.0275, .008, .0085); pants = (.0225, .0074); lr = (.0043, .0036); toe = dict(L=.036, back=.010, spread=29, r=.0034)
-    fold = dict(a=(-.060, .160), b=(.205, .112), w=.0360, sag=.012, tipx=.010, cov=.52, th=.0050, wk=[.34, .80, 1., .84, .44, .24, .07]); wing = dict(at=(.031, -.032, .162), arm=[(0, 0), (.092, .026), (.206, -.034), (.318, .040)], ln=[.088, .092, .090, .080], ang=[92, 88, 70, 36], nf=9, cam=.012, th=.0056, finger=.45)
-    spine = [(0, .052, .122), (0, .008, .132), (0, -.044, .158), (0, -.062, .184), (0, -.065, .2060)]; walk = dict(kind='walk', T=18, stroke=.066, duty=.62, lift=.022, bob=.006); fly = dict(T=20, up=40, dn=24, bob=.012, pitch=5, fold=.8, ts=1.4); peck = dict(n=2, frames=72, hp=54); to, ld, td, beats = 32, 32, 15., 2
+    fold = dict(a=(-.060, .160), b=(.205, .112), w=.0360, sag=.012, tipx=.010, cov=.52, th=.0050, wk=[.34, .80, 1., .84, .44, .24, .07]); wing = dict(at=(.031, -.032, .162), arm=[(0, 0), (.092, .026), (.206, -.034), (.318, .018)], ln=[.088, .092, .090, .082], ang=[92, 88, 70, 46], nf=9, cam=.012, th=.0056, finger=.45)
+    spine = [(0, .052, .122), (0, .008, .132), (0, -.044, .158), (0, -.062, .184), (0, -.065, .2060)]; walk = dict(kind='walk', T=18, stroke=.066, duty=.62, lift=.022, bob=.006); fly = dict(T=20, up=40, dn=24, bob=.012, pitch=5, fold=.8, ts=1.4); peck = dict(n=2, frames=72, hp=54); to, ld, td, beats = 36, 42, 23., 2
     pal = {'': dict(iris='#7A4B34', deep='#38211E', glow='#E0A066', ring='#4A3A42', leg='#E25A48', claw='#6A2E30', beak=('#E2513F', '#6E2B32', .62, .92), wing=dict(base='#B4C1D6', edge='#A3B1C9', flight='#A9B7CE', tip='#3C3B4C', t0=.80, tail='#FDFCFA', seam=.35, v0=.72, under='#FBFBFD', base2='#B9C5D9', uk=.88))}
     def plume(s, P, kind):
-        x, y, z = P.T; n = fbm(P, 40, 3) - .5; c = mix(np.broadcast_to(hexc('#FEFDFA'), P.shape), hexc('#EEEFF5'), sstep(.110, .082, z + .02 * n) * .7); m = sstep(.146, .154, z + .010 * n + .10 * np.clip(y, -.05, .09)) * sstep(-.052, -.040, y + .006 * n) * sstep(.100, .088, y) * (z < .186); c = mix(c, hexc('#B4C1D6'), m); a, b = s.ang(P); hd = z > .200; n2 = fbm(P, 75, 4) - .5
-        c = mix(c, hexc('#6C6580'), sstep(1.15, .75, np.hypot((a - 101) / 13, (b - 3) / 13) + 1.1 * n2) * hd * .95); return mix(c, hexc('#B9B3C6'), sstep(1.2, .6, np.hypot((a - 95) / 15, (b - 48) / 34) + 1.3 * n2) * hd * .55)
+        x, y, z = P.T; n = fbm(P, 40, 3) - .5; c = mix(np.broadcast_to(hexc('#FEFDFA'), P.shape), hexc('#EEEFF5'), sstep(.110, .082, z + .02 * n) * .7); m = sstep(.146, .154, z + .010 * n + .10 * np.clip(y, -.05, .09)) * sstep(-.052, -.040, y + .006 * n) * sstep(.100, .088, y) * (z < .186); return mix(c, hexc('#B4C1D6'), m)
+    def marks(s, P, N, c, kind):
+        a, b = s.ang(P); hd = np.linalg.norm(P - s.H, axis=1) < .056; n = fbm(P, 60, 4) - .5; c = mix(c, hexc('#BDB7CA'), sstep(1.2, .5, np.hypot((a - 95) / 17, (b - 50) / 32) + .5 * n) * hd * .55); return mix(c, hexc('#625C78'), sstep(1.06, .86, np.hypot((a - 99) / 11.5, (b + 1) / 14.) + .30 * n) * hd * .95)
     def fold2(s, c, r, t, kind):
         for x0, t0 in ((.868, -.35), (.915, .25), (.955, -.1)): c = mix(c, hexc('#FEFDFA'), sstep(1.1, .7, np.hypot((r - x0) / .011, (t - t0) / .42)))
         return mix(c, hexc('#FEFDFA'), sstep(.80, .97, -t) * sstep(.56, .62, r) * sstep(.80, .72, r) * .95)
@@ -349,7 +361,7 @@ class Duck(Bird, Look):
     """绿头鸭（公）：浮在水上，水面 z=0，脚在水下。"""
     id = 'duck'; S = 1.42; faces = 520; web = True; water = True; open = False; vox = .0042; kb = .034; kh = .015
     body = [((0, .012, .040), (.0700, .1080, .0540), 3), ((0, -.056, .046), (.0600, .0540, .0500), -6)]; rump = ((0, .084, .050), (0, .142, .070), .0400, .0165); neck = [(0, -.074, .070), (0, -.094, .104), (0, -.096, .134)]; nr = [.0370, .0270, .0265]; H = V3(0, -.105, .1560); hr = (.0365, .0430, .0355); cheek = ((.0150, -.012, -.008), (.0215, .0260, .0200)); bb = ((0, -.0340, -.0080), (.0140, .0170, .0110))
-    eye = dict(yaw=49, pitch=11, R=.0172, cap=42); beak = dict(at=(0, -.038, -.0090), L=.0450, W=.0150, H=.0092, h=.0042, hook=-.18, droop=-15, bump=.0020, n=6, lower=.93, wk=[(0, .74), (.30, .74), (.72, 1.), (.92, .86), (1, .50)], hk=[(0, 1.), (.30, .66), (.70, .36), (1, .20)])
+    eye = dict(yaw=49, pitch=11, R=.0172, cap=42); beak = dict(at=(0, -.038, -.0090), L=.0450, W=.0152, H=.0112, h=.0062, hook=-.20, droop=-14, bump=.0018, n=6, lower=.93, wk=[(0, .74), (.30, .74), (.72, 1.), (.92, .86), (1, .50)], hk=[(0, 1.), (.30, .72), (.70, .46), (1, .28)])
     tail = dict(at=(0, .128, .0740), d=(0, .93, .36), L=.050, w0=.020, w1=.030, n=4, shape=.16, arch=.35); hip, ank, foot = V3(.0330, .036, .014), V3(.0350, .050, -.018), V3(.0360, .038, -.050); pants = (.0200, .0100); lr = (.0048, .0042); toe = dict(L=.040, back=.012, spread=30, r=.0038)
     fold = dict(a=(-.062, .070), b=(.138, .082), w=.0385, sag=-.002, tipx=.016, cov=.56, th=.0040, st=.0020, wr=[0, .10, .30, .55, .80, .93, 1], wk=[.40, .82, 1., .92, .56, .34, .12]); spine = [(0, .070, .050), (0, .010, .048), (0, -.074, .070), (0, -.094, .104), (0, -.097, .1320)]; tuft = dict(spacing=.0085, length=.0200, width=.0130)
     pal = {'': dict(iris='#A8703A', deep='#4A2A1E', glow='#F0BE7C', ring='#1E4F47', leg='#F28C3E', claw='#8A4A28', beak=('#F6CB54', '#EDB23C', .4, .9), wing=dict(base='#C9C0BC', edge='#AFA4A2', flight='#A79B9A', tip='#8A7E82', tail='#F4F0EA', tband=('#5A5060', .92, .0), seam=.5, under='#D8D2CF'))}
@@ -361,7 +373,7 @@ class Duck(Bird, Look):
         x, y, z = P.T; n = fbm(P, 60, 4) - .5; k = s.nk(P); up = (y < -.030) & (z > .056); h = P - s.H; hd = (k > .004) & up; c = mix(c, hexc('#52C2A0'), hd * sstep(.004, .026, h[:, 2] + .012 * n) * .55); c = mix(c, hexc('#2B6E86'), hd * sstep(-.010, -.030, h[:, 2] + .010 * n) * .60); return mix(c, hexc('#FDFBF7'), sstep(.0052, .0040, np.abs(k + .0010 * n)) * up)
     def beakc(s, uv, kind, low): c = Look.beakc(s, uv, kind, low); return c if low else mix(c, hexc('#8A6440'), sstep(1., .7, np.hypot((uv[:, 0] - .965) / .05, (np.abs(uv[:, 1]) - 2) / .8)) * .85)
     def fold2(s, c, r, t, kind):
-        d = r - s.fold['cov'] - .055 - .05 * t; lo = sstep(.30, .16, t); W, K, B = hexc('#FDFBF7'), hexc('#3A3646'), hexc('#4C76DC'); m = sstep(.092, .086, np.abs(d)) * lo; c = mix(c, W, m); m = sstep(.070, .064, np.abs(d)) * lo; c = mix(c, K, m); m = sstep(.054, .048, np.abs(d)) * lo; return mix(c, mix(np.broadcast_to(B, c.shape), hexc('#7C6AE0'), sstep(-.5, .2, t)), m)
+        d = r - s.fold['cov'] - .135 - .03 * t; lo = sstep(.34, .22, t); W, K, B = hexc('#FDFBF7'), hexc('#3A3646'), hexc('#4C76DC'); m = sstep(.088, .082, np.abs(d)) * lo; c = mix(c, W, m); m = sstep(.068, .062, np.abs(d)) * lo; c = mix(c, K, m); m = sstep(.054, .048, np.abs(d)) * lo; return mix(c, mix(np.broadcast_to(B, c.shape), hexc('#7C6AE0'), sstep(-.5, .2, t)), m)
     def extras(s):
         """雄鸭尾巴上的两绺黑卷毛。"""
         out = []; T = V3(*s.tail['at'])
