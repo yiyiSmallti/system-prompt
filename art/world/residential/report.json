@@ -198,8 +198,8 @@
    "wifi": 1
   },
   "walk": {
-   "nodes": 109,
-   "edges": 119,
+   "nodes": 125,
+   "edges": 135,
    "connected": true
   },
   "reach": {
@@ -216,7 +216,7 @@
   }
  },
  "sha256": {
-  "layout.json": "255d359045bd654f5753b0756a5d050d8ba2611c9f01800e25fa486d13890e53",
+  "layout.json": "3e7a7e328a981c5f81090747f6ce8892d66cf1b4a2bfb147ed5a54230366268f",
   "materials.json": "faf3aa1da6b6818112f166f8250ed49207521d6e2a6119a15b6ab86614863478",
   "residential.fbx": "8d586f810d756f37fb914bafd77bae6031d221c9a757b02aa7ff9fd676e03818",
   "residential_col.fbx": "f22611a44002355a7b62a1d185873a86ec948c5eef2385165b21e07dfeb6f07f",
