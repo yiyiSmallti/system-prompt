@@ -1,0 +1,86 @@
+"""单间流水线：贴图 → 模型 → AO → .blend → FBX/json → 预览。由 build.py 并行调用，也能单独跑：
+
+  python kit/run.py conbini --work /tmp/x --tex --export --views all --modes day
+"""
+import argparse
+import importlib
+import json
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import bpy  # noqa: E402
+
+from kit import preview  # noqa: E402
+from kit.room import OUT  # noqa: E402
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('room')
+    ap.add_argument('--work', required=True, help='中间文件目录（预览 PNG、单间 .blend）')
+    ap.add_argument('--tex', action='store_true', help='重画贴图；不给就只算图集位置')
+    ap.add_argument('--export', action='store_true')
+    ap.add_argument('--views', default='', help='all、数字（前 n 个）或逗号分隔的名字')
+    ap.add_argument('--modes', default='day')
+    ap.add_argument('--size', default='1280x720')
+    ap.add_argument('--samples', type=int, default=12)
+    ap.add_argument('--threads', type=int, default=0)
+    ap.add_argument('--rays', type=int, default=18)
+    ap.add_argument('--sheet', default='', help='把日景拼成一张联系表')
+    ap.add_argument('--cam', default='', help='临时机位，用来看细节：名:x,y,z:x,y,z:视角;…')
+    a = ap.parse_args()
+    t0 = time.time()
+    log = lambda *m: print(f'[{a.room} {time.time() - t0:5.1f}s]', *m, flush=True)
+    work = Path(a.work); work.mkdir(parents=True, exist_ok=True)
+    mod = importlib.import_module(f'rooms.{a.room}')
+    R = mod.make()
+    R.pack(draw=a.tex)
+    if a.tex:
+        mod.textures()
+    log('图集', {x.short: f'{x.fill:.0%}' for x in R.atlases})
+    mod.build(R)
+    mod.layout(R)
+    tally = dict(sorted(R.b.tally.items(), key=lambda kv: -kv[1]))
+    total = sum(p.tris for p in R.b.parts.values())
+    log('三角面', total, tally)
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    R.to_blender(rays=a.rays)
+    log('网格', {k: tuple(v.values()) for k, v in R.stats.items()})
+    (work / f'{a.room}.stats.json').write_text(json.dumps(dict(stats=R.stats, tally=tally, atlases={x.name: round(x.fill, 3) for x in R.atlases}, materials=R.materials()), ensure_ascii=False))
+    if a.export:
+        R.write_json()
+        R.export()
+        bpy.ops.wm.save_as_mainfile(filepath=str(work / f'{a.room}.blend'), compress=True)
+        log('导出', f'{(OUT / (a.room + ".fbx")).stat().st_size / 1e6:.2f} MB')
+    for q in filter(None, a.cam.split(';')):
+        nm, p, l, f = q.split(':')
+        R.view(nm, tuple(map(float, p.split(','))), tuple(map(float, l.split(','))), float(f))
+        a.views += (',' if a.views else '') + nm
+    if a.views:
+        w, h = map(int, a.size.split('x'))
+        preview.prepare(R)
+        preview.setup(w, h, a.samples, a.threads)
+        vs = R.views
+        if a.views.isdigit():
+            vs = vs[:int(a.views)]
+        elif a.views != 'all':
+            pick = a.views.split(',')
+            vs = [v for v in vs if v['name'] in pick]
+        done = []
+        for mode in a.modes.split(','):
+            preview.shade_all(R, mode)
+            for v in vs:
+                p = work / f'{a.room}_{mode}_{v["name"]}.png'
+                preview.render(R, v, p, mode)
+                done.append((p, v['name'] + ('' if mode == 'day' else f'·{mode}')))
+        log('预览', len(done))
+        if a.sheet:
+            preview.sheet([d[0] for d in done], a.sheet, labels=[d[1] for d in done])
+    log('完成')
+
+
+if __name__ == '__main__':
+    main()
