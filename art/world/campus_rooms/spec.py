@@ -1,11 +1,11 @@
 """campus_rooms 的共用数据：房间 id、配色、材质表、图集排布。不依赖 bpy 和 PIL，几何和贴图两边都读它。"""
 from pathlib import Path
-import random
+import os, random
 
 KEY = 'campus_rooms'
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-OUT = REPO / 'game/Assets/SystemPrompt/Resources/World' / KEY
+OUT = Path(os.environ.get('CR_OUT') or REPO / 'game/Assets/SystemPrompt/Resources/World' / KEY)
 TEX = OUT / 'tex'
 ROOMS = ['corridor_2f', 'classroom_2c', 'council', 'library', 'infirmary']
 SEED = 20260408          # 4 月 8 日，主角醒来的那个早上

@@ -7,7 +7,9 @@ WZ = (.95, 2.90)
 SUN = (-.42, .60, .68)
 CAMS = [('楼梯口往东看', (-1.7, 1.75, 1.6), (12, 2.3, 1.45), 66), ('学生会门前', (12.2, 3.1, 1.6), (17.0, .3, 1.35), 74), ('2 年 C 班门口', (27.4, 2.5, 1.6), (33.0, 1.7, 1.45), 66), ('布告栏', (17.3, 3.2, 1.6), (18.2, 0, 1.5), 68),
         ('洗手池和饮水机', (1.6, .9, 1.6), (5.2, 4.0, 1.1), 72), ('楼梯', (.3, 3.3, 1.6), (-.2, -4.5, .5), 74), ('2 年 A 班前', (12.0, 3.3, 1.6), (5.6, .2, 1.3), 70), ('从东头往回看', (31.6, 2.6, 1.6), (18, 1.9, 1.5), 64)]
-TOP = (15.0, .5)
+TOP = (15.0, -.6)
+WIDE = 39
+DUSK = (0, 2)
 
 
 def build(g):
@@ -50,7 +52,7 @@ def nook(g, x0, x1, H2, floor, wall_='Wall', low='wainw', view=.5, curtain_='clo
     """门后的一小段：地、墙、尽头一扇亮窗，门开的时候看得见。局部坐标，门在 y=0，往 +y 去。"""
     a, b, T, d = x0 - .5, x1 + .5, .204, .2 + depth
     with g.tag('门后'), g.into('V_1_1'):
-        g.patch((a, T, 0), (1, 0, 0), (0, 1, 0), b - a, depth, floor, tol=.06, step=.15, cap=90, uv0=(a, 0))
+        g.patch((a, T - .007, 0), (1, 0, 0), (0, 1, 0), b - a, depth + .007, floor, tol=.06, step=.15, cap=90, uv0=(a, 0))
         g.quad((a, T, H2), (b, T, H2), (b, d, H2), (a, d, H2), 'cream', n=(0, 0, -1))
         g.quad((a, T, H2 + .1), (b, T, H2 + .1), (b, d, H2 + .1), (a, d, H2 + .1), 'grey2', n=(0, 0, 1))
         for x, n in ((a, 1), (b, -1)):
@@ -59,7 +61,7 @@ def nook(g, x0, x1, H2, floor, wall_='Wall', low='wainw', view=.5, curtain_='clo
         for p, q in ((a, x0), (x1, b)):
             g.quad((p, T, 0), (q, T, 0), (q, T, H2), (p, T, H2), wall_, n=(0, 1, 0))
         g.quad((x0, T, 2.2), (x1, T, 2.2), (x1, T, H2), (x0, T, H2), wall_, n=(0, 1, 0))
-        g.quad((a, d, 0), (b, d, 0), (b, d, .85), (a, d, .85), low, t=.6)
+        g.quad((a, d, 0), (b, d, 0), (b, d, .85), (a, d, .85), low, t=.85)
         g.quad((a, d - .001, .85), (b, d - .001, .85), (b, d - .001, H2), (a, d - .001, H2), 'View', uv=((view, .30), (view + .16, .30), (view + .16, .30 + .40), (view, .30 + .40)))
         g.frame(a, b, .85, H2, d - .06, d - .002, .05, 'alum', b=.004, outer=False)
         m = (a + b) / 2
@@ -145,7 +147,7 @@ def stairs(g):
             pts = [(ya, za + .04), (yb, zb + .04), (yb, zb - .34), (ya, za - .34)]
             with g.at(0, 0, 0, rz=90):                                   # 局部 x = 世界 y，局部 -y = 世界 +x
                 g.panel(pts, -x_out, -x_in, 'trimw', b=.008)
-            g.quad((x0, ya, za - .30), (x1, ya, za - .30), (x1, yb, zb - .30), (x0, yb, zb - .30), 'white', n=(0, -d * sg * .5, -.86), t=.9, r=.92)
+            g.quad((x0, ya, za - .30), (x1, ya, za - .30), (x1, yb, zb - .30), (x0, yb, zb - .30), 'ivory', n=(0, -d * sg * .5, -.86), t=(.62, .62, .95, .95), r=.97)
             g.tube([(c, ya + d * -.03, za + .88 - sg * .02), (c, yb + d * .03, zb + .88 + sg * .02)], .026, 'Honey', n=8, grain=None)
             for i in range(N):
                 y = ya + d * (TR * i * (L / (TR * (N - 1))) * .985 + .02)
@@ -163,11 +165,11 @@ def stairs(g):
             g.patch((-W, ye, z), (1, 0, 0), (0, 1, 0), 2 * W, yh - ye, 'FloorHall', tol=.05, step=.15, cap=90, uv0=(-W, ye))
             if m:
                 g.quad((-W, ye, z - .30), (W, ye, z - .30), (W, yh, z - .30), (-W, yh, z - .30), 'white', n=(0, 0, -1), t=.9, r=.92)
-                g.quad((-.10, yh, z - .30), (.10, yh, z - .30), (.10, yh, z), (-.10, yh, z), 'trimw', n=(0, 1, 0))
+                g.quad((-W, yh, z - .30), (.10, yh, z - .30), (.10, yh, z), (-W, yh, z), 'trimw', n=(0, 1, 0), t=.7)
         # 顶层平台（只看得见）和它的底面，也就是这层楼梯口的顶
         g.quad((-W, yl, 3.3), (W, yl, 3.3), (W, -.2, 3.3), (-W, -.2, 3.3), 'FloorHall', n=(0, 0, 1))
-        g.quad((-W, yl, 3.02), (W, yl, 3.02), (W, -.2, 3.02), (-W, -.2, 3.02), 'white', n=(0, 0, -1), t=.9, r=.92)
-        g.quad((.10, yl, 3.02), (W, yl, 3.02), (W, yl, 3.3), (.10, yl, 3.3), 'trimw', n=(0, -1, 0))
+        g.quad((-W, yl, 3.0), (W, yl, 3.0), (W, -.2, 3.0), (-W, -.2, 3.0), 'ivory', n=(0, 0, -1), t=.9, r=.95)
+        g.quad((.10, yl, 3.0), (W, yl, 3.0), (W, yl, 3.3), (.10, yl, 3.3), 'trimw', n=(0, -1, 0))
         g.box(.10, W, yl, yl + .06, 3.3, 4.25, 'trimw', b=.01, skip='d')
         # 底下一层的地
         g.quad((-W, yl, LOW), (W, yl, LOW), (W, -.2, LOW), (-W, -.2, LOW), 'FloorHall', n=(0, 0, 1))
@@ -193,7 +195,7 @@ def stairs(g):
             for a, b, c, d in holes:
                 window(g, a, b, c, d, bays=1, trans=0, frost=True, outside=False, latch=True)
         with side(g, 'N', -.204) as w:                                  # 楼梯口上方、上下层的内侧墙
-            g.quad((-W, 0, 2.65), (W, 0, 2.65), (W, 0, 3.02), (-W, 0, 3.02), 'Wall')
+            g.quad((-W, 0, 2.65), (W, 0, 2.65), (W, 0, 3.0), (-W, 0, 3.0), 'Wall')
             g.quad((-W, 0, 3.3), (W, 0, 3.3), (W, 0, TOPZ), (-W, 0, TOPZ), 'Wall')
             g.quad((-W, 0, LOW), (W, 0, LOW), (W, 0, -.0), (-W, 0, -.0), 'Wall')
             with g.at(z=3.3):                                           # 天台门
@@ -292,10 +294,10 @@ def south(g):
                 with g.at(1.45, .03, 1.86, rz=-12):
                     g.puff(.22, .22, .22, 'coral', e=1, nu=12, nv=8)
         switch(g, w.x(28.0), n=2)
-        clock(g, w.x(13.72) if False else w.x(27.92), 2.62)
+        clock(g, w.x(27.92), 2.62)
         speaker(g, w.x(11.25), 2.72)
         with g.tag('海报'):
-            g.paper('p_token', w.x(28.0) if False else w.x(19.70), 1.62, pins='coral') if False else None
+            pass
 
 
 def low_lockers(g, w, k):
@@ -344,7 +346,7 @@ def showcase(g, w=2.0, d=.42, h=2.02):
         for sx in (-1, 1):
             g.quad((sx * (w / 2 - .02), -d / 2 + .04, .655), (sx * (w / 2 - .02), d / 2 - .04, .655), (sx * (w / 2 - .02), d / 2 - .04, h - .16), (sx * (w / 2 - .02), -d / 2 + .04, h - .16), 'Glass', n=(sx, 0, 0))
         g.box(-.008, .008, -d / 2 + .012, -d / 2 + .024, .655, h - .16, 'brass', b=.002, skip='ud')
-        g.box(-w / 2 + .06, w / 2 - .06, -.10, d / 2 - .03, h - .185, h - .170, 'sign:warm', b=0)
+        g.box(-w / 2 + .06, w / 2 - .06, -.10, d / 2 - .03, h - .175, h - .1602, 'sign:warm', b=0)
         for z in (1.04, 1.45):
             g.box(-w / 2 + .04, w / 2 - .04, -d / 2 + .06, d / 2 - .004, z - .010, z, 'ice', b=.002, skip='lrb')
         for z, row in ((.657, (0, 'a0', 2, 's', 1)), (1.042, ('p0', 0, 's', 'a1', 2)), (1.452, (1, 'p1', 0, 'p2', 2))):
@@ -357,7 +359,7 @@ def showcase(g, w=2.0, d=.42, h=2.02):
                     else:
                         nm, ww = {'a0': ('award0', .20), 'a1': ('award1', .19), 'p0': ('photo0', .27), 'p1': ('photo1', .27), 'p2': ('photo2', .27)}[k]
                         with g.at(rx=-12):
-                            g.framed(nm, 0, .03 + g.size(nm)[1] * ww / g.size(nm)[0] / 2, 0, fw=.014, fd=.014, mat='Honey', w=ww)
+                            g.framed(nm, 0, .0145 + g.size(nm)[1] * ww / g.size(nm)[0] / 2, 0, fw=.014, fd=.014, mat='Honey', w=ww)
     g.solid(-w / 2, w / 2, -d / 2, d / 2, 0, h)
 
 
@@ -385,9 +387,9 @@ def council_door(g, w):
             g.art('suggest', 0, 1.20, -.0775, w=.24)
             g.box(-.012, .012, -.082, -.074, 1.335, 1.355, 'brass', b=.003, skip='b')
         with g.at(m, -.62, 0):                                            # 门垫
-            g.slab(rrect(-.78, .78, -.44, .44, .05, 3), 0, .010, 'lavd', b=.004, bot=False)
-            g.slab(rrect(-.72, .72, -.38, .38, .03, 2), .010, .0125, 'lav', b=0, bot=False, side=False)
-            g.slab(rrect(-.68, .68, -.34, .34, .03, 2), .0125, .0150, 'lavd', b=0, bot=False, side=False, t=.8)
+            g.slab(rrect(-.78, .78, -.44, .44, .05, 3), 0, .010, 'lav', b=.004, bot=False)
+            g.slab(rrect(-.72, .72, -.38, .38, .03, 2), .010, .0125, 'lavd', b=0, bot=False, side=False)
+            g.slab(rrect(-.68, .68, -.34, .34, .03, 2), .0125, .0150, 'lav', b=0, bot=False, side=False, t=.75)
     nook(g, a, b, 2.7, 'FloorLilac', 'WallLilac', 'wainl', view=.62, curtain_='cloth:curtainl', cd='cloth:curtainld')
 
 
@@ -419,8 +421,7 @@ def north(g):
         with g.tag('柱子'):
             for i, x in enumerate(PIL):
                 a, b = max(x - .24, X0), min(x + .24, X1)
-                g.box(a, b, -.10, 0, .92 if False else 0, H, 'Wall', b=.012, skip='bdu' + ('l' if i == 0 else '') + ('r' if i == 8 else ''), cut=dict(z=[.12, .8, 1.0, 2.9]))
-                g.box(a - .001, b + .001, -.112, -.098, 0, .80, 'ice', b=.004, skip='bdlr', t=(.62)) if False else None
+                g.box(a, b, -.10, 0, 0, H, 'Wall', b=.012, skip='bdu' + ('l' if i == 0 else '') + ('r' if i == 8 else ''), cut=dict(z=[.12, .8, 1.0, 2.9]))
                 g.solid(a, b, -.10, 0, 0, H)
         # 窗外
         backdrop(g, X0 + 1, X1 - 1, R=15, u0=.12, tail=(12, 0))
@@ -453,7 +454,7 @@ def north(g):
             with g.tag('长凳上'):
                 with g.at(-.45, .02, .43 + .27):
                     bag(g, 'navy2', 'rose')
-                with g.at(.30, .02, .43, rz=12):
+                with g.at(.30, .02, .4288, rz=12):
                     g.bookstack(2, rows=(1, 2), cover=None)
         with g.at(21.75, -.30, 0):
             bench(g, 1.7, seat='Birch')
@@ -477,7 +478,8 @@ def north(g):
         for x, hh in ((10.5, 1.7), (19.5, 1.55)):
             with g.at(x + .52, -.30, 0):
                 ficus(g, hh, .16, 'potw', trunks=3, n=20)
-        petals(g, 7, 32, -.10, -.02, WZ[0] + .004, 16)
+        for i in range(8):
+            petals(g, PIL[i] + .42, PIL[i + 1] - .42, -.10, -.02, WZ[0] + .004, 2)
     petals(g, -2, 32, 2.6, 3.9, .001, 46)
 
 
@@ -528,7 +530,7 @@ def east(g):
             g.solid(-.32, .32, -.26, .26, 0, .8)
         with g.at(w.x(.50), -.42, 0):                                        # 欢迎立牌
             easel(g, 'welcome')
-        with g.at(w.x(.24), -.20, 0) if False else g.at(w.x(3.14), -.22, 0):
+        with g.at(w.x(3.14), -.22, 0):
             pass
     garland(g, 31.35, ['flag%d' % i for i in range(7)])
 
@@ -542,9 +544,9 @@ def easel(g, name):
             g.quad((w / 2, .006, .52), (-w / 2, .006, .52), (-w / 2, .006, .52 + h), (w / 2, .006, .52 + h), 'brownd')
             for sx in (-1, 1):
                 g.box(sx * w * .42 - .018, sx * w * .42 + .018, .012, .040, 0, h + .75, 'Honey', b=.005, skip='d', grain='z')
-            g.box(-w / 2 - .02, w / 2 + .02, -.055, .012, .455, .485, 'Honey', b=.006, grain='x')
+            g.box(-w / 2 - .02, w / 2 + .02, -.055, .0105, .452, .4835, 'Honey', b=.006, grain='x')
         g.tube([(0, .19, 1.28), (0, .46, 0)], .016, 'Honey', n=6, grain=None)
-        for i, (x, c) in enumerate(((-.22, 'sakura'), (.24, 'cheese'), (.14, 'sky2'))):
+        for i, (x, c) in enumerate(((-.22, 'sakura'), (.25, 'cheese'), (.07, 'sky2'))):
             with g.at(x, -.06 - .02 * i, 0):
                 pot(g, .075, .10, ('terracotta', 'potw', 'terracotta')[i])
                 bunch(g, ('tulip', 'fern', 'tulip')[i], 5, .18, .22, .09, tilt=(6, 30), bend=(4, 24))
@@ -555,17 +557,17 @@ def garland(g, x, names):
     """横跨走廊的小旗：欢迎来到2C！从西边走过来正好念得通。"""
     with g.tag('彩旗'):
         n = len(names)
-        y0, y1, z, sag = .02, 3.98, 3.12, .16
+        y0, y1, z, sag = .001, 3.999, 3.12, .16
         P = [(x, y0 + (y1 - y0) * i / 16, z - sag * (1 - (i / 8 - 1) ** 2)) for i in range(17)]
         g.tube(P, .004, 'white', n=4, caps=(False, False))
         for i, nm in enumerate(names):
             t = (i + 1) / (n + 1)
             y = y1 - (y1 - y0) * t
-            zz = z - sag * (1 - (t * 2 - 1) ** 2) - .004
+            zz = z - sag * (1 - (t * 2 - 1) ** 2) + .001
             w, h = .27, .27 * .23 / .18
             for s in (0, 1):
                 with g.at(x, y, zz, rz=-90 + 180 * s, ry=(-1 if s else 1) * (t - .5) * 14):
-                    PP = [[(q * w / 2, -.003 - .02 * v, -h * v) for q in (-1, 1)] for v in (0, .5, 1)]
+                    PP = [[(q * w / 2, -.0052 - (.012 if s == 0 else -.0220) * v, -h * v) for q in (-1, 1)] for v in (0, .5, 1)]      # 两面贴着，往同一边飘
                     g.surf(PP[::-1], 'print:' + nm if s == 0 else ('sakura', 'sky2', 'cheese', 'mint')[i % 4], UV=[(u, 1 - v) for v in (1, .5, 0) for u in (0, 1)], sway=[.35, .35, .2, .2, 0, 0])
 
 

@@ -58,7 +58,7 @@ def sofa(g, w=1.7, d=.82, mat='lav2', pad=None, n=2, seat=.42, back=.80, arm=.17
             x0 = -w / 2 + arm + cw * i
             g.soft(x0 - .004, x0 + cw + .004, -d / 2 - .015, d / 2 - .20, seat - .135, seat, (.055, .055, .050), pad, k=2, fat=.008)
             with g.at(0, d / 2 - .235, seat - .015, rx=-10):
-                g.soft(x0 + .006, x0 + cw - .006, -.075, .060, 0, back - seat + .05, (.075, .060, .075), pad, k=2, fat=.012)
+                g.soft(x0 + .006, x0 + cw - .006, -.075, .060, 0, back - seat - .012, (.075, .060, .070), pad, k=2, fat=.012)
         for sx in (-1, 1):
             for sy in (-1, 1):
                 with g.at(sx * (w / 2 - .10), sy * (d / 2 - .11)):
@@ -117,8 +117,7 @@ def wood_chair(g, mat='Walnut', pad=None, seat=.44, col=True, lo=False):
 
 def stool(g, seat=.44, pad='sakura', leg='chrome', r=.17, col=True):
     with g.tag('圆凳'):
-        g.lathe([(r * .96, seat - .055), (r, seat - .045), (r, seat - .012), (r * .93, seat), (0, seat + .006)], pad, n=18)
-        g.lathe([(r * .9, seat - .056), (r * .9, seat - .054)], 'steel', n=18)
+        g.lathe([(0, seat - .055), (r * .96, seat - .055), (r, seat - .045), (r, seat - .012), (r * .93, seat), (0, seat + .006)], pad, n=18)
         for i in range(4):
             a = math.radians(45 + 90 * i)
             c, q = math.cos(a), math.sin(a)
@@ -158,10 +157,10 @@ def exec_desk(g, w=1.9, d=.86, h=.75, mat='Walnut', trim='brass', col=True):
         g.slab(rrect(-w / 2, w / 2, -d / 2, d / 2, .035, 3), h - .046, h, mat, b=.012)
         x0, x1, y0, y1 = -w / 2 + .07, w / 2 - .07, -d / 2 + .08, d / 2 - .06
         g.slab(rrect(x0 - .022, x1 + .022, y0 - .022, y1 + .012, .02, 2), h - .062, h - .046, trim, b=.003, bot=False, top=False)
-        g.box(x0, x1, y0, y0 + .03, .06, h - .058, mat, b=.004, skip='bud', grain='z', cut=dict(z=[.16]))
+        g.box(x0, x1, y0, y0 + .03, .06, h - .0465, mat, b=.004, skip='bud', grain='z', cut=dict(z=[.16]))
         for sx in (-1, 1):
             a, b = sorted((sx * (w / 2 - .07), sx * (w / 2 - .52)))
-            g.box(a, b, y0 + .03, y1, .06, h - .058, mat, b=.004, skip='fud', grain='z', cut=dict(z=[.16]))
+            g.box(a, b, y0 + .03, y1, .06, h - .0465, mat, b=.004, skip='fud', grain='z', cut=dict(z=[.16]))
             for i in range(3):                                          # 里侧抽屉
                 z0 = .08 + i * .20
                 with g.at((a + b) / 2, y1, 0, rz=180):
@@ -178,7 +177,10 @@ def exec_desk(g, w=1.9, d=.86, h=.75, mat='Walnut', trim='brass', col=True):
             b = x0 + .05 + (x1 - x0 - .10) * (i + 1) / n - .02
             g.frame(a, b, .14, h - .13, y0 - .012, y0, .030, mat, b=.005)
             g.box(a + .06, b - .06, y0 - .008, y0, .20, h - .19, mat, b=.006, skip='b', grain='z')
-        g.box(x0 - .015, x1 + .015, y0 - .015, y1 + .006, 0, .062, mat, b=.006, skip='du', grain='x')
+        for sx in (-1, 1):                                              # 踢脚：两个柜脚各一圈，中间膝洞只有前板
+            a, b = sorted((sx * (w / 2 - .055), sx * (w / 2 - .52)))
+            g.box(a, b, y0 - .015, y1 + .006, 0, .062, mat, b=.006, skip='du', grain='x')
+        g.box(-w / 2 + .52, w / 2 - .52, y0 - .0148, y0 + .032, 0, .062, mat, b=.004, skip='dulr', grain='x')
     if col:
         g.solid(-w / 2, w / 2, -d / 2, d / 2, 0, h)
 
@@ -198,7 +200,7 @@ def coffee(g, w=1.05, d=.56, h=.40, mat='Walnut', shelf='birchd', col=True):
 
 def roundtable(g, r=.42, h=.70, mat='Walnut', col=True):
     with g.tag('圆桌'):
-        g.lathe([(r * .92, h - .032), (r, h - .026), (r, h - .008), (r - .008, h), (0, h)], mat, n=28)
+        g.lathe([(0, h - .032), (r * .92, h - .032), (r, h - .026), (r, h - .008), (r - .008, h), (0, h)], mat, n=28)
         g.lathe([(.055, .05), (.032, .13), (.045, .46), (.030, .56), (.075, h - .034)], mat, n=12)
         for i in range(4):
             with g.at(rz=45 + 90 * i):
@@ -256,8 +258,8 @@ def papers(g, n=3, name=None, w=.21, h=.297, th=.004, turn=6, cover='paper'):
     return z
 
 
-def binders(g, x0, x1, y=0, z=0, maxh=.33):
-    g.bookrow(x0, x1, y, z, rows=(5,), depth=.24, maxh=maxh, gap=.10, group=(3, 7))
+def binders(g, x0, x1, y=0, z=0, maxh=.33, back=False):
+    g.bookrow(x0, x1, y, z, rows=(5,), depth=.24, maxh=maxh, gap=.10, group=(3, 7), back=back, ends=True)
 
 
 def tentcard(g, name, w=None):
@@ -266,10 +268,10 @@ def tentcard(g, name, w=None):
     w = w or pw
     h = ph * w / pw
     for rz in (0, 180):
-        with g.at(rz=rz), g.at(0, -h * .28, 0, rx=-24):
+        with g.at(rz=rz), g.at(0, -h * .28, 0, rx=-15.8):
             g.quad((-w / 2, 0, 0), (w / 2, 0, 0), (w / 2, 0, h), (-w / 2, 0, h), 'print:' + name)
     for sx in (-1, 1):
-        g.quad((sx * w / 2, -h * .28, 0), (sx * w / 2, h * .28, 0), (sx * w / 2, h * .13, h * .92), (sx * w / 2, -h * .13, h * .92), 'white', n=(sx, 0, 0))
+        g.quad((sx * w / 2, -h * .28, 0), (sx * w / 2, h * .28, 0), (sx * w / 2, h * .009, h * .96), (sx * w / 2, -h * .009, h * .96), 'white', n=(sx, 0, 0))
 
 
 def nameblock(g, name):
@@ -325,19 +327,19 @@ def whiteboard(g, name='white', z0=.86):
         g.art(name, 0, z0 + h / 2, -.0135)
         g.frame(-w / 2 - .03, w / 2 + .03, z0 - .03, z0 + h + .03, -.020, .016, .032, 'alum', b=.007, back=True)
         g.quad((w / 2, .012, z0), (-w / 2, .012, z0), (-w / 2, .012, z0 + h), (w / 2, .012, z0 + h), 'grey1')
-        g.box(-w / 2 + .1, w / 2 - .1, -.105, -.016, z0 - .055, z0 - .038, 'alumd', b=.005)
-        g.box(-w / 2 + .1, w / 2 - .1, -.108, -.098, z0 - .045, z0 - .028, 'alumd', b=.003)
+        g.box(-w / 2 + .1, w / 2 - .1, -.105, -.0204, z0 - .037, z0 - .020, 'alumd', b=.005)
+        g.box(-w / 2 + .1, w / 2 - .1, -.108, -.098, z0 - .035, z0 - .010, 'alumd', b=.003)
         for i, c in enumerate(('ink', 'red', 'blue', 'term')):
-            with g.at(-w * .28 + i * .07, -.060, z0 - .031, rz=g.R.uniform(-8, 8), ry=90):
+            with g.at(-w * .30 + i * .15, -.060, z0 - .0125, rz=g.R.uniform(-8, 8), ry=90):
                 g.lathe([(0, -.062), (.0075, -.062), (.0075, .035), (.009, .036), (.009, .062), (0, .063)], c, n=7)
-        with g.at(w * .22, -.060, z0 - .038):
+        with g.at(w * .22, -.060, z0 - .0205):
             g.box(-.065, .065, -.026, .026, 0, .020, 'grey1', b=.004, skip='d')
             g.box(-.065, .065, -.026, .026, .020, .042, 'lavd', b=.008, skip='d')
         for sx in (-1, 1):
             x = sx * (w / 2 + .055)
             g.box(x - .022, x + .022, -.018, .018, .10, z0 + h * .62, 'silver', b=.005, cut=dict(z=[.3]))
             g.box(x - .024, x + .024, -.30, .30, .070, .108, 'silver', b=.008)
-            g.box(min(x, sx * w / 2), max(x, sx * w / 2 + .001 * sx), -.012, .012, z0 + h * .5 - .02, z0 + h * .5 + .02, 'silver', b=.003, skip='lr')
+            g.box(min(x, sx * (w / 2 + .02)), max(x, sx * (w / 2 + .02)), -.0105, .0095, z0 + h * .5 - .02, z0 + h * .5 + .02, 'silver', b=.003, skip='lr')
             for y in (-.27, .27):
                 g.box(x - .012, x + .012, y - .030, y + .030, 0, .060, 'rubber', b=.014)
         g.box(-w / 2 - .055, w / 2 + .055, -.012, .012, .20, .235, 'silver', b=.004, skip='lr')
@@ -364,7 +366,7 @@ def flagstand(g, name='flag', h=2.10, side=1):
                     UV.append((u if side > 0 else 1 - u, 1 - v))
                     G.append(.6 * u)
                 P.append(row)
-            g.surf(P, 'print:' + name, both=True, thick=.005, UV=UV, sway=G)
+            g.surf(P, 'print:' + name, both=True, thick=.0008, UV=UV, sway=G)
     g.solid(-.15, .15, -.15, .15, 0, h)
 
 
@@ -384,7 +386,7 @@ def shield(g, name=None, w=.20, mat='walnut'):
     """木盾奖牌，立在小架上。"""
     with g.at(rx=-12):
         pts = [(-w / 2, .02), (-w * .30, .0), (w * .30, .0), (w / 2, .02), (w / 2, w * 1.0), (w * .28, w * 1.14), (0, w * 1.22), (-w * .28, w * 1.14), (-w / 2, w * 1.0)]
-        g.panel([(p[0], .01 + p[1]) for p in pts], -.010, .008, mat, b=.004)
+        g.panel([(p[0], .001 + p[1]) for p in pts], -.010, .008, mat, b=.004)
         g.panel(circle(w * .30, 14, 0, w * .66), -.018, -.010, 'gold', b=.004, back=False)
         g.box(-w * .30, w * .30, -.015, -.010, .035, .070, 'goldl', b=.002, skip='b')
 
@@ -422,11 +424,11 @@ def stack(g, L, d=.62, h=2.35, n=None, levels=6, mat='Walnut', calls=(None, None
                 for j, z in enumerate(zs):
                     for i in range(n):
                         x0 = -L / 2 + t + bw * i + .013
-                        g.bookrow(x0, x0 + bw - .026, -d / 2 + .030, z, rows=rows[(i + j) % len(rows)] if (i * 7 + j * 3) % 5 else (4,), h=(.20, dz - .06), depth=min(.19, d / 2 - .045), maxh=dz - .035, top=z < 1.5 - .3 * (g.q < .9), fine=(f, j) in fine, group=(6, 13), gap=.10, loose=.05 if (i + j * 2 + f) % 4 else .28)
+                        g.bookrow(x0, x0 + bw - .026, -d / 2 + .030, z, rows=rows[(i + j) % len(rows)] if (i * 7 + j * 3) % 5 else (4,), h=(.20, dz - .06), depth=min(.19, d / 2 - .045), maxh=dz - .035, top=z < 1.9, fine=(f, j) in fine, group=(6, 13), gap=.10, loose=.05 if (i + j * 2 + f) % 4 else .28)
     g.solid(-L / 2 - .02, L / 2 + .02, -d / 2 - .02, d / 2 + .02, 0, h)
 
 
-def wallcase(g, L, d=.32, h=2.45, n=None, levels=6, mat='Walnut', rows=((0, 1, 2, 3), (1, 3)), low=0, base=.11, call=None, fine=(), crown=True, group=(6, 13), topmax=1.5, col=True):
+def wallcase(g, L, d=.32, h=2.45, n=None, levels=6, mat='Walnut', rows=((0, 1, 2, 3), (1, 3)), low=0, base=.11, call=None, fine=(), crown=True, group=(6, 13), topmax=1.9, col=True):
     """靠墙书架，背在 +y。low：最下面 low 米是柜门。"""
     n = n or max(1, round(L / .95))
     t = .040
@@ -452,7 +454,7 @@ def wallcase(g, L, d=.32, h=2.45, n=None, levels=6, mat='Walnut', rows=((0, 1, 2
             g.box(-L / 2 + t, L / 2 - t, y0 + .003, y1 - .006, z - .024, z, mat, b=0, skip='lrb', grain='x')
             for i in range(n):
                 x0 = -L / 2 + t + bw * i + .013
-                g.bookrow(x0, x0 + bw - .026, y0 + .030, z, rows=rows[(i + j) % len(rows)] if (i * 5 + j * 3) % 7 else (4,), h=(.20, dz - .06), depth=min(.19, d - .05), maxh=dz - .035, top=z < topmax - .4 * (g.q < .9), fine=(i, j) in fine, group=group, gap=.10, loose=.05 if (i + j * 2) % 4 else .28)
+                g.bookrow(x0, x0 + bw - .026, y0 + .030, z, rows=rows[(i + j) % len(rows)] if (i * 5 + j * 3) % 7 else (4,), h=(.20, dz - .06), depth=min(.19, d - .05), maxh=dz - .035, top=z < topmax, fine=(i, j) in fine, group=group, gap=.10, loose=.05 if (i + j * 2) % 4 else .28)
         if low:
             for i in range(n):
                 x0 = -L / 2 + t + bw * i
@@ -501,7 +503,7 @@ def railing(g, L, h=1.02, mat='Walnut', bal='noir', step=.23, posts=2.6, ends=(T
                 x = a + .05 + (b - a - .1) * j / m
                 g.box(x - .008, x + .008, -.008, .008, .110, h - .055, bal, b=0, skip='ud')
                 if j % (3 if g.q > .9 else 5) == 1:
-                    g.box(x - .015, x + .015, -.015, .015, h * .60, h * .60 + .04, 'brass', b=0, skip='ud')
+                    g.box(x - .012, x + .012, -.012, .012, h * .60, h * .60 + .04, 'brass', b=0, skip='d')
     if col:
         g.solid(-.02, L + .02, -.07, .07, 0, 1.15)
 
@@ -554,7 +556,7 @@ def cart(g, w=.86, d=.42, h=.98, mat='Honey'):
         for sx in (-1, 1):
             g.panel(rrect(sx * w / 2 - .014, sx * w / 2 + .014, .10, h, .01, 1), -d / 2, d / 2, mat, b=.005)
             for y in (-d / 2 + .06, d / 2 - .06):
-                g.box(sx * (w / 2 - .02) - .012, sx * (w / 2 - .02) + .012, y - .030, y + .030, 0, .075, 'rubber', b=.014)
+                g.box(sx * (w / 2 - .02) - .012, sx * (w / 2 - .02) + .012, y - .030, y + .030, 0, .104, 'rubber', b=.014)
         for z in (.16, .52):
             g.box(-w / 2 + .014, w / 2 - .014, -.006, .006, z, z + .30, mat, b=.003, skip='lrd', grain='x')
             g.box(-w / 2 + .014, w / 2 - .014, -d / 2, d / 2, z - .020, z, mat, b=.004, skip='lr', grain='x')
@@ -643,7 +645,7 @@ def bed(g, blanket='cloth:blanket', fold='cloth:sheet', L=2.0, w=.96, h=.52, tuc
         g.surf(P, blanket, both=False, t=np.tile([.35, .5, .7, .72, .74, .72, .7, .5, .35], (m, 1)))
         Q = []                                                          # 翻折边：厚厚一条，露出白里子
         for y, dz in ((y1 - .16, .002), (y1 - .155, .026), (y1 - .06, .034), (y1 + .006, .026), (y1 + .016, .0), (y1 + .004, -.03)):
-            Q.append([(x * 1.012, y, z + dz) for x, z in prof])
+            Q.append([(x * 1.022, y, z + dz + .003) for x, z in prof])
         g.surf(Q, fold)
         P0 = [(p[0], y0 - .004, p[2]) for p in P[0]]                       # 床尾垂下来的一截
         g.surf([[(p[0] * .99, y0 - .012, min(p[2], h) - .17) for p in P0], P0], blanket, t=np.array([[.4] * 9, [.68] * 9]))
@@ -653,9 +655,9 @@ def bed(g, blanket='cloth:blanket', fold='cloth:sheet', L=2.0, w=.96, h=.52, tuc
     g.solid(-w / 2 - .02, w / 2 + .02, -L / 2 - .03, L / 2 + .03, 0, h + .04)
 
 
-def medbox(g, i, s=1.0):
+def medbox(g, i, s=1.0, back=False):
     w, h, d = .15 * s, .10 * s, .065 * s
-    g.box(-w / 2, w / 2, -d / 2, d / 2, 0, h, 'white', b=0, skip='db')
+    g.box(-w / 2, w / 2, -d / 2, d / 2, 0, h, 'white', b=0, skip='d' if back else 'db')
     g.art(f'med{i % 18}', 0, h / 2, -d / 2 - .0016, w=w - .002)
 
 
@@ -736,7 +738,7 @@ def trolley(g, w=.62, d=.42, h=.86):
     with g.tag('推车'):
         for x in (-w / 2, w / 2):
             for y in (-d / 2, d / 2):
-                g.tube([(x, y, .07), (x, y, h)], .011, 'chrome', n=6, caps=(False, True))
+                g.tube([(x, y, .045), (x, y, h)], .011, 'chrome', n=6, caps=(False, True))
                 g.box(x - .012, x + .012, y - .026, y + .026, 0, .062, 'rubber', b=.012)
         for z in (.24, .80):
             g.slab(rrect(-w / 2, w / 2, -d / 2, d / 2, .02, 2), z - .014, z, 'steel', b=.004)
@@ -750,9 +752,9 @@ def trolley(g, w=.62, d=.42, h=.86):
             with g.at(.05 + i * .075, .05, .80):
                 bottle(g, c, .026, .11)
         with g.at(.10, -.10, .80, rz=8):
-            medbox(g, 0)
+            medbox(g, 0, back=True)
         with g.at(-.10, 0, .24):
-            medbox(g, 6)
+            medbox(g, 6, back=True)
         with g.at(.10, .02, .24):
             carton(g, .24, .20, .15, tape='sky', mat='white')
     g.solid(-w / 2 - .02, w / 2 + .02, -d / 2 - .02, d / 2 + .02, 0, h)

@@ -1,0 +1,86 @@
+{
+ "key": "classroom_2c",
+ "version": 1,
+ "spawns": [
+  {"id": "corridor_2f", "pos": [0.0, 0.0, 0.75], "yaw": 0.0}
+ ],
+ "doors": [
+  {"id": "corridor_2f", "name": "2 楼走廊", "pos": [0.0, 0.0, 0.0], "yaw": 180.0, "width": 1.8}
+ ],
+ "spots": [
+  {"id": "seat_11", "kind": "sit", "name": "程序的座位", "pos": [4.328, 0.42, 7.104], "yaw": 83.5},
+  {"id": "seat_12", "kind": "sit", "name": "空座位（第2列第1排，调试中）", "pos": [4.39, 0.42, 5.502], "yaw": 90.2},
+  {"id": "seat_13", "kind": "sit", "name": "温度的座位", "pos": [4.322, 0.42, 3.902], "yaw": 86.9},
+  {"id": "seat_14", "kind": "sit", "name": "空座位（第4列第1排，调试中）", "pos": [4.394, 0.42, 2.297], "yaw": 89.6},
+  {"id": "seat_21", "kind": "sit", "name": "空座位（第1列第2排，调试中）", "pos": [3.179, 0.42, 7.098], "yaw": 89.8},
+  {"id": "seat_22", "kind": "sit", "name": "向量的座位", "pos": [3.123, 0.42, 5.506], "yaw": 90.7},
+  {"id": "seat_23", "kind": "sit", "name": "空座位（第3列第2排，调试中）", "pos": [3.184, 0.42, 3.904], "yaw": 90.5},
+  {"id": "seat_24", "kind": "sit", "name": "权重的座位", "pos": [3.122, 0.42, 2.305], "yaw": 90.3},
+  {"id": "seat_31", "kind": "sit", "name": "Claude的座位", "pos": [1.888, 0.42, 7.105], "yaw": 86.8},
+  {"id": "seat_32", "kind": "sit", "name": "你的座位", "pos": [1.91, 0.42, 5.493], "yaw": 79.3},
+  {"id": "seat_33", "kind": "sit", "name": "空座位（第3列第3排，调试中）", "pos": [1.972, 0.42, 3.903], "yaw": 90.4},
+  {"id": "seat_34", "kind": "sit", "name": "常识的座位", "pos": [1.933, 0.42, 2.304], "yaw": 95.5},
+  {"id": "seat_41", "kind": "sit", "name": "空座位（第1列第4排，调试中）", "pos": [0.794, 0.42, 7.098], "yaw": 89.7},
+  {"id": "seat_42", "kind": "sit", "name": "空座位（第2列第4排，调试中）", "pos": [0.772, 0.42, 5.494], "yaw": 89.2},
+  {"id": "seat_43", "kind": "sit", "name": "DeepSeek的座位", "pos": [0.652, 0.42, 3.892], "yaw": 85.9},
+  {"id": "board", "kind": "look", "name": "黑板：阶段评测科目", "pos": [5.45, 0.0, 4.0], "yaw": 90.0},
+  {"id": "podium", "kind": "look", "name": "讲桌上的花和点名册", "pos": [5.45, 0.0, 3.2], "yaw": 51.3},
+  {"id": "clock", "kind": "look", "name": "教室的钟", "pos": [5.35, 0.0, 5.0], "yaw": 111.8},
+  {"id": "timetable", "kind": "look", "name": "课程表", "pos": [6.55, 0.0, 1.05], "yaw": 90.0},
+  {"id": "duty", "kind": "look", "name": "值日表：提示词委员", "pos": [-0.75, 0.0, 3.42], "yaw": 270.0},
+  {"id": "garden", "kind": "look", "name": "学习园地", "pos": [-0.75, 0.0, 5.0], "yaw": 270.0},
+  {"id": "fish", "kind": "look", "name": "金鱼「缓存」", "pos": [-0.75, 0.0, 2.72], "yaw": 275.7},
+  {"id": "charge", "kind": "look", "name": "AI 同学充电处", "pos": [-0.72, 0.0, 7.35], "yaw": 286.7},
+  {"id": "window", "kind": "look", "name": "窗外的樱花", "pos": [1.72, 0.0, 7.55], "yaw": 0.0},
+  {"id": "plant", "kind": "look", "name": "窗边书架上的绿萝", "pos": [6.45, 0.0, 7.25], "yaw": 90.0},
+  {"id": "poster", "kind": "look", "name": "与 AI 同学相处须知", "pos": [1.98, 0.0, 0.95], "yaw": 180.0},
+  {"id": "seating", "kind": "look", "name": "座位表", "pos": [2.62, 0.0, 0.95], "yaw": 180.0},
+  {"id": "homework", "kind": "look", "name": "收作业的托盘", "pos": [3.35, 0.0, 0.95], "yaw": 191.3},
+  {"id": "talk_claude", "kind": "talk", "name": "Claude", "pos": [1.98, 0.0, 6.35], "yaw": 0.0},
+  {"id": "talk_deepseek", "kind": "talk", "name": "DeepSeek", "pos": [0.72, 0.0, 4.72], "yaw": 180.0},
+  {"id": "talk_leader", "kind": "talk", "name": "班长温度", "pos": [4.35, 0.0, 4.7], "yaw": 180.0}
+ ],
+ "stands": [
+  {"pos": [5.4, 0.0, 2.9], "yaw": 0.0, "pose": "chat", "who": "student"},
+  {"pos": [5.4, 0.0, 3.75], "yaw": 180.0, "pose": "chat", "who": "student"},
+  {"pos": [2.9, 0.0, 6.3], "yaw": 0.0, "pose": "lean", "who": "student"},
+  {"pos": [-0.6, 0.0, 4.4], "yaw": 270.0, "pose": "stand", "who": "student"},
+  {"pos": [1.4, 0.0, 1.35], "yaw": 73.3, "pose": "phone", "who": "student"},
+  {"pos": [-0.9, 0.0, 6.6], "yaw": 0.0, "pose": "phone", "who": "student"},
+  {"pos": [6.85, 0.15, 3.2], "yaw": 275.7, "pose": "work", "who": "staff"},
+  {"pos": [4.32, 0.42, 7.1], "yaw": 90.0, "pose": "sit", "who": "student"},
+  {"pos": [4.32, 0.42, 3.9], "yaw": 90.0, "pose": "sit", "who": "student"},
+  {"pos": [3.12, 0.42, 5.5], "yaw": 90.0, "pose": "sit", "who": "student"},
+  {"pos": [3.12, 0.42, 2.3], "yaw": 90.0, "pose": "sit", "who": "student"},
+  {"pos": [1.92, 0.42, 2.3], "yaw": 90.0, "pose": "sit", "who": "student"}
+ ],
+ "walk": {
+  "nodes": [[0.0, 0.0, -1.0], [0.0, 0.0, 0.7], [-0.45, 0.0, 2.6], [-0.45, 0.0, 4.7], [-0.45, 0.0, 6.3], [2.4, 0.0, 1.15], [5.3, 0.0, 1.15], [5.4, 0.0, 3.1], [5.4, 0.0, 4.7], [5.4, 0.0, 6.3], [2.4, 0.0, 3.1], [2.4, 0.0, 4.7], [2.4, 0.0, 6.3]],
+  "edges": [[0, 1, 1.3], [1, 2, 1.4], [2, 3, 1.4], [3, 4, 1.4], [1, 5, 1.3], [5, 6, 1.4], [6, 7, 0.5], [7, 8, 0.6], [8, 9, 0.6], [2, 10, 0.8], [10, 7, 0.9], [3, 11, 0.9], [11, 8, 0.9], [4, 12, 0.9], [12, 9, 0.9]]
+ },
+ "props": [],
+ "lamps": [
+  {"pos": [0.3, 2.78, 2.05], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [0.3, 2.78, 6.05], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [2.8, 2.78, 6.05], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [5.0, 2.78, 2.05], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [5.0, 2.78, 6.05], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [6.35, 2.8, 4.0], "color": "#FFF6E4", "range": 4.5, "kind": "indoor"},
+  {"pos": [0.2, 2.65, -0.95], "color": "#FFF6E4", "range": 3.0, "kind": "indoor"}
+ ],
+ "sounds": [
+  {"kind": "indoor", "pos": [2.8, 1.5, 4.0], "radius": 9}
+ ],
+ "movers": [
+  {"object": "A_DoorL", "kind": "slide", "axis": [1.0, 0.0, 0.0], "amount": 0.87, "seconds": 0.7, "on": "near", "collider": "C_DoorL"},
+  {"object": "A_DoorR", "kind": "slide", "axis": [-1.0, 0.0, 0.0], "amount": 0.87, "seconds": 0.7, "on": "near", "collider": "C_DoorR"},
+  {"object": "A_ClockH", "kind": "turn", "axis": [-1.0, 0.0, 0.0], "amount": 360, "seconds": 43200, "on": "loop"},
+  {"object": "A_ClockM", "kind": "turn", "axis": [-1.0, 0.0, 0.0], "amount": 360, "seconds": 3600, "on": "loop"},
+  {"object": "A_ClockS", "kind": "turn", "axis": [-1.0, 0.0, 0.0], "amount": 360, "seconds": 60, "on": "loop"}
+ ],
+ "areas": [
+  {"name": "2 年 C 班", "center": [2.8, 4.0], "size": [9.0, 8.0]}
+ ],
+ "sun": [-0.46, 0.67, 0.58],
+ "backdrop": "V_0_1"
+}

@@ -1,0 +1,514 @@
+{
+ "key": "campus_rooms",
+ "ok": false,
+ "problems": ["corridor_2f.json: spawns:classroom_2c  走不到 (31.9, 2.0, 0.0)", "corridor_2f.json: spawns:council  走不到 (15.0, 1.1, 0.0)", "corridor_2f.json: doors:campus_main 下楼：1 楼教学区 走不到 (1.05, -4.74, -1.65)", "corridor_2f.json: doors:rooftop 上楼：天台 走不到 (-1.05, -4.74, 1.65)", "corridor_2f.json: doors:classroom_2c 2 年 C 班 走不到 (33.0, 2.0, 0.0)", "corridor_2f.json: doors:council 学生会室 走不到 (15.0, 0.0, 0.0)", "corridor_2f.json: spots:notice 公告栏 走不到 (17.95, 0.72, 0.0)", "corridor_2f.json: spots:symbiosis 「共生计划」海报 走不到 (19.02, 0.75, 0.0)", "corridor_2f.json: spots:trophies 历年荣誉展示柜 走不到 (12.35, 1.0, 0.0)", "corridor_2f.json: spots:suggest 学生会意见箱 走不到 (13.66, 0.7, 0.0)", "corridor_2f.json: spots:sink 洗手池：洗手请满 20 秒 走不到 (3.2, 3.0, 0.0)", "corridor_2f.json: spots:water 直饮水机 走不到 (5.36, 3.05, 0.0)", "corridor_2f.json: spots:map 安全疏散示意图 走不到 (2.72, 0.95, 0.0)", "corridor_2f.json: spots:hydrant 消火栓 走不到 (-2.52, 0.62, 0.0)", "corridor_2f.json: spots:mirror 全身镜：领结正了吗 走不到 (-2.2, 0.6, 0.0)", "corridor_2f.json: spots:bench_a 窗边长凳 走不到 (8.55, 3.7, 0.43)", "corridor_2f.json: spots:bench_b 窗边长凳 走不到 (21.75, 3.7, 0.43)", "corridor_2f.json: spots:window_a 窗外的樱花道 走不到 (14.0, 3.35, 0.0)", "corridor_2f.json: spots:window_b 窗外的中庭 走不到 (28.4, 3.35, 0.0)", "corridor_2f.json: spots:lockers 2 年 C 班的储物柜 走不到 (30.0, 1.05, 0.0)", "corridor_2f.json: spots:welcome 欢迎立牌 走不到 (31.9, 0.95, 0.0)", "corridor_2f.json: spots:cartons 写着「AI 终端」的纸箱 走不到 (32.0, 3.3, 0.0)", "corridor_2f.json: spots:talk_a 2 年 A 班的同学 走不到 (11.0, 1.4, 0.0)", "corridor_2f.json: spots:talk_c 走廊上的 AI 同学 走不到 (26.8, 2.5, 0.0)", "corridor_2f.json: spots:bins 垃圾分类：废弃草稿 走不到 (26.0, 3.05, 0.0)", "corridor_2f.json: 路网 11–12 太窄：标 0.4，净 0.25", "corridor_2f: 共面重叠 1 处，如 [0.00053, '彩旗/M_Paint', '彩旗/M_Paint', [31.353, 0.601, 3.041]]", "classroom_2c: 退化三角 24", "classroom_2c: 36 个面法线和绕序相反", "classroom_2c.json: spots:board 黑板：阶段评测科目 走不到 (5.45, 4.0, 0.0)", "classroom_2c.json: spots:window 窗外的樱花 走不到 (1.72, 7.55, 0.0)", "classroom_2c.json: spots:window 窗外的樱花 离障碍太近（0.25）(1.72, 7.55, 0.0)", "classroom_2c.json: spots:plant 窗边书架上的绿萝 走不到 (6.45, 7.25, 0.0)", "classroom_2c: 共面重叠 6 处，如 [0.04343, '-/M_Print_classroom_2c', '椅子/M_Honey', [0.553, 5.458, 0.718]]", "council.json: spots:chair_president 会长的椅子 走不到 (0.0, 9.02, 0.493)", "council.json: spots:seat_w2 风纪委员周野的座位 走不到 (-1.9, 3.98, 0.48)", "council.json: spots:seat_e2 广报许一诺的座位 走不到 (-0.25, 3.98, 0.48)", "council.json: spots:seat_w3 会议桌旁的空椅子 走不到 (-2.05, 4.82, 0.48)", "council.json: spots:seat_e3 会议桌旁的空椅子 走不到 (-0.35, 4.82, 0.48)", "council.json: spots:seat_w4 书记沈知行的座位 走不到 (-1.95, 5.65, 0.48)", "council.json: spots:seat_e4 会计林小满的座位 走不到 (-0.33, 5.65, 0.48)", "council.json: spots:sofa_1 会客沙发 走不到 (2.98, 4.45, 0.42)", "council.json: spots:talk_president 会长 ChatGPT 走不到 (0.15, 7.25, 0.0)", "council.json: spots:eval 桌上的评测日程表 走不到 (0.75, 7.25, 0.0)", "council.json: spots:rose 一枝白玫瑰 走不到 (-0.72, 7.25, 0.0)", "council.json: spots:binders 历届会议记录 走不到 (-2.72, 6.75, 0.0)", "council.json: spots:trophies 奖杯柜 走不到 (2.55, 7.0, 0.0)", "council.json: spots:window 窗外的校园 走不到 (1.62, 9.45, 0.0)", "council.json: spots:flag 学生会会旗 走不到 (-2.35, 8.85, 0.0)", "council.json: spots:talk_secretary 书记沈知行 走不到 (-2.55, 5.0, 0.0)", "council.json: spots:talk_secretary 书记沈知行 离障碍太近（0.23）(-2.55, 5.0, 0.0)", "council.json: 路网 5–6 太窄：标 0.4，净 0.21", "council.json: 路网 6–7 太窄：标 0.4，净 0.45", "council: 共面重叠 1 处，如 [0.00032, '会长桌上/M_Paint', '会长桌上/M_Paint', [0.399, 7.899, 0.826]]", "council: 贴图拉伸 1 处，如 {'tag': '旗子', 'mat': 'M_Print_council', 'why': '拉伸', 'area': 0.6303, 'worst': 2.15, 'at': [-2.82, 9.35, 1.9]}", "library: 面数超了 60296", "library.json: spots:club_1 读书会的椅子 走不到 (0.342, 1.226, 3.84)", "library.json: spots:club_2 读书会的椅子 走不到 (1.958, 1.226, 3.84)", "library.json: spots:club_3 读书会的椅子 走不到 (1.075, 2.377, 3.84)", "library.json: spots:gallery_sofa 回廊尽头的单人沙发 走不到 (-10.75, 15.16, 3.82)", "library.json: spots:pick 本周推荐 走不到 (-1.75, 4.55, 0.0)", "library.json: spots:pick 本周推荐 离障碍太近（0.09）(-1.75, 4.55, 0.0)", "library.json: spots:notebook 夹满便签的笔记本 离障碍太近（0.30）(-7.95, 14.05, 0.0)", "library.json: spots:map 春季星空图：找不到鲸鱼座 走不到 (-0.6, 1.0, 3.4)", "library.json: spots:overlook 在回廊上往下看 走不到 (-2.6, 2.38, 3.4)", "library.json: spots:founder 首任馆长画像 走不到 (-10.3, 13.1, 3.4)", "library.json: spots:globe 书塔顶上的地球仪 走不到 (8.2, 8.95, 3.4)", "library.json: 路网 28–29 太窄：标 0.4，净 0.01", "library.json: 路网 32–33 太窄：标 0.4，净 0.25", "library.json: 路网 33–34 太窄：标 0.4，净 0.29", "library.json: 路网 48–49 太窄：标 0.4，净 0.03", "library: 贴图拉伸 4 处，如 {'tag': '旋梯', 'mat': 'M_Walnut', 'why': '拉伸', 'area': 10.8938, 'worst': 2100109945183.75, 'at': [8.96, 10.94, 0.11]}", "infirmary.json: spots:bed_1 1 号床 走不到 (5.17, 5.0, 0.56)", "infirmary.json: spots:whale 枕边的鲸鱼抱枕 走不到 (5.35, 4.52, 0.0)", "infirmary.json: 路网断成 2 块", "infirmary.json: 路网 5–13 太窄：标 0.4，净 0.24", "infirmary: 共面重叠 1 处，如 [0.00014, '-/M_Paint', '-/M_Paint', [6.136, 5.033, 0.708]]", "infirmary: 悬空 1 处，如 {'tag': '办公桌上', 'n': 2, 'at': [-0.46, 6.431, 1.083], 'size': [0.044, 0.056, 0.054], 'gap': 0.022}"],
+ "textures": {
+  "total_mb": 7.75,
+  "files": {
+   "books.png": {"size": [2048, 2048], "mode": "P", "kb": 262},
+   "ceil.png": {"size": [512, 512], "mode": "P", "kb": 6},
+   "floor_lib.png": {"size": [1024, 1024], "mode": "P", "kb": 129},
+   "floor_tile.png": {"size": [1024, 1024], "mode": "P", "kb": 58},
+   "floor_wood.png": {"size": [1024, 1024], "mode": "P", "kb": 71},
+   "leaf.png": {"size": [2048, 1024], "mode": "P", "kb": 422},
+   "palette.png": {"size": [512, 512], "mode": "RGB", "kb": 6},
+   "print_classroom_2c.png": {"size": [2048, 2048], "mode": "RGB", "kb": 1583},
+   "print_corridor_2f.png": {"size": [2048, 2048], "mode": "RGB", "kb": 1421},
+   "print_council.png": {"size": [2048, 2048], "mode": "RGB", "kb": 836},
+   "print_infirmary.png": {"size": [2048, 2048], "mode": "RGB", "kb": 764},
+   "print_library.png": {"size": [2048, 2048], "mode": "RGB", "kb": 949},
+   "sign.png": {"size": [1024, 512], "mode": "P", "kb": 65},
+   "stone.png": {"size": [1024, 1024], "mode": "P", "kb": 82},
+   "view.png": {"size": [2048, 1024], "mode": "RGB", "kb": 1164},
+   "wall.png": {"size": [512, 512], "mode": "P", "kb": 8},
+   "wood.png": {"size": [1024, 1024], "mode": "P", "kb": 111}
+  }
+ },
+ "rooms": {
+  "corridor_2f": {
+   "corridor_2f": {
+    "mb": 1.38,
+    "objects": 12,
+    "tris": 44800,
+    "unit": 100.0,
+    "root": ["corridor_2f"],
+    "bounds": [[-16.979, -4.019, -8.0], [46.979, 16.543, 18.979]],
+    "reimport_error_m": 1e-06,
+    "source_error_m": 5e-05,
+    "degenerate": 0,
+    "parts": {
+     "A_2CDoorL": {"tris": 488, "mats": 3},
+     "A_2CDoorR": {"tris": 488, "mats": 3},
+     "A_ClockH": {"tris": 18, "mats": 1},
+     "A_ClockM": {"tris": 18, "mats": 1},
+     "A_ClockS": {"tris": 56, "mats": 1},
+     "A_CouncilL": {"tris": 512, "mats": 2},
+     "A_CouncilR": {"tris": 512, "mats": 2},
+     "Ceiling": {"tris": 1406, "mats": 4},
+     "V_0_0": {"tris": 35283, "mats": 11},
+     "V_0_1": {"tris": 752, "mats": 2},
+     "V_0_2": {"tris": 3875, "mats": 7},
+     "V_1_1": {"tris": 1392, "mats": 8}
+    },
+    "vertex_color": {"R": [0.58, 0.58, 0.792, 1.0], "G": [0.0, 0.502], "A": [1.0, 1.0]},
+    "sway_on": ["M_Cloth", "M_Leaf", "M_Paint", "M_Print_corridor_2f"],
+    "normal_against_face": 0
+   },
+   "corridor_2f_col": {
+    "mb": 0.03,
+    "objects": 6,
+    "tris": 936,
+    "unit": 100.0,
+    "root": ["corridor_2f_col"],
+    "bounds": [[-3.2, -3.3, -6.4], [35.0, 6.0, 4.2]],
+    "reimport_error_m": 2e-06,
+    "source_error_m": 2e-06,
+    "degenerate": 0,
+    "parts": {"C_2CDoorL": 12, "C_2CDoorR": 12, "C_Ceiling": 12, "C_CouncilL": 12, "C_CouncilR": 12, "C_static": 876}
+   },
+   "layout": {
+    "counts": {"spawns": 4, "doors": 4, "spots": 19, "stands": 13, "lamps": 9, "movers": 7, "nodes": 20, "edges": 20, "look_sit_talk": 17},
+    "reachable_m2": 3.8,
+    "open_edges": [],
+    "points": {
+     "spawns": {"n": 4, "nearest_obstacle": 1.05},
+     "doors": {"n": 4, "nearest_obstacle": 0.54},
+     "spots": {"n": 19, "nearest_obstacle": 0.4},
+     "stands": {"n": 13, "nearest_obstacle": 0.36}
+    },
+    "walk_narrowest": 0.25,
+    "shut_open_edges": [],
+    "height": 6.1
+   },
+   "geometry": {
+    "pieces": 2537,
+    "coplanar": [[
+          0.00053,
+          "彩旗/M_Paint",
+          "彩旗/M_Paint",
+          [31.353, 0.601, 3.041]
+         ]],
+    "floating": [],
+    "pierce": [
+     {"a": "储物柜", "b": "柱子", "n": 1, "deep": 0.02, "at": [-2.98, 3.92, 0.06]},
+     {"a": "北窗", "b": "洗手池", "n": 5, "deep": 0.019, "at": [2.6, 3.93, 0.94]},
+     {"a": "-", "b": "南墙", "n": 10, "deep": 0.014, "at": [20.03, -0.0, 0.0]},
+     {"a": "储物柜", "b": "北窗", "n": 1, "deep": 0.013, "at": [-2.48, 3.89, 0.94]}
+    ],
+    "stretch": [],
+    "inside_out": [],
+    "sight": {
+     "rays": 147600,
+     "back": [
+      {"tag": "门后", "mat": "M_WallLilac", "obj": "V_1_1", "n": 4, "at": [14.846, -0.204, 2.243], "eye": [15.0, 1.1, 2.2]},
+      {"tag": "展示柜", "mat": "M_Paint", "obj": "V_0_0", "n": 3, "at": [13.307, 0.064, 1.45], "eye": [13.66, 0.7, 1.0]},
+      {"tag": "欢迎牌", "mat": "M_Paint", "obj": "V_0_0", "n": 3, "at": [32.586, 0.704, 0.078], "eye": [31.9, 0.95, 2.2]},
+      {"tag": "彩旗", "mat": "M_Print_corridor_2f", "obj": "V_0_0", "n": 2, "at": [31.343, 0.61, 3.018], "eye": [32.0, 3.3, 1.6]},
+      {"tag": "楼梯间", "mat": "M_FloorHall", "obj": "V_0_2", "n": 2, "at": [1.586, -0.922, 0.0], "eye": [1.05, -5.1, -0.65]},
+      {"tag": "洗手池", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [4.725, 3.543, 0.769], "eye": [5.36, 3.05, 1.0]},
+      {"tag": "楼梯间", "mat": "M_Wall", "obj": "V_0_2", "n": 1, "at": [-0.86, -0.204, 2.653], "eye": [-2.52, 0.62, 1.6]},
+      {"tag": "彩旗", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [31.345, 3.353, 2.911], "eye": [30.0, 1.05, 2.2]},
+      {"tag": "垃圾桶", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [26.037, 3.95, 0.403], "eye": [26.0, 1.9, 2.2]},
+      {"tag": "推拉门", "mat": "M_Honey", "obj": "A_2CDoorR", "n": 1, "at": [32.974, 1.805, 2.114], "eye": [32.7, 2.0, 2.2]}
+     ],
+     "void": [[
+          1.05,
+          -5.1,
+          -0.05,
+          2,
+          [-0.32, 0.63, -0.71]
+         ], [
+          1.05,
+          -5.1,
+          0.55,
+          2,
+          [-0.3, 0.52, -0.8]
+         ], [
+          1.05,
+          -5.1,
+          -0.65,
+          1,
+          [-0.55, 0.64, -0.54]
+         ]]
+    },
+    "sight_share": {"back": 0.000129, "void": 3.4e-05}
+   },
+   "ok": false,
+   "seconds": 1.3
+  },
+  "classroom_2c": {
+   "classroom_2c": {
+    "mb": 1.58,
+    "objects": 9,
+    "tris": 49986,
+    "unit": 100.0,
+    "root": ["classroom_2c"],
+    "bounds": [[-14.981, -3.644, -1.7], [20.581, 15.547, 21.981]],
+    "reimport_error_m": 1e-06,
+    "source_error_m": 5e-05,
+    "degenerate": 24,
+    "parts": {
+     "A_ClockH": {"tris": 18, "mats": 1},
+     "A_ClockM": {"tris": 18, "mats": 1},
+     "A_ClockS": {"tris": 56, "mats": 1},
+     "A_DoorL": {"tris": 488, "mats": 3},
+     "A_DoorR": {"tris": 488, "mats": 3},
+     "Ceiling": {"tris": 2876, "mats": 4},
+     "V_0_0": {"tris": 45069, "mats": 12},
+     "V_0_1": {"tris": 494, "mats": 2},
+     "V_0_2": {"tris": 479, "mats": 7}
+    },
+    "vertex_color": {"R": [0.58, 0.58, 0.812, 1.0], "G": [0.0, 0.502], "A": [1.0, 1.0]},
+    "sway_on": ["M_Cloth", "M_Leaf"],
+    "normal_against_face": 36
+   },
+   "classroom_2c_col": {
+    "mb": 0.03,
+    "objects": 4,
+    "tris": 960,
+    "unit": 100.0,
+    "root": ["classroom_2c_col"],
+    "bounds": [[-1.9, -0.3, -1.9], [7.5, 4.4, 8.2]],
+    "reimport_error_m": 1e-06,
+    "source_error_m": 0.0,
+    "degenerate": 0,
+    "parts": {"C_Ceiling": 12, "C_DoorL": 12, "C_DoorR": 12, "C_static": 924}
+   },
+   "layout": {
+    "counts": {"spawns": 1, "doors": 1, "spots": 31, "stands": 12, "lamps": 7, "movers": 5, "nodes": 13, "edges": 15, "look_sit_talk": 31},
+    "reachable_m2": 20.0,
+    "open_edges": [],
+    "points": {
+     "spawns": {"n": 1, "nearest_obstacle": 1.17},
+     "doors": {"n": 1, "nearest_obstacle": 0.9},
+     "spots": {"n": 31, "nearest_obstacle": 0.25},
+     "stands": {"n": 12, "nearest_obstacle": 0.35}
+    },
+    "walk_narrowest": 0.55,
+    "shut_open_edges": [],
+    "height": 3.32
+   },
+   "geometry": {
+    "pieces": 1681,
+    "coplanar": [[
+          0.04343,
+          "-/M_Print_classroom_2c",
+          "椅子/M_Honey",
+          [0.553, 5.458, 0.718]
+         ], [
+          0.00054,
+          "抹布架/M_Honey",
+          "抹布架/M_Honey",
+          [0.954, 7.998, 0.587]
+         ], [
+          0.00047,
+          "格子柜/M_Paint",
+          "格子柜/M_Paint",
+          [-1.332, 5.623, 0.17]
+         ], [
+          0.00025,
+          "桌面-Claude/M_Paint",
+          "桌面-Claude/M_Paint",
+          [2.414, 7.312, 0.718]
+         ], [
+          0.00019,
+          "桌面-温度/M_Paint",
+          "桌面-温度/M_Paint",
+          [4.824, 4.148, 0.718]
+         ], [
+          0.00019,
+          "桌面-常识/M_Paint",
+          "桌面-常识/M_Paint",
+          [2.453, 2.525, 0.718]
+         ]],
+    "floating": [],
+    "pierce": [
+     {"a": "墙", "b": "黑板", "n": 3, "deep": 0.016, "at": [7.3, 2.01, 0.94]},
+     {"a": "墙", "b": "讲台", "n": 1, "deep": 0.014, "at": [7.3, 1.58, 0.0]}
+    ],
+    "stretch": [],
+    "inside_out": [],
+    "sight": {
+     "rays": 108000,
+     "back": [
+      {"tag": "鱼缸", "mat": "M_Paint", "obj": "V_0_0", "n": 4, "at": [-1.585, 2.98, 1.123], "eye": [-0.75, 3.42, 1.0]},
+      {"tag": "墙", "mat": "M_Paint", "obj": "V_0_0", "n": 4, "at": [1.896, -0.07, 2.785], "eye": [0.0, -1.0, 1.6]},
+      {"tag": "桌面-温度", "mat": "M_Paint", "obj": "V_0_0", "n": 3, "at": [4.951, 3.441, 0.553], "eye": [5.45, 4.0, 1.0]},
+      {"tag": "名牌", "mat": "M_Print_classroom_2c", "obj": "V_0_0", "n": 3, "at": [1.382, 3.613, 0.792], "eye": [0.72, 4.72, 1.6]},
+      {"tag": "桌面-DeepSeek", "mat": "M_Paint", "obj": "V_0_0", "n": 2, "at": [1.212, 3.446, 0.605], "eye": [-0.75, 5.0, 1.0]},
+      {"tag": "椅子", "mat": "M_Honey", "obj": "V_0_0", "n": 2, "at": [1.734, 3.793, 0.605], "eye": [1.72, 7.55, 2.2]},
+      {"tag": "推拉门", "mat": "M_Honey", "obj": "V_0_0", "n": 1, "at": [5.076, -0.246, 2.024], "eye": [6.55, 1.05, 2.2]},
+      {"tag": "柜顶", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [-1.596, 5.528, 1.085], "eye": [-0.75, 5.0, 1.6]},
+      {"tag": "抹布架", "mat": "M_Cloth", "obj": "V_0_0", "n": 1, "at": [0.802, 7.883, 0.464], "eye": [-0.72, 7.35, 2.2]},
+      {"tag": "-", "mat": "M_Birch", "obj": "V_0_0", "n": 1, "at": [3.632, 0.322, 0.618], "eye": [5.3, 1.15, 2.2]},
+      {"tag": "桌面-权重", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [3.618, 2.344, 1.071], "eye": [2.4, 3.1, 1.0]}
+     ],
+     "void": []
+    },
+    "sight_share": {"back": 0.000213, "void": 0.0}
+   },
+   "ok": false,
+   "seconds": 1.3
+  },
+  "council": {
+   "council": {
+    "mb": 1.4,
+    "objects": 9,
+    "tris": 44881,
+    "unit": 100.0,
+    "root": ["council"],
+    "bounds": [[-15.981, -3.644, -1.7], [15.981, 15.547, 23.981]],
+    "reimport_error_m": 1e-06,
+    "source_error_m": 5e-05,
+    "degenerate": 0,
+    "parts": {
+     "A_ClockH": {"tris": 18, "mats": 1},
+     "A_ClockM": {"tris": 18, "mats": 1},
+     "A_ClockS": {"tris": 56, "mats": 1},
+     "A_DoorL": {"tris": 512, "mats": 2},
+     "A_DoorR": {"tris": 512, "mats": 2},
+     "Ceiling": {"tris": 666, "mats": 3},
+     "V_0_0": {"tris": 42165, "mats": 12},
+     "V_0_1": {"tris": 470, "mats": 2},
+     "V_0_2": {"tris": 464, "mats": 7}
+    },
+    "vertex_color": {"R": [0.58, 0.58, 0.808, 1.0], "G": [0.0, 0.6], "A": [1.0, 1.0]},
+    "sway_on": ["M_Cloth", "M_Leaf", "M_Print_council"],
+    "normal_against_face": 0
+   },
+   "council_col": {
+    "mb": 0.03,
+    "objects": 4,
+    "tris": 720,
+    "unit": 100.0,
+    "root": ["council_col"],
+    "bounds": [[-3.7, -0.3, -1.9], [3.7, 4.5, 10.2]],
+    "reimport_error_m": 1e-06,
+    "source_error_m": 0.0,
+    "degenerate": 0,
+    "parts": {"C_Ceiling": 12, "C_DoorL": 12, "C_DoorR": 12, "C_static": 684}
+   },
+   "layout": {
+    "counts": {"spawns": 1, "doors": 1, "spots": 26, "stands": 8, "lamps": 9, "movers": 5, "nodes": 16, "edges": 15, "look_sit_talk": 24},
+    "reachable_m2": 11.9,
+    "open_edges": [],
+    "points": {
+     "spawns": {"n": 1, "nearest_obstacle": 1.27},
+     "doors": {"n": 1, "nearest_obstacle": 0.95},
+     "spots": {"n": 26, "nearest_obstacle": 0.23},
+     "stands": {"n": 8, "nearest_obstacle": 0.29}
+    },
+    "walk_narrowest": 0.21,
+    "shut_open_edges": [],
+    "height": 3.42
+   },
+   "geometry": {
+    "pieces": 1493,
+    "coplanar": [[
+          0.00032,
+          "会长桌上/M_Paint",
+          "会长桌上/M_Paint",
+          [0.399, 7.899, 0.826]
+         ]],
+    "floating": [],
+    "pierce": [],
+    "stretch": [
+     {"tag": "旗子", "mat": "M_Print_council", "why": "拉伸", "area": 0.6303, "worst": 2.15, "at": [-2.82, 9.35, 1.9]}
+    ],
+    "inside_out": [],
+    "sight": {
+     "rays": 111600,
+     "back": [
+      {"tag": "会长桌", "mat": "M_Walnut", "obj": "V_0_0", "n": 4, "at": [-0.895, 7.804, 0.072], "eye": [0.15, 7.25, 1.6]},
+      {"tag": "-", "mat": "M_Walnut", "obj": "V_0_0", "n": 3, "at": [3.066, 6.018, 0.93], "eye": [1.6, 2.3, 1.0]},
+      {"tag": "开放架", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [-3.422, 6.266, 1.401], "eye": [0.15, 7.25, 1.0]},
+      {"tag": "文件柜上", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [3.278, 1.735, 1.442], "eye": [2.35, 1.12, 2.2]},
+      {"tag": "窗台", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [1.99, 9.964, 0.879], "eye": [1.62, 9.45, 1.0]},
+      {"tag": "-", "mat": "M_Sign", "obj": "V_0_0", "n": 1, "at": [-3.23, 8.467, 0.958], "eye": [-2.35, 8.85, 1.6]}
+     ],
+     "void": []
+    },
+    "sight_share": {"back": 9.9e-05, "void": 0.0}
+   },
+   "ok": false,
+   "seconds": 1.5
+  },
+  "library": {
+   "library": {
+    "mb": 2.01,
+    "objects": 10,
+    "tris": 60296,
+    "unit": 100.0,
+    "root": ["library"],
+    "bounds": [[-29.967, -6.591, -1.7], [29.967, 26.309, 39.967]],
+    "reimport_error_m": 2e-06,
+    "source_error_m": 4.8e-05,
+    "degenerate": 0,
+    "parts": {
+     "A_ClockH": {"tris": 18, "mats": 1},
+     "A_ClockM": {"tris": 18, "mats": 1},
+     "A_ClockS": {"tris": 56, "mats": 1},
+     "A_DoorL": {"tris": 472, "mats": 2},
+     "A_DoorR": {"tris": 472, "mats": 2},
+     "Ceiling": {"tris": 2562, "mats": 4},
+     "V_0_0": {"tris": 39189, "mats": 11},
+     "V_0_1": {"tris": 992, "mats": 3},
+     "V_0_2": {"tris": 461, "mats": 7},
+     "V_1_0": {"tris": 16056, "mats": 8}
+    },
+    "vertex_color": {"R": [0.58, 0.58, 0.831, 1.0], "G": [0.0, 0.502], "A": [1.0, 1.0]},
+    "sway_on": ["M_Leaf"],
+    "normal_against_face": 0
+   },
+   "library_col": {
+    "mb": 0.06,
+    "objects": 4,
+    "tris": 2660,
+    "unit": 100.0,
+    "root": ["library_col"],
+    "bounds": [[-12.35, -0.3, -1.9], [12.35, 8.2, 16.4]],
+    "reimport_error_m": 1e-06,
+    "source_error_m": 0.0,
+    "degenerate": 0,
+    "parts": {"C_Ceiling": 12, "C_DoorL": 12, "C_DoorR": 12, "C_static": 2624}
+   },
+   "layout": {
+    "counts": {"spawns": 1, "doors": 1, "spots": 56, "stands": 12, "lamps": 16, "movers": 5, "nodes": 54, "edges": 60, "look_sit_talk": 54},
+    "reachable_m2": 184.3,
+    "open_edges": [],
+    "points": {
+     "spawns": {"n": 1, "nearest_obstacle": 1.41},
+     "doors": {"n": 1, "nearest_obstacle": 1.0},
+     "spots": {"n": 56, "nearest_obstacle": 0.09},
+     "stands": {"n": 12, "nearest_obstacle": 0.25}
+    },
+    "walk_narrowest": 0.01,
+    "shut_open_edges": [],
+    "height": 7.12
+   },
+   "geometry": {
+    "pieces": 4676,
+    "coplanar": [],
+    "floating": [],
+    "pierce": [
+     {"a": "壁架", "b": "梯子", "n": 3, "deep": 0.051, "at": [-11.75, 9.71, 2.46]},
+     {"a": "书塔", "b": "地球仪", "n": 1, "deep": 0.044, "at": [6.6, 10.6, 5.5]},
+     {"a": "旋梯", "b": "旋梯书格", "n": 34, "deep": 0.033, "at": [8.5, 12.0, 0.29]},
+     {"a": "栏杆", "b": "栏杆花", "n": 10, "deep": 0.014, "at": [-9.36, 11.42, 3.48]}
+    ],
+    "stretch": [
+     {"tag": "旋梯", "mat": "M_Walnut", "why": "拉伸", "area": 10.8938, "worst": 2100109945183.75, "at": [8.96, 10.94, 0.11]},
+     {"tag": "绿罩台灯", "mat": "M_Sign", "why": "拉伸", "area": 0.4144, "worst": 1.83, "at": [-3.45, 5.22, 1.02]},
+     {"tag": "书塔", "mat": "M_Walnut", "why": "拉伸", "area": 0.226, "worst": 1.65, "at": [7.52, 10.94, 5.43]},
+     {"tag": "圆桌", "mat": "M_Walnut", "why": "拉伸", "area": 0.1371, "worst": 1.7, "at": [1.19, 1.53, 3.75]}
+    ],
+    "inside_out": [],
+    "sight": {
+     "rays": 262800,
+     "back": [
+      {"tag": "旋梯", "mat": "M_Paint", "obj": "V_1_0", "n": 8, "at": [5.667, 9.864, 2.56], "eye": [5.21, 11.34, 3.07]},
+      {"tag": "墙", "mat": "M_Paint", "obj": "V_0_0", "n": 7, "at": [-0.006, 16.35, 0.966], "eye": [1.05, 15.25, 2.2]},
+      {"tag": "书架", "mat": "M_Books", "obj": "V_0_0", "n": 6, "at": [5.452, 4.593, 2.157], "eye": [8.2, 8.95, 4.4]},
+      {"tag": "木椅", "mat": "M_Walnut", "obj": "V_1_0", "n": 6, "at": [1.221, 2.219, 3.84], "eye": [0.0, 9.7, 1.0]},
+      {"tag": "木椅", "mat": "M_Walnut", "obj": "V_0_0", "n": 4, "at": [-1.627, 7.624, 0.392], "eye": [0.0, 3.5, 1.0]},
+      {"tag": "旋梯书格", "mat": "M_Walnut", "obj": "V_1_0", "n": 4, "at": [7.482, 12.752, 0.438], "eye": [6.6, 13.75, 1.6]},
+      {"tag": "旋梯书格", "mat": "M_Paint", "obj": "V_1_0", "n": 4, "at": [4.496, 10.994, 0.386], "eye": [8.9, 12.3, 1.0]},
+      {"tag": "旋梯", "mat": "M_Walnut", "obj": "V_1_0", "n": 2, "at": [6.238, 9.507, 3.245], "eye": [0.0, 13.55, 1.0]},
+      {"tag": "壁架", "mat": "M_Books", "obj": "V_1_0", "n": 1, "at": [-11.788, 13.725, 3.674], "eye": [4.72, 4.4, 2.2]},
+      {"tag": "回廊", "mat": "M_Walnut", "obj": "V_1_0", "n": 1, "at": [6.603, 8.187, 3.17], "eye": [4.72, 7.45, 2.2]},
+      {"tag": "书塔", "mat": "M_Books", "obj": "V_1_0", "n": 1, "at": [7.513, 10.561, 3.873], "eye": [7.4, 8.93, 5.0]}
+     ],
+     "void": []
+    },
+    "sight_share": {"back": 0.000167, "void": 0.0}
+   },
+   "ok": false,
+   "seconds": 2.3
+  },
+  "infirmary": {
+   "infirmary": {
+    "mb": 1.34,
+    "objects": 9,
+    "tris": 42944,
+    "unit": 100.0,
+    "root": ["infirmary"],
+    "bounds": [[-14.981, -3.644, -1.7], [19.981, 15.547, 20.981]],
+    "reimport_error_m": 1e-06,
+    "source_error_m": 5e-05,
+    "degenerate": 0,
+    "parts": {
+     "A_ClockH": {"tris": 18, "mats": 1},
+     "A_ClockM": {"tris": 18, "mats": 1},
+     "A_ClockS": {"tris": 56, "mats": 1},
+     "A_DoorL": {"tris": 488, "mats": 3},
+     "A_DoorR": {"tris": 488, "mats": 3},
+     "Ceiling": {"tris": 624, "mats": 3},
+     "V_0_0": {"tris": 39913, "mats": 9},
+     "V_0_1": {"tris": 908, "mats": 3},
+     "V_0_2": {"tris": 431, "mats": 7}
+    },
+    "vertex_color": {"R": [0.58, 0.58, 0.761, 1.0], "G": [0.0, 0.502], "A": [1.0, 1.0]},
+    "sway_on": ["M_Cloth", "M_Leaf"],
+    "normal_against_face": 0
+   },
+   "infirmary_col": {
+    "mb": 0.02,
+    "objects": 4,
+    "tris": 552,
+    "unit": 100.0,
+    "root": ["infirmary_col"],
+    "bounds": [[-2.4, -0.3, -1.9], [7.0, 4.4, 7.2]],
+    "reimport_error_m": 0.0,
+    "source_error_m": 0.0,
+    "degenerate": 0,
+    "parts": {"C_Ceiling": 12, "C_DoorL": 12, "C_DoorR": 12, "C_static": 516}
+   },
+   "layout": {
+    "counts": {"spawns": 1, "doors": 1, "spots": 20, "stands": 7, "lamps": 7, "movers": 5, "nodes": 14, "edges": 15, "look_sit_talk": 19},
+    "reachable_m2": 26.8,
+    "open_edges": [],
+    "points": {
+     "spawns": {"n": 1, "nearest_obstacle": 1.17},
+     "doors": {"n": 1, "nearest_obstacle": 0.85},
+     "spots": {"n": 20, "nearest_obstacle": 0.31},
+     "stands": {"n": 7, "nearest_obstacle": 0.43}
+    },
+    "walk_narrowest": 0.24,
+    "shut_open_edges": [],
+    "height": 3.32
+   },
+   "geometry": {
+    "pieces": 1247,
+    "coplanar": [[
+          0.00014,
+          "-/M_Paint",
+          "-/M_Paint",
+          [6.136, 5.033, 0.708]
+         ]],
+    "floating": [
+     {"tag": "办公桌上", "n": 2, "at": [-0.46, 6.431, 1.083], "size": [0.044, 0.056, 0.054], "gap": 0.022}
+    ],
+    "pierce": [
+     {"a": "帘轨", "b": "窗帘", "n": 1, "deep": 0.024, "at": [4.42, 1.8, 2.31]}
+    ],
+    "stretch": [],
+    "inside_out": [],
+    "sight": {
+     "rays": 100800,
+     "back": [
+      {"tag": "窗帘", "mat": "M_Cloth", "obj": "V_0_0", "n": 6, "at": [4.391, 6.202, 2.103], "eye": [2.36, 1.05, 2.2]},
+      {"tag": "-", "mat": "M_Paint", "obj": "V_0_0", "n": 5, "at": [-1.79, 3.462, 1.421], "eye": [-1.35, 4.12, 1.0]},
+      {"tag": "病床", "mat": "M_Cloth", "obj": "V_0_0", "n": 3, "at": [6.115, 4.891, 0.472], "eye": [5.35, 4.52, 1.0]},
+      {"tag": "推车", "mat": "M_Print_infirmary", "obj": "V_0_0", "n": 1, "at": [3.764, 5.081, 0.898], "eye": [3.3, 3.2, 1.0]},
+      {"tag": "垃圾桶", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [-1.446, 0.06, 0.474], "eye": [4.0, 4.55, 2.2]},
+      {"tag": "药品", "mat": "M_Paint", "obj": "V_0_0", "n": 1, "at": [-1.958, 3.747, 1.269], "eye": [-1.1, 4.4, 1.0]}
+     ],
+     "void": []
+    },
+    "sight_share": {"back": 0.000169, "void": 0.0}
+   },
+   "ok": false,
+   "seconds": 1.3
+  }
+ }
+}

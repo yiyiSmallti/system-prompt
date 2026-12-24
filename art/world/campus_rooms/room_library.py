@@ -12,9 +12,12 @@ TABLES = ((-2.75, 5.2), (-2.75, 8.2), (-2.75, 11.2), (2.75, 5.2), (2.75, 8.2))
 WROWS = ((11.9, 'call2', 'call3'), (10.0, 'call5', 'call4'), (8.1, 'call1', 'call0'), (6.2, 'call7', 'call6'), (4.3, 'call9', 'call10'))
 SUN = (-.38, .60, .70)
 CAMS = [('进门', (0, .9, 1.6), (.4, 9.5, 2.35), 78), ('大厅和旋梯', (-1.0, 6.7, 1.6), (6.2, 11.0, 2.3), 74), ('Claude 的窗边', (-5.4, 13.2, 1.6), (-7.5, 16.0, 1.15), 72), ('书架之间', (-10.6, 9.05, 1.6), (-4.0, 9.05, 1.5), 66),
-        ('借阅台', (.3, 1.9, 1.6), (4.4, 1.35, 1.2), 72), ('回廊俯瞰', (-8.7, 2.2, 5.0), (3.4, 10.4, 1.3), 76), ('旋梯上', (8.0, 9.35, 1.75), (7.4, 13.0, 2.7), 82), ('沙发角', (7.9, 13.3, 1.6), (11.6, 14.9, 1.0), 74),
+        ('借阅台', (-.6, 2.0, 1.6), (4.2, 1.3, 1.1), 72), ('回廊俯瞰', (-8.7, 2.2, 5.0), (3.4, 10.4, 1.3), 76), ('旋梯上', (8.0, 9.35, 1.75), (7.4, 13.0, 2.7), 82), ('沙发角', (7.9, 13.3, 1.6), (11.6, 14.9, 1.0), 74),
         ('卡片柜', (-2.3, 3.4, 1.6), (-5.3, .1, 1.15), 70), ('窗前往回看', (.6, 14.6, 1.6), (-.6, 2.0, 3.0), 78), ('二楼读书会', (-2.9, 1.9, 5.0), (2.6, .3, 4.5), 74), ('窗边长椅', (-1.2, 12.9, 1.6), (-4.6, 16.0, 1.6), 74)]
 TOP = (0, 8.0)
+WIDE = 30
+BEST = (0, 1, 2, 3, 5, 7, 9, 10)
+DUSK = (0, 5)
 
 
 def build(g):
@@ -94,11 +97,11 @@ def arch_window(g, cx):
 def shell(g):
     with g.tag('地面'):
         for a, b in ((X0, -5), (-5, 4.4), (4.4, X1)):
-            g.patch((a, 0, 0), (1, 0, 0), (0, 1, 0), b - a, 16, 'FloorLib', tol=.045, step=.14, cap=640, uv0=(a, 0))
+            g.patch((a, 0, 0), (1, 0, 0), (0, 1, 0), b - a, 16, 'FloorLib', tol=.055, step=.16, cap=560, uv0=(a, 0))
     g.solid(X0 - .3, X1 + .3, Y0 - .2, Y1 + .4, -.3, 0)
     zs = GZ - GT
-    kw = dict(low='Walnut', lowh=.94, skirt='Walnut', sh=.15, rail='Walnut', tol=.045, step=.14)
-    up = dict(skirt='Walnut', sh=.15, tol=.045, step=.14)
+    kw = dict(low='Walnut', lowh=.94, skirt='Walnut', sh=.15, rail='Walnut', tol=.055, step=.16)
+    up = dict(skirt='Walnut', sh=.15, tol=.055, step=.16)
     with g.tag('墙'):
         with side(g, 'N', Y1) as w:
             wall(g, -GX, GX, H, holes=[(c - HW, c + HW, SILL, SPR + HW) for c in WIN], T=TN, cap=480, ext=(False, False), **kw)
@@ -128,7 +131,7 @@ def shell(g):
             with side(g, k, x) as w:
                 wall(g, *w.r(Y0, Y1), zs, cap=220, **kw)
                 wall(g, *w.r(Y0, Y1), H, z0=GZ, cap=180, **up)
-    ceiling(g, X0, X1, Y0, Y1, H, cap=320, tol=.05, step=.25)
+    ceiling(g, X0, X1, Y0, Y1, H, cap=220, tol=.075, step=.36)
     for x in (-9.0, -5.4, -1.8, 1.8, 5.4, 9.0):
         beam(g, x - .13, x + .13, 0, 16, H, .32, mat='Walnut')
     for y in (4.0, 8.0, 12.0):
@@ -179,6 +182,8 @@ def lip(g, L):
     g.box(0, L, -.055, .02, GZ - GT - .05, GZ + .012, 'Walnut', b=.010, skip='blr', grain='x', cut=c)
     g.box(0, L, -.085, -.05, GZ - .085, GZ - .020, 'Walnut', b=.012, skip='blr', grain='x')
     g.box(0, L, -.075, -.05, GZ - GT - .02, GZ - GT + .020, 'Walnut', b=.010, skip='blr', grain='x')
+    z = GZ - GT
+    g.quad((L, .02, z - .05), (0, .02, z - .05), (0, .02, z + .002), (L, .02, z + .002), 'Walnut')      # 站在回廊底下看得见的内侧
 
 
 def gallery(g):
@@ -272,17 +277,17 @@ def spiral(g):
                             z = .10 + j * .36
                             if j < n:
                                 g.quad((a, -yf, z), (b, -yf, z), (b, -yf + .20, z), (a, -yf + .20, z), 'Walnut', n=(0, 0, 1), uv=((0, 0), (fw, 0), (fw, .2), (0, .2)))
-                                g.bookrow(a + .03, b - .025, -yf + .025, z, rows=(0, 1, 2, 3), h=(.20, .29), depth=.15, group=(4, 8), maxh=.32, gap=.12)
+                                g.bookrow(a + .014, b - .015, -yf + .025, z, rows=(0, 1, 2, 3), h=(.20, .29), depth=.15, group=(4, 8), maxh=.32, gap=.12)
                             if j:
                                 g.box(a, b, -yf, -yf + .20, z - .022, z - (.0005 if j == n else 0), 'Walnut', b=0, skip='lrub', grain='x')
                     else:
                         zn = 0
                     g.emit([(a, -yf, zn), (b, -yf, zn), (b, -yf, zt + RS + .01), (a, -yf, max(zt, zn) + .01)], [(0, 1, 2), (0, 2, 3)], 'Walnut', [(0, -1, 0)] * 4, UV=[(a, zn), (b, zn), (b, zt + RS), (a, zt)])
                     if i > 1:
-                        g.box(a - .016, a + .016, -yf - .012, -yf + .04, 0, max(.05, zt + .02), 'Walnut', b=0, skip='udb', grain='z')
+                        g.box(a - .016, a + .016, -yf - .012, -yf + .19, 0, max(.05, zt + .02), 'Walnut', b=0, skip='udb', grain='z')
             zt = K * RS - .18
             with g.at(rz=K * DA), g.at(rz=180):
-                g.box(-RO, -RI + .04, -.035, 0, 0, zt, 'Walnut', b=.004, skip='budr', grain='z')
+                g.box(-RO, -RI + .04, -.035, 0, 0, zt, 'Walnut', b=.004, skip='udr', grain='z')
                 g.frame(-RO + .06, -RI - .02, .16, zt - .10, -.055, -.034, .06, 'Walnut', b=.007)
                 g.art('tower', -(RO + RI) / 2 + .02, 1.52, -.0375, w=.92)
                 g.frame(-(RO + RI) / 2 + .02 - .475, -(RO + RI) / 2 + .02 + .475, 1.52 - .168, 1.52 + .168, -.046, -.034, .018, 'brass', b=.003)
@@ -310,16 +315,16 @@ def tower(g):
             g.lathe([(.74, z - .026), (rv, z - .026), (rv, z), (.74, z)], 'Walnut', n=N, smooth=10)
         for k in range(N):
             with g.at(rz=360 / N * k):
-                g.box(rv - .050, rv + .008, -.018, .018, .10, top, 'Walnut', b=0, skip='udl', grain='z')
+                g.box(rv - .160, rv + .008, -.018, .018, .10, top, 'Walnut', b=0, skip='udl', grain='z')
             with g.at(rz=360 / N * (k + .5) + 90):
                 th = 360 / N * k
                 for j in range(LV):
                     if th < 170 and .12 + (j + 1) * DZ < th / DA * RS:
                         continue
-                    g.bookrow(-fw / 2 + .030, fw / 2 - .025, -TR + .022, .12 + j * DZ, rows=((0, 1, 2, 3), (1, 3), (0, 2))[(j + k) % 3], h=(.21, .33), depth=.14, group=(4, 8), gap=.10, maxh=.345, top=j < 4 or j > 9, loose=.05)
+                    g.bookrow(-fw / 2 + .013, fw / 2 - .014, -TR + .022, .12 + j * DZ, rows=((0, 1, 2, 3), (1, 3), (0, 2))[(j + k) % 3], h=(.21, .33), depth=.14, group=(4, 8), gap=.10, maxh=.345, loose=.05)
         g.lathe([(rv - .02, top), (rv + .035, top + .03), (rv + .045, top + .09), (rv + .10, top + .14), (rv + .10, top + .18), (0, top + .18)], 'Walnut', n=N, smooth=10)
         with g.at(0, 0, top + .18, rz=200):
-            globe(g, r=.32, h=.15)
+            globe(g, r=.32, h=.215)
 
 
 # ---------------------------------------------------------------- 大厅
@@ -388,7 +393,7 @@ def tabletop(g, t):
         with g.at(.44, .22, 0):
             pens(g, 5, mat='sage')
     elif t == 2:
-        g.flat('news', -.95, -.30, 0, rz=3)
+        g.flat('news', -1.10, -.24, 0, rz=3)
         with g.at(.05, .16, 0, rz=-30):
             g.bookstack(3, rows=(1, 2, 3))
         pages(g, 'open1', .98, -.30, -5)
@@ -529,10 +534,10 @@ def south(g):
         for i, x in enumerate((8.6, 10.6)):
             with g.at(w.x(x), -.42, 0):
                 carrel(g, i)
-    with g.at(7.1, .45, 0) if False else g.at(6.72, .42, 0):
+    with g.at(6.72, .42, 0):
         ficus(g, 1.75, .18, 'potw', trunks=3, n=22)
     # 本周推荐
-    with g.at(1.30, 4.05, 0) if False else g.at(-2.2, 3.72, 0, rz=180 - 18):
+    with g.at(-2.2, 3.72, 0, rz=180 - 18):
         easel(g, 'pick')
 
 
@@ -557,10 +562,10 @@ def carrel(g, i):
         g.box(-W / 2, W / 2, -D / 2, D / 2, HH - .034, HH, 'Honey', b=.007, skip='lr', grain='x')
         for sx in (-1, 1):
             x = sx * (W / 2 + .013)
-            g.panel([(-.0, 0), (.0, 0)], 0, 1, 'Walnut') if False else g.box(x - .013, x + .013, -D / 2 - .03, D / 2 + .07, 0, 1.24, 'Walnut', b=.005, skip='d', grain='z')
+            g.box(x - .013, x + .013, -D / 2 - .03, D / 2 + .07, 0, 1.24, 'Walnut', b=.005, skip='d', grain='z')
         g.box(-W / 2, W / 2, D / 2 + .02, D / 2 + .05, HH, 1.24, 'Walnut', b=.004, skip='lrd', grain='x')
         g.box(-W / 2, W / 2, D / 2 - .16, D / 2 + .02, 1.06, 1.08, 'Walnut', b=.004, skip='lrb', grain='x')
-        g.bookrow(-W / 2 + .03, W / 2 - .1, D / 2 - .13, 1.08, rows=(0, 1, 2, 3), h=(.18, .25), depth=.13, loose=.3)
+        g.bookrow(-W / 2 + .03, W / 2 - .1, D / 2 - .13, 1.08, rows=(0, 1, 2, 3), h=(.18, .25), depth=.13, loose=.3, back=True)
         with g.at(z=HH + .0005):
             if i != 1:
                 with g.at(-.40, .12, 0):
@@ -617,7 +622,7 @@ def north(g):
             windowseat(g, 2.2, 'velvet', ((.88, 'sky2', -12),), 'window_b')
         with g.at(7.2, -.19, 0):
             wallcase(g, 2.2, .34, .88, n=2, levels=2, crown=False, topmax=9)
-            with g.tag('窗下矮柜上'), g.at(z=.881):
+            with g.tag('窗下矮柜上'), g.at(y=-.075, z=.881):
                 with g.at(-.78, 0, 0):
                     fern(g, .10, .13, 'terracotta', 8, .30)
                 with g.at(-.20, 0, 0, rz=10):
@@ -651,7 +656,7 @@ def north(g):
             with g.at(-.06, -.16, .0035, rz=60, ry=90):
                 g.lathe([(.0040, 0), (.0042, .13), (.0012, .155), (0, .157)], 'claude', n=5)
         g.lamp((0, 0, 1.6), '#FFDFB0', 3.0)
-    with g.at(-6.42, 14.28, 0, rz=-58) if False else g.at(-6.50, 14.40, 0, rz=74 + 180 - 180):
+    with g.at(-6.50, 14.40, 0, rz=74):
         wood_chair(g, pad='orange')
         g.spot('claude_side', 'sit', 'Claude 对面的椅子', (0, 0, .465), (0, -1, 0))
     with g.tag('Claude 的书包'), g.at(-6.02, 15.30, .275, rz=-14):
@@ -670,7 +675,6 @@ def north(g):
                             g.bookstack(2 + i % 3, rows=(1, 2, 3), turn=4)
                         else:                                           # 立在小架上的一本
                             with g.at(rx=-16):
-                                g.book_block(-.012, .012, -.0, .004, .235, .165, (1, *BOOKS[1][3 + i])) if False else None
                                 g.box(-.080, .080, -.010, .010, .006, .236, ('carpetg', 'claude', 'navy2')[i // 2], b=.003, skip='')
                                 g.box(-.055, .055, -.0118, -.010, .150, .195, 'goldl', b=0, skip='b')
                                 g.box(-.040, .040, -.0118, -.010, .060, .068, 'goldl', b=0, skip='b')
@@ -707,7 +711,7 @@ def nook(g):
             pages(g, 'open1', .10, -.06, -8, w=.36)
             with g.at(.40, .10, 0):
                 cup(g, 'white', 'brown', 'carpetg')
-    with g.at(8.42, 14.62, 0, rz=100) if False else g.at(8.55, 13.35, 0, rz=112):
+    with g.at(8.55, 13.35, 0, rz=112):
         sofa(g, .88, .80, 'sage', 'mint2', 1, arm=.13, back=.80, cush=((0, 'cheese'),))
         g.spot('sofa_5', 'sit', '单人沙发', (0, -.06, .42), (0, -1, 0))
     with side(g, 'E', X1) as w:
@@ -730,16 +734,16 @@ def nook(g):
 # ---------------------------------------------------------------- 二层
 def upstairs(g):
     with g.into('V_1_0'):
-        kw = dict(d=.32, h=2.45, levels=6, group=(8, 15), topmax=1.75)
+        kw = dict(d=.32, h=2.45, levels=6, group=(8, 15), topmax=1.9)
         with side(g, 'W', X0) as w, g.at(z=GZ):
             for y in (4.75, 8.95, 13.15):
                 with g.at(w.x(y), -.17, 0):
                     wallcase(g, 3.8, n=3, **kw)
             with g.tag('挂画'):
-                g.framed('port0', w.x(4.75), 3.02, w=.58, fw=.040, mat='Walnut')
-                g.framed('port2', w.x(8.95), 3.02, w=.92, fw=.040, mat='Walnut')
-                g.framed('port1', w.x(13.15), 3.02, w=.58, fw=.040, mat='Walnut')
-            with g.at(w.x(9.9), -.70, 0):
+                g.framed('port0', w.x(4.75), 2.95, w=.54, fw=.036, mat='Walnut')
+                g.framed('port2', w.x(8.95), 2.95, w=.92, fw=.036, mat='Walnut')
+                g.framed('port1', w.x(13.15), 2.95, w=.54, fw=.036, mat='Walnut')
+            with g.at(w.x(9.9), -.90, 0):
                 ladder(g, 2.55, lean=10)
                 g.solid(-.26, .26, -.06, .5, 0, 2.2)
         with side(g, 'E', X1) as w, g.at(z=GZ):
@@ -747,7 +751,7 @@ def upstairs(g):
                 with g.at(w.x(y), -.17, 0):
                     wallcase(g, 3.8, n=3, **kw)
             with g.tag('挂画'):
-                g.framed('port3', w.x(8.95), 3.02, w=.92, fw=.040, mat='Walnut')
+                g.framed('port3', w.x(8.95), 2.95, w=.92, fw=.036, mat='Walnut')
         with side(g, 'S', Y0) as w, g.at(z=GZ):
             for x in (-9.55, -5.45, 5.45, 9.55):
                 with g.at(w.x(x), -.17, 0):
@@ -773,7 +777,7 @@ def upstairs(g):
                     cup(g, 'white', 'brown', 'orange')
             for i, a in enumerate((200, 340, 95)):
                 x, y = math.cos(math.radians(a)) * .86, math.sin(math.radians(a)) * .86
-                with g.at(x, y, 0, rz=a - 90 + (6, -5, 10)[i] + 180 - 180):
+                with g.at(x, y, 0, rz=a - 90 + (6, -5, 10)[i]):
                     wood_chair(g, lo=True)
                     g.spot(f'club_{i + 1}', 'sit', '读书会的椅子', (0, 0, .44), (0, -1, 0))
         # 回廊西头的单人沙发
@@ -784,6 +788,9 @@ def upstairs(g):
             for x, y, rz in ((-GX, 6.2, 90), (-GX, 11.6, 90), (-4.0, GY, 180), (4.0, GY, 180), (GX, 12.8, -90)):
                 with g.at(x, y, GZ + .10, rz=rz), g.at(0, -.18, 0):
                     g.box(-.24, .24, -.085, .085, 0, .15, 'terracotta', b=.012, skip='')
+                    for q in (-.17, .17):                                 # 铁托架，钩在栏杆的下横档上
+                        g.box(q - .012, q + .012, -.075, .238, -.016, .0005, 'noir', b=0)
+                        g.box(q - .012, q + .012, .2225, .238, .0005, .024, 'noir', b=0, skip='d')
                     g.quad((-.225, -.07, .1525), (.225, -.07, .1525), (.225, .07, .1525), (-.225, .07, .1525), 'soil', n=(0, 0, 1), t=.4)
                     for q in (-.14, .0, .14):
                         with g.at(q, 0, .13, rz=q * 300):
@@ -822,7 +829,7 @@ def layout(g):
                           ((10.35, 7.6, GZ), (1, 0, 0), 'stand', 'student'), ((-6.3, 1.0, GZ), (0, -1, 0), 'stand', 'student'), ((4.6, 2.36, GZ), (0, 1, 0), 'lean', 'student'), ((.75, 4.2, 0), (-1, .3, 0), 'chat', 'student')):
         g.stand(p, f, ps, who)
     N = {'porch': (0, -1.0), 'door': (0, .9), 'h1': (0, 3.5), 'h2': (0, 6.7), 'h3': (0, 9.7), 'h4': (0, 12.75), 'desk': (1.9, 2.0), 's1': (-2.6, 2.05), 's2': (-6.2, 2.05), 's3': (-10.7, 2.05), 'w1': (-10.7, 5.25), 'w2': (-10.7, 7.15), 'w3': (-10.7, 9.05), 'w4': (-10.7, 10.95), 'w5': (-10.7, 13.3),
-         'i1': (-4.75, 5.25), 'i2': (-4.75, 7.15), 'i3': (-4.75, 9.05), 'i4': (-4.75, 10.95), 'i5': (-4.75, 13.0), 'k1': (-7.2, 13.3), 'a0': (-4.75, 3.45), 'a1': (-1.0, 6.7), 'e0': (4.75, 3.45) if False else (3.6, 3.45), 'e1': (4.72, 4.4), 'e2': (4.72, 7.45), 'e3': (8.3, 7.45), 'e4': (10.7, 7.45), 'e5': (10.6, 3.6), 'e6': (8.4, 1.9), 'e7': (8.3, 8.9),
+         'i1': (-4.75, 5.25), 'i2': (-4.75, 7.15), 'i3': (-4.75, 9.05), 'i4': (-4.75, 10.95), 'i5': (-4.75, 13.0), 'k1': (-7.2, 13.3), 'a0': (-4.75, 3.45), 'a1': (-1.0, 6.7), 'e0': (3.6, 3.45), 'e1': (4.72, 4.4), 'e2': (4.72, 7.45), 'e3': (8.3, 7.45), 'e4': (10.7, 7.45), 'e5': (10.6, 3.6), 'e6': (8.4, 1.9), 'e7': (8.3, 8.9),
          'n1': (3.0, 13.4), 'n2': (6.6, 13.75), 'n3': (8.9, 12.3), 'n4': (10.7, 12.35), 'n5': (10.7, 9.6)}
     E = [('porch', 'door', 1.8), ('door', 'h1', 1.8), ('h1', 'h2', 1.6), ('h2', 'h3', 1.6), ('h3', 'h4', 1.6), ('door', 'desk', 1.2), ('door', 's1', 1.2), ('s1', 's2', 1.4), ('s2', 's3', 1.4), ('s3', 'w1', 1.4), ('w1', 'w2', 1.4), ('w2', 'w3', 1.4), ('w3', 'w4', 1.4), ('w4', 'w5', 1.4),
          ('w1', 'i1', 1.0), ('w2', 'i2', 1.0), ('w3', 'i3', 1.0), ('w4', 'i4', 1.0), ('i1', 'i2', .9), ('i2', 'i3', .9), ('i3', 'i4', .9), ('i4', 'i5', .9), ('i5', 'k1', 1.2), ('k1', 'w5', 1.2), ('i5', 'h4', 1.4), ('s1', 'a0', 1.2), ('a0', 'i1', .9), ('h2', 'a1', 1.0),

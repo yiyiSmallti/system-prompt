@@ -3,7 +3,7 @@
 坐标：Blender x 东、y 往屋里、z 上，和 Unity 的 (x, z, y) 对应，导出前整体绕 z 转半圈。
 家具正面朝局部 -y；墙的局部坐标里屋内在 -y 一侧，x 向右。
 """
-import math, os, random, json
+import datetime, json, math, os, random, types
 from contextlib import contextmanager
 from collections import defaultdict
 import numpy as np
@@ -597,7 +597,7 @@ class Kit:
             s.frame(x0 - fw, x1 + fw, z0 - fw, z1 + fw, y - fd, y, fw, mat, b=.004)
             if mount:
                 s.frame(x0, x1, z0, z1, y - fd * .45, y, m, mount, b=0, outer=False, inner=False)
-        s.art(name, x, z, y - fd * .42, w)
+            s.art(name, x, z, y - fd * .42, w)
         return x1 - x0 + 2 * fw, z1 - z0 + 2 * fw
 
     # ------------------------------------------------------------ 叶子
@@ -633,7 +633,7 @@ class Kit:
         s.parts.append(dict(obj=s.cur, mat=name, V=V @ A.T + s.M[:3, 3], F=np.asarray(F, int), N=unit(np.asarray(N, float) @ np.linalg.inv(A)), UV=uv, G=np.asarray(sway, float), B=np.zeros(n), R=np.asarray(r, float), tag=s.label, occ=False))
 
     # ------------------------------------------------------------ 书
-    def bookrow(s, x0, x1, y, z, rows=(0, 1, 2), h=(.19, .255), depth=.16, fine=False, gap=.12, maxh=None, top=True, group=(4, 11), loose=.06):
+    def bookrow(s, x0, x1, y, z, rows=(0, 1, 2), h=(.19, .255), depth=.16, fine=False, gap=.12, maxh=None, top=True, group=(4, 11), loose=.06, back=False, ends=False):
         """架上的一排书，书脊在 y 朝 -y。fine：一本一本地做；否则几本一组（同高）省面，侧面只出比邻居高的那截。"""
         R = s.R
         x = x0 + R.uniform(0, .008)
@@ -665,18 +665,18 @@ class Kit:
                 bh = min(R.uniform(*h), maxh * .97)
                 ox = x + bh * math.sin(math.radians(a)) + .002
                 with s.at(ox, 0, z + .0005, ry=-a):
-                    s.book_block(0, bw, y + .006, 0, bh, depth - .01, (row, *sp[j]))
+                    s.book_block(0, bw, y + .006, 0, bh, depth - .01, (row, *sp[j]), back=back)
                 x = ox + bw * math.cos(math.radians(a)) + .05
                 out.append(None)
         for i, b in enumerate(out):
             if b:
                 p, n = out[i - 1] if i else None, out[i + 1] if i + 1 < len(out) else None
-                lo = b[2] if i == 0 else p[2] if p and not fine else 0
+                lo = (0 if ends else b[2]) if i == 0 else p[2] if p and not fine else 0
                 hi = n[2] if n and not fine else 0
-                s.book_block(b[0], b[1], y + b[3], z, b[2], depth - b[3], b[4], lo, hi, top)
+                s.book_block(b[0], b[1], y + b[3], z, b[2], depth - b[3], b[4], lo, hi, top, back)
 
-    def book_block(s, x0, x1, y, z, h, d, uv, lo=0.0, hi=0.0, top=True):
-        """一组书：书脊、书顶，左右两侧各从 lo、hi 的高度往上露出来。"""
+    def book_block(s, x0, x1, y, z, h, d, uv, lo=0.0, hi=0.0, top=True, back=False):
+        """一组书：书脊、书顶，左右两侧各从 lo、hi 的高度往上露出来。back：背后看得见的（桌上、推车上）也封上。"""
         u0, v0, u1, v1 = book_uv(*uv)
         F = [(0, 1, 2), (0, 2, 3)]
         V = [(x0, y, z), (x1, y, z), (x1, y, z + h), (x0, y, z + h)]
@@ -688,6 +688,12 @@ class Kit:
             U += [PAGES_UV] * 4
             F += [(4, 5, 6), (4, 6, 7)]
         e = 3 / BOOK_W
+        if back:
+            b = len(V)
+            V += [(x1, y + d, z), (x0, y + d, z), (x0, y + d, z + h), (x1, y + d, z + h)]
+            N += [(0, 1, 0)] * 4
+            U += [PAGES_UV] * 4
+            F += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
         for x, sg, uu, q in ((x0, -1, u0 + e, lo), (x1, 1, u1 - e, hi)):
             if h - q > .004:
                 b = len(V)
@@ -909,12 +915,22 @@ class Kit:
                     p[m] = pm
             W = q['O'] + p[:, :1] * q['U'] + p[:, 1:] * q['V'] + q['N'] * .003
             return s.occl(W, np.tile(q['N'], (len(W), 1)), rays, q['dist'])
+
+        def covered(p):
+            """被板子、柜子贴身盖住的点：看不见，也不该把黑漏到旁边。"""
+            W, n = q['O'] + p[:, :1] * q['U'] + p[:, 1:] * q['V'] + q['N'] * .002, Vector(q['N'])
+            rc = s.bvh.ray_cast
+            return np.array([rc(Vector(o), n, .07)[3] is not None for o in W.tolist()], bool)
         A = np.ones(len(pts))
         A[~inside] = light(pts[~inside])
+        hid = inside.copy()
+        hid[~inside] = covered(pts[~inside])
         G = A.reshape(ny, nx)
+        if hid.any() and not hid.all():
+            G = G[tuple(ndi.distance_transform_edt(hid.reshape(ny, nx), return_distances=False, return_indices=True))]
         G = ndi.gaussian_filter(ndi.median_filter(G, 3, mode='nearest'), .6, mode='nearest')
         A = np.clip(G.ravel(), q['floor'], 1)
-        ok = np.flatnonzero(~inside)
+        ok = np.flatnonzero(~hid) if not hid.all() else np.flatnonzero(~inside)
         # 起始点：四角、孔的角、边上每隔一段
         base, edges = [], []
 
@@ -929,6 +945,9 @@ class Kit:
             ring(*H, .8)
         B = np.array(base)
         bv = np.clip(light(B), q['floor'], 1)
+        cb = covered(B)
+        if cb.any():
+            bv[cb] = A[np.clip(np.rint(B[cb, 1] / h * (ny - 1)), 0, ny - 1).astype(int) * nx + np.clip(np.rint(B[cb, 0] / w * (nx - 1)), 0, nx - 1).astype(int)]
         extra = np.zeros((0, 2))
         ev = np.zeros(0)
         for it in range(14):
@@ -1152,18 +1171,31 @@ SCENE_ROTATION = Matrix.Rotation(PI, 4, 'Z')
 SETTINGS = dict(axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_UNITS', bake_space_transform=True, mesh_smooth_type='FACE', object_types={'MESH', 'EMPTY'}, use_selection=True, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=True, path_mode='STRIP', use_custom_props=True)
 
 
+class Still(datetime.datetime):
+    """导出器会把当前时间写进文件头，换成固定的一刻，重跑才逐字节一致。"""
+    @classmethod
+    def now(cls, tz=None):
+        return cls(2026, 4, 8, 8, 20)
+
+
 def export(root, objs, path):
-    keep = {o: (o.matrix_world.copy(), o.hide_render) for o in objs}
+    import io_scene_fbx.export_fbx_bin as fb
+    fb.datetime = types.SimpleNamespace(datetime=Still)
+    bpy.context.view_layer.update()                                     # 不刷新的话，刚建的活动件位置读出来全是 0
+    turn = Matrix(((-1, 0, 0, 0), (0, -1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))   # 规格要的绕 z 转 180°：直接转顶点，对象自己只留轴心位置
+    keep = {o: o.location.copy() for o in objs}
     bpy.ops.object.select_all(action='DESELECT')
     for o in objs:
-        o.matrix_world = SCENE_ROTATION @ keep[o][0]
+        o.data.transform(turn)
+        o.location = turn @ keep[o]
         o.select_set(True)
     root.select_set(True)
     bpy.context.view_layer.objects.active = root
     bpy.context.view_layer.update()
     bpy.ops.export_scene.fbx(filepath=str(path), **SETTINGS)
     for o in objs:
-        o.matrix_world = keep[o][0]
+        o.data.transform(turn)
+        o.location = keep[o]
     bpy.context.view_layer.update()
 
 

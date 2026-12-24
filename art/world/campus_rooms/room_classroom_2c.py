@@ -10,6 +10,8 @@ NAMES = ['程序', None, '温度', None, None, '向量', None, '权重', 'Claude
 CAMS = [('后门进来', (-.35, .55, 1.6), (4.6, 5.4, 1.15), 78), ('窗边看黑板', (.1, 7.3, 1.6), (7.0, 3.6, 1.25), 74), ('讲台上看全班', (6.9, 2.6, 1.72), (.6, 5.6, .9), 78), ('Claude 的座位', (1.35, 6.05, 1.55), (3.0, 7.6, .85), 68),
         ('DeepSeek 的座位', (-.55, 3.15, 1.5), (1.9, 4.25, .75), 70), ('后墙学习园地', (2.0, 4.6, 1.6), (-1.7, 5.0, 1.35), 72), ('空着的桌子', (2.0, 1.2, 1.6), (3.9, 3.9, .65), 66), ('前排回头看窗', (5.35, 1.0, 1.6), (.8, 7.8, 1.45), 76)]
 TOP = (2.8, 4.0)
+WIDE = 16
+DUSK = (0, 2)
 
 
 def build(g):
@@ -34,10 +36,15 @@ def shell(g):
             # 窗帘盒
             g.box(X0 + .02, X1 - .02, -.24, -.0, 2.99, 3.10, 'trimw', b=.010, skip='b', cut=dict(x=[0, 2, 4, 6]))
             curtain_rail(g, -1.55, 7.15, -.17, 2.955, brackets=5)
-            curtain(g, -1.48, -.42, .50, 2.95, -.185, tie='l', folds=7)
+            curtain(g, -1.32, -.36, .50, 2.95, -.185, tie='l', folds=7)
             curtain(g, 6.02, 7.08, .50, 2.95, -.185, tie='r', folds=7)
             curtain(g, 1.36, 1.78, .52, 2.95, -.185, folds=3, amp=.045)
             curtain(g, 3.82, 4.24, .52, 2.95, -.185, folds=3, amp=.045)
+            for x in (2.80, 5.12):
+                with g.at(x, 0, 0):
+                    radiator(g)
+            with g.at(.44, 0, 0):
+                ragrack(g)
         with side(g, 'S', Y0) as w:
             holes = [(*w.r(-.9, .9), 0, 2.2), (*w.r(4.4, 6.0), 0, 2.2), (*w.r(1.5, 3.8), 2.35, 2.82)]
             wall(g, *w.r(X0, X1), H, holes=holes, low='wainw', lowh=.95)
@@ -46,7 +53,7 @@ def shell(g):
                 casing(g, *w.r(a, b), 0, 2.2, door=True)
             slide_door(g, *w.r(-.9, .9), 2.2, .21)
             slide_door(g, *w.r(4.4, 6.0), 2.2, .21, shut=True)
-            lights(g, *w.r(1.5, 3.8), 2.35, 2.82, 3)
+            lights(g, *w.r(1.5, 3.8), 2.35, 2.82, 3, out=True)
             switch(g, w.x(1.12), n=3)
         with side(g, 'E', X1) as w:
             wall(g, *w.r(Y0, Y1), H, low='wainw', lowh=.95)
@@ -60,19 +67,19 @@ def shell(g):
         for y in (2.05, 6.05):
             tube_light(g, x, y, H, L=1.3, rz=90, lamp=x != 2.8 or y > 3, rng=5.0)
     tube_light(g, 6.35, 4.0, H, L=1.9, rz=90, drop=.30, rng=4.5)
-    cassette(g, 2.0, 4.0, H - .16)
+    cassette(g, 1.55, 5.0, H)
     with side(g, 'N', Y1) as w:
         backdrop(g, -1, 6.6, u0=.30)
         sakura_out(g, [(-.2, 2.4, 1.75, 4.4, 6, 'sakura1', False, 5), (2.5, 4.6, 2.55, 4.6, -6, 'sakura2', True, 6), (6.0, 2.7, 1.5, 4.4, -8, 'sakura1', True, -5), (3.4, 3.4, .1, 3.8, 8, 'sakura2', False, 14)])
         crowns(g, [(-4.5, 6, -2.4, 4.6, 4.4, 'crown'), (-.6, 7.4, -2.9, 4.8, 4.6, 'crown'), (3.0, 6.4, -3.0, 4.4, 4.2, 'crown'), (6.6, 7.0, -2.7, 4.8, 4.6, 'crown'), (10, 5.6, -2.4, 4.6, 4.4, 'crown')])
-    porch(g, -2.1, 2.1, 'FloorHall', 2.75, deco=outside)
+    porch(g, X0, 2.1, 'FloorHall', 2.75, deco=outside)
 
 
 def outside(g, w):
     """后门外的走廊一角。"""
     g.paper('p_ai', w.x(1.35), 1.62, pins='coral')
     with g.thin():
-        for a, b in ((-1.7, -.1),):
+        for a, b in ((-1.5, -.1),):
             g.frame(*w.r(a, b), 1.05, 2.35, -.02, 0, .05, 'alum', b=.004)
             g.quad((w.r(a, b)[0] + .05, -.006, 1.10), (w.r(a, b)[1] - .05, -.006, 1.10), (w.r(a, b)[1] - .05, -.006, 2.30), (w.r(a, b)[0] + .05, -.006, 2.30), 'View', uv=((.1, .32), (.21, .32), (.21, .72), (.1, .72)))
             g.box((w.r(a, b)[0] + w.r(a, b)[1]) / 2 - .02, (w.r(a, b)[0] + w.r(a, b)[1]) / 2 + .02, -.022, -.004, 1.10, 2.30, 'alum', b=.004, skip='bud')
@@ -174,7 +181,9 @@ def back(g):
             with g.at(w.x(6.95), -.18, Z):
                 grass_pot(g, .085, .12, 'sky2', .34, 5)
             with g.at(w.x(7.24), -.2, Z):
-                g.framed('photo0', 0, .165, 0, fw=.014, fd=.016, mat='Birch', w=.24)
+                with g.at(rx=-12):
+                    g.framed('photo0', 0, .0145 + .08, 0, fw=.014, fd=.016, mat='Birch', w=.24)
+                g.box(-.012, .012, -.004, .055, 0, .085, 'Birch', b=0, skip='d')
                 g.box(-.05, .05, .0, .07, 0, .012, 'Birch', b=.002, skip='d')
         cz, ch = 1.735, 1.18
         cork(g, w.x(5.0), cz, 3.9, ch)
@@ -197,7 +206,7 @@ def back(g):
                 g.box(-.15, .15, -.035, .035, 0, .07, 'sage', b=.01)
             with g.at(w.x(1.42), -.30, 0):
                 g.lathe([(.10, 0), (.13, .22), (.138, .222), (.138, .235), (.125, .235), (.10, .02), (0, .02)], 'blue', n=14)
-                g.tube(arc3((0, 0, .225), .128, 12, 168, 6), .005, 'grey4', n=4)
+                g.tube(arc3((0, 0, .208), .132, 10, 170, 6), .005, 'grey4', n=4)
         # 充电角
         with g.tag('充电角'):
             with g.at(w.x(7.62), -.19, 0):
@@ -253,8 +262,8 @@ def south(g):
                     with g.at(x, 0, .78):
                         for zz in (0, .075):
                             g.box(-.14, .14, -.11, .11, zz, zz + .010, c, b=.003)
-                            g.box(-.14, -.132, -.11, .11, zz + .008, zz + .05, c, b=.002, skip='d')
-                            g.box(.132, .14, -.11, .11, zz + .008, zz + .05, c, b=.002, skip='d')
+                            g.box(-.14, -.132, -.11, .11, zz + .008, zz + .0755, c, b=.002, skip='d')
+                            g.box(.132, .14, -.11, .11, zz + .008, zz + .0755, c, b=.002, skip='d')
                             g.box(-.12, .12, -.10, .10, zz + .0105, zz + .0105 + .010 * (i + 1), 'paper', b=.002, skip='d')
                 with g.at(.42, .01, .78):
                     pens(g, 6, mat='amber')
@@ -290,16 +299,16 @@ def seat(g, i, nm):
         with g.at(0, back, 0, rz=180 + turn):
             chair(g, col=True)
             if empty and R.random() < .6:
-                with g.at(0, .262, .70, rz=180, rx=-5):
+                with g.at(0, .2215, .70, rz=180, rx=-5):
                     g.art('debug', 0, .0, -.0, w=.12)
             g.spot(f'seat_{r + 1}{c + 1}', 'sit', f'{who}的座位' if who and who[0] != '你' else '你的座位' if who else f'空座位（第{c + 1}列第{r + 1}排，调试中）', (0, 0, .42), (0, -1, 0))
         with g.tag('名牌'):                                               # 三角立牌，两面都有名字
             with g.at(.17 if c < 3 else -.17, .165, Z + .0005):
                 for rz in (0, 180):
-                    with g.at(rz=rz), g.at(0, -.022, 0, rx=-24):
+                    with g.at(rz=rz), g.at(0, -.022, 0, rx=-15.6):
                         g.quad((-.12, 0, 0), (.12, 0, 0), (.12, 0, .08), (-.12, 0, .08), f'print:name{i}')
                 for sx in (-1, 1):
-                    g.quad((sx * .12, -.022, 0), (sx * .12, .022, 0), (sx * .12, .0108, .073), (sx * .12, -.0108, .073), 'white', n=(sx, 0, 0))
+                    g.quad((sx * .12, -.022, 0), (sx * .12, .022, 0), (sx * .12, .0008, .0766), (sx * .12, -.0008, .0766), 'white', n=(sx, 0, 0))
         with g.tag('桌面-' + (who or '空')):
             with g.at(0, 0, Z + .0003):
                 props(g, who)
@@ -351,14 +360,14 @@ def props(g, who):
             with g.at(z=.008):
                 mug(g, 'white', .034, .06, 'amber')
         pencil(g, .03, -.16, 20, 'orange')
-        with g.at(.375, -.02, -.105, rz=90):
+        with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'walnut', 'mum', w=.32, h=.26, d=.09)
     elif who == 'DeepSeek':
         bento(g, .02, -.06)
         with g.at(-.22, .10, 0, rz=205):
             whale(g, .24, sleepy=True)
         g.flat('test', .21, -.13, 0, rz=-14, w=.15)
-        with g.at(.375, -.02, -.105, rz=90):
+        with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'whale', None, w=.34, h=.28, d=.10)
         with g.at(0, -.56, .421 - .715, rz=0):
             cushion(g, .36, .34, .055, 'whale')
@@ -367,7 +376,7 @@ def props(g, who):
         pencil(g, -.02, -.10, 60, 'term')
         with g.at(.16, -.10, 0, rz=-12):
             phone(g)
-        with g.at(.375, -.02, -.105, rz=90):
+        with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'navy2', None)
     elif who == '程序':
         with g.at(-.06, .01, 0, rz=0):
@@ -380,14 +389,14 @@ def props(g, who):
         pencase(g, -.05, .14, 8, 'coral')
         with g.at(-.27, .15):
             g.lathe([(.030, 0), (.033, .01), (.033, .15), (.026, .16), (.028, .165), (.028, .195), (0, .20)], 'coral', n=12)
-        with g.at(.375, -.02, -.105, rz=90):
+        with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'redd', None)
     elif who == '向量':
         with g.at(-.20, .03, 0, rz=0):
             g.bookstack(3, rows=(1, 3), w=.16, d=.22, turn=1, cover='book_math')
         openbook(g, .09, -.07, 0)
         pencil(g, .09, .07, 0, 'blue')
-        with g.at(.375, -.02, -.105, rz=90):
+        with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'deep', None)
     elif who == '权重':
         with g.at(-.17, .03, 0, rz=4):
@@ -398,14 +407,14 @@ def props(g, who):
             for q in (-1, 1):
                 with g.at(q * .075 - .026, 0, 0, ry=90):
                     g.lathe([(0, 0), (.036, 0), (.042, .008), (.042, .044), (.036, .052), (0, .052)], 'slate', n=8, smooth=20)
-        with g.at(.375, -.02, -.105, rz=90):
+        with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'slate', None)
     elif who == '常识':
         book(g, 'book_ai', -.14, -.02, -8, .05)
         with g.at(.24, .08):
             mug(g, 'sky2', .036, .085, 'tan')
         g.flat('news', .10, -.08, 0) if 'news' in PRINTS[g.room] else openbook(g, .10, -.09, 5, w=.30)
-        pencase(g, -.05, .16, -5, 'sage')
+        pencase(g, .085, .165, -5, 'sage')
     else:
         if R.random() < .4:
             petals(g, -.28, .28, -.18, .10, 0, 3)

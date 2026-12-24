@@ -8,6 +8,8 @@ TX, TY = -1.15, 4.4                                                     # 会议
 CAMS = [('进门', (.55, .45, 1.6), (-.25, 8.0, 1.1), 74), ('会长桌', (1.9, 5.5, 1.6), (-.2, 9.0, .95), 70), ('白板和书架', (1.9, 2.4, 1.6), (-3.5, 5.6, 1.25), 74), ('沙发区', (-.55, 6.9, 1.6), (3.2, 3.7, .75), 72),
         ('奖杯柜', (.2, 5.1, 1.6), (3.5, 7.3, 1.25), 70), ('从会长桌看门口', (.75, 8.95, 1.6), (-.5, .6, 1.1), 74), ('会议桌', (.5, 1.7, 1.55), (-1.5, 5.4, .75), 68), ('茶水柜', (.9, 3.5, 1.6), (-3.2, .7, 1.05), 70)]
 TOP = (0, 5.0)
+WIDE = 19
+DUSK = (0, 5)
 
 
 def build(g):
@@ -23,7 +25,6 @@ def build(g):
 def shell(g):
     with g.tag('地面'):
         g.patch((X0, Y0, 0), (1, 0, 0), (0, 1, 0), X1 - X0, Y1 - Y0, 'FloorLilac', tol=.028, step=.085, cap=2200, uv0=(X0, Y0))
-        g.quad((.12, 2.92, .0035), (3.02, 2.92, .0035), (3.02, 5.10, .0035), (.12, 5.10, .0035), 'print:rug', n=(0, 0, 1), uv=((0, 1), (0, 0), (1, 0), (1, 1))) if False else None
     g.solid(X0 - .2, X1 + .2, Y0 - .2, Y1 + .2, -.3, 0)
     low = dict(low='wainl', lowh=.92)
     with g.tag('墙'):
@@ -126,7 +127,7 @@ def desk_area(g):
             with g.at(-.36, .22, 0):
                 pens(g, 5, mat='lavd')
             with g.at(.80, .22, 0, rz=150):
-                g.panel([(-.12, 0), (.12, 0), (.12, .18), (-.12, .18)], -.004, .004, 'white', b=.002) if False else None
+                pass
             with g.at(-.62, .18, 0, rz=195):
                 cup(g, 'white', 'amber', 'lavd')
             with g.at(.28, -.30, 0, rz=0):
@@ -167,7 +168,7 @@ def table_area(g):
             pot(g, .085, .115, 'potw', rim=False)
             bunch(g, ('twig1', 'twig2', 'leaf1'), 11, .20, .26, .10, tilt=(8, 58), bend=(14, 48))
         with on(.02, .52, 90):
-            binders(g, -.16, .16, -.12)
+            binders(g, -.16, .16, -.12, back=True)
             g.box(-.175, -.165, -.125, .12, 0, .20, 'silver', b=.002, skip='d')
             g.box(.165, .175, -.125, .12, 0, .20, 'silver', b=.002, skip='d')
         with on(.24, -.60, 90):
@@ -243,9 +244,9 @@ def left(g):
                     tentcard(g, 'tea', .18)
                 with g.at(.72, .02, 0):
                     biscuits(g)
-                with g.at(.86, .14, 0) if False else g.at(.70, .15, 0):
+                with g.at(.70, .15, 0):
                     pass
-            g.framed('org', 0, 1.72, .218, fw=.024, mat='Birch', w=.92)
+            g.framed('org', 0, 1.72, .235, fw=.024, mat='Birch', w=.92)
         with g.at(w.x(3.72), -.30, 0, rz=2):
             whiteboard(g)
         # 开放架：蓝白文件夹、纸箱、奖杯、垂藤
@@ -276,6 +277,9 @@ def left(g):
                 g.lathe([(.125, .20), (.075, .34)], 'cloth:lampshade', n=16)
                 g.lathe([(.120, .202), (.072, .338)][::-1], 'sign:warm', n=16)
                 g.lathe([(.016, .17), (.016, .28)], 'sign:warm', n=6)
+                for rz in (0, 90):
+                    with g.at(rz=rz):
+                        g.box(-.114, .114, -.002, .002, .222, .226, 'brass', b=0)
             g.lamp((0, -.1, .95), '#FFE3B8', 2.6)
 
 
@@ -350,7 +354,7 @@ def right(g):
                 vase(g, 'rose', 3, 'ice', h=.13, r=.032, L=.15)
             with g.at(.12, .16, 0, rz=12):
                 papers(g, 2, None, .18, .25)
-    with g.at(.86, 5.02, 0, rz=205 - 90 + 20) if False else g.at(.74, 4.0, 0, rz=90):    # 对面的单人沙发
+    with g.at(.74, 4.0, 0, rz=90):    # 对面的单人沙发
         sofa(g, .86, .78, 'plum', 'lavd', 1, arm=.13, back=.78)
         g.spot('armchair', 'sit', '单人沙发', (0, -.06, .42), (0, -1, 0))
     with side(g, 'E', X1) as w:
@@ -358,7 +362,7 @@ def right(g):
         with g.at(w.x(7.05), -.23, 0):
             W, D, HH = 2.10, .42, 2.20
             cab(g, W, D, HH, 'Walnut', [(0, .5, .30, 1, 'glass', 'r'), (.5, 1, .30, 1, 'glass', 'l')] + [(i / 4, (i + 1) / 4, 0, .30, 'door', 'r' if i % 2 == 0 else 'l') for i in range(4)], plinth=.07, hd='brass', inner='ivory', b=.008)
-            with g.tag('奖杯柜里'):
+            with g.tag('奖杯柜里'), g.lit(.92):
                 zb = .07 + (HH - .07) * .30
                 g.box(-W / 2 - .03, W / 2 + .03, -D / 2 - .035, D / 2, HH, HH + .055, 'Walnut', b=.012, skip='b', grain='x')
                 zs = [zb + .018, zb + .50, zb + .97]
@@ -378,10 +382,10 @@ def right(g):
                             else:
                                 nm, ww = {'c0': ('cert2', .30), 'p0': ('photo0', .28)}[k]
                                 with g.at(rx=-12):
-                                    g.framed(nm, 0, .03 + g.size(nm)[1] * ww / g.size(nm)[0] / 2, 0, fw=.014, fd=.014, mat='Birch', w=ww)
+                                    g.framed(nm, 0, .0145 + g.size(nm)[1] * ww / g.size(nm)[0] / 2, 0, fw=.014, fd=.014, mat='Birch', w=ww)
             g.lamp((0, -.6, 1.9), '#FFE9C8', 2.8)
         with g.tag('校徽'):
-            g.framed('map', w.x(8.75) if False else w.x(5.52), 1.74, w=.62, fw=.020, mat='Birch')
+            g.framed('map', w.x(5.52), 1.74, w=.62, fw=.020, mat='Birch')
 
 
 def entrance(g):
@@ -391,19 +395,17 @@ def entrance(g):
             with g.at(w.x(0), 0, 2.76):
                 g.art('emblem', 0, 0, -.030, w=.44)
                 with g.at(rx=90):
-                    g.lathe([(.235, 0), (.250, .012), (.246, .036), (.222, .040)], 'gold', n=28) if False else None
+                    pass
                 g.frame(-.24, .24, -.24, .24, -.036, 0, .020, 'gold', b=.005)
         clock(g, w.x(-1.75), 2.62)
         with g.tag('海报'):
             g.paper('list', w.x(-1.42), 1.62, tape='lav')
-            g.paper('map', w.x(-2.20), 1.70, w=.62, pins='lavd') if False else None
-        with g.at(w.x(-2.55), -.22, 0) if False else g.at(w.x(2.35), -.20, 0):
+        with g.at(w.x(2.35), -.20, 0):
             umbrella_stand(g, 3, .42, ('lavd', 'white', 'navy2'))
         with g.at(w.x(1.62), -.22, 0):
             bin_(g, 'lav', None, .30, .28, .50)
-        with g.at(w.x(-1.98) if False else w.x(-2.72), -.0, 0):
+        with g.at(w.x(-2.72), -.0, 0):
             pass
-    speaker(g.at(0, 0, 0) and g, 0, 0) if False else None
 
 
 def layout(g):
@@ -413,7 +415,7 @@ def layout(g):
     S('talk_president', 'talk', '会长 ChatGPT', (.15, 7.25, 0), (0, 1, 0))
     S('eval', 'look', '桌上的评测日程表', (.75, 7.25, 0), (0, 1, 0))
     S('rose', 'look', '一枝白玫瑰', (-.72, 7.25, 0), (0, 1, 0))
-    S('whiteboard', 'board', '白板：四月日程', (-2.52, 2.55, 0) if False else (-2.62, 3.10, 0), (-1, .5, 0))
+    S('whiteboard', 'board', '白板：四月日程', (-2.62, 3.10, 0), (-1, .5, 0))
     S('org', 'look', '学生会组织图', (-2.55, 1.38, 0), (-1, 0, 0))
     S('tea', 'item', '茶水柜：自取，杯子请洗', (-2.55, .82, 0), (-1, 0, 0))
     S('binders', 'look', '历届会议记录', (-2.72, 6.75, 0), (-1, 0, 0))

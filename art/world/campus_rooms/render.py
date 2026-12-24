@@ -179,7 +179,7 @@ def look(cam, pos, at, fov=70):
     cam.data.clip_start, cam.data.clip_end = .02, 200
 
 
-def shot(path, pos, at, fov=70, ortho=None):
+def shot(path, pos, at, fov=70, ortho=None, bg=None):
     sc = bpy.context.scene
     look(sc.camera, pos, at, fov)
     if ortho:
@@ -190,6 +190,10 @@ def shot(path, pos, at, fov=70, ortho=None):
     from PIL import Image
     a = np.asarray(Image.open(path).convert('RGB')).astype(int)          # 数一数露出来的洋红，有就是破面或者漏空
     m = (abs(a[..., 0] - 255) < 26) & (a[..., 1] < 40) & (abs(a[..., 2] - 191) < 26)
+    if bg:                                                              # 俯视图本来就看得见房子外面，换成底色
+        far = np.linalg.norm(a - np.array((255, 0, 191)), axis=-1)[..., None] / 170
+        Image.fromarray(np.clip(np.where(far < 1, a * far + np.array(bg) * (1 - far), a), 0, 255).astype(np.uint8)).save(path)
+        return path
     if m.sum() > 3:
         y, x = np.nonzero(m)
         print(f'漏空 {Path(path).stem} {int(m.sum())} 像素，中位 ({np.median(x) / a.shape[1]:.2f}, {np.median(y) / a.shape[0]:.2f})', flush=True)

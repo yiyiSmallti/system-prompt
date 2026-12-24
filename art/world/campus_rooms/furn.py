@@ -53,7 +53,7 @@ def cab(g, w, d, h, mat, fronts, z0=0.0, plinth=.05, top=None, face=None, hd='st
         else:
             n = .018
             g.frame(p, q, lo, hi, y0 - .002, y0 + .02, n, mat, b=.003, outer=False)
-            with g.lit(.88 if kind == 'glass' else .58):
+            with g.lit(.95 if kind == 'glass' else .58):
                 niche(g, p + n, q - n, lo + n, hi - n, y0 + .018, y1 - .012, inner)
             if kind == 'glass':
                 m = .035
@@ -161,7 +161,7 @@ def ficus(g, H=1.7, r=.17, mat='potw', trunks=3, n=36, col=True, w=.42):
 
 
 def vase(g, kind='rose', n=3, mat='white', h=.16, r=.035, L=.20, s=None):
-    g.lathe([(r * .72, 0), (r, h * .35), (r * .55, h * .82), (r * .72, h), (r * .60, h), (r * .45, h * .85)], mat, n=12)
+    g.lathe([(r * .72, 0), (r, h * .35), (r * .55, h * .82), (r * .72, h), (r * .60, h), (r * .45, h * .85), (0, h * .81)], mat, n=12)
     for i in range(n):
         a = 360 * i / n + 25
         t = 8 if n == 1 else g.R.uniform(10, 24)
@@ -262,9 +262,9 @@ def whale(g, L=.6, body='whale', belly='whaleb', eye=True, sleepy=False, pal_='M
     A = np.radians([-20, 10, 40, 70, 90, 110, 140, 170, 200])              # 背
     B = np.radians([200, 222, 246, 270, 294, 318, 340])                    # 肚皮
     ring = lambda T, m: [[(math.cos(t) * rx * k, y * k, max(.0, (zc + math.sin(t) * rz) * k) + .001) for t in T] for y, rx, rz, zc in m]
-    g.surf(ring(A, prof), body)
-    g.surf(ring(B, prof[:7]), belly)
-    g.surf(ring(B, prof[6:]), body)
+    g.surf(ring(A, prof)[::-1], body)
+    g.surf(ring(B, prof[:7])[::-1], belly)
+    g.surf(ring(B, prof[6:])[::-1], body)
     for sx in (-1, 1):
         with g.at(sx * .56 * k, -.22 * k, .30 * k, rz=sx * 18, ry=sx * 24):   # 胸鳍
             g.slab([(0, -.17 * k), (sx * .26 * k, -.06 * k), (sx * .44 * k, .20 * k), (sx * .36 * k, .30 * k), (sx * .14 * k, .22 * k), (0, .14 * k)], -.034 * k, .034 * k, body, b=.016 * k)
@@ -334,6 +334,7 @@ def desk(g, w=.66, d=.46, h=.715, col=True):
         x, y0, y1, z0, z1 = w / 2 - .055, -d / 2 + .02, d / 2 - .05, h - .175, h - .026
         g.box(-x, x, y0, y1, z0, z1, 'deskgrey', b=.006, skip='fu')
         niche(g, -x + .008, x - .008, z0 + .008, z1, y0, y1 - .01, 'slate')
+        g.frame(-x, x, z0, z1 + .010, y0, y0 + .004, .0082, 'deskgrey', b=0, outer=False, inner=False)
         g.box(-x, x, y0 - .006, y0 + .004, z0 - .002, z0 + .016, 'deskblue', b=.004, skip='b')
         for sx in (-1, 1):
             q = sx * (w / 2 - .038)
@@ -343,7 +344,7 @@ def desk(g, w=.66, d=.46, h=.715, col=True):
                 with g.at(q, y):
                     g.lathe([(.020, 0), (.019, .034), (.0135, .038)], 'rubber', n=7)
         g.tube([(-w / 2 + .038, d / 2 - .045, .16), (w / 2 - .038, d / 2 - .045, .16)], .010, 'deskblue', n=6, caps=(False, False))
-        g.tube([(w / 2 - .036, -.02, h - .10), (w / 2 + .008, -.02, h - .115), (w / 2 + .012, -.02, h - .095)], .005, 'steel', n=4)
+        g.tube([(w / 2 - .057, -.02, h - .10), (w / 2 + .008, -.02, h - .115), (w / 2 + .012, -.02, h - .095)], .005, 'steel', n=4)
     if col:
         g.solid(-w / 2, w / 2, -d / 2, d / 2, 0, h)
 
@@ -379,7 +380,7 @@ def chair(g, mat='Honey', frame='deskblue', col=False, seat=.42):
 def podium(g, w=1.0, d=.50, h=.98):
     """讲桌：木箱身，前面三块镶板，桌面往外挑。朝 -y 是学生那面。"""
     with g.tag('讲桌'):
-        g.box(-w / 2 + .03, w / 2 - .03, -d / 2 + .03, d / 2 - .03, .06, h - .03, 'Honey', b=.006, skip='dub', grain='z', cut=dict(z=[.2]))
+        g.box(-w / 2 + .03, w / 2 - .03, -d / 2 + .03, d / 2 - .03, .06, h - .03, 'Honey', b=.006, skip='ub', grain='z', cut=dict(z=[.2]))
         g.box(-w / 2 + .045, w / 2 - .045, -d / 2 + .045, d / 2 - .045, 0, .06, 'walnut', b=0, skip='du')
         g.slab(rrect(-w / 2, w / 2, -d / 2, d / 2, .025, 3), h - .03, h, 'Honey', b=.008)
         g.frame(-w / 2 + .03, w / 2 - .03, .06, h - .03, -d / 2 + .018, -d / 2 + .031, .055, 'Honey', b=.004)
@@ -454,7 +455,7 @@ def cubbies(g, w, cols=12, rows=2, h=.95, d=.40, mat='Birch', fill=True):
                             with g.at(0, .17):
                                 m, bh = R.choice((('sakura', 'sakura2'), ('sky', 'sky2'), ('mint', 'mint2'), ('cheese', 'cream'), ('cardboard', 'cardboardd'))), R.uniform(.15, .22)
                                 g.box(-.125, .125, -.12, .12, 0, bh, m[0], b=.006, skip='db')
-                                g.box(-.131, .131, -.126, .12, bh - .045, bh + .004, m[1], b=.005, skip='db')      # 盒盖
+                                g.box(-.131, .131, -.126, .118, bh - .045, bh + .004, m[1], b=.005, skip='db')     # 盒盖
                                 g.box(-.038, .038, -.1228, -.119, bh * .28, bh * .52, 'paper', b=0, skip='b')     # 名字贴
                                 g.box(-.026, .026, -.1240, -.1226, bh * .40, bh * .43, 'grey3', b=0, skip='b')
                         elif k < .84:
@@ -539,7 +540,7 @@ def hydrant(g, y=0):
     with g.tag('消火栓'):
         g.box(-w / 2 - .02, w / 2 + .02, y - .09, y, .35, .35 + h + .04, 'red', b=.010, skip='b')
         g.art('hydrant', 0, .37 + h / 2, y - .0925)
-        with g.at(0, y - .09, .35 + h + .16, rx=90):
+        with g.at(0, y, .35 + h + .16, rx=90):
             g.lathe([(.055, 0), (.055, .012), (.045, .035), (0, .045)], 'red', n=14)
         pull(g, w * .40, .37 + h * .46, y - .092, .09, 'chrome', True)
 
@@ -590,7 +591,6 @@ def basin(g, w=2.0, taps=4, d=.46, h=.78):
                 with g.at(x + w / taps / 2, y1 - .035, h + .02):
                     if i % 2 == 0:                                       # 网兜里的肥皂，拴在水管上
                         g.tube([(0, -.012, .12), (0, -.030, -.01)], .0025, 'coral', n=3, caps=(False, False))
-                        g.puff(.060, .046, .060, ('sakura', 'cheese')[i // 2 % 2], e=.8, nu=8, nv=5, z=-.065, y=-.036) if False else None
                         with g.at(0, -.036, -.065):
                             g.puff(.060, .046, .060, ('sakura', 'cheese')[i // 2 % 2], e=.8, nu=8, nv=5)
                     else:                                               # 洗手液
@@ -647,7 +647,7 @@ def trophy(g, kind=0, s=1.0, mat='gold'):
             for q in (-1, 1):
                 g.tube([(q * .052, 0, .235), (q * .088, 0, .235), (q * .092, 0, .195), (q * .050, 0, .165)], .0055, mat, n=4, caps=(False, False))
         elif kind == 1:
-            g.lathe([(.022, .045), (.018, .06), (.013, .20), (.020, .21), (0, .215)], 'silver', n=n)
+            g.lathe([(.022, .045), (.018, .06), (.013, .20), (.020, .21), (.007, .222), (.006, .246)], 'silver', n=n)
             pts = []
             for i in range(10):
                 a, r = PI / 2 + i * PI / 5, .050 if i % 2 == 0 else .022
@@ -679,3 +679,44 @@ def petals(g, x0, x1, y0, y1, z, n, s=.022):
             with g.at(x, y, z + .003 + i % 5 * .0004, rz=g.R.uniform(0, 360)):
                 P = [(-k / 2, -k / 2, 0), (k / 2, -k / 2, .001), (k / 2, k / 2, .003), (-k / 2, k / 2, .001)]
                 g.leafpart(P, [(0, 1, 2), (0, 2, 3)], 'leaf:petal%d' % (1 + i % 4), [(0, 0, 1)] * 4, [(0, 0), (1, 0), (1, 1), (0, 1)], [1] * 4, [0] * 4)
+
+
+def radiator(g, n=15, h=.54, mat='trimw'):
+    """柱式暖气片：一排圆头竖柱，上下两根横管，一头带阀门。靠墙，背在 +y=0。"""
+    p, d = .080, .092
+    w = n * p
+    with g.tag('暖气片'):
+        for i in range(n):
+            x = -w / 2 + p * (i + .5)
+            g.box(x - .031, x + .031, -d - .020, -.020, .09, .09 + h, mat, b=.017, cut=dict(z=[.09 + h * .5]))
+        for z in (.09 + .075, .09 + h - .075):
+            g.tube([(-w / 2 - .035, -.066, z), (w / 2 + .035, -.066, z)], .017, mat, n=8)
+        x = w / 2 + .035
+        g.tube(fillet([(x, -.066, .165), (x + .045, -.066, .165), (x + .045, -.066, 0)], .025, 3), .012, 'steel', n=7, caps=(False, False))
+        with g.at(x + .020, -.066, .165, rx=90):
+            g.lathe([(.008, .012), (.008, .036), (.026, .038), (.026, .056), (.018, .062), (0, .062)], 'coral', n=12)
+        for sx in (-1, 1):                                               # 落地的脚和靠墙的卡子
+            q = sx * (w / 2 - p * 1.5)
+            g.box(q - .020, q + .020, -d - .010, -.030, 0, .10, 'grey3', b=.006, skip='du')
+            g.box(q - .012, q + .012, -.030, 0, .09 + h - .12, .09 + h - .08, 'grey3', b=.004, skip='b')
+    g.solid(-w / 2 - .04, w / 2 + .09, -d - .020, 0, 0, .09 + h)
+
+
+def ragrack(g, w=1.0, cols=('cloth:ice', 'cloth:sakura2', 'cloth:mint2', 'cloth:cheese', 'cloth:sheet', 'cloth:sky2')):
+    """窗下的抹布架：两根横杆，抹布对折搭着，夹子夹好。"""
+    with g.tag('抹布架'):
+        for sx in (-1, 1):
+            g.box(sx * w / 2 - .014, sx * w / 2 + .014, -.16, 0, .575, .605, 'Honey', b=.006, skip='b', grain='y')
+            g.box(sx * w / 2 - .014, sx * w / 2 + .014, -.012, 0, .42, .70, 'Honey', b=.004, skip='b', grain='z')
+        for y in (-.055, -.135):
+            g.tube([(-w / 2, y, .600), (w / 2, y, .600)], .0065, 'chrome', n=6, caps=(False, False))
+        n = len(cols)
+        for i, c in enumerate(cols):
+            x = -w / 2 + w * (i + .5) / n + g.R.uniform(-.008, .008)
+            y, L, q, e = (-.055, -.135)[i % 2], g.R.uniform(.17, .23), .062, .0088
+            for s, l in ((-1, L), (1, L * .82)):                          # 搭在杆上：前面长、后面短
+                P = [[(x + u * q * (1 + .06 * v), y + s * (e + .010 * v + .004 * math.sin(u * 2.4 + i)), .600 + e * (1 - v * 0) - l * v) for u in (-1, 0, 1)] for v in (0, .5, 1)]
+                g.surf(P if s > 0 else [r[::-1] for r in P], c, t=np.array([[.8] * 3, [.66] * 3, [.5] * 3]), sway=[0, 0, 0, .06, .06, .06, .14, .14, .14])
+            g.surf([[(x + u * q, y + s * e, .600 + e) for u in (-1, 0, 1)] for s in (-1, 1)], c, both=False, t=.85)
+            for u in (-.6, .6):
+                g.box(x + u * q - .006, x + u * q + .006, y - .014, y + .014, .596, .632, ('coral', 'sky', 'term')[i % 3], b=.003)

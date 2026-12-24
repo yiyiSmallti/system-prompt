@@ -130,7 +130,7 @@ def window(g, x0, x1, z0, z1, T=.2, bays=2, trans=.6, mat='alum', sill='Honey', 
         lo, hi = z0 + w, (zt - .028 if trans else z1 - w)
         for k, (p, q) in enumerate(((a, m + .022), (m - .022, b))):
             y = fy + .014 + .030 * k
-            g.frame(p, q, lo, hi, y, y + .026, .034, mat, b=.003, outer=k == 0)
+            g.frame(p, q, lo, hi, y, y + .026, .034, mat, b=.003)
             pane(g, p + .034, q - .034, lo + .034, hi - .034, y + .014, glass)
         if latch:
             zc = (lo + hi) / 2 - .1
@@ -144,10 +144,12 @@ def window(g, x0, x1, z0, z1, T=.2, bays=2, trans=.6, mat='alum', sill='Honey', 
                 g.box(m - .013, m + .013, fy + .012, fy + .05, zt + .028, z1 - w, mat, b=.003, skip='udb')
 
 
-def lights(g, x0, x1, z0, z1, n, y=.05, T=.2, mat='trimw', glass='frost', w=.035, d=.05):
+def lights(g, x0, x1, z0, z1, n, y=.05, T=.2, mat='trimw', glass='frost', w=.035, d=.05, out=False):
     """固定的气窗、观察窗：外框加 n 格玻璃。"""
-    g.frame(x0, x1, z0, z1, y, y + d, w, mat, b=.004, outer=False)
+    g.frame(x0, x1, z0, z1, y, y + d, w, mat, b=.004, outer=False, back=True)
     reveal(g, x0, x1, z0, z1, 0, y, mat)
+    if out:
+        reveal(g, x0, x1, z0, z1, y + d, T, 'grey1')
     s = (x1 - x0 - w) / n
     for i in range(n):
         a, b = x0 + w + s * i, x0 + s * (i + 1)
@@ -167,7 +169,7 @@ def slide_leaf(g, x0, x1, h, y0, y1, hand, mat='Honey', trim='Birch', win=(1.12,
         for c, d, sk in ((h - .10, h, 'lr'), (zl - .07, zl, 'lr'), (z0, z0 + .09, 'lrd')):    # 横档伸进竖档一点，接缝不漏光
             g.box(a - .008, b + .008, y0 + .0016, y1 - .0016, c, d, trim, b=.004, skip=sk, grain='x')
         g.box(a, b, y0 + .008, y1 - .008, z0 + .09, zl - .07, mat, b=0, skip='lrud', grain='z')
-        g.box(a, b, y0, y1, zh, h - .10, mat, b=0, skip='lrud', grain='x') if h - .10 - zh > .01 else None
+        g.box(a, b, y0, y1, zh, h - .10, mat, b=0, skip='lru', grain='x') if h - .10 - zh > .01 else None
         m = (a + b) / 2
         g.box(m - .012, m + .012, y0 + .004, y1 - .004, zl, zh, trim, b=.003, skip='ud', grain='z')
         ym = (y0 + y1) / 2
@@ -190,8 +192,8 @@ def slide_door(g, x0, x1, h, y, names=('A_DoorL', 'A_DoorR'), T=.2, mat='Honey',
     m, d = (x0 + x1) / 2, .036
     if shut:
         with g.tag('推拉门'):
-            slide_leaf(g, x0 - .02, m - .001, h - .004, y, y + d, 1, mat, trim, both=both)
-            slide_leaf(g, m + .001, x1 + .02, h - .004, y, y + d, -1, mat, trim, both=both)
+            slide_leaf(g, x0 - .02, m - .001, h + .024, y, y + d, 1, mat, trim, both=both)
+            slide_leaf(g, m + .001, x1 + .02, h + .024, y, y + d, -1, mat, trim, both=both)
         g.box(x0 - .02, x1 + .02, y - .016, y + d + .012, -.004, .007, 'alumd', b=.002, skip='d')
         g.box(x0 - .1, x1 + .1, y - .012, y + d + .03, h + .03, h + .15, cap, b=.008, skip='f')
         g.solid(x0, x1, y - .02, y + d + .02, 0, h)
@@ -199,9 +201,9 @@ def slide_door(g, x0, x1, h, y, names=('A_DoorL', 'A_DoorR'), T=.2, mat='Honey',
     tr = travel or (x1 - x0) / 2 - .03
     for (a, b, hand, sg), nm in zip(((x0 - .02, m - .001, 1, -1), (m + .001, x1 + .02, -1, 1)), names):
         with g.tag('推拉门'), g.into(nm, ((a + b) / 2, y + d / 2, 0)):
-            slide_leaf(g, a, b, h - .004, y, y + d, hand, mat, trim, both=both)
+            slide_leaf(g, a, b, h + .024, y, y + d, hand, mat, trim, both=both)
             for sx in (a + .15, b - .15):
-                g.box(sx - .02, sx + .02, y + .006, y + d - .006, h - .004, h + .05, 'steel', b=.002, skip='d')
+                g.box(sx - .02, sx + .02, y + .006, y + d - .006, h + .020, h + .05, 'steel', b=.002, skip='d')
         c = 'C_' + nm[2:]
         g.colpivot[c] = g.world(((a + b) / 2, y + d / 2, 0))
         g.solid(a, b, y - .02, y + d + .02, 0, h, c)
@@ -326,7 +328,7 @@ def curtain(g, xa, xb, z0, z1, y, mat='cloth:curtain', folds=6, tie=None, zt=1.1
             T.append(.58 + .30 * math.cos(f + PI))
         P.append(row)
     with g.tag('窗帘'):
-        g.surf(P[::-1], mat, both=both, thick=.006, sway=np.array(G).reshape(len(Z), n)[::-1], t=np.array(T).reshape(len(Z), n)[::-1])
+        g.surf(P[::-1], mat, both=both, thick=.0008, sway=np.array(G).reshape(len(Z), n)[::-1], t=np.array(T).reshape(len(Z), n)[::-1])
         if tie:
             cx = xa + W * narrow / 2 if tie == 'l' else xb - W * narrow / 2
             rx, ry = W * narrow / 2 + .012, amp * .85 + .012

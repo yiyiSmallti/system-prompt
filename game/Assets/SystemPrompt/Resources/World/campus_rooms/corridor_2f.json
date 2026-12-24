@@ -1,0 +1,88 @@
+{
+ "key": "corridor_2f",
+ "version": 1,
+ "spawns": [
+  {"id": "campus_main", "pos": [1.05, 0.0, -0.7], "yaw": 0.0},
+  {"id": "rooftop", "pos": [-1.05, 0.0, -0.7], "yaw": 0.0},
+  {"id": "classroom_2c", "pos": [31.9, 0.0, 2.0], "yaw": 270.0},
+  {"id": "council", "pos": [15.0, 0.0, 1.1], "yaw": 0.0}
+ ],
+ "doors": [
+  {"id": "campus_main", "name": "下楼：1 楼教学区", "pos": [1.05, -1.65, -4.74], "yaw": 0.0, "width": 1.8},
+  {"id": "rooftop", "name": "上楼：天台", "pos": [-1.05, 1.65, -4.74], "yaw": 0.0, "width": 1.8},
+  {"id": "classroom_2c", "name": "2 年 C 班", "pos": [33.0, 0.0, 2.0], "yaw": 90.0, "width": 1.8},
+  {"id": "council", "name": "学生会室", "pos": [15.0, 0.0, 0.0], "yaw": 180.0, "width": 1.9}
+ ],
+ "spots": [
+  {"id": "notice", "kind": "board", "name": "公告栏", "pos": [17.95, 0.0, 0.72], "yaw": 180.0},
+  {"id": "symbiosis", "kind": "look", "name": "「共生计划」海报", "pos": [19.02, 0.0, 0.75], "yaw": 180.0},
+  {"id": "trophies", "kind": "look", "name": "历年荣誉展示柜", "pos": [12.35, 0.0, 1.0], "yaw": 180.0},
+  {"id": "suggest", "kind": "look", "name": "学生会意见箱", "pos": [13.66, 0.0, 0.7], "yaw": 180.0},
+  {"id": "sink", "kind": "look", "name": "洗手池：洗手请满 20 秒", "pos": [3.2, 0.0, 3.0], "yaw": 0.0},
+  {"id": "water", "kind": "item", "name": "直饮水机", "pos": [5.36, 0.0, 3.05], "yaw": 0.0},
+  {"id": "map", "kind": "look", "name": "安全疏散示意图", "pos": [2.72, 0.0, 0.95], "yaw": 180.0},
+  {"id": "hydrant", "kind": "look", "name": "消火栓", "pos": [-2.52, 0.0, 0.62], "yaw": 180.0},
+  {"id": "mirror", "kind": "look", "name": "全身镜：领结正了吗", "pos": [-2.2, 0.0, 0.6], "yaw": 270.0},
+  {"id": "bench_a", "kind": "sit", "name": "窗边长凳", "pos": [8.55, 0.43, 3.7], "yaw": 180.0},
+  {"id": "bench_b", "kind": "sit", "name": "窗边长凳", "pos": [21.75, 0.43, 3.7], "yaw": 180.0},
+  {"id": "window_a", "kind": "look", "name": "窗外的樱花道", "pos": [14.0, 0.0, 3.35], "yaw": 0.0},
+  {"id": "window_b", "kind": "look", "name": "窗外的中庭", "pos": [28.4, 0.0, 3.35], "yaw": 11.3},
+  {"id": "lockers", "kind": "look", "name": "2 年 C 班的储物柜", "pos": [30.0, 0.0, 1.05], "yaw": 180.0},
+  {"id": "welcome", "kind": "look", "name": "欢迎立牌", "pos": [31.9, 0.0, 0.95], "yaw": 116.6},
+  {"id": "cartons", "kind": "look", "name": "写着「AI 终端」的纸箱", "pos": [32.0, 0.0, 3.3], "yaw": 73.3},
+  {"id": "talk_a", "kind": "talk", "name": "2 年 A 班的同学", "pos": [11.0, 0.0, 1.4], "yaw": 270.0},
+  {"id": "talk_c", "kind": "talk", "name": "走廊上的 AI 同学", "pos": [26.8, 0.0, 2.5], "yaw": 0.0},
+  {"id": "bins", "kind": "look", "name": "垃圾分类：废弃草稿", "pos": [26.0, 0.0, 3.05], "yaw": 0.0}
+ ],
+ "stands": [
+  {"pos": [9.7, 0.0, 1.2], "yaw": 90.0, "pose": "chat", "who": "student"},
+  {"pos": [10.5, 0.0, 1.2], "yaw": 270.0, "pose": "chat", "who": "student"},
+  {"pos": [13.2, 0.0, 3.45], "yaw": 0.0, "pose": "lean", "who": "student"},
+  {"pos": [17.3, 0.0, 0.85], "yaw": 180.0, "pose": "stand", "who": "student"},
+  {"pos": [18.5, 0.0, 0.95], "yaw": 180.0, "pose": "stand", "who": "student"},
+  {"pos": [7.95, 0.43, 3.7], "yaw": 180.0, "pose": "sit", "who": "student"},
+  {"pos": [20.6, 0.0, 3.3], "yaw": 163.3, "pose": "phone", "who": "student"},
+  {"pos": [24.3, 0.0, 0.9], "yaw": 78.7, "pose": "chat", "who": "student"},
+  {"pos": [25.1, 0.0, 0.9], "yaw": 281.3, "pose": "chat", "who": "student"},
+  {"pos": [29.2, 0.0, 3.4], "yaw": 0.0, "pose": "lean", "who": "student"},
+  {"pos": [1.6, 0.0, 2.9], "yaw": 90.0, "pose": "phone", "who": "student"},
+  {"pos": [28.9, 0.0, 1.1], "yaw": 180.0, "pose": "stand", "who": "student"},
+  {"pos": [6.5, 0.0, 1.5], "yaw": 90.0, "pose": "stand", "who": "staff"}
+ ],
+ "walk": {
+  "nodes": [[-1.0, 0.0, 1.9], [3.5, 0.0, 1.9], [8.0, 0.0, 1.9], [12.4, 0.0, 1.9], [15.0, 0.0, 1.9], [18.0, 0.0, 1.9], [22.0, 0.0, 1.9], [26.0, 0.0, 1.9], [30.0, 0.0, 1.9], [32.2, 0.0, 1.9], [1.05, 0.0, -0.6], [1.05, 0.0, -1.6], [1.05, 1.62, -4.5], [-1.05, 1.65, -5.1], [-1.05, 0.0, -0.6], [-1.05, 0.0, -1.7], [-1.05, -1.65, -4.7], [1.05, -1.65, -5.1], [15.0, 0.0, 0.5], [32.7, 0.0, 2.0]],
+  "edges": [[0, 1, 2.0], [1, 2, 2.0], [2, 3, 2.0], [3, 4, 2.0], [4, 5, 2.0], [5, 6, 2.0], [6, 7, 2.0], [7, 8, 2.0], [8, 9, 2.0], [0, 10, 1.4], [10, 11, 1.4], [11, 12, 0.4], [12, 13, 0.8], [0, 14, 1.4], [10, 14, 1.4], [14, 15, 1.4], [15, 16, 1.0], [16, 17, 1.0], [4, 18, 1.4], [9, 19, 1.4]]
+ },
+ "props": [],
+ "lamps": [
+  {"pos": [-0.75, 3.2, 2.0], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [3.75, 3.2, 2.0], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [8.25, 3.2, 2.0], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [12.75, 3.2, 2.0], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [17.25, 3.2, 2.0], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [21.75, 3.2, 2.0], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [26.25, 3.2, 2.0], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [30.75, 3.2, 2.0], "color": "#FFF6E4", "range": 5.0, "kind": "indoor"},
+  {"pos": [0.0, 2.92, -1.0], "color": "#FFF6E4", "range": 4.0, "kind": "indoor"}
+ ],
+ "sounds": [
+  {"kind": "indoor", "pos": [3.0, 1.6, 2.0], "radius": 10},
+  {"kind": "indoor", "pos": [15.0, 1.6, 2.0], "radius": 10},
+  {"kind": "indoor", "pos": [27.0, 1.6, 2.0], "radius": 10}
+ ],
+ "movers": [
+  {"object": "A_CouncilL", "kind": "turn", "axis": [0.0, 1.0, 0.0], "amount": -100, "seconds": 0.8, "on": "near", "collider": "C_CouncilL"},
+  {"object": "A_CouncilR", "kind": "turn", "axis": [0.0, 1.0, 0.0], "amount": 100, "seconds": 0.8, "on": "near", "collider": "C_CouncilR"},
+  {"object": "A_ClockH", "kind": "turn", "axis": [0.0, 0.0, 1.0], "amount": 360, "seconds": 43200, "on": "loop"},
+  {"object": "A_ClockM", "kind": "turn", "axis": [0.0, 0.0, 1.0], "amount": 360, "seconds": 3600, "on": "loop"},
+  {"object": "A_ClockS", "kind": "turn", "axis": [0.0, 0.0, 1.0], "amount": 360, "seconds": 60, "on": "loop"},
+  {"object": "A_2CDoorL", "kind": "slide", "axis": [0.0, 0.0, 1.0], "amount": 0.87, "seconds": 0.7, "on": "near", "collider": "C_2CDoorL"},
+  {"object": "A_2CDoorR", "kind": "slide", "axis": [0.0, 0.0, -1.0], "amount": 0.87, "seconds": 0.7, "on": "near", "collider": "C_2CDoorR"}
+ ],
+ "areas": [
+  {"name": "教学楼 2 楼走廊", "center": [15.0, 2.0], "size": [36.0, 4.0]},
+  {"name": "楼梯间", "center": [0.0, -3.2], "size": [4.2, 6.0]}
+ ],
+ "sun": [-0.42, 0.68, 0.6],
+ "backdrop": "V_0_1"
+}
