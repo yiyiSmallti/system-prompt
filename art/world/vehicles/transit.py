@@ -5,12 +5,11 @@ import math
 import numpy as np
 
 import atlas
-from geo import (TAU, Offset, Region, Shell, Soup, arr, bar, circle, cyl, fillet, flow, groove, inset, lathe, lerp, pad, patch, pieces, rbox, rot,
-                 rrect, slab, soften, strut, sweep, torus, tri_poly, tube, unit)
+from geo import (TAU, Offset, Region, Shell, Soup, arr, bar, circle, cyl, fillet, flow, groove, inset, lathe, lerp, pad, patch, pieces, rbox, rrect,
+                 slab, strut, sweep, tri_poly, tube, unit)
 from far import LIT, Far
-from parts import (X, Y, Z, Car, arch, arch_bays, cabin_inner, chassis, coarse, dash, deck, emblem, glazing, lamp_fit, lathe_dir, leaf, lens, loft, lower,
-                   numplate, on, on_side, panel, plates, pull, rib_uv, round_lamp, seam, seat, side_text, steering, strap, tub, under, wheel,
-                   wiper)
+from parts import (X, Y, Z, Car, arch, arch_bays, cabin_inner, chassis, dash, deck, glazing, lathe_dir, leaf, lens, loft, lower, on, on_side, panel,
+                   plates, pull, rib_uv, round_lamp, seat, side_text, steering, strap, tub, under, wheel, wiper)
 
 
 def same(q):
@@ -65,12 +64,17 @@ def bus_city():
         return [(a, z0, r), (b, z0, r), (b, zg1, r), (a, zg1, r)]
     ws = [(-1.090, 1.080, .08), (1.090, 1.080, .08), (1.050, 2.420, .10), (-1.050, 2.420, .10)]
     rw = [(-.900, 1.480, .08), (.900, 1.480, .08), (.880, 2.240, .08), (-.880, 2.240, .08)]
-    sA = sh.s_at(-4.925, 1.5)
+    sA, sB = sh.s_at(-4.925, 1.5), sh.s_at(-4.800, 1.5)
     ha, hb = sh.sf(.640, .80), sh.s_at(-5.030, .80)
     ta, tb = sh.s_at(5.080, 1.1), sh.sr(.960, 1.1)
 
     def doorway(a, b):
         return [(a, .345, .02), (b, .345, .02), (b, 2.430, .06), (a, 2.430, .06)]
+
+    def band(s0, s1, z0, z1, r=.035):
+        """跨过车角的保险杠：转角处内外两圈的点对齐，倒角才匀。"""
+        k = [float(q) for q in (*np.linspace(sh.s1, sh.s2, 9), *np.linspace(sh.s3, sh.s4, 9)) if s0 + .1 < q < s1 - .1]
+        return [(s0, z0, r), *[(q, z0) for q in k], (s1, z0, r), (s1, z1, r), *[(q, z1) for q in k[::-1]], (s0, z1, r)]
 
     def regs(g):
         side, front, rear, sz = sh.side, sh.front, sh.rear, sh.sz
@@ -79,11 +83,11 @@ def bus_city():
         r += [a1[0], a2[0]]
         r.append(patch([(-.2, zb), (sh.S + .2, zb), (sh.S + .2, zb + .040), (-.2, zb + .040)], sz, '@green'))
         r.append(patch([(-.2, .1), (sh.S + .2, .1), (sh.S + .2, .372), (-.2, .372)], lambda q: np.maximum(sz(q), [-9, -.01]), '@trim'))
-        # 前脸：一整块深色面罩，风挡和路牌都在里面
-        r.append(patch([(-.2, zb + .035), (sA, zb + .035, .10), (sA - .02, 2.360, .10), (sh.sf(1.08, 2.7), 2.730, .10), (-.2, 2.730)], sz, '@trim'))
+        # 前脸：一整块深色面罩，风挡和路牌都在里面，绕过车角和侧窗带连成一条
+        r.append(patch([(-.2, zb + .035), (sA, zb + .035, .05), (sB, 1.066), (sB, 2.314), (sA - .02, 2.340, .10), (sh.sf(1.08, 2.7), 2.730, .10), (-.2, 2.730)], sz, '@trim'))
         r.append(glazing(ws, front, ret=.038))
         r.append(patch(rrect(0, 2.590, 1.780, .230, 0), front, 'M_sign', .0, uv=atlas.decal('led_bus', (-.890, 0, 2.475), X, Z, 1.780, .230, True)))
-        r.append(pad([(-.2, .420, .03), (sh.s_at(-4.930, .5), .420, .03), (sh.s_at(-4.930, .5), .625, .04), (-.2, .625, .04)], sz, 'M_paint', .028, .020))
+        r.append(pad(band(-.2, sh.s_at(-4.930, .5), .420, .625), sz, 'M_paint', .028, .020))
         r.append(pad([(ha, .700, .05), (hb, .700, .05), (hb, .905, .06), (ha, .905, .06)], sz, '@trim', -.008, .010))
         for u0, u1, m in ((.05, .36, 'M_head'), (.40, .68, 'M_head'), (.75, .95, 'M_turn')):
             a, b = lerp(ha, hb, u0), lerp(ha, hb, u1)
@@ -102,7 +106,7 @@ def bus_city():
         for z0, z1, m in ((1.040, 1.300, 'M_tail'), (.870, 1.015, 'M_turn'), (.722, .845, 'M_head')):
             r.append(patch([(ta + .025, z0), (tb - .025, z0), (tb - .025, z1), (ta + .025, z1)], sz, m, .008,
                            uv=rib_uv((g * 1.25, 0, z0), -g * X, Z, .32, z1 - z0) if m == 'M_tail' else None))
-        r.append(pad([(sh.s_at(4.980, .5), .420, .03), (sh.S + .2, .420, .03), (sh.S + .2, .600, .04), (sh.s_at(4.980, .5), .600, .04)], sz, 'M_paint', .028, .020))
+        r.append(pad(band(sh.s_at(4.980, .5), sh.S + .2, .420, .600), sz, 'M_paint', .028, .020))
         # 检修门缝
         for a, b in ((-1.600, -.750), (.95, 1.90), (3.80, 4.75)):
             if g > 0 or a > 3:
@@ -125,7 +129,7 @@ def bus_city():
         return h + ([sh.side(fillet([(a, .322), (b, .322), *doorway(a, b)[2:]], True, 30)) for a, b in (d1, d2)] if g < 0 else [])
     vf = (.344 - .30) / 2.465 * H          # 内壁下沿埋到地板以下
     cabin_inner(c, sh, holes, d=.05, mat='%white', head='%roof', v0=vf, corner=3, lmax=2.4)
-    tub(c, sh, .360, d=.05, wall='%panel', floor='%floor', v0=vf, taper=0, n=5, bays=arch_bays(sh, .86))
+    tub(c, sh, .360, d=.05, wall='%panel', floor='%floor', v0=vf, taper=0, n=5, bays=arch_bays(sh, .86), tuck=0)
     chassis(c, sh, .86)
 
     # 车门：前门一扇往后滑，中门两扇左右分开
@@ -141,6 +145,7 @@ def bus_city():
     door(.632, d2[0] + .303, 'A_door_2', -.62, 'door_out', -1)
     door(.632, d2[1] - .303, 'A_door_3', .62, 'door_out', 1)
 
+    c.add(rbox(.073, .036, 2.110, .006, '@trim', 1).move(-1.2415, -4.890, 1.385))      # 前门柱密封条：车角在这里往里收，不挡住会从斜前方看进车厢
     for a, b in ((d1[0] - .04, d1[1] + 1.02), (d2[0] - .68, d2[1] + .68)):      # 车门滑轨罩
         c.add(rbox(.060, b - a, .043, .008, '@trim', 1, skip='+x').move(-W - .004, (a + b) / 2, 2.4835))
 
@@ -187,7 +192,8 @@ def bus_city():
     q = np.concatenate([[sh.s_at(1.150, .5)], np.linspace(sh.s_at(1.150, .5), sh.S, 40)[1:]])
     q = Offset(sh, -.050).P(np.column_stack([q, np.full(len(q), vf)]))[:, :2]
     q[-1, 0] = 0
-    vv, tt = tri_poly(np.vstack([q, (q[:-1] * [-1, 1])[::-1]]))
+    a, b, x, _ = arch_bays(sh, .86)[1]                                    # 抬高的地板给后轮包让位，不然会横穿轮拱
+    vv, tt = tri_poly(np.vstack([q, (q[:-1] * [-1, 1])[::-1]]), [arr([(g * x, a), (g * 3, a), (g * 3, b), (g * x, b)][::g]) for g in (1, -1)])
     c.add(Soup().add(np.column_stack([vv, np.full(len(vv), .620)])[tt], Z, '%floor'), panel((-1.205, 1.150, .360), (2.410, 0, 0), (0, 0, .260), '%floor', (1, 1)),
           rbox(2.400, .012, .040, 0, '%yellow', 0, skip='-x +x').move(0, 1.146, .602))
     s = Soup()
@@ -201,17 +207,17 @@ def bus_city():
             m = '%orange' if i == 0 else '%seatb'
             s += shell_seat(w, m, m, drop=.08 if z > .65 else 0).move(g * x, y, z)      # 轮包上那排垫高
             if i % 2 == 0 or z > .5:
-                s += pole(g * .300, y + .480, z + .985, z1 - .02) if i % 2 else pole(g * .300, y + .480, z, z1 - .02)
+                s += pole(g * .300, y + .494, z + .985, z1 - .02) if i % 2 else pole(g * .300, y + .494, z, z1 - .02)
         s += straps(g * .420, list(np.arange(-3.2, 4.1, .52)), 2.420, '%orange', '%yellow', 2.80, 4)
         s += rbox(.120, 8.300, .036, 0, 'M_light', 0, skip='+z').move(g * .640, .200, 2.745)
     s += shell_seat(2.260, '%seatb', '%seatb').move(0, 4.240, .620)
     for y in (d1[1] + .08, d2[0] - .06, d2[1] + .06):
         s += pole(-1.100, y, .360, 2.76) + pole(-.480, y, .360, 2.800)
-        s += tube([(-1.100, y, 1.150), (-.480, y, 1.150)], .017, 6, '%yellow', caps=False)
+        s += tube([(-1.100, y, 1.150), (-.480, y, 1.150)], .0145, 6, '%yellow', caps=False)
         s += rbox(.600, .016, .560, .004, '%sky', 0).move(-.790, y, .760)
     # 驾驶位
-    s += rbox(1.040, .040, 1.250, 0, '%dgrey', 0).move(.680, -3.760, .985)
-    s += rbox(.030, .900, .900, 0, '%dgrey', 0).move(.180, -4.200, .810)
+    s += rbox(1.040, .040, 1.250, 0, '%dgrey', 0, skip='-z').move(.680, -3.760, .985)
+    s += rbox(.030, .890, .900, 0, '%dgrey', 0, skip='-z +y').move(.180, -4.215, .810)
     s += rbox(1.960, .420, .180, .040, '@dash', 1).move(0, -4.880, 1.000) + rbox(1.880, .240, .580, 0, '%dgrey', 0, skip='-z +z').move(0, -4.930, .640)
     s += rbox(.700, .300, .200, .040, '@dash', 1).rot('x', -20).move(.640, -4.720, 1.080)
     s += slab(rrect(0, 0, .420, .150, .02), .050, 0, 'M_kit', '@trim', uv=atlas.fit('dials'), step=46).at(arr([.640, -4.590, 1.160]) - unit([0, 1, .60]) * .046, -X, unit([0, -.60, 1]))
@@ -472,7 +478,7 @@ def coach(key, head):
         h += [(sh.rear if k > 0 else sh.front)(fillet(rrect(0, 2.040, .900, 1.960, .04), True, 45)) for k in ends]
         return h + ([sh.front(fillet(ws, True, 30))] if head else [])
     cabin_inner(c, sh, holes, d=.085, mat='%white', head='%roof', v0=vf, corner=(3, 2) if head else 2, lmax=2.6)
-    tub(c, sh, ZF, d=.085, wall='%panel', floor='%floor', v0=vf, taper=0, n=5)
+    tub(c, sh, ZF, d=.085, wall='%panel', floor='%floor', v0=vf, taper=0, n=5, tuck=0)
     under(sh, .932, [], c.out, '@dgrey')
 
     # 车门 A_door_1…8：左前两扇、左后两扇、右前两扇、右后两扇；单数往前滑，双数往后滑

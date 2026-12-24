@@ -1071,12 +1071,12 @@ class Region:
 
     off 可以是常数或函数 off(sv)；plateau 是函数型浮雕的平台高度（平台上的点用曲面法线，倒角处自然过渡）。
     lines 是附加的约束折线 (折线, 是否闭合)；hole 是从多边形里扣掉的一块（环形缝）。
-    ret 是沿法线往里折的边（窗洞、轮拱的厚度）；wall 是与邻块高差处的侧壁材质。
+    ret 是沿法线往里折的边（窗洞、轮拱的厚度），低于 ret_low 的一截用黑裙边的颜色；wall 是与邻块高差处的侧壁材质。
     """
 
     def __init__(self, poly, mat, off=0., plateau=None, lines=(), dest=None, b=0., uv=None, flat=False, wall=None,
-                 ret=0., ret_mat=None, ret_dir=None, step=True, hole=None):
-        self.hole = hole
+                 ret=0., ret_mat=None, ret_dir=None, ret_low=-9., step=True, hole=None):
+        self.hole, self.ret_low = hole, ret_low
         self.poly, self.mat, self.off, self.plateau = arr(poly), mat, off, plateau
         self.lines, self.dest, self.b, self.uv, self.flat = list(lines), dest, b, uv, flat
         self.wall, self.ret, self.ret_mat, self.ret_dir, self.step = wall, ret, ret_mat, ret_dir, step
@@ -1353,8 +1353,8 @@ def skin(surf, outer, regions, out, base='M_paint', lines=(), pts=None, gap=.03,
                 if r.ret_dir is not None:
                     da = db = arr(r.ret_dir) * r.ret
                 own = regions[k1].mat if k1 >= 0 else base
-                mt = own if own == '@trim' else r.ret_mat or own          # 黑裙边那一截的折边也是黑的
                 pa, pb = P0[a] + N0[a] * oa, P0[b] + N0[b] * ob
+                mt = '@trim' if own == '@trim' or (pa[2] + pb[2]) / 2 < r.ret_low else r.ret_mat or own          # 黑裙边那一截的折边也是黑的
                 put((mt, dest), [pa, pa + da, pb + db, pb])
                 joint.setdefault((k2, a), {})['from'] = (pa, da, mt)
                 joint.setdefault((k2, b), {})['to'] = (pb, db, mt)

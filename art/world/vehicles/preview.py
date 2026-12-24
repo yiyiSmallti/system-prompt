@@ -19,7 +19,7 @@ sys.path.insert(0, str(HERE))
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageFilter
 
 import atlas
 
@@ -385,12 +385,12 @@ def bay(i):
     return (-14.6 + (i + .5) * 3.05 + 2.65 * math.tan(math.radians(28)) + .055, 6.65, 0), -28
 
 
-PARKED = [('scooter', (-13.9, 5.6, 0), -30, '#F2948A'), ('car_kei', *bay(0), '#F6D06C'), ('car_police', *bay(1), '#F9FAFE'), ('car_sedan', *bay(2), '#8FB4E6'),
+PARKED = [('scooter', (-13.95, 5.2, 0), -30, '#F2948A'), ('car_kei', *bay(0), '#F6D06C'), ('car_police', *bay(1), '#F9FAFE'), ('car_sedan', *bay(2), '#8FB4E6'),
           ('car_taxi', *bay(3), '#FFD15C'), ('car_van', *bay(4), '#A9D8D3'), ('car_ice', *bay(5), '#F7B9CC'), ('truck_small', *bay(6), '#5F9FE0')]
 BUS = ('bus_city', (13.4, 2.2, 0), -90, '#9CC8EE')
 # 名字: 机位、看向、焦距、尺寸、太阳(方位,高度)、临时加的车、藏掉的停着的车
 STREET = {
-    'day_1_group': dict(eye=(-9.5, -13.2, 2.0), at=(-2.4, 5.6, 2.15), lens=26.5, size=(1920, 720), sun=(16, 50), cast=[BUS]),
+    'day_1_group': dict(eye=(-9.5, -13.4, 2.0), at=(-2.75, 5.6, 2.05), lens=24, size=(1920, 720), sun=(16, 50), cast=[BUS]),
     'day_2_bus': dict(stop=True, eye=(15.3, -6.9, 1.72), at=(7.6, -2.5, 1.62), lens=27, sun=(48, 48), hide=('truck_small',),
                       cast=[('bus_city', (6.4, -2.62, 0), 90, '#9CC8EE', dict(slide=1, steer=-7)), ('car_sedan', (-6.5, -2.2, 0), 90, '#F0A9BC')]),
     'day_3_ice': dict(eye=(1.0, -8.9, 1.62), at=(-3.3, -2.9, 1.62), lens=31, sun=(34, 50), hide=('car_ice',), cast=[('car_ice', (-3.2, -2.85, 0), 90, '#F7B9CC', dict(steer=6))]),
@@ -400,13 +400,19 @@ STREET = {
                         cast=[('truck_small', (14.2, 2.2, 0), -90, '#5F9FE0', dict(steer=8)), ('scooter', (9.7, -2.95, 0), 62, '#8CC4EC', dict(steer=14))]),
     'day_6_rear': dict(eye=(-16.2, -6.5, 1.62), at=(-8.4, -1.2, .95), lens=31, sun=(-34, 48), hide=('car_sedan', 'car_van'),
                        cast=[('car_sedan', (-10.0, -2.15, 0), 90, '#F0A9BC'), ('car_van', (-2.6, -2.15, 0), 90, '#F7C978'), ('car_taxi', (.6, 2.1, 0), -90, '#8CD3B4')]),
-    'top_street': dict(eye=(-1.5, -17.5, 25), at=(-1.0, 2.6, 0), lens=31, size=(1600, 900), sun=(-30, 52), cast=[('bus_city', (11.5, 2.25, 0), -90, '#9CC8EE'), ('car_kei', (-20.0, -2.1, 0), 90, '#F6B8CC')]),
+    'top_street': dict(eye=(-.3, -10.8, 20.5), at=(-.3, 2.9, 0), lens=29, size=(1600, 900), sun=(-30, 52), cast=[
+        ('bus_city', (8.4, 2.05, 0), -90, '#9CC8EE'), ('car_sedan', (-9.0, -2.1, 0), 90, '#F0A9BC'), ('car_van', (-1.6, -2.1, 0), 90, '#F7C978'), ('car_taxi', (6.2, -2.1, 0), 90, '#8CD3B4')]),
 }
 TRAIN = [('train_head', (0, 0, 0), 0, '#9CC8EE'), ('train_car', (0, 20, 0), 0, '#9CC8EE'), ('train_car', (0, 40, 0), 180, '#9CC8EE'), ('train_head', (0, 60, 0), 180, '#9CC8EE')]
 PLATFORM = {
     'day_7_train': dict(eye=(3.55, -18.2, 2.72), at=(.75, -8.0, 2.15), lens=31, sun=(38, 46)),
     'day_8_doors': dict(eye=(4.05, -8.6, 2.68), at=(1.0, -4.7, 2.12), lens=25, sun=(55, 42), slide=1),
 }
+
+LINEUP = {'lineup': dict(eye=(-4.4, -15.6, 4.3), at=(1.25, 2.2, 1.55), lens=26, size=(1920, 660), sun=(4, 48), cast=[
+    ('scooter', (-8.25, -.7, 0), -24, '#F2948A'), ('car_kei', (-6.4, 0, 0), -24, '#F6D06C'), ('car_police', (-3.6, 0, 0), -24, '#F9FAFE'), ('car_sedan', (-.7, 0, 0), -24, '#8FB4E6'),
+    ('car_taxi', (2.3, 0, 0), -24, '#FFD15C'), ('car_van', (5.3, 0, 0), -24, '#A9D8D3'), ('car_ice', (8.4, 0, 0), -24, '#F7B9CC'), ('truck_small', (11.9, .3, 0), -24, '#5F9FE0'),
+    ('bus_city', (2.2, 8.4, 0), -78, '#9CC8EE'), ('train_head', (5.0, 15.2, 0), -82, '#9CC8EE'), ('train_car', (24.81, 17.98, 0), -82, '#9CC8EE')])}
 
 
 def place(st, q, cat, src, key, at, yaw, paint, kw=None):
@@ -433,17 +439,18 @@ def scene(a, shots, night=False, clay=False):
     import stage
     cat = json.loads((GAME / 'catalog.json').read_text())
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    _img.clear()
     st = Stage(GAME / 'tex', 1280, 720, a.samples, night, clay)
-    street = next(iter(shots)) in STREET
+    book = next(b for b in (STREET, PLATFORM, LINEUP) if next(iter(shots)) in b)
     tmp = Path(tempfile.mkdtemp())
-    q = (stage.street if street else stage.platform)(st, tmp)
+    q = st.ground() if book is LINEUP else (stage.street if book is STREET else stage.platform)(st, tmp)
     base = {}
-    if street:
+    if book is STREET:
         for v in PARKED:
             base[v[0]] = place(st, q, cat, a.blend, *v)
     for name, s in shots.items():
-        shown = (STREET if street else PLATFORM)[name]
-        extra = [o for v in (shown.get('cast', ()) if street else TRAIN) for o in place(st, q, cat, a.blend, *v[:4], (v[4] if len(v) > 4 else None) if street else dict(slide=shown.get('slide', 0)))]
+        shown = book[name]
+        extra = [o for v in (TRAIN if book is PLATFORM else shown.get('cast', ())) for o in place(st, q, cat, a.blend, *v[:4], dict(slide=shown.get('slide', 0)) if book is PLATFORM else v[4] if len(v) > 4 else None)]
         for k, objs in base.items():
             for o in objs:
                 o.hide_render = k in shown.get('hide', ())
@@ -473,7 +480,7 @@ def singles(a, keys):
         lo, hi = (-b['max'][0], -b['max'][2], b['min'][1]), (-b['min'][0], -b['min'][2], b['max'][1])
         st.bring(a.blend, k, paint=cat[k]['paints'][0], movers=(), steer=-10 if k in SMALL or k == 'bus_city' else 0)
         for v, n in (('f', 'front'), ('r', 'rear')):
-            frame(st, v, lo, hi, 1.0)
+            frame(st, v, lo, hi, .90)
             st.light(VIEWS[v][0] - 42)
             st.shoot(tmp / 'shot.png').save(Path(a.out) / f'{k}_{n}.jpg', quality=90)
         print('SHOT', k, flush=True)
@@ -487,7 +494,8 @@ GROUPS = {
     'platform': lambda a: scene(a, {k: k for k in PLATFORM}),
     'night_street': lambda a: scene(a, {'day_1_group': 'night_1_group'}, night=True),
     'night_platform': lambda a: scene(a, {'day_7_train': 'night_2_train'}, night=True),
-    'clay': lambda a: scene(a, {'day_1_group': 'clay'}, clay=True),
+    'lineup': lambda a: scene(a, {'lineup': 'lineup'}),
+    'clay': lambda a: scene(a, {'lineup': 'clay'}, clay=True),
 }
 
 

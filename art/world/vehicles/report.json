@@ -11,23 +11,23 @@
    "check": "面数：小车 12000、公交和电车 20000、摩托 6000、_far 500 以内",
    "ok": true,
    "detail": {
-    "car_kei": 10512,
+    "car_kei": 10516,
     "car_kei_far": 390,
-    "car_sedan": 10544,
+    "car_sedan": 10636,
     "car_sedan_far": 412,
-    "car_taxi": 10880,
+    "car_taxi": 10884,
     "car_taxi_far": 396,
-    "car_van": 11654,
+    "car_van": 11656,
     "car_van_far": 386,
     "truck_small": 11448,
     "truck_small_far": 440,
-    "bus_city": 16174,
+    "bus_city": 16378,
     "bus_city_far": 438,
     "scooter": 5992,
     "scooter_far": 477,
-    "car_ice": 11977,
+    "car_ice": 11981,
     "car_ice_far": 487,
-    "car_police": 10610,
+    "car_police": 10690,
     "car_police_far": 404,
     "train_head": 19988,
     "train_head_far": 474,
@@ -39,34 +39,51 @@
    "check": "背面：人在车周围往车上看，先看到背面的比例低于千分之一",
    "ok": true,
    "detail": {
-    "car_kei": 0.000395,
-    "car_sedan": 0.000412,
-    "car_taxi": 0.000328,
-    "car_van": 0.000522,
+    "car_kei": 0.000353,
+    "car_sedan": 0.000321,
+    "car_taxi": 0.000284,
+    "car_van": 0.000489,
     "truck_small": 0.000233,
-    "bus_city": 0.000779,
+    "bus_city": 0.000748,
     "scooter": 0.000191,
-    "car_ice": 0.000409,
-    "car_police": 0.000427,
+    "car_ice": 0.00042,
+    "car_police": 0.000392,
     "train_head": 0.000683,
     "train_car": 0.000664
    }
   },
   {
-   "check": "共面重叠：每辆车的抽样估计低于 100 平方厘米",
+   "check": "共面重叠：逐对三角形算出的面积，每辆车低于 100 平方厘米",
    "ok": true,
    "detail": {
-    "car_kei": 96.0,
-    "car_sedan": 0.0,
-    "car_taxi": 17.5,
-    "car_van": 23.1,
-    "truck_small": 74.7,
-    "bus_city": 46.8,
-    "scooter": 6.6,
-    "car_ice": 90.3,
-    "car_police": 0.0,
+    "car_kei": 28.9,
+    "car_sedan": 11.3,
+    "car_taxi": 12.3,
+    "car_van": 32.6,
+    "truck_small": 31.5,
+    "bus_city": 69.2,
+    "scooter": 5.8,
+    "car_ice": 32.4,
+    "car_police": 12.4,
+    "train_head": 22.6,
+    "train_car": 14.4
+   }
+  },
+  {
+   "check": "内饰不外露：从车外不隔玻璃就能看见的内饰，每辆车低于 100 平方厘米",
+   "ok": true,
+   "detail": {
+    "car_kei": 17.0,
+    "car_sedan": 17.8,
+    "car_taxi": 1.7,
+    "car_van": 35.6,
+    "truck_small": 0.0,
+    "bus_city": 24.6,
+    "scooter": 0.0,
+    "car_ice": 9.1,
+    "car_police": 9.3,
     "train_head": 0.0,
-    "train_car": 0.0
+    "train_car": 46.2
    }
   },
   {
@@ -191,8 +208,8 @@
  },
  "files": {
   "car_kei": {
-   "kb": 435.4,
-   "tris": 10512,
+   "kb": 435.7,
+   "tris": 10516,
    "min": [-0.864, -1.7309, -0.0],
    "max": [0.864, 1.7215, 1.9317],
    "objects": {
@@ -229,7 +246,7 @@
      "ao": [0.55, 0.91]
     },
     "Body": {
-     "tris": 8334,
+     "tris": 8338,
      "origin": [0.0, 0.0, 0.0],
      "bottom": 0.1947,
      "materials": ["M_head", "M_kit", "M_paint", "M_tail", "M_turn"],
@@ -245,17 +262,19 @@
    },
    "backfaces": {
     "rays": 260000,
-    "hits": 189909,
-    "back": 75,
-    "ratio": 0.000395
+    "hits": 189910,
+    "back": 67,
+    "ratio": 0.000353
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 13,
-    "cm2": 96.0
+    "pairs": 1883,
+    "cm2": 28.9
+   },
+   "exposed": {
+    "cm2": 17.0
    },
    "floating": {
-    "pieces": 145,
+    "pieces": 146,
     "loose": 0
    }
   },
@@ -275,8 +294,8 @@
    }
   },
   "car_sedan": {
-   "kb": 441.7,
-   "tris": 10544,
+   "kb": 446.4,
+   "tris": 10636,
    "min": [-0.9764, -2.3199, -0.0],
    "max": [0.9764, 2.3106, 1.46],
    "objects": {
@@ -313,7 +332,7 @@
      "ao": [0.55, 0.81]
     },
     "Body": {
-     "tris": 7832,
+     "tris": 7924,
      "origin": [0.0, 0.0, 0.0],
      "bottom": 0.1838,
      "materials": ["M_head", "M_kit", "M_paint", "M_tail", "M_turn"],
@@ -329,17 +348,19 @@
    },
    "backfaces": {
     "rays": 260000,
-    "hits": 208563,
-    "back": 86,
-    "ratio": 0.000412
+    "hits": 208562,
+    "back": 67,
+    "ratio": 0.000321
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 0,
-    "cm2": 0.0
+    "pairs": 1724,
+    "cm2": 11.3
+   },
+   "exposed": {
+    "cm2": 17.8
    },
    "floating": {
-    "pieces": 155,
+    "pieces": 154,
     "loose": 0
    }
   },
@@ -359,8 +380,8 @@
    }
   },
   "car_taxi": {
-   "kb": 439.3,
-   "tris": 10880,
+   "kb": 439.5,
+   "tris": 10884,
    "min": [-0.8758, -2.2686, -0.0],
    "max": [0.8758, 2.2703, 1.673],
    "objects": {
@@ -397,7 +418,7 @@
      "ao": [0.55, 0.85]
     },
     "Body": {
-     "tris": 7990,
+     "tris": 7994,
      "origin": [0.0, 0.0, 0.0],
      "bottom": 0.2056,
      "materials": ["M_head", "M_kit", "M_light", "M_paint", "M_sign", "M_tail", "M_turn"],
@@ -413,17 +434,19 @@
    },
    "backfaces": {
     "rays": 260000,
-    "hits": 203982,
-    "back": 67,
-    "ratio": 0.000328
+    "hits": 203973,
+    "back": 58,
+    "ratio": 0.000284
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 2,
-    "cm2": 17.5
+    "pairs": 2112,
+    "cm2": 12.3
+   },
+   "exposed": {
+    "cm2": 1.7
    },
    "floating": {
-    "pieces": 124,
+    "pieces": 125,
     "loose": 0
    }
   },
@@ -443,8 +466,8 @@
    }
   },
   "car_van": {
-   "kb": 471.1,
-   "tris": 11654,
+   "kb": 471.3,
+   "tris": 11656,
    "min": [-1.029, -2.177, -0.0],
    "max": [1.029, 2.17, 1.9748],
    "objects": {
@@ -481,7 +504,7 @@
      "ao": [0.55, 0.85]
     },
     "Body": {
-     "tris": 8752,
+     "tris": 8754,
      "origin": [0.0, 0.0, 0.0],
      "bottom": 0.22,
      "materials": ["M_head", "M_kit", "M_paint", "M_tail", "M_turn"],
@@ -497,17 +520,19 @@
    },
    "backfaces": {
     "rays": 260000,
-    "hits": 212779,
-    "back": 111,
-    "ratio": 0.000522
+    "hits": 212780,
+    "back": 104,
+    "ratio": 0.000489
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 2,
-    "cm2": 23.1
+    "pairs": 2118,
+    "cm2": 32.6
+   },
+   "exposed": {
+    "cm2": 35.6
    },
    "floating": {
-    "pieces": 140,
+    "pieces": 141,
     "loose": 0
    }
   },
@@ -527,7 +552,7 @@
    }
   },
   "truck_small": {
-   "kb": 403.8,
+   "kb": 403.7,
    "tris": 11448,
    "min": [-1.1225, -2.4822, -0.0],
    "max": [1.1225, 2.4835, 2.78],
@@ -586,12 +611,14 @@
     "ratio": 0.000233
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 5,
-    "cm2": 74.7
+    "pairs": 1590,
+    "cm2": 31.5
+   },
+   "exposed": {
+    "cm2": 0.0
    },
    "floating": {
-    "pieces": 224,
+    "pieces": 225,
     "loose": 0
    }
   },
@@ -611,8 +638,8 @@
    }
   },
   "bus_city": {
-   "kb": 569.2,
-   "tris": 16174,
+   "kb": 577.0,
+   "tris": 16378,
    "min": [-1.4175, -5.475, -0.0],
    "max": [1.4175, 5.2887, 3.175],
    "objects": {
@@ -670,14 +697,14 @@
      "ao": [0.55, 0.8]
     },
     "Body": {
-     "tris": 11572,
+     "tris": 11774,
      "origin": [0.0, 0.0, 0.0],
      "bottom": 0.3,
      "materials": ["M_head", "M_inside", "M_kit", "M_light", "M_paint", "M_sign", "M_tail", "M_turn"],
      "ao": [0.55, 0.86]
     },
     "Glass": {
-     "tris": 280,
+     "tris": 282,
      "origin": [0.0, 0.0, 0.0],
      "bottom": 1.0789,
      "materials": ["M_glass"],
@@ -686,17 +713,19 @@
    },
    "backfaces": {
     "rays": 260000,
-    "hits": 195200,
-    "back": 152,
-    "ratio": 0.000779
+    "hits": 195245,
+    "back": 146,
+    "ratio": 0.000748
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 1,
-    "cm2": 46.8
+    "pairs": 3030,
+    "cm2": 69.2
+   },
+   "exposed": {
+    "cm2": 24.6
    },
    "floating": {
-    "pieces": 334,
+    "pieces": 335,
     "loose": 0
    }
   },
@@ -759,9 +788,11 @@
     "ratio": 0.000191
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 5,
-    "cm2": 6.6
+    "pairs": 607,
+    "cm2": 5.8
+   },
+   "exposed": {
+    "cm2": 0.0
    },
    "floating": {
     "pieces": 96,
@@ -784,8 +815,8 @@
    }
   },
   "car_ice": {
-   "kb": 464.3,
-   "tris": 11977,
+   "kb": 464.7,
+   "tris": 11981,
    "min": [-1.47, -2.146, -0.0],
    "max": [1.029, 2.1228, 3.3602],
    "objects": {
@@ -822,7 +853,7 @@
      "ao": [0.55, 0.91]
     },
     "Body": {
-     "tris": 9871,
+     "tris": 9875,
      "origin": [0.0, 0.0, 0.0],
      "bottom": 0.24,
      "materials": ["M_head", "M_kit", "M_light", "M_paint", "M_sign", "M_tail", "M_turn"],
@@ -838,17 +869,19 @@
    },
    "backfaces": {
     "rays": 260000,
-    "hits": 173783,
-    "back": 71,
-    "ratio": 0.000409
+    "hits": 173780,
+    "back": 73,
+    "ratio": 0.00042
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 6,
-    "cm2": 90.3
+    "pairs": 2200,
+    "cm2": 32.4
+   },
+   "exposed": {
+    "cm2": 9.1
    },
    "floating": {
-    "pieces": 178,
+    "pieces": 179,
     "loose": 0
    }
   },
@@ -868,8 +901,8 @@
    }
   },
   "car_police": {
-   "kb": 433.9,
-   "tris": 10610,
+   "kb": 437.9,
+   "tris": 10690,
    "min": [-0.8867, -1.9896, -0.0],
    "max": [0.8867, 1.8675, 1.66],
    "objects": {
@@ -906,7 +939,7 @@
      "ao": [0.55, 0.83]
     },
     "Body": {
-     "tris": 8138,
+     "tris": 8218,
      "origin": [0.0, 0.0, 0.0],
      "bottom": 0.1926,
      "materials": ["M_beacon_a", "M_beacon_b", "M_head", "M_kit", "M_paint", "M_sign", "M_tail", "M_turn"],
@@ -922,17 +955,19 @@
    },
    "backfaces": {
     "rays": 260000,
-    "hits": 199122,
-    "back": 85,
-    "ratio": 0.000427
+    "hits": 199093,
+    "back": 78,
+    "ratio": 0.000392
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 0,
-    "cm2": 0.0
+    "pairs": 1667,
+    "cm2": 12.4
+   },
+   "exposed": {
+    "cm2": 9.3
    },
    "floating": {
-    "pieces": 155,
+    "pieces": 154,
     "loose": 0
    }
   },
@@ -1067,8 +1102,10 @@
     "ratio": 0.000683
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 0,
+    "pairs": 4205,
+    "cm2": 22.6
+   },
+   "exposed": {
     "cm2": 0.0
    },
    "floating": {
@@ -1207,9 +1244,11 @@
     "ratio": 0.000664
    },
    "coplanar": {
-    "samples": 60000,
-    "overlapped": 0,
-    "cm2": 0.0
+    "pairs": 3300,
+    "cm2": 14.4
+   },
+   "exposed": {
+    "cm2": 46.2
    },
    "floating": {
     "pieces": 658,
@@ -1233,19 +1272,19 @@
   }
  },
  "sha256": {
-  "bus_city.fbx": "3ff5041f696cc2d74951c62fb381ed07b0106a2ca457c44822f328f15a1d4e61",
+  "bus_city.fbx": "7d4157c89c4b30c7c204551509a6a2019acd60646a77d2a35e0ab5493a20fb37",
   "bus_city_far.fbx": "3854ede1edf8f8935f418b6064d9bfbefcc8e798eb367d31e69680ca3f825a56",
-  "car_ice.fbx": "30fbd11d3c6dbb5539b2dd1a96b355ee2f442dbbdef4628c48c07222c7718abd",
+  "car_ice.fbx": "b7f39791a9e6b970b571f0c90c13bda70d8d48f78f15ed9d1688a7d7c3b5bd5c",
   "car_ice_far.fbx": "26886a41d93522f1f27bee2af2bdb398639e0c2c38255ecd644d49dfa621d3ad",
-  "car_kei.fbx": "f0ea7481682d713ac3282982b800a4d1be938926a41a03478b88017f385eecc6",
+  "car_kei.fbx": "90c675c2ae4a9f987f3ed7517cef7bd21f1807f0f2bf9111612d060b7c638c94",
   "car_kei_far.fbx": "806abbbb0e1486506945a4670d63774fd32b10b84708f43ed302ad78849dbe5d",
-  "car_police.fbx": "648250105be71ec49de629d4d4d78de8555054db3d89cb1679b3e5b30ded7958",
+  "car_police.fbx": "feb352bc99c6accfc3fe63368a7b004e83d29f6ac869cddfca78b634d38f2986",
   "car_police_far.fbx": "78b6352acce495103cad17b9748e8a9ff8c550ef2982e355a51afbe01205c675",
-  "car_sedan.fbx": "6c8b7ee543ff1cab3fd4822d0d2d6f29e933e0bcc78e04884191c815d334c0c9",
+  "car_sedan.fbx": "1ac9356f6b205b4bca6e8518d4cf71e20f22b9b134afcff67a425d2d4b84f6c2",
   "car_sedan_far.fbx": "c83d01ef497eda3b9b72263543272b944e7a6b1d3218053132992e9d12729dae",
-  "car_taxi.fbx": "9603ef6a82e98cb7b31a5018c4a5f2e23aa24725f7981e47f17def8ae4f9274f",
+  "car_taxi.fbx": "b726bdf7de42ac44e09a6cd3a3ec0284c8d47eb3de3aa85e31f953df0bdc739e",
   "car_taxi_far.fbx": "46e840d24fce90f10eb5b7e759a98f948cb166297e65d6590b9f0c0bc9121bad",
-  "car_van.fbx": "1e5643b6a4567cde474e24eaa7b35001334aad6171143558ad0982532da58a07",
+  "car_van.fbx": "7061cc2d65cfd80baa8e29d348823abdd77bdb90520e7386a8f497df7935e02a",
   "car_van_far.fbx": "f12e65eb61503a11c0a3703932fd0ec570c8d588857175dc2affc03126e2220f",
   "catalog.json": "f280a77861e99d1dcbff7a733fce96baac18ab7c6cd7b3d8d133fbd104e33e80",
   "materials.json": "f7cfbd097c0e92c733e7e892ab6e681fb5f051d2bd8b3eed2fde841fd29e8c88",
@@ -1260,7 +1299,7 @@
   "train_car_far.fbx": "34d333073f634eaec54d69084e49f32d7284a03b845287081d65bf2ec6432cce",
   "train_head.fbx": "fa6bfe0eef76217504d7477a605b5f301f9405aa7887665cbf56115a8b29f828",
   "train_head_far.fbx": "c30c8221033d438aff491434a9cce0caae5aff245453722e265410ae7a6b2ffb",
-  "truck_small.fbx": "c7e5f3771405810f4adb3a1dead4800fe347751645e51b46e307b4eaa6b46da4",
+  "truck_small.fbx": "030034ed439498155b0827f983826eed3b3d94a053ae83f0a707fdb19b4715e6",
   "truck_small_far.fbx": "8c327d1ab1bfd5db851dc5d74c122c364d3ff43e71ce36a66ccfe304f4e817df"
  }
 }

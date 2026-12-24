@@ -5,12 +5,11 @@ import math
 import numpy as np
 
 import atlas
-from geo import (TAU, Region, Shell, Soup, arr, bar, circle, cyl, fillet, flow, groove, inset, lathe, lerp, pad, patch, pieces, rbox, rot,
-                 rrect, slab, soften, strut, sweep, torus, tri_poly, tube, unit)
-from far import GLASS, Far
-from parts import (X, Y, Z, Car, arch, bench, cabin_inner, chassis, dash, deck, emblem, exhaust, glazing, handles, lamp_fit, lathe_dir, lens,
-                   lower, numplate, on, on_side, onebox, panel, plates, pull, rib_uv, round_lamp, seam, seat, side_mirror, side_text, steering, tub,
-                   wheel, wiper)
+from geo import (TAU, Region, Shell, Soup, arr, circle, cyl, fillet, flow, groove, inset, lathe, lerp, pad, patch, pieces, rbox, rrect, slab, soften,
+                 strut, tri_poly, tube, unit)
+from far import Far
+from parts import (X, Y, Z, Car, arch, bench, chassis, dash, emblem, exhaust, glazing, handles, lamp_fit, lathe_dir, lens, numplate, on, on_side,
+                   onebox, panel, plates, pull, rib_uv, round_lamp, seam, seat, side_mirror, side_text, wheel, wiper)
 
 
 def bowl_uv(o, ux, uy, w, h):
@@ -118,7 +117,7 @@ def car_van():
     for y in (-.40, .50, 1.38):
         c.add(rbox(1.28, .050, .022, .006, '@steel2', skip='-x +x').move(0, y, zr(.64, y) + .068))
     c.add(exhaust(.024, .14).move(-.50, 2.03, .255))
-    c.add(dash(1.56, -1.110, 1.050, d=.56, h=.36, wheel_x=.37, wheel_dy=.150, tilt=34))
+    c.add(dash(1.56, -1.110, 1.050, wf=1.40, d=.56, h=.36, wheel_x=.37, wheel_dy=.150, tilt=34))
     c.both(seat(.52, back=.66, drop=.04).move(.37, -.800, .40))
     for x in (.33, -.33):
         c.add(seat(.56, back=.62).move(x, .120, .36))
@@ -326,7 +325,7 @@ def car_ice():
     c.add(soft_serve().rot('x', 5).move(0, .440, 2.060))
     p = rbox(.10, .13, .035, .008, '@trim').move(0, 0, .02) + lathe([(0, 0), (.026, 0), (.030, .06), (.085, .15), (.080, .15), (.022, .05), (0, .05)], 11, '@steel', crease=30).rot('x', 90).move(0, -.02, .085)
     c.add(p.move(.36, -1.12, 2.055))
-    c.add(dash(1.69, -1.200, 1.090, d=.44, h=.36, wheel_x=.38, wheel_dy=.150, tilt=36))
+    c.add(dash(1.62, -1.200, 1.090, wf=1.52, d=.44, h=.36, wheel_x=.38, wheel_dy=.150, tilt=36))
     c.both(seat(.50, '@pink', '@pinkd', back=.60, tilt=6, cushion=.42, drop=.05).move(.38, -.990, .44))
     c.add(rbox(1.62, .030, .900, 0, '@cream', 0).move(0, -.420, .850))
     c.wheels(wheel(R, .175, 'cap', band='@cream', ratio=.66), yf, yr, .750, zc=R)
@@ -437,8 +436,8 @@ def truck_small():
     # 厢体：铝合金包边 + 内凹面板
     x0, y0, y1, z0, z1 = .925, -.740, 2.420, .860, 2.780
     e = .050
-    c.add(panel((-x0 + .012, y0 + .012, z0 + .012), (2 * x0 - .024, 0, 0), (0, 0, z1 - z0 - .024), '@cargo', (4, 4)),
-          panel((-x0 + .012, y0 + .012, z1 - .012), (2 * x0 - .024, 0, 0), (0, y1 - y0 - .024, 0), '@cargo', (3, 4)),
+    c.add(panel((-x0 + .012, y0 + .012, z0 + .012), (2 * x0 - .024, 0, 0), (0, 0, z1 - z0 - .024), '@cargo', (4, 4), rim=.07),
+          panel((-x0 + .012, y0 + .012, z1 - .012), (2 * x0 - .024, 0, 0), (0, y1 - y0 - .024, 0), '@cargo', (3, 4), rim=.07),
           panel((x0 - .012, y0 + .012, z0 + .012), (-2 * x0 + .024, 0, 0), (0, y1 - y0 - .024, 0), '@dgrey', (1, 2)))
     for g in (1, -1):
         L, h = y1 - y0 - 2 * e, z1 - z0 - 2 * e

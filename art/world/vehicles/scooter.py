@@ -5,9 +5,9 @@ import math
 import numpy as np
 
 import atlas
-from geo import TAU, Soup, arr, circle, cyl, fillet, lathe, lerp, rbox, rot, rrect, slab, soften, spline, strut, sweep, torus, tube, unit
+from geo import TAU, Soup, arr, cyl, fillet, lathe, rbox, rrect, slab, strut, sweep, tube, unit
 from far import Far
-from parts import X, Y, Z, Car, lamp_fit, lathe_dir, loft, numplate, panel, round_lamp
+from parts import X, Y, Z, Car, lathe_dir, loft, numplate, round_lamp
 
 
 def ring(cy, cz, w, h, r=.4, n=16, tilt=0.0, sq=2.6):

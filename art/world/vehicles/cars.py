@@ -1,16 +1,13 @@
 # -*- coding: utf-8 -*-
-"""小车：方头小车、轿车、出租车、面包车、冰淇淋车、巡逻小车。"""
-import math
+"""小车：方头小车、轿车、出租车、巡逻小车。"""
 
 import numpy as np
 
 import atlas
-from geo import (Height, Region, Shell, Soup, arr, bar, circle, cyl, fillet, flow, groove, inset, lathe, lerp, offset_poly, pad, patch,
-                 pieces, rbox, rot, rrect, slab, strut, sweep, torus, tube, unit)
+from geo import Shell, arr, circle, cyl, fillet, flow, groove, inset, lathe, lerp, pad, patch, pieces, rbox, rrect, slab, strut, tube, unit
 from far import Far
-from parts import (X, Y, Z, Car, arch, bench, cabin, cabin_inner, chassis, dash, deck, emblem, exhaust, glazing, handle, handles, hood_seam, lamp_fit,
-                   lathe_dir, lens, lower, numplate, on, plates, rear_seam, rib_uv, ring_hole, round_lamp, seam, seat, shark, side_mirror, side_text,
-                   tub, wheel, wiper)
+from parts import (X, Y, Z, Car, arch, bench, cabin, chassis, dash, deck, emblem, exhaust, handles, hood_seam, lamp_fit, lathe_dir, lens, lower,
+                   numplate, on, plates, rear_seam, rib_uv, ring_hole, round_lamp, seam, seat, shark, side_mirror, side_text, wheel, wiper)
 
 
 def car_kei():
@@ -124,7 +121,7 @@ def car_kei():
     c.add(strut((-.40, 1.30, 1.655), (-.40, 1.42, 1.93), .0045, 5, '@trim'), cyl(.014, .03, 8, '@trim', .004, caps='t').move(-.40, 1.30, 1.640))
     c.add(exhaust(.022, .16).move(-.42, 1.56, .235))
     # 内饰
-    c.add(dash(1.20, -.640, .960, d=.36, wheel_x=.33, wheel_dy=.155))
+    c.add(dash(1.20, -.640, .960, wf=.84, d=.36, wheel_x=.33, wheel_dy=.155))
     c.both(seat(.50).move(.33, -.330, .33))
     c.add(bench(1.12).move(0, .600, .33))
     c.wheels(wheel(R, .165, 'cap', band='@cream', ratio=.66), yf, yr, .645, zc=R)
@@ -191,6 +188,7 @@ def car_sedan():
         r.append(patch([(tb + .012, .787), (tb + .085, .787), (tb + .085, .840), (tb + .012, .840)], sz, 'M_turn', -.006))
         r.append(patch([(tb + .097, .806), (low.S + .2, .806), (low.S + .2, .821), (tb + .097, .821)], sz, 'M_tail', -.006))
         r.append(pad(rrect(0, .640, .54, .176, .03), rear, 'M_paint', -.014, .012))
+        r.append(pad(rrect(.585, .395, .17, .026, .006), rear, 'M_tail', .006, .004))          # 反光条跟着车身弧面走
         r.append(rear_seam(low, [(.600, .94), (.600, .520, .05), (-.05, .520)]))
         r.append(hood_seam(low, sh, .612, .04))
         # 车门缝、门槛饰条
@@ -219,7 +217,7 @@ def car_sedan():
     ws = [(-.63, .955, .05), (.63, .955, .05), (.525, 1.288, .06), (-.525, 1.288, .06)]
     rw = [(-.590, 1.062, .05), (.590, 1.062, .05), (.485, 1.272, .06), (-.485, 1.272, .06)]
     cabin(c, gl, roof, panes, ws, rw, lambda g: [
-        patch(dlo, gl.side, '@trim'), patch([(-.80, .974), (1.225, 1.000), (1.225, 1.012), (-.80, .986)], gl.side, '@steel'),
+        patch(dlo, gl.side, '@trim'), patch([(-.765, .9750), (1.225, 1.000), (1.225, 1.012), (-.715, .9870)], gl.side, '@steel'),
         patch(inset(ws, -.024), gl.front, '@trim'), patch(inset(rw, -.022), gl.rear, '@trim')],
         zf=.28, low=low, xin=.53, roofregs=lambda g: [groove(arr([(.470, -.33), (.490, .2), (.470, .98)]), .006, .010)], gy=np.arange(-.2, 1.1, .3))
     chassis(c, low, .53)
@@ -227,17 +225,16 @@ def car_sedan():
     p, _ = on(low, 0, .505)
     c.add(emblem('b_sedan', .038).at(p + arr([0, .006, 0]), X, Z))
     plates(c, low, 'p_sedan', .376, .640, front=.006, rear=-.010)
-    c.both(lens(low, 'rear', rrect(.60, .395, .17, .024, 0), 'M_tail', 0, .007, .002))
     p, _ = on(low, 0, .735, rear=True)
     c.add(rbox(.26, .030, .022, .007, '@steel').move(0, p[1] + .004, .736))
     c.both(rbox(.030, .010, .012, 0, 'M_head', 0).move(.09, p[1] + .012, .720))
     handles(c, low, (.130, .975), .806, 'M_paint', .165, .022, .024)
     c.both(side_mirror('M_paint', .175, .112, .085, arm=.075).move(.728, -.665, 1.012))
-    for a, b in (((.10, .925), (.40, 1.075)), ((-.46, .925), (-.16, 1.075))):
-        c.add(wiper(gl, a, b, (.30, .24)))
+    for a, b in (((.04, .925), (.34, 1.075)), ((-.48, .925), (-.18, 1.075))):
+        c.add(wiper(gl, a, b, (.28, .19)))
     c.add(shark('M_paint').move(0, .985, 1.398))
     c.add(rbox(.26, .018, .018, .005, 'M_tail').move(0, 1.225, 1.300))
-    c.add(dash(1.34, -.560, .925, d=.42, wheel_x=.37, wheel_dy=.165))
+    c.add(dash(1.34, -.560, .925, wf=1.12, d=.42, wheel_x=.37, wheel_dy=.165))
     c.both(seat(.52).move(.37, -.215, .28))
     c.add(bench(1.26).move(0, .640, .28))
     c.wheels(wheel(R, .215, 'twin5', ratio=.70), yf, yr, .748, zc=R)
@@ -350,8 +347,8 @@ def car_taxi():
     c.both(tube([(.700, -1.560, z0 - .01), (.715, -1.575, z0 + .06), (.735, -1.580, z0 + .115)], .009, 6, '@steel', caps=False)
            + lathe([(0, -.050), (.052, -.034), (.074, .0), (.074, .012)], 12, '@steel', crease=70).at((.742, -1.580, z0 + .165), -X, Z, Y)
            + lathe([(.0735, 0), (0, .001)], 12, '@mirror').at((.742, -1.5695, z0 + .165), -X, Z, Y))
-    for a, b in (((.08, .955), (.38, 1.115)), ((-.46, .955), (-.16, 1.115))):
-        c.add(wiper(gl, a, b, (.28, .22)))
+    for a, b in (((.04, .955), (.34, 1.115)), ((-.47, .955), (-.17, 1.115))):
+        c.add(wiper(gl, a, b, (.26, .20)))
     # 顶灯「镜原交通」
     s = rbox(.60, .200, .030, .010, '@trim').move(0, 0, .015)
     s += rbox(.560, .150, .150, .012, 'M_light', 1, skip='-z').move(0, 0, .100)
@@ -368,7 +365,7 @@ def car_taxi():
         c.add(s.at(p * [g, 1, 1] - n * [g, 1, 1] * .001, g * Y, Z))
     c.add(strut((.612, -1.05, .860), (.66, -.85, 1.42), .0045, 5, '@steel2'))
     c.add(exhaust(.020, .14).move(-.45, 2.06, .240))
-    c.add(dash(1.30, -.640, .955, d=.36, wheel_x=.35, wheel_dy=.150))
+    c.add(dash(1.30, -.640, .955, wf=1.02, d=.36, wheel_x=.35, wheel_dy=.150))
     c.both(seat(.54, '@seatd', '@dgrey').move(.35, -.300, .30))
     c.add(bench(1.22, '@seatd', '@dgrey').move(0, .560, .30))
     c.wheels(wheel(R, .185, 'steel', rim='@steel', acc='@steel2', ratio=.64), yf, yr, .728, zc=R)
@@ -435,6 +432,7 @@ def car_police():
         # 车尾
         r.append(pad(rrect(.615, .735, .125, .290, .055), rear, '@trim', .007, .008))
         r.append(pad(rrect(0, .620, .50, .170, .03), rear, '@trim', -.012, .009))
+        r.append(pad(rrect(.500, .402, .12, .028, .006), rear, 'M_tail', .006, .004))
         r.append(rear_seam(low, [(.480, .92), (.480, .490, .06), (-.05, .490)]))
         if g < 0:
             r.append(groove(side(circle(1.36, .800, .066, 14)), .0045, .010, closed=True))
@@ -473,14 +471,13 @@ def car_police():
     c.both(lens(low, 'rear', rrect(.615, .795, .096, .130, .040), 'M_tail', .004, .012, .003, uv=lamp_fit('rib')))
     c.both(lens(low, 'rear', rrect(.615, .690, .096, .060, .020), 'M_turn', .004, .012, .003))
     c.both(lens(low, 'rear', rrect(.615, .628, .096, .040, .016), 'M_head', .004, .012, .003))
-    c.both(lens(low, 'rear', rrect(.50, .400, .12, .026, 0), 'M_tail', -.001, .008, .002))
     c.both(lens(low, 'side', rrect(-.850, .800, .060, .024, 0), 'M_turn', -.002, .009, .003))
     p, _ = on(low, 0, .722, rear=True)
     c.add(rbox(.26, .030, .022, .007, '@steel').move(0, p[1] + .006, .724))
     handles(c, low, (.120, .890), .815, 'M_paint', .155)
     c.both(side_mirror('@trim', .160, .115, .085, arm=.060).move(.668, -.560, 1.050))
-    for a, b in (((.08, .975), (.36, 1.130)), ((-.44, .975), (-.16, 1.130))):
-        c.add(wiper(gl, a, b, (.27, .22)))
+    for a, b in (((.03, .975), (.31, 1.130)), ((-.45, .975), (-.17, 1.130))):
+        c.add(wiper(gl, a, b, (.26, .19)))
     c.add(wiper(gl, (0, 1.062), (.17, 1.165), (.14, .14), rear=True))
     # 长条警灯：红、字牌、蓝
     s = rbox(1.10, .240, .036, .012, '@trim').move(0, 0, .055)
@@ -493,7 +490,7 @@ def car_police():
         s += slab(rrect(0, 0, .395, .0635, 0), .003, 0, 'M_sign', '@trim', uv=atlas.fit('led_police', True)).at((0, -g * .0845, .114), g * X, Z)
     c.add(s.move(0, .10, 1.500))
     c.add(shark('M_paint', .13, .05, .05).move(0, 1.02, 1.470))
-    c.add(dash(1.20, -.540, .965, d=.36, wheel_x=.34, wheel_dy=.150))
+    c.add(dash(1.20, -.540, .965, wf=.72, d=.36, wheel_x=.34, wheel_dy=.150))
     c.both(seat(.50, '@seatd', '@dgrey').move(.34, -.215, .31))
     c.add(bench(1.10, '@seatd', '@dgrey').move(0, .640, .31))
     c.wheels(wheel(R, .185, 'alloy5', rim='@rim', acc='@rimk', ratio=.67), yf, yr, .690, zc=R)

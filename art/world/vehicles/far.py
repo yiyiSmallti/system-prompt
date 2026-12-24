@@ -4,8 +4,7 @@ import math
 
 import numpy as np
 
-import atlas
-from geo import Height, Soup, arr, circle, lathe, lerp, rbox, slab, rrect, tri_poly, unit
+from geo import Height, Soup, arr, lathe, lerp, rbox, rrect, tri_poly
 
 X, Y, Z = arr([1, 0, 0]), arr([0, 1, 0]), arr([0, 0, 1])
 GLASS, LIT = '@glassf', '%glassf'       # 远看的车窗；LIT 用在夜里亮灯的车厢

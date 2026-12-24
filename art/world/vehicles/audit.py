@@ -129,35 +129,107 @@ def backfaces(P, m, parts, k, rays=260000, seed=7):
     return dict(rays=rays, hits=hit, back=back, ratio=round(back / max(hit, 1), 6), top=top)
 
 
-def coplanar(P, m, k, parts, samples=60000, seed=11):
-    """在表面撒点，看 0.8 毫米内有没有另一张朝向相同的面盖着同一处。"""
-    rng = np.random.default_rng(seed)
+def cut(poly, f):
+    """凸多边形按线性函数 f ≥ 0 裁一刀。"""
+    d, out = [f(p) for p in poly], []
+    for p, q, u, v in zip(poly, poly[1:] + poly[:1], d, d[1:] + d[:1]):
+        if u >= 0:
+            out.append(p)
+        if (u >= 0) != (v >= 0):
+            out.append(p + (q - p) * (u / (u - v)))
+    return out
+
+
+def coplanar(P, m, k, parts, gap=.0008, edge=1.2e-3):
+    """逐对三角形裁剪：朝向相同、相距不到 0.8 毫米、互相盖着的面积（两张面各算一次，边上 1.2 毫米以内不算）。"""
     n, a, thin = geom(P)
     ok = np.where(thin > THIN)[0]
-    pick = ok[rng.choice(len(ok), samples, p=a[ok] / a[ok].sum())]
+    ok = ok[np.argsort(P[ok, :, 1].min(1), kind='stable')]
+    P, n, m, k = P[ok].astype(float), n[ok].astype(float), m[ok], k[ok]
+    lo, hi = P.min(1) - gap, P.max(1) + gap
+    end = np.searchsorted(lo[:, 1], hi[:, 1], 'right')
+    e = np.roll(P, -1, 1) - P
+    into = np.cross(n[:, None], e)                              # 每条边朝里的方向
+    into /= np.maximum(np.linalg.norm(into, axis=2), 1e-12)[..., None]
+    I, J = [], []
+    for s in range(0, len(P), 256):
+        t = min(s + 256, len(P))
+        u = slice(s + 1, end[s:t].max())
+        q = np.ones((t - s, max(0, u.stop - u.start)), bool)
+        for x in range(3):
+            q &= (lo[None, u, x] <= hi[s:t, None, x]) & (hi[None, u, x] >= lo[s:t, None, x])
+        i, j = np.nonzero(q)
+        i, j = i + s, j + s + 1
+        w = (j > i) & ((n[i] * n[j]).sum(1) > .97)
+        I.append(i[w])
+        J.append(j[w])
+    i, j = np.concatenate(I), np.concatenate(J)
+    i, j = np.r_[i, j], np.r_[j, i]                             # i 上的点被 j 盖住
+    r = P[i][:, :, None] - P[j][:, None]                        # (对, i 的顶点, j 的顶点, 3)
+    inside = (r * into[j][:, None]).sum(3)                      # i 的顶点到 j 各边的距离
+    h = (r[:, :, 0] * n[j][:, None]).sum(2)
+    w = (inside.max(1) > edge).all(1) & (h.min(1) < gap) & (h.max(1) > -gap)
+    total, area, spot = 0., Counter(), {}
+    for x, y in zip(i[w], j[w]):
+        q = [v for v in P[x]]
+        for c in range(3):
+            q = q and cut(q, lambda v: (v - P[y, c]) @ into[y, c] - edge)
+        q = q and cut(q, lambda v: gap - (v - P[y, 0]) @ n[y])
+        q = q and cut(q, lambda v: gap + (v - P[y, 0]) @ n[y])
+        if len(q) < 3:
+            continue
+        s = 5e3 * np.linalg.norm(sum(np.cross(q[c] - q[0], q[c + 1] - q[0]) for c in range(1, len(q) - 1)))
+        at = np.mean(q, 0)
+        key = tuple(sorted((m[x], m[y]))) + (parts[k[x]]['name'],) + tuple(np.round(at / .2).astype(int))
+        total += s
+        area[key] += s
+        spot.setdefault(key, np.round(at, 3).tolist())
+    top = [dict(mats=q[:2], part=q[2], cm2=round(float(c), 2), at=spot[q]) for q, c in area.most_common(12)]
+    return dict(pairs=int(w.sum()), cm2=round(float(total), 1), top=top)
+
+
+INSIDE = ('dash', 'seat', 'seat2', 'seatb', 'seatd', 'panel', 'floor', 'roof')        # 只用在车里的色块
+
+
+def exposed(P, m, k, parts, samples=120000, seed=5):
+    """从车外能不能不隔玻璃就看见内饰（仪表台戳出车身、内外壁之间漏缝）。在内饰面上撒点，朝车外各处的人眼连线。"""
+    import atlas
+    f = []
+    for p in parts:
+        nm = np.array(p['mats'])[p['mi']]
+        uv = p['uv'].reshape(-1, 3, 2).mean(1)
+        g = nm == 'M_inside'
+        for s in INSIDE:
+            a = atlas.swatch(s)
+            g |= (nm == 'M_kit') & (uv > np.array(a[:2]) - .002).all(1) & (uv < np.array(a[2:]) + .002).all(1)
+        f.append(g)
+    f = np.concatenate(f)
+    n, a, thin = geom(P)
+    pick = np.where(f & (thin > THIN))[0]
+    if not len(pick):
+        return dict(cm2=0.0, top=[])
+    area = a[pick].sum()
+    rng = np.random.default_rng(seed)
+    pick = pick[rng.choice(len(pick), samples, p=a[pick] / area)]
     u = rng.random((samples, 2))
     s = np.sqrt(u[:, 0])
-    w = np.stack([1 - s, s * (1 - u[:, 1]), s * u[:, 1]], 1)
-    p = (P[pick] * w[..., None]).sum(1)
+    q = (P[pick] * np.stack([1 - s, s * (1 - u[:, 1]), s * u[:, 1]], 1)[..., None]).sum(1)
+    lo, hi = P.min((0, 1)), P.max((0, 1))
+    c, h = (lo + hi) / 2, (hi - lo) / 2
+    w, d = rng.random(samples) * math.tau, 1.5 + rng.random(samples) * 7
+    eye = np.stack([c[0] + np.cos(w) * (h[0] + d), c[1] + np.sin(w) * (h[1] + d), .4 + rng.random(samples) * 4.5], 1)
+    v = eye - q
+    far = np.linalg.norm(v, axis=1)
+    v /= far[:, None]
     t = tree(P)
-    n_bad, where, spot = 0, Counter(), {}
-    for i, f in zip(p, pick):
-        for h in t.find_nearest_range(Vector(i), .0008):
-            j = h[2]
-            if j == f or n[j] @ n[f] < .97 or thin[j] < THIN:
-                continue
-            # 只算点真正落在对方三角形里面的
-            q = P[j]
-            d = [np.cross(q[(e + 1) % 3] - q[e], i - q[e]) @ n[j] / max(np.linalg.norm(q[(e + 1) % 3] - q[e]), 1e-9) for e in range(3)]
-            if min(d) < 1.2e-3:
-                continue
-            n_bad += 1
-            key = tuple(sorted((m[f], m[j]))) + (parts[k[f]]['name'],) + tuple(np.round(i / .2).astype(int))
+    where, spot = Counter(), {}
+    for i in np.where((v * n[pick]).sum(1) > .03)[0]:
+        if t.ray_cast(Vector(q[i] + n[pick[i]] * 5e-4), Vector(v[i]), far[i])[0] is None:
+            key = (parts[k[pick[i]]]['name'], *np.round(q[i] / .15).astype(int))
             where[key] += 1
-            spot.setdefault(key, np.round(i, 3).tolist())
-            break
-    top = [dict(mats=q[:2], part=q[2], points=c, at=spot[q]) for q, c in where.most_common(12)]
-    return dict(samples=samples, overlapped=n_bad, cm2=round(float(n_bad / samples * a[ok].sum() * 1e4), 1), top=top)
+            spot.setdefault(key, dict(at=np.round(q[i], 3).tolist(), eye=np.round(eye[i], 2).tolist()))
+    one = float(area) / samples * 1e4
+    return dict(cm2=round(sum(where.values()) * one, 1), top=[dict(part=x[0], cm2=round(y * one, 1), **spot[x]) for x, y in where.most_common(8)])
 
 
 def floating(P, m, k, parts, gap=.004):
@@ -313,8 +385,9 @@ def check(path, mats, deep=True):
     if deep:
         P, m, k = merge(parts)
         r['backfaces'] = backfaces(P, m, parts, k)
-        r['coplanar'] = coplanar(P, m, k, parts)
         P, m, k = merge(parts, ())
+        r['coplanar'] = coplanar(P, m, k, parts)
+        r['exposed'] = exposed(P, m, k, parts)
         # 车身和每个活动件各自成一体，活动件之间隔着间隙是正常的
         r['floating'] = dict(pieces=0, loose=0, top=[])
         fixed = np.array([p['name'] in ('Body', 'Glass') for p in parts])[k]

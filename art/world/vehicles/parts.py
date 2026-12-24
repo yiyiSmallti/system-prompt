@@ -5,9 +5,8 @@ import math
 import numpy as np
 
 import atlas
-from geo import (TAU, Height, Offset, Plane, Region, Soup, arr, bar, boundary, circle, curve, cyl, dist_poly, fillet, flow, grid,
-                 groove, inset, inside, lathe, lerp, offset_poly, pad, patch, rbox, rot, rrect, skin, slab, soften, spline,
-                 strip, strut, sweep, torus, tri_poly, tube, unit)
+from geo import (TAU, Height, Offset, Plane, Region, Soup, arr, boundary, circle, cyl, dist_poly, fillet, grid, groove, lathe, lerp, offset_poly,
+                 patch, rbox, rot, rrect, skin, slab, soften, strut, sweep, torus, tri_poly, tube, unit)
 
 X, Y, Z = arr([1, 0, 0]), arr([0, 1, 0]), arr([0, 0, 1])
 
@@ -134,8 +133,8 @@ def wheelwell(sh, yc, x1, zb, mat='@under'):
     """轮拱内衬：外沿贴着车身轮拱折进来的边，往里到 x1 封口，下端落在车底板 zb 上；开口朝外（+X）。"""
     A = sh.arches[round(yc, 3)]
     c = arr([yc, A['zc']])
-    x0 = sh.P(sh.side(A['yz']))[:, 0] - A['ret'] + .004
-    q = c + (A['yz'] - c) * (1 - .0015 / A['ra'])
+    x0 = sh.P(sh.side(A['yz']))[:, 0] - A['ret'] + .016                  # 和轮拱折边搭接 16 毫米、错开 3 毫米，既不叠面也不漏缝
+    q = c + (A['yz'] - c) * (1 - .003 / A['ra'])
     q[[0, -1], 1] = zb
     N = unit(np.column_stack([np.zeros(len(q)), c - q]))
     P = np.stack([np.column_stack([x, q]) for x in (x0, np.full(len(q), x1))], 1)
@@ -265,10 +264,16 @@ def steering(r=.18, mat='@trim', tilt=26, hub='@dgrey', col=.30):
     return s.rot('x', -(90 - tilt))
 
 
-def dash(w, y, z, d=.38, h=.30, mat='@dash', low='@panel', wheel_x=.34, r=.18, screen=True, hood=True, wheel_dy=.20, tilt=26):
-    """仪表台：w 全宽，y 是靠近驾驶员一侧的边，z 是台面高度。"""
-    q = fillet([(-d, -.02), (-d, -h * .4), (-.12, -h, .03), (-.02, -h * .82, .03), (0, -.08, .03), (-.07, .0, .04)], True, 45)
+def dash(w, y, z, d=.38, h=.30, mat='@dash', low='@panel', wheel_x=.34, r=.18, screen=True, hood=True, wheel_dy=.20, tilt=26, wf=None):
+    """仪表台：w 全宽，y 是靠近驾驶员一侧的边，z 是台面高度；wf 是前沿（风挡脚）的宽度，车头两角往里收，不收就会戳出外皮。"""
+    q = fillet([(-d, -.02), (-d, -h * .4), (-.12, -h, .03), (-.02, -h * .82, .03), (0, -.08, .03), (-.07, .0, .04), *([(-d * .55, -.008)] if wf else [])], True, 45)
     s = sweep(q, [(w / 2, y, z), (-w / 2, y, z)], mat=mat)
+    if wf:
+        for k in s.c:
+            P, N = k[0], k[1]
+            P[..., 0] *= np.interp(P[..., 1], [y - d, y - d * .55], [wf / w, 1])
+            e = np.abs(N[:, 0, 0]) > .9                                  # 两头的端面跟着斜了，法线重算
+            N[e] = unit(np.cross(P[e, 1] - P[e, 0], P[e, 2] - P[e, 0]))[:, None]
     if hood:
         b = fillet([(-.15, -.015), (.02, -.015), (.05, .055, .03), (-.02, .085, .03), (-.15, .01)], True, 45)
         s += sweep(b, [(wheel_x + .16, y - .06, z), (wheel_x - .16, y - .06, z)], mat='@trim')
@@ -286,7 +291,7 @@ def dash(w, y, z, d=.38, h=.30, mat='@dash', low='@panel', wheel_x=.34, r=.18, s
 
 # ------------------------------------------------------------------ 车身通用件
 
-def arch(sh, yc, zc, ra, lw=.034, lh=.012, lip='M_paint', ret=.075, n=13, bev=.010, p=2.0, inner=None):
+def arch(sh, yc, zc, ra, lw=.034, lh=.012, lip='M_paint', ret=.075, n=13, bev=.010, p=2.0, inner=None, low=.268):
     """轮拱：外圈凸起的唇边、拱洞、往里折的厚度。返回区域列表。"""
     s0 = float(sh.side([(yc, zc + ra)])[0, 0])
     z = sh.P(np.column_stack([np.linspace(s0 - ra, s0 + ra, 9), np.zeros(9)]))[:, 2].min()
@@ -322,7 +327,7 @@ def arch(sh, yc, zc, ra, lw=.034, lh=.012, lip='M_paint', ret=.075, n=13, bev=.0
         def off(p, o=o):
             return lh * np.clip(dist_poly(o, p, False) / (bev * .94), 0, 1)
         out.append(Region(np.vstack([o, [[o[-1, 0], -.06], [o[0, 0], -.06]]]), lip, off, plateau=lh, lines=[(m, False)]))
-    out.append(Region(line(ra, True), None, ret=ret + lh, ret_mat=inner or lip, ret_dir=(-1, 0, 0)))
+    out.append(Region(line(ra, True), None, ret=ret + lh, ret_mat=inner or lip, ret_dir=(-1, 0, 0), ret_low=low))
     return out
 
 
@@ -458,11 +463,12 @@ def cabin_inner(car, gl, holes, d=.04, mat='@roof', corner=2, top=True, sides=(1
         car.out['body'].add(P[:, ::-1], -Z, head or mat)
 
 
-def tub(car, gl, zf, d=.04, wall='@panel', floor='@floor', taper=.02, n=9, v0=0.0, fuv=None, bays=()):
-    """座舱地板和门内板：从座舱底圈往下到地板。bays 是轮拱占掉的位置，那里地板挖空、围板抬高，罩一个轮包。"""
+def tub(car, gl, zf, d=.04, wall='@panel', floor='@floor', taper=.02, n=9, v0=0.0, fuv=None, bays=(), tuck=.009):
+    """座舱地板和门内板：从座舱底圈往下到地板。bays 是轮拱占掉的位置，那里地板挖空、围板抬高，罩一个轮包。
+    tuck：上沿藏到内壁背后多深，两圈点数不同也不会叠面；大车的内壁下沿埋在地板以下，用不着。"""
     s = np.unique(np.concatenate([np.linspace(0, gl.S, n), gl.corners(3)]))
-    o = Offset(gl, -d)
-    top = o.P(np.column_stack([s, np.full(len(s), v0)]))
+    o = Offset(gl, tuck - d)
+    top = o.P(np.column_stack([s, np.full(len(s), v0 + tuck * 4 / 3)]))
     top[0, 0] = top[-1, 0] = 0
     nn = gl.N(np.column_stack([s, np.full(len(s), v0)])) * [1, 1, 0]
     nn = unit(nn)
@@ -662,10 +668,10 @@ def leaf(w, z0, z1, pane, regs=(), base='@white', inner='%white', t=.035, edge='
     return Soup(out['body'], out['glass'])
 
 
-def panel(o, a, b, mat, n=(3, 3), uv=None):
-    """细分的矩形面（角上的遮蔽不会拖满整面）：o 起点，a、b 两条边，正面朝 a×b。"""
+def panel(o, a, b, mat, n=(3, 3), uv=None, rim=0.0):
+    """细分的矩形面（角上的遮蔽不会拖满整面）：o 起点，a、b 两条边，正面朝 a×b；rim 是最外一圈格子的宽度。"""
     o, a, b = arr(o), arr(a), arr(b)
-    u, v = np.linspace(0, 1, n[0] + 1), np.linspace(0, 1, n[1] + 1)
+    u, v = [np.r_[0, np.linspace(rim / np.linalg.norm(e), 1 - rim / np.linalg.norm(e), k - 1), 1] if rim else np.linspace(0, 1, k + 1) for e, k in ((a, n[0]), (b, n[1]))]
     P = o + u[:, None, None] * a + v[None, :, None] * b
     N = np.broadcast_to(unit(np.cross(a, b)), P.shape)
     s = grid(P, N, mat)

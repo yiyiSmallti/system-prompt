@@ -20,9 +20,9 @@ X, Y, Z = arr([1, 0, 0]), arr([0, 1, 0]), arr([0, 0, 1])
 KERB = .12          # 人行道比路面高
 FRONT = 13.2        # 店面所在的 y
 
-SIGNS = dict(bread=('镜原面包房', '#F7C978', '#7A4A2E'), book=('小灯塔书店', '#4F86C6', '#FFFFFF'), flower=('花未眠花店', '#F29FB9', '#FFFFFF'),
-             cafe=('潮汐咖啡', '#5B6A8C', '#FFF3D6'), pen=('蓝鲸文具', '#8CC4EC', '#FFFFFF'), noodle=('三笠拉面', '#E6584F', '#FFFFFF'),
-             toy=('星糖杂货', '#B9A7E6', '#FFFFFF'), rice=('饭团快送', '#3FBF7F', '#FFFFFF'), stop=('商店街口', '#FFFFFF', '#3B4B80'),
+SIGNS = dict(bread=('镜原面包房', '#F79C4B', '#FFFFFF'), book=('小灯塔书店', '#3E77CE', '#FFFFFF'), flower=('花未眠花店', '#F09DB9', '#FFFFFF'),
+             cafe=('潮汐咖啡', '#3B4B80', '#FFF3D6'), pen=('蓝鲸文具', '#6CA8E0', '#FFFFFF'), noodle=('三笠拉面', '#E6584F', '#FFFFFF'),
+             toy=('星糖杂货', '#CDBEF1', '#5A4B8C'), rice=('饭团快送', '#3FBF7F', '#FFFFFF'), stop=('商店街口', '#FFFFFF', '#3B4B80'),
              name=('镜 原', '#FFFFFF', '#3B4B80'), way=('1 号站台　学园前方向', '#3B4B80', '#FFFFFF'), park=('P', '#3E77CE', '#FFFFFF'))
 
 
@@ -104,7 +104,7 @@ class Set:
             t, u = a + i * 2.39996, (i + .5) / n
             q = r * .80 * math.sqrt(1 - (2 * u - 1) ** 2 * .82)
             c = (x + q * math.cos(t) * .92, y + q * math.sin(t) * .92, z + h * (.52 + .40 * u))
-            s += ball(c, r * (.36 + .13 * g.random()), cols[2] if u < .16 else cols[i % 2], 12)
+            s += ball(c, r * (.36 + .13 * g.random()), cols[2] if u < .16 else cols[i % 2], 18)
 
     def bush(self, x, y, z=KERB, r=.42, col='@green'):
         for i in range(4):
@@ -133,7 +133,7 @@ class Set:
         dr = 1 if seed % 2 else -1
         dw, ww = 1.05, w - 2.65
         xd, xw = xc + dr * (w / 2 - .85), xc - dr * .62
-        s += slab(rrect(0, 0, ww, 1.96, .02), .02, 0, '%cream').at(*on(xw, zf + 1.46))
+        self.big += slab(rrect(0, 0, ww, 1.96, .02), .02, 0, '%cream').at(*on(xw, zf + 1.46))
         q = xw - ww / 2 + .30
         while q < xw + ww / 2 - .25:
             a, b = .16 + .22 * g.random(), .18 + .75 * g.random() ** 1.6
@@ -146,7 +146,8 @@ class Set:
         for z in (.48, 2.46):
             s += rbox(ww + .12, .16, .08, .015, '@white', 1, skip='+y').move(xw, y - .08, zf + z)
         s += slab(rrect(0, 0, dw + .16, 2.30, .02), .10, .012, '@white', holes=[rrect(0, -.03, dw, 2.16, .02)]).at(*on(xd, zf + 1.15))
-        s += slab(rrect(0, 0, dw, 2.16, .01), .035, .0, acc, holes=[rrect(0, .28, dw - .30, 1.25, .05)]).at(*on(xd, zf + 1.12)) + slab(rrect(0, 0, dw - .26, 1.30, .05), .015, 0, '%cream').at(*on(xd, zf + 1.40))
+        s += slab(rrect(0, 0, dw, 2.16, .01), .035, .0, acc, holes=[rrect(0, .28, dw - .30, 1.25, .05)]).at(*on(xd, zf + 1.12))
+        self.big += slab(rrect(0, 0, dw - .26, 1.30, .05), .015, 0, '%cream').at(*on(xd, zf + 1.40))
         s += rbox(.035, .06, .42, .010, '@steel', 1).move(xd - dr * .40, y - .075, zf + 1.05) + rbox(dw + .5, .42, .08, .02, '@steel2', 1, skip='+y').move(xd, y - .21, zf + .04)
         # 招牌、雨棚
         s += rbox(w - .70, .16, .74, .03, acc, 1, skip='+y').move(xc, y - .08, zf + 3.12)
@@ -166,7 +167,7 @@ class Set:
                 p = xc + (i - (nw - 1) / 2) * w / (nw + .15)
                 lit = g.random() < .55
                 s += slab(rrect(0, 0, 1.44, 1.56, .03), .09, .014, '@white', holes=[rrect(-.335, 0, .58, 1.34, .02), rrect(.335, 0, .58, 1.34, .02)]).at(*on(p, z))
-                s += slab(rrect(0, 0, 1.30, 1.40, .02), .02, 0, '%lemon' if lit else '@glassf').at(*on(p, z))
+                self.big += slab(rrect(0, 0, 1.30, 1.40, .02), .02, 0, '%lemon' if lit else '%sky').at(*on(p, z))
                 for d in (-1, 1):          # 窗帘
                     s += slab([(0, 0), (-d * .22, 0), (-d * .12, .62), (-d * .20, 1.30), (0, 1.30)], .035, 0, '%white' if lit else '@white').at((p + d * .62, y, z - .65), X, Z)
                 s += rbox(1.62, .20, .07, .015, '@white', 1, skip='+y').move(p, y - .10, z - .82)
