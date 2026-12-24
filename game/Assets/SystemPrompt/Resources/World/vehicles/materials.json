@@ -1,0 +1,80 @@
+{
+ "M_paint": {
+  "kind": "opaque",
+  "color": "#9CC8EE",
+  "shade": "#7088CC",
+  "tex": "paint.png",
+  "night": 0
+ },
+ "M_kit": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A9A8D8",
+  "tex": "kit.png",
+  "night": 0
+ },
+ "M_inside": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#C3BEDD",
+  "tex": "kit.png",
+  "night": 0.6
+ },
+ "M_glass": {
+  "kind": "glass",
+  "color": "#BFE1F2",
+  "shade": "#8FB2DC",
+  "tex": "glass.png",
+  "night": 0,
+  "alpha": 0.36
+ },
+ "M_head": {
+  "kind": "lamp",
+  "color": "#FFF9E8",
+  "shade": "#DAD8EC",
+  "tex": "lamp.png",
+  "night": 2.6
+ },
+ "M_tail": {
+  "kind": "lamp",
+  "color": "#F2453F",
+  "shade": "#B23A62",
+  "tex": "lamp.png",
+  "night": 1.8
+ },
+ "M_turn": {
+  "kind": "lamp",
+  "color": "#FFA63C",
+  "shade": "#CC7A62",
+  "tex": "lamp.png",
+  "night": 0.7
+ },
+ "M_light": {
+  "kind": "lamp",
+  "color": "#FFFBEF",
+  "shade": "#DCDAEE",
+  "tex": "lamp.png",
+  "night": 1.8
+ },
+ "M_beacon_a": {
+  "kind": "lamp",
+  "color": "#FF5148",
+  "shade": "#B83C66",
+  "tex": "lamp.png",
+  "night": 2.4
+ },
+ "M_beacon_b": {
+  "kind": "lamp",
+  "color": "#4C8DFF",
+  "shade": "#3E5CC6",
+  "tex": "lamp.png",
+  "night": 2.4
+ },
+ "M_sign": {
+  "kind": "sign",
+  "color": "#FFFFFF",
+  "shade": "#B9B6DE",
+  "tex": "sign.png",
+  "night": 1.6
+ }
+}
