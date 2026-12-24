@@ -219,7 +219,7 @@ def frontdoor(W=1.03, H=2.08):
         g.add(cyl(.022, .012, 14, .003, col='chrome', bottom=True).rx(90 * s).move(W - .075, y, 1.22))
         g.add(cyl(.013, .013, 12, .002, col='graph', bottom=True).rx(90 * s).move(W / 2 - .06, y, 1.50))   # 猫眼
     g.add(cbox(W - .075, t / 2 + .012, 1.205, .010, .020, .032, .002, col='chrome'))
-    g.add(box(W / 2 - .22, -t / 2 - .008, .92, W / 2 + .08, -t / 2, .985, .003, 'n', None, 'graph'))
+    g.add(box(W / 2 - .22, -t / 2 - .020, .915, W / 2 + .08, -t / 2 - .008, .985, .003, 'n', None, 'graph'), box(W / 2 - .20, -t / 2 - .024, .930, W / 2 + .06, -t / 2 - .019, .970, .002, 'n', None, 'silver'))   # 投信口
     g.add(box(W / 2 - .24, t / 2, .72, W / 2 + .10, t / 2 + .075, 1.02, .008, 's', None, 'silver'))    # 里侧信箱
     g.add(box(W / 2 - .20, t / 2 + .075, .76, W / 2 + .06, t / 2 + .079, .97, .002, 's', None, 'chrome'))
     g.add(decal('flyer_ramen', .10, .15).rx(8).rz(180).move(W / 2 - .02, t / 2 + .060, 1.05), decal('flyer_move', .10, .15).rx(-4).rz(180).move(W / 2 - .13, t / 2 + .040, 1.045))
@@ -258,7 +258,7 @@ def cityuv(deg, z):
     return min(1 - e, max(e, u)), (.5 if row == 0 else 0) + min(.5 - 2 * e, max(2 * e, v * .5))
 
 
-def tree3d(h=6.0, r=2.3, seed=0, pink=True):
+def tree3d(h=6.0, r=2.3, seed=0, pink=True, seg=9):
     """窗外的树：一团团树冠，颜色按整棵树的高度从暗到亮，法线朝外散开"""
     rr = random.Random(seed)
     g = Grp([tube(curve([(0, 0, 0), (.08, .05, h * .22), (-.05, .02, h * .45), (.1, 0, h * .7)], 6), np.linspace(.22, .08, 6), 6, col='bark')])
@@ -272,7 +272,7 @@ def tree3d(h=6.0, r=2.3, seed=0, pink=True):
             P.append((math.cos(a) * d, math.sin(a) * d, h * zz + rr.uniform(-.12, .12) * r, r * q * rr.uniform(.85, 1.15)))
     c0 = np.array([0, 0, h * .66])
     for i, (x, y, z, q) in enumerate(P):
-        b = ball(q, q, q * .82, 9, 6, ('sakura' if z > h * .66 else 'sakura2') if pink else ('leaf2' if z > h * .74 else 'leaf'))
+        b = ball(q, q, q * .82, seg, 6, ('sakura' if z > h * .66 else 'sakura2') if pink else ('leaf2' if z > h * .74 else 'leaf'))
         rs = np.random.RandomState(seed * 31 + i)
         b.v *= rs.uniform(.92, 1.08, (len(b.v), 1))
         b.move(x, y, z)
@@ -284,7 +284,7 @@ def tree3d(h=6.0, r=2.3, seed=0, pink=True):
     return g
 
 
-HOUSE_WIN = [(.5, .75)] * 4                                    # 近处公寓窗户用的那一小块颜色，build 时换成图里真窗户的位置
+SEAM = 215                                                     # 南边 120° 没有单独的图，两头各镜像接一段，在这个角度相遇
 
 
 def park3d():
@@ -327,13 +327,10 @@ def pole3d(h=8.4):
 
 def backdrop(S, wins):
     """窗外：环形城市板 + 近处几栋 3D 房子、樱花、电线杆"""
-    global HOUSE_WIN
     to = 'V_0_1'
     R_, step = 22.0, 5
     z0, z1 = TH.CITY_Y0, TH.CITY_Y1
-    big = max(wins, key=lambda q: q[2] * q[3])
     f = lambda x, y: (((x % 2048) / 2048), 1 - (y + (1024 if x >= 2048 else 0)) / 2048)
-    HOUSE_WIN = [f(big[0] + 1, big[1] + big[3] - 1), f(big[0] + big[2] - 1, big[1] + big[3] - 1), f(big[0] + big[2] - 1, big[1] + 1), f(big[0] + 1, big[1] + 1)]
     V, Fc, T = [], [], []
     for a in range(-90, 270, step):
         for z_a, z_b in ((z0, 1.75), (1.75, z1)):
@@ -345,8 +342,8 @@ def backdrop(S, wins):
                 ua = lambda d, z, m: cityuv(d if not (d == 30 and m > 30) else 30 + 1e-4, z)
                 m = a + step / 2
                 T.append([ua(a, z_a, m), ua(a + step, z_a, m), ua(a + step, z_b, m), ua(a, z_b, m)])
-            else:                                                # 南边缺的 120° 用西北段镜像补，接缝藏在公寓楼后面
-                g_ = lambda d: 270 - d - 90
+            else:
+                g_ = lambda d: (300 if a < SEAM else 180) - d
                 T.append([cityuv(g_(a), z_a), cityuv(g_(a + step), z_a), cityuv(g_(a + step), z_b), cityuv(g_(a), z_b)])
     p = Part(V, Fc, 'M_city', 10)
     p.uv = np.array(T)
@@ -357,15 +354,20 @@ def backdrop(S, wins):
     p.uv = np.tile(np.array(sky), (36, 4, 1))
     S.add(p, to=to)
     g = []
-    for x, y, w, h in wins:                                        # 夜里会亮的窗户
+    far = [(q, 300 if q[0] > 3000 else 180) for q in wins if q[0] > 3000 or q[0] < 930]
+    ang = lambda x: TH.CITY_A0 + x / TH.CITY_W * TH.CITY_SPAN
+    far = [(q, m) for q, m in far if min(abs(m - ang(q[0]) - SEAM), abs(m - ang(q[0] + q[2]) - SEAM)) > 9.7]   # 躲在高楼后面的不要
+    for (x, y, w, h), m in [(q, None) for q in wins] + far:        # 夜里会亮的窗户；far 是南边镜像出来的那些
         def pt(px, py, r=R_ - .04):
             d = TH.CITY_A0 + px / TH.CITY_W * TH.CITY_SPAN
+            d = d if m is None else m - d
             b = math.floor(d / step) * step
             t = (d - b) / step
             A, B2 = ringpt(b, r), ringpt(b + step, r)
             return (A[0] + (B2[0] - A[0]) * t, A[1] + (B2[1] - A[1]) * t, z1 - py / TH.CITY_H * (z1 - z0))
-        q = Part([pt(x, y + h), pt(x + w, y + h), pt(x + w, y), pt(x, y)], [(0, 1, 2, 3)], 'M_city_win', 10)
-        q.uv = np.array([[f(x, y + h), f(x + w - .01, y + h), f(x + w - .01, y), f(x, y)]])
+        q = Part([pt(x, y + h), pt(x + w, y + h), pt(x + w, y), pt(x, y)], [(0, 1, 2, 3) if m is None else (3, 2, 1, 0)], 'M_city_win', 10)
+        uv = [f(x, y + h), f(x + w - .01, y + h), f(x + w - .01, y), f(x, y)]
+        q.uv = np.array([uv if m is None else uv[::-1]])
         g.append(q.rand(random.Random(int(x * 7 + y * 13)).random()))
     S.add(join(g), to=to)
     ground = -6.2
@@ -380,7 +382,7 @@ def backdrop(S, wins):
     lawn(-47, 47, 13.2, .08); lawn(58, 122, 14.0, .08); lawn(238, 302, 14.6, .08)
     for x, y, h, r, sd, c in ((-7.6, 25.6, 5.6, 2.1, 1, None), (-2.6, 28.8, 5.2, 1.9, 2, 1), (5.6, 27.6, 5.4, 2.0, 5, None), (10.0, 25.4, 5.0, 1.9, 6, None), (-12.0, 25.0, 4.8, 1.8, 7, 1),
                               (15.6, 13.7, 5.4, 2.0, 3, None), (17.8, 8.2, 5.0, 1.9, 8, 1), (16.4, 18.4, 4.8, 1.8, 9, None), (-15.4, 12.6, 5.4, 2.0, 4, None), (-16.6, 7.2, 5.0, 1.9, 10, 1)):
-        S.add(tree3d(h, r, sd, not c).move(x, y, ground), to=to)
+        S.add(tree3d(h, r, sd, not c, 9 if y > 20 else 8).move(x, y, ground), to=to)
     S.add(park3d().move(1.0, 27.0, ground + .08), to=to)
     for x, y, a in ((14.6, 11.0, 0), (14.6, 16.2, 0), (-14.3, 10.0, 0), (-14.3, 15.4, 0)):                   # 树篱
         S.add(box(x - .35, y - 1.9, ground + .06, x + .35, y + 1.9, ground + .95, .14, 'b', 1.2, 'leaf'), to=to)
@@ -391,18 +393,26 @@ def backdrop(S, wins):
     for dx in (-.67, -.24, .24, .67):
         for (ax, ay), (bx, by) in ((P[0], P[1]), ((-19.5, 21.9), P[0]), (P[1], (20.0, 21.9))):
             S.add(tube([(ax + (bx - ax) * t, ay + dx * .3, zt - .55 * 4 * t * (1 - t) + abs(dx) * .05) for t in np.linspace(0, 1, 6)], .016, 3, cap=False, col='slate'), to=to)
-    # 楼道对面：一栋公寓楼的背面，挡住背景板的接缝
-    for x, y, w, h in ((-4.2, -8.6, 12.0, 9.5), (9.4, -7.4, 9.0, 7.6)):
-        S.add(box(x - w / 2, y - 2.0, ground, x + w / 2, y + 2.0, ground + h, .05, 'bs', 2.5, 'wallcream' if x < 0 else 'wallblue'), to=to)
-        S.add(box(x - w / 2 - .15, y - 2.1, ground + h, x + w / 2 + .15, y + 2.15, ground + h + .35, .04, 'b', 3.0, 'white'), to=to)
-        rr = random.Random(int(x * 10))
-        for fl in range(int(h / 2.7)):
-            for i in range(int(w / 2.2)):
-                cx, cz = x - w / 2 + 1.1 + i * 2.2, ground + .9 + fl * 2.7
-                S.add(box(cx - .62, y + 2.0, cz - .06, cx + .62, y + 2.05, cz + 1.26, 0, 's', None, 'white'), to=to)
-                q = quad(1.08, 1.12, None, 'M_city_win').rz(180).move(cx, y + 2.065, cz + .6)
-                q.uv = np.array([HOUSE_WIN])
-                S.add(q.rand(rr.random()), box(cx - .75, y + 2.0, cz - .20, cx + .75, y + 2.12, cz - .06, 0, 's', None, 'cloud'), to=to)
+    # 楼道对面：接缝上立一栋高公寓，用图里那栋的画面往下叠楼层
+    u, n = ringpt(SEAM, 1, (0, 0)), ringpt(SEAM + 90, 1, (0, 0))
+    k, zt = 1.15, 7.8
+
+    def board(x0_, x1_, y0_, y1_, z, d=21.55, m='M_city'):
+        """图里的一块，z 是上沿高度；x 从 386 到 661 是整栋楼的宽"""
+        a, b = ((x_ - 523.5) * .0225 * k for x_ in (x0_, x1_))
+        zb = z - (y1_ - y0_) * .02148 * k
+        P = [(.5 + u[0] * d + n[0] * q, 11 + u[1] * d + n[1] * q, z_) for q, z_ in ((a, zb), (b, zb), (b, z), (a, z))]
+        w = Part(P, [(0, 1, 2, 3)], m, 10)
+        w.uv = np.array([[f(x0_, y1_), f(x1_, y1_), f(x1_, y0_), f(x0_, y0_)]])
+        return w
+    fl = 106.6 * .02148 * k                                       # 两层楼高
+    za = zt - 162.5 * .02148 * k
+    S.add(board(388.5, 661, 433, 595.5, zt), *[board(388.5, 661, 489, 595.6, za - i * fl) for i in range(3)], to=to)
+    r = random.Random(4)
+    for i, z in enumerate((zt - 22.5 * .02148 * k, za - 19.5 * .02148 * k, za - 19.5 * .02148 * k - fl)):
+        for q in range(3):
+            dy = r.choice((0, 53.3))
+            S.add(board(406.5 + q * 67.9, 447.5 + q * 67.9, 455.5, 476, z - dy * .02148 * k, 21.52, 'M_city_win').rand(r.random()), to=to)
 
 
 # ------------------------------------------------------------ 房子本体
@@ -417,7 +427,9 @@ def shellwork(S):
     A(B(-.95, 1.585, 0, .95, 1.70, F, tone='oak', g='x', r=.010, skip='nbwe'))                                    # 玄关台阶
     # ---- 楼道
     A(wall('n', -.1, -3.2, 3.2, [(-PW_, PW_, 0, 2.12)], 0, 2.62, 'spray', 1.6, 4))
-    A(wall('s', -1.5, -3.2, 3.2, (), 0, 1.10, 'spray', 1.6, 4), box(-3.2, -1.68, 1.10, 3.2, -1.47, 1.16, .012, '', .6, 'cloud'))
+    A(wall('s', -1.5, -3.2, 3.2, (), 0, 1.10, 'spray', 1.6, 4), box(-3.38, -1.68, 1.10, 3.38, -1.47, 1.16, .012, '', .6, 'cloud'))
+    for s, d in ((-1, 'w'), (1, 'e')):                                                                          # 两头的栏墙
+        A(wall(d, 3.2 * s, -1.5, -.1, (), 0, 1.10, 'spray', 1.6, 2), box(min(3.17 * s, 3.38 * s), -1.47, 1.10, max(3.17 * s, 3.38 * s), -.1, 1.16, .012, '', .6, 'cloud'))
     A(wall('n', -1.66, -3.2, 3.2, (), -.5, 1.10, 'spray', 1.6, 4))
     A(strip('n', -.1, -3.2, 3.2, 0, .09, .015, 'stone', .004, [(-PW_ - .06, PW_ + .06)]))
     C(flat(-3.2, 3.2, -1.70, -.1, 2.62, 'ceil', 1.25, 3, 'M_ceil', True), box(-3.2, -1.76, 2.62, 3.2, -1.70, 2.84, .01, 'n', .8, 'wallcream'), downlight(.07).move(.0, -.75, 2.62))
@@ -505,7 +517,7 @@ def shellwork(S):
         for q in ((y0, y0 + .05, .0, 2.12), (y1 + .04, y1 + .09, ph_ + .045, 2.12)):
             A(box(x - .03, q[0], q[2], x + .03, q[1], q[3], .005, 'b', .4, 'silver'))
         A(box(x - .03, y0 + .05, 2.05, x + .03, y1 + .04, 2.12, .005, 'sn', .4, 'silver'), box(x - .03, y0 + .05, .10, x + .03, y1 + .04, .16, .005, 'sn', .4, 'silver'))
-    A(decal('emergency', .42).put(x1 - .0225, 17.05, 1.35, 270))
+    A(decal('emergency', .42).put(x1 - .0225, 17.05, 1.35, 270), decal('emergency', .42).put(x0 + .0225, 17.12, 1.35, 90))
     C(flat(x0 - .15, x1 + .15, y0, y1 + .22, 2.76, 'ceil', 1.25, 4, 'M_ceil', True), box(x0 - .15, y1 + .22, 2.76, x1 + .15, y1 + .30, 3.05, .012, 's', .6, 'wallcream'))
     # ---- 天花板
     for r in ('genkan', 'hall', 'ldk', 'bed'):
@@ -1144,7 +1156,7 @@ def layout(S):
     S.area('厨房', -3.4, 5.02, -1.0, 8.32)
     S.sound('indoor', .1, 8.0, 1.4, 10); S.sound('street', 0, 17.6, 1.4, 6)
     L = S.lamp
-    L('genkan', 0, .85, CH - .25, '#FFE7C2', 2.8); L('hall', 0, 3.35, CH - .25, '#FFE7C2', 3.4)
+    L('porch', 0, -.75, 2.10, '#FFE0B4', 3.0); L('genkan', 0, .85, CH - .25, '#FFE7C2', 2.8); L('hall', 0, 3.35, CH - .25, '#FFE7C2', 3.4)
     L('kitchen', -2.1, 7.05, CH - .35, '#FFF1DA', 4.6); L('living', 2.1, 7.3, CH - .30, '#FFF1DA', 6.2)
     L('dining', -2.35, 9.85, CH - 1.18, '#FFD59A', 3.8); L('floor', 3.24, 9.72, F + 1.36, '#FFCF8E', 3.0)
     L('ceiling', -.05, 13.55, CH - .30, '#FFF3DF', 5.6); L('desk', *S.desk_lamp, '#FFD79A', 3.6)

@@ -1258,6 +1258,32 @@ def city_x(deg):
     return (deg - CITY_A0) / CITY_SPAN * CITY_W
 
 
+class Wins(list):
+    """窗户位置，外加每扇窗刚画完时的样子。后画的房子会挡住先画的窗，挡住的夜里不能亮"""
+
+    def __init__(s, cv):
+        super().__init__()
+        s.cv, s.pat = cv, []
+
+    def patch(s, q):
+        k = s.cv.S
+        return np.asarray(s.cv.im.crop((int(q[0] * k) - 3, int(q[1] * k) - 3, int((q[0] + q[2]) * k) + 3, int((q[1] + q[3]) * k) + 3)).convert('RGB'), float)
+
+    def append(s, q):
+        super().append(q)
+        s.pat.append(s.patch(q))
+
+    def seen(s):
+        out = []
+        for q, a in zip(s, s.pat):
+            b = s.patch(q)
+            a, b = a - a.mean((0, 1)), b - b.mean((0, 1))
+            va, vb = (a * a).sum(), (b * b).sum()
+            if vb > .08 * va and (a * b).sum() > .6 * math.sqrt(va * vb):       # 薄雾只会减淡，不会改样子；被电线杆、遮阳棚压住一点的也算看得见
+                out.append(q)
+        return out
+
+
 def paint_city(S=2):
     """画整条全景，返回图和窗户位置（夜里点灯用）"""
     W, H = CITY_W, CITY_H
@@ -1271,7 +1297,7 @@ def paint_city(S=2):
                          (3420, 604, 560, 140, 65), (3900, 566, 520, 200, 66)], T, False)
     sky_clouds(c, W, H, [(760, 330, 420, 46, 70), (1420, 250, 520, 40, 71), (2440, 300, 460, 44, 72), (3180, 230, 520, 42, 73), (3760, 320, 380, 38, 74), (180, 210, 380, 34, 75)], T, False, base=.7)
     rng = random.Random(2026)
-    wins = []
+    wins = Wins(c)
     hills(c, W, hy, 92, 26, 4, '#B9D3EC', False, 0, 2700, 6)
     hills(c, W, hy, 74, 8, 9, '#A3C7DC', False, 0, 2300, 9)
     c.grad(int(city_x(100)), hy - 7, W, hy + 5, [(0, '#BFE0F2'), (1, '#8FC4E6')])
@@ -1358,15 +1384,17 @@ def paint_city(S=2):
             for j in range(int(w / 9)):
                 c.rect(x + j * 9, yb - 26, x + j * 9 + 3, yb + 24, '#F4F6F9')
         x += w + r4.uniform(0, 26)
-    return c, wins, hy
+    return c, wins.seen(), hy
 
 
 def city_quads(wins, n=230):
     """挑一部分画出来的窗户，给它们配会亮的小片"""
     r = random.Random(33)
-    w = [q for q in wins if q[2] > 2.2 and q[3] > 2.2 and 4 < q[0] < CITY_W - 8 and abs(q[0] - CITY_W / 2) > 6]
+    w = [q for q in wins if 4 < q[0] < CITY_W - 8 and abs(q[0] - CITY_W / 2) > 6]
     w = [q for q in w if not (q[0] < CITY_W / 2 < q[0] + q[2])]
     r.shuffle(w)
+    near = [q for q in w if q[2] > 5]
+    w = near[:int(len(near) * .8)] + [q for q in w if q[2] <= 5]             # 近处的窗亮八成，剩下的名额给远处高楼
     out = []
     for q in w:                                       # 前后两排房子的窗叠在一起时只留一扇
         if not any(q[0] < p[0] + p[2] and p[0] < q[0] + q[2] and q[1] < p[1] + p[3] and p[1] < q[1] + q[3] for p in out):

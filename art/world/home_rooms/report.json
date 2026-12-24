@@ -91,11 +91,11 @@
    "room": "player_home",
    "fbx": {
     "file": "player_home.fbx",
-    "sha256": "799db7095f7256a32848a79ee7f2049283e5d10e9949eab878e1f055da02f204",
-    "bytes": 4571436,
+    "sha256": "3762bf5c868aab926211790743e73c25382f2ff23e434ff9ff8e73f3d6debd8c",
+    "bytes": 4558588,
     "objects": {
      "V_0_1": {
-      "triangles": 8285,
+      "triangles": 7749,
       "pivot_unity": [
        0.0,
        0.0,
@@ -109,7 +109,7 @@
       "ao_min": 0.58
      },
      "V_0_0": {
-      "triangles": 106968,
+      "triangles": 107110,
       "pivot_unity": [
        0.0,
        0.0,
@@ -145,7 +145,7 @@
       "ao_min": 0.58
      },
      "A_door_front": {
-      "triangles": 1454,
+      "triangles": 1464,
       "pivot_unity": [
        -0.512,
        0.014,
@@ -195,7 +195,7 @@
      }
     },
     "max_position_error_m": 5e-06,
-    "triangles": 119985
+    "triangles": 119601
    },
    "collision": {
     "file": "player_home_col.fbx",
@@ -230,7 +230,7 @@
     "max_position_error_m": 3e-06,
     "triangles": 948
    },
-   "hidden_triangles_removed": 29587,
+   "hidden_triangles_removed": 28745,
    "layout": {
     "reachable_area_m2": 33.2,
     "leaks": 0,
@@ -269,7 +269,7 @@
     "walk_components": 1,
     "seats": 6,
     "stands": 8,
-    "lamps": 10,
+    "lamps": 11,
     "movers": 4
    },
    "coplanar_overlaps": {
@@ -1085,7 +1085,7 @@
      "view": 0.04,
      "gate": 0.01,
      "whale": 0.02,
-     "umbrella": 0.03,
+     "umbrella": 0.08,
      "newspaper": 0.65,
      "sos": 0.03
     },
@@ -1110,5 +1110,27 @@
  ],
  "errors": [],
  "passed": true,
- "rebuild": null
+ "rebuild": {
+  "identical": true,
+  "different": [],
+  "seconds": 123,
+  "files": {
+   "materials.json": "ff3349d8a25b09c735201a74f1deee9788b4278e09fc7eee5c8580bcf4afff36",
+   "player_home.fbx": "3762bf5c868aab926211790743e73c25382f2ff23e434ff9ff8e73f3d6debd8c",
+   "player_home.json": "49577beccc9acacae1b007eb7b7862867298c06459f27dfb6f40166322dfb403",
+   "player_home_col.fbx": "f7d063bd47b08720050e584f14966324b4a5be0cd12a57918e4fde6378f2bfd3",
+   "tex/ads.png": "de8163f7aee1f97dd476ba712c323d1c73932e5a040fef414b9dd693cf0081f2",
+   "tex/city.png": "934369b2179e81cb37daf70958f74b934f620d37fdeee29c24438c3cfab64087",
+   "tex/floor.png": "4e36e26e925864b93b2dbdcfca472511483521ea043e4640e7abe041ece6abc4",
+   "tex/home.png": "2ce434ae4c2edcac994d8c393ae305c0cf60628c770a53c1c934c1ad6b705296",
+   "tex/screen.png": "cd939be48fa4b94cafb6d2eebbe556deeede0f9ee40657d2bc5fa092e9fde49a",
+   "tex/surf.png": "db7372e8ba3ce84f49e8e52dcf1d9813d847993f8c654c86a8f97d46d8379b7a",
+   "tex/train.png": "3b6d3641dc14565d3b2c84b7ef27ad87f00ae25b00f50d46a7fa833180fae140",
+   "tex/window_scroll.png": "c753c6b4fd7a5c360975d5ce7984f08de85044a6e35402e218bcdc713652076a",
+   "tex/wood.png": "93b7a677db7bd0b8e94c5bde4ccebcf1be0afa383d238d66ed7a27c0e561c463",
+   "train_inside.fbx": "4ba9950f581d244940c7118ebe9f070c4fd705af1c0236e532f9ff6673ba5d80",
+   "train_inside.json": "d3ff342366568aecf591aa3d2c0c08a1290bfcf5fcdede245aa234b7ab68445f",
+   "train_inside_col.fbx": "171f9803d01f2f3e7127e8f174b00058f804829feec6b8321c552c7afef96a68"
+  }
+ }
 }

@@ -536,7 +536,7 @@ def _house(cv, x, yb, w, h, k, t, rng, wins, hc):
         cv.rect(x + fw - .28 * k, top + rh * .2, x + fw - .16 * k, yb, H(tone(wall, .86)))
         q = x + fw + side * .22
         cv.rect(q, yb - 1.0 * k, q + 1.0 * k, yb - .25 * k, H('#E9EDF2')); cv.circ(q + .38 * k, yb - .62 * k, .27 * k, H('#A7B2C4'))
-        _win(cv, x + fw + side * .3, yb - h * .56, side * .36, h * .12, t, None, hc, False)
+        _win(cv, x + fw + side * .3, yb - h * .56, side * .36, h * .12, t, wins, hc, False)
     if det and rng.random() < .4:
         ax = x + w * rng.uniform(.3, .6)
         cv.line([(ax, top - rh), (ax, top - rh - 1.8 * k)], H('#7A8398'), .10 * k)
@@ -564,9 +564,10 @@ def _apt(cv, x, yb, w, h, k, t, rng, wins, hc):
         for b in range(nb):
             bw = (w - side - .6 * k) / nb
             bx = x + .3 * k + b * bw
-            _win(cv, bx + bw * .2, y0, bw * .6, fh * .40, t, wins if rng.random() < .75 else None, hc, k > 9)
-        for i in range(1):
-            _win(cv, x + w - side * .66, y0 + fh * .06, side * .34, fh * .30, t, wins if rng.random() < .5 else None, hc, False)
+            _win(cv, bx + bw * .2, y0, bw * .6, fh * .40, t, wins, hc, k > 9)
+            rng.random()                              # 留着这两次取数，画面才和以前一样
+        _win(cv, x + w - side * .66, y0 + fh * .06, side * .34, fh * .30, t, wins, hc, False)
+        rng.random()
     tx = x + w * rng.uniform(.15, .45)
     cv.rect(tx, top - 2.6 * k, tx + 3.2 * k, top - .4 * k, H('#E9EDF2'))
     cv.rect(tx + 2.2 * k, top - 2.6 * k, tx + 3.2 * k, top - .4 * k, H('#BFC8D6'))
@@ -602,7 +603,7 @@ def skyline(cv, W, hy, F, He, rng, D, n, hmin, hmax, t, wrap=True, x0=0, x1=None
                 else:
                     for b in range(nx):
                         cv.rect(X + w * .7 * (b + .25) / nx, y, X + w * .7 * (b + .7) / nx, y + max(.5, h / ny * .45), mix(c, '#FFFFFF', .36))
-                        if wins is not None and o == 0 and g > .93 and (a * 7 + b * 3 + i) % 11 == 0 and y < hy - 3:
+                        if wins is not None and o == 0 and g > .5 and (a * 7 + b * 3 + i) % 3 == 0:
                             wins.append((X + w * .7 * (b + .25) / nx, y, max(1.6, w * .7 * .45 / nx), max(1.6, h / ny * .45)))
 
 

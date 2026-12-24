@@ -24,8 +24,8 @@
   {"id": "view", "kind": "photo", "name": "车窗外的镜原", "pos": [-2.55, 0.0, 1.65], "yaw": 180},
   {"id": "gate", "kind": "look", "name": "连廊门", "pos": [9.35, 0.0, 1.5], "yaw": 90},
   {"id": "whale", "kind": "look", "name": "行李架上的鲸鱼", "pos": [-1.72, 0.0, 1.2], "yaw": 180},
-  {"id": "umbrella", "kind": "item", "name": "忘带走的伞", "pos": [7.35, 0.0, 2.05], "yaw": 60},
-  {"id": "newspaper", "kind": "item", "name": "镜原早报", "pos": [3.75, 0.445, 2.62], "yaw": 180},
+  {"id": "umbrella", "kind": "item", "name": "忘带走的伞", "pos": [7.4, 0.0, 2.22], "yaw": 13},
+  {"id": "newspaper", "kind": "item", "name": "镜原早报", "pos": [3.75, 0.445, 2.62], "yaw": 0},
   {"id": "sos", "kind": "look", "name": "紧急通报器", "pos": [0.56, 0.0, 2.26], "yaw": 24}
  ],
  "stands": [

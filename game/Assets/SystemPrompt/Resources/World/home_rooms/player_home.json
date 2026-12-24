@@ -51,6 +51,7 @@
  },
  "props": [],
  "lamps": [
+  {"id": "porch", "pos": [0.0, 2.1, -0.75], "color": "#FFE0B4", "range": 3.0, "kind": "indoor", "mat": "M_lamp_ceiling"},
   {"id": "genkan", "pos": [0.0, 2.67, 0.85], "color": "#FFE7C2", "range": 2.8, "kind": "indoor", "mat": "M_lamp_ceiling"},
   {"id": "hall", "pos": [0.0, 2.67, 3.35], "color": "#FFE7C2", "range": 3.4, "kind": "indoor", "mat": "M_lamp_ceiling"},
   {"id": "kitchen", "pos": [-2.1, 2.57, 7.05], "color": "#FFF1DA", "range": 4.6, "kind": "indoor", "mat": "M_lamp_ceiling"},
