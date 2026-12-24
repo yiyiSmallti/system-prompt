@@ -12,7 +12,7 @@ def outward(p):
     return p
 
 class Scene:
-    def __init__(s): s.st = []; s.mv = {}; s.lamps = []; s.col = {}; s.block = []; s.sounds = []
+    def __init__(s): s.st = []; s.mv = {}; s.lamps = []; s.col = {}; s.block = []; s.sounds = []; s.deca = []
     def add(s, *ps): s.st += [p for p in ps if p is not None and len(p.f)]
     def mover(s, name, part, o, kind, axis, amount, sec, on, col=None, ao=0, **ex):
         """axis/amount 用 Blender 说法；静止姿势就是 FBX 姿势。col 是碰撞盒列表 (cx,cy,z0,sx,sy,sz,rz)。"""
@@ -171,8 +171,9 @@ def stairs(sc):
         sc.add(join(q).xf(frame((*lo, z0), (d[1], -d[0], 0), (*d, 0))))
 
 # ═════════════════════════ 小件 ═════════════════════════
-def ground(sc, name, x, y, z, w, h, yaw=0, lift=.018):
-    """贴地图案，图案上方朝 yaw。"""
+def ground(sc, name, x, y, z, w, h, yaw=0, lift=None):
+    """贴地图案，图案上方朝 yaw。压在一起的几张逐张垫高 4 毫米。"""
+    if lift is None: r = math.hypot(w, h)/2; used = {k for x1, y1, z1, r1, k in sc.deca if z1 == z and math.hypot(x-x1, y-y1) < r+r1}; k = next(k for k in range(20) if k not in used); sc.deca.append((x, y, z, r, k)); lift = .014+.004*k
     a = math.radians(yaw); u = np.array([math.cos(a), -math.sin(a)]); v = np.array([math.sin(a), math.cos(a)]); c = np.array([x, y]); p = [c-u*w/2-v*h/2, c+u*w/2-v*h/2, c+u*w/2+v*h/2, c-u*w/2+v*h/2]; sc.add(quad([(*q, z+lift) for q in p], D(name)))
 
 def cursor3d(s=1.0, t=.22):
@@ -207,7 +208,7 @@ def portal(sc, x, y, z, yaw, w, sg=None, back=None, clear=7.1, col=('teal2', 'te
         q += [box(.08, .05, 2.2, G('glowO'), b=0, skip='kud').at(s*(w/2+.45), -.56, 1.0), box(.08, .05, 2.2, G('glowO'), b=0, skip='fud').at(s*(w/2+.45), .52, 1.0)]
     q += [box(w+1.9, 1.15, .75, T('metal', .2), P(col[1]), b=.07, skip='').at(0, -.57, clear), box(w+1.5, .8, .22, P(trim), P('rust3'), b=.05, skip='d').at(0, -.4, clear+.75)]
     for nm, k in ((sg, 0), (back, 180)):
-        if nm: v = sw or min(w*.8, 4.4); r = A['screen'][nm]; q.append(sign(nm, v, .2).at(0, -.76, clear+.42).at(rz=k))
+        if nm: v = sw or min(w*.8, 4.4); r = A['screen'][nm]; q.append(sign(nm, v, .2).at(0, -.70, clear+.42).at(rz=k))
     sc.add(at(join(q), x, y, z, yaw)); sc.lamp(x, y, z+clear-.8, '#FFB868', 9)
 
 def popup(w, dlg, rnd=.3):

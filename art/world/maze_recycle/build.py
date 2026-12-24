@@ -73,8 +73,13 @@ def objects(sc, mats):
     for n, m in sc.mv.items():
         M = pose_matrix(m, m['ao'])@Matrix.Translation(tuple(-m['o'])); names.append(n); ps.append(m['part'].xf(np.array(M)))
     ao, seen = bake_ao(G.join(ps), int(sys.argv[sys.argv.index('--ao')+1]) if '--ao' in sys.argv else 48); k = 0; st, mv = {}, {}; say('剔掉看不见的面', int((~seen).sum()))
+    vol = []                                                 # 开关件扫过的空间：里头的静态面现在被挡着，以后会露出来，不能剔
+    for m in sc.mv.values():
+        if m['on'] != 'switch': continue
+        V_ = np.concatenate([m['part'].xf(np.array(pose_matrix(m, t)@Matrix.Translation(tuple(-m['o'])))).v for t in (0, .5, 1)]); vol.append((V_.min(0)-.15, V_.max(0)+.15))
     for n, p in zip(names, ps):
-        a, q = ao[k*3:(k+len(p.f))*3], seen[k:k+len(p.f)]; k += len(p.f)
+        a, q = ao[k*3:(k+len(p.f))*3], seen[k:k+len(p.f)]; k += len(p.f); c = p.v[p.f].mean(1)
+        if n in parts: q = q | np.any([((c > lo) & (c < hi)).all(1) for lo, hi in vol], 0)
         if n in parts: st[n] = V.mesh(n, compact(p, q), mats, ao=a[np.repeat(q, 3)])
         else: mv[n] = V.mesh(n, sc.mv[n]['part'], mats, tuple(sc.mv[n]['o']), ao=np.ones_like(a) if n == 'A_Bubble404' else a)
     bpy.context.view_layer.update(); return st, mv

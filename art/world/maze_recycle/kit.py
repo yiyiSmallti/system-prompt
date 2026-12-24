@@ -14,7 +14,8 @@ def B(n): return Skin('M_Bale', A['bale'][n])
 def S(n): return Skin('M_Screen', A['screen'][n])
 def D(n): return Skin('M_Decal', A['decal'][n])
 def FL(n): return Skin('M_Floor', A['floor'][n])
-def T(n, shift=0.0): return Skin('M_Trim', A['trim'][n], 'band', 1/16, shift=shift)
+def T(n, shift=0.0):
+    s = Skin('M_Trim', A['trim'][n], 'band', 1/16, shift=shift); s.rows = {'metal': 2.45, 'corr': 1.95}.get(n, 0.0); return s
 def TM(n, shift=0.0): return Skin('M_Trim', A['trim'][n], 'metre', 1/16, shift=shift)
 def PAPER(shift=0.0): return Skin('M_Bale', A['bale']['paper'], 'band', 1/9, shift=shift)
 def GLASS(): return Skin('M_Glass', (0, 0, 1, 1))
@@ -52,11 +53,11 @@ def sign(name, w, rnd, t=.14, side='teal1', legs=0.0, light=True):
     return join(q)
 
 def lamp_cage(col='glowO'):
-    return join([box(.36, .2, .12, P('teal1'), P('teal4'), b=.03, skip='k').at(0, 0, .42), lathe([(.02, .02), (.14, .08), (.13, .42)], 6, G(col)).at(0, .09), *[box(.03, .03, .44, P('teal1'), b=0, skip='uk').at(x, -.08) for x in (-.13, .13)]])
+    return join([box(.36, .32, .12, P('teal1'), P('teal4'), b=.03, skip='k').at(0, -.12, .42), lathe([(.02, .02), (.14, .08), (.13, .42)], 6, G(col)).at(0, .09), *[box(.03, .03, .44, P('teal1'), b=0, skip='uk').at(x, -.08) for x in (-.13, .13)]])
 
 def post(h, s, body='teal2', edge='teal5', cap='rust2', base=True, wall=False):
-    if wall: return join([box(s, s, h, P(body), P(edge), b=.05, skip='dku').at(0, -s/2), box(s+.16, s+.1, .22, P(cap), P('rust3'), b=.05, skip='k').at(0, -s/2-.08, h), box(s+.24, s+.1, .5, T('hazard'), P('amber'), b=.04, skip='dk', top=P(cap)).at(0, -s/2-.12)])
-    q = [box(s, s, h, P(body), P(edge), b=.05, skip='d').at(0, -s/2), box(s+.16, s+.16, .22, P(cap), P('rust3'), b=.05, skip='').at(0, -s/2-.08, h)]
+    if wall: return join([box(s, s, h, P(body), P(edge), b=.05, skip='dku').at(0, -s/2), box(s+.16, s+.1, .22, P(cap), P('rust3'), b=.05, skip='k').at(0, -s/2-.08, h-.03), box(s+.24, s+.1, .5, T('hazard'), P('amber'), b=.04, skip='dk', top=P(cap)).at(0, -s/2-.12)])
+    q = [box(s, s, h, P(body), P(edge), b=.05, skip='d').at(0, -s/2), box(s+.16, s+.16, .22, P(cap), P('rust3'), b=.05, skip='').at(0, -s/2-.08, h-.03)]
     if base: q.append(box(s+.24, s+.24, .5, T('hazard'), P('amber'), b=.04, skip='d', top=P(cap)).at(0, -s/2-.12))
     return join(q)
 
@@ -65,7 +66,7 @@ def pipe(path, r, kind='pipeR', seg=10, flange=0, cap=True, fl='rust1', shift=0.
     if flange:
         d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]); n = max(1, int(round(d[-1]/flange)))
         for k in range(n+1):
-            s = min(d[-1]-.06, max(.06, d[-1]*k/n)); i = min(len(p)-2, int(np.searchsorted(d, s, 'right')-1)); u = p[i+1]-p[i]; u = u/np.linalg.norm(u); c = p[i]+u*(s-d[i])
+            s = min(d[-1]-.045, max(.045, d[-1]*k/n)); i = min(len(p)-2, int(np.searchsorted(d, s, 'right')-1)); u = p[i+1]-p[i]; u = u/np.linalg.norm(u); c = p[i]+u*(s-d[i])
             q.append(tube([c-u*.06, c+u*.06], r*1.2, seg, P(fl), cap=True, smooth=False, capskin=P('rust3')))
     return join(q)
 
@@ -89,18 +90,33 @@ def chain(a, b, drop, L=.95, W=.58, r=.085, skin=None, seg=5, end=False, n=4):
 
 def wheel(r=.45, col='coral'):
     p = [(r*math.cos(t), 0, r*math.sin(t)) for t in np.linspace(0, 2*math.pi, 12, endpoint=False)]
-    return join([tube(p, r*.13, 5, P(col), closed=True), tube([(0, .1, 0), (0, -.12, 0)], r*.2, 6, P('steel'), cap=True)]+[box(r*.14, r*.14, r*1.8, P(col), b=0, base=False, skip='ud').at(ry=q) for q in (0, 60, 120)])
+    return join([tube(p, r*.13, 5, P(col), closed=True), tube([(0, .26, 0), (0, -.12, 0)], r*.2, 6, P('steel'), cap=True)]+[box(r*.14, r*.14, r*1.8, P(col), b=0, base=False, skip='ud').at(ry=q) for q in (0, 60, 120)])
 
 def coil(R_, r, col, strap='cream4', n=11):
     """一盘扎好的数据线：两圈粗环、两道扎带，平放在 xy 面。"""
     ring = lambda q, k: [(q*math.cos(t), q*math.sin(t), .05*q*math.sin(2*t)) for t in np.linspace(0, 2*math.pi, k, endpoint=False)]
     return join([tube(ring(R_, n), r, 5, P(col), closed=True), tube(ring(R_-r*1.55, n-2), r*.72, 4, P(col), closed=True).at(0, 0, r*.35)]+[box(r*3.9, .16, r*2.5, P(strap), b=0, base=False, skip='').at(R_-r*.7, 0, 0).at(rz=a) for a in (35, 200)])
 
+def rest(p, z=0.0, sink=.03):
+    """把零件竖直放到 z 高度上，最低点略微陷进去。"""
+    return p.at(0, 0, z-p.v[:, 2].min()-sink)
+
+def drop(p, under=(), z=0.0, sink=.025):
+    """竖直往下放，碰到地面或者 under 里的零件就停：从两边的顶点互相打射线，取最先碰上的高度。"""
+    from mathutils.bvhtree import BVHTree
+    dz = z-p.v[:, 2].min()
+    if len(under):
+        U = join(list(under)); pts = lambda q: np.concatenate([q.v, q.v[q.f].mean(1)]).tolist(); A_, B_ = (BVHTree.FromPolygons(q.v.tolist(), q.f.tolist(), all_triangles=True) for q in (U, p))
+        for x, y, h in pts(p): c = A_.ray_cast((x, y, 90), (0, 0, -1))[0]; dz = dz if c is None else max(dz, c[2]-h)
+        for x, y, h in pts(U): c = B_.ray_cast((x, y, -90), (0, 0, 1))[0]; dz = dz if c is None else max(dz, h-c[2])
+    return p.at(0, 0, dz-sink)
+
 def heap(rng, n, w, d, h, s=(.45, .8), names=None):
+    """一小堆图标：逐个往下落，压着谁就搁在谁身上。"""
     q = []
     for i in range(n):
-        nm = rng.choice(names or list(tex.ICON)); k = rng.uniform(*s); x = rng.gauss(0, .33)*w; x = max(-w/2, min(w/2, x)); z = max(.04, h*(1-abs(2*x/w))*rng.random())
-        q.append(icon3(nm, k, .13).at(x, rng.uniform(0, d), z+k*.35, rng.uniform(-35, 35), rng.uniform(-75, -20), rng.uniform(-30, 30)))
+        nm = rng.choice(names or list(tex.ICON)); k = rng.uniform(*s); x = rng.gauss(0, .33)*w; x = max(-w/2, min(w/2, x)); y = rng.uniform(0, d)
+        q.append(drop(icon3(nm, k, .13).at(x, y, 0, rng.uniform(-35, 35), rng.uniform(-80, -48), rng.uniform(-30, 30)), q))
     return join(q)
 
 def cable(pts, r, col, seg=5, n=None, sway=None, cap=False):
@@ -132,11 +148,13 @@ def bale(rng, w, d, h, hue, back=False, prot=1.2, strap=.55, lo=False):
     return join(q)
 
 FOLD = [('fold1', 'fold2', 0), ('fold1', 'fold2', 0), ('fold2', 'cream4', 5), ('cream2', 'cream4', 1), ('sky', 'skyL', 2), ('mint', 'mintL', 3), ('coral', 'coralL', 4), ('teal4', 'teal6', 1)]
-def folder(rng, w, d, t, tab=None, k=None, lite=False, sides=''):
+def folder(rng, w, d, t, tab=None, k=None, lite=False, sides='', bot=True, lip=''):
     """躺着的大文件夹：上下封皮夹一叠纸，前沿伸出标签。lite 是压在山里、只露前沿的省面版。"""
     if lite:
         c, e, ti = FOLD[k if k is not None else rng.randrange(len(FOLD))]; cv = .085; sk, E = P(c), P(e); sh = rng.random(); h = t-.02; bz = .035
-        q = [box(w, d, cv, sk, b=0, skip='ku'), quad([(-w/2+.05, .1, cv), (w/2-.05, .1, cv), (w/2-.05, .1, t-cv), (-w/2+.05, .1, t-cv)], PAPER(sh)), box(w, d+.02, cv-bz, sk, b=0, skip='dku').at(0, -.02, t-cv)]
+        q = [box(w, d, cv, sk, b=0, skip='ku' if bot else 'kud'), quad([(-w/2+.05, .1, cv), (w/2-.05, .1, cv), (w/2-.05, .1, t-cv), (-w/2+.05, .1, t-cv)], PAPER(sh)), box(w, d+.02, cv-bz, sk, b=0, skip='dku').at(0, -.02, t-cv)]
+        if 'l' in lip: q.append(quad([(-w/2, 0, cv), (w/2, 0, cv), (w/2, .1, cv), (-w/2, .1, cv)], sk))              # 俯视能看见的下封皮、仰视能看见的上封皮
+        if 'u' in lip: q.append(quad([(-w/2, .1, t-cv), (w/2, .1, t-cv), (w/2, -.02, t-cv), (-w/2, -.02, t-cv)], sk))
         for c_, x in (('l', -w/2+.05), ('r', w/2-.05)):
             if c_ in sides: a, b = (d, .1) if c_ == 'l' else (.1, d); q.append(quad([(x, a, cv), (x, b, cv), (x, b, t-cv), (x, a, t-cv)], PAPER(sh+.4)))
         q += [quad([(-w/2, -.02, t-bz), (w/2, -.02, t-bz), (w/2, bz-.02, t), (-w/2, bz-.02, t)], E), quad([(-w/2, bz-.02, t), (w/2, bz-.02, t), (w/2, d, t), (-w/2, d, t)], sk)]
@@ -191,7 +209,7 @@ def chute(rng):
     q += [box(3.2, .8, .3, T('hazard'), P('amber'), b=.05, skip='k').at(0, .02, 4.25), quad([(-1.3, .16, 2.15), (1.3, .16, 2.15), (1.3, .7, 4.25), (-1.3, .7, 4.25)], P('steel')), quad([(-1.3, .85, 2.0), (1.3, .85, 2.0), (1.3, .85, 4.3), (-1.3, .85, 4.3)], P('black'))]
     q += [box(3.4, .55, .24, P('steelL'), P('white'), b=.04, skip='k').at(0, .0, 1.92), box(2.9, .85, 1.95, T('corr', rng.random()), P('teal5'), b=.05, skip='dk').at(0, .3)]
     q += [quad([(-1.2+k*.8, .62-.0, 4.02), (-1.2+k*.8+.55, .62, 4.02), (-1.2+k*.8+.55, .66, 4.16), (-1.2+k*.8, .66, 4.16)], G('glowO')) for k in range(3)]
-    q.append(heap(rng, 7, 2.4, .5, .5).at(0, .05)); q += [icon3(rng.choice(['mail', 'heart', 'chat', 'photo', 'cry']), .62, .14).at(rng.uniform(-.8, .8), .22, 2.55+.45*k, rng.uniform(-20, 20), -14, rng.uniform(-40, 40)) for k in range(2)]
+    q.append(heap(rng, 7, 2.4, .5, .5).at(0, .05)); q += [icon3(rng.choice(['mail', 'heart', 'chat', 'photo', 'cry']), .62, .14).at(0, 0, 0, 0, 0, rng.uniform(-40, 40)).at(rx=-14.4).at(rng.uniform(-.8, .8), .16+.257*(.4+.6*k)+.02, 2.55+.6*k) for k in range(2)]       # 贴着滑板往下溜
     return join(q)
 
 def shutter(w, h, rng, sg=None):
@@ -205,7 +223,7 @@ CRTS = ['crt_nosig', 'crt_off', 'crt_disk', 'crt_three', 'crt_smile', 'crt_load'
 BODY = [('cream2', 'cream4'), ('cream1', 'cream3'), ('teal4', 'teal6'), ('rust2', 'rust4'), ('slate1', 'slate3'), ('coral', 'coralL'), ('mint', 'mintL'), ('cream2', 'cream4')]
 def crt(w, scr, col, rnd=0.0, ant=False, deep=True, side=True, on=True, lo=False):
     b, e = BODY[col % len(BODY)]; H = .82*w; k = P(b); E = P(e); sw, sh = .655*w, .50*w*.98; cx, cz = (-.10*w if side else 0), H*(.54 if side else .57); x0, x1, z0, z1 = cx-sw/2, cx+sw/2, cz-sh/2, cz+sh/2; bv = .05*w; r = .05*w
-    q = [box(w, .46*w, H, k, E, b=bv, skip='fk')]; X0, X1, Z0, Z1 = -w/2+bv, w/2-bv, bv, H-bv
+    q = [box(w, .46*w, H, k, E, b=bv, skip='Fk')]; X0, X1, Z0, Z1 = -w/2+bv, w/2-bv, bv, H-bv
     for p in ([(X0, 0, Z0), (X1, 0, Z0), (x1, 0, z0), (x0, 0, z0)], [(x1, 0, z0), (X1, 0, Z0), (X1, 0, Z1), (x1, 0, z1)], [(x0, 0, z1), (x1, 0, z1), (X1, 0, Z1), (X0, 0, Z1)], [(X0, 0, Z0), (x0, 0, z0), (x0, 0, z1), (X0, 0, Z1)]): q.append(quad(p, k))
     q += [quad(p, P('ink')) for p in ([(x0, 0, z0), (x1, 0, z0), (x1, r, z0), (x0, r, z0)], [(x1, 0, z0), (x1, 0, z1), (x1, r, z1), (x1, r, z0)], [(x1, 0, z1), (x0, 0, z1), (x0, r, z1), (x1, r, z1)], [(x0, 0, z1), (x0, 0, z0), (x0, r, z0), (x0, r, z1)])]
     q.append(gridquad([(x0, r, z0), (x1, r, z0), (x1, r, z1), (x0, r, z1)], S(scr) if on else P('teal0'), 3, 2 if not lo else 1, True, .045*w, b=rnd))
@@ -225,7 +243,8 @@ def reel(r, t=.07):
     a = [(r*math.cos(k*math.pi/5), r*math.sin(k*math.pi/5)) for k in range(10)]; return plate(a, t, J('reel'), P('steel'))
 
 def mainframe(kind, c, w=1.7, h=2.4, d=.85, reels=True, back=False, fine=True):
-    bd, ed = {'t': ('teal4', 'teal6'), 'c': ('cream2', 'cream4'), 'o': ('rust3', 'rust4')}[c]; q = [box(w, d, h, P(bd), P(ed), b=.05, skip='d' if back else 'dk', front=J(f'mf{kind}_{c}'))]
+    bd, ed = {'t': ('teal4', 'teal6'), 'c': ('cream2', 'cream4'), 'o': ('rust3', 'rust4')}[c]; q = [box(w, d, h, P(bd), P(ed), b=.05, skip='d' if back else 'dk', front=J(f'mf{kind}_{c}') if w > .5*h else crop(J(f'mf{kind}_{c}'), 0, 0, max(.12, w/h/.70), 1))]
+    if w <= .5*h: return q[0]                                # 墙角挤出来的窄柜：只取面板的一截，不压扁
     if not fine: return q[0]
     if kind == 'r' and reels: q += [reel(.185*w).at(sx*.219*w, -.005, .75*h, 0, 0, 25*sx) for sx in (-1, 1)]
     if kind == 'p': q += [tube([((k-1.5)*.219*w, 0, .335*h), ((k-1.5)*.219*w, -.07, .335*h)], [.075*w, .06*w], 7, P('cream4'), cap=True) for k in range(4)]

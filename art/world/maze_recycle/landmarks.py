@@ -11,7 +11,7 @@ def entry(sc):
     q += [quad([(-2.4, .70, z), (2.4, .70, z), (2.4, .70, z+1.2), (-2.4, .70, z+1.2)], D('scan')) for z in (.5, 2.3, 4.3)]
     arc = lambda R_, a0, a1: [(.55+R_*math.cos(math.radians(a)), 3.0+R_*math.sin(math.radians(a))) for a in np.linspace(a0, a1, 9)]
     ar = [(-1.95, 4.02), (-.72, 2.98), (-.72, 3.66)]+arc(.66, 90, -90)+[(-1.15, 2.34), (-1.15, 1.62)]+arc(1.38, -90, 90)+[(-.72, 4.38), (-.72, 5.06)]    # 往回拐的箭头
-    q.append(plate(ar, .22, P('white'), P('grn2')).at(0, .62)); sc.add(at(join(q), 0, 0, 0, 0)); sc.lamp(0, 1.2, 3.2, '#8CFFC0', 9)
+    q.append(plate(ar, .22, P('white'), P('grn2')).at(0, .765)); sc.add(at(join(q), 0, 0, 0, 0)); sc.lamp(0, 1.2, 3.2, '#8CFFC0', 9)
     # 大窗口：标题栏、两侧边框、滚动条、文件树
     q = []
     for s in (-1, 1):
@@ -27,7 +27,7 @@ def entry(sc):
     gate(sc, 'A_GateS1', 0, 11.85, 0, 180, 11.96, 5.9, join(g), 2.2)
     ground(sc, 'day30', 0, 6.2, 0, 5.6, 3.5); ground(sc, 'cursor', -6.4, 4.2, 0, 1.5, 1.5, 300)
     overhead(sc, -11.2, 4, 0, 90, 5.6, 'zone1', 4.6); overhead(sc, 11.2, 4, 0, 270, 5.0, 'sort1', 3.0)
-    for x in (-8.6, 8.6): sc.add(cursor3d(1.5).at(x, 7.9, 5.9, 20 if x < 0 else -20)); sc.add(box(.16, .16, 5.2, P('teal2'), P('teal5'), b=.02, skip='du').at(x+.1, 8.0, 0))
+    for x in (-8.6, 8.6): sc.add(cursor3d(1.5).at(x, 7.9, 5.9, 20 if x < 0 else -20)); sc.add(box(.16, .16, 5.9, P('teal2'), P('teal5'), b=.02, skip='du').at(x, 7.98, 0))
 
 # ═════════════════════════ 一区地标：三层楼高的回收站桶 ═════════════════════════
 BIN = (0.0, 28.0)
@@ -87,12 +87,12 @@ def belt_line(sc, name, p0, p1, hue, period=6.0, w=1.55):
         for k, p in enumerate(unit): MM = M.copy(); MM[:3, 3] = p0+u*(.6+(i+k/3)*period); q.append(p.at(rz=180 if u[0] < 0 else 0).xf(MM))
     sc.mover(name, join(q), p0, 'slide', u, period, 5.2, 'loop', loop='repeat')
     # 尽头的罩子
-    e = p1-u*.6; a = math.degrees(math.atan2(hz[1], hz[0])); sc.add(join([box(1.9, .12, 1.5, P('rust2'), P('rust3'), b=.03, skip='').at(0, y) for y in (-.98, .86)]+[box(1.95, 2.0, .14, P('rust2'), P('rust3'), b=.04, skip='').at(0, -1.0, 1.48), box(.14, 1.9, 1.5, P('rust1'), P('rust3'), b=.03, skip='').at(.95, -.95), box(.2, 1.7, .5, T('hazard'), P('amber'), b=.03, skip='').at(-1.0, -.85, 1.3)]).at(rz=a).at(*(e-(0, 0, .1))))
+    e = p1-u*.6; a = math.degrees(math.atan2(hz[1], hz[0])); sc.add(join([box(1.9, .12, 1.84, P('rust2'), P('rust3'), b=.03, skip='').at(0, y, -.34) for y in (-.98, .86)]+[box(.26, 1.9, .16, P('teal2'), P('teal5'), b=.03, skip='').at(xx, -.95, -.30) for xx in (-.6, .6)]+[box(1.95, 2.0, .14, P('rust2'), P('rust3'), b=.04, skip='').at(0, -1.0, 1.48), box(.14, 1.9, 1.5, P('rust1'), P('rust3'), b=.03, skip='').at(.95, -.95), box(.2, 1.7, .5, T('hazard'), P('amber'), b=.03, skip='').at(-1.0, -.85, 1.3)]).at(rz=a).at(*(e-(0, 0, .1))))
 
 def feeder(sc, x, y, z0, z1, yaw, sg):
     """传送带起点的投料塔。"""
     h = z1-z0; q = [box(3.4, 3.2, h, T('corr', .1), P('teal5'), b=.08, skip='d').at(0, -1.6), box(3.8, 3.6, .3, P('rust2'), P('rust3'), b=.07, skip='').at(0, -1.8, h), box(3.7, 3.5, .5, T('hazard'), P('amber'), b=.05, skip='d').at(0, -1.75), sign(sg, 2.6, .3).at(0, -1.76, h*.30)]
-    q += [box(2.0, .3, 1.6, P('rust1'), P('rust3'), b=.06, skip='k').at(0, -1.78, h-1.75), quad([(-.8, -1.80, h-1.6), (.8, -1.80, h-1.6), (.8, -1.80, h-.35), (-.8, -1.80, h-.35)], P('black')), lathe([(.5, 0), (.62, .5), (.62, .65), (0, 1.0)], 10, P('teal3')).at(.7, .6, h+.3), pipe([(-.8, .5, h+.2), (-.8, .5, h+1.7)], .2, 'pipeR', 8), lathe([(.34, 0), (.34, .1), (0, .35)], 8, P('rust1')).at(-.8, .5, h+1.75)]
+    q += [box(2.0, .3, 1.6, P('rust1'), P('rust3'), b=.06, skip='k').at(0, -1.78, h-1.75), quad([(-.8, -1.80, h-1.6), (.8, -1.80, h-1.6), (.8, -1.80, h-.35), (-.8, -1.80, h-.35)], P('black')), lathe([(.5, 0), (.62, .5), (.62, .65), (0, 1.0)], 10, P('teal3')).at(.7, .6, h+.3), pipe([(-.8, .5, h+.2), (-.8, .5, h+1.7)], .2, 'pipeR', 8), lathe([(0, 0), (.34, 0), (.34, .1), (0, .35)], 8, P('rust1')).at(-.8, .5, h+1.66)]
     sc.add(at(join(q), x, y, z0, yaw))
 
 def plaza(sc):
@@ -100,7 +100,7 @@ def plaza(sc):
     feeder(sc, -56.8, 19.0, 4.9, 10.9, 90, 's_care'); belt_line(sc, 'A_BeltCargoW', (-55.0, 19.2, 9.35), (-6.1, 27.0, 11.9), [0, 3, 6, 2])
     feeder(sc, 68.0, 24.4, 6.5, 11.2, 270, 'prog1'); belt_line(sc, 'A_BeltCargoE', (66.2, 24.4, 9.6), (6.1, 28.5, 11.9), [1, 5, 2, 0])
     for x, y, yaw, nm, ex in ((-10.6, 22.6, 90, 'arrowO', 'sort2'),): way_sign(sc, x, y, 0, yaw, nm, 2.5, ex)
-    sc.add(at(sign('s_feed', 2.6, .3, legs=1.1), 3.9, 21.6, 0, 180)); sc.add(cursor3d(2.6, .4).at(8.8, 38.2, 6.9, -25, 0, 14)); sc.add(box(.24, .24, 6.6, P('teal2'), P('teal5'), b=.03, skip='du').at(9.0, 38.3, 0))
+    sc.add(at(sign('s_feed', 2.6, .3, legs=1.1), 3.9, 21.6, 0, 180)); sc.add(cursor3d(2.6, .4).at(9.0, 38.8, 6.9, -25, 0, 14)); sc.add(box(.24, .24, 6.9, P('teal2'), P('teal5'), b=.03, skip='du').at(8.78, 38.33-.12, 0))
     drop_window(sc, 'A_Drop1', 10.2, 11.3, 5.0, ('heart', 'mail', 'photo'), 4, yaw=20)
     for a in (60, 120, 240, 300): sc.add(join([ring_mark(8.7, 9.0, a-22, a+22)]).at(*BIN, .02))
 
@@ -136,11 +136,11 @@ def yard(sc):
     q += [box(.2, .2, 9.4, P('rust2'), P('rust4'), b=.03, skip='du').at(a*.72, b*.72-.1, 1.2) for a in (-1, 1) for b in (-1, 1)]
     for k in range(6):
         a, b = 1.3+k*1.55, 2.85+k*1.55; s = 1 if k % 2 else -1; q += [tube([(s*.72, .72*e, a), (-s*.72, .72*e, b)], .05, 4, P('rust3'), smooth=False) for e in (-1, 1)]+[tube([(.72*e, s*.72, a), (.72*e, -s*.72, b)], .05, 4, P('rust3'), smooth=False) for e in (-1, 1)]
-    sc.add(join(q).at(x, y, z))
+    q.append(box(2.0, 2.0, .24, P('teal2'), P('teal5'), b=.04, skip='').at(0, -1.0, 10.53)); sc.add(join(q).at(x, y, z))
     j = [box(2.0, 2.0, .3, P('teal1'), P('teal4'), b=.05, skip='').at(0, -1.0, 0), box(1.9, 1.8, 1.9, P('cream2'), P('cream4'), b=.1, skip='', front=P('skyL')).at(0, -1.2, .3), box(2.1, 2.0, .2, P('rust2'), P('rust3'), b=.05, skip='').at(0, -1.3, 2.2), box(.36, .36, 3.6, P('rust2'), P('rust4'), b=.04, skip='d').at(0, .5, .3)]
     j += [truss((0, -.6, 3.0), (0, -13.6, 3.0), .9, .9, 'rust2', 'rust4', 1.45), truss((0, .6, 3.0), (0, 4.6, 3.0), .9, .9, 'rust2', 'rust4', 1.3), box(1.4, 1.2, 1.5, P('teal2'), P('teal5'), b=.08, skip='').at(0, 3.9, 1.9)]
     j += [tube([(0, .68, 3.9), (0, -13.0, 3.05)], .035, 4, P('cable0')), tube([(0, .68, 3.9), (0, 4.4, 3.05)], .035, 4, P('cable0')), box(.8, .8, .4, P('teal1'), P('teal4'), b=.05, skip='').at(0, -12.9, 1.9)]+[tube([(e*.12, -12.5, 2.0), (e*.12, -12.5, -4.4)], .03, 4, P('cable0')) for e in (-1, 1)]
-    j += [lathe([(.42, 0), (.5, .2), (.5, .5), (.2, .75)], 10, P('rust2')).at(0, -12.5, -4.9)]+[tube([(0, -.3, -.02), (0, -1.05, -.45), (0, -1.0, -1.2), (0, -.45, -1.7)], [.12, .13, .11, .05], 6, P('steelL'), cap=True).at(rz=a).at(0, -12.5, -4.7) for a in (20, 140, 260)]+[icon3('heart', 1.5, .5, fine=True).at(0, .25, 0, 15, 0, 8).at(0, -12.5, -5.75)]
+    j += [lathe([(0, 0), (.42, 0), (.5, .2), (.5, .5), (.2, .6), (0, .6)], 10, P('rust2')).at(0, -12.5, -4.9)]+[tube([(0, -.3, -.02), (0, -1.05, -.45), (0, -1.0, -1.2), (0, -.45, -1.7)], [.12, .13, .11, .05], 6, P('steelL'), cap=True).at(rz=a).at(0, -12.5, -4.7) for a in (20, 140, 260)]+[icon3('heart', 1.5, .5, fine=True).at(0, .25, 0, 15, 0, 8).at(0, -12.5, -5.75)]
     sc.mover('A_Crane', join(j).at(x, y, z+10.75, -12), (x, y, z+10.75), 'turn', (0, 0, 1), 24, 9, 'loop', loop='pingpong')
     # 院子上方实心块的高垛
     for bx, by, lv, hu in ((-59.6, 22.6, 2, 6), (-54.2, 26.8, 1, 5), (-10.6, 11.4, 2, 1), (10.8, 11.6, 2, 4), (-8.9, 13.2, 1, 5), (9.2, 13.4, 1, 0)):
@@ -153,11 +153,11 @@ def valley(sc):
     r = rg('valley'); q = []
     for i in range(150):                                     # 散落的纸
         e = r.choice([e for e in PL.E if e['zone'] is None and e['kind'] == 'flat' and PL.N[e['a']][0] > 16 and PL.N[e['a']][1] < 38 and PL.N[e['a']][1] > 8]); a, b = PL.N[e['a']], PL.N[e['b']]; t = r.random(); s = r.choice([-1, 1])*r.uniform(1.5, 2.7) if r.random() < .75 else r.uniform(-2, 2); L = math.dist(a, b); n = (-(b[1]-a[1])/L, (b[0]-a[0])/L)
-        x, y = a[0]+(b[0]-a[0])*t+n[0]*s, a[1]+(b[1]-a[1])*t+n[1]*s; w = r.uniform(.42, .62); q.append(quad([(-w/2, -w*.65, 0), (w/2, -w*.65, 0), (w/2, w*.65, r.uniform(0, .05)), (-w/2, w*.65, r.uniform(0, .05))], B(f'page{r.randrange(6)}')).at(x, y, .02+i*.0002, r.uniform(0, 360)))
+        x, y = a[0]+(b[0]-a[0])*t+n[0]*s, a[1]+(b[1]-a[1])*t+n[1]*s; w = r.uniform(.42, .62); q.append(quad([(-w/2, -w*.65, 0), (w/2, -w*.65, 0), (w/2, w*.65, r.uniform(0, .05)), (-w/2, w*.65, r.uniform(0, .05))], B(f'page{r.randrange(6)}')).at(x, y, .008+(i % 14)*.0016, r.uniform(0, 360)))
     sc.add(join(q))
     # 东南角的大山：三只巨型文件夹斜靠着
     for x, y, w, i, a, tl, z in ((43, 4.4, 8.6, 0, 176, -12, 4.7), (53, 3.4, 9.4, 3, 184, -9, 4.8), (62.4, 4.6, 8.2, 1, 172, -13, 4.7), (48.4, 2.0, 7.6, 2, 180, -6, 6.4)): sc.add(big_folder(i, w, .8).at(0, 0, 0, 0, tl).at(x, y, z, a))
-    for k in range(9): sc.add(folder(r, r.uniform(3.4, 4.6), 2.6, r.uniform(.6, 1.0), r.randrange(24)).at(0, -1.3).at(39.5+k*3.3, 5.6+r.uniform(-.3, .3), 4.9, 180+r.uniform(-14, 14)))
+    for k in range(9): sc.add(folder(r, r.uniform(3.4, 4.6), 2.6, r.uniform(.6, 1.0), r.randrange(24)).at(0, -1.3).at(39.5+k*3.3, 5.6+r.uniform(-.3, .3), 4.9+.016*(k % 3), 180+r.uniform(-14, 14)))
     overhead(sc, 21.0, 36.6, 0, 278, 5.6, 'dlg_del', 3.2)
     drop_window(sc, 'A_Drop2', 32.0, 1.3, 5.0, ('doc', 'folder', 'book'), 4, yaw=180, w=3.6, d=2.4)
     for x, y, yaw, nm in ((62.6, 33.4, 270, 'arrow'), (29.4, 24.8, 90, 'arrowO'), (62.6, 17.0, 270, 'arrow')): way_sign(sc, x, y, 0, yaw, nm)
@@ -190,7 +190,7 @@ def bridges(sc):
             col=[(x, cy, z-t-.5, 5.0, 10.9, .5, 0), (x-2.6, cy, z-t-.5, .2, 10.7, 4.5, 0), (x+2.6, cy, z-t-.5, .2, 10.7, 4.5, 0)])
         for b, y in zip(bars, (54.55, 65.45)): sc.mover(b, popup(5.0, dl).at(x, y, z), (x, y, z), 'slide', (0, 0, -1), 4.2, 1.0, 'switch', col=[(x, y, z-.05, 5.2, .4, 4.2, 0)])
         for s in (-1, 1):                                     # 导索：挂着一串虚线框
-            a, b = (x+s*2.95, 54.9, z-.05), (x+s*2.95, 65.1, z-.05); p = sag(a, b, .35, 9); sc.add(tube(p, .035, 5, P('steelL'))); sc.add(join([box(.10, .55, .16, P('grn3'), P('grn4'), b=.02, skip='').at(p[k][0], p[k][1]-.28, p[k][2]-.1) for k in range(1, 8)]))
+            a, b = (x+s*2.95, 54.5, z-.22), (x+s*2.95, 65.5, z-.22); p = sag(a, b, .35, 9); sc.add(tube(p, .035, 5, P('steelL'))); sc.add(join([box(.10, .55, .16, P('grn3'), P('grn4'), b=.02, skip='').at(p[k][0], p[k][1]-.28, p[k][2]-.1) for k in range(1, 8)]))
         for y, yaw in ((52.6, 0), (67.4, 180)): ground(sc, 'dash', x, y, z, 4.6, 3.0, yaw)
     # 东梯：从地面升起
     q = [steps(5.4, 7.6, 4.0, 'grn4', 'grn2', 'grn1')]
@@ -225,7 +225,7 @@ def sewer(sc):
     # 断掉的大锁链：两岸塔架上各剩半截
     for x, top, sg in ((-20.2, 8.6, 'dlg_link'), (-51.0, 8.2, 'url2')):
         for y, e in ((48.45, 1), (72.0, -1)): pylon(sc, x, y, .9, top-.9, sg, 180 if e > 0 else 0)
-        big_chain(sc, (x, 49.0, top+.6), (x+.3, 57.2, -2.2), .8); big_chain(sc, (x, 71.4, top+.6), (x-.3, 63.4, -1.0), .8)
+        big_chain(sc, (x, 48.6, top+.6), (x+.3, 57.2, -2.2), .8); big_chain(sc, (x, 71.85, top+.6), (x-.3, 63.4, -1.0), .8)
     big_chain(sc, (46.5, 48.6, 13.2), (46.2, 57.6, 5.4), .7); big_chain(sc, (46.5, 71.8, 13.2), (46.8, 63.2, 6.2), .7)
     for y, yw in ((48.6, 180), (71.6, 0)): pylon(sc, 46.5, y, 8.9, 3.8, None, yw)
     # 跨河的架空管
@@ -270,11 +270,11 @@ def crt_tower(sc):
     for i, (w, R_) in enumerate(((2.05, 2.95), (1.95, 2.78), (1.8, 2.58), (1.7, 2.40), (1.55, 2.20), (1.45, 2.05))):
         n = int(2*math.pi*(R_-.15)/w); off = r.uniform(0, 40)
         for k in range(n): q.append(crt(w*r.uniform(.95, 1.0), r.choice(CRTS), r.randrange(8), r.random(), deep=True, side=r.random() < .5, on=r.random() > .08).at(0, -R_, z, r.uniform(-5, 5)).at(rz=off+k*360/n))
-        z += .82*w*.985
+        z += .82*w*.955
     for a in (0, 122, 238): q.append(crt(3.1, {0: 'crt_smile', 122: 'crt_nosig', 238: 'crt_test'}[a], {0: 0, 122: 3, 238: 2}[a], .1, ant=False).at(0, -2.0, z-.05).at(rz=a))
-    z += 2.5; q += [lathe([(1.5, 0), (1.1, .5), (.3, .7)], 10, P('teal2')).at(0, 0, z), pipe([(0, 0, z+.5), (0, 0, z+4.4)], .10, 'pipeC', 6)]
+    z += 2.5; q += [lathe([(1.5, 0), (1.1, .5), (.3, .7), (0, .7)], 10, P('teal2')).at(0, 0, z-.05), pipe([(0, 0, z+.5), (0, 0, z+4.4)], .10, 'pipeC', 6)]
     for h, w in ((1.5, 2.6), (2.3, 2.0), (3.1, 1.4), (3.8, .9)): q.append(tube([(-w/2, 0, z+h), (w/2, 0, z+h)], .045, 5, P('steelL'), cap=True).at(rz=25))
-    q.append(lathe([(.16, 0), (.16, .22), (.02, .4)], 7, G('glowR')).at(0, 0, z+4.4))
+    q.append(lathe([(0, 0), (.16, 0), (.16, .22), (.02, .4)], 7, G('glowR')).at(0, 0, z+4.36))
     for k in range(9): a = k*40+10; q.append(cable([(1.2*math.cos(math.radians(a)), 1.2*math.sin(math.radians(a)), 9), (3.1*math.cos(math.radians(a)), 3.1*math.sin(math.radians(a)), 7.2), (3.2*math.cos(math.radians(a+14)), 3.2*math.sin(math.radians(a+14)), 3), (3.3*math.cos(math.radians(a+8)), 3.3*math.sin(math.radians(a+8)), .35)], .06, r.choice(['cable0', 'cable1', 'grn1', 'rust1']), 5, 9))
     sc.add(join(q).at(cx, cy)); sc.solid(cx, cy, 3.3, 9); sc.lamp(cx, cy-4.2, 2.6, '#9CC8EE', 9, 'neon'); sc.lamp(cx+4.0, cy+1, 2.6, '#8CFFC0', 9, 'neon'); sc.lamp(cx-3.6, cy+2.4, 2.6, '#FFB868', 8, 'neon')
     for i in range(10): a = r.uniform(0, 6.28); d = r.uniform(3.8, 4.4); sc.add(crt(r.uniform(.8, 1.1), r.choice(CRTS), r.randrange(8), r.random()).at(0, -.4, 0, r.uniform(0, 360)).at(cx+d*math.cos(a), cy+d*math.sin(a), 0)) if abs(math.sin(a)) > .75 else None
@@ -325,7 +325,7 @@ def cables_z3(sc):
 
 def main_power(sc):
     """主机总闸：一整面还亮着的大型机。"""
-    q = [box(7.0, .9, 6.2, P('cream2'), P('cream4'), b=.12, skip='dk').at(0, .1), box(7.4, 1.2, .5, P('rust2'), P('rust3'), b=.08, skip='dk'), box(7.4, 1.2, .4, P('rust2'), P('rust3'), b=.08, skip='k').at(0, 0, 6.2), sign('s_power', 2.8, .1).at(0, -.02, 6.75)]
+    q = [box(7.0, .9, 6.2, P('cream2'), P('cream4'), b=.12, skip='dk').at(0, .1), box(7.4, 1.2, .5, P('rust2'), P('rust3'), b=.08, skip='dk'), box(7.4, 1.2, .4, P('rust2'), P('rust3'), b=.08, skip='k').at(0, 0, 6.2), sign('s_power', 2.8, .1).at(0, .06, 6.56)]
     for s in (-1, 1): q += [tube([(s*2.2, .16, 4.3), (s*2.2, .02, 4.3)], [1.28, 1.24], 18, P('teal2'), cap=True, smooth=False, capskin=P('teal1')), tube([(s*.72, .02, 3.05), (s*.72, -.05, 3.05)], .16, 8, P('steelL'), cap=True)]
     q += [quad([(-3.2, .085, .75), (-.1, .085, .75), (-.1, .085, 2.55), (-3.2, .085, 2.55)], T('rack')), quad([(.1, .085, .75), (3.2, .085, .75), (3.2, .085, 2.55), (.1, .085, 2.55)], S('crt_wave')), box(1.7, .1, 2.0, P('teal1'), P('teal4'), b=.04, skip='k').at(0, .04, 3.4), quad([(-.72, .03, 3.55), (.72, .03, 3.55), (.72, .03, 5.2), (-.72, .03, 5.2)], S('crt_term'))]+[box(.32, .06, .16, G(c), b=.02, skip='k').at(-1.2+.48*i, .06, 2.75) for i, c in enumerate(('glowG', 'glowG', 'glowO', 'glowG', 'glowR', 'glowG'))]
     M = frame((21.6, 131, 0), (0, 1, 0), (-1, 0, 0)); sc.add(join(q).xf(M))
@@ -338,18 +338,18 @@ def graves(sc):
     drop_window(sc, 'A_Drop3', -57.4, 121.4, 5.2, ('cam', 'music', 'pad'), 4, yaw=90); r = rg('graves')
     for x, y, lv in ((-57.2, 100.4, 3), (-50.0, 101.0, 2), (-54.0, 98.6, 2), (-34.0, 98.4, 2), (44, 92.2, 2), (36, 92.6, 3), (50.6, 92.0, 2), (-58.8, 125.6, 2), (-55.6, 127.6, 3), (28.6, 124.0, 1)):   # 实心块上的机柜塔
         t = solid_top(x, y) or 5.2; z = t-.05; a = r.uniform(-12, 12)
-        for k in range(lv): w = r.uniform(2.0, 2.6)-.2*k; h = r.uniform(1.9, 2.4); sc.add(join([box(w, w*.9, h, P(r.choice(['teal2', 'cream2', 'rust2', 'slate2'])), P('teal5'), b=.06, skip='d', front=J(f"mf{r.choice('rpd')}_{r.choice('tco')}")).at(0, -w*.45), box(w*.8, .05, h*.8, P('teal1'), b=0, skip='f').at(0, w*.45, h*.1)]).at(x, y, z, a+r.uniform(-10, 10)+r.choice([0, 180, 90]))); z += h
+        for k in range(lv): w = r.uniform(2.0, 2.6)-.2*k; h = r.uniform(1.9, 2.4); sc.add(join([box(w, w*.9, h, P(r.choice(['teal2', 'cream2', 'rust2', 'slate2'])), P('teal5'), b=.06, skip='' if k else 'd', front=J(f"mf{r.choice('rpd')}_{r.choice('tco')}")).at(0, -w*.45), box(w*.8, .05, h*.8, P('teal1'), b=0, skip='f').at(0, w*.45, h*.1)]).at(x, y, z, a+r.uniform(-10, 10)+r.choice([0, 180, 90]))); z += h
         sc.add(crt(1.5, r.choice(CRTS), r.randrange(8), r.random(), ant=True).at(0, -.6).at(x, y, z, r.uniform(0, 360)))
 
 def tree(sc):
     """数据线缠成的树：一片都不通电的叶子，和一张还在笑的脸。"""
-    r = rg('tree'); X, Y = -41.5, 115.5; q = []; pal = ['cable0', 'cable1', 'teal2', 'cable0', 'grn1', 'rust1', 'cable1', 'teal3', 'coral', 'cable0', 'grn2', 'sky', 'cable1', 'rust2', 'teal2', 'violet', 'cable0', 'amber']; ends = []
+    r = rg('tree'); X, Y = -41.5, 115.5; q = []; pal = ['cable0', 'cable1', 'teal2', 'cable0', 'grn1', 'rust1', 'cable1', 'teal3', 'coral', 'cable0', 'grn2', 'sky', 'cable1', 'rust2', 'teal2', 'violet', 'cable0', 'amber']; ends = []; limbs = []
     pol = lambda R_, a, z: (R_*math.cos(math.radians(a)), R_*math.sin(math.radians(a)), z)
     q.append(lathe([(2.3, 0), (1.75, 1.2), (1.35, 3.6), (1.05, 6.4), (1.2, 8.6), (.5, 10.4)], 12, P('cable0')))
     for i in range(20):
         a = i*18+r.uniform(-5, 5); tw = 95 if i % 2 else -80; rr = r.uniform(.26, .42); R3 = r.uniform(5.2, 7.4); zt = r.uniform(9.4, 11.8); k = 1.0 if i % 2 else 1.12
         pts = [pol(r.uniform(4.4, 5.6), a-14, .06), pol(3.5, a-5, .22), pol(2.5*k, a, 1.0), pol(1.9*k, a+tw*.25, 2.9), pol(1.5*k, a+tw*.6, 5.4), pol(1.45*k, a+tw*.95, 7.6), pol(2.6, a+tw*1.1, 9.5), pol(R3*.68, a+tw*1.16, zt), pol(R3, a+tw*1.2, zt-.5), pol(R3+.9, a+tw*1.22, zt-2.4)]
-        p = spline(pts, 24); s = np.linspace(0, 1, 24); rad = rr*np.interp(s, [0, .08, .2, .55, .75, 1], [.35, .6, 1, .95, .62, .22]); q.append(tube(p, rad, 7, P(pal[i % len(pal)]), cap=True)); ends.append((p[-1], p[19], p[16], a+tw*1.2))
+        p = spline(pts, 24); s = np.linspace(0, 1, 24); rad = rr*np.interp(s, [0, .08, .2, .55, .75, 1], [.35, .6, 1, .95, .62, .22]); q.append(tube(p, rad, 7, P(pal[i % len(pal)]), cap=True)); ends.append((p[-1], p[19], p[16], a+tw*1.2)); limbs.append(p)
     for i in range(7):                                       # 腰上扎的束带
         z = 1.7+i*1.15; R_ = np.interp(z, [1.0, 2.9, 5.4, 7.6, 9.5], [2.95, 2.3, 1.95, 1.9, 2.9]); q.append(tube([pol(R_, b, z+.25*math.sin(math.radians(b*2+i*50))) for b in range(0, 360, 24)], .085, 5, P(['cream4', 'grn3', 'rust3'][i % 3]), closed=True))
     N = 74                                                   # 树冠：一盘盘扎好的线，顺着冠面摊开
@@ -359,10 +359,10 @@ def tree(sc):
         col = r.choice(['grn2', 'grn3', 'grn2', 'mint', 'grn3', 'lime', 'grn4', 'mintL', 'grn1', 'coral' if i % 3 == 0 else 'grn2', 'amber' if i % 4 == 0 else 'mint']); q.append(coil(r.uniform(.95, 1.4), r.uniform(.19, .26), col, r.choice(['cream4', 'rust3', 'teal1']), 9).at(rz=r.uniform(0, 360)).xf(M))
     for i, (e, m, n, a) in enumerate(ends):                   # 枝头挂着的插头
         for k in range(2):
-            b = np.array(e if k == 0 else m)+[r.uniform(-.4, .4), r.uniform(-.4, .4), 0]; l = r.uniform(1.2, 3.2); l = min(l, b[2]-4.2); j = r.uniform(-.35, .35); q.append(cable([b, b+[j*.6, j, -l*.5], b+[j, -j*.5, -l]], .035, r.choice(['cable0', 'cable1', 'rust1', 'grn1']), 4, 6, sway=.55)); q.append(plug(r.choice(PLUGS), 1.7).at(*(b+[j, -j*.5, -l]), r.uniform(0, 360)).sway(.6))
-        if i % 2 == 0: q.append(lathe([(.02, 0), (.15, .1), (.15, .24), (.02, .34)], 6, G(['glowG', 'glowO', 'glowB', 'glowP'][i//2 % 4])).at(*(np.array(m)+[0, 0, -.7])))
+            b = np.array(e if k == 0 else m); l = r.uniform(1.2, 3.2); l = min(l, b[2]-4.2); j = r.uniform(-.6, .6); q.append(cable([b, b+[j*.6, j, -l*.5], b+[j, -j*.5, -l]], .035, r.choice(['cable0', 'cable1', 'rust1', 'grn1']), 4, 6, sway=.55)); q.append(plug(r.choice(PLUGS), 1.7).at(*(b+[j, -j*.5, -l]), r.uniform(0, 360)).sway(.6))
+        if i % 2 == 0: q.append(lathe([(.02, 0), (.15, .1), (.15, .24), (.02, .34)], 6, G(['glowG', 'glowO', 'glowB', 'glowP'][i//2 % 4])).at(*(np.array(m)+[0, 0, -.52])))
     for i in range(16):                                      # 垂下来的磁带条，会随风飘
-        a = i*22.5+r.uniform(-8, 8); R_ = r.uniform(3.4, 6.4); z = r.uniform(8.4, 9.8); l = r.uniform(2.0, 4.2); w = .16; n = 6; pts = [np.array(pol(R_, a, z-l*k/n))+[.12*math.sin(k*1.3+i), .12*math.cos(k*1.1), 0] for k in range(n+1)]; t = np.array(pol(1, a+90, 0))*w/2; g = np.linspace(0, .9, n+1)
+        a = i*22.5+r.uniform(-8, 8); o = np.array(limbs[(i*7) % 20][r.randrange(16, 22)]); l = min(r.uniform(2.0, 4.2), o[2]-4.4); w = .16; n = 6; pts = [o+[.12*math.sin(k*1.3)*min(1, k), .12*(math.cos(k*1.1)-1), -l*k/n] for k in range(n+1)]; t = np.array(pol(1, a+90, 0))*w/2; g = np.linspace(0, .9, n+1)
         v = np.array([p+s*t for p in pts for s in (-1, 1)]); f = [(2*k, 2*k+2, 2*k+3) for k in range(n)]+[(2*k, 2*k+3, 2*k+1) for k in range(n)]; sk = P(r.choice(['rust1', 'slate0', 'rust0'])); U = np.tile(sk.uv(np.array([.3, .6, .5]), np.array([.3, .3, .7]), .1, .1), (len(f), 1, 1)); gg = np.repeat(g, 2); q += [Part(v, f, U, sk.m, False, g=gg), Part(v, [x[::-1] for x in f], U, sk.m, False, g=gg)]
     q.append(crt(2.3, 'crt_smile', 0, .05, ant=True).at(0, -2.75, 2.5, 0, 6)); q += [cable([(s*1.0, -2.4, 4.3), (s*1.75, -2.6, 3.4), (s*1.4, -2.2, 2.4), (s*.6, -2.3, 2.2)], .12, c, 6, 9) for s, c in ((-1, 'grn1'), (1, 'coral'))]
     q += [crt(1.2, 'crt_fish', 2, .3).at(0, -2.3, 5.4, 0, 5).at(rz=130), crt(1.35, 'crt_mail', 5, .4).at(0, -2.2, 4.4, 0, 6).at(rz=235)]
@@ -387,18 +387,19 @@ def boss(sc):
     q += [ring_mark(13.3, 13.9, 0, 360, T('hazard'), 48).at(X, Y, .02), ring_mark(9.0, 9.18, 0, 360, P('amber'), 40).at(X, Y, .02), ring_mark(4.6, 4.75, 0, 360, P('amber'), 28).at(X, Y, .02)]+[ring_mark(9.4, 13.0, a, a+1.0, P('teal5'), 1).at(X, Y, .02) for a in range(0, 360, 15)]
     q.append(disc(4.5, .016, 28, P('teal3')).at(X, Y)); ground(sc, 'day0', X, Y, 0, 6.4, 4.0, lift=.03); sc.add(join(q))
     for i in range(12):                                      # 墙脚没压完的
-        a = 270+38+i*(284/11); t = math.radians(a+r.uniform(-4, 4)); d = R_-.95; sc.add(icon3(r.choice(list(tex.ICON)), r.uniform(.6, 1.0), .2).at(0, 0, .3, r.uniform(0, 360), r.uniform(-75, -35)).at(X+d*math.cos(t), Y+d*math.sin(t)))
+        a = 270+38+i*(284/11); t = math.radians(a+r.uniform(-4, 4)); d = R_-.95; sc.add(rest(icon3(r.choice(list(tex.ICON)), r.uniform(.6, 1.0), .2).at(0, 0, .3, r.uniform(0, 360), r.uniform(-75, -35))).at(X+d*math.cos(t), Y+d*math.sin(t)))
     # 门架和天车
     g = []
     for sx in (-1, 1):
         for sy in (-1, 1): g += [box(1.3, 1.3, 11.6, P('teal2'), P('teal5'), b=.1, skip='d').at(sx*17.9, sy*17.0-.65, 10.5), box(1.7, 1.7, .7, T('hazard'), P('amber'), b=.06, skip='d').at(sx*17.9, sy*17.0-.85, 10.5)]
         g += [box(1.1, 35.6, 1.5, T('metal', .2), P('teal5'), b=.1, skip='').at(sx*17.9, -17.8, 21.0)]
         g += [tube([(sx*17.9, sy*17.0, 14.0), (sx*17.9, sy*11.5, 21.0)], .22, 6, P('rust2'), smooth=False) for sy in (-1, 1)]
-    for y in (-3.0, 3.0): g += [box(37.4, 1.0, 1.7, T('metal', .6), P('teal5'), b=.1, skip='').at(0, y-.5, 22.3), box(37.0, .3, .3, P('rust2'), P('rust3'), b=.05, skip='').at(0, y-.15, 24.0)]
-    g += [box(8.6, 8.4, 2.6, P('rust2'), P('rust3'), b=.2, skip='').at(0, -4.2, 21.7), box(9.0, 8.8, .5, T('hazard'), P('amber'), b=.08, skip='').at(0, -4.4, 24.2), lathe([(2.6, 0), (2.6, 1.6), (1.9, 2.2), (.6, 2.5)], 18, [P('cream2'), P('cream4'), P('cream3')]).at(0, 0, 24.7), box(7.2, .2, 2.2, P('red'), P('coralL'), b=.08, skip='').at(0, -4.4, 21.9), quad([(-3.4, -4.415, 21.95), (3.4, -4.415, 21.95), (3.4, -4.415, 24.05), (-3.4, -4.415, 24.05)], S('zone4')), lathe([(.35, 0), (.35, .3), (.05, .6)], 8, G('glowR')).at(0, 0, 27.2)]
+    for y in (-3.0, 3.0): g += [box(37.4, 1.0, 1.7, T('metal', .6), P('teal5'), b=.1, skip='').at(0, y-.5, 22.3), box(37.0, .3, .3, P('rust2'), P('rust3'), b=.05, skip='').at(0, y-.15, 24.04)]
+    g += [lathe([(.42, 0), (.62, .12), (.62, 2.2)], 10, [P('rust3'), P('rust2')]).at(sx*7.4, sy*3.0, 20.3) for sx in (-1, 1) for sy in (-1, 1)]
+    g += [box(8.6, 8.4, 2.6, P('rust2'), P('rust3'), b=.2, skip='').at(0, -4.2, 21.7), box(9.0, 8.8, .5, T('hazard'), P('amber'), b=.08, skip='').at(0, -4.4, 24.2), lathe([(2.6, 0), (2.6, 1.6), (1.9, 2.2), (.6, 2.5), (0, 2.5)], 18, [P('cream2'), P('cream4'), P('cream3'), P('cream3')]).at(0, 0, 24.7), box(7.2, .2, 2.2, P('red'), P('coralL'), b=.08, skip='').at(0, -4.4, 21.9), quad([(-3.4, -4.415, 21.95), (3.4, -4.415, 21.95), (3.4, -4.415, 24.05), (-3.4, -4.415, 24.05)], S('zone4')), lathe([(.35, 0), (.35, .3), (.05, .6)], 8, G('glowR')).at(0, 0, 27.2)]
     sc.add(join(g).at(X, Y))
-    z = 11.7; p = [lathe([(12.6, 0), (12.9, .12), (12.9, .75), (12.6, .95)], 40, [P('amber'), T('hazard'), P('amber')], smooth=False), disc(12.6, 0, 40, P('teal2'), r0=9.6, up=False), lathe([(9.6, .18), (9.6, 0)], 40, P('teal1')), disc(9.6, .18, 40, P('teal3'), up=False), disc(12.6, .95, 40, P('teal3')), lathe([(9.0, .95), (8.2, 1.9), (3.4, 2.5), (2.6, 3.2)], 28, [P('teal2'), P('teal3'), P('teal2')]), pipe([(0, 0, 3.0), (0, 0, 9.5)], 1.9, 'pipeC', 18, 3.1)]
-    p += [tube([(8.0*math.cos(b), 8.0*math.sin(b), 1.6), (8.0*math.cos(b), 8.0*math.sin(b), 9.8)], .34, 8, P('steelL')) for b in (.78, 2.36, 3.93, 5.5)]
+    z = 11.7; p = [lathe([(12.6, 0), (12.9, .12), (12.9, .75), (12.6, .95)], 40, [P('amber'), T('hazard'), P('amber')], smooth=False), disc(12.6, 0, 40, P('teal2'), r0=9.6, up=False), lathe([(9.6, .18), (9.6, 0)], 40, P('teal1')), disc(9.6, .18, 40, P('teal3'), up=False), disc(12.6, .95, 40, P('teal3')), lathe([(9.0, .95), (8.2, 1.9), (3.4, 2.5), (2.6, 3.2)], 28, [P('teal2'), P('teal3'), P('teal2')]), pipe([(0, 0, 3.0), (0, 0, 11.9)], 1.9, 'pipeC', 18, 3.1)]
+    p += [tube([(sx*7.4, sy*3.0, 1.8), (sx*7.4, sy*3.0, 12.0)], .34, 8, P('steelL')) for sx in (-1, 1) for sy in (-1, 1)]
     p += [quad([(-4.75, 2.82, .10), (4.75, 2.82, .10), (4.75, -2.82, .10), (-4.75, -2.82, .10)], S('dlg_del'))]
     p += [prism([(-4.95, -3.02), (4.95, -3.02), (4.95, 3.02), (-4.95, 3.02)], .11, .2, P('slate1'), None, P('slate1'))]+[lathe([(.02, -.42), (.55, 0)], 6, P('steel'), smooth=False).at(11.1*math.cos(b), 11.1*math.sin(b), .0) for b in np.arange(24)*math.pi/12]
     sc.mover('A_BossPlate', join(p).at(X, Y, z), (X, Y, z), 'slide', (0, 0, -1), 1.1, 4.2, 'loop', loop='pingpong')
@@ -406,6 +407,7 @@ def boss(sc):
     # 门脸：上下两排牙
     w = 6.8; f = []
     for s in (-1, 1): f += [box(1.9, 2.6, 13.6, P('teal2'), P('teal5'), b=.12, skip='d').at(s*(w/2+1.0), 0), box(2.1, 2.9, 1.0, T('hazard'), P('amber'), b=.07, skip='d').at(s*(w/2+1.0), -.15), box(.3, .3, 12.0, P('steelL'), P('white'), b=.03, skip='').at(s*(w/2+.02), .9, .6), pipe([(s*(w/2+1.0), -.28, 1.0), (s*(w/2+1.0), -.28, 12.4)], .34, 'pipeR', 10, 3.2), *[box(.5, .1, .5, G('glowR'), b=.04, skip='k').at(s*(w/2+1.0), -.72, zz) for zz in (3.4, 6.6, 9.8)]]
+    f += [box(w+.7, .5, .22, P('teal1'), P('teal4'), b=.03, skip='').at(0, -.22, zz) for zz in (8.85, 10.0)]          # 招牌的横档，两头插进门柱
     f += [box(w+4.4, 3.0, 1.5, T('metal', .5), P('teal5'), b=.12, skip='').at(0, -.2, 13.5), box(w+4.8, 3.3, .3, P('rust2'), P('rust3'), b=.06, skip='').at(0, -.35, 15.0), sign('zone4', 6.6, .1).at(0, -.34, 8.4), box(w+.2, .5, 1.0, P('rust2'), P('rust3'), b=.08, skip='').at(0, -.1, 7.25)]
     sc.add(join(f).at(0, 98.7)); sc.lamp(0, 97.6, 7.0, '#FF8A6A', 12)
     def teeth(n, up, z0, h, bd): return join([prism_xz([(-w/2+w*(i+.04)/n, z0), (-w/2+w*(i+.96)/n, z0), (-w/2+w*(i+.5)/n, z0+(h if up else -h))], .62, P(bd), P('steelL')) for i in range(n)])

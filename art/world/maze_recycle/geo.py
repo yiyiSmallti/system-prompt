@@ -220,7 +220,7 @@ def frame(o, right, fwd_in, up=(0, 0, 1)):
 # 皮肤：给一个面返回 (材质, 四角 uv)。a 是人看这个面时从左到右 0..1，c 是从下到上 0..1，w/h 是米。
 class Skin:
     def __init__(self, mat, rect, mode='fit', ppm=None, flip=False, shift=0.0):
-        self.m = MI[mat]; self.r = rect; self.mode = mode; self.ppm = ppm; self.flip = flip; self.shift = shift
+        self.m = MI[mat]; self.r = rect; self.mode = mode; self.ppm = ppm; self.flip = flip; self.shift = shift; self.rows = 0.0       # rows：带高（米），面比它高很多就分行
     def uv(self, a, c, w=1.0, h=1.0, s0=0.0, t0=0.0):
         u0, v0, u1, v1 = self.r
         if self.mode == 'band':                              # u 按米平铺，v 占满色带
@@ -237,6 +237,10 @@ def quad(p, skin, smooth=False, w=None, h=None, b=0.0, s0=0.0, t0=0.0):
     p = np.asarray(p, float)
     if w is None: w = np.linalg.norm(p[1]-p[0])
     if h is None: h = np.linalg.norm(p[3]-p[0])
+    if skin.rows and h > 1.55*skin.rows:
+        n = int(round(h/skin.rows)); k = Skin.__new__(Skin); k.__dict__.update(skin.__dict__, rows=0.0); g = lambda t: (p[0]+(p[3]-p[0])*t, p[1]+(p[2]-p[1])*t)
+        return join([quad([g(i/n)[0], g(i/n)[1], g((i+1)/n)[1], g((i+1)/n)[0]], k, smooth, w, h/n, b, s0, t0) for i in range(n)])
+    if skin.rows and h < .6*skin.rows: k = Skin.__new__(Skin); k.__dict__.update(skin.__dict__, rows=0.0, mode='metre'); skin = k          # 窄条只取色带下沿那一截，不压扁
     U = skin.uv(np.array([0, 1, 1, 0.]), np.array([0, 0, 1, 1.]), w, h, s0, t0)
     return Part(p, [[0, 1, 2], [0, 2, 3]], [U[[0, 1, 2]], U[[0, 2, 3]]], skin.m, smooth, b=b)
 
@@ -252,7 +256,7 @@ def gridquad(p, skin, nx, ny, smooth=False, bulge=0.0, w=None, h=None, b=0.0):
     return Part(v, f, U[f], skin.m, smooth, b=b)
 
 def box(sx, sy, sz, skin, edge=None, b=0.03, skip='d', base=True, front=None, top=None, back=None, left=None, right=None, bottom=None, rnd=0.0, s0=0.0):
-    """倒角盒。局部：x 居中，y 从 0（正面，朝 -y）到 sy，z 从 0 起；base=False 时三向居中。skip 里的字母不生成：f 前 k 后 l 左 r 右 u 上 d 下。"""
+    """倒角盒。局部：x 居中，y 从 0（正面，朝 -y）到 sy，z 从 0 起；base=False 时三向居中。skip 里的字母不生成：f 前 k 后 l 左 r 右 u 上 d 下；大写只去掉面、留住倒角。"""
     x0, x1, y0, y1, z0, z1 = -sx/2, sx/2, 0.0, sy, 0.0, sz
     if not base: y0, y1, z0, z1 = -sy/2, sy/2, -sz/2, sz/2
     b = min(b, sx*0.45, sy*0.45, sz*0.45); bd = 0.0 if 'd' in skip else b; bk = 0.0 if 'k' in skip else b
@@ -268,7 +272,7 @@ def box(sx, sy, sz, skin, edge=None, b=0.03, skip='d', base=True, front=None, to
     F = {'f': ([c(0, 0, 0, 1), c(1, 0, 0, 1), c(1, 0, 1, 1), c(0, 0, 1, 1)], front), 'k': ([c(1, 1, 0, 1), c(0, 1, 0, 1), c(0, 1, 1, 1), c(1, 1, 1, 1)], back),
          'l': ([c(0, 1, 0, 0), c(0, 0, 0, 0), c(0, 0, 1, 0), c(0, 1, 1, 0)], left), 'r': ([c(1, 0, 0, 0), c(1, 1, 0, 0), c(1, 1, 1, 0), c(1, 0, 1, 0)], right),
          'u': ([c(0, 0, 1, 2), c(1, 0, 1, 2), c(1, 1, 1, 2), c(0, 1, 1, 2)], top), 'd': ([c(0, 1, 0, 2), c(1, 1, 0, 2), c(1, 0, 0, 2), c(0, 0, 0, 2)], bottom)}
-    out = [quad(p, sk or skin, b=rnd, s0=s0) for k, (p, sk) in F.items() if k not in skip]
+    out = [quad(p, sk or skin, b=rnd, s0=s0) for k, (p, sk) in F.items() if k not in skip and k.upper() not in skip]
     if b > 0:
         for k in (0, 1):                                      # 水平棱
             u = 'd' if k == 0 else 'u'
