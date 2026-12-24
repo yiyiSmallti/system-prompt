@@ -67,7 +67,7 @@ def patches(ex=0.0):
 # 实心体顶高：先匹配先得 (x0,z0,x1,z1,高)
 TOPS = [
  (-3.6, 40.0, 3.6, 42.4, 5.0),
- (-62.6, 47.4, -9.8, 49.6, 1.0), (-13.0, 49.0, -9.8, 55.2, 1.0),
+ (-62.6, 47.4, -9.8, 49.6, 1.0), (-13.8, 49.0, -9.8, 55.2, 1.0),
  (-62.4, 70.6, -59.6, 73.4, 3.4), (-62.6, 70.6, -8.8, 73.4, 1.0), (-13.4, 64.8, -8.8, 81.0, 1.0), (-54.6, 70.0, -51.0, 88.0, 1.0), (-62.6, 78.4, -53.0, 81.4, 1.0),
  (8.8, 64.8, 13.4, 79.0, 5.0), (9.8, 42.0, 13.4, 55.2, 5.0), (35.0, 48.8, 38.6, 55.2, 5.0),
  (-13.0, 38.2, 13.4, 42.8, 6.4),
@@ -193,7 +193,8 @@ class Part:
         if np.linalg.det(M[:3, :3]) < 0: f = f[:, ::-1]; uv = uv[:, ::-1]
         return Part(v, f, uv, self.m, self.s, self.g, self.b)
     def at(self, x=0, y=0, z=0, rz=0, rx=0, ry=0, s=1): return self.xf(mat(x, y, z, rz, rx, ry, s))
-    def tag(self, b): self.b = np.full(len(self.f), b, float); return self
+    def tag(self, b): self.b = np.where(self.b >= 9, b+10., float(b)); return self
+    def solid(self): k = self.b < 9; return Part(self.v, self.f[k], self.uv[k], self.m[k], self.s[k], self.g, self.b[k])      # 去掉补的面
     def sway(self, g): self.g = np.full(len(self.v), g, float) if np.isscalar(g) else np.asarray(g, float); return self
     @property
     def tris(self): return len(self.f)
@@ -297,6 +298,16 @@ def box(sx, sy, sz, skin, edge=None, b=0.03, skip='d', base=True, front=None, to
                     if (i+j+k) % 2 == 0: a = a[::-1]
                     U = edge.uv(np.array([.4, .6, .5]), np.array([.4, .4, .6]), .1, .1)
                     out.append(Part(a, [[0, 1, 2]], [U], edge.m, False, b=rnd))
+    # 省掉的面照样补一块平的（b 加 10 作记号）：看不看得见由 build 去量，看不见的统一剔。带 ! 的盒子自己收过口，不补
+    if '!' not in skip:
+        ij = lambda i, j, k: not ('k' in skip and j == 1 or 'f' in skip and j == 0 or 'lr'[i] in skip); ik = lambda i, j, k: not ('du'[k] in skip or 'lr'[i] in skip); jk = lambda i, j, k: not ('du'[k] in skip or 'k' in skip and j == 1 or 'f' in skip and j == 0)
+        for s_, cs, cut in (('d', ((0, 1, 0), (1, 1, 0), (1, 0, 0), (0, 0, 0)), ij), ('u', ((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1)), ij), ('k', ((1, 1, 0), (0, 1, 0), (0, 1, 1), (1, 1, 1)), ik), ('l', ((0, 1, 0), (0, 0, 0), (0, 0, 1), (0, 1, 1)), jk), ('r', ((1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1)), jk)):
+            if s_ not in skip: continue
+            q = [np.array((X[i], Y[j], Z[k])) for i, j, k in cs]; o = []
+            for n_ in range(4):
+                if b > .045 and cut(*cs[n_]): o += [q[n_]+(w-q[n_])*(b/np.linalg.norm(w-q[n_])) for w in (q[n_-1], q[(n_+1) % 4])]
+                else: o.append(q[n_])
+            o += o[-1:]*(len(o) % 2); out += [quad([o[0], o[t], o[t+1], o[t+2]], edge, b=rnd+10) for t in range(1, len(o)-2, 2)]
     r = join(out); return clean(r)
 
 def clean(p):

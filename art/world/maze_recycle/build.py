@@ -28,7 +28,7 @@ def scene():
     """搭出整座迷宫，返回 Scene（还没变成 Blender 网格）。"""
     sc = LM.Scene(); LM.core(sc); say('墙芯', sum(p.tris for p in sc.st)); marks = [('墙芯', 0)]
     path = PL.explore()['path']
-    for nm, fn in (('楼梯', LM.stairs), ('墙面', lambda s: LM.dress_all(s, G.Region(G.patches(0)))), ('运河', LM.canal), ('入口', LM.entry), ('广场', LM.plaza), ('分拣场', LM.yard), ('山谷', LM.valley), ('闸门', LM.gates), ('桥', LM.bridges), ('管线', LM.sewer), ('旧机', LM.graves), ('树', LM.tree), ('压缩仓', LM.boss), ('交互件', lambda s: LM.devices(s, LY.NOTES)), ('地标线', lambda s: LM.route_marks(s, path))):
+    for nm, fn in (('楼梯', LM.stairs), ('墙面', lambda s: LM.dress_all(s, G.Region(G.patches(0)))), ('运河', LM.canal), ('入口', LM.entry), ('广场', LM.plaza), ('分拣场', LM.yard), ('山谷', LM.valley), ('闸门', LM.gates), ('桥', LM.bridges), ('管线', LM.sewer), ('旧机', LM.graves), ('树', LM.tree), ('压缩仓', LM.boss), ('交互件', lambda s: LM.devices(s, LY.NOTES)), ('地标线', lambda s: LM.route_marks(s, path)), ('墙根', LM.clutter)):
         a, b = sum(p.tris for p in sc.st), sum(m['part'].tris for m in sc.mv.values()); fn(sc); say(nm, sum(p.tris for p in sc.st)-a, '+', sum(m['part'].tris for m in sc.mv.values())-b)
     return sc
 
@@ -50,19 +50,51 @@ def pose_matrix(m, t):
     return Matrix.Translation(tuple(m['o']))@Matrix.Rotation(math.radians(m['amount']*t), 4, tuple(ax))
 
 THIN = ('M_Decal', 'M_Glass', 'M_Bubble', 'M_Sludge')              # 贴花和透明件只受遮蔽，不去遮别人
-def bake_ao(p, samples=48, dist=3.2):
-    """整座迷宫一次烘完。返回 (每个三角角点的 R 通道, 哪些面看得见)。
+CAP = 349500                                                 # 规格上限 35 万
+def eyes(step=2.4):
+    """走道、坡道、桥面上每隔两米多一双眼睛，高低交替：人眼 1.6 米、跟随镜头 3 米。"""
+    from dress import Locate
+    loc = Locate(G.Region(G.patches(0))); out = []
+    for i, x in enumerate(np.arange(-69, 69.1, step)):
+        for j, y in enumerate(np.arange(-2, 137.1, step)):
+            k, z = loc(np.array((x, y)))
+            if k in ('flat', 'ramp', 'bridge'): out.append((float(x), float(y), float(z)+(1.6 if (i+j) % 2 else 3.0)))
+    return out
+
+def bake_ao(p, must, pad, cap, samples=40, dist=3.2):
+    """整座迷宫一次烘完。返回 (每个三角角点的 R 通道, 哪些面留下)。
     采样点从角点往面心缩一点再离面 4 毫米：角点常常埋在别的零件里，直接在角点采会整面发黑。
-    三个采样点一条光线都出不去的小面，是被包死的面，直接剔掉。"""
-    P = p.v[p.f]; d = P.mean(1, keepdims=True)-P; L = np.linalg.norm(d, axis=2, keepdims=True); nn = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]); nn /= np.linalg.norm(nn, axis=1)[:, None]; Q = P+d*np.minimum(.4/L, .3)+nn[:, None]*.004
+    留哪些面：每双眼睛放一盏点光，烘出来的亮度乘面积，正好是这个面在所有眼睛里一共占多大视角。
+    照不到的剔掉；还超过 cap，就从占得最小的开始剔。must 里的面和朝天的大面（俯视图要用）不动。"""
+    P = p.v[p.f]; d = P.mean(1, keepdims=True)-P; L = np.linalg.norm(d, axis=2, keepdims=True); nn = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]); ar = np.linalg.norm(nn, axis=1); nn /= ar[:, None]; ar = ar/2; Q = P+d*np.minimum(.4/L, .3)+nn[:, None]*.004
     s = bpy.context.scene; old = s.world; w = bpy.data.worlds.new('AO'); s.world = w; w.light_settings.distance = dist; pm = bpy.data.materials.new('Bake'); pm.use_nodes = True; mats = {m: pm for m in G.MATS}
     s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = samples; c.seed = 0; c.use_denoising = False; c.use_adaptive_sampling = False
-    A = V.mesh('BakeA', compact(p, ~np.isin(p.m, [G.MI[k] for k in THIN])), mats); n = len(p.f); B = V.mesh('BakeB', G.Part(Q.reshape(-1, 3), np.arange(n*3).reshape(-1, 3), p.uv, p.m, False), mats); assert len(B.data.polygons) == n, ('有重复面', len(B.data.polygons), n)
-    for a in ('visible_shadow', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_camera'): setattr(B, a, False)
-    bpy.ops.object.select_all(action='DESELECT'); B.select_set(True); bpy.context.view_layer.objects.active = B; bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); a = np.empty(n*12, np.float32); B.data.color_attributes['Col'].data.foreach_get('color', a); ao = np.clip(a.reshape(-1, 4)[:, 0], 0, 1).astype(float)
-    for o in (A, B): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
+    A = V.mesh('BakeA', compact(p, ~np.isin(p.m, [G.MI[k] for k in THIN])), mats)
+    def bake(Q, n, spp, **kw):
+        c.samples = spp; B = V.mesh('BakeB', G.Part(Q.reshape(-1, 3), np.arange(n*3).reshape(-1, 3), np.zeros((n, 3, 2)), 0, False), mats); assert len(B.data.polygons) == n, ('有重复面', len(B.data.polygons), n)
+        for a in ('visible_shadow', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_camera'): setattr(B, a, False)
+        bpy.ops.object.select_all(action='DESELECT'); B.select_set(True); bpy.context.view_layer.objects.active = B; bpy.ops.object.bake(target='VERTEX_COLORS', **(kw or dict(type='AO'))); a = np.empty(n*12, np.float32); B.data.color_attributes['Col'].data.foreach_get('color', a); me = B.data; bpy.data.objects.remove(B); bpy.data.meshes.remove(me); return a.reshape(-1, 4)[:, 0].astype(float)
+    edge = np.linalg.norm(P-np.roll(P, 1, 1), axis=2).max(1); ao = np.clip(bake(Q, len(p.f), samples), 0, 1); say('环境光遮蔽', len(p.f)); lit = ao.reshape(-1, 3).max(1) > .12; n = len(p.f); free = ~must
+    k = np.nonzero(free & (~lit | (edge > 1.5)))[0]; j = np.nonzero(free & lit)[0]; q = P[k]; g = q.mean(1, keepdims=True); mid = (q+np.roll(q, -1, 1))/2; pull = lambda x: x+(g-x)*np.minimum(.03/np.maximum(1e-6, np.linalg.norm(g-x, axis=2, keepdims=True)), .3)
+    tr = lambda B: np.einsum('sk,tkc->tsc', np.array(B), q); W = np.nonzero(edge[k] > 1.5)[0]; rim = [pull(q*(1-t)+np.roll(q, -1, 1)*t)[W] for t in (.2, .4, .6, .8)]      # 大面沿边多取几点，免得只露一条边的漏掉
+    grp = [(j, Q[j])]+[(k, u+nn[k][:, None]*.004) for u in (pull(q), pull(mid), tr([[1/3, 1/3, 1/3], [.6, .2, .2], [.2, .55, .25]]))]+[(k[W], u+nn[k[W]][:, None]*.004) for u in rim]; S = np.concatenate([u for _, u in grp])
+    w.use_nodes = True; [setattr(q_.inputs['Strength'], 'default_value', 0.0) for q_ in w.node_tree.nodes if q_.type == 'BACKGROUND']; c.light_sampling_threshold = 0; ld = bpy.data.lights.new('Eye', 'POINT'); ld.energy = 4*math.pi**2; ld.shadow_soft_size = 0; lamps = []         # 标定过：正对着、隔一米，烘出来正好是 1
+    for e in eyes(): o = bpy.data.objects.new('Eye', ld); o.location = e; s.collection.objects.link(o); lamps.append(o)
+    E = bake(S, len(S), 8, type='DIFFUSE', pass_filter={'DIRECT'}).reshape(-1, 3); id_ = np.concatenate([i for i, _ in grp]); mean = np.bincount(id_, E.mean(1), n)/np.maximum(1, np.bincount(id_, minlength=n)); top_ = np.zeros(n); np.maximum.at(top_, id_, E.max(1))
+    # 大面只露一小块时，上面那几个点会全落在暗处：没采到光的大面再铺一层细格子，隔二十多厘米采一处
+    k2 = np.nonzero(free & ~pad & (mean <= 0) & (ar > .12))[0]; m2 = np.clip(np.ceil(np.sqrt(ar[k2]/.05)), 2, 10).astype(int); U = []; ids = []
+    for m in np.unique(m2):
+        f = k2[m2 == m]; t = [((a, b), (a+1, b), (a, b+1)) for a in range(m) for b in range(m-a)]+[((a+1, b), (a+1, b+1), (a, b+1)) for a in range(m) for b in range(m-a-1)]
+        B = np.array([[[1-(a+b)/m, a/m, b/m] for a, b in q_] for q_ in t]); B = B*.8+B.mean(1, keepdims=True)*.2; U.append(np.einsum('tsk,fkc->ftsc', B, P[f]).reshape(-1, 3, 3)+np.repeat(nn[f], len(t), 0)[:, None]*.004); ids.append(np.repeat(f, len(t)))
+    U = np.concatenate(U); ids = np.concatenate(ids); E = bake(U, len(U), 8, type='DIFFUSE', pass_filter={'DIRECT'}).reshape(-1, 3); mean += np.bincount(ids, E.mean(1), n)/np.maximum(1, np.bincount(ids, minlength=n)); np.maximum.at(top_, ids, E.max(1)); say('大面补采', len(k2), '面', len(U), '处，补回', int((mean[k2] > 0).sum()))
+    for o in lamps: bpy.data.objects.remove(o)
+    bpy.data.lights.remove(ld); I = np.maximum(mean*ar, top_*np.minimum(ar, .01))
+    pair = (np.einsum('ij,ij->i', nn[:-1], nn[1:]) > .9998) & ((p.f[:-1][:, :, None] == p.f[1:][:, None, :]).any(2).sum(1) >= 2); J = I.copy(); J[:-1] = np.maximum(J[:-1], np.where(pair, I[1:], 0)); J[1:] = np.maximum(J[1:], np.where(pair, I[:-1], 0))      # 四边形的两半同进退
+    up = lit & (nn[:, 2] > .8) & (ar > .03) & ~pad; keep = must | up; r = np.nonzero(~keep & (J > 0))[0]; r = r[np.argsort(-J[r], kind='stable')]; e_ = np.nonzero(~keep & (J <= 0) & (ar > .15) & ~pad)[0]; e_ = e_[np.argsort(-ar[e_], kind='stable')]; nv = len(r); r = np.concatenate([r, e_]);      # 名额有富余，就把没采到光的大面也留下：大面只露一条缝时可能漏采
+    m_ = max(0, cap-int(keep.sum())); keep[r[:m_]] = True
+    say('眼睛', len(lamps), '看不见', int((free & (J <= 0)).sum()), '看得见但为面数剔掉', max(0, nv-m_), '剔到的视角（球面度，所有眼睛合计）', float('%.2g' % (J[r[m_]] if len(r) > m_ else 0)), '保底留下的大面', max(0, min(m_, len(r))-nv), '最小', round(float(ar[r[min(m_, len(r))-1]]), 2)); seen = keep
+    me = A.data; bpy.data.objects.remove(A); bpy.data.meshes.remove(me)
     s.world = old; bpy.data.worlds.remove(w); bpy.data.materials.remove(pm); m = np.repeat(p.m, 3)
-    edge = np.linalg.norm(P-np.roll(P, 1, 1), axis=2).max(1); seen = (ao.reshape(-1, 3).max(1) > 1.5/samples) | (edge > 2.6) | np.isin(p.m, [G.MI[k] for k in THIN])
     # 同一顶点（平滑面按顶点号，平面按位置+法线+材质）取平均，相邻三角之间不出接缝
     I = np.concatenate([np.round(P.reshape(-1, 3)*500), np.round(np.repeat(nn, 3, 0)*40), m[:, None]], 1).astype(np.int64); h = (I*np.array([73856093, 19349663, 83492791, 2654435761, 1640531527, 97531, 1000003])).sum(1); sm = np.repeat(p.s, 3); h[sm] = -1-p.f.ravel()[sm]
     ok = np.repeat(seen, 3); _, inv = np.unique(h, return_inverse=True); ao = (np.bincount(inv, ao*ok)/np.maximum(1, np.bincount(inv, ok.astype(float))))[inv]
@@ -72,14 +104,15 @@ def objects(sc, mats):
     parts = chunks(sc); names = list(parts); ps = list(parts.values())
     for n, m in sc.mv.items():
         M = pose_matrix(m, m['ao'])@Matrix.Translation(tuple(-m['o'])); names.append(n); ps.append(m['part'].xf(np.array(M)))
-    ao, seen = bake_ao(G.join(ps), int(sys.argv[sys.argv.index('--ao')+1]) if '--ao' in sys.argv else 48); k = 0; st, mv = {}, {}; say('剔掉看不见的面', int((~seen).sum()))
     vol = []                                                 # 开关件扫过的空间：里头的静态面现在被挡着，以后会露出来，不能剔
     for m in sc.mv.values():
         if m['on'] != 'switch': continue
         V_ = np.concatenate([m['part'].xf(np.array(pose_matrix(m, t)@Matrix.Translation(tuple(-m['o'])))).v for t in (0, .5, 1)]); vol.append((V_.min(0)-.15, V_.max(0)+.15))
+    p = G.join(ps); pad = p.b >= 9; ns = sum(len(q.f) for q in parts.values()); c = p.v[p.f].mean(1); must = np.isin(p.m, [G.MI[k] for k in THIN]) | (np.arange(len(p.f)) >= ns) | np.any([((c > lo) & (c < hi)).all(1) for lo, hi in vol], 0)
+    for q in ps: q.b = np.where(q.b >= 9, q.b-10, q.b)
+    ao, seen = bake_ao(p, must, pad, CAP, int(sys.argv[sys.argv.index('--ao')+1]) if '--ao' in sys.argv else 40); k = 0; st, mv = {}, {}; say('剔掉的面', int((~seen).sum()))
     for n, p in zip(names, ps):
-        a, q = ao[k*3:(k+len(p.f))*3], seen[k:k+len(p.f)]; k += len(p.f); c = p.v[p.f].mean(1)
-        if n in parts: q = q | np.any([((c > lo) & (c < hi)).all(1) for lo, hi in vol], 0)
+        a, q = ao[k*3:(k+len(p.f))*3], seen[k:k+len(p.f)]; k += len(p.f)
         if n in parts: st[n] = V.mesh(n, compact(p, q), mats, ao=a[np.repeat(q, 3)])
         else: mv[n] = V.mesh(n, sc.mv[n]['part'], mats, tuple(sc.mv[n]['o']), ao=np.ones_like(a) if n == 'A_Bubble404' else a)
     bpy.context.view_layer.update(); return st, mv
@@ -130,7 +163,7 @@ def main():
     if draft: return
     import subprocess
     subprocess.run([sys.executable, str(HERE/'verify.py')], check=True)
-    if '--no-preview' not in sys.argv: subprocess.run([sys.executable, str(HERE/'preview.py'), 'final'], check=True)
+    if '--no-preview' not in sys.argv: subprocess.run([sys.executable, str(HERE/'audit.py')], check=True); subprocess.run([sys.executable, str(HERE/'preview.py'), 'final'], check=True)
     say('完成')
 
 if __name__ == '__main__': main()

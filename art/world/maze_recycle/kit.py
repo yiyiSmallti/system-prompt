@@ -134,9 +134,9 @@ PLUGS = ['usb', 'rj45', 'din', 'rcaR', 'rcaY', 'rcaW', 'jack']
 # ───────────────────────── 一区：压缩方块、文件夹、传送带 ─────────────────────────
 HUE_EDGE = ['skyL', 'fold2', 'pinkL', 'grn3', 'cream4', 'rust3', 'violetL', 'teal5']
 HUE_ICON = [['mail', 'cloud', 'wifi', 'doc'], ['folder', 'bell', 'star', 'clock'], ['heart', 'bag', 'cry', 'music'], ['chat', 'call', 'lock', 'pad'], ['cal', 'cam', 'gear', 'cursor'], ['book', 'play', 'brk', 'pin'], ['bolt', 'photo', 'link', 'ques'], ['trash', 'gear', 'batt', 'shock']]
-def bale(rng, w, d, h, hue, back=False, prot=1.2, strap=.55, lo=False):
+def bale(rng, w, d, h, hue, back=False, prot=1.2, strap=.55, lo=False, bot=False):
     fu, fv = min(1, w/2.6), min(1, h/2.6); u, v = rng.uniform(0, 1-fu), rng.uniform(0, 1-fv); sk = B(f'b{hue}'); f = crop(sk, u, v, u+fu, v+fv); f.flip = rng.random() < .5; du = min(1, d/2.6)
-    q = [box(w, d, h, crop(sk, 0, v, du, v+fv), P(HUE_EDGE[hue]), b=.075, skip='d' if back else 'dk', front=f, top=crop(sk, u, 0, u+fu, du))]
+    q = [box(w, d, h, crop(sk, 0, v, du, v+fv), P(HUE_EDGE[hue]), b=.075, skip=('' if bot else 'd') if back else 'dk', front=f, top=crop(sk, u, 0, u+fu, du))]
     if rng.random() < strap:
         c = rng.choice(['teal0', 'rust1', 'teal1'])
         for x in (-w*.27, w*.27): q += [box(.13, .1, h+.03, P(c), b=0, skip='dku').at(x, -.035), quad([(x-.065, -.035, h+.03), (x+.065, -.035, h+.03), (x+.065, d*.96, h+.03), (x-.065, d*.96, h+.03)], P(c)), box(.2, .06, .16, P('steelL'), b=0, skip='k').at(x, -.075, h*.55)]
@@ -152,18 +152,19 @@ def folder(rng, w, d, t, tab=None, k=None, lite=False, sides='', bot=True, lip='
     """躺着的大文件夹：上下封皮夹一叠纸，前沿伸出标签。lite 是压在山里、只露前沿的省面版。"""
     if lite:
         c, e, ti = FOLD[k if k is not None else rng.randrange(len(FOLD))]; cv = .085; sk, E = P(c), P(e); sh = rng.random(); h = t-.02; bz = .035
-        q = [box(w, d, cv, sk, b=0, skip='ku' if bot else 'kud'), quad([(-w/2+.05, .1, cv), (w/2-.05, .1, cv), (w/2-.05, .1, t-cv), (-w/2+.05, .1, t-cv)], PAPER(sh)), box(w, d+.02, cv-bz, sk, b=0, skip='dku').at(0, -.02, t-cv)]
+        q = [box(w, d, cv, sk, b=0, skip='ku!' if bot else 'kud!'), quad([(-w/2+.05, .1, cv), (w/2-.05, .1, cv), (w/2-.05, .1, t-cv), (-w/2+.05, .1, t-cv)], PAPER(sh)), quad([(-w/2, -.02, t-cv), (w/2, -.02, t-cv), (w/2, -.02, t-bz), (-w/2, -.02, t-bz)], sk)]
+        for s_ in (-1, 1): x = s_*w/2; o = slice(None, None, s_); q += [quad([(x, -.02, t-cv), (x, d, t-cv), (x, d, t), (x, bz-.02, t)][o], sk), quad([(x, -.02, t-cv), (x, bz-.02, t), (x, -.02, t-bz), (x, -.02, t-bz)][::s_] if s_ > 0 else [(x, -.02, t-cv), (x, -.02, t-bz), (x, bz-.02, t), (x, bz-.02, t)], sk)]      # 封皮端头：斜口也封上
         if 'l' in lip: q.append(quad([(-w/2, 0, cv), (w/2, 0, cv), (w/2, .1, cv), (-w/2, .1, cv)], sk))              # 俯视能看见的下封皮、仰视能看见的上封皮
         if 'u' in lip: q.append(quad([(-w/2, .1, t-cv), (w/2, .1, t-cv), (w/2, -.02, t-cv), (-w/2, -.02, t-cv)], sk))
         for c_, x in (('l', -w/2+.05), ('r', w/2-.05)):
             if c_ in sides: a, b = (d, .1) if c_ == 'l' else (.1, d); q.append(quad([(x, a, cv), (x, b, cv), (x, b, t-cv), (x, a, t-cv)], PAPER(sh+.4)))
         q += [quad([(-w/2, -.02, t-bz), (w/2, -.02, t-bz), (w/2, bz-.02, t), (-w/2, bz-.02, t)], E), quad([(-w/2, bz-.02, t), (w/2, bz-.02, t), (w/2, d, t), (-w/2, d, t)], sk)]
-        if tab is not None: x = rng.uniform(-w*.3, w*.3); q.append(box(1.35, .09, .38, sk, b=0, skip='k', front=B(f'tab{tab}')).at(x, -.11, t-.43 if t > .55 else t-.40, 0, rng.uniform(-5, 5)))
+        if tab is not None: x = rng.uniform(-w*.3, w*.3); q.append(box(1.35, .09, .38, sk, b=0, skip='', front=B(f'tab{tab}')).at(x, -.11, t-.43 if t > .55 else t-.40, 0, rng.uniform(-5, 5)))
         return join(q)
     c, e, ti = FOLD[k if k is not None else rng.randrange(len(FOLD))]; cv = .075; sk = P(c); E = P(e); sh = rng.random()
-    q = [box(w, d, cv, sk, E, b=.022, skip='dk'), box(w-.16, d-.1, t-2*cv, PAPER(sh), PAPER(sh), b=0, skip='dku').at(0, .1, cv), box(w, d, cv, sk, E, b=.022, skip='k').at(0, -.02, t-cv)]
+    q = [box(w, d, cv, sk, E, b=.022, skip='k!'), box(w-.16, d-.1, t-2*cv, PAPER(sh), PAPER(sh), b=0, skip='dku!').at(0, .1, cv), box(w, d, cv, sk, E, b=.022, skip='k!').at(0, -.02, t-cv)]
     if tab is not None:
-        x = rng.uniform(-w*.3, w*.3); tw = 1.35; q.append(box(tw, .07, .38, sk, E, b=.02, skip='k', front=B(f'tab{tab}')).at(x, -.1, t-.43 if t > .55 else t-.40, 0, rng.uniform(-5, 5)))
+        x = rng.uniform(-w*.3, w*.3); tw = 1.35; q.append(box(tw, .07, .38, sk, E, b=.02, skip='k!', front=B(f'tab{tab}')).at(x, -.1, t-.43 if t > .55 else t-.40, 0, rng.uniform(-5, 5)))
     return join(q)
 
 def big_folder(i, w=3.0, t=.3):
@@ -265,10 +266,10 @@ def shelf(rng, w=3.2, h=4.6, d=.85):
     while z < h-.9:
         q.append(box(w-.1, d, .1, P('teal3'), P('teal5'), b=.02, skip='k').at(0, .0, z)); lv = rng.choice([1.05, 1.25, 1.5]); x = -w/2+.2
         while x < w/2-.4:
-            k = rng.random()
-            if k < .42: t = min(lv-.15, rng.uniform(.8, 1.2)); ww = t*176/368; q.append(box(ww, d*.8, t, P('cream3'), b=0, skip='dk', front=J(f'pc{rng.randrange(3)}')).at(x+ww/2, .06, z+.1)); x += ww+.05
-            elif k < .62: ww = rng.uniform(.5, .8); n = rng.randint(2, 5); q += [box(ww, d*.7, .1, P(rng.choice(['cream3', 'slate2', 'coral', 'sky', 'fold1', 'mint'])), P('cream4'), b=0, skip='dk').at(x+ww/2, .08, z+.1+j*.105) for j in range(n)]; x += ww+.08
-            elif k < .85: ww = min(lv*.62, .72); q.append(crt(ww/.82, rng.choice(CRTS), rng.randrange(8), rng.random(), deep=False, side=False, lo=True).at(x+ww/.82/2, .05, z+.1)); x += ww/.82+.06
+            k = rng.random(); lim = w/2-.13-x
+            if k < .42: t = min(lv-.15, rng.uniform(.8, 1.2), lim*368/176); ww = t*176/368; q.append(box(ww, d*.8, t, P('cream3'), b=0, skip='dk', front=J(f'pc{rng.randrange(3)}')).at(x+ww/2, .06, z+.1)); x += ww+.05
+            elif k < .62: ww = min(lim, rng.uniform(.5, .8)); n = rng.randint(2, 5); q += [box(ww, d*.7, .1, P(rng.choice(['cream3', 'slate2', 'coral', 'sky', 'fold1', 'mint'])), P('cream4'), b=0, skip='dk').at(x+ww/2, .08, z+.1+j*.105) for j in range(n)]; x += ww+.08
+            elif k < .85: ww = min(lv*.62, .72, lim*.82); q.append(crt(ww/.82, rng.choice(CRTS), rng.randrange(8), rng.random(), deep=False, side=False, lo=True).at(x+ww/.82/2, .05, z+.1)); x += ww/.82+.06
             else: x += rng.uniform(.2, .5)
         z += lv
     q.append(box(w, d+.05, .12, P('teal3'), P('teal5'), b=.03, skip='k').at(0, -.02, h-.12)); return join(q)
@@ -311,7 +312,7 @@ def gate_solid(w, h, sg, rnd, back=None):
     """横板闸门，两面都能看。"""
     q = []; n = 4; ph = h/n
     for k in range(n): q.append(box(w, .34, ph-.05, T('corr' if k % 2 else 'metal', .17*k), P('teal5'), b=.05, skip='', top=P('teal3')).at(0, -.17, k*ph))
-    q.append(box(w+.02, .4, .34, T('hazard'), P('amber'), b=.04, skip='d').at(0, -.2, 0)); q.append(sign(sg, min(w*.6, 3.4), rnd, light=False).at(0, -.32, h*.44)); q.append(sign(back or sg, min(w*.6, 3.4), rnd*.7+.1, light=False).at(0, -.32, h*.44).at(rz=180)); return join(q)
+    q.append(box(w-.12, .2, h-.16, P('teal0'), b=0, skip='du').at(0, -.10, .05)); q.append(box(w+.02, .4, .34, T('hazard'), P('amber'), b=.04, skip='d').at(0, -.2, 0)); q.append(sign(sg, min(w*.6, 3.4), rnd, light=False).at(0, -.32, h*.44)); q.append(sign(back or sg, min(w*.6, 3.4), rnd*.7+.1, light=False).at(0, -.32, h*.44).at(rz=180)); return join(q)
 
 def boom(w, scr, rnd):
     """断桥口的道闸杆：原点在左端转轴，杆沿 +x。"""

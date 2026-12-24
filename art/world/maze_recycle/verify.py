@@ -261,6 +261,7 @@ def main():
         with tempfile.TemporaryDirectory() as t: subprocess.run([sys.executable, str(HERE/'build.py'), '--out', t], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); h = H(pathlib.Path(t))
         diff = [k for k in h.keys() | REP['产物哈希'].keys() if h.get(k) != REP['产物哈希'].get(k)]; need(not diff, f'重跑不一致 {diff}'); REP['从零重跑'] = dict(一致=not diff, 比对文件数=len(h), 对应哈希=REP['产物哈希'][f'{KEY}.fbx'])
     elif old.get('从零重跑', {}).get('对应哈希') == REP['产物哈希'][f'{KEY}.fbx']: REP['从零重跑'] = old['从零重跑']
+    if old.get('造型自查', {}).get('对应哈希') == REP['产物哈希'][f'{KEY}.fbx']: REP['造型自查'] = old['造型自查']
     REP['不合格'] = BAD; REP['通过'] = not BAD; (HERE/'report.json').write_text(json.dumps(REP, ensure_ascii=False, indent=1), encoding='utf-8'); say('通过' if not BAD else f'{len(BAD)} 条不过'); return seen, W
 
 if __name__ == '__main__':

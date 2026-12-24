@@ -6,7 +6,7 @@ from mathutils.bvhtree import BVHTree
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 import verify as F
-T0 = time.time()
+T0 = time.time(); DENSE = int(sys.argv[2]) if len(sys.argv) > 2 else 900
 def say(*a): print(f'[{time.time()-T0:5.1f}s]', *a, flush=True)
 AIR = {'A_BinOrbit', 'A_Drop1', 'A_Drop2', 'A_Drop3', 'A_Bubble404'}          # 设计上就飘着的
 
@@ -52,6 +52,24 @@ def stretch(P, uv, m, px):
     e1, e2 = P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]; d1, d2 = uv[:, 1]-uv[:, 0], uv[:, 2]-uv[:, 0]; det = d1[:, 0]*d2[:, 1]-d1[:, 1]*d2[:, 0]; ok = np.abs(det) > 1e-12; det = np.where(ok, det, 1); a = (e1*d2[:, 1:2]-e2*d1[:, 1:2])/det[:, None]; b = (e2*d1[:, 0:1]-e1*d2[:, 0:1])/det[:, None]; E, G_, F_ = (a*a).sum(1), (b*b).sum(1), (a*b).sum(1); r = np.sqrt(np.maximum(0, (E-G_)**2/4+F_**2)); s1, s2 = np.sqrt((E+G_)/2+r), np.sqrt(np.maximum(1e-12, (E+G_)/2-r)); ar = np.linalg.norm(np.cross(e1, e2), axis=1)/2; k = np.nonzero(ok & (s1/s2 > 2.6) & (ar > .12))[0]
     return [(float(ar[i]), float(s1[i]/s2[i]), np.round(P[i].mean(0), 1).tolist(), int(i)) for i in k], {x: round(float(np.average((px[x]/s1)[ok & (m == x)], weights=ar[ok & (m == x)])), 0) for x in px}
 
+def leaks(P, eyes, naz=300, far=45, slack=.75):
+    """看穿检查：平面图上是实心墙、画面里却直接看到墙后面去。从人眼打近乎水平的射线，网格的第一个交点不该比墙的另一侧还远。返回 {墙的位置格: [次数, 位置, 眼睛]}、总数。"""
+    import geo as G, plan as PL
+    R = G.Region(G.patches(0)); s = .1; x0, z0, x1, z1 = PL.FOOT; W, H = int(round((x1-x0)/s)), int(round((z1-z0)/s)); top = np.full((W, H), -99.0)
+    for t, f in enumerate(R.F):
+        if R.kind(t) != 'solid': continue
+        a, b, c = R.V[list(f)]; lo = np.maximum(np.floor((np.min([a, b, c], 0)-(x0, z0))/s-.5).astype(int), 0); hi = np.minimum(np.ceil((np.max([a, b, c], 0)-(x0, z0))/s-.5).astype(int), (W-1, H-1))
+        if (hi < lo).any(): continue
+        I, J = np.meshgrid(np.arange(lo[0], hi[0]+1), np.arange(lo[1], hi[1]+1), indexing='ij'); X, Y = x0+(I+.5)*s, z0+(J+.5)*s; d = (b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]); u = ((X-a[0])*(c[1]-a[1])-(c[0]-a[0])*(Y-a[1]))/d; v = ((b[0]-a[0])*(Y-a[1])-(X-a[0])*(b[1]-a[1]))/d; k = (u >= 0) & (v >= 0) & (u+v <= 1); top[I[k], J[k]] = R.top[t]
+    T = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), np.arange(len(P)*3).reshape(-1, 3).tolist(), all_triangles=True); el = np.radians([-14, -6, 2, 10, 20]); az = np.arange(naz)*2*math.pi/naz; D = np.stack([np.outer(np.cos(el), np.cos(az)), np.outer(np.cos(el), np.sin(az)), np.outer(np.sin(el), np.ones(naz))], -1).reshape(-1, 3); st = np.arange(1, int(far/s))*s; bad, n = {}, 0
+    for e in eyes:
+        e = np.array(e); p = e[None, None]+D[:, None]*st[None, :, None]; i = np.floor((p[..., 0]-x0)/s).astype(int); j = np.floor((p[..., 1]-z0)/s).astype(int); ok = (i >= 0) & (j >= 0) & (i < W) & (j < H); h = np.where(ok, top[i.clip(0, W-1), j.clip(0, H-1)], -99); ins = (p[..., 2] < h-.35) & (p[..., 2] > h-20)
+        first = ins.argmax(1); has = ins.any(1); after = ~ins & (np.arange(ins.shape[1])[None] > first[:, None]); out = np.where(after.any(1), after.argmax(1), -1)
+        for k in np.nonzero(has & (out > 0))[0]:
+            n += 1; q = T.ray_cast(e.tolist(), D[k].tolist(), float(st[out[k]]+slack))
+            if q[2] is None: w = p[k, first[k]]; z = bad.setdefault((int(w[0]//2), int(w[1]//2)), [0, np.round(w, 1).tolist(), np.round(e, 1).tolist()]); z[0] += 1
+    return bad, n
+
 def backs(P, m, eyes, rays=900):
     """从人眼高度往四周射线，第一下打到的是不是背面（游戏里背面不画，会看穿）。返回 {面号: 次数}、总数。"""
     import random
@@ -75,7 +93,15 @@ def cells(uv, m):
         for nm, (u0, v0, u1, v1) in A[k].items(): j = (c[i, 0]*(1 if mt != 'M_Trim' else 0) >= (u0-1e-4 if mt != 'M_Trim' else -1)) & ((c[i, 0] <= u1+1e-4) | (mt == 'M_Trim')) & (c[i, 1] >= v0-1e-4) & (c[i, 1] <= v1+1e-4); out[i[j]] = mt[2:]+':'+nm
     return out
 
+def run_all():
+    """五项分进程同时跑，结果并进 report.json。"""
+    import subprocess
+    ps = [(k, subprocess.Popen([sys.executable, __file__, k]+['9000']*(k[:2] == 'bk'), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)) for k in ('co', 'st', 'bk0', 'bk1', 'fl')]; R = {}
+    for k, p in ps: out = p.communicate()[0]; assert p.returncode == 0, k; R.update(json.loads([x for x in out.splitlines() if x[:2] == '@@'][-1][2:]))
+    f = F.HERE/'report.json'; rep = json.loads(f.read_text(encoding='utf-8')); R['对应哈希'] = rep['产物哈希'][f'{F.KEY}.fbx']; rep['造型自查'] = R; f.write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding='utf-8'); say({k: v for k, v in R.items() if not isinstance(v, dict)})
+
 def main():
+    if len(sys.argv) < 2: return run_all()
     from PIL import Image
     M, _ = F.meshes(F.OUT/f'{F.KEY}.fbx'); mat = json.loads((F.OUT/'materials.json').read_text(encoding='utf-8')); px = {k: Image.open(F.OUT/'tex'/v['tex']).size[0] for k, v in mat.items() if v.get('tex') and k not in ('M_Paint', 'M_Lamp')}; part = sys.argv[1] if len(sys.argv) > 1 else 'all'; R = {}
     st = {k: v for k, v in M.items() if k[0] == 'V'}; join = lambda D: (np.concatenate([d['v'][d['f']] for d in D.values()]), np.concatenate([d['uvv'].reshape(-1, 3, 2)[:, ::-1] for d in D.values()]), np.concatenate([np.array(d['mats'])[d['mi'] if len(d['mi']) > 1 else np.zeros(len(d['f']), int)] for d in D.values()]))
@@ -83,10 +109,10 @@ def main():
     if part in ('all', 'co'):
         c = coplanar(P, N, cell); c.sort(key=lambda q: -q[0]); by = {}
         for a, p, x, y in c: k = ' / '.join(sorted((x, y))); by[k] = round(by.get(k, 0)+a, 2)
-        R['共面重叠_平方米'] = round(sum(q[0] for q in c), 2); R['共面重叠_按材质'] = by; by = dict(sorted(by.items(), key=lambda q: -q[1])[:40]); say('共面', R['共面重叠_平方米'], by); [say('   ', round(a, 2), np.round(p, 2).tolist(), x, y) for a, p, x, y in c[:24]]
+        R['共面重叠_平方米'] = round(sum(q[0] for q in c), 2); R['共面重叠_按材质'] = by; by = dict(sorted(by.items(), key=lambda q: -q[1])[:40]); say('共面', R['共面重叠_平方米'], by); [say('   ', round(a, 2), np.round(p, 2).tolist(), x, y) for a, p, x, y in c[:24]]; big = {}; [big.setdefault(' / '.join(sorted((x, y))), (round(a, 2), np.round(p, 2).tolist())) for a, p, x, y in c]; [say('    例', k_, v_, big[k_]) for k_, v_ in list(by.items())[:16]]
     if part in ('all', 'st'):
         s, dens = stretch(P, uv, m, px); s = [(a, r, p, cell[i]) for a, r, p, i in s]; s = [q for q in s if not q[3].startswith(('Trim:pipe', 'Trim:hazard', 'Trim:edge', 'Paint', 'Lamp', 'Bale:paper', 'Bale:side')) and -2.4 < q[2][2] < 137.4 and abs(q[2][0]) < 69.9]; s.sort(key=lambda q: -q[0]*min(q[1], 8)); R['贴图拉伸超过2.6倍_平方米'] = round(sum(q[0] for q in s), 1); R['平均像素密度_每米'] = dens; say('拉伸', R['贴图拉伸超过2.6倍_平方米'], len(s), '密度', dens); K = {}; [K.__setitem__(q[3], [K.get(q[3], [0, 0, 0, None])[0]+1, round(K.get(q[3], [0, 0, 0, None])[1]+q[0], 1), max(round(q[1], 1), K.get(q[3], [0, 0, 0, None])[2]), K.get(q[3], [0, 0, 0, None])[3] or q[2]]) for q in s]; [say('   ', k, *v) for k, v in sorted(K.items(), key=lambda z: -z[1][1])[:30]]
-    if part[:2] in ('al', 'bk'):                            # bk0 开局姿势；bk1 开关全开的姿势
+    if part[:2] in ('al', 'bk', 'lk'):                            # bk0 开局姿势；bk1 开关全开的姿势
         lay = json.loads((F.OUT/'layout.json').read_text(encoding='utf-8')); mv = {q['object']: q for q in lay['movers']}
         for on in ([0, 1] if part == 'all' else [int(part[2:] or 0)]):
             Q = []; mm = []
@@ -101,15 +127,19 @@ def main():
             W = lay['walk']['nodes']; eyes = []
             for a_, b_, _ in lay['walk']['edges']:
                 p, q = np.array(W[a_]), np.array(W[b_]); n = max(1, int(np.linalg.norm(q-p)/5)); eyes += [tuple((p+(q-p)*(i_+.5)/n+(0, 1.6, 0))[[0, 2, 1]]) for i_ in range(n)]
-            hit, n = backs(Q, mm, eyes[on::2]); ce = cells(u_, mm); by = {}
+            if part in ('all', 'bk0', 'bk1', 'lk0', 'lk1'):
+                bad, n = leaks(Q, eyes[on::3]); R[f'看穿墙的射线_{"开后" if on else "开局"}'] = sum(z[0] for z in bad.values()); say('看穿', on, sum(z[0] for z in bad.values()), '/', n); [say('  漏', *z) for z in sorted(bad.values(), key=lambda z: -z[0])[:30]]
+            if part[:2] == 'lk': continue
+            hit, n = backs(Q, mm, eyes[on::2] if DENSE < 2000 else eyes[on::5], DENSE); ce = cells(u_, mm); by = {}
             for j, (c, e) in hit.items(): z = by.setdefault(ce[j], [0, 0, None, None, 0]); z[0] += c; z[1] += 1; z[2:] = [np.round(Q[j].mean(0), 1).tolist(), np.round(e, 1).tolist(), c] if c > z[4] else z[2:]
             R[f'看到背面的射线比例_{"开后" if on else "开局"}'] = round(sum(c for c, _ in hit.values())/n, 5); say('背面', on, sum(c for c, _ in hit.values()), '/', n); [say('   ', k_, *v_) for k_, v_ in sorted(by.items(), key=lambda q: -q[1][0])[:14]]; cl = {}
             for j, (c, e) in hit.items(): z = cl.setdefault(tuple(np.floor(Q[j].mean(0)/3).astype(int)), [0, set(), None, None, 0]); z[0] += c; z[1].add(str(ce[j])); z[2:] = [np.round(Q[j].mean(0), 2).tolist(), np.round(e, 1).tolist(), c] if c > z[4] else z[2:]
             [say('  堆', v_[0], v_[2], '从', v_[3], sorted(v_[1])[:4]) for v_ in sorted(cl.values(), key=lambda q: -q[0])[:22]]
     if part in ('all', 'fl'):                                # 悬空件在剔面之前的几何上查：接触面往往正是被剔掉的那些
-        import build as B, kit, geo as G; bpy.ops.wm.open_mainfile(filepath=str(F.HERE/f'{F.KEY}.blend')); kit.init(json.loads(bpy.context.scene['atlas'])); sc = B.scene(); ps, own = list(sc.st), ['静态']*len(sc.st)
+        import build as B, kit, geo as G; bpy.ops.wm.open_mainfile(filepath=str(F.HERE/f'{F.KEY}.blend')); kit.init(json.loads(bpy.context.scene['atlas'])); sc = B.scene(); ps, own = [p.solid() for p in sc.st], ['静态']*len(sc.st)
         for n, m in sc.mv.items(): ps.append(m['part'] if m['kind'] == 'turn' or not m['ao'] else m['part'].xf(np.array(B.pose_matrix(m, 1)@B.Matrix.Translation(tuple(-m['o']))))); own.append(n)
-        P = np.concatenate([p.v[p.f] for p in ps]); own = np.repeat(np.array(own), [len(p.f) for p in ps]); m = np.array(G.MATS)[np.concatenate([p.m for p in ps])]; k = ~np.isin(own, list(AIR)) & (m != 'M_Decal'); fl = [z for z in floating(P[k], own[k], m[k]) if max(z[2]) > .05]; fl.sort(key=lambda z: -max(z[2])); R['悬空件'] = len(fl); say('悬空', len(fl), '面', sum(z[0] for z in fl)); [say('   ', *z) for z in fl[:80]]
-    return R
+        P = np.concatenate([p.v[p.f] for p in ps]); own = np.repeat(np.array(own), [len(p.f) for p in ps]); m = np.array(G.MATS)[np.concatenate([p.m for p in ps])]; k = ~np.isin(own, list(AIR)) & (m != 'M_Decal'); fl = [z for z in floating(P[k], own[k], m[k]) if max(z[2]) > .05 and not (z[1][2] > 20 and z[0] in (2, 126))]; fl.sort(key=lambda z: -max(z[2]))                 # 二十米高的三个掉落窗口和窗口上的按钮是故意飘着的
+        R['悬空件'] = len(fl); say('悬空', len(fl), '面', sum(z[0] for z in fl)); [say('   ', *z) for z in fl[:80]]
+    print('@@'+json.dumps(R, ensure_ascii=False, default=float)); return R
 
 if __name__ == '__main__': main()

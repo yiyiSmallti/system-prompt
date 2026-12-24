@@ -53,8 +53,10 @@ def bin_landmark(sc):
         a = 270+s*15.5; M = lambda p: p.at(0, -rad(7.55)-.02, 7.48).at(rz=s*15.5); q += [M(tube([(0, .25, 0), (0, -.16, 0)], [.62, .60], 14, P('teal1'), cap=True, smooth=False, capskin=P('teal1'))), M(tube([(0, -.10, 0), (0, -.22, 0)], [.50, .46], 14, G('glowW'), cap=True, capskin=G('glowW'))), M(tube([(-s*.08, -.22, -.08), (-s*.08, -.25, -.08)], [.2, .19], 10, P('ink'), cap=True, capskin=P('ink')))]
         q.append(M(plate([(-.64, .02), (.64, .10), (.60, .34), (.38, .58), (0, .67), (-.38, .58), (-.60, .34)][::1] if s > 0 else [(-.64, .10), (.64, .02), (.60, .34), (.38, .58), (0, .67), (-.38, .58), (-.60, .34)], .14, P('rust2'), P('rust3')).at(0, -.18)))
     for a in (200, 340): q.append(join([ladder(8.4, .55), *[tube([(x, .1, z), (x, .55, z)], .03, 4, P('rust1')) for x in (-.27, .27) for z in (1.2, 4.2, 7.6)]]).at(0, -5.05, .44, 0, 0).at(rz=a+90) if a == 200 else pipe(elbow([(0, -5.05, .5), (0, -5.05, 8.7), (0, -4.6, 9.0)], .4, 3), .16, 'pipeR', 8, 2.4).at(rz=a+90))
-    for i in range(44):                                      # 冒尖的旧图标
-        a = r.uniform(0, 360); rr = 4.1*math.sqrt(r.random()); s = r.uniform(.8, 1.5); q.append(icon3(r.choice(list(tex.ICON)), s, .24).at(0, 0, 0, r.uniform(0, 360), r.uniform(-75, -15), r.uniform(-30, 30)).at(rr*math.cos(a), rr*math.sin(a), 9.25+(1-rr/4.3)*1.1))
+    pile = [lathe([(4.5, 9.0), (0, 10.0)], 14, P('teal1'), smooth=False)]
+    for i in range(44):                                      # 冒尖的旧图标：落在桶里的土包上，一个压一个
+        a = r.uniform(0, 360); rr = 4.1*math.sqrt(r.random()); s = r.uniform(.8, 1.5); pile.append(drop(icon3(r.choice(list(tex.ICON)), s, .24).at(0, 0, 0, r.uniform(0, 360), r.uniform(-75, -15), r.uniform(-30, 30)).at(rr*math.cos(a), rr*math.sin(a), 0), pile, 9.0, .10))
+    q += pile
     for s in (-1, 1): q.append(box(.5, .9, 1.5, P('rust1'), P('rust3'), b=.06, skip='').at(s*1.5, 4.95, 8.9))
     sc.add(join(q).at(*BIN)); sc.solid(*BIN, 5.3, 12)
     lid = [lathe([(5.28, .0), (5.34, .10), (5.34, .42), (5.15, .58), (4.2, 1.15), (2.8, 1.62), (1.3, 1.86), (0, 1.92)], 36, [P('rust1'), P('rust2'), P('rust4'), P('rust2'), P('rust2'), P('rust2'), P('rust2')]), disc(5.28, .0, 36, P('teal2'), up=False), lathe([(3.4, -.12), (3.4, 0)], 24, P('teal4')), disc(3.4, -.12, 24, P('teal3'), up=False)]
@@ -91,7 +93,7 @@ def belt_line(sc, name, p0, p1, hue, period=6.0, w=1.55):
 
 def feeder(sc, x, y, z0, z1, yaw, sg):
     """传送带起点的投料塔。"""
-    h = z1-z0; q = [box(3.4, 3.2, h, T('corr', .1), P('teal5'), b=.08, skip='d').at(0, -1.6), box(3.8, 3.6, .3, P('rust2'), P('rust3'), b=.07, skip='').at(0, -1.8, h), box(3.7, 3.5, .5, T('hazard'), P('amber'), b=.05, skip='d').at(0, -1.75), sign(sg, 2.6, .3).at(0, -1.76, h*.30)]
+    h = z1-z0; q = [box(3.4, 3.2, h, T('corr', .1), P('teal5'), b=.08, skip='d!').at(0, -1.6), box(3.8, 3.6, .3, P('rust2'), P('rust3'), b=.07, skip='').at(0, -1.8, h), box(3.7, 3.5, .5, T('hazard'), P('amber'), b=.05, skip='', bottom=P('teal0')).at(0, -1.75), sign(sg, 2.6, .3).at(0, -1.76, h*.30)]
     q += [box(2.0, .3, 1.6, P('rust1'), P('rust3'), b=.06, skip='k').at(0, -1.78, h-1.75), quad([(-.8, -1.80, h-1.6), (.8, -1.80, h-1.6), (.8, -1.80, h-.35), (-.8, -1.80, h-.35)], P('black')), lathe([(.5, 0), (.62, .5), (.62, .65), (0, 1.0)], 10, P('teal3')).at(.7, .6, h+.3), pipe([(-.8, .5, h+.2), (-.8, .5, h+1.7)], .2, 'pipeR', 8), lathe([(0, 0), (.34, 0), (.34, .1), (0, .35)], 8, P('rust1')).at(-.8, .5, h+1.66)]
     sc.add(at(join(q), x, y, z0, yaw))
 
@@ -114,7 +116,7 @@ def drop_window(sc, name, x, y, top, items, n=4, period=3.9, yaw=0, w=4.2, d=3.0
     for c, (nm, px, py) in enumerate(zip(items, (-1.25, .1, 1.3), (.35, -.55, .4))):
         p = (icon3(nm, 1.15, .3, fine=True) if isinstance(nm, str) else nm(r)).at(0, .15, 0, r.uniform(-40, 40), r.uniform(-30, 30), r.uniform(-30, 30)); col += [p.at(px*w/4.2, py, period*(k+c/3+.05)) for k in range(n) if k+c/3 < n-.25]
     M = join(col).at(rz=yaw).at(x, y, top+.4); sc.mover(name, M, (x, y, top+.4), 'slide', (0, 0, -1), period, sec, 'loop', loop='repeat')
-    sc.add(heap(r, 9, 2.9, 1.5, .9, (.8, 1.25), [n_ for n_ in items if isinstance(n_, str)]*3+['doc', 'mail', 'folder']).at(0, -.8, -.1).at(rz=yaw).at(x, y, top), bale(r, 1.5, 1.4, 1.2, 0, back=True, prot=1).at(0, -.7).at(x+1.2, y+.5, top, 24)); sc.lamp(x, y, z-1.5, '#8FD4FF', 9, 'neon')
+    sc.add(heap(r, 9, 2.9, 1.5, .9, (.8, 1.25), [n_ for n_ in items if isinstance(n_, str)]*3+['doc', 'mail', 'folder']).at(0, -.8, -.1).at(rz=yaw).at(x, y, top), bale(r, 1.5, 1.4, 1.2, 0, back=True, prot=1, bot=True).at(0, -.7).at(x+1.2, y+.5, top, 24)); sc.lamp(x, y, z-1.5, '#8FD4FF', 9, 'neon')
 
 def ring_mark(r0, r1, a0, a1, sk=None, n=None):
     n = n or max(2, int(abs(a1-a0)/8)); t = np.radians(np.linspace(a0, a1, n+1)); q = []; sk = sk or P('amber')

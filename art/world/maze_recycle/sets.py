@@ -16,7 +16,7 @@ class Scene:
     def add(s, *ps): s.st += [p for p in ps if p is not None and len(p.f)]
     def mover(s, name, part, o, kind, axis, amount, sec, on, col=None, ao=0, **ex):
         """axis/amount 用 Blender 说法；静止姿势就是 FBX 姿势。col 是碰撞盒列表 (cx,cy,z0,sx,sy,sz,rz)。"""
-        s.mv[name] = dict(part=part, o=np.array(o, float), kind=kind, axis=np.array(axis, float), amount=amount, sec=sec, on=on, ao=ao, ex=ex)
+        s.mv[name] = dict(part=part.solid(), o=np.array(o, float), kind=kind, axis=np.array(axis, float), amount=amount, sec=sec, on=on, ao=ao, ex=ex)
         if col is not None: s.col[name] = col
     def lamp(s, x, y, z, c='#FFB868', r=8, k='indoor'): s.lamps.append((x, y, z, c, r, k))
     def solid(s, x, y, r, h=7.0, z=0.0): s.block.append((x, y, r, z, h))
@@ -226,7 +226,7 @@ def canal(sc):
     for run in runs(R, inner=('flat',), outer=('void',)):
         L = run['L']
         if L < .5: continue
-        F = frame((*run['p0'], run['y0']), (*run['d'], 0), (-run['n'][0], -run['n'][1], 0)); sc.add(rail(L-.1, .14, 'rust').at(.05).xf(F), box(L, .16, .22, P('teal3'), P('teal6'), b=.04, skip='dk').at(L/2, .16, 0).xf(F))
+        F = frame((*run['p0'], run['y0']), (*run['d'], 0), (-run['n'][0], -run['n'][1], 0)); sc.add(rail(L-.1, .14, 'rust').at(.05).xf(F), box(L, .16, .22, P('teal3'), P('teal6'), b=.04, skip='d').at(L/2, .16, 0).xf(F))
     # 排污口：流进运河的废数据
     for x, y, z, yaw, R_ in ((-7.0, 55.1, -5.0, 0, 1.15), (7.0, 55.1, -5.0, 0, 1.15), (-6.6, 64.9, -5.0, 180, 1.15), (6.6, 64.9, -5.0, 180, 1.15), (24, 55.1, -4.6, 0, 1.5), (52, 55.1, -4.6, 0, 1.5), (22, 64.9, -4.6, 180, 1.5), (55, 64.9, -4.6, 180, 1.5), (62, 55.1, -.6, 0, 1.0), (17, 64.9, -.4, 180, 1.0)):
         sc.add(at(culvert(r, R_, True, R_*1.55).at(0, -.36), x, y, z, yaw))

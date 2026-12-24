@@ -30,7 +30,7 @@ def bale_wall(r, L, H, hue, rich=1.0):
         h *= k
         for s, w in spans(r, L, 1.9, 2.9):
             hu = hue if r.random() < .8 else r.choice(ALT[hue]); dy = .02+.13*i+r.uniform(0, .11); top = i == rows-1; hh = h-.02+(r.uniform(-.22, .3) if top else 0)
-            q.append(bale(r, w-.05, .97-dy, hh, hu, prot=(.85, .55, .3)[min(i, 2)]*rich, strap=.5, lo=i > 1).at(s+w/2, dy, z, r.uniform(-1.5, 1.5)))
+            q.append(bale(r, w-.05, .97-dy, hh, hu, prot=(.85, .55, .3)[min(i, 2)]*rich, strap=.5, lo=i > 1, back=i > 1, bot=i > 1).at(s+w/2, dy, z, r.uniform(-1.5, 1.5)))
             if top and r.random() < .3: q.append(heap(r, r.randint(2, 4), w*.62, .2, .35, (.5, .8)).at(s+w/2, dy+.44, z+hh))
         z += h
     return join(q)
@@ -72,11 +72,12 @@ def strata(r, L, H, seed=0, tabs=.42):
     q = []; z = 0; i = 0; kk = [0, 0, 1, 2, 0, 3, 0, 4, 1, 0, 5, 2, 6, 7]; ph = r.uniform(0, 6); fd = lambda s: .20+.15*math.sin(s*.55+ph+i*1.3)
     while z < H-.35:
         t = r.choice([.55, .68, .8, .95, 1.1]) if z < 3.4 else r.choice([.85, 1.0, 1.15, 1.3]); t = min(t, H-z); t = t if H-z-t > .3 else H-z; base = r.choice(kk)
+        q.append(quad([(0, .62, z), (L, .62, z), (L, .62, z+t), (0, .62, z+t)], P('cream0')))     # 垛缝后面垫一层旧纸色
         sp = spans(r, L, 2.7, 4.6); ds = [fd(s+w/2)+r.uniform(-.05, .08) for s, w in sp]
         for n_, (s, w) in enumerate(sp):
             dy = ds[n_]; sd = ''.join(c for c, m_ in (('l', n_-1), ('r', n_+1)) if m_ < 0 or m_ >= len(sp) or ds[m_] > dy+.02); k = base if r.random() < .72 else r.choice(kk)
             q.append(folder(r, w-.03, 1.0-dy, t-.015, r.randrange(24) if r.random() < tabs and t > .55 else None, k, True, sd, z > 0, ('l' if z < 1.6 else '')+('u' if z+t > 1.5 else '')).at(s+w/2, dy, z, r.uniform(-1.6, 1.6)))
-            if r.random() < .10: q.append(box(.62, .5, .02, B(f'page{r.randrange(6)}'), P('cream4'), b=0, skip='d').at(s+w*r.uniform(.2, .8), dy-.24, z+t*.5, r.uniform(-15, 15), r.uniform(4, 14)))
+            if r.random() < .10: q.append(box(.62, .5, .02, B(f'page{r.randrange(6)}'), P('cream4'), b=0, skip='').at(s+w*r.uniform(.2, .8), dy-.24, z+t*.5, r.uniform(-15, 15), r.uniform(4, 14)))
         z += t; i += 1
     return join(q)
 
@@ -143,11 +144,11 @@ def z2_mini(r, av, H):
     return join(q)
 
 Z2 = ['culvert', 'hung', 'valve', 'fan', 'dlg', 'gauge', 'hung', 'vent', 'valve', 'culvert', 'dlg', 'ladder', 'fan', 'hung', 'vent']
-def z2_wall(r, L, H, feats=True, big=None):
+def z2_wall(r, L, H, feats=True, big=None, e=0.0):
     """混凝土墙：脚线、壁柱、压顶、管排。墙面本身是墙芯。"""
     q = [box(L, .36, .44, P('teal2'), P('teal4'), b=.07, skip='dk').at(L/2, -.02), box(L+.04, .66, .30, P('teal3'), P('teal6'), b=.06, skip='k').at(L/2, -.12, H-.18)]
     n = max(1, int(round(L/5.4))); bay = L/n; big = (r.random() < .62) if big is None else big; tone = r.choice(['pipeR', 'pipeR', 'pipeT', 'pipeC']); deck_ = r.randrange(len(Z2))
-    xs = [min(L-.34, max(.34, i*bay)) for i in range(n+1)] if L > 1.6 else [L/2]
+    xs = [min(L-.34-e, max(.34+e, i*bay)) for i in range(n+1)] if L > 1.6 else [L/2]
     q += [box(.62, .36, H-.55, P('teal3'), P('teal5'), b=.06, skip='dku').at(x, -.02, .4) for x in xs]
     if L > 3.2 and H > 3.8:
         if big:
@@ -211,9 +212,9 @@ def tape_shelf(r, w, H):
     q = [quad([(0, .8, 0), (w, .8, 0), (w, .8, H), (0, .8, H)], P('teal0'))]+[box(.14, .92, H, P('rust1'), P('rust3'), b=.03, skip='dk').at(x, .03) for x in (.07, w-.07)]; z = .1
     while z < H-.75:
         q.append(box(w-.2, .85, .1, P('rust2'), P('rust4'), b=.02, skip='k').at(w/2, .08, z)); x = .2
-        while x < w-.55:
+        while x < w-.78:
             if r.random() < .3: q.append(box(.62, .16, .62, P('slate1'), b=0, skip='dk', front=J(f'flop{r.randrange(6)}')).at(x+.31, .22, z+.1, 0, 0)); x += .68
-            elif r.random() < .8: q.append(box(.94, .2, .62, P('slate1'), b=0, skip='dk', front=J(f'tape{r.randrange(5)}')).at(x+.47, .2, z+.1)); x += 1.0
+            elif x < w-1.1 and r.random() < .8: q.append(box(.94, .2, .62, P('slate1'), b=0, skip='dk', front=J(f'tape{r.randrange(5)}')).at(x+.47, .2, z+.1)); x += 1.0
             else: x += .4
         z += .93
     q.append(box(w, .95, .2, P('rust1'), P('rust3'), b=.04, skip='k').at(w/2, .02, H-.2)); return join(q)
@@ -227,11 +228,22 @@ def phone_wall(r, L, H, w=1.24):
                 q.append(quad([(-w*.4, 0, -w*.145), (w*.4, 0, -w*.145), (w*.4, 0, w*.145), (-w*.4, 0, w*.145)], D('stamp')).at(0, 0, 0, 0, 0, 14).at(x, .77, z_+h*.52)); continue
             q.append(flip_phone(r.randrange(6), (i*7+j*5) % 16, w, r.random(), r.uniform(2, 9)).at((i+.5)*st, .32+r.uniform(-.05, .05), .25+j*(h+.12), r.uniform(-4, 4), 0, r.uniform(-2.5, 2.5)))
         q.append(box(L, .5, .1, P('teal3'), P('teal5'), b=.02, skip='k').at(L/2, .3, .2+(j+1)*(h+.12)-.1))
+    z = .25+rows*(h+.12); r2 = rg('phones2', round(L, 1)); hc = w*1.44      # 上面两层架子：合着的，和平躺着摞起来的
+    if H-.3-z > 2.2:
+        for i in range(n):
+            if r2.random() < .07: continue
+            c, e = PHC[(i*5+2) % 6]; p = [box(w, .26, hc, P(c), P(e), b=.06, skip='dk'), quad([(-w*.27, -.012, hc*.60), (w*.27, -.012, hc*.60), (w*.27, -.012, hc*.84), (-w*.27, -.012, hc*.84)], P('ink')), quad([(-w*.20, -.016, hc*.66), (w*.20, -.016, hc*.66), (w*.20, -.016, hc*.79), (-w*.20, -.016, hc*.79)], G('glowG' if r2.random() < .6 else 'glowB')), quad([(-w*.17, -.012, hc*.18), (w*.17, -.012, hc*.18), (w*.17, -.012, hc*.18+w*.34), (-w*.17, -.012, hc*.18+w*.34)], J('ic_'+r2.choice(['heart', 'star', 'smile', 'music', 'mail', 'call', 'bell', 'cry'])))]
+            q.append(join(p).at((i+.5)*st, .36+r2.uniform(-.03, .05), z, r2.uniform(-5, 5), 0, r2.uniform(-3, 3)))
+        z += hc+.12; q.append(box(L, .5, .1, P('teal3'), P('teal5'), b=.02, skip='k').at(L/2, .3, z-.1)); m = int(L/(hc*1.12)); sm = L/m
+        for i in range(m):
+            for j in range(r2.randint(2, 3)):
+                if (j+1)*.27 > H-.3-z: break
+                c, e = PHC[r2.randrange(6)]; q.append(box(hc, .6, .26, P(c), P(e), b=.06, skip='k').at((i+.5)*sm+r2.uniform(-.08, .08), .40+r2.uniform(-.05, .05), z+j*.265, r2.uniform(-6, 6)))
     q.append(box(L, .95, .3, P('pink'), P('pinkL'), b=.06, skip='k').at(L/2, .02, H-.3)); return join(q)
 
 def upper(r, L, z0, H):
     """压缩仓外墙高出机柜的半截：立肋、横管、压顶，中间换着放进度条、百叶、舷窗、爬梯。y=0 是墙面。"""
-    q = [box(L+.3, .72, .42, P('rust2'), P('rust3'), b=.07, skip='k').at(L/2, -.46, H-.38), box(L, .34, .34, T('hazard', r.random()), P('amber'), b=0, base=False, skip='kud').at(L/2, -.34, H-.53), box(L, .40, .24, P('teal2'), P('teal5'), b=.05, skip='kd').at(L/2, -.38, z0+.1)]
+    q = [box(L+.3, .72, .42, P('rust2'), P('rust3'), b=.07, skip='k').at(L/2, -.46, H-.38), box(L, .34, .34, T('hazard', r.random()), P('amber'), b=0, base=False, skip='kud').at(L/2, -.34, H-.53), box(L, .40, .24, P('teal2'), P('teal5'), b=.05, skip='k').at(L/2, -.38, z0+.1)]
     n = max(1, int(round(L/4.7))); bay = L/n; lay = r.randrange(6); xs = [min(L-.24, max(.24, i*bay)) for i in range(n+1)] if L > 1.4 else [L/2]
     q += [box(.46, .5, H-z0-.5, P('teal3'), P('teal6'), b=.06, skip='dku').at(x, -.30, z0+.2) for x in xs]
     if L > 3:
@@ -249,8 +261,8 @@ def upper(r, L, z0, H):
 
 # ───────────────────────── 逐段铺 ─────────────────────────
 def low_wall(r, L, H, zone):
-    if zone == 2: return join([box(L, .7, .22, P('teal3'), P('teal6'), b=.05, skip='k').at(L/2, -.06, H-.14), box(L, .36, .3, P('teal2'), P('teal4'), b=.06, skip='dk').at(L/2, -.02), rail(L, .52, 'rust').at(0, 0, H-.42)])
-    return join([box(L, .95, H, T('metal', r.random()), P('teal5'), b=.06, skip='dk', top=P('teal3')).at(L/2, .02), box(L, 1.0, .16, T('hazard'), P('amber'), b=.04, skip='k').at(L/2, -.02, H)])
+    if zone == 2: return join([box(L, .7, .22, P('teal3'), P('teal6'), b=.05, skip='').at(L/2, -.06, H-.14), box(L, .36, .3, P('teal2'), P('teal4'), b=.06, skip='dk').at(L/2, -.02), rail(L, .52, 'rust').at(0, 0, H-.42)])
+    return join([box(L, .95, H, T('metal', r.random()), P('teal5'), b=.06, skip='d', top=P('teal3')).at(L/2, .02), box(L, 1.0, .16, T('hazard'), P('amber'), b=.04, skip='').at(L/2, -.02, H)])
 
 def z1w(r, L, H, hue, out):
     """分拣场：打包垛为主，隔一段换成卷帘门、投递口、弹窗或铁皮。"""
@@ -280,7 +292,7 @@ def z3(r, L, H, style, x, y):
         elif k[0] == 's': p = join([shelf(r, w-.04, H, .92).at(w/2, .02)])
         elif k[0] == 't': p = tape_shelf(r, w, H)
         elif k[0] == 'w': p = window_bay(r, w, H, ['dlg_disk', 'dlg_hang', 'dlg_undo'])
-        else: p = join([box(w, .7, H, T('metal', r.random()), P('teal5'), b=.05, skip='dk').at(w/2, .25), cable_fall(r, H, 5, w-.5).at(w/2, .22)])
+        else: p = join([box(w, .7, 2.5, T('metal', r.random()), P('teal5'), b=.05, skip='dk').at(w/2, .25), box(w-.1, .62, H-2.5, T('corr', r.random()), P('teal5'), b=.04, skip='dk').at(w/2, .31, 2.5), cable_fall(r, H, 5, w-.5).at(w/2, .22)])
         q.append(p.at(s)); s += w
     return join(q)
 
@@ -334,11 +346,163 @@ def stagger(rs, step=.0035):
         used = {lv[j] for j in range(i) if a[0] < B_[j][2] and B_[j][0] < a[2] and a[1] < B_[j][3] and B_[j][1] < a[3]}; lv.append(next(k for k in range(40) if k not in used))
     return [k*step for k in lv]
 
+class Locate:
+    """平面定位：某点是走道、空处还是实心，实心顶多高。"""
+    def __init__(self, R): self.R = R; self.T = R.V[np.array(R.F)]; self.lo, self.hi = self.T.min(1), self.T.max(1)
+    def __call__(self, p):
+        for t in np.nonzero(((self.lo <= p+1e-6) & (self.hi >= p-1e-6)).all(1))[0]:
+            a, b, c = self.T[t]; d = (b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]); u = ((p[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(p[1]-a[1]))/d; v = ((b[0]-a[0])*(p[1]-a[1])-(p[0]-a[0])*(b[1]-a[1]))/d
+            if u >= -1e-6 and v >= -1e-6 and u+v <= 1+1e-6: k = self.R.kind(t); return k, (self.R.top[t] if k == 'solid' else height(self.R.ps[self.R.C[t]], *p))
+        return 'out', 99.0
+
+def thin_walls(run, loc, step=.1):
+    """这段墙哪几截薄到装不下墙芯。返回 [(起, 止, 厚, 背后是不是空的)]。"""
+    n = max(1, int(round(run['L']/step))); s = (np.arange(n)+.5)*run['L']/n; row = []
+    for v in s:
+        p = run['p0']+run['d']*v; t = .03
+        while t < .7:
+            k, y = loc(p-run['n']*t)
+            if k != 'solid' or y < run['top']-.5: break
+            t += .05
+        if t < .7:                                           # 退回去一厘米一厘米找准边
+            t -= .05
+            while True:
+                k, y = loc(p-run['n']*t)
+                if k != 'solid' or y < run['top']-.5: break
+                t += .01
+        k, y = loc(p-run['n']*(t+.03)); row.append((round(t, 2), k in ('void', 'bridge', 'solid')) if t < .66 else None)
+    out = []; i = 0
+    while i < n:
+        j = i
+        while j+1 < n and row[j+1] is not None and row[i] is not None and row[j+1][1] == row[i][1]: j += 1
+        if row[i] is not None and j-i >= 1: out.append((i*run['L']/n, (j+1)*run['L']/n, min(r[0] for r in row[i:j+1]), row[i][1]))
+        i = j+1
+    return out
+
+def thin_plate(sc, run, s0, s1, t, open_):
+    """薄墙的墙面：朝走道一面；背后是运河或矮屋顶时，再做朝外的一面、压顶和端头。"""
+    from sets import wall_face
+    pt = lambda s, y: run['p0']+run['d']*s-run['n']*y; y0, H = run['y0'], run['top']; f = .30 if open_ else t/2-.02; q = []
+    wall_face(q, A['trim'], pt(s0, f), pt(s1, f), y0, y0, H, H, 'flat', 2, s0)
+    if open_:
+        k = .46; b = y0-.5; wall_face(q, A['trim'], pt(s1, k), pt(s0, k), b, b, H, H, 'flat', 2, s0); D3 = (*run['d'], 0); I3 = (-run['n'][0], -run['n'][1], 0); L = s1-s0; xs = [x for x in np.arange(.4, L-.2, 2.6)]
+        q.append(join([quad([(0, k, b-H), (0, f, b-H), (0, f, 0), (0, k, 0)], P('teal3')), quad([(L, f, b-H), (L, k, b-H), (L, k, 0), (L, f, 0)], P('teal3')), quad([(0, k, b-H), (L, k, b-H), (L, f, b-H), (0, f, b-H)], P('teal1')), box(L+.1, .30, .34, P('teal3'), P('teal6'), b=.06, skip='f').at(L/2, .40, -.20), *[box(.5, .16, H-b-.3, P('teal3'), P('teal5'), b=.05, skip='fdu').at(x, .44, b-H+.1) for x in xs]]).xf(frame((*pt(s0, 0), H), D3, I3)))
+    sc.add(*q)
+
+GATES = [(-3.9, 86.6, -2.6, 89.6), (2.6, 86.6, 3.9, 89.6), (-5.2, 39.4, -2.9, 43.1), (2.9, 39.4, 5.2, 43.1), (-52.3, 23.3, -51.0, 25.0), (-46.0, 23.3, -44.8, 25.0), (12.3, 16.6, 14.1, 17.6), (12.3, 22.4, 14.1, 23.4), (-28.9, 112.0, -27.1, 112.9), (-28.9, 118.1, -27.1, 119.0)]
+def gate_cheeks(sc, loc):
+    """门架两旁抠出来的墙角：填一截铁皮墩子，免得看着空、走着却撞墙。"""
+    for i, (x0, y0, x1, y1) in enumerate(GATES):
+        g = [(x, y) for x in np.arange(x0+.05, x1, .1) for y in np.arange(y0+.05, y1, .1) if loc(np.array((x, y)))[0] == 'solid']
+        if not g: continue
+        a, b = np.array(g).min(0)-.05, np.array(g).max(0)+.05; w, d = b-a-.05; c = (a+b)/2; f = loc(c)[1]; h = min(5.0, f)
+        if min(w, d) < .25: continue
+        sc.add(join([box(w, d, 2.45, T('metal', .13*i), P('teal5'), b=.05, skip='d').at(0, -d/2), box(w-.1, d-.1, h-2.45-.3, T('corr', .21*i), P('teal5'), b=.04, skip='du').at(0, -d/2+.05, 2.45), box(w+.02, d+.02, .3, P('teal2'), P('teal5'), b=.05, skip='').at(0, -d/2-.01, h-.31)]).at(c[0], c[1], 0))
+
+# ───────────────────────── 墙根的小东西 ─────────────────────────
+def litter(r, k):
+    """掉在墙根的一小撮东西。局部：y=0 是墙根，人在 -y 侧，进深不超过半米，不挡路。"""
+    q = []; u = r.uniform; at_ = [0.0]
+    def put(p, gap=.06): lo, hi = p.v[:, 0].min(), p.v[:, 0].max(); q.append(p.at(at_[0]-lo)); at_[0] += hi-lo+gap
+    if k == 'tower':
+        for i in range(r.randint(2, 3)):
+            t = pctower(r.randrange(3), u(.52, .68)); put(rest(t.at(0, -u(.38, .44)).at(ry=90), 0, .01) if i and r.random() < .4 else t.at(0, -u(.34, .42), 0, u(-9, 9)))
+    elif k == 'crt':
+        put(crt(u(.56, .72), r.choice(CRTS), r.randrange(8), r.random(), deep=True, side=r.random() < .5, on=r.random() < .7, lo=True).at(0, -.42, 0, u(-22, 22)), .1); put(rest(keyboard(r.randrange(2), .8).at(rx=66), 0, .01).at(0, -.20, 0, u(-5, 5)))
+    elif k == 'kbd':
+        put(rest(keyboard(r.randrange(2), .9).at(rx=64), 0, .01).at(0, -.22, 0, u(-6, 6)), -.25); q.append(cable([(.45, -.20, .04), (.80, -.42, .02), (1.15, -.26, .02), (1.4, .04, .05)], .016, r.choice(['cream3', 'slate2']), 3, 7)); put(rest(keyboard(r.randrange(2), .86).at(0, -.40), 0, .0).at(0, 0, 0, u(-10, 10)))
+    elif k == 'flop':
+        for n in (r.randint(4, 7), r.randint(2, 3)): put(join([box(.36, .36, .05, P(r.choice(['slate1', 'sky', 'coral', 'mint', 'slate3', 'violet'])), b=0, skip='d', top=J(f'flop{r.randrange(6)}')).at(u(-.03, .03), -.41+u(-.03, .03), j*.05, u(-14, 14)) for j in range(n)]), .05)
+        put(rest(box(.42, .42, .05, P('slate1'), b=0, skip='', top=J(f'flop{r.randrange(6)}')).at(rx=72), 0, .01).at(0, -.18, 0, u(-8, 8)))
+    elif k == 'tape':
+        put(join([box(.62, .40, .12, P('slate1'), P('slate3'), b=.012, skip='d', top=J(f'tape{r.randrange(5)}')).at(u(-.04, .04), -.42, j*.12, u(-9, 9)) for j in range(r.randint(1, 3))])); put(rest(box(.62, .40, .12, P('slate1'), P('slate3'), b=.012, skip='', top=J(f'tape{r.randrange(5)}')).at(rx=70), 0, .01).at(0, -.22, 0, u(-7, 7)))
+    elif k == 'paper':
+        for i in range(r.randint(2, 4)): put(rest(lathe([(0, 0), (.11, .06), (.09, .15), (0, .19)], 5, P(r.choice(['cream4', 'cream3', 'white'])), smooth=False).at(0, 0, 0, u(0, 360), u(-40, 40), u(-40, 40), u(.8, 1.2)), 0, .01).at(0, -u(.14, .40)), u(.0, .14))
+        put(box(.32, .43, u(.05, .14), PAPER(r.random()), P('cream4'), b=0, skip='d', top=B(f'page{r.randrange(6)}')).at(0, -.45, 0, u(-14, 14)))
+    elif k == 'carton':
+        c, e = P('fold1'), P('fold2'); w, d, h = u(.60, .74), .40, u(.32, .42); p = [box(w, d, h, c, e, b=.015, skip='u!'), quad([(-w/2+.02, .02, h*.7), (w/2-.02, .02, h*.7), (w/2-.02, d-.02, h*.7), (-w/2+.02, d-.02, h*.7)], P('teal0')), quad([(-.15, -.006, h*.25), (.15, -.006, h*.25), (.15, -.006, h*.25+.19), (-.15, -.006, h*.25+.19)], D('stamp'))]
+        p += [box(w-.03, .016, .17, c, b=0, skip='').at(0, -.004, h-.01, 0, u(30, 70)), box(d-.03, .016, .15, c, b=0, skip='').at(0, 0, 0, 0, u(20, 60)).at(rz=-90).at(-w/2, d/2, h-.01), box(d-.03, .016, .15, c, b=0, skip='').at(0, 0, 0, 0, u(20, 60)).at(rz=90).at(w/2, d/2, h-.01)]
+        p += [icon3(r.choice(['heart', 'photo', 'mail', 'music', 'cry', 'star']), u(.28, .36), .08).at(x, .20, h-.04, u(-20, 20), u(-20, 8), u(-24, 24)) for x in (-w*.22, w*.2)]; put(join(p).at(0, -.44, 0, u(-8, 8)))
+    elif k == 'links':
+        for i in range(r.randint(3, 4)): put(rest(link(.62, .38, .055, P('steelL' if i % 2 else 'steel'), 2, 4, broken=i == 1).at(rx=90+u(-12, 12)).at(rz=u(50, 130)), 0, .015).at(0, -.24+u(-.08, .06)), -.09)
+    elif k == 'drum':
+        c, e = r.choice([('rust2', 'rust4'), ('teal3', 'teal6'), ('grn1', 'grn3')]); b = [P(c), P(e), P(e), P(c), P(e), P(e), P(c), P(e), P('teal1')]
+        for i in range(r.randint(1, 2)):
+            t = join([lathe([(.27, 0), (.27, .27), (.295, .29), (.27, .31), (.27, .56), (.295, .58), (.27, .60), (.27, .85), (.24, .87), (.23, .83)], 8, b, 22.5, 382.5), disc(.235, .83, 8, P(c), a0=22.5), quad([(-.095, -.254, .34), (.095, -.254, .34), (.095, -.254, .53), (-.095, -.254, .53)], J('ic_'+r.choice(['link', 'brk', 'ques', 'trash'])))]); put(rest(t.at(ry=90), 0, .015).at(0, -.20, 0, u(-9, 9)) if i and r.random() < .7 else t.at(0, -.18, 0, u(-20, 20)))
+    elif k == 'wheel': R_ = u(.28, .36); c = P(r.choice(['coral', 'rust3', 'grn2'])); put(rest(join([tube([(R_*math.cos(t*math.pi/4), 0, R_*math.sin(t*math.pi/4)) for t in range(8)], .045, 4, c, closed=True), tube([(0, .05, 0), (0, -.07, 0)], .07, 6, P('steel'), cap=True)]+[box(.045, .03, R_*1.9, c, b=0, base=False, skip='ud!').at(ry=q_) for q_ in (0, 60, 120)]).at(rx=-18), 0, .01).at(0, -.24, 0, u(-10, 10))); put(rest(link(.62, .38, .055, P('steelL'), 2, 4, broken=True).at(rx=90).at(rz=u(20, 70)), 0, .015).at(0, -.26))
+    elif k == 'pipe':
+        for i in range(r.randint(1, 2)): x = u(.8, 1.3); put(rest(pipe([(0, 0, 0), (x, 0, 0)], u(.12, .16), r.choice(['pipeR', 'pipeT', 'pipeC']), 8, x), 0, .015).at(0, -.24, 0, u(-7, 7)), .1)
+    p = join(q); return p.at(-(p.v[:, 0].min()+p.v[:, 0].max())/2)
+
+def crossing(r, W):
+    """横穿走道的压线槽：高 5 厘米，两头各拖着几根线钻进机柜。"""
+    h = .052; q = [quad([(.15, -W, h), (.15, 0, h), (-.15, 0, h), (-.15, -W, h)], T('hazard', r.random())), quad([(.33, -W, 0), (.33, 0, 0), (.15, 0, h), (.15, -W, h)], P('slate1')), quad([(-.33, 0, 0), (-.33, -W, 0), (-.15, -W, h), (-.15, 0, h)], P('slate2'))]
+    for i in range(1, int(W/1.1)+1): y = -i*W/(int(W/1.1)+1); q += [quad([(s*.33, y-.012, .002), (s*.33, y+.012, .002), (s*.15, y+.012, h+.002), (s*.15, y-.012, h+.002)][::s], P('ink')) for s in (-1, 1)]
+    for e, sg in ((-.30, 1), (-W+.30, -1)):
+        for s, x in ((-1, r.uniform(.8, 1.0)), (1, r.uniform(.8, 1.1))): q.append(cable([(s*.26, e, .035), (s*x*.55, e+sg*r.uniform(-.12, .06), .035), (s*x*.85, e+sg*.12, .035), (s*x, e+sg*.42, .10)], .034, r.choice(['cable0', 'grn2', 'coral', 'sky', 'rust2']), 4, 7))
+    return join(q)
+
+def clutter(sc):
+    """二区、三区的走道地面：墙根隔几米一撮小东西，长巷子再加绕着它们走的线缆和压线槽。
+    最后才摆：先看地上有没有别的零件，压到了就往旁边挪，挪不开就不放。让开宝箱、开关、字条和道具。"""
+    import layout as LY
+    R = Region(patches(0)); loc = Locate(R); busy = [(*n['at'], n['y'], 1.3) for n in LY.NOTES]+[(x, y, z, 1.7) for _, x, y, z, _ in LY.PROPS]+[(*c[2], PL.N[c[1]][2], 1.7) for c in PL.CHESTS]+[(*s['at'], PL.N[s['node']][2], 1.9) for s in PL.SWITCH]+[(*b[2], PL.N[b[1]][2], 2.3) for b in PL.BEACONS]
+    P = np.concatenate([q.v[q.f] for q in (p.solid() for p in sc.st)]+[m['part'].v[m['part'].f]+o for m in sc.mv.values() for o in ((0, 0, 0), m['axis']*m['amount'] if m['kind'] == 'slide' else (0, 0, 0))]); lo, hi = P.min(1), P.max(1)
+    def ok(p, y): return loc(p)[0] == 'flat' and abs(loc(p)[1]-y) < .1 and not any(abs(y-c) < 2 and math.hypot(p[0]-a, p[1]-b) < d for a, b, c, d in busy) and not any(x0-.5 <= p[0] <= x1+.5 and y0-.5 <= p[1] <= y1+.5 for x0, y0, x1, y1 in SKIP)
+    def free(M, x0, x1, y0, y1, z0, z1):
+        """局部方块里是不是空的。"""
+        c = np.array([[x, y, z, 1] for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)])@M.T; a, b = c[:, :3].min(0), c[:, :3].max(0); k = np.nonzero(((lo < b) & (hi > a)).all(1))[0]
+        if not len(k): return True
+        q = (P[k]-M[:3, 3])@M[:3, :3]; return not ((q.min(1) < (x1, y1, z1)) & (q.max(1) > (x0, y0, z0))).all(1).any()
+    Z3K = ['tower', 'flop', 'crt', 'paper', 'carton', 'tape', 'kbd']; Z2K = ['links', 'drum', 'pipe', 'wheel', 'carton', 'links']; lots = []; bars = []; wire = ['cable0', 'cable1', 'grn1', 'coral', 'sky', 'rust2']
+    for run in runs(R):
+        z, L, H = run['zone'], run['L'], run['top']-run['y0']
+        if z not in (2, 3) or run['ramp'] or L < 4 or H < 1.7: continue
+        r = rg('litter', *(round(float(v)) for v in (*run['p0'], *(run['n']*2)))); F = lambda s: frame((*(run['p0']+run['d']*s), run['y0']), (*run['d'], 0), (-run['n'][0], -run['n'][1], 0)); at_ = lambda s, y=.3: run['p0']+run['d']*s+run['n']*y; y0 = run['y0']; put = []
+        if z == 2:
+            ss = []
+            for s0, s1 in free_spans(run, 0, L): n = max(1, int(round((s1-s0)/5.4))); ss += [s0+i*(s1-s0)/n for i in range(1, n) if r.random() < .8]
+        else:
+            ss = []; s = r.uniform(1.6, 3.2)
+            while s < L-1.4: ss.append(s); s += r.uniform(4.4, 6.8)
+        i = r.randrange(9); K_ = Z3K if z == 3 else Z2K
+        for s in ss:
+            p = litter(r, K_[i % len(K_)]); i += r.choice([1, 1, 2]); w, d = float(p.v[:, 0].max()), float(-p.v[:, 1].min())
+            for e in (0, .5, -.5, 1.0, -1.0, 1.5, -1.5):
+                if .3+w < s+e < L-.3-w and all(ok(at_(s+e+t), y0) for t in (-w, 0, w)) and ok(at_(s+e, 4.4), y0) and free(F(s+e), -w, w, -d, -.2, .06, .8): sc.add(p.xf(F(s+e))); put.append((s+e, w, d)); lots.append(at_(s+e)); break
+        if z == 3 and L > 7 and H > 4:                       # 贴着机柜走的线缆：从机柜底下钻出来，绕过地上的东西再钻回去
+            def step(s):
+                for c, w, _ in put:
+                    if abs(s-c) < w+.34: return c+w+.36
+                return s
+            for _ in range(1+(L > 22)):
+                a = step(r.uniform(.5, max(.6, L-6))); b = step(min(a+r.uniform(4.5, 8), L-.9)); h = r.uniform(.032, .046); pts = []; x = a+.6; cs = r.sample(wire, 2)
+                for c, w, d in sorted(q for q in put if a < q[0] < b)+[(b, .3, 0)]:
+                    while c-w-.3-x > 1.7: x += r.uniform(.8, 1.2); pts.append((x, -r.uniform(.14, .38)))
+                    if d: pts += [(c-w-.26, -.24), (c-w+.04, -d-.07), (c+w-.04, -d-.07), (c+w+.26, -.24)]; x = c+w+.26
+                if b-a < 3 or b > L-.4 or not all(ok(at_(a+(b-a)*t), y0) for t in (0, .2, .4, .6, .8, 1)): continue
+                pts = [(a+.4, -.10), *pts, (b-.4, -.10)]
+                if not all(free(F(0), min(p[0], q[0]), max(p[0], q[0]), min(p[1], q[1])-.13, max(p[1], q[1])+.03, .03, .2) for p, q in zip(pts, pts[1:])): continue
+                for j in range(r.randint(1, 2)): sc.add(cable([(a+.16*j, .12, .13), *((x+(.1*j if n == 0 else -.1*j if n == len(pts)-1 else 0), y-.085*j, h*.8) for n, (x, y) in enumerate(pts)), (b-.16*j, .12, .13)], h, cs[j], 4, 2*len(pts)+5).xf(F(0)))
+        if z == 3 and L > 13 and H > 4 and run['n'][0]+run['n'][1] > .5:
+            W = next((t for t in np.arange(.5, 9, .05) if loc(at_(L/2, t))[0] != 'flat'), 9)
+            if 5 <= W <= 7: bars.append((run, W, r, F, at_))
+    for run, W, r, F, at_ in bars:                           # 压线槽横穿走道，两头不能压着地上的小东西
+        for e in (0, 1.2, -1.2, 2.4, -2.4):
+            s = run['L']/2+e
+            if all(ok(at_(s+t, W*u), run['y0']) for t in (-.7, 0, .7) for u in (.1, .5, .9)) and free(F(s), -.4, .4, -W+.3, -.3, .02, 1.5) and not any(np.linalg.norm(at_(s, y)-q) < 1.4 for q in lots for y in (.3, W-.3)): sc.add(crossing(r, W).xf(F(s))); break
+
 def dress_all(sc, R):
     """返回各段墙的统计，零件直接加进场景。"""
-    rs = runs(R); off = stagger(rs)
+    rs = runs(R); off = stagger(rs); loc = Locate(R); gate_cheeks(sc, loc)
+    for q in rs:                                             # 机柜排到坡道口就断了：拐角那块空当用铁皮柱填实，不露柜子背面
+        if q['zone'] != 3 or q['ramp'] or q['top']-q['y0'] < 1.7: continue
+        for e, k, sg, x in ((q['p1'], 'p0', -1, q['L']-.50), (q['p0'], 'p1', 1, .50)):
+            if any((w['ramp'] or w['L'] < 1 and any(v['ramp'] and np.linalg.norm(v[k]-w[{'p0': 'p1', 'p1': 'p0'}[k]]) < .06 for v in rs)) and np.linalg.norm(w[k]-e) < .06 and sg*w['d'].dot(q['n']) > .7 for w in rs): h = q['top']-q['y0']; sc.add(join([box(.94, .90, 2.5, T('metal', .37+.21*x), P('teal5'), b=.05, skip='d'), box(.86, .84, h-2.5, T('corr', .3), P('teal5'), b=.04, skip='d').at(0, .03, 2.5), box(1.0, .96, .4, T('hazard'), P('amber'), b=.04, skip='d')]).at(x, .10).xf(frame((*q['p0'], q['y0']), (*q['d'], 0), (-q['n'][0], -q['n'][1], 0))))
     for idx, run in enumerate(rs):
         if run['zone'] == 4 or run['ramp']: continue
+        if run['zone'] == 2 and run['L'] > .3 and run['top']-run['y0'] > 1.7:
+            for s0, s1, t, open_ in thin_walls(run, loc): thin_plate(sc, run, s0, s1, t, open_)
         r = rg('run', *(round(float(v)) for v in (*run['p0'], *(run['n']*2)))); L = run['L']; H = run['top']-run['y0']; z = run['zone']; d3 = (*run['d'], 0); i3 = (-run['n'][0], -run['n'][1], 0); m = run['p0']+run['d']*L/2
         F = lambda s: frame((*(run['p0']+run['d']*s-run['n']*off[idx]), run['y0']-off[idx]), d3, i3)
         a = .46 if run['cl'] > 60 else -.36 if run['cl'] < -20 else 0; b = L-.46 if run['cr'] > 60 else L+.36 if run['cr'] < -20 else L
@@ -347,13 +511,13 @@ def dress_all(sc, R):
             c = run['p0']+run['d']*(L-.25)
             if not any(x0 <= c[0] <= x1 and y0 <= c[1] <= y1 for x0, y0, x1, y1 in SKIP):
                 hp = min(H, 6.0)
-                if z == 2: sc.add(box(.68, .68, hp-.1, P('teal3'), P('teal6'), b=.08, skip='d').at(L-.28, -.06).xf(F(0)), box(.82, .82, .5, P('teal2'), P('teal4'), b=.08, skip='d').at(L-.28, -.13).xf(F(0)))
+                if z == 2: sc.add(box(.68, .68, hp-.1, P('teal3'), P('teal6'), b=.08, skip='d').at(L-.28+.004+off[idx], -.06).xf(F(0)), box(.82, .82, .5, P('teal2'), P('teal4'), b=.08, skip='d').at(L-.28+.004+off[idx], -.13).xf(F(0)))
                 else: sc.add(post(hp+.35, .46).at(L-.25, .25).xf(F(0)))
         for s0, s1 in free_spans(run, a, b):
             w = s1-s0
             if w < .3: continue
             if H < 1.7: p = low_wall(r, w, H, z)
-            elif z == 2: p = z2_wall(r, w, H, True)
+            elif z == 2: p = z2_wall(r, w, H, True, e=off[idx]*3)
             elif z == 1 and m[0] > 12.8:                      # 文件夹山谷
                 h = min(H, 8.3 if H > 7 else 6.4 if H > 5.5 else 5.0)+r.uniform(-.35, .25); p = strata(r, w, h)
                 if w > 3 and (run['n'][1]+.6*run['n'][0] > .1 or H > 5.5): p = join([p, crest(r, w, h)])
