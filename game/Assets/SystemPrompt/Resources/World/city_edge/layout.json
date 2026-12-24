@@ -1,0 +1,1094 @@
+{
+ "key": "city_edge",
+ "version": 1,
+ "spawns": [],
+ "doors": [],
+ "spots": [],
+ "stands": [],
+ "walk": {
+  "nodes": [],
+  "edges": []
+ },
+ "props": [],
+ "lamps": [
+  {
+   "pos": [
+    -246.21,
+    2.01,
+    -176.74
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -246.15,
+    2.01,
+    168.61
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -246.08,
+    2.01,
+    -98.4
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -246.05,
+    2.01,
+    -62.89
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -246.05,
+    2.01,
+    66.91
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -246.05,
+    2.01,
+    97.3
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -245.92,
+    2.01,
+    -145.96
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -245.92,
+    2.01,
+    -10.16
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -245.86,
+    2.01,
+    8.59
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -245.86,
+    2.01,
+    144.39
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -226.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -226.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -204.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -202.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -182.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -178.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -163.5,
+    1.63,
+    236.6
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -163.35,
+    4.33,
+    245.0
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -160.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -156.65,
+    4.33,
+    245.0
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -156.5,
+    1.63,
+    236.6
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    -154.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -138.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -130.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -116.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -106.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -94.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -82.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -72.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -58.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -50.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -34.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -28.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    -6.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    14.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    16.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    38.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    38.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    60.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    62.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    86.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    104.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    110.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    126.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    134.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    148.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    155.2,
+    4.05,
+    241.4
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    158.08,
+    4.41,
+    244.32
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    161.92,
+    4.41,
+    244.32
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    164.8,
+    4.05,
+    241.4
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    170.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    182.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    192.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    206.0,
+    5.47,
+    237.48
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    214.0,
+    5.55,
+    -256.38
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    234.6,
+    2.09,
+    -90.9
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    234.6,
+    2.09,
+    -88.1
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    234.6,
+    2.09,
+    88.1
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    234.6,
+    2.09,
+    90.9
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    235.95,
+    1.66,
+    -86.86
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    235.95,
+    1.66,
+    -73.14
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    235.95,
+    1.66,
+    73.14
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    235.95,
+    1.66,
+    86.86
+   ],
+   "color": "#FFC98A",
+   "range": 4,
+   "kind": "lantern"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    -221.4
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    -200.6
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    -179.8
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    -138.2
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    -117.4
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    -96.6
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    98.65
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    119.45
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    140.25
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    181.85
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    202.65
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  },
+  {
+   "pos": [
+    238.0,
+    3.75,
+    223.45
+   ],
+   "color": "#FFD9A0",
+   "range": 8,
+   "kind": "street"
+  }
+ ],
+ "sounds": [
+  {
+   "kind": "river",
+   "pos": [
+    252,
+    -2,
+    -190
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "river",
+   "pos": [
+    252,
+    -2,
+    -120
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "river",
+   "pos": [
+    252,
+    -2,
+    0
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "river",
+   "pos": [
+    252,
+    -2,
+    120
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "river",
+   "pos": [
+    252,
+    -2,
+    190
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "river",
+   "pos": [
+    -180,
+    -2,
+    -262
+   ],
+   "radius": 70
+  },
+  {
+   "kind": "river",
+   "pos": [
+    -60,
+    -2,
+    -262
+   ],
+   "radius": 70
+  },
+  {
+   "kind": "river",
+   "pos": [
+    60,
+    -2,
+    -262
+   ],
+   "radius": 70
+  },
+  {
+   "kind": "river",
+   "pos": [
+    180,
+    -2,
+    -262
+   ],
+   "radius": 70
+  },
+  {
+   "kind": "park",
+   "pos": [
+    -190,
+    4,
+    246
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "park",
+   "pos": [
+    -90,
+    4,
+    246
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "park",
+   "pos": [
+    60,
+    4,
+    246
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "park",
+   "pos": [
+    150,
+    4,
+    246
+   ],
+   "radius": 60
+  },
+  {
+   "kind": "street",
+   "pos": [
+    -262,
+    1,
+    -80
+   ],
+   "radius": 45
+  },
+  {
+   "kind": "street",
+   "pos": [
+    -262,
+    1,
+    80
+   ],
+   "radius": 45
+  },
+  {
+   "kind": "shrine",
+   "pos": [
+    -160,
+    6,
+    256
+   ],
+   "radius": 40
+  }
+ ],
+ "movers": [
+  {
+   "object": "A_ferris_wheel",
+   "kind": "turn",
+   "axis": [
+    0.8829,
+    0.4695,
+    0.0
+   ],
+   "amount": -360.0,
+   "seconds": 90.0,
+   "on": "loop"
+  },
+  {
+   "object": "A_lighthouse_lamp",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "amount": -360.0,
+   "seconds": 9.0,
+   "on": "loop"
+  },
+  {
+   "object": "A_turbine_0",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -360.0,
+   "seconds": 7.0,
+   "on": "loop"
+  },
+  {
+   "object": "A_turbine_1",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -360.0,
+   "seconds": 7.9,
+   "on": "loop"
+  },
+  {
+   "object": "A_turbine_2",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -360.0,
+   "seconds": 8.8,
+   "on": "loop"
+  },
+  {
+   "object": "A_turbine_3",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -360.0,
+   "seconds": 9.7,
+   "on": "loop"
+  },
+  {
+   "object": "A_turbine_4",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -360.0,
+   "seconds": 10.6,
+   "on": "loop"
+  },
+  {
+   "object": "A_xing_e_n1",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 80.0,
+   "seconds": 4.0,
+   "on": "switch"
+  },
+  {
+   "object": "A_xing_e_n2",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -80.0,
+   "seconds": 4.0,
+   "on": "switch"
+  },
+  {
+   "object": "A_xing_e_s1",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 80.0,
+   "seconds": 4.0,
+   "on": "switch"
+  },
+  {
+   "object": "A_xing_e_s2",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -80.0,
+   "seconds": 4.0,
+   "on": "switch"
+  },
+  {
+   "object": "A_xing_w_n1",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 80.0,
+   "seconds": 4.0,
+   "on": "switch"
+  },
+  {
+   "object": "A_xing_w_n2",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -80.0,
+   "seconds": 4.0,
+   "on": "switch"
+  },
+  {
+   "object": "A_xing_w_s1",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": 80.0,
+   "seconds": 4.0,
+   "on": "switch"
+  },
+  {
+   "object": "A_xing_w_s2",
+   "kind": "turn",
+   "axis": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "amount": -80.0,
+   "seconds": 4.0,
+   "on": "switch"
+  }
+ ],
+ "areas": []
+}

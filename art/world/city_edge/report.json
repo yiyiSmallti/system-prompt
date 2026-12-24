@@ -1,0 +1,1759 @@
+{
+ "key": "city_edge",
+ "passed": false,
+ "problems": [
+  "有 1 个看得出来的悬空件"
+ ],
+ "fbx": {
+  "file": "city_edge.fbx",
+  "megabytes": 5.95,
+  "triangles": 199238,
+  "budget": 200000,
+  "objects": 59,
+  "max_material_slots": 11,
+  "unity_min": [
+   -2249.9,
+   -7.8,
+   -2718.4
+  ],
+  "unity_max": [
+   2250.0,
+   706.6,
+   2249.9
+  ],
+  "roundtrip_error": {
+   "position_m": 0.000205,
+   "uv": 0.0,
+   "colour": 0.00196,
+   "normal_deg": 1.21e-06,
+   "pivot_m": 6.71e-05,
+   "normals_off": 0.0
+  },
+  "fbx_version": 7400,
+  "axes": {
+   "UpAxis": 1,
+   "UpAxisSign": 1,
+   "FrontAxis": 2,
+   "FrontAxisSign": 1,
+   "CoordAxis": 0,
+   "CoordAxisSign": 1,
+   "UnitScaleFactor": 100.0
+  },
+  "models": 60,
+  "raw_transform_error_m": 2.4e-05
+ },
+ "collider": {
+  "file": "city_edge_col.fbx",
+  "object": "C_static",
+  "triangles": 64,
+  "top_m": 6.0,
+  "rays": 5044,
+  "missed": 0,
+  "max_line_error_m": 3e-08,
+  "fbx_version": 7400,
+  "axes": {
+   "UpAxis": 1,
+   "UpAxisSign": 1,
+   "FrontAxis": 2,
+   "FrontAxisSign": 1,
+   "CoordAxis": 0,
+   "CoordAxisSign": 1,
+   "UnitScaleFactor": 100.0
+  },
+  "models": 2,
+  "raw_transform_error_m": 0.0
+ },
+ "materials": {
+  "count": 28,
+  "kinds": {
+   "cutout": 2,
+   "glass": 0,
+   "ground": 3,
+   "lamp": 3,
+   "opaque": 14,
+   "sign": 1,
+   "water": 2,
+   "window": 3
+  }
+ },
+ "textures": {
+  "count": 16,
+  "megabytes": 4.82,
+  "limit_megabytes": 12,
+  "sizes": {
+   "crown.png": [
+    1024,
+    1024
+   ],
+   "detail.png": [
+    1024,
+    1024
+   ],
+   "ground.png": [
+    2048,
+    2048
+   ],
+   "leaf.png": [
+    2048,
+    1024
+   ],
+   "mount.png": [
+    2048,
+    1024
+   ],
+   "paddy.png": [
+    1024,
+    512
+   ],
+   "palette.png": [
+    512,
+    1024
+   ],
+   "river.png": [
+    1024,
+    512
+   ],
+   "sea.png": [
+    2048,
+    1024
+   ],
+   "signs.png": [
+    2048,
+    1024
+   ],
+   "skyline.png": [
+    2048,
+    1024
+   ],
+   "strips.png": [
+    1024,
+    2048
+   ],
+   "strips_far.png": [
+    512,
+    1024
+   ],
+   "track.png": [
+    1024,
+    1024
+   ],
+   "windows.png": [
+    2048,
+    1024
+   ],
+   "windows_far.png": [
+    1024,
+    512
+   ]
+  }
+ },
+ "layout": {
+  "spawns": 0,
+  "doors": 0,
+  "spots": 0,
+  "stands": 0,
+  "props": 0,
+  "lamps": 75,
+  "sounds": 16,
+  "movers": 15,
+  "areas": 0,
+  "walk_nodes": 0,
+  "note": "外围走不到，按任务要求没有出生点、门、人和点位；对应检查不适用"
+ },
+ "geometry": {
+  "degenerate_triangles": 0,
+  "views": 711,
+  "back_face_share": 0.00012,
+  "back_face_worst": [
+   {
+    "object": "S_near_rail",
+    "unity": [
+     -121.7,
+     5.2,
+     -239.0
+    ],
+    "pixels": 6557
+   },
+   {
+    "object": "E_near_trees",
+    "unity": [
+     237.8,
+     5.4,
+     196.3
+    ],
+    "pixels": 4916
+   },
+   {
+    "object": "S_near_rail",
+    "unity": [
+     35.3,
+     5.2,
+     -235.0
+    ],
+    "pixels": 2380
+   },
+   {
+    "object": "E_near_bridge_n",
+    "unity": [
+     270.7,
+     13.8,
+     54.4
+    ],
+    "pixels": 817
+   },
+   {
+    "object": "E_near_bridge_n",
+    "unity": [
+     272.2,
+     14.2,
+     53.1
+    ],
+    "pixels": 594
+   },
+   {
+    "object": "S_near_rail",
+    "unity": [
+     -96.9,
+     6.9,
+     -235.9
+    ],
+    "pixels": 363
+   },
+   {
+    "object": "W_near_street",
+    "unity": [
+     -234.6,
+     -0.3,
+     -3.5
+    ],
+    "pixels": 315
+   },
+   {
+    "object": "E_near_trees",
+    "unity": [
+     237.8,
+     5.2,
+     196.0
+    ],
+    "pixels": 295
+   }
+  ],
+  "z_fight_share": 2.7e-05,
+  "z_fight_worst": [
+   {
+    "object": "S_near_crossing_e",
+    "unity": [
+     77.5,
+     0.2,
+     -235.5
+    ],
+    "pixels": 674
+   },
+   {
+    "object": "S_near_crossing_w",
+    "unity": [
+     -77.5,
+     0.2,
+     -235.5
+    ],
+    "pixels": 672
+   },
+   {
+    "object": "S_mid_headland",
+    "unity": [
+     -485.5,
+     8.6,
+     -236.3
+    ],
+    "pixels": 286
+   }
+  ],
+  "z_fight_rule": "24 位深度、近裁剪面 0.3 米",
+  "hole_share": 2e-05,
+  "hole_worst_view_px": 493,
+  "uv_ratio_median": 1.0,
+  "uv_ratio_p95": 2.07,
+  "uv_stretched_share": 0.0149,
+  "uv_worst": [
+   {
+    "object": "S_near_rail",
+    "material": "M_ground",
+    "unity": [
+     184.3,
+     -0.4,
+     -242.0
+    ],
+    "ratio": 3.3,
+    "pixels": 262208
+   },
+   {
+    "object": "S_mid_rail",
+    "material": "M_ground",
+    "unity": [
+     -277.5,
+     0.1,
+     -232.7
+    ],
+    "ratio": 6.7,
+    "pixels": 24319
+   },
+   {
+    "object": "E_mid_bank",
+    "material": "M_ground",
+    "unity": [
+     320.5,
+     0.3,
+     24.3
+    ],
+    "ratio": 3.8,
+    "pixels": 20786
+   },
+   {
+    "object": "S_mid_headland",
+    "material": "M_wall_far",
+    "unity": [
+     -486.0,
+     7.3,
+     -243.3
+    ],
+    "ratio": 7.5,
+    "pixels": 7643
+   },
+   {
+    "object": "Mountains",
+    "material": "M_ridge",
+    "unity": [
+     736.0,
+     67.7,
+     887.6
+    ],
+    "ratio": 3.1,
+    "pixels": 7643
+   },
+   {
+    "object": "S_near_coast",
+    "material": "M_wall",
+    "unity": [
+     100.2,
+     -0.1,
+     -258.6
+    ],
+    "ratio": 3.6,
+    "pixels": 5994
+   },
+   {
+    "object": "W_far_fields",
+    "material": "M_forest",
+    "unity": [
+     -550.0,
+     12.9,
+     85.4
+    ],
+    "ratio": 42.3,
+    "pixels": 5844
+   },
+   {
+    "object": "A_xing_w_s2",
+    "material": "M_detail",
+    "unity": [
+     -75.0,
+     1.3,
+     -241.2
+    ],
+    "ratio": 8.7,
+    "pixels": 3865
+   }
+  ],
+  "connected_parts": 29714,
+  "floating_parts": 1,
+  "floating_visible": [
+   {
+    "object": "N_near_hill",
+    "unity_center": [
+     -234.27,
+     37.08,
+     318.71
+    ],
+    "size": [
+     5.29,
+     12.5,
+     3.77
+    ],
+    "triangles": 2,
+    "gap_m": 0.135,
+    "gap_px": 1.9
+   }
+  ]
+ },
+ "rebuild": {
+  "identical": null,
+  "note": "这一版还没跑 --rebuild"
+ },
+ "unused_materials": [],
+ "objects": {
+  "A_ferris_wheel": {
+   "triangles": 2536,
+   "before_cull": 2536,
+   "vertices": 1734,
+   "materials": [
+    "M_paint2"
+   ],
+   "unity_min": [
+    -514.1,
+    3.75,
+    -121.09
+   ],
+   "unity_max": [
+    -485.9,
+    60.25,
+    -70.91
+   ],
+   "pivot": [
+    -500.0,
+    32.0,
+    -96.0
+   ]
+  },
+  "A_lighthouse_lamp": {
+   "triangles": 68,
+   "before_cull": 68,
+   "vertices": 41,
+   "materials": [
+    "M_lamp_warm"
+   ],
+   "unity_min": [
+    -251.35,
+    22.65,
+    -470.95
+   ],
+   "unity_max": [
+    -248.65,
+    24.65,
+    -469.05
+   ],
+   "pivot": [
+    -250.0,
+    23.6,
+    -470.0
+   ]
+  },
+  "A_turbine_0": {
+   "triangles": 36,
+   "before_cull": 36,
+   "vertices": 43,
+   "materials": [
+    "M_paint4"
+   ],
+   "unity_min": [
+    -778.14,
+    60.31,
+    -849.2
+   ],
+   "unity_max": [
+    -741.76,
+    91.9,
+    -846.9
+   ],
+   "pivot": [
+    -760.0,
+    70.9,
+    -848.4
+   ]
+  },
+  "A_turbine_1": {
+   "triangles": 36,
+   "before_cull": 36,
+   "vertices": 43,
+   "materials": [
+    "M_paint4"
+   ],
+   "unity_min": [
+    -863.14,
+    86.31,
+    -904.2
+   ],
+   "unity_max": [
+    -826.76,
+    117.9,
+    -901.9
+   ],
+   "pivot": [
+    -845.0,
+    96.9,
+    -903.4
+   ]
+  },
+  "A_turbine_2": {
+   "triangles": 36,
+   "before_cull": 36,
+   "vertices": 43,
+   "materials": [
+    "M_paint4"
+   ],
+   "unity_min": [
+    -948.14,
+    92.31,
+    -869.2
+   ],
+   "unity_max": [
+    -911.76,
+    123.9,
+    -866.9
+   ],
+   "pivot": [
+    -930.0,
+    102.9,
+    -868.4
+   ]
+  },
+  "A_turbine_3": {
+   "triangles": 36,
+   "before_cull": 36,
+   "vertices": 43,
+   "materials": [
+    "M_paint4"
+   ],
+   "unity_min": [
+    -1033.14,
+    86.31,
+    -909.2
+   ],
+   "unity_max": [
+    -996.76,
+    117.9,
+    -906.9
+   ],
+   "pivot": [
+    -1015.0,
+    96.9,
+    -908.4
+   ]
+  },
+  "A_turbine_4": {
+   "triangles": 36,
+   "before_cull": 36,
+   "vertices": 43,
+   "materials": [
+    "M_paint4"
+   ],
+   "unity_min": [
+    -1108.14,
+    62.31,
+    -869.2
+   ],
+   "unity_max": [
+    -1071.76,
+    93.9,
+    -866.9
+   ],
+   "pivot": [
+    -1090.0,
+    72.9,
+    -868.4
+   ]
+  },
+  "A_xing_e_n1": {
+   "triangles": 90,
+   "before_cull": 90,
+   "vertices": 68,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    71.88,
+    0.54,
+    -233.49
+   ],
+   "unity_max": [
+    79.8,
+    1.28,
+    -233.31
+   ],
+   "pivot": [
+    72.45,
+    1.08,
+    -233.4
+   ]
+  },
+  "A_xing_e_n2": {
+   "triangles": 90,
+   "before_cull": 90,
+   "vertices": 68,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    80.2,
+    0.54,
+    -233.49
+   ],
+   "unity_max": [
+    86.02,
+    1.28,
+    -233.31
+   ],
+   "pivot": [
+    85.45,
+    1.08,
+    -233.4
+   ]
+  },
+  "A_xing_e_s1": {
+   "triangles": 90,
+   "before_cull": 90,
+   "vertices": 68,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    71.88,
+    0.72,
+    -241.29
+   ],
+   "unity_max": [
+    79.8,
+    1.46,
+    -241.11
+   ],
+   "pivot": [
+    72.45,
+    1.26,
+    -241.2
+   ]
+  },
+  "A_xing_e_s2": {
+   "triangles": 90,
+   "before_cull": 90,
+   "vertices": 68,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    80.2,
+    0.72,
+    -241.29
+   ],
+   "unity_max": [
+    88.12,
+    1.46,
+    -241.11
+   ],
+   "pivot": [
+    87.55,
+    1.26,
+    -241.2
+   ]
+  },
+  "A_xing_w_n1": {
+   "triangles": 90,
+   "before_cull": 90,
+   "vertices": 68,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -88.12,
+    0.54,
+    -233.49
+   ],
+   "unity_max": [
+    -80.2,
+    1.28,
+    -233.31
+   ],
+   "pivot": [
+    -87.55,
+    1.08,
+    -233.4
+   ]
+  },
+  "A_xing_w_n2": {
+   "triangles": 90,
+   "before_cull": 90,
+   "vertices": 68,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -79.8,
+    0.54,
+    -233.49
+   ],
+   "unity_max": [
+    -71.88,
+    1.28,
+    -233.31
+   ],
+   "pivot": [
+    -72.45,
+    1.08,
+    -233.4
+   ]
+  },
+  "A_xing_w_s1": {
+   "triangles": 90,
+   "before_cull": 90,
+   "vertices": 68,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -88.12,
+    0.72,
+    -241.29
+   ],
+   "unity_max": [
+    -80.2,
+    1.46,
+    -241.11
+   ],
+   "pivot": [
+    -87.55,
+    1.26,
+    -241.2
+   ]
+  },
+  "A_xing_w_s2": {
+   "triangles": 90,
+   "before_cull": 90,
+   "vertices": 68,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -79.8,
+    0.72,
+    -241.29
+   ],
+   "unity_max": [
+    -71.88,
+    1.46,
+    -241.11
+   ],
+   "pivot": [
+    -72.45,
+    1.26,
+    -241.2
+   ]
+  },
+  "E_far_fields": {
+   "triangles": 1510,
+   "before_cull": 2532,
+   "vertices": 1646,
+   "materials": [
+    "M_paint2",
+    "M_paddy",
+    "M_sakura",
+    "M_green",
+    "M_sakura_leaf",
+    "M_green_leaf"
+   ],
+   "unity_min": [
+    60.0,
+    -3.61,
+    330.0
+   ],
+   "unity_max": [
+    900.0,
+    11.49,
+    900.0
+   ]
+  },
+  "E_far_town": {
+   "triangles": 11934,
+   "before_cull": 21308,
+   "vertices": 13227,
+   "materials": [
+    "M_paint2",
+    "M_paint3",
+    "M_paint4",
+    "M_wall_far",
+    "M_ground",
+    "M_window_far"
+   ],
+   "unity_min": [
+    328.6,
+    -0.4,
+    -262.0
+   ],
+   "unity_max": [
+    1400.0,
+    65.4,
+    1150.0
+   ]
+  },
+  "E_mid_bank": {
+   "triangles": 1127,
+   "before_cull": 2240,
+   "vertices": 1197,
+   "materials": [
+    "M_paint1",
+    "M_ground",
+    "M_lamp_warm"
+   ],
+   "unity_min": [
+    203.98,
+    -3.9,
+    -262.0
+   ],
+   "unity_max": [
+    336.9,
+    4.61,
+    814.52
+   ]
+  },
+  "E_mid_sakura": {
+   "triangles": 10148,
+   "before_cull": 13884,
+   "vertices": 11715,
+   "materials": [
+    "M_paint1",
+    "M_sakura",
+    "M_sakura_leaf"
+   ],
+   "unity_min": [
+    312.67,
+    0.3,
+    -234.57
+   ],
+   "unity_max": [
+    331.87,
+    11.18,
+    334.49
+   ]
+  },
+  "E_mid_town": {
+   "triangles": 8236,
+   "before_cull": 14298,
+   "vertices": 9433,
+   "materials": [
+    "M_paint1",
+    "M_wall",
+    "M_ground",
+    "M_window",
+    "M_sign"
+   ],
+   "unity_min": [
+    321.0,
+    -0.3,
+    -228.1
+   ],
+   "unity_max": [
+    380.73,
+    27.0,
+    225.1
+   ]
+  },
+  "E_mid_trees": {
+   "triangles": 1908,
+   "before_cull": 3494,
+   "vertices": 2083,
+   "materials": [
+    "M_paint1",
+    "M_green",
+    "M_green_leaf"
+   ],
+   "unity_min": [
+    336.9,
+    -0.12,
+    -194.58
+   ],
+   "unity_max": [
+    350.65,
+    8.23,
+    162.57
+   ]
+  },
+  "E_near_bank": {
+   "triangles": 4729,
+   "before_cull": 5172,
+   "vertices": 3713,
+   "materials": [
+    "M_paint0",
+    "M_ground",
+    "M_green_leaf",
+    "M_lamp_warm"
+   ],
+   "unity_min": [
+    233.0,
+    -3.9,
+    -262.3
+   ],
+   "unity_max": [
+    245.88,
+    4.39,
+    261.97
+   ]
+  },
+  "E_near_bridge_n": {
+   "triangles": 4286,
+   "before_cull": 5126,
+   "vertices": 3573,
+   "materials": [
+    "M_paint0",
+    "M_plate",
+    "M_ground",
+    "M_green_leaf",
+    "M_lamp_warm",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    233.0,
+    -4.2,
+    38.51
+   ],
+   "unity_max": [
+    321.99,
+    23.35,
+    91.65
+   ]
+  },
+  "E_near_bridge_s": {
+   "triangles": 2819,
+   "before_cull": 3494,
+   "vertices": 2437,
+   "materials": [
+    "M_paint0",
+    "M_plate",
+    "M_ground",
+    "M_green_leaf",
+    "M_lamp_warm"
+   ],
+   "unity_min": [
+    233.0,
+    -4.0,
+    -91.65
+   ],
+   "unity_max": [
+    321.0,
+    13.02,
+    -68.35
+   ]
+  },
+  "E_near_roadblocks": {
+   "triangles": 536,
+   "before_cull": 588,
+   "vertices": 484,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_plate",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    236.26,
+    -0.01,
+    -83.92
+   ],
+   "unity_max": [
+    236.86,
+    1.95,
+    83.92
+   ]
+  },
+  "E_near_trees": {
+   "triangles": 8013,
+   "before_cull": 9504,
+   "vertices": 6930,
+   "materials": [
+    "M_detail",
+    "M_sakura",
+    "M_sakura_leaf"
+   ],
+   "unity_min": [
+    231.99,
+    -0.02,
+    -230.09
+   ],
+   "unity_max": [
+    240.33,
+    8.3,
+    231.62
+   ]
+  },
+  "Mountains": {
+   "triangles": 2899,
+   "before_cull": 5070,
+   "vertices": 2416,
+   "materials": [
+    "M_ridge"
+   ],
+   "unity_min": [
+    -2249.88,
+    -6.0,
+    -1986.63
+   ],
+   "unity_max": [
+    2249.96,
+    706.63,
+    2249.91
+   ]
+  },
+  "N_mid_landmarks": {
+   "triangles": 1725,
+   "before_cull": 3132,
+   "vertices": 1677,
+   "materials": [
+    "M_paint1",
+    "M_paint2",
+    "M_wall",
+    "M_wall_far",
+    "M_window",
+    "M_window_far",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -228.0,
+    7.36,
+    257.32
+   ],
+   "unity_max": [
+    -3.99,
+    127.8,
+    482.5
+   ]
+  },
+  "N_mid_ridge": {
+   "triangles": 2756,
+   "before_cull": 3774,
+   "vertices": 2161,
+   "materials": [
+    "M_green_leaf",
+    "M_forest"
+   ],
+   "unity_min": [
+    -1035.05,
+    -2.0,
+    -796.27
+   ],
+   "unity_max": [
+    397.07,
+    196.11,
+    865.88
+   ]
+  },
+  "N_near_foot": {
+   "triangles": 3870,
+   "before_cull": 4410,
+   "vertices": 3163,
+   "materials": [
+    "M_paint0",
+    "M_wall",
+    "M_detail",
+    "M_plate",
+    "M_ground",
+    "M_window",
+    "M_green_leaf",
+    "M_sign",
+    "M_lamp_warm"
+   ],
+   "unity_min": [
+    -452.0,
+    -2.4,
+    233.0
+   ],
+   "unity_max": [
+    238.8,
+    8.94,
+    262.7
+   ]
+  },
+  "N_near_hill": {
+   "triangles": 15845,
+   "before_cull": 29046,
+   "vertices": 20048,
+   "materials": [
+    "M_sakura",
+    "M_green",
+    "M_sakura_leaf",
+    "M_green_leaf",
+    "M_forest"
+   ],
+   "unity_min": [
+    -452.0,
+    0.03,
+    241.0
+   ],
+   "unity_max": [
+    239.3,
+    47.62,
+    456.47
+   ]
+  },
+  "N_near_shrine": {
+   "triangles": 3578,
+   "before_cull": 4526,
+   "vertices": 3141,
+   "materials": [
+    "M_paint0",
+    "M_paint1",
+    "M_wall",
+    "M_plate",
+    "M_lamp_warm"
+   ],
+   "unity_min": [
+    -165.5,
+    -1.08,
+    235.7
+   ],
+   "unity_max": [
+    -154.5,
+    30.49,
+    311.02
+   ]
+  },
+  "N_near_trees": {
+   "triangles": 11275,
+   "before_cull": 16104,
+   "vertices": 10642,
+   "materials": [
+    "M_detail",
+    "M_sakura",
+    "M_green",
+    "M_sakura_leaf",
+    "M_green_leaf"
+   ],
+   "unity_min": [
+    -235.2,
+    -0.06,
+    240.15
+   ],
+   "unity_max": [
+    233.94,
+    15.87,
+    252.44
+   ]
+  },
+  "River": {
+   "triangles": 42,
+   "before_cull": 42,
+   "vertices": 44,
+   "materials": [
+    "M_river"
+   ],
+   "unity_min": [
+    182.2,
+    -3.0,
+    -255.0
+   ],
+   "unity_max": [
+    311.2,
+    -3.0,
+    812.57
+   ]
+  },
+  "S_far_bridge": {
+   "triangles": 685,
+   "before_cull": 1326,
+   "vertices": 879,
+   "materials": [
+    "M_paint3",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -749.83,
+    -4.39,
+    -958.76
+   ],
+   "unity_max": [
+    822.0,
+    129.0,
+    -798.5
+   ]
+  },
+  "S_far_islands": {
+   "triangles": 3466,
+   "before_cull": 11932,
+   "vertices": 3033,
+   "materials": [
+    "M_paint3",
+    "M_paint4",
+    "M_paint5"
+   ],
+   "unity_min": [
+    -1166.9,
+    -7.0,
+    -1662.41
+   ],
+   "unity_max": [
+    363.4,
+    104.0,
+    -507.46
+   ]
+  },
+  "S_far_ships": {
+   "triangles": 1291,
+   "before_cull": 2376,
+   "vertices": 1503,
+   "materials": [
+    "M_paint2",
+    "M_paint3",
+    "M_paint5",
+    "M_detail",
+    "M_window_far",
+    "M_lamp_red",
+    "M_lamp_green"
+   ],
+   "unity_min": [
+    -490.21,
+    -4.0,
+    -1443.4
+   ],
+   "unity_max": [
+    266.12,
+    29.0,
+    -349.58
+   ]
+  },
+  "S_mid_bridge": {
+   "triangles": 627,
+   "before_cull": 1094,
+   "vertices": 815,
+   "materials": [
+    "M_paint0",
+    "M_paint1",
+    "M_ground",
+    "M_green_leaf"
+   ],
+   "unity_min": [
+    239.5,
+    -4.2,
+    -262.3
+   ],
+   "unity_max": [
+    520.0,
+    7.65,
+    -231.7
+   ]
+  },
+  "S_mid_harbor": {
+   "triangles": 2509,
+   "before_cull": 4714,
+   "vertices": 3279,
+   "materials": [
+    "M_paint1",
+    "M_wall",
+    "M_plate",
+    "M_ground",
+    "M_lamp_red",
+    "M_lamp_green"
+   ],
+   "unity_min": [
+    -432.0,
+    -4.55,
+    -342.11
+   ],
+   "unity_max": [
+    -30.56,
+    7.1,
+    -261.8
+   ]
+  },
+  "S_mid_headland": {
+   "triangles": 1139,
+   "before_cull": 2488,
+   "vertices": 1112,
+   "materials": [
+    "M_paint2",
+    "M_wall_far",
+    "M_plate",
+    "M_sakura",
+    "M_green",
+    "M_forest"
+   ],
+   "unity_min": [
+    -710.0,
+    -4.0,
+    -304.0
+   ],
+   "unity_max": [
+    -485.4,
+    56.78,
+    -145.0
+   ]
+  },
+  "S_mid_lighthouse": {
+   "triangles": 632,
+   "before_cull": 1252,
+   "vertices": 481,
+   "materials": [
+    "M_paint2",
+    "M_window_far"
+   ],
+   "unity_min": [
+    -275.8,
+    -7.84,
+    -489.88
+   ],
+   "unity_max": [
+    -222.32,
+    28.3,
+    -448.4
+   ]
+  },
+  "S_mid_rail": {
+   "triangles": 1636,
+   "before_cull": 3934,
+   "vertices": 1603,
+   "materials": [
+    "M_paint0",
+    "M_paint1",
+    "M_ground",
+    "M_track"
+   ],
+   "unity_min": [
+    -500.0,
+    -0.4,
+    -242.0
+   ],
+   "unity_max": [
+    512.0,
+    8.32,
+    -232.1
+   ]
+  },
+  "S_near_coast": {
+   "triangles": 6100,
+   "before_cull": 7934,
+   "vertices": 5985,
+   "materials": [
+    "M_paint0",
+    "M_paint1",
+    "M_wall",
+    "M_detail",
+    "M_plate",
+    "M_ground",
+    "M_window",
+    "M_green_leaf",
+    "M_sign",
+    "M_lamp_warm"
+   ],
+   "unity_min": [
+    -486.0,
+    -3.4,
+    -265.9
+   ],
+   "unity_max": [
+    243.04,
+    5.68,
+    -233.21
+   ]
+  },
+  "S_near_crossing_e": {
+   "triangles": 1207,
+   "before_cull": 1420,
+   "vertices": 1261,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_plate",
+    "M_ground",
+    "M_sign",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    69.23,
+    -1.13,
+    -249.5
+   ],
+   "unity_max": [
+    91.65,
+    4.2,
+    -232.89
+   ]
+  },
+  "S_near_crossing_w": {
+   "triangles": 1207,
+   "before_cull": 1420,
+   "vertices": 1260,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_plate",
+    "M_ground",
+    "M_sign",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -90.77,
+    -1.13,
+    -249.5
+   ],
+   "unity_max": [
+    -68.35,
+    4.2,
+    -232.89
+   ]
+  },
+  "S_near_rail": {
+   "triangles": 7890,
+   "before_cull": 9964,
+   "vertices": 7372,
+   "materials": [
+    "M_paint0",
+    "M_paint1",
+    "M_ground",
+    "M_track",
+    "M_green_leaf",
+    "M_lamp_red",
+    "M_lamp_green"
+   ],
+   "unity_min": [
+    -500.0,
+    -1.7,
+    -248.6
+   ],
+   "unity_max": [
+    242.88,
+    8.32,
+    -232.26
+   ]
+  },
+  "S_near_trees": {
+   "triangles": 6771,
+   "before_cull": 8214,
+   "vertices": 6267,
+   "materials": [
+    "M_detail",
+    "M_sakura",
+    "M_green",
+    "M_sakura_leaf",
+    "M_green_leaf"
+   ],
+   "unity_min": [
+    -231.14,
+    -0.78,
+    -263.48
+   ],
+   "unity_max": [
+    232.07,
+    8.03,
+    -243.26
+   ]
+  },
+  "Sea": {
+   "triangles": 479,
+   "before_cull": 672,
+   "vertices": 290,
+   "materials": [
+    "M_sea"
+   ],
+   "unity_min": [
+    -1463.89,
+    -3.0,
+    -2718.42
+   ],
+   "unity_max": [
+    1128.99,
+    9.0,
+    -255.0
+   ]
+  },
+  "Skyline_NE": {
+   "triangles": 2069,
+   "before_cull": 5380,
+   "vertices": 1940,
+   "materials": [
+    "M_paint4",
+    "M_tower",
+    "M_sign",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    614.41,
+    0.0,
+    276.74
+   ],
+   "unity_max": [
+    898.6,
+    122.56,
+    785.14
+   ]
+  },
+  "Skyline_SE": {
+   "triangles": 4536,
+   "before_cull": 11020,
+   "vertices": 3946,
+   "materials": [
+    "M_paint3",
+    "M_paint4",
+    "M_window_far",
+    "M_tower",
+    "M_sign",
+    "M_lamp_red",
+    "M_lamp_green"
+   ],
+   "unity_min": [
+    391.13,
+    -0.0,
+    -949.18
+   ],
+   "unity_max": [
+    994.9,
+    210.0,
+    -474.72
+   ]
+  },
+  "Skyline_ground": {
+   "triangles": 1554,
+   "before_cull": 3400,
+   "vertices": 1852,
+   "materials": [
+    "M_paint3",
+    "M_paint4",
+    "M_wall_far",
+    "M_window_far",
+    "M_tower"
+   ],
+   "unity_min": [
+    311.2,
+    -4.0,
+    -1160.0
+   ],
+   "unity_max": [
+    1900.0,
+    52.47,
+    629.7
+   ]
+  },
+  "W_far_fields": {
+   "triangles": 3100,
+   "before_cull": 6068,
+   "vertices": 3201,
+   "materials": [
+    "M_paint2",
+    "M_wall_far",
+    "M_paddy",
+    "M_window_far",
+    "M_sakura",
+    "M_green",
+    "M_sakura_leaf",
+    "M_green_leaf",
+    "M_forest"
+   ],
+   "unity_min": [
+    -664.0,
+    -4.36,
+    -233.02
+   ],
+   "unity_max": [
+    -404.0,
+    37.21,
+    256.0
+   ]
+  },
+  "W_far_town": {
+   "triangles": 8610,
+   "before_cull": 12464,
+   "vertices": 10735,
+   "materials": [
+    "M_paint1",
+    "M_paint2",
+    "M_paint3",
+    "M_wall_far",
+    "M_detail",
+    "M_ground",
+    "M_window",
+    "M_window_far",
+    "M_sign"
+   ],
+   "unity_min": [
+    -1000.0,
+    -2.0,
+    -262.0
+   ],
+   "unity_max": [
+    -233.0,
+    58.0,
+    262.0
+   ]
+  },
+  "W_far_trees": {
+   "triangles": 3707,
+   "before_cull": 7004,
+   "vertices": 4014,
+   "materials": [
+    "M_paint1",
+    "M_paint2",
+    "M_sakura",
+    "M_green",
+    "M_sakura_leaf",
+    "M_green_leaf"
+   ],
+   "unity_min": [
+    -619.91,
+    -5.16,
+    -233.9
+   ],
+   "unity_max": [
+    -396.55,
+    37.63,
+    250.58
+   ]
+  },
+  "W_mid_town": {
+   "triangles": 10245,
+   "before_cull": 17057,
+   "vertices": 10468,
+   "materials": [
+    "M_paint1",
+    "M_paint2",
+    "M_wall",
+    "M_detail",
+    "M_window",
+    "M_green_leaf",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -533.86,
+    -1.0,
+    -209.58
+   ],
+   "unity_max": [
+    -257.1,
+    32.6,
+    230.5
+   ]
+  },
+  "W_near_houses": {
+   "triangles": 11815,
+   "before_cull": 15912,
+   "vertices": 11497,
+   "materials": [
+    "M_paint0",
+    "M_wall",
+    "M_detail",
+    "M_window",
+    "M_lamp_warm"
+   ],
+   "unity_min": [
+    -255.9,
+    -0.3,
+    -226.19
+   ],
+   "unity_max": [
+    -242.23,
+    10.23,
+    231.35
+   ]
+  },
+  "W_near_roadblocks": {
+   "triangles": 452,
+   "before_cull": 588,
+   "vertices": 484,
+   "materials": [
+    "M_paint0",
+    "M_detail",
+    "M_plate",
+    "M_lamp_red"
+   ],
+   "unity_min": [
+    -236.86,
+    -0.01,
+    -83.92
+   ],
+   "unity_max": [
+    -236.26,
+    1.95,
+    83.92
+   ]
+  },
+  "W_near_street": {
+   "triangles": 10583,
+   "before_cull": 14747,
+   "vertices": 10182,
+   "materials": [
+    "M_paint0",
+    "M_paint1",
+    "M_wall",
+    "M_detail",
+    "M_plate",
+    "M_ground",
+    "M_sakura",
+    "M_green",
+    "M_sakura_leaf",
+    "M_green_leaf",
+    "M_river"
+   ],
+   "unity_min": [
+    -357.8,
+    -2.4,
+    -233.35
+   ],
+   "unity_max": [
+    -232.9,
+    9.3,
+    240.0
+   ]
+  },
+  "W_near_trees": {
+   "triangles": 6188,
+   "before_cull": 8058,
+   "vertices": 5889,
+   "materials": [
+    "M_paint1",
+    "M_detail",
+    "M_sakura",
+    "M_green",
+    "M_sakura_leaf",
+    "M_green_leaf"
+   ],
+   "unity_min": [
+    -388.98,
+    -0.12,
+    -224.59
+   ],
+   "unity_max": [
+    -241.62,
+    8.3,
+    232.21
+   ]
+  }
+ },
+ "sha256": {
+  "city_edge.fbx": "a7d2eafd5214fdc1020c3a338d51c4a8237d5406a1521ff1bf223ce2f0f245a4",
+  "city_edge_col.fbx": "49e7ced7d7cbabc9614e07425d5aeec2303f9090c7b885c6ab0a42fbb084ace0",
+  "layout.json": "eda579651f86eb988e4ebfb40a083756cac7f17fc5c0dc389718518edfb4a0b1",
+  "materials.json": "757a76ab883dc3ca10534ca05be13f1927a7a7fa89d62a4fd9fa4eeace24d8c8",
+  "tex/crown.png": "f3d25f7b3e08ee4cf64d2ea36eaf330f7cf1cd12516ccc1ad491faea1d9b0656",
+  "tex/detail.png": "c59e7230708388ac8e7e50b6f7194517ceed72de8719bbe504480378887d2b20",
+  "tex/ground.png": "cddfbfb11782567fe0b89f518a314d3d3ad27c3c8ce887545639b7a980e10d83",
+  "tex/leaf.png": "ec38d1da9e2e1ee47e049362bbfee298f14cd87552cfb03b325b4c3089843a0e",
+  "tex/mount.png": "348d8a460075d93ce7f8eb5a5ce40ea9b61aec5fcde338e69e07c63b18fae6e9",
+  "tex/paddy.png": "00ba3f0d4788ed028ed175ba4bcef6121474fe990619742f9651a8a7a13fbc9f",
+  "tex/palette.png": "ea2d067e93cba78613400ee60340b8056615560cf79a9a694ce9d656c13f89a5",
+  "tex/river.png": "cf7f6ee8de75ee9701041041f1216cfbc6f7c6d20f393aa28920a29fb2c9f60d",
+  "tex/sea.png": "e41b17353347977781199c24653452bbcabb9ae287d8b4a763972196d18f50b3",
+  "tex/signs.png": "f1f3799ddb3bd83760e9b8c23a46c6faa373922b601ddaf6d447e480e678af56",
+  "tex/skyline.png": "993469743dd21db0ce583add2eeffecdfbeaf513640ac43c9ecab0f7723a07d4",
+  "tex/strips.png": "08cf849f8996e81d1a868619dcacf1bbb4ca028192f95781167b58dde84dc08a",
+  "tex/strips_far.png": "60e387c68fb1ab554eb49c599dd5c5526ad06cb1d6ec74732f51d15719eb14a0",
+  "tex/track.png": "1d7d26f8791a66d79f8196a951f3f9887b86c73faca99203960722159cf6d8de",
+  "tex/windows.png": "aa98e02dcf1d66523f0b880def91f916384451ab1cb5c9a80382b4d1a03ac62d",
+  "tex/windows_far.png": "25ed38ed3340bb11dd2afce115d26170a2ee5780a64c8467e14221db770f179e"
+ }
+}

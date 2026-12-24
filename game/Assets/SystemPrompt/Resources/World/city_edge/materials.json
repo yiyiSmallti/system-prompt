@@ -1,0 +1,195 @@
+{
+ "M_paint0": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BBADD1",
+  "tex": "palette.png",
+  "night": 0
+ },
+ "M_paint1": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BCB3D6",
+  "tex": "palette.png",
+  "night": 0
+ },
+ "M_paint2": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BEBBDC",
+  "tex": "palette.png",
+  "night": 0
+ },
+ "M_paint3": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#C0C4E4",
+  "tex": "palette.png",
+  "night": 0
+ },
+ "M_paint4": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#C1CDEB",
+  "tex": "palette.png",
+  "night": 0
+ },
+ "M_paint5": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#C3D6F2",
+  "tex": "palette.png",
+  "night": 0
+ },
+ "M_wall": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BBADD1",
+  "tex": "strips.png",
+  "night": 0
+ },
+ "M_wall_far": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BEBBDC",
+  "tex": "strips_far.png",
+  "night": 0
+ },
+ "M_detail": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BBADD1",
+  "tex": "detail.png",
+  "night": 0
+ },
+ "M_plate": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BBADD1",
+  "tex": "signs.png",
+  "night": 0
+ },
+ "M_ground": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#B6B2D4",
+  "tex": "ground.png",
+  "night": 0
+ },
+ "M_track": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#B7ACC9",
+  "tex": "track.png",
+  "night": 0
+ },
+ "M_paddy": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#BFC8E4",
+  "tex": "paddy.png",
+  "night": 0
+ },
+ "M_window": {
+  "kind": "window",
+  "color": "#FFFFFF",
+  "shade": "#ABAFDA",
+  "tex": "windows.png",
+  "night": 1.2
+ },
+ "M_window_far": {
+  "kind": "window",
+  "color": "#FFFFFF",
+  "shade": "#B0C0E6",
+  "tex": "windows_far.png",
+  "night": 0.9
+ },
+ "M_tower": {
+  "kind": "window",
+  "color": "#FFFFFF",
+  "shade": "#A5C0EA",
+  "tex": "skyline.png",
+  "night": 0.8
+ },
+ "M_sakura": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#DDBDE4",
+  "tex": "crown.png",
+  "night": 0
+ },
+ "M_green": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#8FB6C8",
+  "tex": "crown.png",
+  "night": 0
+ },
+ "M_sakura_leaf": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#DDBDE4",
+  "tex": "leaf.png",
+  "night": 0
+ },
+ "M_green_leaf": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#8FB6C8",
+  "tex": "leaf.png",
+  "night": 0
+ },
+ "M_forest": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#98BAD6",
+  "tex": "mount.png",
+  "night": 0
+ },
+ "M_ridge": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#D2E0F6",
+  "tex": "mount.png",
+  "night": 0
+ },
+ "M_sign": {
+  "kind": "sign",
+  "color": "#FFFFFF",
+  "shade": "#C2BCDE",
+  "tex": "signs.png",
+  "night": 1.4
+ },
+ "M_lamp_warm": {
+  "kind": "lamp",
+  "color": "#FFE9BC",
+  "shade": "#FFE9BC",
+  "night": 2.2
+ },
+ "M_lamp_red": {
+  "kind": "lamp",
+  "color": "#FF6A5C",
+  "shade": "#FF6A5C",
+  "night": 2.4
+ },
+ "M_lamp_green": {
+  "kind": "lamp",
+  "color": "#3FBF7F",
+  "shade": "#3FBF7F",
+  "night": 3
+ },
+ "M_sea": {
+  "kind": "water",
+  "color": "#FFFFFF",
+  "shade": "#C6D8F0",
+  "tex": "sea.png",
+  "night": 0
+ },
+ "M_river": {
+  "kind": "water",
+  "color": "#FFFFFF",
+  "shade": "#C2D2EC",
+  "tex": "river.png",
+  "night": 0
+ }
+}
