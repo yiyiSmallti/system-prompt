@@ -82,16 +82,36 @@ def check_main(mats):
     return d, r
 
 
+def check_seats(pts, props):
+    """坐点底下要真有座面：模型里的（往下打一小片射线），或者公共长椅的（椅面高 0.45）。"""
+    P = D['main']['P']; lo, hi = P.min(1), P.max(1); bad = []; own = 0
+    for s in pts:
+        x, y, z = xyz(s['pos']); k = (lo[:, 0] < x + .3) & (hi[:, 0] > x - .3) & (lo[:, 1] < y + .3) & (hi[:, 1] > y - .3) & (lo[:, 2] < z + .3) & (hi[:, 2] > z - .3); hit = 0
+        if k.any():
+            b = nv.bvh(P[k])
+            for u in np.linspace(-.12, .12, 5):
+                for v in np.linspace(-.12, .12, 5): h = b.ray_cast((x + u, y + v, z + .25), (0, 0, -1), .5); hit += h[0] is not None and h[1].z > .6 and abs(h[0].z - z) < .05
+        on = False
+        for p in props:
+            if not p['id'].startswith('bench'): continue
+            a, c, e = xyz(p['pos']); w, h = SIZE[p['id']]; t = math.radians(p['yaw']); dx, dy = x - a, y - c; on |= abs(dy * math.sin(t) - dx * math.cos(t)) < w / 2 - .1 and abs(dx * math.sin(t) + dy * math.cos(t)) < h / 2 and abs(z - e - .45) < .05
+        own += hit >= 13
+        if hit < 13 and not on: bad.append((s.get('id') or s['who'], round(x, 2), round(y, 2), round(z, 2), f'{hit}/25'))
+    return '坐点底下都有座面', not bad, bad or f'{len(pts)} 个坐点：{own} 个坐在模型自己的座面上，其余在公共长椅上'
+
+
 def check_layout():
     L = D['layout']; r = []; bad = []; sp, st = L['spots'], L['stands']; pr = L['props']
     r.append(('layout 字段', all(k in L for k in 'key version spawns doors spots stands walk props lamps sounds movers areas'.split()) and L['key'] == KEY and L['version'] == 1, {k: len(v) for k, v in L.items() if isinstance(v, list)}))
     r.append(('站位 ≥25、互动点 ≥12、wifi 一个', len(st) >= 25 and len(sp) >= 12 and sum(s['kind'] == 'wifi' for s in sp) == 1, f'{len(st)} / {len(sp)}')); r.append(('取值都在规格表里', all(s['kind'] in SPOT for s in sp) and all(s['pose'] in POSE and s['who'] in WHO for s in st) and all(p['id'] in IDS for p in pr) and all(q['kind'] in LAMP for q in L['lamps']) and all(q['kind'] in SOUND for q in L['sounds']) and len({s['id'] for s in sp}) == len(sp), ''))
     for s in L['spawns'] + sp + st:
         x, y, z = xyz(s['pos']); sit = s.get('kind') == 'sit' or s.get('pose') == 'sit'; nm = s.get('id') or f"{s['pose']}/{s['who']}({x}, {y})"; fl = nav.floor(x, y, z + .3)
-        if 'id' in s and not nav.near(x, y, z, 1. if sit else .25, 1.1 if sit else .3): bad.append(('走不到', nm))
+        up = sit or s.get('kind') == 'item'          # 坐着的、搁在东西上面的，走到一米内就够得着
+        if 'id' in s and not nav.near(x, y, z, 1. if up else .25, 1.1 if up else .3): bad.append(('走不到', nm))
         if not sit and nav.gap(x, y, z, (.7, 1.2)) < .22: bad.append(('在碰撞体里或贴墙', nm))
         if fl is None or not -.03 <= z - fl <= (.75 if sit else .06): bad.append(('不贴地', nm, z, fl))
-    r.append(('出生点、互动点、站位都贴地、不在碰撞体里、走得到', not bad, bad or f'{len(L["spawns"]) + len(sp) + len(st)} 个点')); bad = []
+    r.append(('出生点、互动点、站位都贴地、不在碰撞体里、走得到', not bad, bad or f'{len(L["spawns"]) + len(sp) + len(st)} 个点')); r.append(check_seats([s for s in sp if s['kind'] == 'sit'] + [s for s in st if s['pose'] == 'sit'], pr)); bad = []
+    d = sorted((math.dist(xyz(a['pos'])[:2], xyz(b['pos'])[:2]), a['id'], b['id']) for i, a in enumerate(sp) for b in sp[:i]); r.append(('互动点两两隔开 ≥1.2 米', d[0][0] >= 1.2, f'最近的一对 {d[0][1]}、{d[0][2]} 隔 {d[0][0]:.2f} 米'))
     N = np.array([xyz(p) for p in L['walk']['nodes']]); E = L['walk']['edges']; nb = collections.defaultdict(set); [(nb[i].add(j), nb[j].add(i)) for i, j, _ in E]; seen, Q = {0}, [0]
     while Q: k = Q.pop(); new = nb[k] - seen; seen |= new; Q += list(new)
     r.append(('路网连通', len(seen) == len(N), f'{len(N)} 个节点、{len(E)} 条边')); r.append(('路网接到每个口子的边界中点', all(np.abs(N - np.array(v)).sum(1).min() < .06 for v in OPEN.values()), str({k: np.round(N[np.abs(N - np.array(v)).sum(1).argmin()], 2).tolist() for k, v in OPEN.items()})))
@@ -149,7 +169,7 @@ def check_again(other):
 def check_mesh(what):
     d = D['main']; P, M, mats = d['P'], d['M'], d['mats']; names = [q['name'] for q in d['objs']]
     if what == 'back':
-        e = im.eyepoints(nav, P, 3000); q = im.backfaces(P, M, mats, e); big = [v for v in q if v[3] > .02 and not v[2].endswith('_print')]; return [('从走得到的地方看不见反面', not big, f'{len(e)} 个眼点；露出反面合计 {sum(v[3] for v in q):.2f} 平方米（{len(q)} 处，大于 2 平方分米的 {len(big)} 处）' + (f'：{[v[:6] for v in big[:12]]}' if big else ''))]
+        E = [im.eyepoints(nav, P, 3000, seed=k) for k in (3, 14)]; q = [v for e in E for v in im.backfaces(P, M, mats, e)]; big = [v for v in q if v[3] > .02 and not v[2].endswith('_print')]; return [('从走得到的地方看不见反面', not big, f'两组随机眼点共 {sum(map(len, E))} 个；露出反面合计 {sum(v[3] for v in q):.2f} 平方米（{len(q)} 处，大于 2 平方分米的 {len(big)} 处）' + (f'：{[v[:6] for v in big[:12]]}' if big else ''))]
     if what == 'float':
         n, q = im.floating(P, M, mats); s = [v for v in q if not names[d['O'][v[4]]].startswith('A_')]; hard = [v for v in s if not v[2].endswith('_leaf')]; return [('没有悬空件', not hard, f'{n} 个零件' + (f'；{[v[:4] for v in hard[:12]]}' if hard else f'，只有 {len(s)} 片藤叶草叶离着几厘米'))]
     n, q = im.fighting(P, M, mats); big = [v for v in q if v[4] > .13]; return [('没有会闪的共面重叠', not big, f'取样 {n} 点；重叠合计 {sum(v[4] for v in q):.2f} 平方米，大于 0.13 平方米的 {len(big)} 处' + (f'：{[v[:5] for v in big[:12]]}' if big else ''))]

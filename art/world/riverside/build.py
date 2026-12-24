@@ -35,6 +35,7 @@ import paint
 import park
 import plan
 import river
+import story
 
 KEY = 'riverside'; BASE = Path(__file__).resolve().parent; GAME = BASE.parents[2] / f'game/Assets/SystemPrompt/Resources/World/{KEY}'
 T0 = time.time()
@@ -50,7 +51,7 @@ def materials():
 
 def model():
     """全部几何：静态、活动件、碰撞体、布局。"""
-    W = ground.World(); ground.build(W); ground.greenery(W); [m.build(W) for m in (landmark, river, garden, park)]; ground.collision(W); say(f'建模 {sum(W.count.values())} 面')
+    W = ground.World(); ground.build(W); ground.greenery(W); [m.build(W) for m in (landmark, river, garden, park, story)]; ground.collision(W); say(f'建模 {sum(W.count.values())} 面')
     c = bake.flat(W.col); N = nav.Nav(c['P']); L, _ = layout.build(W, N); say(f'碰撞体 {len(c["P"])} 面，布局好了'); return W, c, L
 
 

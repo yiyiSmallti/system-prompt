@@ -72,7 +72,7 @@ def occlusion(d, extra=None, dist=2.3, rays=26):
 def cull(d):
     """去掉贴在地上的底面。"""
     P, N = d['P'], d['N']; c = P.mean(1); g = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); down = norm(g)[:, 2] < -.96
-    k = np.zeros(len(P), bool); i = np.where(down & (c[:, 0] < 88))[0]; h = pl.height(*P[i].reshape(-1, 3)[:, :2].T).reshape(-1, 3); k[i] = (np.abs(P[i][..., 2] - h) < .06).all(1)       # 三个角都贴着地才算埋住，跨在坎边上的留着
+    k = np.zeros(len(P), bool); i = np.where(down & (c[:, 0] < 88))[0]; h = pl.height(*P[i].reshape(-1, 3)[:, :2].T).reshape(-1, 3); e = P[i][..., 2] - h; k[i] = ((e > -.06) & (e < .022)).all(1)       # 三个角都贴着地才算埋住，跨在坎边上的、翘起来的留着
     for q in ('P', 'N', 'UV', 'R', 'G', 'B', 'M', 'S'): d[q] = d[q][~k]
     return int(k.sum())
 

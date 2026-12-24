@@ -140,7 +140,7 @@ def basin(W):
     q = Part()
     for s in (-1, 1): q.box((s * .62, 0, 0), (.09, .09, 1.72), 'wood.dark', .012); q.lathe([(.07, 1.72), (.001, 1.80)], 'paint.blue', 4, (s * .62, 0, 0))
     q.add(bits.panel(1.1, .3025, 'print.pier', 'wood.honey', .04, .06, two=True).tf(None, (0, 0, 1.40))); W.add(q, 70.9, J + 1.75, PZ, 270, tag='船湾'); W.cbox((70.9, J + 1.75, PZ), (1.4, .16, 1.8), 270)
-    st = Part(); st.box((0, 0, 0), (.09, .09, 1.35), 'paint.white', .012); st.box((0, 0, 0), (.26, .26, .05), 'paint.navy', .01); st.add(bits.ringbuoy(.30, .055).tf(None, (0, -.05, 1.02))); W.add(st, 70.9, J - 1.65, PZ, 270, tag='船湾'); W.ccyl((70.9, J - 1.65, PZ), .3, 1.4, 6)
+    st = Part(); st.box((0, 0, 0), (.09, .09, 1.35), 'paint.white', .012); st.box((0, 0, 0), (.26, .26, .05), 'paint.navy', .01); st.add(bits.ringbuoy(.30, .055).tf(None, (0, -.05, 1.02))); W.add(st, 70.9, J + 3.05, PZ, 270, tag='船湾'); W.ccyl((70.9, J + 3.05, PZ), .3, 1.4, 6)          # 救生圈在桥板北侧，南侧留给旧船
     W.add(P, tag='船湾')
     arch_bridge(W)
     for i, (bx, by, yaw, key, cols) in enumerate(((75.7, J - 1.85, 88, 'boat1', ('paint.blue', 'paint.white', 'paint.navy')), (76.2, J + 1.88, 93, 'boat2', ('paint.lwhite', 'paint.pink', 'paint.coral')))):

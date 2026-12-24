@@ -5,6 +5,7 @@ import numpy as np
 import ground as gr
 import plan as pl
 import river as rv
+import story
 from kit import A, PI, TAU, rad, simplify
 
 PZ = pl.PLAT
@@ -34,10 +35,10 @@ SPOTS = [
     ('photo_river', 'photo', '看河机位', 45.4, 1.6, 90),
     ('mural_bench', 'sit', '鲸鱼壁画前的长凳', 19.70, .55, 270, .57),
     ('pavilion_seat', 'sit', '水亭的坐凳', pl.PAVILION[0] + 1.50, pl.PAVILION[1], 270, .64),
-    ('wisteria_seat', 'sit', '紫藤下的长凳', -52.0, 14.80, 180, .54),
+    ('wisteria_seat', 'sit', '紫藤下的长凳', -51.7, 11.60, 0, .54),
     ('theatre_seat', 'sit', '小剧场第三排', *seat(14, 7.62), 256, 1.505),
     ('stage_mic', 'look', '舞台中央的话筒', 8.75, -37.0, 90),
-    ('theatre_board', 'board', '今晚演出', 2.28, -33.72, 105),
+    ('theatre_bill', 'board', '今晚演出', 2.28, -33.72, 105),
     ('park_map', 'board', '公园导览图', -60.45, -3.98, 150),
     ('cat_notice', 'board', '寻猫启事', -7.04, -7.28, 200),
     ('play_rule', 'board', '游乐场须知', -36.2, -17.55, 0),
@@ -47,6 +48,10 @@ SPOTS = [
     ('fishing_3', 'sit', '钓鱼位（芦苇塘口）', 84.40, -14.5, 90, PZ + .45),
     ('reed_bottle', 'item', '芦苇滩上的漂流瓶', *rv.ITEM, 60),
     ('pier_end', 'talk', '小码头尽头', 78.15, 26.6, 90),
+    ('boat_seat', 'sit', '倒扣的旧船', *story.SEAT, 90, story.SEAT_Z),
+    ('boat_side', 'talk', '旧船旁边', 70.95, 24.92, 180),
+    ('old_boat', 'look', '旧船的船帮', *story.at(-1.36, story.MARK), 90),
+    ('lighthouse_stone', 'item', '灯塔背风处的扁石头', *story.STONE, 90),
     ('levee_rail', 'talk', '堤顶护栏边', 42.32, 29.4, 90),
     ('bridge_closed', 'look', '人行桥维护通知', 48.05, 41.0, 90),
     ('pier_cat', 'cat', '等鱼的猫', 82.9, 14.2, 120),
@@ -182,7 +187,7 @@ def lights():
         L += [((x, s * 71.2, 1.85), W, 5, 'street') for x in (-4.4, 4.4)]; L.append(((6.7, -37 + s * 1.8, 3.9), C, 7, 'street')); d, n = gr.wing(s); p = TC + d * 5.2 + n * .225; L.append(((p[0], p[1], 1.45), W, 6, 'street'))
     L += [((29 + 8.98 * math.cos(rad(a)), 8.98 * math.sin(rad(a)), 5.1), W, 7, 'street') for a in (105, 150, 210, 255)] + [((x, 41, float(rv.deck_z(x)) + 1.3), W, 7, 'street') for x in (54.4, 66.4, 78.4)] + [((84.42, y, -1.2), W, 5, 'street') for y in (21.7, 31.7)]
     L += [((x, 13.2, 2.2), W, 6, 'lantern') for x in pl.PERG_LAMP] + [((*pl.PAVILION, 2.3), W, 7, 'lantern'), ((-41, 20.65, 1.3), W, 4, 'lantern'), ((-39.4, 51.15, 1.3), W, 4, 'lantern'), ((-46.4, -25.2, 4.2), W, 7, 'lantern')]
-    L += [((74.8, s * 8.5, PZ + 2.9), W, 9, 'lantern') for s in (-1, 1)] + [((x, y, PZ + .85), W, 5, 'lantern') for x, y in ((73.6, 25.67), (78.6, 27.53))]
+    L += [((74.8, s * 8.5, PZ + 2.9), W, 9, 'lantern') for s in (-1, 1)] + [((x, y, PZ + .85), W, 5, 'lantern') for x, y in ((73.6, 25.67), (78.6, 27.53))] + [(story.LAMP, '#FFC98A', 6, 'lantern')]
     a, b = tk(-.17, 0), tk(-.17, -1.6); return L + [((*a, 2.0), C, 4, 'indoor'), ((*b, 2.7), '#FFC6B0', 6, 'neon'), ((-11.0, -55, 2.6), '#CFE4FF', 7, 'neon'), ((49.0, 41, float(rv.deck_z(49)) + 1.8), '#FFB25A', 4, 'neon'), ((6.9, -37, 3.6), '#F6C6D6', 6, 'neon')]
 
 
