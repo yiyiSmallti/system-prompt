@@ -253,7 +253,7 @@ TEX = {  # 名字: (宽, 高, 画法, 一块多少米宽、高)。None = 整张�
     "far_c": (640, 640, _far(False, "#F6D9DA", 3), (12, 12)),
     "far_c_n": (640, 640, _far(True, "#F6D9DA", 3), (12, 12)),
 }
-FLAT = {"paintw": "#FFFFFF", "lineye": "#F6CF5E", "petal": "#F9BED0", "soil": "#8A6E72", "grass": "#8CC79A", "core": "#F2A3BF"}
+FLAT = {"paintw": "#FFFFFF", "lineye": "#F6CF5E", "petal": "#F9BED0", "soil": "#8A6E72", "grass": "#8CC79A", "core": "#F2A3BF", "shade": "#F2A3BF"}
 GLOW = {"win": 1.2, "shop": 1.7, "sign": 1.2, "far_a": 0.9, "far_b": 0.9, "far_c": 0.9}
 
 
@@ -318,7 +318,7 @@ class Set:
             self.quad(m, [x - o * 0.004 for x in (q[1], q[0], q[3], q[2])], nrm=nn)
 
     def blob(self, m, c, r, a=18, b=9):
-        """花团里的实心核：影子由它投，花片自己不投影。"""
+        """花团的实心体。core 露在花片缝里；shade 只投影、相机看不见，树荫才不会漏碎光。"""
         P = lambda i, j: (
             c[0] + r[0] * math.sin(math.pi * j / b) * math.cos(2 * math.pi * i / a),
             c[1] + r[1] * math.sin(math.pi * j / b) * math.sin(2 * math.pi * i / a),
@@ -397,6 +397,7 @@ def tree(k, S, x, y, s=1.0, seed=0, tilt=0):
             S.cards("blossom", p, r, 50, 0.92, rnd)
             S.cards("blossom", p, tuple(q * 0.84 for q in r), 26, 0.95, rnd)
             S.blob("core", p, [q * 0.74 for q in r])
+            S.blob("shade", p, [q * 1.02 for q in r])
     with k.at(x, y, 0):
         [
             k.box(q[0] * 0.60, q[1] * 0.60, 0, 1.28 if q[1] else 0.08, 1.28 if q[0] else 0.08, 0.045, "stone", 0.010)
@@ -499,9 +500,9 @@ def build(k, S):
         k.frame(dx - 3.66, dx + 1.14, 2.94, 3.586, -0.155, 0, 0.040, "wood", 0.008)
         [
             (
-                k.tube([(dx + x, -0.02, 3.62), (dx + x, -0.20, 3.68), (dx + x, -0.36, 3.62)], 0.012, "iron", 6),
-                k.lathe(dx + x, -0.37, 3.52, [(0.070, 0), (0.050, 0.05), (0.020, 0.085)], "iron", 12),
-                k.ball(dx + x, -0.37, 3.525, 0.030, kit.L("l_warm"), 8, 5),
+                k.tube([(dx + x, -0.02, 3.63), (dx + x, -0.15, 3.72), (dx + x, -0.25, 3.69)], 0.012, "iron", 6),  # 贴着招牌上沿，影子不压字
+                k.lathe(dx + x, -0.25, 3.605, [(0.070, 0), (0.050, 0.05), (0.020, 0.085)], "iron", 12),
+                k.ball(dx + x, -0.25, 3.61, 0.030, kit.L("l_warm"), 8, 5),
             )
             for x in (-3.0, -1.84, -0.68, 0.48)
         ]

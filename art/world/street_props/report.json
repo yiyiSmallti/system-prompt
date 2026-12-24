@@ -20,7 +20,7 @@
      2048
     ],
     "mode": "RGB",
-    "bytes": 1562176,
+    "bytes": 1562121,
     "ok": true
    },
    "street_surface.png": {
@@ -29,11 +29,11 @@
      2048
     ],
     "mode": "RGB",
-    "bytes": 915384,
+    "bytes": 914048,
     "ok": true
    }
   },
-  "total_mb": 2.71,
+  "total_mb": 2.7,
   "ok": true
  },
  "catalog_ok": true,
@@ -456,7 +456,7 @@
   },
   "bus_stop": {
    "near": {
-    "tris": 3106,
+    "tris": 3130,
     "size": [
      3.6,
      2.6,
@@ -476,14 +476,14 @@
      0.81
     ],
     "wind": 0.0,
-    "bytes": 120300,
+    "bytes": 120652,
     "geometry": {
      "degenerate": 0,
      "bad_normals": 0,
      "bad_normals_at": [],
      "coplanar": 0,
      "coplanar_at": [],
-     "islands": 79,
+     "islands": 81,
      "floating": 0,
      "floating_at": [],
      "backface": 0.0,
@@ -543,7 +543,7 @@
      0.71
     ],
     "wind": 0.0,
-    "bytes": 91292,
+    "bytes": 91148,
     "geometry": {
      "degenerate": 0,
      "bad_normals": 0,
@@ -584,7 +584,7 @@
      0.85
     ],
     "wind": 0.0,
-    "bytes": 22444,
+    "bytes": 22460,
     "errors": []
    }
   },
@@ -970,7 +970,7 @@
      0.87
     ],
     "wind": 0.0,
-    "bytes": 117452,
+    "bytes": 117948,
     "geometry": {
      "degenerate": 0,
      "bad_normals": 0,
@@ -1009,7 +1009,7 @@
      0.9
     ],
     "wind": 0.0,
-    "bytes": 24540,
+    "bytes": 24524,
     "errors": []
    }
   },
@@ -1161,7 +1161,7 @@
      0.82
     ],
     "wind": 0.0,
-    "bytes": 153948,
+    "bytes": 154028,
     "geometry": {
      "degenerate": 0,
      "bad_normals": 0,
@@ -1171,9 +1171,12 @@
      "islands": 99,
      "floating": 0,
      "floating_at": [],
-     "backface": 0.0,
-     "backface_hits": 0,
-     "backface_at": []
+     "backface": 0.00162,
+     "backface_hits": 2,
+     "backface_at": [
+      "Paint@0.05,-0.17,3.26（1）",
+      "Paint@-0.05,-0.17,3.26（1）"
+     ]
     },
     "stretch": {
      "faces": 20,
@@ -2522,7 +2525,7 @@
      0.71
     ],
     "wind": 0.0,
-    "bytes": 157324,
+    "bytes": 157404,
     "geometry": {
      "degenerate": 0,
      "bad_normals": 0,
@@ -3048,7 +3051,7 @@
    "102",
    "江",
    "103",
-   "陈 · 许",
+   "陈·许",
    "104",
    "周",
    "201",
@@ -3368,6 +3371,7 @@
    "信号中断"
   ],
   "tv_noise": [
+   "×",
    "点击领取"
   ],
   "tv_term": [

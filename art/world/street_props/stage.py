@@ -58,8 +58,8 @@ class N:
         return self.vec("ADD", self.vec("SCALE", a, s=self.math("SUBTRACT", 1.0, t)), self.vec("SCALE", b, s=t))
 
 
-def shadow(n, geo, L, reach=30.0):
-    """沿光线打四次：碰到标了 thru 的面就穿过去。返回 1=被挡住。"""
+def shadow(n, geo, L, reach=30.0, canopy=False):
+    """沿光线打四次：碰到标了 thru 的面就穿过去。返回 1=被挡住。thru 为负的是树荫实心体，只有花团自己（canopy）能穿过。"""
     pos = n.vec("ADD", geo.outputs["Position"], n.vec("SCALE", geo.outputs["Normal"], s=0.006))
     hit = 0.0
     alive = 1.0
@@ -72,12 +72,13 @@ def shadow(n, geo, L, reach=30.0):
         r.inputs["Length"].default_value = reach
         r.inputs["thru"].default_value = "thru"
         n.link(pos, r.inputs["Position"])
-        thru = n.math("GREATER_THAN", r.outputs["thru"], 0.3)
+        step = n.math("ABSOLUTE", r.outputs["thru"]) if canopy else r.outputs["thru"]
+        thru = n.math("GREATER_THAN", step, 0.3)
         solid = n.math("MULTIPLY", r.outputs["Is Hit"], n.math("SUBTRACT", 1.0, thru))
         hit = n.math("ADD", hit, n.math("MULTIPLY", solid, alive), clamp=True)
         alive = n.math("MULTIPLY", alive, n.math("MULTIPLY", r.outputs["Is Hit"], thru))
-        pos = n.vec("ADD", r.outputs["Hit Position"], n.vec("SCALE", tuple(L), s=n.math("MULTIPLY", r.outputs["thru"], 0.015)))
-    return n.math("ADD", hit, n.math("MULTIPLY", alive, n.math("GREATER_THAN", r.outputs["thru"], 4.0)), clamp=True)  # 四次都还在花团里，当作挡住
+        pos = n.vec("ADD", r.outputs["Hit Position"], n.vec("SCALE", tuple(L), s=n.math("MULTIPLY", step, 0.015)))
+    return n.math("ADD", hit, n.math("MULTIPLY", alive, n.math("GREATER_THAN", step, 4.0)), clamp=True)  # 四次都还在花团里，当作挡住
 
 
 def toon(mat, spec, tex, night=False, lamps=(), bias=0.06, texs={}):
@@ -106,7 +107,7 @@ def toon(mat, spec, tex, night=False, lamps=(), bias=0.06, texs={}):
     nl = n.vec("DOT_PRODUCT", geo.outputs["Normal"], tuple(L))
     lit = n.math("GREATER_THAN", nl, bias)
     if kind != "glass":
-        lit = n.math("MULTIPLY", lit, n.math("SUBTRACT", 1.0, shadow(n, geo, L)))
+        lit = n.math("MULTIPLY", lit, n.math("SUBTRACT", 1.0, shadow(n, geo, L, canopy=spec.get("canopy"))))
     c, s = srgb(spec["color"])[:3], srgb(spec["shade"])[:3]
     tone = n.mix(lit, s, c)
     if kind == "lamp":

@@ -23,11 +23,11 @@ UP = lambda q: (-q[0], -q[2], q[1])  # Unity → Blender
 VIEWS = {  # 机位: (眼睛, 看向, 视角)。眼高都是 1.6 米
     "corner": ((2.9, -9.6, 1.6), (-0.85, 1.5, 2.25), 68),
     "machines": ((-2.2, -1.0, 1.6), (-3.9, 2.9, 1.15), 74),
-    "beacon": ((1.1, -2.2, 1.6), (3.3, 2.4, 1.85), 68),
+    "beacon": ((1.3, -4.2, 1.6), (3.0, 2.2, 1.80), 66),
     "plaza": ((7.2, 1.0, 1.6), (4.0, 6.4, 1.25), 72),
     "curb": ((-1.7, 0.9, 1.6), (-5.9, -2.2, 0.85), 66),
     "bus": ((-6.2, 0.9, 1.6), (-10.2, -0.7, 1.25), 70),
-    "alley": ((2.62, 2.75, 1.6), (3.05, 8.0, 0.92), 72),
+    "alley": ((3.85, 3.1, 1.6), (1.82, 7.67, 0.95), 74),
     "back": ((4.6, 5.4, 1.6), (4.3, 9.5, 1.15), 82),
     "road": ((-3.0, -6.6, 1.6), (-5.9, -3.2, 0.6), 62),
     "door": ((1.5, -0.6, 1.6), (-0.7, 3.2, 1.35), 66),
@@ -151,6 +151,7 @@ def materials(night=False, white=False):
                     kind=kind,
                     noao=True,
                     plain=white,
+                    canopy=n == "blossom",
                     color="#FFFFFF",
                     shade="#B9AEDA" if n != "blossom" or white else "#D9B4DC",
                     wrap="REPEAT",
@@ -167,6 +168,7 @@ def materials(night=False, white=False):
                 dict(
                     kind="opaque",
                     noao=True,
+                    canopy=n == "core",
                     color=street.FLAT[n] if not white else "#FFFFFF",
                     shade="#%02X%02X%02X" % tuple(int(v) for v in stage.dark(street.FLAT[n] if not white else "#FFFFFF", 0.28)),
                 ),
@@ -311,6 +313,8 @@ def view(names, mode="", w=1920, h=1080, spp=16):
     s = bpy.context.scene
     [stage.mark_thru(o, stage.MOON if night else stage.SUN) for o in s.collection.objects if o.type == "MESH" and not o.name.startswith("set_")]
     stage.mark_thru(s.objects["set_blossom"], every=24)
+    stage.mark_thru(s.objects["set_shade"], every=-1)
+    s.objects["set_shade"].visible_camera = False
     s.render.film_transparent = True
     s.render.image_settings.color_mode = "RGBA"
     for n in names:
