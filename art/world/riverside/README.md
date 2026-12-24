@@ -85,7 +85,7 @@ python preview.py --views steps,basin --scale .7 --samples 8 --sheet /tmp/a.jpg 
 2. 扁石头像水泥墩 → 改成两层叠着的扁岩，石面平、边棱清楚。
 3. `wisteria_seat` 底下没有长凳 → 挪到真有长凳的地方；验收加了「坐点底下都有座面」，41 个坐点逐个查过。
 
-同一轮补了两处漏洞：公厕墙顶到屋面底的缝里能看到山墙背面，拱桥第一块板的底面被误删。「看不见反面」这项是随机抽眼点的，现在每次用两组。`theatre_board` 改名为 `theatre_bill`，其它点位 id 没动。
+同一轮补了两处漏洞：公厕墙顶到屋面底的缝里能看到山墙背面，拱桥第一块板的底面被误删。「看不见反面」这项是随机抽眼点的，现在每次用两组。游戏会把 id 里带 board 的点当成委托板，所以 `theatre_board` 改名为 `theatre_bill`，`sunset_board` 改名为 `sunset_sign`；其它点位 id 没动，现在没有一个 id 带 board。
 
 ## 验收
 
@@ -93,7 +93,6 @@ python preview.py --views steps,basin --scale .7 --samples 8 --sheet /tmp/a.jpg 
 
 ## 还差什么
 
-- `sunset_board`（今日日落时刻）的 id 里也带 `board`。如果游戏把带 board 的 id 都当委托板，这个也要改名；没有得到改它的要求，先留着。
 - **没有进 Unity 跑过。** 验收是把 FBX 重新导入 Blender 后用脚本查的，画面是按任务书的两段平涂公式在 Blender 里渲的，进游戏后的明暗、草叶摆动和夜景要以实际效果为准。
 - **没有和别的街区拼过。** 树、垂柳、长椅、路灯在预览里都是占位；河岸接 `city_edge` 的水面、人行桥对岸的桥台，要拼起来核对。
 - **灯塔只有灯头在转，没有光束**，需要的话由游戏加特效。

@@ -29,7 +29,7 @@ SPOTS = [
     ('stamp_box', 'look', '灯塔打卡章', 34.05, 4.72, 295),
     ('telescope_n', 'look', '北边的望远镜', 45.2, 11.2, 90),
     ('telescope_s', 'look', '南边的望远镜', 45.2, -11.2, 90),
-    ('sunset_board', 'look', '今日日落时刻', 37.6, 17.4, 270),
+    ('sunset_sign', 'look', '今日日落时刻', 37.6, 17.4, 270),
     ('pinwheels', 'look', '一排风车', 37.75, 22.2, 270),
     ('photo_lighthouse', 'photo', '灯塔剪影机位', 73.6, -2.4, 273),
     ('photo_river', 'photo', '看河机位', 45.4, 1.6, 90),
