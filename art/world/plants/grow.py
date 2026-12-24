@@ -453,8 +453,19 @@ class Cards:
         m.add(P, N, np.c_[U.ravel(), W.ravel()], np.c_[A, G, np.repeat(rnd, 4)], t, mat)
 
 
-def puff_sites(seed, crown, gap, bottom, bury, shell):
-    """花球的位置：各团块表面均匀铺，埋进别的团块的、和邻团挤在一起的去掉。"""
+def limb_shade(bones, size, side, down, r0=.03, end=.80):
+    """粗枝正下方留的空档：(采样点, 水平半径, 往下多深)。花球不挡在这里，仰头看枝条才是一路连着的，不会像被锯断。"""
+    P, R = [], []
+    for b in bones.b[1:]:
+        x = np.linspace(0, end, 24) * (len(b['P']) - 1)
+        r = np.interp(x, np.arange(len(b['R'])), b['R'])
+        q = np.c_[tuple(np.interp(x, np.arange(len(b['P'])), b['P'][:, k]) for k in range(3))]
+        P.append(q[r > r0]); R.append(r[r > r0])
+    return np.vstack(P), np.concatenate(R) + size * side, size * down
+
+
+def puff_sites(seed, crown, gap, bottom, bury, shell, shade=None):
+    """花球的位置：各团块表面均匀铺，埋进别的团块的、和邻团挤在一起的、挡在粗枝正下方的去掉。"""
     rng = np.random.default_rng(seed)
     S3 = np.array([1, 1, crown.sq])
     out, pts = [], np.zeros((0, 3))
@@ -468,14 +479,18 @@ def puff_sites(seed, crown, gap, bottom, bury, shell):
             o[k] = 9
             if o.min() < bury or (len(pts) and np.min(np.linalg.norm(pts - p, axis=1)) < gap * .52):
                 continue
+            if shade is not None:
+                v = shade[0] - p
+                if np.any((np.hypot(v[:, 0], v[:, 1]) < shade[1]) & (v[:, 2] > -.12) & (v[:, 2] < shade[2])):
+                    continue
             new.append(p); out.append((k, p, d))
         if new:
             pts = np.vstack([pts, np.array(new)])
     return out
 
 
-def foliage(m, crown, mat, rng, pick, size, budget, bottom=.6, tilt=.32, bury=.66, shell=(.76, .90), inner=2, inner_size=1.02, up=.55, aspect=1., spread=.12, cap=1.12, roll=.45, inner_r=.55, inner_lo=.97):
-    """树冠：团块表面铺满半米大的花球，每个花球三张互相垂直的片子，共用一个球心法线。
+def foliage(m, crown, mat, rng, pick, size, budget, bottom=.6, tilt=.32, bury=.66, shell=(.76, .90), inner=2, inner_size=.90, up=.55, aspect=1., spread=.12, cap=1.12, roll=.45, inner_r=.55, inner_lo=.97, shade=None):
+    """树冠：团块表面铺满半米大的花球，每个花球三张片子像三脚架一样围着朝外的轴，共用一个球心法线。
     轮廓由花瓣的裁切边决定；明暗交界顺着花球走。budget 是叶片总面数，自动反推疏密。"""
     seed = int(rng.integers(1 << 30))
     per = 3
@@ -484,11 +499,11 @@ def foliage(m, crown, mat, rng, pick, size, budget, bottom=.6, tilt=.32, bury=.6
     lo_, hi_ = size * .35, size * 2.5
     for _ in range(9):
         gap = (lo_ * hi_) ** .5
-        if len(puff_sites(seed, crown, gap, bottom, bury, shell)) > want:
+        if len(puff_sites(seed, crown, gap, bottom, bury, shell, shade)) > want:
             lo_ = gap
         else:
             hi_ = gap
-    sites = puff_sites(seed, crown, hi_, bottom, bury, shell)
+    sites = puff_sites(seed, crown, hi_, bottom, bury, shell, shade)
     S3 = np.array([1, 1, crown.sq])
     P = np.array([p for _, p, _ in sites]); D = np.array([d for _, _, d in sites])
     ND = unit(D / S3) if crown.sq < .8 else D
@@ -506,9 +521,9 @@ def foliage(m, crown, mat, rng, pick, size, budget, bottom=.6, tilt=.32, bury=.6
                 u = np.cross(n_, e1)
             u = unit(u)
             return u * np.cos(a) + np.cross(n_, u) * np.sin(a)
-        for j in range(3):          # 三张互相垂直的片子围着朝外的轴撑开：从哪边看都至少有一张摊着，正面看没有一张是侧立的
+        for j in range(3):          # 和朝外的轴夹 40 度：正面看三张都摊着，要偏开 50 度才会有一张侧立，那时它已经被邻球挡住
             t = np.cos(ph + j * TAU / 3) * e1 + np.sin(ph + j * TAU / 3) * e2
-            n_ = unit(nd * .62 + t * .78 + rng.normal(0, tilt * .4, 3))
+            n_ = unit(nd * .76 + t * .65 + rng.normal(0, tilt * .4, 3))
             s = size * cap * rng.uniform(.90, 1.10)
             cards.put(p + (nd * rng.uniform(-.02, .10) + t * rng.normal(0, spread)) * size, n_, turn(UP * up + nd * (1 - up), n_, rng.normal(0, roll)), s, s * aspect, cell(), k, q, rnd, flip=rng.random() < .5, fold=.12 * rng.choice([-1, 1]))
     for k in big:
@@ -516,7 +531,7 @@ def foliage(m, crown, mat, rng, pick, size, budget, bottom=.6, tilt=.32, bury=.6
             a = np.pi * j / max(inner, 1) + k * 1.3
             d = np.array([np.cos(a), np.sin(a), .35])
             s = crown.r[k] * inner_size
-            cards.put(crown.c[k] - UP * crown.r[k] * .05, d, UP + rng.normal(0, .2, 3), s, s * max(crown.sq, .55), pick(rng, 'in', 0, .2), k, crown.c[k] - UP * crown.r[k] * .3, rng.random(), lo=crown.lo if inner_lo is None else inner_lo)
+            cards.put(crown.c[k] + UP * crown.r[k] * .22 * crown.sq, d, UP + rng.normal(0, .2, 3), s, s * max(crown.sq, .55), pick(rng, 'in', 0, .2), k, crown.c[k] - UP * crown.r[k] * .3, rng.random(), lo=crown.lo if inner_lo is None else inner_lo)
     cards.mesh(m, crown, mat)
 
 
@@ -633,7 +648,7 @@ def umbrella(rng, rings, sats=(0, 0, 0, 0), jit=.07, lean=(0, 0), lean_z=2., zji
 def tree(name, H, D, trunk, tr, rings, sats, mat, strip, pick, size, limb_ring=0, limb_n=4, seed=0, lo=.7, budget=4600, inner=2, bottom=.6, sq=1., sprig=None,
          tw=2, wob=.045, flare=1., fork=(.62, .95), bias=.28, whole=.45, flat=.72, puff=.55, sprig_len=1.05, sprig_w=.52, sprig_p=.5, end_up=(-.05, .4, 1.), far_size=2.25, step=1., bits=0, bitcells=None, tilt=.32,
          roll=.45, lean=(0, 0), jit=.07, shell=(.76, .90), trunk_rings=13, limb_up=.45, bury=.66, own=2.2, droop=0., stiff=1., tw_r=.010, pw=.5, limb_start=.95, sub_levels=(1,), trs=.66, ridge=.05, aspect=1., cyc=.9, wraps=2,
-         far_aspect=None, inner_size=1.02, reach=(.55, .84), up=.55, limb_n1=11, limb_n2=8, segs=3, zjit=.055):
+         far_aspect=None, inner_size=.90, reach=(.55, .84), up=.55, limb_n1=11, limb_n2=8, segs=3, zjit=.055, clear=(.70, 2.2)):
     """一棵树：团块 → 骨架 → 枝干网格 → 细枝 → 叶簇 → 远看简模。最后微调到规定的高和冠径。"""
     rng = np.random.default_rng(seed_of(name) + seed)
     c, r, kind = umbrella(rng, rings, sats, jit, lean, zjit=zjit)
@@ -678,11 +693,13 @@ def tree(name, H, D, trunk, tr, rings, sats, mat, strip, pick, size, limb_ring=0
             s = w0 * rng.uniform(.88, 1.18)
             q = P[i] + unit(o[i] * .7 + UP * .45 + rng.normal(0, .45, 3)) * (R[i] + s * .20)
             a0, rnd = rng.uniform(0, np.pi), rng.random()
-            for j in range(2):
-                a = a0 + j * np.pi / 2
-                cd.put(q, np.array([np.cos(a), np.sin(a), rng.normal(0, .3)]), UP + rng.normal(0, .3, 3), s, s, bitcells[0][rng.integers(len(bitcells[0]))], crown.near(P[i]), P[i], rnd, flip=rng.random() < .5, fold=.15)
+            ax = unit(o[i] * .8 - UP * .5); e1 = unit(np.cross(ax, [.31, .17, 1.])); e2 = np.cross(ax, e1)      # 朝外朝下，人站在树下看得到正面
+            for j in range(3):
+                a = a0 + j * TAU / 3
+                cd.put(q, ax * .76 + (e1 * np.cos(a) + e2 * np.sin(a)) * .65, UP + rng.normal(0, .3, 3), s, s, bitcells[0][rng.integers(len(bitcells[0]))], crown.near(P[i]), P[i], rnd, flip=rng.random() < .5, fold=.15)
         cd.mesh(m, crown, mat)
-    foliage(m, crown, mat, rng, pick, size, min(budget - m.tris(mat), CAP - m.tris()), inner=inner, bottom=bottom, tilt=tilt, roll=roll, shell=shell, bury=bury, aspect=aspect, inner_size=inner_size, up=up)
+    foliage(m, crown, mat, rng, pick, size, min(budget - m.tris(mat), CAP - m.tris()), inner=inner, bottom=bottom, tilt=tilt, roll=roll, shell=shell, bury=bury, aspect=aspect, inner_size=inner_size, up=up,
+            shade=limb_shade(bones, size, *clear) if clear else None)
     f = Mesh()
     far_bones(f, bones, strip, crown, trunk_n=5, join=True)
     far_foliage(f, crown, mat, rng, pick, 298 - f.tris(), far_size, aspect if far_aspect is None else far_aspect)
@@ -768,7 +785,7 @@ def post(m, P, r, kind, G, A, sides=6, cap=True):
 
 
 def sakura_big():
-    k = dict(SK, size=.80, bits=44, bitcells=(SKA + SKB, .48), budget=4550, inner=1, sprig_p=.45, tw=1, sprig_len=1.0, sprig_w=.50, pick=pick_sakura(.0), limb_n1=10, limb_n2=6, segs=2)
+    k = dict(SK, size=.80, bits=44, bitcells=(SKA + SKB, .48), budget=4550, inner=1, sprig_p=.45, tw=1, sprig_len=1.0, sprig_w=.50, pick=pick_sakura(.0), limb_n1=10, limb_n2=6, segs=2, clear=(.25, .8))
     return tree('sakura_big', 11., 13., [(0, 0, 0), (.05, .0, .7), (.30, .05, 1.6), (.42, .0, 2.6), (.25, .15, 3.8), (.05, .15, 5.3), (.0, .0, 7.4)], .52,
                 [(10, 4.75, 4.75, 1.36, 6), (7, 3.50, 6.75, 1.42, 25), (4, 1.80, 8.60, 1.36, 5), (1, .0, 9.65, 1.15, 50)], (10, 5.8, 3.40, .64), limb_n=6, fork=(.30, .58),
                 flare=.95, trunk_rings=14, limb_up=.35, own=4., tw_r=.014, limb_start=1.1, wob=.055, zjit=.06, **k)
