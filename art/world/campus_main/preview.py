@@ -58,7 +58,7 @@ void main(){
  int kind=int(mt.para.x+0.5);vec4 t=texture(tex,vU);if(kind==2&&t.a<0.5)discard;
  vec3 n=normalize(vN);vec3 v=fr.eye.xyz-vP;float dist=length(v);v/=max(dist,1e-4);
  float nl=dot(n,fr.sun.xyz);float l=step(0.0,nl)*shad(vP,n*sign(nl+1e-5),kind==2&&vC.g>.02?.40:0.0);float ao=vC.r;float mode=fr.mode.x;vec3 c;
- if(mode>1.5&&mode<2.5){float k=.60+.40*max(nl,0.0)*l+.08*n.z;c=vec3(.95,.945,.94)*k*mix(.72,1.0,(ao-.55)/.45);if(kind==2)c*=mix(vec3(1),t.rgb,.12);fragColor=vec4(c,kind==3?.35:1.0);return;}
+ if(mode>1.5&&mode<2.5){if(kind==1&&mt.color.g>mt.color.r+.08){vec2 q=vP.xy;float s=sin(q.x*.31+1.7*sin(q.y*.17+.4))*sin(q.y*.36+1.3*sin(q.x*.21+2.0))+.5*sin(q.x*.83+q.y*.47)*sin(q.y*.71-q.x*.39);ao=min(1.0,ao/(.945+.055*clamp(s*1.4,-1.0,1.0)));}float k=.60+.40*max(nl,0.0)*l+.08*n.z;c=vec3(.95,.945,.94)*k*mix(.72,1.0,(ao-.55)/.45);if(kind==2)c*=mix(vec3(1),t.rgb,.12);fragColor=vec4(c,kind==3?.35:1.0);return;}
  if(mode<0.5){
   c=mix(mt.shade.rgb,mt.color.rgb,l)*t.rgb*ao;
   if(kind==7){float f=pow(1.0-max(v.z,0.0),3.0);c=mix(c,skyr(reflect(-v,vec3(0,0,1)),0.0),.18+.45*f);}
@@ -69,7 +69,7 @@ void main(){
   float g=1.0-exp(-max(dist-70.0,0.0)/fr.mode.z);c=mix(c,vec3(.78,.90,.975),g*(kind==8?.34:1.0));fragColor=vec4(c,a);return;}
  vec3 alb=mt.color.rgb*t.rgb,sh=mt.shade.rgb*t.rgb;c=(sh*vec3(.23,.27,.50)+alb*vec3(.10,.13,.22)*l*step(0.0,nl))*ao;
  int cnt=int(fr.mode.y+.5);vec3 e=vec3(0);
- for(int i=0;i<cnt;i++){vec4 a=texelFetch(lamps,ivec2(i,0),0);vec3 d=a.xyz-vP;float r=length(d);if(r>a.w)continue;vec4 b=texelFetch(lamps,ivec2(i,1),0);float k=1.0-r/a.w;k=k*k*(3.0-2.0*k);float w=dot(n,d/max(r,.01));if(kind==2)w=abs(w)*.5+.5;k*=smoothstep(-.05,.25,w)*.75+.25*step(-.05,w);k=floor(k*7.0+.5)/7.0*.35+k*.65;e+=b.rgb*k;}
+ for(int i=0;i<cnt;i++){vec4 a=texelFetch(lamps,ivec2(i,0),0);vec3 d=a.xyz-vP;float r=length(d);if(r>a.w)continue;vec4 b=texelFetch(lamps,ivec2(i,1),0);float k=1.0-r/a.w;k=k*k*(3.0-2.0*k);float w=dot(n,d/max(r,.01));if(kind==2)w=(abs(w)*.5+.5)*.6;k*=smoothstep(-.05,.25,w)*.75+.25*step(-.05,w);k=floor(k*7.0+.5)/7.0*.35+k*.65;e+=b.rgb*k;}
  c+=alb*(e*1.12/(vec3(1.0)+.52*e))*mix(.8,1.0,ao);
  float nt=mt.para.y;
  if(kind==4){float on=step(.42,vC.b);float gl=dot(t.rgb,vec3(.33));c=mix(c*1.05,t.rgb*mix(vec3(1.0,.80,.50),vec3(1.0,.90,.70),gl)*nt*.92,on);vec3 r=reflect(-v,n);c+=skyr(normalize(vec3(r.xy,abs(r.z)+.1)),1.0)*.16*(1.0-on);}

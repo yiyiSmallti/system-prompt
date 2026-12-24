@@ -61,7 +61,7 @@ def model(id, L, rng, v=0):
     elif id == 'sakura_young': cherry(g, L, rng, 4.0, 1.7, 4, 20, .72, .13, False)
     elif id.startswith('sakura'): cherry(g, L, rng, 6.7, 3.45, 5, 26, 1.02, .30, False)
     elif id.startswith('tree_green'): green_tree(g, L, rng, 7.0, 2.7, 24, 1.25, ('leaf0', 'leaf1') if id[-1] == 'a' else ('leaf1', 'leaf0'))
-    elif id == 'ginkgo': green_tree(g, L, rng, 7.2, 2.0, 24, 1.15, ('leaf0',), 'leaf')
+    elif id == 'ginkgo': green_tree(g, L, rng, 7.2, 2.0, 24, 1.15, ('leaf0',))
     elif id == 'pine': conifer(g, L, rng, 8.0, 1.9)
     elif id == 'hedge': g.box((-1, -.3, 0), (1, .3, .82), L.c('leaf_d'), bevel=.08); C = np.array([(x, y, z) for x in np.linspace(-.9, .9, 7) for y, z in ((-.3, .22), (-.3, .6), (.3, .22), (.3, .6), (-.15, .86), (.15, .86))]); N = np.array([(0, -.8 if z < .8 and y < 0 else .8 if z < .8 else 0, .6 if z < .8 else 1) for x, y, z in C], float); N /= np.linalg.norm(N, axis=1, keepdims=True); cards(g, C, N, .55, L.k('bush'), rng, .1, .25)
     elif id == 'bush_round': bush(g, L, rng, 0, 0, 0, .55, .95, 18)

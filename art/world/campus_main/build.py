@@ -33,10 +33,16 @@ def materials(tex):
         m = bpy.data.materials.new(n); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); o = t.nodes.new('ShaderNodeOutputMaterial'); s = t.nodes.new('ShaderNodeBsdfPrincipled'); i = t.nodes.new('ShaderNodeTexImage'); i.image = bpy.data.images.load(str(tex/d['tex']), check_existing=True); v = t.nodes.new('ShaderNodeVertexColor'); v.layer_name = 'Col'; r = t.nodes.new('ShaderNodeSeparateColor'); a, b = t.nodes.new('ShaderNodeMix'), t.nodes.new('ShaderNodeMix')
         for q in (a, b): q.data_type = 'RGBA'; q.blend_type = 'MULTIPLY'; q.inputs[0].default_value = 1
         h = d['color'].lstrip('#'); a.inputs[7].default_value = (*[(int(h[k:k+2], 16)/255)**2.2 for k in (0, 2, 4)], 1); l = t.links.new; l(i.outputs[0], a.inputs[6]); l(v.outputs[0], r.inputs[0]); l(a.outputs[2], b.inputs[6]); l(r.outputs[0], b.inputs[7]); l(b.outputs[2], s.inputs['Base Color']); s.inputs['Roughness'].default_value = .9; l(s.outputs[0], o.inputs[0]); m.diffuse_color = a.inputs[7].default_value
-        if d['kind'] == 'cutout': l(i.outputs[1], s.inputs['Alpha'])
         if d['kind'] == 'glass': s.inputs['Alpha'].default_value = d['alpha']
         out[n] = m
     return out
+
+
+def alpha(mats):
+    """透明通道等 FBX 导出完再接：接着贴图导出的话，本机的绝对路径会写进 FBX。"""
+    import textures
+    for n, d in textures.MATERIALS.items():
+        if d['kind'] == 'cutout': t = mats[n].node_tree; f = lambda k: next(q for q in t.nodes if q.type == k); t.links.new(f('TEX_IMAGE').outputs[1], f('BSDF_PRINCIPLED').inputs['Alpha'])
 
 
 def summary(objs):
@@ -64,7 +70,7 @@ def build(out=OUT, blend=True, rays=28, say=print):
     tick(f'网格 {sum(len(o.data.polygons) for o in vis)} 面'); cm = {k: mats[k] for k in ('M_Concrete',)}; cf = lambda T: dict(P=np.concatenate(T), N=np.zeros((sum(map(len, T)), 3, 3)), U=np.zeros((sum(map(len, T)), 3, 2)), M=np.full(sum(map(len, T)), 'M_Concrete', dtype=object)); cs = [bake.mesh('C_static', cf(col.T), cm, uv=False, color=False)]+[bake.mesh(n, cf(T), cm, uv=False, color=False) for n, T in sorted(col.named.items())]
     ff = flatten(far.build(L)); ff = with_ao(ff, bake.ao(ff, None, 16, 5.0)); fo = [bake.mesh('F_campus_main', ff, mats)]; exp = {'': summary(vis), '_col': summary(cs), '_far': summary(fo)}; tick('碰撞和简模')
     for s, o in (('', vis), ('_col', cs), ('_far', fo)): root = bake.export(out/f'{KEY}{s}.fbx', KEY+s, o); root.hide_viewport = s != ''; [setattr(q, 'hide_viewport', s != '') for q in o]
-    tick('FBX'); lay.save(out/'layout.json'); (out/'materials.json').write_text('{\n'+',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in textures.MATERIALS.items())+'\n}\n', encoding='utf-8')
+    alpha(mats); tick('FBX'); lay.save(out/'layout.json'); (out/'materials.json').write_text('{\n'+',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in textures.MATERIALS.items())+'\n}\n', encoding='utf-8')
     if blend: bpy.ops.wm.save_as_mainfile(filepath=str(HERE/f'{KEY}.blend'), compress=True, relative_remap=True); tick(f'.blend {(HERE/f"{KEY}.blend").stat().st_size/1e6:.1f} MB')
     return dict(L=L, F=F, anim=anim, lay=lay, expect=exp, count=count, far=ff, tex=tex, col=col)
 

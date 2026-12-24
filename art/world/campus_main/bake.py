@@ -44,16 +44,16 @@ def _solid(F): M = F['M'].astype(str); return ~np.isin(M, ['M_Cut', 'M_Glass', '
 
 
 def tree(F, small=0.0):
-    """遮挡体。small > 0 时，对角线比它短的独立小件（外机、壁灯、电表、花盆）不算进去。"""
+    """遮挡体。small > 0 时，对角线比它短的独立小件（外机、壁灯、电表、花盆）和细长件（水管、栏杆）不算进去。"""
     S = F['P'][_solid(F)]
     if small:
-        n = len(S); _, v = np.unique(np.round(S.reshape(-1, 3)*1000).astype(np.int64), axis=0, return_inverse=True); v = v.reshape(n, 3); m = v.max()+1; k, c = connected_components(coo_matrix((np.ones(n*2), (np.concatenate([v[:, 0], v[:, 1]]), np.concatenate([v[:, 1], v[:, 2]]))), (m, m)), directed=False); c = c[v[:, 0]]; lo, hi = np.full((k, 3), 1e9), np.full((k, 3), -1e9); np.minimum.at(lo, c, S.min(1)); np.maximum.at(hi, c, S.max(1)); S = S[(np.linalg.norm(hi-lo, axis=1) > small)[c]]
+        n = len(S); _, v = np.unique(np.round(S.reshape(-1, 3)*1000).astype(np.int64), axis=0, return_inverse=True); v = v.reshape(n, 3); m = v.max()+1; k, c = connected_components(coo_matrix((np.ones(n*2), (np.concatenate([v[:, 0], v[:, 1]]), np.concatenate([v[:, 1], v[:, 2]]))), (m, m)), directed=False); c = c[v[:, 0]]; lo, hi = np.full((k, 3), 1e9), np.full((k, 3), -1e9); np.minimum.at(lo, c, S.min(1)); np.maximum.at(hi, c, S.max(1)); S = S[((np.linalg.norm(hi-lo, axis=1) > small) & (np.sort(hi-lo, axis=1)[:, 1] > .3))[c]]
     S = S.reshape(-1, 3); return BVHTree.FromPolygons(S.tolist(), np.arange(len(S)).reshape(-1, 3).tolist(), all_triangles=True)
 
 
 def lift(F):
-    """采样点离开表面多远。大墙面和地面抬高 22 厘米，窗台、外机、水管、路沿这些贴着的小件就不会在整面墙上摊出一块块脏影。"""
-    P = F['P']; ln = np.linalg.norm(P[:, [1, 2, 0]]-P, axis=2).max(1); ar = np.linalg.norm(np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]), axis=1)/2; return np.where(_solid(F) & (ln > .9) & (ar > .09), .22, .012)[:, None]
+    """采样点离开表面多远。大墙面和地面抬高 22 厘米，窗台、外机、水管、路沿这些贴着的小件就不会在整面墙上摊出一块块脏影；混凝土墙同一面上的碎面也一起抬，免得一块深一块浅。"""
+    P = F['P']; ln = np.linalg.norm(P[:, [1, 2, 0]]-P, axis=2).max(1); ar = np.linalg.norm(np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]), axis=1)/2; big = _solid(F) & (ln > .9) & (ar > .09); i = np.nonzero(F['M'].astype(str) == 'M_Concrete')[0]; n = np.cross(P[i, 1]-P[i, 0], P[i, 2]-P[i, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); _, k = np.unique(np.concatenate([np.round(n*20), np.round((P[i, 0]*n).sum(1)*50)[:, None]], 1), axis=0, return_inverse=True); k = k.ravel(); big[i] |= np.bincount(k, ar[i])[k] > 6; return np.where(big, .22, .012)[:, None]
 
 
 def refine(F, bv, limit, dist, rays=12, long=.8, thr=.06):

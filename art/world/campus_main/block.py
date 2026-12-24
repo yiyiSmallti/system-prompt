@@ -50,6 +50,7 @@ def south(g, col, L, rng, lamps, lay):
                 if s > 0 and f == 1 and k == 6: lit = .9
                 if s < 0 and f == 0 and k == 5: infirmary(w, g, col, L, a, z, lamps, lay); continue
                 cell(w, a, b, z+.98, z+h, L.conc, (c, 1.86, z+.98, z+3.10)); w.quads([[(a, z, 0), (b, z, 0), (b, z+.98, 0), (a, z+.98, 0)]], mo if f else L.conc, zr=(z, z+.98)); w.add(window(L, art), shift(c, z+.98), b=lit)
+                if art == 'class5': w.box((c-1.02, z+.23, -.01), (c+1.02, z+.77, .05), L.c('white'), bevel=.015, skip='z'); picture(w, L.p('plate_2c'), c, z+.50, .054, 1.92, .46)      # 班牌
                 if f and (k+f*3+(s > 0)) % 4 == 1: w.add(ac_unit(L), shift(c+.9, z+.12, .06), keep=None)
                 elif f and (k*5+f*7+s) % 9 == 0:                      # 窗台上的花盆
                     for q in (-.5, -.1, .35): w.lathe([(.07, 0), (.095, .13), (.085, .13)], (c+q, z+.98, .04), 7, L.c('terra'), axis=1); u = Geo(); bush(u, L, rng, 0, 0, 0, .13, 1.0, 5, ('flora',)); m = np.eye(4); m[:3, :3] = [[1, 0, 0], [0, 0, 1], [0, -1, 0]]; m[:3, 3] = (c+q, z+1.13, .04); w.add(u, m)
@@ -104,10 +105,13 @@ def center(g, col, L, rng, lamps, lay):
 
 
 def shelf(g, L, x, y0, y1, z, h=1.78):
-    """鞋柜：两面都是柜门。"""
-    p = L.p('lockers'); g.box((x-.24, y0, z), (x+.24, y1, z+h), L.c('alu'), bevel=.012, skip='zxX'); g.box((x-.27, y0-.03, z+h), (x+.27, y1+.03, z+h+.05), L.c('wood'), bevel=.012); l = y1-y0; W = l/1.5; a = p.sub(0, 0, .5, 1)
+    """鞋柜：两面都是一扇扇凸出来的小柜门，门缝是真的缝。"""
+    g.box((x-.24, y0, z), (x+.24, y1, z+h), L.c('alu'), bevel=.012, skip='zxX'); g.box((x-.27, y0-.03, z+h), (x+.27, y1+.03, z+h+.05), L.c('wood'), bevel=.012); l = y1-y0; nc, nr, lo, hi = round(l/.262), 5, .08, h-.02; cw, ch = l/nc, (hi-lo)/nr; r = np.random.default_rng(round(abs(x)*100)+(x > 0)); X, Y = (q.ravel() for q in np.meshgrid(np.arange(nc), np.arange(nr))); at = lambda a, b, c: np.stack([a, b, np.full(len(a), c)], 1)
     for s in (-1, 1):
-        w = Geo(up=1); w.quads([[(-l/2, .08, 0), (-l/2+W, .08, 0), (-l/2+W, h-.02, 0), (-l/2, h-.02, 0)]], p); w.quads([[(-l/2+W, .08, 0), (l/2, .08, 0), (l/2, h-.02, 0), (-l/2+W, h-.02, 0)]], a); w.quads([[(-l/2, 0, 0), (l/2, 0, 0), (l/2, .08, 0), (-l/2, .08, 0)]], L.c('steel_d')); g.add(w, wall((x+s*.24, (y0+y1)/2, z), (s, 0)))
+        w = Geo(up=1); w.quads([[(-l/2, lo, 0), (l/2, lo, 0), (l/2, hi, 0), (-l/2, hi, 0)]], L.c('steel_d')); w.quads([[(-l/2, 0, 0), (l/2, 0, 0), (l/2, lo, 0), (-l/2, lo, 0)]], L.c('steel_d')); a, b = -l/2+cw*X+.006, lo+ch*Y+.006; c, e = a+cw-.012, b+ch-.012
+        O = [at(a, b, 0), at(c, b, 0), at(c, e, 0), at(a, e, 0)]; I = [at(a+.009, b+.009, .018), at(c-.009, b+.009, .018), at(c-.009, e-.009, .018), at(a+.009, e-.009, .018)]; v = r.choice(4, len(X), p=(.70, .11, .10, .09))
+        for k in range(4): n = (k+1) % 4; w.quads(np.stack([O[k], O[n], I[n], I[k]], 1), L.c('alu')); m = v == k; w.quads(np.stack([q[m] for q in I], 1), L.p(f'lk{k}'))
+        g.add(w, wall((x+s*.24, (y0+y1)/2, z), (s, 0)))
 
 
 def genkan(g, col, L, rng, lamps, lay):
@@ -122,7 +126,7 @@ def genkan(g, col, L, rng, lamps, lay):
         r = [(a, lo), (b, lo), (b, 2.75), (a, 2.75)]; w.rim(r, -.14, 0, tr, inward=True); w.poly(r, -.14, L.w(art), pic=(a, lo, b, 2.75), b=.99); w.sweep([(p[0], p[1], 0) for p in r], (0, 0, 1), [(.05, 0), (.05, .03), (-.05, .03), (-.05, -.13)], al, closed=True)
     for s in (-1, 1): w.box((min(s*.02, s*.94), .04, -.14), (max(s*.02, s*.94), .10, -.08), al, skip='z'); w.box((min(s*.02, s*.94), 2.12, -.14), (max(s*.02, s*.94), 2.2, -.08), al, skip='z'); w.box((min(s*.02, s*.08), .04, -.14), (max(s*.02, s*.08), 2.2, -.08), al, skip='z'); w.box((min(s*.88, s*.94), .04, -.14), (max(s*.88, s*.94), 2.2, -.08), al, skip='z'); w.box((min(s*.13, s*.17), .75, -.075), (max(s*.13, s*.17), 1.35, -.035), L.c('steel'), bevel=.012); [w.box((min(s*.135, s*.165), q, -.145), (max(s*.135, s*.165), q+.03, -.06), L.c('steel'), skip='zZ') for q in (.82, 1.25)]; w.box((min(s*.08, s*.88), .10, -.135), (max(s*.08, s*.88), .55, -.10), L.c('wood'), skip='z')
     for x in (-3.8, -2.7, 2.7, 3.8): w.box((x-.025, .5, -.14), (x+.025, 2.75, -.06), al, skip='zyY')
-    w.box((-1.08, -.03, -.16), (1.08, .03, .12), L.c('steel_d'), bevel=.01, skip='zy'); w.box((-.62, 2.30, -.142), (.62, 2.64, .06), L.c('navy'), bevel=.015, skip='z'); picture(w, L.g('entr'), 0, 2.47, .064, .72, .29, b=.99); w.box((5.12, 1.12, 0), (5.72, 1.92, .03), L.c('oak'), skip='z'); picture(w, L.p('roster'), 5.42, 1.52, .035, .54, .74); w.box((-5.72, 1.12, 0), (-5.12, 1.92, .03), L.c('oak'), skip='z'); picture(w, L.p('note0'), -5.42, 1.52, .035, .54, .74); w.lathe([(.17, 0), (.17, .04), (.15, .05), (.15, .03), (0, .03)], (0, 2.90, 0), 18, L.c('white'), axis=2); w.bar((0, 2.90, .035), (0, 3.02, .035), .014, L.c('dark')); w.bar((0, 2.90, .035), (.07, 2.86, .035), .016, L.c('dark')); g.add(w, wall((0, yb, z), (0, -1)))
+    w.box((-1.08, -.03, -.16), (1.08, .03, .12), L.c('steel_d'), bevel=.01, skip='zy'); w.box((-.62, 2.30, -.142), (.62, 2.64, .06), L.c('navy'), bevel=.015, skip='z'); picture(w, L.g('entr'), 0, 2.47, .064, .72, .29, b=.99); w.box((5.12, 1.12, 0), (5.72, 1.92, .03), L.c('oak'), skip='z'); picture(w, L.p('roster'), 5.42, 1.52, .035, .54, .74); w.box((-5.72, 1.12, 0), (-5.12, 1.92, .03), L.c('oak'), skip='z'); picture(w, L.p('note0'), -5.42, 1.52, .035, .54, .74); w.lathe([(.18, 0), (.18, .04), (.155, .05), (.155, .032)], (1.275, 2.22, 0), 20, L.c('navy'), axis=2); w.lathe([(.156, .032), (0, .032)], (1.275, 2.22, 0), 20, L.c('white'), axis=2); w.bar((1.275, 2.22, .038), (1.275, 2.34, .038), .014, L.c('dark'), h=.006); w.bar((1.275, 2.22, .042), (1.345, 2.18, .042), .018, L.c('dark'), h=.006); [w.bar((1.275+.118*math.sin(t), 2.22+.118*math.cos(t), .035), (1.275+.142*math.sin(t), 2.22+.142*math.cos(t), .035), .012, L.c('navy'), h=.004) for t in np.arange(12)*TAU/12]; g.add(w, wall((0, yb, z), (0, -1)))
     g.box((-1.1, yb-1.25, z), (1.1, yb-.2, z+.018), L.c('green_d'), bevel=.008, skip='z')
     # 门厅前沿的玻璃隔断：门扇都推到了两头
     for x in (-5.9, -4.3, 4.3, 5.9): g.box((x-.045, YF+.32, z), (x+.045, YF+.42, zc), al, skip='zZ')
@@ -166,7 +170,7 @@ def north(g, col, L, rng, lamps, lay):
             if door:
                 o = -(-42.65) if i == 0 else xc; cell(w, xa, xb, z, z+h, L.conc, (o, .55, z, z+2.15)); r = [(o-.55, z), (o+.55, z), (o+.55, z+2.15), (o-.55, z+2.15)]; w.rim(r, -.15, 0, tr, inward=True); w.box((o-.53, z+.02, -.15), (o+.53, z+2.12, -.09), L.c('sky_d' if i else 'cream'), bevel=.012, skip='z'); w.box((o-.17, z+1.3, -.09), (o+.17, z+1.8, -.082), L.c('alu'), skip='z'); w.quad((o-.14, z+1.33, -.078), (o+.14, z+1.33, -.078), (o+.14, z+1.77, -.078), (o-.14, z+1.77, -.078), L.w('frost'), b=.9); w.cbox((o+.40, z+1.02, -.06), (.12, .03, .05), L.c('steel'), bevel=.008); w.box((o-.62, z-.02, -.15), (o+.62, z+.02, .14), L.c('steel_d'), skip='z')
                 if i == 0: w.box((o-.42, z+2.28, 0), (o+.42, z+2.58, .10), L.c('green_d'), bevel=.012, skip='z'); picture(w, L.g('exit'), o, z+2.43, .105, .76, .25, b=.99)
-                else: w.box((o-.9, z+2.45, 0), (o+.9, z+2.52, .8), L.c('alu'), bevel=.015, skip='z'); picture(w, L.p('plate_no'), o+1.25, z+1.6, .012, .86, .2)
+                else: w.box((o-.9, z+2.45, 0), (o+.9, z+2.52, .8), L.c('alu'), bevel=.015, skip='z'); picture(w, L.p('plate_no'), o+1.30, z+1.6, .014, .86, .2, L.c('red'), .018, .008)
                 continue
             if f == 0 and i % 4 == 1: cell(w, xa, xb, z, z+h, L.conc, (xc, 1.0, z+1.9, z+2.6)); w.add(window(L, 'frost', 2.0, .7, 2, 0, .16, False), shift(xc, z+1.9), b=cor[k]); continue
             cell(w, xa, xb, z, z+h, L.conc, (xc, 1.72, z+1.12, z+2.40)); w.add(window(L, f'corr{(i+f) % 3}', 3.44, 1.28, 4, 0, .18, False), shift(xc, z+1.12), b=cor[k])
@@ -188,7 +192,7 @@ def north(g, col, L, rng, lamps, lay):
     # 后墙根：气瓶笼、灭火器箱、梯子
     x, y = 32.8, Y1+.75; g.box((x-1.1, Y1+.05, 0), (x+1.1, y+.45, G0+.08), L.c('conc_d'), bevel=.02, skip='z'); [g.cyl((x-.7+.47*i, y-.1, G0+.08), .17, 1.25, 12, L.c(('steel', 'sky_d', 'steel', 'red')[i]), bevel=.05) for i in range(4)]; [g.box((x+sx*1.05-.03, y+.38, G0+.08), (x+sx*1.05+.03, y+.44, 1.9), L.c('green_d')) for sx in (-1, 0, 1)]
     from ground import mesh_panel
-    mesh_panel(g, L, (x-1.05, y+.41, G0+.1), (x+1.05, y+.41, G0+.1), 1.65); [mesh_panel(g, L, (x+s*1.05, Y1+.06, G0+.1), (x+s*1.05, y+.41, G0+.1), 1.65) for s in (-1, 1)]; col.box((x-1.15, Y1, 0), (x+1.15, y+.5, 2)); lay.prop('boxes', 21.0, Y1+.75, 0); lay.prop('crates', 19.7, Y1+.7, 12); lay.prop('bins', -5.6, Y1+.6, 0); lay.prop('bins', -4.2, Y1+.6, 0); lay.stand((-5.0, 58.4), 180, 'work', 'staff'); lay.stand((24.0, 59.2), 100, 'phone', 'student')
+    mesh_panel(g, L, (x-1.05, y+.41, G0+.1), (x+1.05, y+.41, G0+.1), 1.65); [mesh_panel(g, L, (x+s*1.05, Y1+.06, G0+.1), (x+s*1.05, y+.41, G0+.1), 1.65) for s in (-1, 1)]; col.box((x-1.15, Y1, 0), (x+1.15, y+.5, 2)); lay.prop('boxes', 22.5, Y1+.75, 0); lay.prop('crates', 23.9, Y1+.7, 12); lay.prop('bins', -5.6, Y1+.6, 0); lay.prop('bins', -4.2, Y1+.6, 0); lay.stand((-5.0, 58.4), 180, 'work', 'staff'); lay.stand((24.0, 59.2), 100, 'phone', 'student')
     # 天花坪的挑板收边在 bands 里；逃生梯
     escape(g, col, L, lay)
 

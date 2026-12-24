@@ -379,13 +379,28 @@ def oak_door(w, h, rng, arch_top=False):
     return im.resize((w, h), Image.LANCZOS)
 
 
-def lockers(w, h, rng, cols=6, rows=5):
-    s = 2; W, H = w*s, h*s; im = Image.new('RGB', (W, H), hexc('#B9C6D2')); d = ImageDraw.Draw(im)
-    for i in range(cols):
-        for j in range(rows):
-            x0, y0, x1, y1 = W*i/cols+5, H*j/rows+5, W*(i+1)/cols-5, H*(j+1)/rows-5; c = shade('#E9EFF2', rng.uniform(.97, 1.02)); d.rectangle((x0, y0, x1, y1), fill=c); d.line((x0, y0+3, x1, y0+3), fill=(255, 255, 255), width=5); d.line((x0, y1-2, x1, y1-2), fill=hexc('#9FB0C0'), width=5)
-            d.rectangle((x0+(x1-x0)*.24, y0+(y1-y0)*.16, x0+(x1-x0)*.76, y0+(y1-y0)*.36), fill=(255, 255, 255)); d.rounded_rectangle((x0+(x1-x0)*.36, y0+(y1-y0)*.56, x0+(x1-x0)*.64, y0+(y1-y0)*.68), 6, fill=hexc('#8FA3B5'))
-            if rng.random() < .16: d.ellipse((x0+(x1-x0)*.66, y0+(y1-y0)*.7, x0+(x1-x0)*.9, y0+(y1-y0)*.7+(x1-x0)*.24), fill=hexc(('#F29DB8', '#6FA3D6', '#F2C14E')[rng.integers(3)]))
+def locker_door(w, h, kind):
+    """一扇鞋柜门：透气缝、插纸的名牌框、凹进去的拉手；kind 1 到 3 贴着不同的小贴纸。"""
+    s = 4; W, H = w*s, h*s; y = np.linspace(0, 1, H)[:, None, None]; im = to_img(np.broadcast_to(np.clip(rgb('#EEF3F6')*(1.03-.09*y), 0, 1), (H, W, 3)).copy()); d = ImageDraw.Draw(im); box = lambda a, b, c, e: (W*a, H*b, W*c, H*e)
+    for i in range(3): q = .085+.05*i; d.rounded_rectangle(box(.28, q, .72, q+.024), 5, fill=hexc('#93A6B8')); d.line((W*.29, H*(q+.027), W*.71, H*(q+.027)), fill=(255, 255, 255), width=3)
+    d.rounded_rectangle(box(.20, .285, .80, .485), 10, fill=hexc('#B4C2CF')); d.rectangle(box(.235, .305, .765, .465), fill=hexc('#FFFDF6')); d.rectangle(box(.235, .305, .765, .325), fill=hexc('#DDE3E4'))
+    for i, (a, b) in enumerate(((.29, (.60, .70, .54, .66)[kind]), (.29, (.48, .52, .62, .50)[kind]))): d.line((W*a, H*(.37+.05*i), W*b, H*(.37+.05*i)), fill=hexc('#7C8AA6'), width=6 if i == 0 else 4)
+    d.rounded_rectangle(box(.33, .61, .67, .735), 22, fill=hexc('#7F93A8')); d.rounded_rectangle(box(.35, .645, .65, .73), 16, fill=hexc('#A9BAC9')); d.arc(box(.33, .61, .67, .745), 20, 160, fill=(255, 255, 255), width=4)
+    if kind == 1:
+        for i in range(5): d.polygon(petal_pts(W*.78, H*.86, W*.13, -math.pi/2+i*math.tau/5, .85), fill=hexc('#F29DB8'))
+        d.ellipse(box(.75, .838, .81, .882), fill=hexc('#F4C95A'))
+    if kind == 2: d.polygon([(W*.22+W*.12*(1 if k % 2 == 0 else .45)*math.sin(k*math.pi/5), H*.86-W*.12*(1 if k % 2 == 0 else .45)*math.cos(k*math.pi/5)) for k in range(10)], fill=hexc('#6FA3D6'))
+    if kind == 3: d.rectangle(box(.64, .79, .90, .95), fill=hexc('#F7D774')); d.line((W*.68, H*.85, W*.86, H*.85), fill=hexc('#A9853A'), width=4); d.line((W*.68, H*.89, W*.80, H*.89), fill=hexc('#A9853A'), width=4)
+    return im.resize((w, h), Image.LANCZOS)
+
+
+def bark(w, h, k):
+    """樱花树皮：左边是沟、右边是棱，横着一道道浅色皮孔；上下两头留素边，怎么翻转都接得上。"""
+    s = 3; W, H = w*s, h*s; rng = np.random.default_rng(70+k); x = np.linspace(0, 1, W)[None, :, None]; pt = np.stack([patches(H, W, 5, 3, rng, 3)]*3, 2)-.5; fade = np.clip(np.minimum(np.arange(H), np.arange(H)[::-1])/(H*.12), 0, 1)[:, None, None]
+    a = rgb('#5A4146')*(1-smooth(x, 0, .55))+rgb('#7E5D55')*smooth(x, 0, .55); a = a+(rgb('#9A7566')-a)*smooth(x, .62, 1)*.75; im = to_img(np.clip(a*(1+pt*.16*fade), 0, 1)*np.ones((H, W, 1))); d = ImageDraw.Draw(im)
+    for _ in range(15):
+        y, x0, l = H*rng.uniform(.07, .93), W*rng.uniform(.10, .85), W*rng.uniform(.10, .34); t = H*rng.uniform(.004, .009); d.rounded_rectangle((x0, y-t, min(W, x0+l), y+t*1.8), 5, fill=hexc('#4E383E')); d.rounded_rectangle((x0, y-t*1.6, min(W, x0+l), y+t*.8), 5, fill=hexc(('#B08C78', '#A47F6E', '#BD9A85')[int(rng.integers(3))]))
+    for _ in range(4): y0, x0 = H*rng.uniform(.08, .55), W*rng.uniform(.08, .5); y1 = y0+H*rng.uniform(.14, .34); d.line([(x0+W*.03*math.sin(q*5), y0+(y1-y0)*q) for q in np.linspace(0, 1, 9)], fill=hexc('#503A40'), width=int(W*.022))
     return im.resize((w, h), Image.LANCZOS)
 
 
@@ -435,7 +450,7 @@ def tex_paint(rng):
         c = rgb(PAL[n]); g = c*(1.045-.12*y**1.4)+np.array([.0, .0, .012])*y; pal[(i//per)*ch:(i//per+1)*ch, (i % per)*cw:(i % per+1)*cw] = g
     at.im.paste(to_img(np.clip(pal, 0, 1)).convert('RGBA'), (0, 0)); at.y0 = rows*ch
     cells = {n: ((i % per+.3)/per, 1-((i//per+1)*ch-8)/2048, (i % per+.7)/per, 1-((i//per)*ch+8)/2048) for i, n in enumerate(names)}
-    at.strip('plank', to_img(planks(W, 120, rng, 32, '#C79869'))); at.strip('plank_w', to_img(planks(W, 96, rng, 40, '#F4EFE6', .74))); at.strip('board', to_img(planks(W, 88, rng, 4, '#D2A878', vertical=False)))
+    at.strip('plank', to_img(planks(W, 120, rng, 32, '#C79869'))); at.strip('plank_w', to_img(planks(W, 96, rng, 40, '#F4EFE6', .74)))
     at.strip('brick', to_img(blocks(144, W, 8, rng, 36, 46, '#E5D2C2', ['#C8846B', '#BE765E', '#D29178', '#B66D58'], [4, 3, 3, 2], joint=2.0, hi=.05, lo=.1, tone=.04, round_=2)))
     at.strip('mosaic', to_img(blocks(96, W, 6, rng, 32, 36, '#F6F3EE', ['#B9CEDF', '#A9C2D8', '#C8DAE7', '#9FBBD4'], [4, 3, 3, 2], joint=1.8, hi=.05, lo=.06, tone=.02, round_=2)))
     sm = np.ones((90, W, 3))*rgb('#8FA5C2'); x = np.arange(W)+.5; q = x % 64; sm *= (1-.28*smooth(4-np.abs(q-32), 0, 2)+.10*smooth(3-np.abs(q-38), 0, 1.5))[None, :, None]; at.strip('seam', to_img(sm))
@@ -445,7 +460,7 @@ def tex_paint(rng):
           poster(156, 218, '#FFF3D6', '美术部', '墙绘征集中', _a_paint, '#8A5A24', '带上你的画笔'), poster(156, 218, '#E4F4DA', '园艺部', '温室开放日', _a_leaf, '#3B6E3A', '周五放学后'), poster(156, 218, '#FBE9DD', '图书委员', '每周一本好书', _a_book, '#8E3F18', '招募新委员'),
           poster(156, 218, '#FFEBD0', '篮球部', '来打球吧', _a_ball, '#8A4418', '体育馆'), poster(156, 218, '#E8EDF2', '摄影部', '樱花季作品展', _a_cam, '#38445C', '一楼走廊'), poster(156, 218, '#DCEFFB', '静水流深', '潜川学园', _a_whale, '#2F4F8A', '校训'), poster(156, 218, '#FFF0F4', '樱花祭', '4月11日 中庭', _a_sak, '#B23A66', '全校参加')]
     for i, p in enumerate(ps): at.add(f'poster{i}', p.resize((130, 182), Image.LANCZOS))
-    for i, p in enumerate(nw): at.add(f'note{i}', p.resize((118, 160), Image.LANCZOS))
+    for i in (0, 3): at.add(f'note{i}', nw[i].resize((118, 160), Image.LANCZOS))
     B = [ps[i] for i in range(10)]
     at.add('board_a', board_papers(500, 212, rng, [(.02, .06, .135, B[0]), (.17, .05, .135, B[1]), (.325, .07, .13, B[2]), (.02, .55, .11, nw[0]), (.15, .56, .11, nw[2]), (.28, .55, .11, nw[1]), (.475, .05, .2, B[9]), (.69, .07, .135, B[6]), (.845, .05, .135, B[3]), (.69, .56, .11, nw[3]), (.835, .55, .125, nw[0])]))
     at.add('board_b', board_papers(500, 212, rng, [(.02, .05, .2, nw[1]), (.235, .06, .135, B[5]), (.39, .05, .135, B[4]), (.545, .07, .135, B[7]), (.235, .57, .11, nw[2]), (.36, .56, .11, nw[3]), (.70, .05, .135, B[8]), (.85, .07, .135, B[2]), (.49, .56, .11, nw[0]), (.70, .56, .12, nw[1]), (.84, .57, .11, nw[2])]))
@@ -460,11 +475,11 @@ def tex_paint(rng):
             for i in range(5): d.polygon(petal_pts(w*x, h*y, h*r, -math.pi/2+i*math.tau/5+k*.4, .8), fill=(255, 255, 255) if k == 0 else hexc('#FBDDE7'))
             d.ellipse((w*x-h*r*.17, h*y-h*r*.17, w*x+h*r*.17, h*y+h*r*.17), fill=hexc('#E0B257'))
     at.add('flag0', flag('#33456F', f1)); at.add('flag1', flag('#3FBF7F', f2)); at.add('flag2', flag('#F29DB8', f3))
-    at.add('door_oak', oak_door(150, 290, rng)); at.add('lockers', lockers(240, 200, rng))
+    at.add('door_oak', oak_door(150, 290, rng)); [at.add(f'lk{i}', locker_door(92, 120, i)) for i in range(4)]; [at.add(f'bed{i}', label(t, 126, 57, '#FFFDF4', '#3B6E3A', u, border='#B98A5A')) for i, (t, u) in enumerate((('三色堇', '1年A班种'), ('小葱', '园艺部种'), ('粉蝶花', '2年C班种')))]
     at.add('plate_gate', label('潜川学园', 108, 432, '#3A3230', '#EBC271', serif=True, border='#C9983F', vertical=True)); at.add('plate_tower', label('潜川学园', 400, 90, '#6F5644', '#F3D084', serif=True, border='#C9983F'))
-    at.add('plate_teach', label('教学楼', 300, 78, '#33456F', '#FFFFFF')); at.add('plate_guard', label('门卫室', 200, 62, '#FBFAF6', '#33456F', border='#33456F')); at.add('plate_visit', label('访客请登记', 210, 62, '#FFF3D6', '#8A5A24'))
+    at.add('plate_guard', label('门卫室', 200, 62, '#FBFAF6', '#33456F', border='#33456F')); at.add('plate_visit', label('访客请登记', 210, 62, '#FFF3D6', '#8A5A24'))
     at.add('plate_staff', label('教职员室', 230, 66, '#6F5644', '#F3D084', serif=True, border='#C9983F')); at.add('plate_green', label('温室', 170, 70, '#559A52', '#FFFFFF', '园艺部管理')); at.add('plate_bike', label('自行车棚', 240, 64, '#5E9ADB', '#FFFFFF')); at.add('plate_stop', label('已停用', 150, 74, '#FFF3D6', '#C2453F', '请勿投放', border='#C2453F'))
-    at.add('plate_roof', label('随手关门', 150, 56, '#FFF3D6', '#8A5A24')); at.add('plate_2c', label('2-C', 96, 96, '#FFFFFF', '#33456F')); at.add('motto', label('静水流深', 340, 104, '#CFC6C2', '#6F5644', serif=True, size=72)); at.add('plate_no', label('非工作人员勿入', 260, 60, '#FFF3D6', '#C2453F')); at.add('plate_rest', label('休息角', 190, 62, '#F29DB8', '#FFFFFF'))
+    at.add('plate_roof', label('随手关门', 150, 56, '#FFF3D6', '#8A5A24')); at.add('plate_2c', label('2年C班', 240, 58, '#FFFFFF', '#33456F', border='#9CC8EE')); at.add('motto', label('静水流深', 340, 104, '#CFC6C2', '#6F5644', serif=True, size=72)); at.add('plate_no', label('非工作人员勿入', 260, 60, '#FFF3D6', '#C2453F')); [at.add(f'bark{i}', bark(96, 192, i)) for i in (0, 1)]
     at.add('plate_sport', label('运动区', 200, 60, '#3FA873', '#FFFFFF')); at.add('pump', label('打气点', 120, 46, '#FFFFFF', '#2E8F5E')); at.add('bread', label('午间面包', 300, 92, '#FFF3D6', '#A8562C', '潜川购买部 每日现烤')); [at.add(f'nesw{i}', label(t, 64, 64, '#E9E5E2', '#C2453F' if i == 1 else '#33456F')) for i, t in enumerate('东北西南')]
     for i, (t, c) in enumerate((('图书馆', '#8E5A34'), ('教学楼', '#33456F'), ('运动区', '#3FA873'), ('中庭', '#D9668A'))): at.add(f'dir{i}', label(t, 168, 46, c, '#FFFFFF'))
     for i, (t, c, k) in enumerate((('轻音部 招新中', '#F29DB8', '#FFFFFF'), ('电脑部 招新中', '#3FA873', '#FFFFFF'), ('天文部 招新中', '#4C6BB0', '#FFFFFF'), ('园艺部 招新中', '#FFE3A0', '#6B4A1E'))): at.add(f'stall{i}', label(t, 300, 62, c, k))
@@ -669,6 +684,29 @@ def leaf_card(px, rng, n, tones, size=(.07, .12), spread=.38, flower=None, shape
     return finish_cut(im.resize((px, px), Image.LANCZOS))
 
 
+def fill_card(px, leaf, rng):
+    """花叶团的芯子：不透明，画满花或叶，从缝里看进去也是花叶，不是一个光面的球。"""
+    s = 2; W = px*s; tones = ('#37704A', '#418350', '#4E9354', '#62A85A') if leaf else ('#D9809F', '#E595B1', '#EFA8BF', '#F5BDCE'); im = Image.new('RGBA', (W, W), (*hexc(tones[0]), 255)); d = ImageDraw.Draw(im); n = 150 if leaf else 120
+    for k in range(n):
+        x, y, a = W*rng.uniform(-.03, 1.03), W*rng.uniform(-.03, 1.03), rng.uniform(0, math.tau); c = hexc(tones[min(3, int(k/n*3+rng.uniform(0, 1.2)))]); o = (*mix(c, hexc(tones[0]), .6), 255)
+        if leaf: r = W*rng.uniform(.13, .19); d.polygon(petal_pts(x, y, r, a, .46, -.05, 7), fill=(*c, 255), outline=o); d.line((x, y, x+math.cos(a)*r*.85, y+math.sin(a)*r*.85), fill=(*mix(c, (255, 255, 230), .22), 255), width=3)
+        else: [d.polygon(petal_pts(x, y, W*rng.uniform(.085, .105), a+i*math.tau/5, .88, .14, 6), fill=(*mix(c, (255, 255, 255), .08*(i % 2)), 255), outline=o) for i in range(5)]
+    return im.resize((px, px), Image.LANCZOS)
+
+
+def vine_card(px, rng, n=16, tones=('#3F7F4C', '#569A52', '#74B65C', '#98CF70', '#BBE287')):
+    """藤叶：细梗两边对生小叶的羽状复叶，从中间往四周垂开。"""
+    s = 2; W = px*s; im = Image.new('RGBA', (W, W), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for _ in range(46): a, q, r = rng.uniform(0, math.tau), math.sqrt(rng.random())*.30, W*rng.uniform(.045, .08); X, Y = W*(.5+q*math.cos(a)), W*(.5+q*math.sin(a)*.9); d.ellipse((X-r, Y-r*.8, X+r, Y+r*.8), fill=(*hexc(tones[0]), 255))
+    for k in range(n):
+        a = k*2.39996+rng.uniform(-.25, .25); c = hexc(tones[1+min(3, int(k/n*3+rng.uniform(0, .95)))]); X, Y = W*(.5+.07*math.cos(a)), W*(.5+.06*math.sin(a)); l = W*rng.uniform(.30, .38)*(1 if k < n*.6 else .72); bend = rng.uniform(-.55, .55); m = 8; P = [(X, Y, a)]
+        for i in range(m): b = a+bend*(i+1)/m; X += math.cos(b)*l/m; Y += math.sin(b)*l/m*.92; P.append((X, Y, b))
+        d.line([p[:2] for p in P], fill=(*mix(c, hexc(tones[0]), .4), 255), width=5)
+        for i, (x, y, b) in enumerate(P[1:], 1):
+            for t in ((b+1.02, b-1.02) if i < m else (b,)): d.polygon(petal_pts(x, y, W*.080*(1.08-.45*i/m), t+rng.uniform(-.12, .12), .48, -.04, 6), fill=(*mix(c, (255, 255, 230), .10*(t > b)), 255), outline=(*mix(c, hexc(tones[0]), .55), 255))
+    return finish_cut(im.resize((px, px), Image.LANCZOS))
+
+
 def tex_cut(rng):
     at = Atlas(2048, 2048, pad=8, bg=(150, 170, 150, 0)); sak = ('#E58FAE', '#F2AFC5', '#F9C8D7', '#FEDFE8', '#FFF1F4')
     for i in range(4): at.add(f'sak{i}', blossom_card(500, rng, (92, 80, 100, 74)[i], sak))
@@ -721,7 +759,7 @@ def tex_cut(rng):
             for i in range(m): d.polygon(petal_pts(W*x, W*y, r, i*math.tau/m+x*9, .85 if m == 5 else .5, .06), fill=(*hexc(c), 255), outline=(*mix(hexc(c), (96, 110, 160), .26), 255))
             q = r*(.44 if nm == 'nemo' else .34); d.ellipse((W*x-q, W*y-q, W*x+q, W*y+q), fill=(*hexc(eye), 255))
         at.add(nm, finish_cut(fl.resize((240, 240), Image.LANCZOS), 3))
-    at.pack(); return at
+    [at.add(f'vine{i}', vine_card(420, rng, 16-2*i)) for i in (0, 1)]; [at.add(n, fill_card(300, l, rng), wrap=True) for n, l in (('fill_s', False), ('fill_g', True))]; at.pack(); return at
 
 
 # ---------------------------------------------------------------- 材质表

@@ -120,7 +120,7 @@ def tower(g, L, rng, A):
     for s in (-1, 1): h = Geo(up=1); cell(h, -1.0, 1.0, 0, 7.6, st, (0, .2, 2.6, 4.2, .3, 4)); h.add(slit(L, .2, 1.6), shift(0, 2.6), b=float(rng.random())); g.add(h, wall((s*H, Y0+1.0, T), (s, 0)))
     # 玫瑰窗段（正面）
     h2 = 4.38; w = Geo(up=1); R = 1.98; cy = 10.05; ring = circle(0, cy, R, 48)
-    w.poly([(-h2, 7.6), (h2, 7.6), (h2, 12.55), (-h2, 12.55)], 0, st, [ring]); w.rim(ring, -.55, 0, tr, inward=True); P = L.w('rose'); w.poly(ring, -.5, P, pic=(-R, cy-R, R, cy+R), b=.93)
+    w.poly([(-h2, 7.6), (h2, 7.6), (h2, 12.55), (-h2, 12.55)], 0, st, [ring], extra=[(2.75*math.cos(t), cy+2.75*math.sin(t)) for t in np.linspace(0, TAU, 20, endpoint=False) if abs(math.sin(t)) < .82]); w.rim(ring, -.55, 0, tr, inward=True); P = L.w('rose'); w.poly(ring, -.5, P, pic=(-R, cy-R, R, cy+R), b=.93)
     hol = [foil(0, cy, .42, 6, 4, 0.0)]
     for i in range(12):
         a = i*TAU/12+math.pi/2; ca, sa = math.cos(a), math.sin(a); r0, r1 = .60, 1.30; e0, e1 = .085, .27; loc = [(r0, -e0), (r1, -e1)]+[(r1+e1*math.sin(t)*.95, -e1*math.cos(t)) for t in np.linspace(0, math.pi, 6)[1:-1]]+[(r1, e1), (r0, e0)]
@@ -131,7 +131,7 @@ def tower(g, L, rng, A):
     w.lathe([(R+.42, 0), (R+.42, .08), (R+.30, .20), (R+.16, .20), (R+.10, .10), (R+.02, .10), (R-.04, .02), (R-.04, -.12)], (0, cy, 0), 48, tr); w.lathe([(.5, 0), (.5, .06), (.44, .08), (.42, 0)], (0, cy, z1), 18, tr)
     for sx in (-1, 1):
         for sy in (-1, 1): q = foil(sx*2.05, cy+sy*1.86, .34, 3, 4, math.atan2(-sy, -sx)); w.slab(q, 0, .06, tr)
-        w.sweep([(sx*3.2+.13, 7.9, 0), (sx*3.2+.13, 12.2, 0)], (0, 0, 1), [(.10, 0), (.10, .06), (-.16, .06), (-.16, 0)], tr)
+        w.lathe([(.21, 7.55), (.21, 7.88), (.15, 7.97), (.10, 8.04), (.10, 11.96), (.135, 12.02), (.11, 12.10), (.20, 12.28), (.22, 12.30), (.22, 12.45), (0, 12.45)], (sx*3.2, 0, .13), 10, tr, axis=1)      # 两侧细柱
     g.add(w, wall((0, yc-h2, T), (0, -1)))
     # 其余三面同段：正面以外露出屋面的只有上半
     for n, (dx, dy) in enumerate(((1, 0), (-1, 0), (0, 1))):
