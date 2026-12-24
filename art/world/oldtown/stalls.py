@@ -93,7 +93,7 @@ def octopus(g, x, y, z, s=1.):
         S = P('coral'); g.lathe([(.30, .10), (.42, .24), (.47, .46), (.40, .72), (.24, .88), (.001, .93)], 12, S, True)
         for k in range(8): a = TAU * k / 8 + .2; c, q = math.cos(a), math.sin(a); g.tube([(c * .26, q * .26, .20), (c * .50, q * .50, .07), (c * .74, q * .74, .06), (c * .90 - q * .07, q * .90 + c * .07, .17), (c * .84 - q * .15, q * .84 + c * .15, .24)], [.10, .085, .065, .045, .02], 5, S)
         g.lathe([(.478, .58), (.425, .70)], 12, P('white'), True); g.add([(.02, -.46, .62), (.24, -.50, .55), (.20, -.50, .74)], [[0, 1, 2]], [[(P('white').u, P('white').v0)] * 3], 'M_OT_Paint')
-        for sx in (-1, 1): g.lathe([(.001, 0), (.055, .006), (.06, .014)], 8, P('white'), True) if False else None; ball(g, sx * .15, -.415, .34, .055, P('white'), 6); ball(g, sx * .15, -.462, .37, .028, P('black'), 5)
+        for sx in (-1, 1): ball(g, sx * .15, -.415, .34, .055, P('white'), 6); ball(g, sx * .15, -.462, .37, .028, P('black'), 5)
         with g.at(0, -.43, .30, rx=math.pi / 2): g.lathe([(.055, 0), (.075, .05), (.05, .10)], 8, P('crimson'), True); g.disc(0, 0, .085, .052, 8, P('black'))
 
 
@@ -139,7 +139,7 @@ def st_chick(g, L_):
     with g.at((x0 + x1) / 2, 2.075, 0, rz=math.pi): poster(g, -.62, 1.30, 'po_soda', .56, y=-.012); poster(g, .06, 1.36, 'po_3am', .46, y=-.012); poster(g, .66, 1.24, 'po_cat', .50, y=-.012); g.boxes([[-(x1 - x0) / 2, -.03, .62, (x1 - x0) / 2, 0, .74]], P('red2'), 'yzZxX'); g.add([(x0 * 1.14, y0, 2.6), (x0 * 1.14, 2.1, 2.6), (0, 1.05, 3.02), (x1 * 1.14, 2.1, 2.6), (x1 * 1.14, y0, 2.6)], [[1, 0, 2], [3, 1, 2], [4, 3, 2]], [[(P('coral').u, P('coral').v0)] * 3] * 3, 'M_OT_Paint'); g.boxes([[x0 * 1.14, y0, 2.36, x1 * 1.14, 2.1, 2.6]], Y, 'xXYz')
     for i in range(1, n - 1, 2): x, y = Pf[i]; post(g, x * .98, 1.05 + (y - 1.05) * .98, .98, 2.36, W_, .025)
     with g.at(0, .95, 2.92):                                # 鸡头
-        g.lathe([(.36, 0), (.46, .20), (.44, .46), (.28, .68), (.001, .76)], 12, W_, True); [ball(g, 0, -.12 + .15 * k, .68 + .05 * (k == 1), .115 - .015 * abs(k - 1), P('red'), 7, 1.3) for k in range(3)]; g.lathe([(.12, 0), (.085, .12), (.001, .24)], 6, P('orange'), True, 0, 0, 0) if False else None
+        g.lathe([(.36, 0), (.46, .20), (.44, .46), (.28, .68), (.001, .76)], 12, W_, True); [ball(g, 0, -.12 + .15 * k, .68 + .05 * (k == 1), .115 - .015 * abs(k - 1), P('red'), 7, 1.3) for k in range(3)]
         with g.at(0, -.42, .36, rx=math.pi / 2): g.lathe([(.12, 0), (.07, .10), (.001, .22)], 6, P('orange'), True)
         ball(g, 0, -.45, .12, .07, P('red'), 6, 1.4); [ball(g, s * .20, -.385, .40, .045, P('black'), 6) for s in (-1, 1)]
     g.boxes([[-.86, .22, .98, .30, .70, 1.04]], P('steel'), 'xXyYZ'); g.quad((-.84, .24, 1.10), (.28, .24, 1.10), (.28, .68, 1.10), (-.84, .68, 1.10), I('fry')); balls(g, -.78, .22, .28, .64, 1.09, ['amber', 'orange', 'tan'], .068, .5, 5); g.boxes([[-.90, .20, 1.46, .34, .72, 1.52]], P('steel'), 'xXyYzZ'); [post(g, x, y, 1.0, 1.48, P('steel'), .014) for x in (-.88, .32) for y in (.22, .70)]; g.quad((-.88, .20, 1.04), (.32, .20, 1.04), (.32, .20, 1.46), (-.88, .20, 1.46), glass()); g.boxes([[-.8, .4, 1.43, .24, .46, 1.46]], L('orange'), 'yYz', rnd=.95)
@@ -192,7 +192,7 @@ def st_tofu(g, L_):
     noren(g, -1.05, 1.05, 2.12, .62, 'noren_tofu', 4, y=-.36, rod=True)
     for s in (-1, 1):                                       # 桶担
         x = s * .82; tub(g, x, .55, .16, .32, .56, None, P('tan')); g.disc(x, .55, .66, .29, 12, P('tofu') if s < 0 else P('syrup')); g.boxes([[x - .30, .25, .06, x + .30, .85, .16]], D('beam_w'), 'xXyYZ'); [g.tube([(x + a * .33, .55, .60), (x, .55, 1.36)], .010, 3, P('straw')) for a in (-1, 1)]
-    g.tube([(-1.35, .55, 1.30), (-.82, .55, 1.37), (0, .55, 1.42), (.82, .55, 1.37), (1.35, .55, 1.30)], .032, 5, D('beam_l')); g.lathe([(.27, 0), (.24, .05), (.001, .07)], 10, P('straw'), True, .82, .55, .70) if False else None; g.tube([(-.72, .50, .66), (-.60, .42, .98)], .012, 4, P('copper')); g.lathe([(.001, 0), (.08, .01), (.10, .03)], 8, P('copper'), True, -.74, .52, .665)
+    g.tube([(-1.35, .55, 1.30), (-.82, .55, 1.37), (0, .55, 1.42), (.82, .55, 1.37), (1.35, .55, 1.30)], .032, 5, D('beam_l')); g.tube([(-.72, .50, .66), (-.60, .42, .98)], .012, 4, P('copper')); g.lathe([(.001, 0), (.08, .01), (.10, .03)], 8, P('copper'), True, -.74, .52, .665)
     table(g, 0, .50, 0, .84, .46, .60, S=D('beam_l')); [bowl(g, x, y, .60, .075, 'white', f) for x, y, f in ((-.28, .42, 'tofu'), (-.06, .40, 'tofu'), (.16, .43, 'berry'), (-.17, .60, 'tofu'))]; [g.lathe([(.05, 0), (.06, .09), (.05, .11)], 7, P(c), True, x, .60, .60) for x, c in ((.12, 'red'), (.27, 'jade'))]; bottle(g, .34, .44, .60, .2, 'sauce', 'black')
     for x, y in ((-1.05, -.95), (1.15, -1.0)):              # 客人的矮桌
         table(g, x, y, 0, .62, .52, .46, S=D('beam_w')); [stool(g, x + dx, y + dy, 0, .27, .13, c, 'wood2') for dx, dy, c in ((-.50, 0, 'blue'), (.50, .05, 'green'))]; bowl(g, x - .1, y + .05, .46, .07, 'white', 'tofu'); bowl(g, x + .14, y - .08, .46, .07, 'navy', 'berry'); g.cyl(x, y + .17, .46, .032, .09, 6, P('red2'))
@@ -235,7 +235,7 @@ def st_sugar(g, L_):
     x = 1.28; g.tube([(x, .55, 0), (x, .55, 1.0)], .03, 6, P('wood2')); g.lathe([(.20, 0), (.22, .05), (.05, .10)], 8, D('beam_d'), True, x, .55, 0); g.lathe([(.12, .98), (.15, 1.06), (.15, 1.62), (.08, 1.72)], 10, P('straw'), True, x, .55, 0); g.lathe([(.155, 1.14), (.155, 1.18)], 10, P('red'), True, x, .55, 0); g.lathe([(.155, 1.50), (.155, 1.54)], 10, P('red'), True, x, .55, 0)
     for k, n in enumerate(('sg_fish', 'sg_butterfly', 'sg_rabbit', 'sg_whale', 'sg_butterfly', 'sg_fish')): a = -math.pi / 2 + (k - 2.5) * .55; z = 1.20 + .30 * (k % 2); px, py = x + math.cos(a) * .36, .55 + math.sin(a) * .36; g.tube([(x + math.cos(a) * .13, .55 + math.sin(a) * .13, z - .12), (px, py, z)], .006, 3, P('straw')); leaf(n, px, py - .01, z + .10, .27)
     leaf('sg_dragon', 0, .10, 1.61, .88); [g.tube([(s * .55, .11, .90), (s * .55, .11, 1.95)], .012, 4, P('brass')) for s in (-1, 1)]; g.tube([(-.55, .11, 1.95), (.55, .11, 1.95)], .012, 4, P('brass')); g.quad((-.52, .16, 1.30), (.52, .16, 1.30), (.52, .16, 1.93), (-.52, .16, 1.93), L('lcream'), rnd=.95); g.quad((.52, .17, 1.30), (-.52, .17, 1.30), (-.52, .17, 1.93), (.52, .17, 1.93), P('cream'))
-    umbrella(g, .25, 1.15, 3.30, 1.45, 'coral', 10, pole=False, col2='red'); g.tube([(.25, 1.15, 0), (.25, 1.15, 3.28)], .028, 6, P('wood2')); board(g, .0, .10, 2.02, 1.35, 's_sugar', D('beam_r'), kind='sign', r=.96); menu(g, -1.12, .62, 'm_sugar', .56, y=.20); board(g, -1.12, .20, .62, .56, 'm_sugar', D('beam_w'), legs=.62) if False else [post(g, -1.12 + s * .22, .215, 0, .62, D('beam_w'), .016) for s in (-1, 1)]
+    umbrella(g, .25, 1.15, 3.30, 1.45, 'coral', 10, pole=False, col2='red'); g.tube([(.25, 1.15, 0), (.25, 1.15, 3.28)], .028, 6, P('wood2')); board(g, .0, .10, 2.02, 1.35, 's_sugar', D('beam_r'), kind='sign', r=.96); menu(g, -1.12, .62, 'm_sugar', .56, y=.20); [post(g, -1.12 + s * .22, .215, 0, .62, D('beam_w'), .016) for s in (-1, 1)]
     stool(g, .15, 1.25, 0, .44, .16, 'wood3', 'wood2'); lantern(g, 1.28, .55, 2.40, .13, .32, 'ln_yel', 9); g.tube([(1.28, .55, 1.7), (1.28, .55, 2.0)], .008, 3, P('iron')); g.cbox(-.86, 0, 0, .86, .72, 1.6); g.cbox(1.08, .35, 0, 1.48, .75, 1.7); front(g, L_, 'stall_sugar', '一笔糖画', 0, (.0, 1.05), .85, 'elder', cust=[(-.7, -.8, math.pi, 'stand', 'child')]); L_.lamp(g, (0, -.05, 1.7), '#FFC04E', 5, 'lantern')
 
 
@@ -275,11 +275,11 @@ def st_wheel(g, L_):
     [g.tube([(Q[k][0], .5, Q[k][2]), (Q[k][0], 1.0, Q[k][2])], .018, 4, B) for k in range(1, len(Q) - 1, 2)]; [g.tube([(-1.35 * s, .5, z), (1.35 * s, .5, z)], .018, 4, B) for z, s in ((1.0, 1.0), (1.62, .90), (2.10, .62))]
     S = F('pinwheel'); u0, v0, u1, v1 = S.r
     pc = [0]
-    def pin(x, y, z, r, back=True): pc[0] += 1; y -= .0025 * (pc[0] % 5); V = [(x - r, y, z - r), (x + r, y, z - r), (x + r, y, z + r), (x - r, y, z + r)]; t_ = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]; g.add(V, [[0, 1, 2, 3]], [t_], S.mat); back and g.add([(a, b + .008, c) for a, b, c in V], [[3, 2, 1, 0]], [t_[::-1]], S.mat, ao=.9); g.lathe([(.018, 0), (.001, .02)], 5, P('red'), True, x, y - .02, z) if False else None
+    def pin(x, y, z, r, back=True): pc[0] += 1; y -= .0025 * (pc[0] % 5); V = [(x - r, y, z - r), (x + r, y, z - r), (x + r, y, z + r), (x - r, y, z + r)]; t_ = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]; g.add(V, [[0, 1, 2, 3]], [t_], S.mat); back and g.add([(a, b + .008, c) for a, b, c in V], [[3, 2, 1, 0]], [t_[::-1]], S.mat, ao=.9)
     for k in range(1, len(Q) - 1): a = (k - 1) / 12 * math.pi; pin(1.58 * math.cos(a), .46, .9 + 1.78 * math.sin(a), .19 + .03 * (k % 2)); g.tube([(1.35 * math.cos(a), .5, .9 + 1.55 * math.sin(a)), (1.58 * math.cos(a), .48, .9 + 1.78 * math.sin(a))], .008, 3, P('white'))
     for z, xs in ((1.02, (-1.05, -.63, -.21, .21, .63, 1.05)), (1.64, (-1.0, 1.0)), (2.12, (-.42, .42))): [pin(x, .46, z + .08, .17) for x in xs]
     with g.anim('A_pinwheel', (0, .44, 1.66)): pin(0, .44, 1.66, .42)
-    L_.turn(g, 'A_pinwheel', (0, -1, 0), 360, 3.2); g.lathe([(.05, 0), (.03, .03), (.001, .04)], 7, P('gold'), True) if False else None
+    L_.turn(g, 'A_pinwheel', (0, -1, 0), 360, 3.2)
     counter(g, -1.2, 1.2, .45, .95, .72, S=D('warm'), skirt=I('cl_flower')); [g.lathe([(.07, 0), (.09, .20), (.08, .20)], 8, P(c), True, x, .70, .72) or [pin(x + dx, .66, 1.18 + dz - .28, .11) for dx, dz in ((-.06, 0), (.07, .08))] for x, c in ((-.85, 'mint'), (.0, 'pink'), (.85, 'sky'))]
     for x, z, c in ((-1.62, 2.4, 'coral'), (-1.42, 2.75, 'yellow'), (1.62, 2.45, 'sky'), (1.45, 2.85, 'pink')): g.lathe([(.001, 0), (.10, .08), (.14, .20), (.11, .32), (.001, .38)], 8, P(c), True, x, .78, z); g.tube([(x, .78, z), (x * .86, .78, 1.4)], .004, 3, P('white'))
     sign_board(g, 0, 2.94, 1.7, 's_wheel', y=.42, S=D('beam_l'), r=.96); menu(g, -.78, .14, 'm_wheel', .50, y=.40); bulbline(g, (-1.2, .46, 1.94), (1.2, .46, 1.94), 5, .10, ('bulb', 'cyan')); g.cbox(-1.42, .4, 0, 1.42, 1.05, 2.0); front(g, L_, 'stall_wheel', '呼呼风车', .2, (.1, 1.4), .6, 'elder'); L_.lamp(g, (0, .1, 2.0), '#FFE6B8', 5.5, 'lantern')
@@ -288,7 +288,7 @@ def st_wheel(g, L_):
 # ---------------------------------------------------------------- 13 糖葫芦
 def st_haw(g, L_):
     """玻璃柜推车加一根草靶，糖葫芦红得发亮。"""
-    g.bx(-.72, .10, .34, .72, .62, .86, D('beam_r'), bev=.015, skip='z'); wheel(g, -.42, .08, .22, .05, 'dark', 'yellow', 10, 'y'); wheel(g, .42, .08, .22, .05, 'dark', 'yellow', 10, 'y'); g.quad((-.66, .092, .42), (.66, .092, .42), (.66, .092, .80), (-.66, .092, .80), I('cl_flower')); g.boxes([[x - .02, y - .02, .86, x + .02, y + .02, 1.52] for x in (-.68, .68) for y in (.14, .58)], P('gold'), 'xXyY'); g.bx(-.74, .08, 1.52, .74, .64, 1.60, D('beam_r'), bev=.012); g.quad((-.68, .14, .86), (.68, .14, .86), (.68, .14, 1.52), (-.68, .14, 1.52), glass()); g.quad((-.70, .12, .865), (.70, .12, .865), (.70, .6, .865), (-.70, .6, .865), P('white')); g.boxes([[-.6, .34, 1.49, .6, .40, 1.52]], L('warm'), 'yYz', rnd=.95)
+    g.bx(-.72, .10, .34, .72, .62, .86, D('beam_r'), bev=.015, skip='z'); wheel(g, -.42, .08, .24, .05, 'dark', 'yellow', 12, 'y', 8); wheel(g, .42, .08, .24, .05, 'dark', 'yellow', 12, 'y', 8); g.quad((-.66, .092, .42), (.66, .092, .42), (.66, .092, .80), (-.66, .092, .80), I('cl_flower')); g.boxes([[x - .02, y - .02, .86, x + .02, y + .02, 1.52] for x in (-.68, .68) for y in (.14, .58)], P('gold'), 'xXyY'); g.bx(-.74, .08, 1.52, .74, .64, 1.60, D('beam_r'), bev=.012); g.quad((-.68, .14, .86), (.68, .14, .86), (.68, .14, 1.52), (-.68, .14, 1.52), glass()); g.quad((-.70, .12, .865), (.70, .12, .865), (.70, .6, .865), (-.70, .6, .865), P('white')); g.boxes([[-.6, .34, 1.49, .6, .40, 1.52]], L('warm'), 'yYz', rnd=.95)
     def haws(c):
         with g.record() as s:
             z = 0; pr = [(.006, -.12), (.006, 0)]
@@ -320,7 +320,6 @@ def st_ring(g, L_):
             elif k == 3: g.lathe([(.06, 0), (.09, .06), (.05, .13), (.06, .15)], 7, P(['jade', 'clay', 'navy'][i % 3]), True, x, y, .015)
             elif k == 4: g.boxes([[x - .08, y - .06, .015, x + .08, y + .06, .13]], P(['coral', 'mint', 'yellow'][i % 3]), 'xXyYZ'); g.boxes([[x - .012, y - .064, .015, x + .012, y + .064, .135]], P('white'), 'yYZ')
             else: g.lathe([(.05, 0), (.055, .10), (.05, .10)], 7, P(['red', 'white', 'sky'][i % 3]), True, x, y, .015)
-    whale3d(g, 0, 3.05, .30, .62) if False else None
     for x in (-w / 2 - .1, w / 2 + .1): g.boxes([[x - .03, 3.55, 0, x + .03, 3.62, 2.45]], D('beam_w'), 'xXyY'); g.lathe([(.12, 0), (.03, .05), (.03, .62), (.045, .66)], 7, P('brass'), True, x, .18, 0)
     g.tube([(-w / 2 - .1, .18, .60), (-w / 4, .18, .48), (0, .18, .60)], .02, 5, P('crimson')); g.tube([(0, .18, .60), (w / 4, .18, .48), (w / 2 + .1, .18, .60)], .02, 5, P('crimson')); g.lathe([(.12, 0), (.03, .05), (.03, .62), (.045, .66)], 7, P('brass'), True, 0, .18, 0)
     g.boxes([[-w / 2 - .1, 3.56, 2.40, w / 2 + .1, 3.61, 2.46]], D('beam_w'), 'yYzZ'); g.sheet(lambda u, v: (-w / 2 + w * u, 3.55 + .03 * math.sin(u * 9), 1.0 + 1.40 * v), 6, 1, I('st_pink'), lambda u, v: .3 * (1 - v), W=1, H=1, two=.014); topsign(g, 0, 2.47, 2.3, 's_ring', 3.50, P('violet')); [g.quad((x - .28, 3.50, 1.35), (x + .28, 3.50, 1.35), (x + .28, 3.50, 1.35 + .56 / aspect(n, 'print')), (x - .28, 3.50, 1.35 + .56 / aspect(n, 'print')), I(n)) for x, n in ((-1.35, 'po_cat'), (1.35, 'po_soda'))]
@@ -376,7 +375,7 @@ def st_oracle(g, L_):
         x0 = e[0]; y0 = e[1]; g.sheet(lambda u, v: (x0 + s * (.06 + (.34 - .22 * math.sin(math.pi * min(1, v * 1.2))) * u), y0 - .03 - .03 * math.sin(u * 9), zt * v), 3, 4, Sp, lambda u, v: .2 * (1 - v) * u, two=.012, W=1, H=1)
     g.lathe([(.05, za), (.10, za + .08), (.05, za + .16), (.02, za + .30)], 8, P('gold'), True, *c, 0); g.lathe([(.001, za + .28), (.13, za + .40), (.13, za + .48), (.001, za + .60)], 8, L('yellow'), True, *c, 0, rnd=.95)
     g.lathe([(.60, 0), (.55, .30), (.50, .70), (.52, .72), (.001, .725)], 12, P('plum'), True, 0, .72, 0); g.lathe([(.525, .60), (.535, .66), (.525, .72)], 12, P('gold'), True, 0, .72, 0); g.lathe([(.14, .72), (.11, .78), (.13, .84)], 8, P('gold'), True, 0, .78, 0); g.lathe([(.001, .82), (.12, .87), (.175, .98), (.13, 1.10), (.001, 1.16)], 12, L('purple'), True, 0, .78, 0, rnd=.96)
-    S = I('prompt'); g.quad((-.10, .598, .92), (.10, .598, .92), (.10, .598, 1.04), (-.10, .598, 1.04), S, rnd=.95) if False else None
+    S = I('prompt')
     for k in range(5):                                      # 摊开的提示词牌
         t = -.62 + .31 * k
         with g.at(math.sin(t) * .36, .72 - math.cos(t) * .36 + .02, .732 + .002 * k, rz=t, rx=-math.pi / 2): g.quad((-.052, 0, -.075), (.052, 0, -.075), (.052, 0, .075), (-.052, 0, .075), I(f'cd{k}'))
@@ -398,7 +397,7 @@ def st_oden(g, L_):
     noren(g, -1.08, 1.08, 2.08, .46, 'noren_izaka', 4, y=.08); g.boxes([[-.95, .22, .92, .55, .80, 1.02]], P('steel'), 'xXyYZ'); W_ = [(-.92, 'broth'), (-.42, 'broth2'), (.08, 'broth')]
     for x, f in W_: g.quad((x, .25, 1.025), (x + .46, .25, 1.025), (x + .46, .77, 1.025), (x, .77, 1.025), P(f)); [g.boxes([[x + .06 + .13 * i, .30 + .15 * j, 1.02, x + .15 + .13 * i, .40 + .15 * j, 1.05]], P(['tofu', 'egg', 'tan', 'nori', 'meat', 'shrimp'][int(g.rng.integers(6))]), 'xXyYZ') for i in range(3) for j in range(3) if g.rng.random() < .8]
     [g.tube([(x + .2, .35, 1.03), (x + .24, .12, 1.22)], .006, 3, P('straw')) for x, _ in W_]; [bottle(g, .70 + .12 * k, .60, .92, .30, c, 'offwhite') for k, c in enumerate(('green', 'amber', 'green', 'sky'))]; [cup(g, .72 + .13 * k, .30, .92, .035, .08) for k in range(3)]; [bowl(g, x, .0, .92, .085, 'dkwood', 'broth') for x in (-.75, .15)]; stack(g, .95, .10, .92, .05, .16, 'offwhite')
-    bench(g, 0, -.62, 0, 2.3, .30, .44); L_.stand(g, (-.7, -.62, .44), math.pi, 'sit', 'adult'); L_.spot(g, 'sit_oden', 'sit', '关东煮的长凳', (.1, -.62, .44), math.pi); L_.stand(g, (.85, -.62, .44), math.pi, 'sit', 'elder'); sign_board(g, 0, 2.42, 1.7, 's_oden', y=-.50, S=B, r=.96, tilt=.0); menu(g, 1.16, 1.24, 'm_oden', .46, y=.05) if False else board(g, 1.21, .60, 1.20, .60, 'm_oden', B, rz=math.pi / 2); [lantern(g, s * 1.34, -.36, 2.08, .19, .46, 'ln_wine' if s < 0 else 'ln_plain', 10) for s in (-1, 1)]; cone_lamp(g, 0, .60, 1.92, .16, 'black', 2.5); gas(g, 1.45, 1.35)
+    bench(g, 0, -.62, 0, 2.3, .30, .44); L_.stand(g, (-.7, -.62, .44), math.pi, 'sit', 'adult'); L_.spot(g, 'sit_oden', 'sit', '关东煮的长凳', (.1, -.62, .44), math.pi); L_.stand(g, (.85, -.62, .44), math.pi, 'sit', 'elder'); sign_board(g, 0, 2.42, 1.7, 's_oden', y=-.50, S=B, r=.96, tilt=.0); board(g, 1.21, .60, 1.20, .60, 'm_oden', B, rz=math.pi / 2); [lantern(g, s * 1.34, -.36, 2.08, .19, .46, 'ln_wine' if s < 0 else 'ln_plain', 10) for s in (-1, 1)]; cone_lamp(g, 0, .60, 1.92, .16, 'black', 2.5); gas(g, 1.45, 1.35)
     g.cbox(-1.32, .0, 0, 1.32, 1.3, 2.2); g.cbox(-1.15, -.78, 0, 1.15, -.46, .46); front(g, L_, 'stall_oden', '咕嘟关东煮', -1.55, (0, 1.55), .55); L_.lamp(g, (0, .2, 1.7), '#FFB75E', 6, 'lantern')
 
 
@@ -411,7 +410,7 @@ def st_lamp(g, L_):
     for x in np.linspace(-1.42, 1.42, 6): lantern(g, x, .35, 1.86, .17, .40, N[(k * 3) % 8], 8); k += 1
     for x in np.linspace(-1.2, 1.2, 4): lantern(g, x, 1.25, 2.6, .24, .56, N[(k * 3 + 1) % 8], 8); k += 1
     counter(g, -1.5, 1.5, .30, .85, .70, S=D('warm'), skirt=I('cl_flower')); [umbrella(g, x, .58, .98, .30, c, 8, pole=False, col2=c2) for x, c, c2 in ((-1.05, 'jade', 'offwhite'), (.95, 'coral', 'pink'))]; [g.lathe([(.05, 0), (.06, .10), (.05, .10)], 7, P(c), True, x, .45, .70) for x, c in ((-.45, 'red'), (-.25, 'gold'), (.40, 'navy'))]; g.boxes([[-.12, .40, .70, .24, .66, .73]], P('paper'), 'xXyYZ'); g.tube([(.05, .46, .74), (.20, .60, .78)], .008, 3, P('dkwood')); menu(g, -.1, .12, 'm_lamp', .56, y=.24)
-    topsign(g, 0, h + .04, 2.1, 's_lamp', .26, S); g.cbox(-1.75, .25, 0, 1.75, 1.3, 2.4); front(g, L_, 'stall_lamp', '千盏花灯', 0, (.1, 1.05) if False else (1.95, .8), .8, 'elder', cust=[(-1.1, -.75, math.pi, 'stand', 'adult')]); L_.lamp(g, (-.8, .0, 1.9), '#FFB070', 6, 'lantern'); L_.lamp(g, (.9, .0, 1.9), '#FF9C8A', 6, 'lantern')
+    topsign(g, 0, h + .04, 2.1, 's_lamp', .26, S); g.cbox(-1.75, .25, 0, 1.75, 1.3, 2.4); front(g, L_, 'stall_lamp', '千盏花灯', 0, (1.95, .8), .8, 'elder', cust=[(-1.1, -.75, math.pi, 'stand', 'adult')]); L_.lamp(g, (-.8, .0, 1.9), '#FFB070', 6, 'lantern'); L_.lamp(g, (.9, .0, 1.9), '#FF9C8A', 6, 'lantern')
 
 
 # ---------------------------------------------------------------- 旧书摊
@@ -424,7 +423,7 @@ def st_book(g, L_):
     g.bx(-w / 2 + .073, -.62, .62, w / 2 - .073, .52, .68, D('plank'), bev=.012); [post(g, x, -.55, 0, .62, B, .03) for x in (-w / 2 + .13, 0, w / 2 - .13)]
     for k in range(9): x = -1.55 + .388 * k; y = -.36 + .32 * (k % 2); n = f'bk{k % 6}'; ww = .20; hh = ww / aspect(n, 'print'); pz = .68 + bookpile(g, x, y, .68, 1 + int(g.rng.integers(5)), .21, .27, .08); rz = g.rng.uniform(-.15, .15); m = g.at(x, y, pz + .004, rz=rz, rx=-math.pi / 2); m.__enter__(); g.quad((-ww / 2, 0, -hh / 2), (ww / 2, 0, -hh / 2), (ww / 2, 0, hh / 2), (-ww / 2, 0, hh / 2), I(n)); m.__exit__(None, None, None)
     for x, y, q in ((-1.5, -.85, 9), (-1.2, -.92, 5), (1.35, -.88, 11)): bookpile(g, x, y, 0, q, .24, .30, .2)
-    crate(g, .75, -.92, 0, .56, .40, .30); books(g, .52, .98, -.98, .10, .28); sign_board(g, 0, h + .22, 1.9, 'book_h', y=-.44, S=B, r=.95); flag(g, 2.08, -.35, 0, 'fl_book', rz=-.2); [cone_lamp(g, x, -.12, 2.02, .15, 'dkgreen', 2.3) for x in (-.9, .9)]; board(g, 0, -.63, .16, .50, 'po_story', B, t=.02) if False else None; [tag(g, x, -.60, .68, n, .15) for x, n in ((-1.2, 'tag2'), (.3, 'tag5'), (1.3, 'tag10'))]; stool(g, 2.15, .55, 0, .42, .16, 'wood3', 'wood2')
+    crate(g, .75, -.92, 0, .56, .40, .30); books(g, .52, .98, -.98, .10, .28); sign_board(g, 0, h + .22, 1.9, 'book_h', y=-.44, S=B, r=.95); flag(g, 2.08, -.35, 0, 'fl_book', rz=-.2); [cone_lamp(g, x, -.12, 2.02, .15, 'dkgreen', 2.3) for x in (-.9, .9)]; [tag(g, x, -.60, .68, n, .15) for x, n in ((-1.2, 'tag2'), (.3, 'tag5'), (1.3, 'tag10'))]; stool(g, 2.15, .55, 0, .42, .16, 'wood3', 'wood2')
     g.cbox(-w / 2, -.62, 0, w / 2, d, 2.4); g.cbox(-1.7, -1.1, 0, -1.05, -.62, .5); g.cbox(.45, -1.15, 0, 1.55, -.62, .5); L_.spot(g, 'book_stall', 'shop', '旧书摊「缓存」', (-.25, -1.35, 0), math.pi); L_.stand(g, (2.15, .55, .42), 0, 'sit', 'elder'); L_.stand(g, (-.85, -1.35, 0), math.pi, 'stand', 'student'); L_.lamp(g, (-.9, -.3, 1.9), '#FFD49A', 5, 'lantern'); L_.lamp(g, (.9, -.3, 1.9), '#FFD49A', 5, 'lantern')
 
 

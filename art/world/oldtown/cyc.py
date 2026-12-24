@@ -26,6 +26,9 @@ def read_exr(path):
 
 
 # ---------------------------------------------------------------- 材质：漫反射算光，AOV 出颜色
+SINGLE = bool(os.environ.get('OLDTOWN_SINGLE'))                    # 只画正面，和游戏里一样，专门用来找洞
+
+
 def material(name, d, tex, mode, clip=None):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); L = t.links.new; out = _n(t, 'ShaderNodeOutputMaterial'); kind = d['kind']
     at = _n(t, 'ShaderNodeAttribute', attribute_name='Col', attribute_type='GEOMETRY'); g = _n(t, 'ShaderNodeGamma'); L(at.outputs['Color'], g.inputs[0]); g.inputs[1].default_value = 1 / 2.2; sp = _n(t, 'ShaderNodeSeparateColor'); L(g.outputs[0], sp.inputs[0]); ao, rn = sp.outputs[0], sp.outputs[2]; al = None
@@ -43,6 +46,7 @@ def material(name, d, tex, mode, clip=None):
     if kind == 'cutout': k = _math(t, 'GREATER_THAN', al, .5)
     elif kind == 'glass': k = _math(t, 'MULTIPLY', 0., 1.)
     if clip is not None: gp = _n(t, 'ShaderNodeNewGeometry'); sx = _n(t, 'ShaderNodeSeparateXYZ'); L(gp.outputs['Position'], sx.inputs[0]); cl = _math(t, 'GREATER_THAN', sx.outputs[2], clip); k = _math(t, 'MULTIPLY', k, cl) if k is not None else cl
+    if SINGLE: gb = _n(t, 'ShaderNodeNewGeometry'); fr = _math(t, 'SUBTRACT', 1., gb.outputs['Backfacing']); k = _math(t, 'MULTIPLY', k, fr) if k is not None else fr
     if k is not None: tr = _n(t, 'ShaderNodeBsdfTransparent'); mx = _n(t, 'ShaderNodeMixShader'); L(k, mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(fin, mx.inputs[2]); fin = mx.outputs[0]
     L(fin, out.inputs[0]); wt = _math(t, 'ADD', 0. if kind != 'water' else 1., 0.)
     for nm, v, s in (('cA', a, 0), ('cB', b, 0), ('cE', e, 0), ('fD', _math(t, 'MULTIPLY', vd, .01), 1), ('fW', wt, 1)):

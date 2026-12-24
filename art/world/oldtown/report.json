@@ -2,7 +2,7 @@
  "key": "oldtown",
  "fbx": {
   "oldtown": {
-   "triangles": 298800,
+   "triangles": 299600,
    "limit": 300000,
    "objects": 20,
    "max_slots": 12,
@@ -19,13 +19,13 @@
     ]
    ],
    "degenerate": 0,
-   "bytes": 10907132,
+   "bytes": 11014460,
    "ao_range": [
     0.549,
     1.0
    ],
-   "ao_mean": 0.852,
-   "wind_corners": 22990,
+   "ao_mean": 0.851,
+   "wind_corners": 23998,
    "alpha_min": 1.0,
    "materials": [
     "M_OT_Glass",
@@ -80,7 +80,7 @@
     ]
    ],
    "degenerate": 0,
-   "bytes": 278508,
+   "bytes": 277100,
    "ao_range": [
     0.702,
     1.0
@@ -103,7 +103,7 @@
  },
  "blocks": {
   "V_0_0": {
-   "triangles": 10161,
+   "triangles": 10149,
    "slots": 10,
    "size": [
     53.9,
@@ -112,7 +112,7 @@
    ]
   },
   "V_0_1": {
-   "triangles": 21790,
+   "triangles": 22386,
    "slots": 11,
    "size": [
     55.9,
@@ -121,7 +121,7 @@
    ]
   },
   "V_0_2": {
-   "triangles": 23233,
+   "triangles": 23929,
    "slots": 12,
    "size": [
     61.5,
@@ -130,7 +130,7 @@
    ]
   },
   "V_1_0": {
-   "triangles": 25321,
+   "triangles": 25050,
    "slots": 11,
    "size": [
     62.0,
@@ -139,7 +139,7 @@
    ]
   },
   "V_1_1": {
-   "triangles": 60314,
+   "triangles": 59857,
    "slots": 12,
    "size": [
     59.6,
@@ -148,7 +148,7 @@
    ]
   },
   "V_1_2": {
-   "triangles": 51421,
+   "triangles": 52329,
    "slots": 11,
    "size": [
     65.6,
@@ -157,7 +157,7 @@
    ]
   },
   "V_2_0": {
-   "triangles": 29040,
+   "triangles": 28508,
    "slots": 12,
    "size": [
     53.8,
@@ -166,7 +166,7 @@
    ]
   },
   "V_2_1": {
-   "triangles": 51042,
+   "triangles": 51508,
    "slots": 12,
    "size": [
     53.3,
@@ -175,7 +175,7 @@
    ]
   },
   "V_2_2": {
-   "triangles": 24687,
+   "triangles": 24088,
    "slots": 12,
    "size": [
     52.0,
@@ -194,7 +194,7 @@
    ]
   },
   "A_barrier_south": {
-   "triangles": 544,
+   "triangles": 545,
    "pivot_unity": [
     0.1,
     0.12,
@@ -202,7 +202,7 @@
    ]
   },
   "A_barrier_west": {
-   "triangles": 544,
+   "triangles": 548,
    "pivot_unity": [
     -72.86,
     0.12,
@@ -303,7 +303,7 @@
   "print.png": [
    2048,
    2048,
-   1441078
+   1554612
   ],
   "roof.png": [
    1024,
@@ -336,8 +336,8 @@
    776302
   ]
  },
- "texture_bytes": 7098281,
- "blend_bytes": 10710637,
+ "texture_bytes": 7211815,
+ "blend_bytes": 10792512,
  "points": {
   "spawns": 7,
   "doors": 1,
@@ -351,8 +351,8 @@
  },
  "reach": {
   "radius": 0.4,
-  "cells": 95679,
-  "area_m2": 5979.9,
+  "cells": 93825,
+  "area_m2": 5864.1,
   "unreachable": {},
   "leaks": [],
   "leak_count": 0,
@@ -364,8 +364,8 @@
   }
  },
  "walk": {
-  "nodes": 178,
-  "edges": 195,
+  "nodes": 179,
+  "edges": 196,
   "connected": true,
   "mouths": {
    "east": true,
@@ -381,17 +381,17 @@
  },
  "wifi_clear_radius": 1.0,
  "sha256": {
-  "layout.json": "ec2c82ffad05213e6de0021dd41fdb03d8aeeb3f0fa1531c89a47792b480ed14",
+  "layout.json": "eac2000694279b798705db757026ff5bad93580218972e10c4878fe31e81ffe3",
   "materials.json": "2aa13b5e185dd34794863d1d358e89c1b5780ccec8e29a6694030f8978d7afa4",
-  "oldtown.fbx": "f7283e1146091abfe40b6b5febc2d32fbae3c732e027b917e5c2fb5321dacf16",
+  "oldtown.fbx": "46eb4c8c60651f6735578bba182f852c985bbbb44d515f07091534b599e5f5e5",
   "oldtown_col.fbx": "9626b55746e4a53c866bb3b9b81fd9b138f776e64999e595e142651032333f08",
-  "oldtown_far.fbx": "b1f9e74a2332199273323739462b40fc309aad65cbf6dacc687060c79039786e",
+  "oldtown_far.fbx": "20c2f058aa5656e208cb6a1de332b23de3a1bc1bc17181a5e50549913a197a10",
   "tex/glass.png": "746375bbad18706f4a3ac22b0cd576f88235fb46f6c10ca4797f203bbbb1b4fb",
   "tex/ground.png": "ec8b17ef706a1b3622ea0f4940d4a8907961f7a9d713eb3269e635f55704db4a",
   "tex/lamp.png": "f7c7dc43a71978af29928d99bf6f82f53015ac7db6c7924104b412bb3dce4f30",
   "tex/leaf.png": "505a3de3736ed3a173bd4f9f7665ac06b64ae8ef0f61526e51411c3edee0bedc",
   "tex/paint.png": "b974033f653d547d28d82539ce8b07c82787018c77f4a62a4f651ea515db109c",
-  "tex/print.png": "a3a9b71344a17b096efd24d1e814384585dbee236c9873fcb1dcf2de7318c119",
+  "tex/print.png": "e430bde616ef523ea42bd58092671ade34282d98c2391b54413c8d4a747d0bf5",
   "tex/roof.png": "3eee684d25b80a66a47172804ddf1181e5ed97fc191636e034492996d65d2b7c",
   "tex/sign.png": "0ef953f8efa8817ee224f1e96aeab1ef45fd68e67588dfdfec92a7f7efdb4066",
   "tex/wall.png": "920f4cd08c1c578fc62706e3dc8240a2fa266a75581e37987078bbbbd247d4dd",

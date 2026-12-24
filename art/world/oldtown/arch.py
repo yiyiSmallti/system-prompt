@@ -324,9 +324,9 @@ def bulb(g, x, y, z, r=.045, col='bulb', drop=.0, top=None):
     g.cyl(x, y, z + r * .75, r * .5, r * .9, 5, P('black'), cap='t'); g.lathe([(.001, -r), (r * .75, -r * .62), (r, 0), (r * .72, r * .62), (r * .45, r * .85)], 6, L(col), True, x, y, z, rnd=.95)
 
 
-def cone_lamp(g, x, y, z, r=.17, col='black', top=None, lampc='warm'):
+def cone_lamp(g, x, y, z, r=.17, col='black', top=None, lampc='warm', n=9):
     """搪瓷罩灯：z 为罩口。"""
-    n = 9; g.lathe([(r, 0), (r * .42, r * .62), (r * .24, r * .9)], n, P(col), True, x, y, z); g.lathe([(r * .24, r * .84), (r * .40, r * .58), (r * .97, .004)], n, P('white'), True, x, y, z, ao=.9); g.disc(x, y, z + r * .9, r * .24, n, P(col)); g.lathe([(.001, -.02), (r * .3, .03), (r * .34, r * .4)], 6, L(lampc), True, x, y, z, rnd=.95)
+    g.lathe([(r, 0), (r * .42, r * .62), (r * .24, r * .9)], n, P(col), True, x, y, z); g.lathe([(r * .24, r * .84), (r * .40, r * .58), (r * .97, .004)], n, P('white'), True, x, y, z, ao=.9); g.disc(x, y, z + r * .9, r * .24, n, P(col)); g.lathe([(.001, -.02), (r * .3, .03), (r * .34, r * .4)], 6 if n > 7 else 5, L(lampc), True, x, y, z, rnd=.95)
     if top is not None: g.tube([(x, y, z + r * .9), (x, y, top)], .007, 3, P('black'))
 
 
@@ -395,7 +395,7 @@ def crate(g, x, y, z, w=.55, d=.4, h=.3, rz=0., label=None, col='crate', q=1, fi
         if fill: balls(g, -w / 2 + .06, w / 2 - .06, -d / 2 + .06, d / 2 - .06, h * .72, *fill)
 
 
-def ball(g, x, y, z, r, S, n=6, sq=1., ao=1.): g.lathe([(r * .55, r * .2 * sq), (r * .98, r * .75 * sq), (r * .9, r * 1.35 * sq), (r * .45, r * 1.86 * sq), (.001, r * 2 * sq)], n, S, True, x, y, z, ao=ao)
+def ball(g, x, y, z, r, S, n=6, sq=1., ao=1.): g.lathe([(r * .55, r * .2 * sq), (r * .98, r * .75 * sq), (r * .9, r * 1.35 * sq), (r * .45, r * 1.86 * sq), (.001, r * 2 * sq)] if r > .03 else [(r * .8, r * .3 * sq), (r * .95, r * 1.2 * sq), (.001, r * 2 * sq)], n, S, True, x, y, z, ao=ao)
 
 
 def balls(g, x0, x1, y0, y1, z, col, r=.05, jitter=.25, n=5):
@@ -496,7 +496,7 @@ def water_tank(g, x, y, z, kind='steel', r=.55, h=1.2):
 
 
 def antenna(g, x, y, z, h=1.7):
-    g.tube([(x, y, z), (x, y, z + h)], .018, 5, P('steel2')); a = g.rng.random() * 3; c, s = math.cos(a), math.sin(a); g.tube([(x - .5 * c, y - .5 * s, z + h * .93), (x + .5 * c, y + .5 * s, z + h * .93)], .011, 4, P('steel2')); [g.tube([(x + k * c + w * s, y + k * s - w * c, z + h * .93), (x + k * c - w * s, y + k * s + w * c, z + h * .93)], .008, 3, P('steel2')) for k, w in ((-.45, .34), (-.2, .28), (.05, .24), (.28, .2), (.46, .16))]
+    g.tube([(x, y, z), (x, y, z + h)], .018, 3, P('steel2')); a = g.rng.random() * 3; c, s = math.cos(a), math.sin(a); g.tube([(x - .5 * c, y - .5 * s, z + h * .93), (x + .5 * c, y + .5 * s, z + h * .93)], .011, 4, P('steel2')); [g.tube([(x + k * c + w * s, y + k * s - w * c, z + h * .93), (x + k * c - w * s, y + k * s + w * c, z + h * .93)], .008, 3, P('steel2')) for k, w in ((-.45, .34), (-.2, .28), (.05, .24), (.28, .2), (.46, .16))]
 
 
 def skylight(g, x, y, z, w=.7, d=.9): g.bx(x - w / 2, y - d / 2, z, x + w / 2, y + d / 2, z + .16, P('iron'), bev=.02, skip='z'); g.quad((x - w / 2 + .06, y - d / 2 + .06, z + .165), (x + w / 2 - .06, y - d / 2 + .06, z + .165), (x + w / 2 - .06, y + d / 2 - .06, z + .165), (x - w / 2 + .06, y + d / 2 - .06, z + .165), WN(15), rnd=.8)

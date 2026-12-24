@@ -257,7 +257,7 @@ def canal(g, L_):
         with g.at(m=frame(c[e], -N[e] * sg, 0)):            # 局部 -Y 顺着水流出的方向
             pass
         ax = N[e] * (1 if sg < 0 else -1)
-        with g.at(m=frame(c[e], ax * -1 if False else (-N[e] if sg > 0 else N[e]) * -1, 0)):
+        with g.at(m=frame(c[e], (-N[e] if sg > 0 else N[e]) * -1, 0)):
             wall(g, -2.05, 2.05, BED, H0 + .02, W('rubble'), rows=False, t=0, fit=(BED, BED + 2.5)); arch = [(1.05 * math.cos(q), max(WATER - .3, WATER + .05) + .80 * math.sin(q)) for q in np.linspace(0, math.pi, 9)]; g.polyf([(x, -.02, z) for x, z in [(1.05, BED), *arch, (-1.05, BED)]], P('night'), ao=.6)
             V = [(x, -.05, z) for x, z in arch] + [(x * 1.24, -.05, (z - WATER) * 1.22 + WATER) for x, z in arch]; m = len(arch); g.add(V, [[j + m, j + m + 1, j + 1, j] for j in range(m - 1)], A.uv(np.array([[j * .4, j * .4 + .4, j * .4 + .4, j * .4] for j in range(m - 1)]), np.array([[.25, .25, 0, 0]] * (m - 1)), np.full((m - 1, 1), 4.), np.full((m - 1, 1), .3), g.rng, off=.2), A.mat)
             bars(g, [[x - .02, -.045, WATER - .2, x + .02, -.02, WATER + .72 * math.sqrt(max(.05, 1 - (x / 1.05) ** 2)) + .05] for x in np.linspace(-.75, .75, 5)], P('iron')); g.boxes([[-2.05, -.10, H0 - .02, 2.05, .40, H0 + .137]], A, 'yYzZxX'); railing(g, [(-2.0, .10, H0 + .13), (2.0, .10, H0 + .13)], .86, 'stone', 1.33)

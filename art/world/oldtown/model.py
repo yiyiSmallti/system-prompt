@@ -4,7 +4,7 @@ import numpy as np
 import bpy
 import mat, scene, solid, walk, cull, ao, far
 
-LIMIT = 298800
+LIMIT, FILL = 299600, 2400                                   # 面数上限；其中留给补背面的
 OPQ = ('Ground', 'Wall', 'Wood', 'Roof', 'Paint', 'Print', 'Sign', 'Window', 'Lamp')
 
 
@@ -19,12 +19,18 @@ def run(cache, texdir, out, fast=False):
     a = g.arrays(); op = [mat.NAMES.index('M_OT_' + n) for n in OPQ]; F, V = a['F'], a['V']; m = len(F)
     if fast: s = np.zeros(m)
     else: s = cull.sight(a, cull.eyes(I), op)
-    p = V[F]; e = np.stack([np.linalg.norm(p[:, i] - p[:, j], axis=1) for i, j in ((0, 1), (1, 2), (2, 0))], 1); hgt = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) / np.maximum(e.max(1), 1e-9); thin = np.where((s > 0) & ~a['SM'], hgt / np.maximum(s, .1), 9.); tiny = thin < .0005; keep = (s >= 0) & ~tiny; log('剔除 看不见', int((s < 0).sum()), '太细', int(tiny.sum()), '剩', int(keep.sum()))
-    a0 = a
-    if not fast:
-        cull._G['leaf'] = mat.NAMES.index('M_OT_Leaf'); bk, nh, _ = cull.leaks(a, keep, cull.eyes(I), [mat.NAMES.index('M_OT_Water'), mat.NAMES.index('M_OT_Glass')]); over = int(keep.sum()) + len(bk) - LIMIT
-        if over > 0: c = np.nonzero(keep & (thin < 9.))[0]; c = c[np.argsort(thin[c], kind='stable')]; c = c[~np.isin(c, bk)][:over]; keep[c] = False; log('超出面数，再去掉最细的', over, '到', round(float(thin[c].max()) * 1000, 2), '毫弧度')
-        a = cull.twin(a, bk); keep = np.concatenate([keep, np.ones(len(bk), bool)]); F, V = a['F'], a['V']; m = len(F); log('补背面', len(bk), '命中', nh, '共', int(keep.sum()))
+    p = V[F]; e = np.stack([np.linalg.norm(p[:, i] - p[:, j], axis=1) for i, j in ((0, 1), (1, 2), (2, 0))], 1); hgt = np.linalg.norm(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]), axis=1) / np.maximum(e.max(1), 1e-9); dist = np.maximum(s, .1); thin = np.where((s > 0) & ~a['SM'], hgt / dist, 9.); air = (s > 38) & (hgt / dist < .003); keep = (s >= 0) & ~air; a0 = a; clear = [mat.NAMES.index('M_OT_Water'), mat.NAMES.index('M_OT_Glass')]
+    if not fast:                                            # air：只在高空、外路才看得到的细碎面
+        back = cull.regain(a, keep, s < 0, cull.eyes(I), clear) > 0; keep |= back; log('剔除 看不见', int((s < 0).sum()), '误剔找回', int(back.sum()), '远处细碎', int(air.sum()), '剩', int(keep.sum())); lim = .0008
+        for _ in range(9):                                  # 细边捏合成直角，捏不成的才去掉；面数不够就把阈值抬一点
+            kill = keep & (thin < lim); V2, k2 = cull.fuse(a, keep, kill, dist); k2 &= ~kill
+            if k2.sum() <= LIMIT - FILL: break
+            lim *= 1.15
+        log('捏合细边', int((keep & ~k2).sum()), '阈值', round(lim * 1000, 2), '毫弧度'); a = dict(a, V=V2); keep = k2
+        cull._G['leaf'] = mat.NAMES.index('M_OT_Leaf'); bk, nh, c = cull.leaks(a, keep, cull.eyes(I), clear); room = LIMIT - int(keep.sum())
+        if len(bk) > room: bk = np.sort(bk[np.argsort(-c, kind='stable')[:room]])
+        a = cull.twin(a, bk); keep = np.concatenate([keep, np.ones(len(bk), bool)]); log('补背面', len(bk), '命中', nh, '共', int(keep.sum()))
+    F, V = a['F'], a['V']; m = len(F)
     occ = np.isin(a['MI'], op) & (a['OB'] == 0) & keep; do = keep & np.isin(a['MI'], op) & ~np.isin(a['MI'], [mat.NAMES.index('M_OT_Lamp')]); O = np.zeros((m, 3)) if fast else ao.bake(V, F, a['SM'], occ, do); R = a['AO'][F] ** .75 * (1 - .38 * np.clip(O, 0, 1) ** .9); log('遮蔽')
     far_g, rep = far.build(a0, I, L_, g.tags, texdir); fa = far_g.arrays(); log('远景', far_g.tris(), rep)
     D = dict(near=pack(g, a, keep, R), far=pack(far_g, fa, np.ones(len(fa['F']), bool)), col=C, layout=L_.json(), rep=I['rep'], tris=dict(near=int(keep.sum()), far=far_g.tris(), col=sum(len(f) for _, f in C.values())), L_=L_); pickle.dump(D, open(out, 'wb'), 4); log('写好', D['tris']); return D

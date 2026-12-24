@@ -295,6 +295,85 @@ def ringtree(g, L_, G, c):
     L_.prop(None, 'sakura_a', (*c, H0), yaw=60., scale=1.05); G.disc(c, 1.7, H0)
 
 
+def fall(P_, z, p, R_): return np.clip(1 - np.sqrt(((P_ - p[:2]) ** 2).sum(1) + (p[2] - z - 1.) ** 2) / R_, 0, 1) ** 1.5
+
+
+def field(L_, P_, z):
+    """P_ 各点离地 1 米处的照度。"""
+    return sum((fall(P_, z, p, R_) for p, R_ in [(l['p'], l['range']) for l in L_.lamps] + [(p['p'] + np.array([0, 0, 2.95]), 8.5) for p in L_.props if p['id'] == 'lamp_retro']), np.zeros(len(P_)))
+
+
+def armlamp(g, L_, z, col):
+    """墙上伸出来的搪瓷弯臂灯。"""
+    g.boxes([[-.05, -.03, z - .02, .05, 0, z + .20]], P('iron'), 'xXyzZ'); g.tube([(0, -.02, z + .10), (0, -.24, z + .30), (0, -.50, z + .30), (0, -.60, z + .16)], .016, 3, P('iron')); cone_lamp(g, 0, -.60, z, .18, col, n=7); L_.lamp(g, (0, -.62, z - .15), '#FFCB8C', 7.4, 'street')
+
+
+def lanelamps(g, L_, I, G):
+    """还黑着的路段：就近找墙。侧墙挂弯臂灯，门面在檐下吊一盏；山上没有墙，立一根矮灯。"""
+    from scipy.spatial import cKDTree
+    n = 0; log = []
+    for nm in ('hillW', 'hillS', 'half', 'stairE'):
+        l = PL.LANES[nm]
+        for s in np.arange(3., l.len - 1, 2.):
+            c, t = l.at(s); h = H1 if nm == 'half' else H2
+            if field(L_, c[None], h)[0] < .10 and put_free(L_, G, 'lamp_retro', [lane_pt(nm, float(np.clip(s + e, .5, l.len - .5)), sg, o) for o in (-.32, .28) for e in (0, .8, -.8, 1.6, -1.6) for sg in (1, -1)], log) is not None: n += 1
+    ys, xs = np.nonzero(I['flood']); P_ = np.stack([I['ax'][xs], I['ax'][ys]], 1); k = np.unique(np.round(P_ / .9).astype(int), axis=0, return_index=True)[1]; C = P_[np.sort(k)]; C = C[np.abs(C).max(1) < 70]; nb = cKDTree(C).query_ball_point(C, 2.6); no = np.zeros(len(C), bool); W_ = []; m = 0; lum = field(L_, C, H0)
+    for i in I['info']:
+        q = i['poly']; cen = q.mean(0)
+        if abs(i['h'] - H0) > .1 or i['id'] in ('bath', 'ramen', 'k1'): continue
+        for e, (a, b) in enumerate(zip(q, np.roll(q, -1, 0))):
+            u = (b - a) / np.linalg.norm(b - a); v = np.array([u[1], -u[0]]); v = v if (a - cen) @ v > 0 else -v; front = ((a + b) / 2 - i['c']) @ np.array([math.sin(math.radians(i['yaw'])), math.cos(math.radians(i['yaw']))]) > .4 * i['d']; W_.append((a, u, float(np.linalg.norm(b - a)), v, front, i))
+    while m < 44:
+        E = lum < .055; sc = np.array([E[q].sum() for q in nb]) * ~no; j = int(sc.argmax()); best = None
+        if sc[j] < 10: break
+        for a, u, ln, v, front, i in W_:
+            d = (C[j] - a) @ v; awn = i['st'].get('awn')
+            if not .3 < d < 4.8 or ln < 2.2 or (front and (not awn or i['st'].get('lan') or 'f1' not in i['st'])): continue
+            t = float(np.clip((C[j] - a) @ u, .9, ln - .9)); q = a + u * t; D_ = float(np.linalg.norm(q - C[j]))
+            if D_ < 5. and (best is None or D_ < best[0]) and abs(hitwall(I, C[j], (q - C[j]) / D_, lim=D_ + 1., need=0)[0] - D_) < .12: best = (D_, q, v, front, i, awn)
+        if best is None: no[nb[j]] = True; continue
+        _, q, v, front, i, awn = best; col = ['dkgreen', 'navy', 'red2', 'dkgreen'][m % 4]; m += 1
+        with g.yaw(q[0], q[1], H0, yaw_of(v)):
+            if front: f1 = i['st']['f1']; z1 = f1 + (-.03 if awn == 'pent' else -.27 if awn.startswith('tin') else -.33); cone_lamp(g, 0, -.55, f1 - .74, .16, col, top=z1, n=7); L_.lamp(g, (0, -.58, f1 - .86), '#FFCB8C', 6.6, 'street')
+            else: armlamp(g, L_, min(3.42, i['H'] - .55), col)
+        lum += fall(C, H0, L_.lamps[-1]['p'], L_.lamps[-1]['range'])
+    return n, m, log
+
+
+def green(L_, I, G):
+    """山上的草地和水边空地：树、树篱、灌木、花草。全是公共道具，不占本块面数。"""
+    r = np.random.default_rng(23); n0 = len(L_.props); Ls = [PL.LANES[n] for n in ('hillW', 'hillS', 'half', 'stairE')]; pts = np.vstack([l.p for l in Ls]); hw = np.concatenate([np.full(len(l.p), l.w / 2) for l in Ls]); log = []
+    gap = lambda q: float((np.linalg.norm(pts - q, axis=1) - hw).min()); foot = [np.array(p) for a, b, *_ in PL.STAIRS.values() for p in (a, b)]; tree = [p['p'][:2] for p in L_.props if p['id'] in TRUNK]
+    def plat(q): s, t = (q - PL.B0) @ AA, (q - PL.B0) @ BB; return 4.8 < s < 18.6 and 1.8 < t < 18.
+    X = np.stack(np.meshgrid(np.arange(-71, 2, .75), np.arange(-71, 4, .75)), -1).reshape(-1, 2) + r.uniform(-.3, .3, (100 * 98, 2))[:len(np.arange(-71, 2, .75)) * len(np.arange(-71, 4, .75))]
+    X = X[PL.inside(PL.HILL, X)]; X = X[r.permutation(len(X))]; X = [(q, H2 if PL.inside(PL.TOP, q[None])[0] else H1) for q in X if not plat(q) and min(np.linalg.norm(q - f) for f in foot) > 3.2]
+    D_ = {h: G.dist(h) for h in (H0, H1, H2)}; k = 0; sp = ['sakura_c', 'tree_green_a', 'sakura_a', 'ginkgo', 'sakura_b', 'tree_green_b']
+    for q, h in X:                                          # 树：离房子两米半，离别的树七米
+        if k < 10 and gap(q) > .9 and G.at(D_[h], q) > 2.5 and all(np.linalg.norm(q - t) > 7. for t in tree): L_.prop(None, sp[k % 6], (*q, h), yaw=float(r.integers(360)), scale=round(float(r.uniform(.72, .95)), 2)); tree.append(q); G.disc(q, .5, h); k += 1
+    c = 0
+    for nm in ('hillW', 'hillS', 'half'):                   # 路边的树篱，三五段一组
+        l = PL.LANES[nm]
+        for sg in (1, -1):
+            for s in np.arange(2.5, l.len - 2, 2.08):
+                if math.sin(s * .33 + sg * 1.3 + l.len) < .15: continue
+                x, y, h, yaw = lane_pt(nm, s, sg, -.62)[:4]; q = np.array([x, y]); a = math.radians(yaw); o = -np.array([math.sin(a), math.cos(a)])
+                if gap(q) > .45 and not plat(q) and min(np.linalg.norm(q - f) for f in foot) > 3. and G.at(D_[h], q + o * 1.7) > .5 and put_free(L_, G, 'hedge', [(x, y, h, yaw)], log, pad=.04) is not None: c += 1
+    D_ = {h: G.dist(h) for h in (H0, H1, H2)}; got = []; m = 0; ids = ['bush_round', 'flowers_a', 'grass', 'flowers_b', 'bush_round', 'grass', 'flowers_a']
+    for q, h in X:                                          # 花草成丛：贴着墙脚、树根和路边
+        if m >= 64: break
+        e = float(G.at(D_[h], q)); f = gap(q)
+        if e < .62 or f < .55 or (e > 1.25 and f > 1.3 and min(np.linalg.norm(q - t) for t in tree) > 1.6) or any(np.linalg.norm(q - w) < 1.15 for w in got): continue
+        L_.prop(None, ids[m % 7], (*q, h), yaw=float(r.integers(360)), scale=round(float(r.uniform(.75, 1.1)), 2)); got.append(q); m += 1
+    from scipy import ndimage as nd                         # 平地上走不进去的空院、水边
+    fl = np.kron(nd.binary_dilation(I['flood'], iterations=2), np.ones((2, 2), bool)); near = nd.distance_transform_edt(~fl) * G.c; ys, xs = np.nonzero(~fl & (D_[H0] > .6) & (near < 7.)); u = 0
+    for i in r.permutation(len(ys)):
+        q = np.array([G.ax[xs[i]], G.ax[ys[i]]])
+        if u >= 40: break
+        if np.abs(q).max() > 70 or any(np.linalg.norm(q - w) < 1.7 for w in got): continue
+        L_.prop(None, ids[u % 7], (*q, H0), yaw=float(r.integers(360)), scale=round(float(r.uniform(.8, 1.15)), 2)); got.append(q); u += 1
+    return len(L_.props) - n0, dict(tree=k, hedge=c, plants=m, yard=u)
+
+
 def petals(g, L_, G):
     """樱花树下落了一地，靠水的漂在水道上。"""
     r = np.random.default_rng(23); S = F('petals'); u0, v0, u1, v1 = S.r; C = PL.CANAL; n = 0
@@ -357,5 +436,5 @@ def build(g, L_, I):
     with g.tagged('dress'):
         well(g, L_, G, (-29.4, 40.4), 330); ringtree(g, L_, G, (22.8, -17.6))
         with g.yaw(*bs(4.55, -3.05), H0, yaw_of(-AA)): board(g, 0, 0, 1.02, 1.0, 'rd_god', D('beam_d'), legs=1.02); g.cbox(-.5, -.05, 0, .5, .05, 1.4)
-        rep['strings'] = strings(g, L_, I, I['top']); rep['poles'] = poles(g, L_, I, G); rep['furniture'] = furniture(g, L_, I, G); rep['trees'] = trees(L_, I, G); decals(g); rep['petals'] = petals(g, L_, G)
+        rep['strings'] = strings(g, L_, I, I['top']); rep['poles'] = poles(g, L_, I, G); rep['furniture'] = furniture(g, L_, I, G); rep['trees'] = trees(L_, I, G); rep['lanelamps'] = lanelamps(g, L_, I, G); rep['green'] = green(L_, I, G); decals(g); rep['petals'] = petals(g, L_, G)
     rep['mouths'] = mouths(L_); people(L_); rep['lamps'] = merge_lamps(L_); I['grid'] = G; rep['props'] = dict(collections.Counter(p['id'] for p in L_.props)); return rep

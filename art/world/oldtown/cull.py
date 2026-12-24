@@ -5,6 +5,8 @@ import numpy as np
 import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 import plan as PL
 
 
@@ -36,6 +38,36 @@ def _work(ij):
     return out
 
 
+def _first(j):
+    """从一处往四面八方看，记下第一眼看到的正面里哪些是先前判成看不见的。"""
+    G = _G; o = Vector(G['E'][j]); cast = G['cast']; an = .53 * j; c, s = math.cos(an), math.sin(an); out = []; nb = 0; lost = G['lost']
+    for x, y, z in G['S']:
+        d = Vector((c * x - s * y, s * x + c * y, z)); h = cast(o, d, 160)
+        if h[0] is None: continue
+        if h[1].dot(d) > 1e-4: nb += 1
+        elif lost[h[2]]: out.append(h[2])
+    return [] if nb > .08 * len(G['S']) else out
+
+
+def regain(a, keep, lost, E, skip=(), K=1300, workers=4):
+    """sight 每个面只查四个点，半遮着的大面会漏判。整场景再打一遍射线，把误剔的面找回来。返回各面被看到的次数。"""
+    ix = np.nonzero((keep | lost) & ~np.isin(a['MI'], skip))[0]; F = a['F'][ix]; k = np.arange(K) + .5; ph = np.arccos(1 - 2 * k / K); th = math.pi * (1 + 5 ** .5) * k
+    _G.update(E=E.tolist(), S=np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1).tolist(), lost=lost[ix].tolist(), cast=BVHTree.FromPolygons(a['V'].tolist(), F.tolist(), all_triangles=True).ray_cast)
+    with mp.get_context('fork').Pool(workers) as p: hit = [h for r in p.map(_first, range(len(E)), chunksize=4) for h in r]
+    c = np.zeros(len(keep), np.int64); np.add.at(c, ix[np.array(hit, np.int64)], 1); return c
+
+
+def edge(cast, p, n, t):
+    """第一眼看到背面 (点 p，法线 n，距离 t) 时：贴着它迎面有没有反向的另一片。有就是从薄片夹缝边上钻进来的，不算洞。"""
+    q = p + n * 5e-4; lim = max(.007, .004 * t); s = 0.
+    for _ in range(4):
+        u = cast(q, -n, lim + 6e-4 - s)
+        if u[0] is None: return False
+        if u[1].dot(n) < -.9: return True
+        s += u[3] + 1e-5; q = u[0] - n * 1e-5
+    return False
+
+
 def _shoot(j):
     """从一处往四面八方看。只认正面；穿过背面后隔了 12 厘米以上才见到东西，就是露空。"""
     G = _G; o = Vector(G['E'][j]); cast = G['cast']; an = .37 * j; c, s = math.cos(an), math.sin(an); out = []; nb = 0
@@ -52,11 +84,11 @@ def _shoot(j):
             if u[0] is None: break
             if u[1].dot(d) < 0: e = (u[0] - o).length - t; break
             q = u[0] + d * .002
-        if e > .12: out.append((f, k / (t * t)))
+        if e > .12 and not edge(cast, h[0], h[1], t): out.append((f, k / (t * t)))
     return [] if nb > .08 * len(G['S']) else out          # 这个点在实体里面
 
 
-def leaks(a, keep, E, skip=(), n=900, K=2600, workers=4):
+def leaks(a, keep, E, skip=(), n=6400, K=1300, workers=4):
     """找出会从背后看到的单面。游戏里背面不画，不补就是洞。返回要补背面的面号、露空射线数、逐面次数。"""
     ix = np.nonzero(keep & ~np.isin(a['MI'], skip))[0]; F = a['F'][ix]; V = a['V']; k = np.arange(K) + .5; ph = np.arccos(1 - 2 * k / K); th = math.pi * (1 + 5 ** .5) * k; E = E[np.sort(np.random.default_rng(5).permutation(len(E) - 114)[:n])]
     P = V[F]; N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); A = np.linalg.norm(N, axis=1) / 2; N /= np.maximum(2 * A, 1e-12)[:, None]; r = np.round(P * 1000).astype(np.int64); r = np.take_along_axis(r, np.lexsort((r[..., 2], r[..., 1], r[..., 0]), axis=1)[..., None], 1).reshape(len(F), 9)
@@ -65,10 +97,31 @@ def leaks(a, keep, E, skip=(), n=900, K=2600, workers=4):
     with mp.get_context('fork').Pool(workers) as p: hit = [h for r in p.map(_shoot, range(len(E)), chunksize=4) for h in r]
     if not hit: return ix[:0], 0, ix[:0]
     f, w = np.array([h[0] for h in hit]), np.array([h[1] for h in hit]); o = ~pair[f]; f, w = f[o], w[o]; c = np.bincount(f, minlength=len(F)); big = np.zeros(len(F)); np.maximum.at(big, f, w); big *= A; leaf = a['MI'][ix] == _G['leaf']
-    ok = (c > 0) & np.where(leaf, c > 3, (c > 1) | (big > 3e-4)); ed = {}                      # 同一块平面的另一半三角一起补
+    ok = (c > 0) & np.where(leaf, c > 7, (c > 2) | (big > 4e-4)); ed = {}                      # 同一块平面的另一半三角一起补
     for q in range(len(F)):
         for i in range(3): ed.setdefault((min(F[q, i], F[q, i - 1]), max(F[q, i], F[q, i - 1])), []).append(q)
     sel = np.nonzero(ok)[0]; more = {g for q in sel for i in range(3) for g in ed[(min(F[q, i], F[q, i - 1]), max(F[q, i], F[q, i - 1]))] if N[q] @ N[g] > .9995 and not pair[g]}; sel = np.array(sorted(more | set(sel.tolist()))); return ix[sel], len(f), c[sel]
+
+
+def fuse(a, keep, kill, dist, tol=.0018, far=.2):
+    """细边不挖掉，改成捏合：窄条的短边收成一点，落在相邻大面的交线上，倒角变直角，不留缝。kill 是要去掉的面，dist 是每个面最近的观察距离。返回新顶点和还留着的面。"""
+    V, F, SM = a['V'], a['F'], a['SM']; n = len(V); ob = np.zeros(n, np.int64); ob[F] = a['OB'][:, None]
+    q = np.round(V * 2000).astype(np.int64) + 400000; w = np.unique((q[:, 0] * 1000003 + q[:, 1]) * 1000003 + q[:, 2] + ob * 7919, return_inverse=True)[1]; W = w[F]; nw = int(w.max()) + 1
+    P = V[F]; N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); A = np.linalg.norm(N, axis=1); N = N / np.maximum(A, 1e-12)[:, None]; A = A / 2
+    k = np.nonzero(kill)[0]; e = np.stack([np.linalg.norm(P[k][:, i] - P[k][:, (i + 1) % 3], axis=1) for i in range(3)], 1); i = e.argmin(1); m = e.min(1); ok = (m < tol * dist[k]) & (m < far); k, i = k[ok], i[ok]
+    lim = np.full(nw, 1e9); kv = np.nonzero(keep)[0]; np.minimum.at(lim, W[kv].ravel(), np.repeat(dist[kv], 3)); bad = np.zeros(nw, bool); live = keep & ~kill; pos = np.zeros((nw, 3)); pos[w] = V
+    for turn in range(6):                                   # 捏得太远或者把别的面翻过去的，退回来
+        u, v = W[k, i], W[k, (i + 1) % 3]; o = ~(bad[u] | bad[v]); lab = connected_components(coo_matrix((np.ones(o.sum()), (u[o], v[o])), (nw, nw)), False)[1]; size = np.bincount(lab, minlength=nw); big = size[lab] > 1
+        L = lab[W]; f, c = np.nonzero(big[W] & live[:, None]); l = L[f, c]; x0 = np.zeros((nw, 3)); cn = np.bincount(lab, minlength=nw); [np.add.at(x0[:, t], lab, pos[:, t]) for t in range(3)]; x0 /= np.maximum(cn, 1)[:, None]
+        g = A[f] / (A[f] + 4e-4); p = P[f, c] - x0[l]; nn = N[f]; M = np.zeros((nw, 3, 3)); b = np.zeros((nw, 3)); cen = np.zeros((nw, 3)); tot = np.zeros(nw); np.add.at(M, l, g[:, None, None] * nn[:, :, None] * nn[:, None, :]); np.add.at(b, l, (g * (nn * p).sum(1))[:, None] * nn); np.add.at(cen, l, g[:, None] * p); np.add.at(tot, l, g); cen /= np.maximum(tot, 1e-9)[:, None]
+        eps = .01; M += np.eye(3) * eps; b += eps * cen; j = np.nonzero(size > 1)[0]; x = x0.copy(); x[j] += np.linalg.solve(M[j], b[j][..., None])[..., 0]
+        d = np.linalg.norm(pos - x[lab], axis=1) * big;  cl = np.full(nw, 1e9); np.minimum.at(cl, lab, lim); dm = np.zeros(nw); np.maximum.at(dm, lab, d); wrong = (dm > np.minimum(tol * 1.2 * cl, far)) & (size > 1)
+        new = np.where(big[:, None], x[lab], pos)[w]; new = np.where(big[w][:, None], new, V); T = live & big[W].any(1); t = np.nonzero(T)[0]; dead = (L[t][:, 0] == L[t][:, 1]) | (L[t][:, 1] == L[t][:, 2]) | (L[t][:, 2] == L[t][:, 0]); R = new[F[t]]; NN = np.cross(R[:, 1] - R[:, 0], R[:, 2] - R[:, 0]); NN /= np.maximum(np.linalg.norm(NN, axis=1), 1e-12)[:, None]; flip = ~dead & ((NN * N[t]).sum(1) < .5) & ~SM[t]
+        for q_ in t[flip]:
+            for z in L[q_]: wrong[z] |= size[z] > 1
+        if not wrong.any(): break
+        bad |= wrong[lab] & big
+    gone = np.zeros(len(F), bool); D = (L[:, 0] == L[:, 1]) | (L[:, 1] == L[:, 2]) | (L[:, 2] == L[:, 0]); gone[D & keep] = True; return new, keep & ~gone
 
 
 def twin(a, ix):

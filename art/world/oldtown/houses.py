@@ -97,7 +97,7 @@ def sidewall(g, L_, ln, H, st, q, Sw, alley=2, zmin=0., mural=None):
     g.boxes([[-ln / 2 + .004, -.07, zmin, ln / 2 - .004, 0, zmin + .42]], W(st['base']), 'yxXZ')
     if st['trim'] == 'post': g.boxes([[-ln / 2, -.045, f1 - .09, ln / 2, 0, f1 + .09]], wood, 'yzZ'); g.boxes([[s * (ln / 2 - .08) - .08, -.055, .42, s * (ln / 2 - .08) + .08, 0, H] for s in (-1, 1)] + ([[-.06, -.05, .42, .06, 0, H]] if ln > 6.5 else []), wood, 'yxX')
     else: g.boxes([[-ln / 2, -.05, f1 - .06, ln / 2, 0, f1 + .06]], W('ashlar'), 'yzZ')
-    busy = []
+    busy, acs, wins = [], [], []
     for fl in range(st['f']):
         zf = 0 if fl == 0 else f1 + 2.7 * (fl - 1)
         for x in xs:
@@ -106,10 +106,12 @@ def sidewall(g, L_, ln, H, st, q, Sw, alley=2, zmin=0., mural=None):
             if zf + 2.4 > H + .2: continue
             w = float(r.choice([.7, .9, 1.1]))
             if mural and abs(x - mural[1]) < mural[3] / 2 + .8 and zf > 0: continue
-            swin(g, x, zf + 1.05, w, 1.0, 'plain' if r.random() < .5 else 'lat', wood)
+            swin(g, x, zf + 1.05, w, 1.0, 'plain' if r.random() < .5 else 'lat', wood); wins.append((fl, x))
             if fl == 0 and r.random() < .35: cage(g, x - w / 2 - .06, x + w / 2 + .06, zf + 1.0, zf + 2.1, .26, 'iron', False) if q > 1 else None
-            if fl > 0 and u > .55: X = x + (1.05 if x < 0 else -1.05); abs(X) < ln / 2 - .5 and (ac_bracket(g, X, zf + .55, .8, q), L_ and L_.prop(g, 'ac_unit', (X, -.22, zf + .55)))
+            if fl > 0 and u > .55: X = x + (1.05 if x < 0 else -1.05); abs(X) < ln / 2 - .5 and (acs.append((fl, X)), ac_bracket(g, X, zf + .55, .8, q), L_ and L_.prop(g, 'ac_unit', (X, -.22, zf + .55)))
     X = ln / 2 - .30 if r.random() < .5 else -ln / 2 + .30; downpipe(g, X, zmin, H - .15, kick=False, q=q)
+    if not wins and busy: x = busy.pop(); swin(g, x, 1.05, .9, 1.0, 'lat', wood); wins.append((0, x))      # 再小的墙也有一扇窗
+    if L_ and zmin == 0: dressup(g, L_, ln, H, st, wins, acs, busy, X, mural)
     for x in busy[:2]:                                      # 没窗的位置：海报、电表、花盆、旧物
         v = r.random()
         if v < .34: poster(g, x, 1.05, ['po_lamp', 'po_3am', 'po_rent', 'po_fix', 'po_story', 'po_ai', 'po_noodle', 'po_soda'][int(r.integers(8))], .46, y=-.012); r.random() < .5 and poster(g, x + .52, 1.22, ['nt0', 'nt1', 'po_cat', 'po_chip'][int(r.integers(4))], .38, y=-.014)
@@ -123,6 +125,31 @@ def sidewall(g, L_, ln, H, st, q, Sw, alley=2, zmin=0., mural=None):
         n, mx, mz, mw = mural; h = sign_board(g, mx, mz, mw, n, y=-.15, th=.09, S=D('beam_d'), r=.97)
         for k in (-1, 0, 1): X = mx + k * mw * .32; cone_lamp(g, X, -.62, mz + h / 2 + .24, .12, 'dkgreen'); g.tube([(X, -.62, mz + h / 2 + .44), (X, -.40, mz + h / 2 + .54), (X, -.02, mz + h / 2 + .46)], .014, 4, P('iron'))
         L_.lamp(g, (mx, -1.1, mz + .4), '#FFE2B0', 7., 'neon')
+
+
+ADS = ['ad_wash', 'ad_soda', 'ad_fix', 'ad_ctx', 'ad_fit']
+
+
+def dressup(g, L_, ln, H, st, wins, acs, busy, pipe, mural):
+    """大侧墙不留白：楼层之间刷老墙体广告，窗外伸晾衣杆，墙脚爬藤。用自己的随机数，不影响这栋别处。"""
+    c0 = L_.w(g, (0, 0, 0)); r = np.random.default_rng(int(abs(c0[0]) * 977 + abs(c0[1]) * 331) + 5); f1, hf = st['f1'], ln / 2; old, g.rng = g.rng, r
+    lo, hi = -hf + (.52 if pipe < 0 else .26), hf - (.52 if pipe > 0 else .26); w = 2.45; up = [x for f, x in wins if f == 1]; ad = None
+    if st['f'] > 1 and H > f1 + 1.3 and ln >= 5.0 and not mural and all(np.linalg.norm(c0 - a) > 13 for a, _ in L_.__dict__.setdefault('ads', [])):
+        C = [c for c in ((-hf / 2, hf / 2) if ln > 6.5 else (0., -.4, .4)) if c - w / 2 > lo and c + w / 2 < hi and (ln <= 6.5 or abs(c) - w / 2 > .08) and all(f != 1 or abs(x - c) > w / 2 + .46 for f, x in acs)]
+        if C: ad = C[int(r.integers(len(C)))]; k = max(ADS, key=lambda n: (min([np.linalg.norm(c0 - a) for a, m in L_.ads if m == n] + [999]), -ADS.index(n))); L_.ads.append((c0, k)); poster(g, ad, f1 + .125, k, w, y=-.010)      # 同一块广告离得越远越好
+    if up and H > f1 + 2.5 and r.random() < .24:            # 窗外的晾衣杆
+        x = up[int(r.integers(len(up)))]; a, b = max(x - 1.0, -hf + .15), min(x + 1.0, hf - .15); z = f1 + 2.36
+        [g.tube([(q, 0, z - .30), (q, -.58, z + .02)], .013, 4, P('steel2')) for q in (a + .18, b - .18)]; [g.tube([(q, 0, z + .02), (q, -.58, z + .02)], .013, 4, P('steel2')) for q in (a + .18, b - .18)]; laundry(g, a, b, -.58, z, dens=.9)
+    X = np.linspace(-hf + .95, hf - .95, 9) if ln > 3.4 else []; low = [x for f, x in wins if f == 0] + busy[:2] + [pipe]
+    if len(X) and r.random() < .5:                          # 从墙脚爬上来的藤
+        m = [min(abs(x - q) for q in low) for x in X]; k = int(np.argmax(m))
+        if m[k] > 1.0: x = float(X[k]); vine(g, x, .30, 1.5, min(2.5, f1 - .4)); vine(g, x + r.choice([-.45, .45]), .30, 1.1, 1.5, -.080)
+    g.rng = old
+
+
+def vine(g, x, z, w, h, y=-.070):
+    """墙脚往上爬的一片藤：下宽上窄。"""
+    S = F('ivy'); u0, v0, u1, v1 = S.r; g.add([(x - w / 2, y, z), (x + w / 2, y, z), (x + w / 2, y, z + h), (x - w / 2, y, z + h)], [[0, 1, 2, 3]], [[(u0, v1), (u1, v1), (u1, v0), (u0, v0)]], S.mat, False, 1., (0, 0, .2, .2))
 
 
 def flatroof(g, L_, w, d, H, st, q, Sw, stuff=('tank', 'line'), front=True, gap=None):

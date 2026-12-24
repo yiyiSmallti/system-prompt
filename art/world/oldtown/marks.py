@@ -184,7 +184,7 @@ def shrine(g, L_):
     c = bs(26.2, 0); yaw = math.degrees(math.atan2(-PL.AA[0], -PL.AA[1]))
     with g.yaw(c[0], c[1], H2, yaw), g.tagged('shrine'):
         A, br, red = W('ashlar'), W('brick'), P('lacquer'); g.bx(-1.75, -1.15, 0, 1.75, 1.75, .18, A, bev=.02, skip='z'); g.bx(-1.30, -.35, .18, 1.30, 1.45, .50, A, bev=.02, skip='z'); w = .95
-        for s in (-1, 1): g.boxes([[min(s * w, s * (w - .2)), 0, .5, max(s * w, s * (w - .2)), 1.25, 1.95]], br, 'xXyY'); g.quad((s * (w - .2) + (-.10 if s > 0 else .02), -.02, .62), (s * (w - .2) + (.16 if s > 0 else .28) - (0 if s > 0 else 0), -.02, .62), (s * (w - .2) + (.16 if s > 0 else .28), -.02, .62 + .9), (s * (w - .2) + (-.10 if s > 0 else .02), -.02, .62 + .9), P('crimson')) if False else None
+        for s in (-1, 1): g.boxes([[min(s * w, s * (w - .2)), 0, .5, max(s * w, s * (w - .2)), 1.25, 1.95]], br, 'xXyY')
         g.boxes([[-w + .2, 1.05, .5, w - .2, 1.24, 1.95]], br, 'yY'); g.quad((-w + .2, 1.04, .5), (w - .2, 1.04, .5), (w - .2, 1.04, 1.9), (-w + .2, 1.04, 1.9), P('crimson'), ao=.8); g.quad((-w + .2, 0, .505), (w - .2, 0, .505), (w - .2, 1.05, .505), (-w + .2, 1.05, .505), P('stone3'), ao=.8)
         g.boxes([[-w - .06, -.10, 1.62, w + .06, .02, 1.98]], D('beam_r'), 'yzZxX'); board(g, 0, -.13, 1.66, 1.0, 'sh_god', D('beam_l'), t=.03)
         [g.quad((s * .85 - .09, -.012, .56), (s * .85 + .09, -.012, .56), (s * .85 + .09, -.012, 1.56), (s * .85 - .09, -.012, 1.56), I('cp0l' if s < 0 else 'cp0r')) for s in (-1, 1)]

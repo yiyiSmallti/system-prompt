@@ -20,7 +20,7 @@ def x_home(g, L_, w, d, ab, H, zr):
     elif v < .56: crate(g, X, -.42, 0, .5, .36, .28, rz=r.uniform(-.2, .2)); r.random() < .5 and crate(g, X + .03, -.42, .28, .46, .34, .26, rz=r.uniform(-.3, .3))
     elif v < .70: tub(g, X, -.52, 0, .34, .26, water(), P('stone3'), 9); cards(g, X, -.52, .24, .5, .25, 'lotus', 1)
     elif v < .84: L_ and L_.prop(g, 'bike_a' if v < .77 else 'bike_b', (X, -.42, 0), math.pi / 2)
-    if r.random() < .55: x = dx + side * .72; g.boxes([[x - .02, -.26, 2.30, x + .02, 0, 2.33]], P('iron'), 'yxXzZ'); lantern(g, x, -.24, 2.30, .10, .24, pick(r, ['ln_fu', 'ln_white', 'ln_plain', 'ln_fu']), 6); L_ and L_.lamp(g, (x, -.5, 2.0), '#FFC68A', 4.2, 'lantern')
+    if r.random() < .80: x = dx + side * .72; g.boxes([[x - .02, -.26, 2.30, x + .02, 0, 2.33]], P('iron'), 'yxXzZ'); lantern(g, x, -.24, 2.30, .10, .24, pick(r, ['ln_fu', 'ln_white', 'ln_plain', 'ln_fu']), 6); L_ and L_.lamp(g, (x, -.5, 2.0), '#FFC68A', 4.2, 'lantern')
 
 
 UPH = [[('grid', 1.2), ('grid', 1.2)], [('lat', 1.3), ('plain', 1.0)], [('balc', 2.5), ('plain', .9)], [('plain', 1.1), ('cage', 1.3)], [('step', 1.2), ('lat', 1.2)], [('shut', 1.0), ('shut', 1.0)], [('grid', .9), ('balci', 2.3)], [('lat', 2.2)], [('plain', 1.0, dict(box='azalea')), ('grid', 1.1)]]
@@ -171,8 +171,8 @@ def chimney(g, L_, x, y, z=0., H=19.5):
                 for j, h in enumerate((z0, z1)): V.append(((f(h) + .02) * math.cos(t), (f(h) + .02) * math.sin(t), h)); UV_.append((u0 + (u1 - u0) * k / n, v0 + (v1 - v0) * j))
             g.add(V, [[2 * k, 2 * k + 2, 2 * k + 3, 2 * k + 1] for k in range(n)], np.array(UV_), S.mat, True, rnd=.97)
         a = rad(10); c, s = math.cos(a), math.sin(a)
-        for k in (-1, 1): g.tube([((f(h) + .16) * c - k * .2 * s, (f(h) + .16) * s + k * .2 * c, h) for h in (1.6, 10, 18.8)], .018, 4, P('iron'))
-        [g.tube([((f(h) + .16) * c - .2 * s, (f(h) + .16) * s + .2 * c, h), ((f(h) + .16) * c + .2 * s, (f(h) + .16) * s - .2 * c, h)], .010, 3, P('iron')) for h in np.arange(1.9, 18.7, .5)]
+        for k in (-1, 1): g.tube([((f(h) + .16) * c - k * .2 * s, (f(h) + .16) * s + k * .2 * c, h) for h in (1.6, 10, 18.8)], .018, 3, P('iron'))
+        [g.tube([((f(h) + .16) * c - .2 * s, (f(h) + .16) * s + .2 * c, h), ((f(h) + .16) * c + .2 * s, (f(h) + .16) * s - .2 * c, h)], .010, 3, P('iron')) for h in np.arange(2.0, 18.7, .75)]
         g.tube([(R1, 0, 19.3), (R1, 0, 20.9)], .015, 4, P('copper')); L_.lamp(g, (0, 1.9, 13.6), '#FFE9C8', 6, 'neon'); L_.solid.append(('box', g.M.copy(), (-1.45, -1.45, 0, 1.45, 1.45, 6)))
 
 
