@@ -88,6 +88,7 @@ c.localScale    = Vector3.Lerp(Vector3.one, scale, w);
 | 压缩巨兽 | 静止 → `gulp` → `slam`；收回时压板先抬起来，`A_Throat` 再伸出来 |
 | 钓鱼型 | 分三拍：盖子和鳍先开，`A_Card` 再甩，`A_Tongue*` 和 `A_Hook` 最后；收招先收舌头 |
 | 缓冲型 | 三道环先撑开，再举手 |
+| 死循环 | 先松口：`A_Head` 和 `A_Jaw` 走完，蛇身再散开 |
 | 其余 | 直接混就行，最多轻轻蹭一下 |
 
 **规格以外多给的字段**：`name`、`tier`（small / elite / boss）、`ground`、`hover`、`glow`（主色、辅色）、`core`、`icon`、`far`、`tris`、`note`、`parts`、`poses`。
