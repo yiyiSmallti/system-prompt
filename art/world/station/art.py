@@ -175,7 +175,7 @@ def routemap():
     p.text(108, 58, '镜原环线', 42, WHITE, an='lm'); p.text(109, 94, '线路图', 24, '#C9DCF2', an='lm')
     p.text(28, 146, 'KAGAMIHARA', 27, WHITE, an='lm', sp=1); p.text(28, 177, 'LOOP LINE', 27, WHITE, an='lm', sp=1)
     p.rr(28, 208, 272, 290, 10, '#24365F')
-    p.text(42, 230, '内环　逆时针　1 号线', 17, '#CFE3F7', an='lm'); p.text(42, 266, '外环　顺时针　2 号线', 17, '#F9D3DF', an='lm')
+    p.text(42, 230, '内环　逆时针运行', 17, '#CFE3F7', an='lm'); p.text(42, 266, '外环　顺时针运行', 17, '#F9D3DF', an='lm')
     x0, x1, y0, y1, r = 380, 1150, 106, 216, 55
     q = [(x0 + r, y1), (x1 - r, y1)] + [(x1 - r + math.sin(t * math.pi / 12) * r, (y0 + y1) / 2 + math.cos(t * math.pi / 12) * r) for t in range(13)] + [(x1 - r, y0), (x0 + r, y0)] + \
         [(x0 + r - math.sin(t * math.pi / 12) * r, (y0 + y1) / 2 - math.cos(t * math.pi / 12) * r) for t in range(13)]
@@ -440,14 +440,14 @@ def signs(out):
     """车站用的招牌。"""
     a = Atlas(2048, 2048, bg='#2E4372')
     a.add('clock', clock()); a.add('routemap', routemap()); a.add('board', station_board())
-    a.add('depart', led(1024, 256, [('发车时刻', 13, 8, '#FFFFFF', 4, 'lm'), ('方向', 11, 8, '#9CC8EE', 82, 'lm'), ('种别', 11, 8, '#9CC8EE', 178, 'lm'), ('站台', 11, 8, '#9CC8EE', 222, 'lm'),
-        ('10:24', 15, 25, '#8CF0BC', 4, 'lm'), ('内环 河堤公园', 13, 25, '#FFC45A', 82, 'lm'), ('各停', 13, 25, '#FFC45A', 178, 'lm'), ('1', 15, 25, '#FFFFFF', 230, 'lm'),
-        ('10:27', 15, 41, '#8CF0BC', 4, 'lm'), ('外环 潜川学园', 13, 41, '#FFC45A', 82, 'lm'), ('各停', 13, 41, '#FFC45A', 178, 'lm'), ('2', 15, 41, '#FFFFFF', 230, 'lm'),
+    a.add('depart', led(1024, 256, [('发车时刻', 13, 8, '#FFFFFF', 4, 'lm'), ('方向', 11, 8, '#9CC8EE', 82, 'lm'), ('车种', 11, 8, '#9CC8EE', 178, 'lm'), ('状态', 11, 8, '#9CC8EE', 222, 'lm'),
+        ('10:24', 15, 25, '#8CF0BC', 4, 'lm'), ('内环 河堤公园', 13, 25, '#FFC45A', 82, 'lm'), ('普通', 13, 25, '#FFC45A', 178, 'lm'), ('正点', 13, 25, '#8CF0BC', 222, 'lm'),
+        ('10:27', 15, 41, '#8CF0BC', 4, 'lm'), ('外环 潜川学园', 13, 41, '#FFC45A', 82, 'lm'), ('普通', 13, 41, '#FFC45A', 178, 'lm'), ('正点', 13, 41, '#8CF0BC', 222, 'lm'),
         ('维护时刻 3:00–3:05 全线停运', 12, 56, '#FF8E7A', 128, 'mm')]))
     a.add('led_maint', led(1024, 128, [('维护时刻 3:00–3:05 全线停运', 18, 15, '#FFC45A', 128, 'mm')]))
-    a.add('led_next', led(1024, 128, [('10:24', 18, 15, '#8CF0BC', 5, 'lm'), ('内环 河堤公园 方面', 16, 15, '#FFC45A', 66, 'lm'), ('各停', 16, 15, '#FFFFFF', 212, 'lm')]))
+    a.add('led_next', led(1024, 128, [('10:24', 18, 15, '#8CF0BC', 5, 'lm'), ('内环 河堤公园 方向', 16, 15, '#FFC45A', 66, 'lm'), ('普通', 16, 15, '#FFFFFF', 212, 'lm')]))
     a.add('w_gate', way('检票口', 'Ticket Gates', train_icon)); a.add('w_ticket', way('售票处', 'Tickets')); a.add('w_exit', way('出口 站前广场', 'Exit · Station Plaza', ar=math.pi, c='#D79A1E', tag='#FFF3D2'))
-    a.add('w_wc', way('洗手间', 'Restrooms', wc_icon)); a.add('w_inner', way('1 号线 内环', 'Inner Loop · Riverside', train_icon, tag=LINE)); a.add('w_outer', way('2 号线 外环', 'Outer Loop · Academy', train_icon, tag='#EE9DB6'))
+    a.add('w_wc', way('洗手间', 'Restrooms', wc_icon)); a.add('w_inner', way('内环 河堤公园', 'Inner Loop · Riverside', train_icon, tag=LINE)); a.add('w_outer', way('外环 潜川学园', 'Outer Loop · Academy', train_icon, tag='#EE9DB6'))
     a.add('w_office', way('综合窗口', 'Station Office')); a.add('w_bus', way('公交站台', 'Bus Stops', bus_icon, c='#2F7D5B', tag='#8ED9B5')); a.add('w_taxi', way('出租车候车处', 'Taxi Stand', taxi_icon, c='#D79A1E', tag='#FFF3D2'))
     a.add('w_wait', way('候车室', 'Waiting Room')); a.add('w_north', way('镜原站 北口', 'Kagamihara Sta. North Gate', train_icon, w=640))
     a.add('w_lift', way('无障碍电梯', 'Elevator')); a.add('w_lost', way('失物招领', 'Lost & Found')); a.add('w_locker', way('寄存柜', 'Coin Lockers'))
@@ -723,7 +723,7 @@ def prints(out):
     q = Pic(256, 192, '#FFF8EC'); q.rect(0, 0, 256, 40, '#6B4A42'); q.text(128, 20, '今日推荐', 24, '#FFF8EC')
     for i, (t, v) in enumerate((('手冲咖啡', '420'), ('云朵拿铁', '480'), ('蜂蜜吐司', '520'), ('布丁', '300'))): q.text(20, 62 + i * 34, t, 21, INK, an='lm'); q.text(236, 62 + i * 34, v, 21, '#C2506F', an='rm')
     a.add('menu', q)
-    q = Pic(256, 192, '#FFF6E4'); q.rect(0, 0, 256, 40, '#EF8E3C'); q.text(128, 20, '本日套餐', 24, WHITE); egg(q, 62, 112, 46)
+    q = Pic(256, 192, '#FFF6E4'); q.rect(0, 0, 256, 40, '#EF8E3C'); q.text(128, 20, '今日套餐', 24, WHITE); egg(q, 62, 112, 46)
     for i, (t, v) in enumerate((('太阳蛋早餐', '480'), ('汉堡肉', '880'), ('草莓芭菲', '620'))): q.text(118, 66 + i * 38, t, 18, INK, an='lm', fit=88); q.text(246, 66 + i * 38, v, 17, '#C9603F', an='rm')
     a.add('menu_egg', q)
     q = Pic(256, 256, WHITE); q.rect(0, 0, 256, 44, LINE); q.text(128, 22, '发车时刻表', 25, WHITE)

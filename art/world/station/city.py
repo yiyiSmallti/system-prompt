@@ -136,6 +136,7 @@ def store(b):
             k.box(px - .74, -.62, 5.96, px + .74, .02, 6.5, P.offwhite, .04, 'N'); k.box(px - .74, -.62, 21.5, px + .74, .02, 22.05, P.offwhite, .04, 'N'); k.box(px - .80, -.70, 22.0, px + .80, .02, 22.42, P.white, .04, 'NT')
             k.box(px - .66, -.56, Z - .05, px + .66, .3, 5.62, T.stone, .05, 'NTB'); k.box(px - .76, -.66, Z - .05, px + .76, .3, .72, P.plinth, .05, 'NB'); k.box(px - .74, -.64, 5.0, px + .74, .02, 5.2, P.gold, .02, 'N')
             k.box(px - .10, -.80, 4.0, px + .10, -.56, 4.08, P.gold, .02); k.lathe([(.10, 3.20), (.17, 3.32), (.19, 3.78), (.12, 3.92), (.05, 4.0)], px, -.80, [P.gold, m.lamp, P.gold, P.gold], 10, 40)
+            c.box(px - .76, -.66, 0, px + .76, .05, 5.6)
             if i in (0, 2, 5, 7): L.lamp((px, -1.0, 3.5), '#FFE2A8', 7, 'lantern')
         # 转角圆楼
         for s in (-1, 1):
@@ -486,10 +487,21 @@ def office(b):
         L.spot('care_center', 'look', '终端服务中心（免费检测）', (13.4, -1.3, Z), (0, 1)); L.stand((11.4, -1.7, Z), (0, -1), 'work', 'staff'); L.stand((15.6, -1.9, Z), (-.5, 1), 'stand', 'any'); L.lamp((13.4, -.7, 3.1), '#DFFBEF', 7, 'indoor')
     with k.part('大厦门厅'), k.facing('E', *OFFICE):
         a, d = -5.6, 5.6
-        k.new(); k.emit([(a, 0, Z + .004), (d, 0, Z + .004), (d, 2.6, Z + .004), (a, 2.6, Z + .004)], m.floor, [(a, 0), (d, 0), (d, 2.6), (a, 2.6)], (1, 1)); k.pane(a, .1, d, 4.2, 4.4, S.bd_hall, .8)
-        k.new(); k.emit([(a, 2.6, .1), (a, 4.4, .1), (a, 4.4, 4.2), (a, 2.6, 4.2)], P.offwhite); k.emit([(d, 4.4, .1), (d, 2.6, .1), (d, 2.6, 4.2), (d, 4.4, 4.2)], P.offwhite); k.emit([(a, 4.4, 4.2), (d, 4.4, 4.2), (d, 2.6, 4.2), (a, 2.6, 4.2)], P.white); k.emit([(a, 2.6, Z), (d, 2.6, Z), (d, 4.4, Z), (a, 4.4, Z)], P.sand)
+        k.new(); k.emit([(a, 0, Z + .004), (d, 0, Z + .004), (d, 2.6, Z + .004), (a, 2.6, Z + .004)], m.floor, [(a, 0), (d, 0), (d, 2.6), (a, 2.6)], (1, 1)); k.wall(a, d, Z, 4.2, T.panel, y=4.4, zref=.12)
+        # 电梯厅：木墙加名牌，两边各一部电梯
+        k.box(-1.75, 4.31, Z, 1.75, 4.41, 4.2, P.wood, .02, 'BNT'); k.sign(-1.5, 3.62, 1.5, 3.62 + .375, 4.27, S.tower, P.white, .05, .01, .9, frame=.04)
+        for s in (-1, 1):
+            x = s * 3.55
+            k.box(x - .98, 4.33, Z, x - .78, 4.41, 2.62, P.silver, .015, 'BN'); k.box(x + .78, 4.33, Z, x + .98, 4.41, 2.62, P.silver, .015, 'BN'); k.box(x - .785, 4.336, 2.42, x + .785, 4.41, 2.61, P.silver, 0, 'NEW')
+            for g in (-1, 1): k.box(x + (g - 1) * .39 + .006, 4.365, Z + .02, x + (g + 1) * .39 - .006, 4.39, 2.42, P.lgray, .008, 'NT'); k.box(x + g * .06 - .012, 4.352, Z + .1, x + g * .06 + .012, 4.366, 2.36, P.white, 0, 'N')
+            k.box(x - .34, 4.30, 2.70, x + .34, 4.41, 2.90, P.ink, .015, 'N'); k.text('1' if s < 0 else '3', .16, .008, P.amber, P.amber, x + .14, 2.725, 4.30); k.loft([[(x - .22, 4.296, 2.75), (x - .10, 4.296, 2.75)], [(x - .165, 4.296, 2.85), (x - .155, 4.296, 2.85)]], P.amber, False)
+            k.box(x - s * 1.24 - .06, 4.36, 1.02, x - s * 1.24 + .06, 4.41, 1.32, P.silver, .01, 'N'); k.box(x - s * 1.24 - .025, 4.35, 1.14, x - s * 1.24 + .025, 4.36, 1.19, m.lamp, 0, 'N')
+            k.cyl(s * 5.05, 3.85, Z, Z + .55, .27, P.white, 14, .36, .03); k.cyl(s * 5.05, 3.85, Z + .49, Z + .5, .32, P.soil, 14); [shrub(b, s * 5.05, 3.85, Z + .5 + q * .42, .42 - q * .06, .7, 'bush' if q else 'fern', 5, q + 9) for q in range(3)]
+            k.box(s * 3.4 - 1.5, 3.25, 4.16, s * 3.4 + 1.5, 3.40, 4.2, m.lamp, 0, 'T')
+        k.new(); k.emit([(a, 2.6, .1), (a, 4.4, .1), (a, 4.4, 4.2), (a, 2.6, 4.2)], P.offwhite); k.emit([(d, 4.4, .1), (d, 2.6, .1), (d, 2.6, 4.2), (d, 4.4, 4.2)], P.offwhite); k.emit([(a, 4.4, 4.2), (d, 4.4, 4.2), (d, 2.6, 4.2), (a, 2.6, 4.2)], P.white); k.emit([(a, 2.6, Z), (d, 2.6, Z), (d, 4.4, Z), (a, 4.4, Z)], m.floor, [(a, 2.6), (d, 2.6), (d, 4.4), (a, 4.4)], (1, 1))
         curtain(b, a, -1.5, Z, 4.2, 2.5, spread(a + .05, -1.5, 1.35), [Z + .05, 2.6, 4.14], .07, .12); curtain(b, 1.5, d, Z, 4.2, 2.5, spread(1.5, d - .05, 1.35), [Z + .05, 2.6, 4.14], .07, .12)
-        # 旋转门
+        # 旋转门：圆筒凸在玻璃外面，碰撞体也跟着凸出来
+        c.prism(circle(0, 2.5, 1.5, 12), 0, 2.72)
         for s in (-1, 1):
             q = arc(0, 2.5, 1.45, 270 + s * 38, 270 + s * 90, 5) if s > 0 else arc(0, 2.5, 1.45, 180, 232, 5)
             k.sweep(q, [(0, Z + .05), (0, 2.42)], m.glass); k.sweep(q[::-1], [(.03, Z + .05), (.03, 2.42)], m.glass); k.sweep(q, [(.03, Z), (.03, Z + .12), (-.05, Z + .12), (-.05, Z)], P.silver)
@@ -504,7 +516,7 @@ def office(b):
             k.box(-1.0, -.05, 1.0, 1.0, 0, 3.0, P.slate, .02, 'N')
             for i in range(4): k.pane(-.86, 2.5 - i * .44, .86, 2.5 - i * .44 + .358, -.056, S['of%d' % i], .7)
         for s in (-1, 1): planter_box(b, s * 7.0 - .0, -.9, 1.4, .7, .55, s)
-        L.spot('office_lobby', 'look', '站前大厦 楼层索引', (4.0, 1.1, Z), (1, 0)); L.stand((-2.6, -1.6, Z), (.3, -1), 'phone', 'adult'); L.stand((3.4, -2.6, Z), (0, -1), 'stand', 'adult'); L.lamp((0, .6, 3.8), '#FFF6E8', 8, 'indoor')
+        L.spot('office_lobby', 'look', '站前大厦 楼层索引', (4.0, 1.1, Z), (1, 0)); L.stand((-2.6, -1.6, Z), (.3, -1), 'phone', 'adult'); L.stand((3.4, -2.6, Z), (0, -1), 'stand', 'adult'); L.lamp((0, .6, 3.8), '#FFF6E8', 8, 'indoor'); L.lamp((0, 3.4, 3.8), '#FFF1D8', 7, 'indoor')
     tower(b, of)
 
 
@@ -635,7 +647,7 @@ def diner(b):
                     else:
                         win(b, *o[:4], [W.r1, W.r2, W.r1] if i == 4 else [W.o5, W.n1], 3, 1, dep=o[4], cellsx=3 if i == 4 else 2, zs=[o[3] - .5], f=P.choco)
                     if i in (1, 3, 4): scallop(b, o[0] - .15, o[2] + .15, -1.05, -.02, 2.98, 3.72, P.orange, P.white, 12, .15)
-                if i == 0: ac(b, 7, -.02, 2.7); ac(b, 14.6, -.02, 1.6); ac(b, 14.6, -.02, 2.5); pipe(b, .5, 0, Z, H); pipe(b, n - .5, 0, Z, H); meter(b, 10, 1.3); vent(b, 6.6, 1.8, .6, .5); k.box(19.6, -.7, Z, 21.4, -.1, 1.2, P.teal, .04, 'B', top=P.slate)
+                if i == 0: ac(b, 7, -.02, 2.7); ac(b, 14.6, -.02, 1.6); ac(b, 14.6, -.02, 2.5); pipe(b, .5, 0, Z, H); pipe(b, n - .5, 0, Z, H); meter(b, 10, 1.3); vent(b, 6.6, 1.8, .6, .5); k.box(19.6, -.7, Z, 21.4, -.1, 1.2, P.teal, .04, 'B', top=P.slate); b.c.box(19.6, -.7, 0, 21.4, 0, 1.2)
                 if i == 4: pipe(b, .4, 0, Z, H); pipe(b, n - .4, 0, Z, H)
                 if i == 1: adframe(b, 21.5, 1.35, .62, .465, S.menu_egg, P.choco, .05)
                 if i == 3: pipe(b, n - .35, 0, Z, H); adframe(b, .5, 1.35, .62, .465, S.menu_egg, P.choco, .05)
@@ -777,9 +789,13 @@ def corners(b):
         ox, oy = -58.6, -51.0                        # 一节圆头的老路面电车，奶油色加樱花色腰线
         with k.at(ox, oy, 0):
             pad = rrect(-9.6, -3.0, 9.6, 3.0, .4, 3)
-            k.prism(pad, Z - .02, Z + .10, P.plinth, P.stone)
+            k.sweep(pad, [(0, Z - .02), (0, Z + .09), (-.02, Z + .11), (-.22, Z + .11), (-.22, Z + .03)], [P.plinth, P.stone, P.stone, P.stone], True, 24)      # 石边里铺道砟
+            for i in range(12):
+                for j in range(4):
+                    q = rect(-9.4 + i * 18.8 / 12, -2.8 + j * 1.4, -9.4 + (i + 1) * 18.8 / 12, -1.4 + j * 1.4)
+                    k.emit([(x, y, Z + .06) for x, y in q], m.gravel, q, (1, 1))
             for s in (-1, 1): k.box(-9.3, s * .717 - .035, Z + .10, 9.3, s * .717 + .035, Z + .22, P.rail, .01, 'B')
-            for i in range(24): k.box(-9.1 + i * .79 - .1, -1.15, Z + .095, -9.1 + i * .79 + .1, 1.15, Z + .125, P.brown, 0, 'B')
+            for i in range(24): k.box(-9.1 + i * .79 - .1, -1.15, Z + .04, -9.1 + i * .79 + .1, 1.15, Z + .125, P.brown, 0, 'B')
             z = Z + .22
             for x in (-4.4, 4.4):                    # 转向架
                 k.box(x - 1.3, -.95, z + .22, x + 1.3, .95, z + .55, P.slate, .04)
@@ -803,12 +819,13 @@ def corners(b):
             for s in (-1, 1):
                 with k.at(0, 0, 0, 0 if s < 0 else 180):
                     for x in (-4.7, 4.7): k.box(x - .5, -1.27, zb - .12, x + .5, -1.20, zb + 1.86, P.rose, .03, 'N'); k.pane(x - .38, zb + .75, x + .38, zb + 1.72, -1.276, W.n1, 0.); k.box(x - .55, -1.6, zb - .27, x + .55, -1.1, zb - .21, P.slate, .01)
-                    k.text('镜原市电', .30, .015, P.gold, P.gold, 0, zb + .13, -1.22, gap=.06)
+                    k.text('镜原电车', .30, .015, P.gold, P.gold, 0, zb + .13, -1.22, gap=.06)
                 with k.at(s * 7.45, 0, 0, 90 * s):
                     k.cyl_y(0, -.02, zb + 2.08, .17, .10, P.silver, m.lamp, 14); k.box(-.34, -.06, zb + 1.78, .34, .1, zb + 2.0, P.ink, .02); k.pane(-.30, zb + 1.80, .30, zb + 1.98, -.065, S.g_warm, .8); k.text('1', .34, .02, P.white, P.white, 0, zb + .14, -.0)
                     k.box(-.75, -.22, zb - .30, .75, .1, zb - .16, P.slate, .03)
             k.box(-1.6, -.4, zb + 2.5, 1.6, .4, zb + 2.62, P.gray, .02); k.bar([(-1.1, 0, zb + 2.62), (.1, 0, zb + 3.2), (-.9, 0, zb + 3.75)], .08, .05, P.slate, up=(0, 1, 0)); k.box(-1.0, -.7, zb + 3.74, -.8, .7, zb + 3.8, P.silver, .02)
             c.prism(rrect(-7.6, -1.35, 7.6, 1.35, .8, 2), 0, 4)
+            for x in (-4.7, 4.7): c.box(x - .55, -1.6, 0, x + .55, 1.6, zb - .2)      # 车门踏板
         with k.facing('N', ox, oy + 4.0, Z):
             k.box(-.9, -.1, 0, .9, .1, .62, P.stone, .03, 'B'); k.box(-.8, -.16, .55, .8, .12, 1.0, P.navy, .02); k.text('电车 1 号', .20, .015, P.gold, P.gold, 0, .72, -.16, gap=.03); k.text('1962 – 2019', .12, .01, P.white, P.white, 0, .59, -.16)
             c.box(-.9, -.16, 0, .9, .12, 1.0); L.spot('old_tram', 'look', '退役电车「1 号」', (0, -1.2, 0), (0, 1)); L.stand((1.4, -1.6, 0), (-.2, 1), 'stand', 'elder')

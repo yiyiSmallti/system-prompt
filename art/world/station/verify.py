@@ -401,10 +401,28 @@ def part_layout(d, blend):
     R.ok('北、西边界上能走出去的地方都接着人行道（高 0.12 或环道口）', len(edge) > 0 and edge[:, 2].max() < .2, 边界格子=len(edge), 最高=round(float(edge[:, 2].max()), 2))
     # 大厅净高：拿看得见的模型量
     src = load_blend(blend)
-    v = tree(np.concatenate([q['P'].reshape(-1, 3, 3) for n, q in src.items() if n.startswith(('V_', 'A_'))]))
+    v = tree(np.concatenate([q['P'].reshape(-1, 3, 3) for n, q in src.items() if n.startswith(('V_', 'A_')) and n != 'V_far']))
     up = np.array([v.ray_cast(Vector((x, y, 1.9)), UP, 40)[3] or 40. for x in np.arange(-20, 20.1, .5) for y in np.arange(-51.4, -46.4, .5)]) + 1.9 - .12
     R.ok('大厅净高 6 米以上（最低处是吊着的玻璃球灯）', up.min() >= 6., 最低=round(float(up.min()), 2), 中位=round(float(np.median(up)), 2))
-    return dict(checks=R, reach=dict(格子米=C, 可走面积=round(len(X) * C * C)))
+    # 看得见却能穿过去：0.3 米半径的人走得到的格子里，膝盖到肩膀的高度不该有实体模型（叶片和水花除外；活动件会让开）
+    body = flood(full, B(s0['pos']), .3)
+    P, name = [], []
+    for n, q in src.items():
+        if not n.startswith('V_') or n == 'V_far': continue
+        t = q['P'].reshape(-1, 3, 3); s = np.array([m not in ('M_Leaf', 'M_Jet') for m in q['mat']]) & (t[:, :, 2].max(1) > .45) & (t[:, :, 2].min(1) < 3.1)
+        P.append(t[s])
+    P = np.concatenate(P); area = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) / 2
+    ix = np.repeat(np.arange(len(P)), np.ceil(area / .008).astype(int) + 4); rng = np.random.default_rng(1); u, w = rng.random(len(ix)), rng.random(len(ix)); f = u + w > 1; u[f], w[f] = 1 - u[f], 1 - w[f]
+    X = P[ix, 0] + (P[ix, 1] - P[ix, 0]) * u[:, None] + (P[ix, 2] - P[ix, 0]) * w[:, None]
+    N = 500; F = np.full((2, 2 * N, 2 * N), np.nan)
+    for (i, j), L in body.items():
+        for z in L: F[int(z >= .75), i + N, j + N] = z
+    i, j = np.rint(X[:, 0] / C).astype(int) + N, np.rint(X[:, 1] / C).astype(int) + N; k = (abs(i - N) < N) & (abs(j - N) < N); X, i, j = X[k], i[k], j[k]
+    hit = np.zeros(len(X), bool)
+    for g in F: h = X[:, 2] - g[i, j]; hit |= (h > .35) & (h < 1.6)
+    where = sorted({(int(round(x)), int(round(y))) for x, y, _ in X[hit]})
+    R.ok('人走得到的地方没有能直接穿过去的实体模型', len(where) == 0, 取样点=len(X), 穿得过的位置=where[:12])
+    return dict(checks=R, reach=dict(格子米=C, 可走面积=round(len(body) * C * C)))
 
 
 # ---------------------------------------------------------------- 贴图

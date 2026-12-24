@@ -74,6 +74,7 @@ def ac(b, x, y, z, w=.86, d=.34, h=.62):
     k.box(x + w * .30, y - d - .004, z + .12, x + w * .44, y - d + .01, z + h - .02, P.vent, 0, 'N')
     for s in (-.34, .34):
         k.box(x + s * w - .03, y - d + .02, z, x + s * w + .03, y - .02, z + .06, P.dgray, 0, 'BT')
+    if z < 2.2: b.c.box(x - w / 2, y - d, 0, x + w / 2, y, z + h + .1)         # 低处的外机人会撞到
 
 
 def pipe(b, x, y, z0, z1, r=.045, sp=None, shoe=True):
@@ -343,21 +344,21 @@ def ground(b):
             strip(x0 + ex, y0 + ey, x1 - ex, y1 - ey, w, G.tac_bar)
         for i, (x, y) in enumerate(p):
             g.add(rect(x - T, y - T, x + T, y + T), G.tac_dot, Z, ('strip', x - T, y - T, 1., 0., T))
-    tac([(3.4, 72.2), (3.4, 26.2), (12.4, 17.2), (17.6, 10), (17.6, -8), (2.9, -30), (2.9, -41.4), (2.9, -51.2)])
-    tac([(-72.2, 3.4), (-17.6, 3.4), (-17.6, -7.6), (-2.6, -30), (2.9, -30)])
-    tac([(3.4, 38.6), (10.0, 38.6)]); tac([(17.6, 10), (17.6, 19.2), (28.2, 19.2), (28.2, 22.8)])
+    tac([(2.6, 72.2), (2.6, 26.4), (12.0, 17.0), (17.6, 10), (17.6, -8), (2.9, -30), (2.9, -41.4), (2.9, -51.2)])
+    tac([(-72.2, 2.6), (-17.6, 2.6), (-17.6, -7.6), (-2.6, -30), (2.9, -30)])
+    tac([(2.6, 38.6), (10.0, 38.6)]); tac([(17.6, 10), (17.6, 19.2), (28.2, 19.2), (28.2, 22.8)])
     tac([(17.6, -8), (41.4, 6), (45.4, 6)])
     # 草坪
     for q in (LAWN1, LAWN2):
         g.add(offset(q, .16, True), G.kerb, Z + .07, ('strip', 0, 0, 1., 0., .2), skirt=P.lgray)
         g.add(q, m.lawn, Z + .10, skirt=P.leaf)
     g.add(isl, m.lawn, Z + .06, skirt=P.leaf)
-    g.add(offset(inner[::-1], -.2)[::-1] + offset(inner[::-1], -.01), None)
+    g.add(offset(inner[::-1], -.2)[::-1] + inner[::-1], None)
     pk = rrect(49.5, 44.5, 71.6, 71.4, 3.5, 5)       # 口袋公园
     g.add(pk, m.lawn, Z + .05, skirt=P.leaf)
     path = [(x, min(y, 73.)) for x, y in smooth([(47, 56), (53, 54.6), (58, 57), (62.4, 62), (63.4, 73), (60.2, 73), (59.6, 64), (56, 60.2), (52, 58.4), (47, 60)], 9)]          # 样条会冲出北边界，压回来
     g.add(path, m.paving, Z)
-    g.add(circle(64.6, 54, 4.2, 36), m.paving, Z, ('polar', 64.6, 54, 5)); g.add([(57, 56.4), (61.4, 52.6), (62.4, 55.4), (58.6, 58.4)], m.paving, Z)
+    g.add([(57, 56.4)] + [(64.6 + 4 * math.cos(math.radians(a)), 54 + 4 * math.sin(math.radians(a))) for a in (198, 177, 156)] + [(58.6, 58.4)], m.paving, Z); g.add(circle(64.6, 54, 4.2, 36), G.band, Z, ('ring', 64.6, 54, 3.85, .35)); g.add(circle(64.6, 54, 3.85, 36), m.paving, Z, ('polar', 64.6, 54, 5))
     g.add(rrect(-72, 57, -46, 72, 2.5, 5), m.lawn, Z + .05, skirt=P.leaf)
     g.add(rect(-62.6, 56, -55.4, 73), m.paving, Z)
     # 站房大厅地面和入口
@@ -373,12 +374,13 @@ def ground(b):
         q = smooth([(u * 2.0, v * 2.0) for u, v in ((0, .06), (.30, .22), (.43, .52), (.38, .82), (.14, 1.0), (0, .86), (-.14, 1.0), (-.38, .82), (-.43, .52), (-.30, .22))], 2)
         ca, sa = math.cos(a - math.pi / 2), math.sin(a - math.pi / 2)
         g.add([(u * ca - v * sa, -48.9 + u * sa + v * ca) for u, v in q], G.pinkband, Z, ('strip', 0, -48.9, ca, sa, 2.))
-    tac([(2.9, -41.4), (2.9, -51.2), (2.55, -57.3)])
-    g.add(rect(-6.2, -42.6, 6.2, -41.95), G.drain, Z, ('strip', -6.2, -42.6, 1., 0., .65))
+    tac([(2.9, -41.4), (2.9, -55.2), (2.2, -57.0)]); strip(-7.9, -57.0, 7.9, -57.0, .4, G.tac_dot)      # 穿过闸机，到楼梯口的扶手旁；整个楼梯口一条提示盲道
+    for y in (-42.44, -42.11): strip(-6.2, y, 6.2, y, .33, G.drain)
     # 楼体底下挖空（比外墙缩进 0.15 米）
     for q in (rect(-41.05, -60, -22.1, -46.15), rect(22.1, -60, 41.05, -46.15), rect(-21.8, -60, -8.75, -56.4), rect(8.75, -60, 21.8, -53.55), rect(-8.76, -60, 8.76, -57.9),
               rrect(-70.85, 12.15, -46.15, 53.85, (0, 1.45, 1.45, 0), 4), offset(DINER, -.15, True), store_plan(.4)):
         g.add(q, None)
+    for r, n in ((.4, 12), (1.0, 18), (1.8, 24), (2.6, 30), (3.4, 36)): g.scatter(circle(64.6, 54, r, n))      # 放射铺装要够密，不然贴图会扭
     for q in b.foot:
         g.add(offset(q, -.12, True), None)
         for d, st in ((.06, 1.1), (.5, 1.3), (1.2, 1.9)):
@@ -791,7 +793,7 @@ def market(b):
             L.spot('market_books', 'stall', '春日市集 旧书摊', (0, -1.8, 0), (0, 1)); L.stand((.2, .35, 0), (0, -1), 'work', 'elder'); L.stand((-.8, -1.5, 0), (0, 1), 'stand', 'student'); L.stand((.75, -1.6, 0), (-.1, 1), 'lean', 'student')
         with k.facing('N', X[1], Y, Z):              # 手作
             tent(P.rose, P.white, P.rose, '手作铺')
-            k.bar([(-1.34, .97, 1.92), (1.34, .97, 1.92)], .03, .03, P.lwood)
+            k.bar([(-1.34, .97, 1.92), (1.34, .97, 1.92)], .03, .03, P.lwood); c.box(-1.3, .92, 0, 1.3, 1.02, 2.)
             for i in range(5):                       # 布袋挂在后杆上
                 x = -.92 + i * .46
                 k.box(x - .17, .945, 1.22 + .05 * (i % 2), x + .17, .995, 1.62, gay[(i * 3) % 10], .012, sway=lambda p: .2)
@@ -900,7 +902,7 @@ def scatter(b):
     for i, (x, y, d) in enumerate(((-21.4, 40.8, (1, .7)), (-30.6, 52.8, (1, .7)), (-26.6, 48.6, (-1, -.7)))):
         P('bench_wood', (x + (.9 if i == 2 else 0), y, Z), d)
     L.spot('lawn_bench', 'sit', '草坪边的长椅', (-21.4, 40.8, Z + .43), (1, .7)); L.stand((-30.6, 52.8, Z + .43), (1, .7), 'sit', 'student')
-    for x, y, d in ((-5.9, 32.4, 'E'), (5.9, 32.4, 'W'), (-5.9, 47.6, 'E'), (5.9, 47.6, 'W'), (-5.9, 62, 'E'), (5.9, 62, 'W'), (-17.8, 13.4, 'E'), (-17.8, -6.0, 'E'), (18.6, -4.4, 'W'), (12, -36.2, 'N'), (-12, -36.2, 'N'),
+    for x, y, d in ((-5.9, 32.4, 'E'), (5.9, 32.4, 'W'), (-5.9, 47.6, 'E'), (5.9, 47.6, 'W'), (-5.9, 62, 'E'), (5.9, 62, 'W'), (-17.8, 13.4, 'E'), (-19.2, -6.0, 'E'), (18.6, -4.4, 'W'), (12, -36.2, 'N'), (-12, -36.2, 'N'),
                     (-40, 8.4, 'S'), (-58, 8.6, 'S'), (-40, -8.4, 'N'), (40.6, -30.4, 'N'), (40.4, 13.2, 'W'), (-40, -30, 'E'), (36.5, -14.8, 'E')):
         P('lamp_street', (x, y, Z), d)
     L.spot('wifi_station', 'wifi', '站前信标', (-31.5, -22, Z), 'E')
@@ -913,15 +915,15 @@ def scatter(b):
         if i != 2: P('bike_b' if i % 2 else 'bike_a', (28.9 + i * 3.1, -40.7, Z), 'N')
     for x in (-11.1, -8.6, -6.1, -3.6, 3.6, 6.1): P('bollard', (x, 72.4, Z), 'N')              # 中间 7 米不设柱，斑马线上路网那边另有两根
     for y in (-6.1, -3.6, 3.6, 6.1): P('bollard', (-72.4, y, Z), 'W')
-    P('parasol_set', (24.6, -3.6, Z), 'W'); P('parasol_set', (28.4, -9.8, Z), 'W'); P('parasol_set', (23.8, -14.6, Z), 'W'); P('a_board', (30.6, -3.2, Z), 'W')
+    P('parasol_set', (31.6, -5.6, Z), 'W'); P('parasol_set', (28.4, -9.8, Z), 'W'); P('parasol_set', (23.8, -14.6, Z), 'W'); P('a_board', (30.6, -3.2, Z), 'W')
     L.stand((25.2, -6.0, Z), (1, -.3), 'chat', 'adult'); L.stand((26.3, -6.3, Z), (-1, .3), 'chat', 'adult'); L.stand((26.5, -12.4, Z), (-.6, -.5), 'phone', 'student')
     P('planter', (-14.6, 9.6, Z), 'E')
     P('fountain_drink', (-20.4, 9.2, Z), 'S'); P('bench_stone', (-24, 9.6, Z), 'S'); P('bench_stone', (-32, 9.6, Z), 'S')
     L.spot('stone_bench', 'sit', '石凳', (-24, 9.6, Z + .45), 'S')
     L.d['spawns'] += [dict(id='from_shopping', pos=[-68., Z, 0.], yaw=90), dict(id='from_riverside', pos=[0., Z, 68.], yaw=180), dict(id='station_exit', pos=[0., Z, -37.], yaw=0), dict(id='platform', pos=[0., 1.4, -63.5], yaw=0)]
-    for p, d, q, w in (((-2.2, 52, Z), 'S', 'stand', 'student'), ((-1.4, 52.6, Z), 'S', 'chat', 'student'), ((-34, 1.6, Z), 'E', 'stand', 'adult'), ((-33.2, 2.4, Z), 'S', 'chat', 'student'), ((-34.0, 3.0, Z), (1, -1), 'chat', 'student'),
+    for p, d, q, w in (((-2.2, 52, Z), 'S', 'stand', 'student'), ((-1.4, 52.6, Z), 'S', 'chat', 'student'), ((-34, -3.6, Z), 'E', 'stand', 'adult'), ((-33.2, -2.8, Z), 'S', 'chat', 'student'), ((-34.0, -2.2, Z), (1, -1), 'chat', 'student'),
                        ((10, -30.5, Z), 'S', 'phone', 'adult'), ((-9, -30, Z), 'N', 'stand', 'adult'), ((-24, -9.4, Z), 'E', 'phone', 'student'), ((19.8, 14, Z), 'S', 'stand', 'elder'), ((-26.5, 21, Z), 'E', 'chat', 'elder'), ((-25.6, 21, Z), 'W', 'chat', 'elder'),
-                       ((-20.4, -38.6, Z), 'S', 'stand', 'elder'), ((33, 1.4, Z), 'E', 'phone', 'adult')):
+                       ((-20.4, -38.6, Z), 'S', 'stand', 'elder'), ((33.4, 4.2, Z), 'E', 'phone', 'adult')):
         L.stand(p, d, q, w)
     L.spot('info_talk', 'talk', '举着小旗的导游', (-10.6, -26, Z), 'N'); L.spot('item_plaza', 'item', '花坛边的闪光', (-15.4, 19.2, Z), 'E'); L.spot('cat_plaza', 'cat', '晒太阳的猫', (-26, 24.6, Z), 'S')
     L.sound('street', (28, 50, 1), 26); L.sound('street', (0, 72, 1), 25); L.sound('park', (-26, 46, 1), 20); L.sound('park', (62, 56, 1), 14)

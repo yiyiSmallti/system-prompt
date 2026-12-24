@@ -134,7 +134,8 @@ def shell(b):
                 for x in (7., 9.5, 12, 14.5, 17, 19.5, 21.75):
                     big = x in (7., 12, 17, 21.75)
                     k.bar([(x, *zin(t, .19 if big else .13)) for t in ts], .16 if big else .08, .30 if big else .16, P.white, up=lambda p: (0, p[1] - 7.5, p[2] + .17 - C1), caps=False)
-                    if big and x > 7:                # 拉杆和吊杆
+                    if big and x > 7:                # 拉杆和吊杆，肋底一道灯带
+                        k.bar([(x, *zin(t, .357)) for t in ts], .07, .03, m.lamp, up=lambda p: (0, p[1] - 7.5, p[2] + .17 - C1), caps=False)
                         rod(b, (x, .3, 9.95), (x, 14.7, 9.95), .028, P.silver, 6)
                         for t in (4., 7.5, 11.):
                             rod(b, (x, t, 9.95), (x, t, zm(t) - .3), .02, P.silver, 5)
@@ -169,6 +170,7 @@ def shell(b):
         with vplane(b, -3.):
             k.sweep(path, [(.36, -.55), (.36, .16), (.32, .20), (.14, .20), (.14, .12), (-.02, .12), (-.02, .20), (-.31, .20), (-.35, .16), (-.35, -.55), (.36, -.55)],
                     [P.white, P.white, P.white, P.sky, P.sky, P.rose, P.white, P.white, P.white, P.white], thr=24)
+            k.sweep(arc(0, PC, 6.65, 1, 179, 32), [(-.35, .07), (-.372, .07), (-.372, -.01), (-.35, -.01)], m.lamp, thr=24)          # 拱内缘灯带
             k.sweep(path[2:-2], [(.36, -.42), (.62, -.42), (.62, -.06), (.36, -.06)], P.white, thr=30, caps=True)       # 拱顶外缘
         for s in (-1, 1):
             k.box(s * 6.65 - .46, -3.36, Z - .03, s * 6.65 + .46, -2.4, .52, P.stone, .04, 'B')
@@ -346,7 +348,7 @@ def interior(b):
                 for i, q in enumerate(('po_sakura', 'po_read', 'po_lost') if s > 0 else ('po_firework', 'po_soda', 'po_coexist')):
                     adframe(b, o * (2.2 + i * 1.75), 1.0, 1.24, 1.74, S[q], P.white, .05)
                 mural(b, o)
-        for s in (-1, 1): k.box(s * 21.85 - .13, .55, Z, s * 21.85 + .13, .85, 9.8, P.white, 0, 'BTS')      # 转角空腔塞实
+        for s in (-1, 1): k.box(s * 21.86 - .12, .55, Z, s * 21.86 + .12, .85, 9.8, P.white, 0, 'BTS')      # 转角空腔塞实
         for a, d in ((-21.95, -8.55), (8.55, 21.95)): k.box(a, 14.68, 10.19, d, 15.02, 10.26, P.white, .02)      # 后墙压顶
         kiosk(b); tickets(b); gates(b); booth(b)
         # 绿岛坐凳
@@ -405,8 +407,8 @@ def mural(b, o):
         k.sweep(q if o > 0 else q[::-1], [(.10, 0), (.10, .28), (-.06, .28), (-.06, 0)], P.white, True)
 
 
-def goods(b, x0, x1, z0, z1, y, sp, rows=3, d=.42, wood=None):
-    """货架：侧板、层板，层板后面贴货品图。"""
+def goods(b, x0, x1, z0, z1, y, sp, rows=3, d=.42, wood=None, pic=3):
+    """货架：侧板、层板，层板后面贴货品图。pic 是图里有几行货。"""
     k, P = b.k, b.P
     w = wood or P.white
     k.box(x0, y, z0, x0 + .04, y + d, z1, w, 0, 'B'); k.box(x1 - .04, y, z0, x1, y + d, z1, w, 0, 'B'); k.box(x0 + .03, y + d - .02, z0, x1 - .03, y + d - .004, z1 - .004, w, 0, 'BEW')
@@ -415,7 +417,10 @@ def goods(b, x0, x1, z0, z1, y, sp, rows=3, d=.42, wood=None):
         z = z0 + .08 + i * h
         k.box(x0 + .04, y + .015, z - .03, x1 - .04, y + d - .02, z, w, 0, 'EW')
         if i < rows:
-            k.new(); k.emit([(x0 + .04, y + .10, z), (x1 - .04, y + .10, z), (x1 - .04, y + .16, z + h * .84), (x0 + .04, y + .16, z + h * .84)], sp.sub(0, 1 - (i + 1) / rows, 1, 1 - i / rows), [(0, 0), (1, 0), (1, 1), (0, 1)], (1, 1))
+            n = max(1, round((x1 - x0) / 1.5))       # 按行取用，宽货架横着多贴几份，不拉长
+            for j in range(n):
+                r, u0, u1 = (i + j * 2) % pic, x0 + .04 + (x1 - x0 - .08) * j / n, x0 + .04 + (x1 - x0 - .08) * (j + 1) / n
+                k.new(); k.emit([(u0, y + .10, z), (u1, y + .10, z), (u1, y + .16, z + h * .84), (u0, y + .16, z + h * .84)], sp.sub(0, 1 - (r + 1) / pic, 1, 1 - r / pic), [(0, 0), (1, 0), (1, 1), (0, 1)], (1, 1))
             k.box(x0 + .04, y - .004, z - .034, x1 - .04, y + .014, z + .012, P.coral if i % 2 else P.sky, 0, 'EWN')
 
 
@@ -446,13 +451,13 @@ def kiosk(b):
             a = x0 + .5 + i * 2.5
             k.box(a, y1 - .62, Z, a + 2.42, y1 - .02, 2.45, P.white, .02, 'NB'); k.pane(a + .06, Z + .28, a + 2.36, Z + .28 + 1.72, y1 - .626, S.fridge, .9)
             k.box(a + .06, y1 - .64, 2.15, a + 2.36, y1 - .61, 2.40, P.sky, 0, 'N')
-        goods(b, x0 + 5.6, x0 + 8.0, Z, 2.4, y1 - .46, S.gd_snack, 5); goods(b, x0 + 8.0, x0 + 10.4, Z, 2.4, y1 - .46, S.gd_food, 5)
-        goods(b, x0 + 10.45, x1 - .4, Z, 1.7, y1 - .46, S.gd_mag, 3)
+        goods(b, x0 + 5.6, x0 + 8.0, Z, 2.4, y1 - .46, S.gd_snack, 5, pic=4); goods(b, x0 + 8.0, x0 + 10.4, Z, 2.4, y1 - .46, S.gd_food, 5)
+        goods(b, x0 + 10.45, x1 - .4, Z, 1.7, y1 - .46, S.gd_mag, 3, pic=2)
         k.pane(x0 + 10.6, 1.95, x0 + 12.4, 2.9, y1 - .02, S.menu, .4)
         for i, (a, sp) in enumerate(((x0 + 5.0, S.gd_food), (x0 + 7.4, S.gd_snack))):         # 门口矮货架
             for f in (0, 180):
                 with k.at(a + .8, y0 + .75, 0, f):
-                    goods(b, -.8, .8, Z, 1.38, -.30, sp, 3, .3)
+                    goods(b, -.8, .8, Z, 1.38, -.30, sp, 3, .3, pic=3 + i)
             c.box(a, y0 + .42, 0, a + 1.6, y0 + 1.08, 1.38)
         # 收银台
         a = x1 - 3.4
@@ -463,7 +468,7 @@ def kiosk(b):
         for i in range(5):                           # 糖果罐
             k.cyl(a + .2 + i * .22, y0 + .30, Z + .96, Z + 1.16, .075, P[('rose', 'lemon', 'mint', 'sky', 'peach')[i]], 9); k.cyl(a + .2 + i * .22, y0 + .30, Z + 1.16, Z + 1.20, .08, P.white, 9)
         c.box(a, y0 + .1, 0, a + 2.6, y0 + .8, 1.1)
-        c.box(x0 - .02, y0 - .1, 0, x0 + .4, y1, 5); c.box(x0, y1 - .62, 0, x1, y1 + .3, 5); c.box(x0 - .02, y0 - .3, 3.2, x1, 15, 4.9, '')
+        c.box(x0 - .02, y0 - .1, 0, x0 + .4, y1, 5); c.box(x1 - .36, y0 - .1, 0, x1, y1, 5); c.box(x0, y1 - .62, 0, x1, y1 + .3, 5); c.box(x0 - .02, y0 - .3, 3.2, x1, 15, 4.9, '')
         for i in range(9):                           # 顶上的绿植槽
             shrub(b, x0 + .9 + i * 1.45, y0 + .55, 4.95, .55, .62 + .12 * (i % 3), 'bush' if i % 3 else 'fern', 3, i)
         k.box(x0 + .2, y0 + .28, 4.84, x1 - .2, y0 + .86, 5.06, P.wood, .02, 'BE')
@@ -555,9 +560,10 @@ def gates(b):
             c.box(x0 - .1, 8.5, 0, x1 + .1, 8.7, 1.4)
         # 门架
         for s in (-1, 1):
-            k.box(s * 8.45 - .14, 8.0, Z, s * 8.45 + .14, 8.4, 4.8, P.white, .03, 'B')
+            k.box(s * 8.45 - .14, 8.0, Z, s * 8.45 + .14, 8.4, 4.8, P.white, .03, 'B'); c.box(s * 8.45 - .14, 8.0, 0, s * 8.45 + .14, 8.4, 4.8)
         k.box(-8.6, 7.95, 4.36, 8.6, 8.45, 4.82, P.white, .03); k.box(-8.4, 7.93, 4.42, 8.4, 7.96, 4.47, P.green, 0, 'N')
         k.sign(-3.2, 4.885, 3.2, 5.685, 8.02, S.led_maint, P.ink, .22, .02, .95, frame=.07); k.sign(-3.0, 2.92, 1.8, 4.12, 8.0, S.depart, P.ink, .24, .02, .95, frame=.07)
+        with k.at(0, 8.24, 0, 180): k.text('欢迎来到镜原', .48, .03, S.g_white, P.lgray, 0, 5.06, -.002, gap=.24)      # 背面：下了站台迎面看到
         for x in (-2.4, 1.2):
             k.box(x - .03, 8.1, 4.1, x + .03, 8.16, 4.4, P.silver)
         k.sign(-7.6, 3.3, -5.0, 3.85, 8.06, S.w_inner, P.white, .14, .02, .7); k.sign(4.6, 3.3, 7.2, 3.85, 8.06, S.w_outer, P.white, .14, .02, .7)
@@ -567,7 +573,7 @@ def gates(b):
             k.sign(-1.72, 3.28, .52, 3.28 + .474, .02, S.w_exit, P.white, .05, .01, .7); k.sign(.66, 3.28, 2.90, 3.28 + .474, .02, S.w_bus, P.white, .05, .01, .7)
             k.sign(-7.2, 3.3, -4.6, 3.85, .096, S.w_exit, None, rnd=.7); k.sign(5.0, 3.3, 7.6, 3.85, .096, S.w_bus, None, rnd=.7)
         L.spot('gates', 'look', '检票口', (-1.6, 6.6, Z), (0, 1)); L.spot('depart_board', 'look', '出发时刻屏', (1.6, 5.4, Z), (0, 1))
-        L.stand((-3.0, 10.9, Z), (0, 1), 'stand', 'adult'); L.stand((6.4, 11.7, Z), (0, -1), 'phone', 'student')
+        L.stand((-4.8, 10.9, Z), (0, 1), 'stand', 'adult'); L.stand((6.4, 11.7, Z), (0, -1), 'phone', 'student')
 
 
 def booth(b):
@@ -660,7 +666,7 @@ def wings(b):
                         k.emit(q if u < a else q[::-1], P.cream); k.emit([(x + (.006 if u < a else -.006), y, z) for x, y, z in (q[::-1] if u < a else q)], P.cream)
             else:
                 win(b, -8.2, .72, -3.6, 3.2, [W.h1, W.h2], 3, 1, dep=.3, cellsx=2, zs=[2.6])
-                win(b, .6, 1.05, 4.2, 3.2, [W.s3, W.h2], 2, 1, dep=.3, cellsx=2, sill=False); k.box(.4, -.42, .98, 4.4, .22, 1.06, P.wood, .02, 'N')
+                win(b, .6, 1.05, 4.2, 3.2, [W.s3, W.h2], 2, 1, dep=.3, cellsx=2, sill=False); k.box(.4, -.42, .98, 4.4, .22, 1.06, P.wood, .02, 'N'); c.box(.4, -.42, 0, 4.4, 0, 1.06)
                 for x in (.9, 3.9):
                     k.box(x - .03, -.34, .72, x + .03, -.02, .98, P.white, 0, 'NT')
                 # 洗手间入口
@@ -736,8 +742,8 @@ def platform(b):
         for x in range(-56, 57, 8):
             st(x, -72.0, x, -60, .4, G.band2)
         st(-60, -73.25, 60, -73.25, .3, G.kerb); st(-60, -72.92, 60, -72.92, .1, G.white); st(-60, -72.45, 60, -72.45, .4, G.tac_dot); st(-60, -71.9, 60, -71.9, .1, G.yellow)
-        st(-2.55, -60.2, -2.55, -72.25, .4, G.tac_bar); st(-52, -66.0 + 1.6, 52, -66.0 + 1.6, .4, G.tac_bar)
-        g.add(rect(-2.95, -64.8, -2.15, -64.0), G.tac_dot, PZ, ('strip', -2.95, -64.8, 1., 0., .4)); g.add(rect(-2.95, -61.0, -2.15, -60.2), G.tac_dot, PZ, ('strip', -2.95, -61., 1., 0., .4))
+        st(2.2, -61.1, 2.2, -72.25, .4, G.tac_bar); st(-52, -64.8, 52, -64.8, .4, G.tac_bar)
+        g.add(rect(1.8, -65.2, 2.6, -64.4), G.tac_dot, PZ, ('strip', 1.8, -65.2, 1., 0., .4)); st(-7.9, -60.9, 7.9, -60.9, .4, G.tac_dot)      # 楼梯顶一整条提示盲道，和大厅那段在同一侧
         g.scatter([(x + .3 * (i % 3), y) for i, (x, y) in enumerate((x, y) for x in range(-58, 60, 4) for y in (-61, -63.4, -65.8, -68.2, -70.6))])
         g.build(k, P.curb)
         # 站台边墙：面向轨道
@@ -826,7 +832,7 @@ def canopy(b):
         k.box(-50, Y0 - .09, prof(0) - .20, 50, Y0 + .09, prof(0) - .04, P.white, 0, 'TEW')
         for a in range(-46, 47, 8):                  # 灯带、喇叭
             for y in (Y0 - 1.5, Y0 + 1.5):
-                k.box(a - 1.6, y - .07, 4.92, a + 1.6, y + .07, 5.0, P.white, 0, 'T'); k.box(a - 1.5, y - .05, 4.905, a + 1.5, y + .05, 4.92, m.lamp, 0, 'T')
+                k.box(a - 3.3, y - .07, 4.92, a + 3.3, y + .07, 5.0, P.white, 0, 'T'); k.box(a - 3.2, y - .05, 4.905, a + 3.2, y + .05, 4.92, m.lamp, 0, 'T')
             if a % 16 == 2:
                 k.cyl_y(a + 2.2, Y0 - .30, 4.62, .11, .16, P.lgray, P.grille, 10, back=True); k.box(a + 2.16, Y0 - .2, 4.7, a + 2.24, Y0 - .1, 4.9, P.lgray)
             if (a + 46) % 16 == 0:
