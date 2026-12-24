@@ -1,0 +1,22 @@
+{
+ "M_home": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C2BEE2", "tex": "home.png", "night": 0},
+ "M_surf": {"kind": "opaque", "color": "#FFFFFF", "shade": "#D3D5EF", "tex": "surf.png", "night": 0},
+ "M_wood": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C4C0DE", "tex": "wood.png", "night": 0},
+ "M_floor": {"kind": "ground", "color": "#FFFFFF", "shade": "#C8BAD6", "tex": "floor.png", "night": 0},
+ "M_ceil": {"kind": "opaque", "color": "#FFFFFF", "shade": "#F1ECF7", "tex": "surf.png", "night": 0},
+ "M_sheer": {"kind": "glass", "color": "#FFFFFF", "shade": "#E4E2F6", "tex": "home.png", "night": 0, "alpha": 0.66},
+ "M_glass": {"kind": "glass", "color": "#CFEAFA", "shade": "#BFD4EE", "tex": "", "night": 0, "alpha": 0.14},
+ "M_screen": {"kind": "sign", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "screen.png", "night": 1.3},
+ "M_lamp_ceiling": {"kind": "lamp", "color": "#FFFFFF", "shade": "#FFF3DC", "tex": "home.png", "night": 2.2},
+ "M_lamp_desk": {"kind": "lamp", "color": "#FFFFFF", "shade": "#FFF3DC", "tex": "home.png", "night": 2.6},
+ "M_lamp_bed": {"kind": "lamp", "color": "#FFFFFF", "shade": "#FFF3DC", "tex": "home.png", "night": 2.0},
+ "M_lamp_floor": {"kind": "lamp", "color": "#FFFFFF", "shade": "#FFF3DC", "tex": "home.png", "night": 1.8},
+ "M_lamp_string": {"kind": "lamp", "color": "#FFFFFF", "shade": "#FFF3DC", "tex": "home.png", "night": 2.0},
+ "M_city": {"kind": "opaque", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "city.png", "night": 0},
+ "M_city_win": {"kind": "window", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "city.png", "night": 1.6},
+ "M_train": {"kind": "opaque", "color": "#FFFFFF", "shade": "#D2D0EA", "tex": "train.png", "night": 0},
+ "M_train_in": {"kind": "opaque", "color": "#FFFFFF", "shade": "#E3E2F2", "tex": "home.png", "night": 0},
+ "M_ads": {"kind": "opaque", "color": "#FFFFFF", "shade": "#E3E3F3", "tex": "ads.png", "night": 0},
+ "M_lamp_train": {"kind": "lamp", "color": "#FFFFFF", "shade": "#F6F2FF", "tex": "home.png", "night": 2.0},
+ "M_window_scroll": {"kind": "opaque", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "window_scroll.png", "night": 0.25}
+}

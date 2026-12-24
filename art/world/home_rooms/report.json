@@ -1,0 +1,1114 @@
+{
+ "key": "home_rooms",
+ "textures": {
+  "files": {
+   "ads.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "mode": "RGB",
+    "bytes": 1653391,
+    "sha256": "de8163f7aee1f97dd476ba712c323d1c73932e5a040fef414b9dd693cf0081f2"
+   },
+   "city.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "mode": "RGB",
+    "bytes": 763715,
+    "sha256": "934369b2179e81cb37daf70958f74b934f620d37fdeee29c24438c3cfab64087"
+   },
+   "floor.png": {
+    "size": [
+     1024,
+     1024
+    ],
+    "mode": "RGB",
+    "bytes": 297044,
+    "sha256": "4e36e26e925864b93b2dbdcfca472511483521ea043e4640e7abe041ece6abc4"
+   },
+   "home.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "mode": "RGB",
+    "bytes": 985854,
+    "sha256": "2ce434ae4c2edcac994d8c393ae305c0cf60628c770a53c1c934c1ad6b705296"
+   },
+   "screen.png": {
+    "size": [
+     2048,
+     1024
+    ],
+    "mode": "RGB",
+    "bytes": 414888,
+    "sha256": "cd939be48fa4b94cafb6d2eebbe556deeede0f9ee40657d2bc5fa092e9fde49a"
+   },
+   "surf.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "mode": "RGB",
+    "bytes": 674396,
+    "sha256": "db7372e8ba3ce84f49e8e52dcf1d9813d847993f8c654c86a8f97d46d8379b7a"
+   },
+   "train.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "mode": "RGB",
+    "bytes": 637370,
+    "sha256": "3b6d3641dc14565d3b2c84b7ef27ad87f00ae25b00f50d46a7fa833180fae140"
+   },
+   "window_scroll.png": {
+    "size": [
+     2048,
+     512
+    ],
+    "mode": "RGB",
+    "bytes": 569251,
+    "sha256": "c753c6b4fd7a5c360975d5ce7984f08de85044a6e35402e218bcdc713652076a"
+   },
+   "wood.png": {
+    "size": [
+     1024,
+     2048
+    ],
+    "mode": "RGB",
+    "bytes": 276105,
+    "sha256": "93b7a677db7bd0b8e94c5bde4ccebcf1be0afa383d238d66ed7a27c0e561c463"
+   }
+  },
+  "total_bytes": 6272014
+ },
+ "rooms": [
+  {
+   "room": "player_home",
+   "fbx": {
+    "file": "player_home.fbx",
+    "sha256": "799db7095f7256a32848a79ee7f2049283e5d10e9949eab878e1f055da02f204",
+    "bytes": 4571436,
+    "objects": {
+     "V_0_1": {
+      "triangles": 8285,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "materials": [
+       "M_city",
+       "M_city_win",
+       "M_home"
+      ],
+      "ao_min": 0.58
+     },
+     "V_0_0": {
+      "triangles": 106968,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "materials": [
+       "M_surf",
+       "M_floor",
+       "M_wood",
+       "M_home",
+       "M_glass",
+       "M_screen",
+       "M_lamp_floor",
+       "M_sheer",
+       "M_lamp_bed",
+       "M_lamp_string",
+       "M_lamp_desk"
+      ],
+      "ao_min": 0.52
+     },
+     "Ceiling": {
+      "triangles": 2822,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "materials": [
+       "M_ceil",
+       "M_home",
+       "M_lamp_ceiling"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_front": {
+      "triangles": 1454,
+      "pivot_unity": [
+       -0.512,
+       0.014,
+       -0.02
+      ],
+      "materials": [
+       "M_home"
+      ],
+      "ao_min": 0.58
+     },
+     "A_window_slide": {
+      "triangles": 428,
+      "pivot_unity": [
+       0.625,
+       0.142,
+       16.105
+      ],
+      "materials": [
+       "M_home",
+       "M_glass"
+      ],
+      "ao_min": 0.58
+     },
+     "A_clock_h": {
+      "triangles": 2,
+      "pivot_unity": [
+       0.025,
+       2.56,
+       10.866
+      ],
+      "materials": [
+       "M_home"
+      ],
+      "ao_min": 0.921
+     },
+     "A_clock_m": {
+      "triangles": 26,
+      "pivot_unity": [
+       0.025,
+       2.56,
+       10.863
+      ],
+      "materials": [
+       "M_home"
+      ],
+      "ao_min": 0.58
+     }
+    },
+    "max_position_error_m": 5e-06,
+    "triangles": 119985
+   },
+   "collision": {
+    "file": "player_home_col.fbx",
+    "sha256": "f7d063bd47b08720050e584f14966324b4a5be0cd12a57918e4fde6378f2bfd3",
+    "bytes": 34796,
+    "objects": {
+     "C_door_front": {
+      "triangles": 12,
+      "pivot_unity": [
+       -0.512,
+       0.014,
+       -0.02
+      ]
+     },
+     "C_static": {
+      "triangles": 924,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "C_window_slide": {
+      "triangles": 12,
+      "pivot_unity": [
+       0.625,
+       0.142,
+       16.105
+      ]
+     }
+    },
+    "max_position_error_m": 3e-06,
+    "triangles": 948
+   },
+   "hidden_triangles_removed": 29587,
+   "layout": {
+    "reachable_area_m2": 33.2,
+    "leaks": 0,
+    "spots": {
+     "phone": 0.8,
+     "bed_sit": 0.58,
+     "sofa_l": 0.68,
+     "sofa_r": 0.68,
+     "desk_chair": 0.64,
+     "dining_a": 0.66,
+     "dining_b": 0.64,
+     "desk": 0.03,
+     "fridge": 0.02,
+     "wardrobe": 0.02,
+     "tv": 0.03,
+     "photos": 0.02,
+     "poster": 0.03,
+     "lenses": 0.02,
+     "bookshelf": 0.03,
+     "shoebox": 0.02,
+     "parcel": 0.58,
+     "washer": 0.03,
+     "trash_rule": 0.09,
+     "stove": 0.02,
+     "calendar": 0.02,
+     "snacks": 0.03,
+     "conbini_bag": 0.0,
+     "tomato": 0.03,
+     "city": 0.01
+    },
+    "doors": {
+     "exit": 0.0
+    },
+    "walk_nodes": 17,
+    "walk_edges": 18,
+    "walk_components": 1,
+    "seats": 6,
+    "stands": 8,
+    "lamps": 10,
+    "movers": 4
+   },
+   "coplanar_overlaps": {
+    "count": 17,
+    "area_cm2": 6.0,
+    "worst": [
+     [
+      3.0,
+      "V_0_0",
+      "V_0_0",
+      [
+       2.224,
+       8.609,
+       0.589
+      ]
+     ],
+     [
+      0.3,
+      "V_0_1",
+      "V_0_1",
+      [
+       9.253,
+       21.964,
+       1.799
+      ]
+     ],
+     [
+      0.3,
+      "V_0_1",
+      "V_0_1",
+      [
+       9.253,
+       21.82,
+       1.799
+      ]
+     ],
+     [
+      0.3,
+      "V_0_1",
+      "V_0_1",
+      [
+       9.253,
+       22.093,
+       1.821
+      ]
+     ],
+     [
+      0.3,
+      "V_0_1",
+      "V_0_1",
+      [
+       9.253,
+       21.691,
+       1.821
+      ]
+     ],
+     [
+      0.2,
+      "V_0_1",
+      "V_0_1",
+      [
+       -5.563,
+       22.093,
+       1.821
+      ]
+     ],
+     [
+      0.2,
+      "V_0_1",
+      "V_0_1",
+      [
+       -5.563,
+       21.691,
+       1.821
+      ]
+     ],
+     [
+      0.2,
+      "V_0_1",
+      "V_0_1",
+      [
+       -5.563,
+       21.964,
+       1.799
+      ]
+     ],
+     [
+      0.2,
+      "V_0_1",
+      "V_0_1",
+      [
+       -5.563,
+       21.82,
+       1.799
+      ]
+     ],
+     [
+      0.2,
+      "V_0_0",
+      "V_0_0",
+      [
+       0.239,
+       13.588,
+       0.189
+      ]
+     ],
+     [
+      0.2,
+      "V_0_0",
+      "V_0_0",
+      [
+       0.245,
+       13.588,
+       0.189
+      ]
+     ],
+     [
+      0.2,
+      "V_0_0",
+      "V_0_0",
+      [
+       1.94,
+       6.576,
+       0.165
+      ]
+     ]
+    ]
+   },
+   "errors": []
+  },
+  {
+   "room": "train_inside",
+   "fbx": {
+    "file": "train_inside.fbx",
+    "sha256": "4ba9950f581d244940c7118ebe9f070c4fd705af1c0236e532f9ff6673ba5d80",
+    "bytes": 2041596,
+    "objects": {
+     "V_0_0": {
+      "triangles": 35411,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "materials": [
+       "M_train",
+       "M_train_in",
+       "M_glass",
+       "M_ads",
+       "M_screen"
+      ],
+      "ao_min": 0.58
+     },
+     "A_gate_e": {
+      "triangles": 294,
+      "pivot_unity": [
+       10.04,
+       0.0,
+       1.5
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_gate_w": {
+      "triangles": 294,
+      "pivot_unity": [
+       -10.04,
+       0.0,
+       1.5
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "Ceiling": {
+      "triangles": 3256,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "materials": [
+       "M_train_in",
+       "M_lamp_train",
+       "M_train",
+       "M_ads"
+      ],
+      "ao_min": 0.58
+     },
+     "A_platform": {
+      "triangles": 1748,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "materials": [
+       "M_train",
+       "M_train_in",
+       "M_ads"
+      ],
+      "ao_min": 0.58
+     },
+     "V_0_1": {
+      "triangles": 640,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "materials": [
+       "M_window_scroll"
+      ],
+      "ao_min": 1.0
+     },
+     "A_door_n0_l": {
+      "triangles": 348,
+      "pivot_unity": [
+       -6.4,
+       0.0,
+       2.98
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_n0_r": {
+      "triangles": 360,
+      "pivot_unity": [
+       -6.4,
+       0.0,
+       2.98
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_n1_l": {
+      "triangles": 348,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       2.98
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_n1_r": {
+      "triangles": 360,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       2.98
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_n2_l": {
+      "triangles": 348,
+      "pivot_unity": [
+       6.4,
+       0.0,
+       2.98
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_n2_r": {
+      "triangles": 360,
+      "pivot_unity": [
+       6.4,
+       0.0,
+       2.98
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_s0_l": {
+      "triangles": 348,
+      "pivot_unity": [
+       -6.4,
+       0.0,
+       0.02
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_s0_r": {
+      "triangles": 360,
+      "pivot_unity": [
+       -6.4,
+       0.0,
+       0.02
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_s1_l": {
+      "triangles": 492,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.02
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_s1_r": {
+      "triangles": 504,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.02
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_s2_l": {
+      "triangles": 348,
+      "pivot_unity": [
+       6.4,
+       0.0,
+       0.02
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_door_s2_r": {
+      "triangles": 360,
+      "pivot_unity": [
+       6.4,
+       0.0,
+       0.02
+      ],
+      "materials": [
+       "M_train_in",
+       "M_glass",
+       "M_train"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_01": {
+      "triangles": 710,
+      "pivot_unity": [
+       -8.75,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_02": {
+      "triangles": 568,
+      "pivot_unity": [
+       -6.4,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_03": {
+      "triangles": 568,
+      "pivot_unity": [
+       -4.59,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_04": {
+      "triangles": 568,
+      "pivot_unity": [
+       -3.165,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_05": {
+      "triangles": 568,
+      "pivot_unity": [
+       -1.755,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_06": {
+      "triangles": 568,
+      "pivot_unity": [
+       0.0,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_07": {
+      "triangles": 568,
+      "pivot_unity": [
+       1.755,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_08": {
+      "triangles": 568,
+      "pivot_unity": [
+       3.165,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_09": {
+      "triangles": 568,
+      "pivot_unity": [
+       4.59,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_10": {
+      "triangles": 568,
+      "pivot_unity": [
+       6.4,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_11": {
+      "triangles": 710,
+      "pivot_unity": [
+       8.75,
+       1.95,
+       2.34
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_12": {
+      "triangles": 710,
+      "pivot_unity": [
+       -8.75,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_13": {
+      "triangles": 568,
+      "pivot_unity": [
+       -6.4,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_14": {
+      "triangles": 568,
+      "pivot_unity": [
+       -4.59,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_15": {
+      "triangles": 568,
+      "pivot_unity": [
+       -3.165,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_16": {
+      "triangles": 568,
+      "pivot_unity": [
+       -1.755,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_17": {
+      "triangles": 568,
+      "pivot_unity": [
+       0.0,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_18": {
+      "triangles": 568,
+      "pivot_unity": [
+       1.755,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_19": {
+      "triangles": 568,
+      "pivot_unity": [
+       3.165,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_20": {
+      "triangles": 568,
+      "pivot_unity": [
+       4.59,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_21": {
+      "triangles": 568,
+      "pivot_unity": [
+       6.4,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     },
+     "A_strap_22": {
+      "triangles": 710,
+      "pivot_unity": [
+       8.75,
+       1.95,
+       0.66
+      ],
+      "materials": [
+       "M_train_in"
+      ],
+      "ao_min": 0.58
+     }
+    },
+    "max_position_error_m": 3e-06,
+    "triangles": 59243
+   },
+   "collision": {
+    "file": "train_inside_col.fbx",
+    "sha256": "171f9803d01f2f3e7127e8f174b00058f804829feec6b8321c552c7afef96a68",
+    "bytes": 62972,
+    "objects": {
+     "C_static": {
+      "triangles": 912,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "C_gate_e": {
+      "triangles": 12,
+      "pivot_unity": [
+       10.04,
+       0.0,
+       1.5
+      ]
+     },
+     "C_gate_w": {
+      "triangles": 12,
+      "pivot_unity": [
+       -10.04,
+       0.0,
+       1.5
+      ]
+     },
+     "C_platform": {
+      "triangles": 48,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "C_door_n0_l": {
+      "triangles": 12,
+      "pivot_unity": [
+       -6.4,
+       0.0,
+       2.98
+      ]
+     },
+     "C_door_n0_r": {
+      "triangles": 12,
+      "pivot_unity": [
+       -6.4,
+       0.0,
+       2.98
+      ]
+     },
+     "C_door_n1_l": {
+      "triangles": 12,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       2.98
+      ]
+     },
+     "C_door_n1_r": {
+      "triangles": 12,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       2.98
+      ]
+     },
+     "C_door_n2_l": {
+      "triangles": 12,
+      "pivot_unity": [
+       6.4,
+       0.0,
+       2.98
+      ]
+     },
+     "C_door_n2_r": {
+      "triangles": 12,
+      "pivot_unity": [
+       6.4,
+       0.0,
+       2.98
+      ]
+     },
+     "C_door_s0_l": {
+      "triangles": 12,
+      "pivot_unity": [
+       -6.4,
+       0.0,
+       0.02
+      ]
+     },
+     "C_door_s0_r": {
+      "triangles": 12,
+      "pivot_unity": [
+       -6.4,
+       0.0,
+       0.02
+      ]
+     },
+     "C_door_s1_l": {
+      "triangles": 12,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.02
+      ]
+     },
+     "C_door_s1_r": {
+      "triangles": 12,
+      "pivot_unity": [
+       0.0,
+       0.0,
+       0.02
+      ]
+     },
+     "C_door_s2_l": {
+      "triangles": 12,
+      "pivot_unity": [
+       6.4,
+       0.0,
+       0.02
+      ]
+     },
+     "C_door_s2_r": {
+      "triangles": 12,
+      "pivot_unity": [
+       6.4,
+       0.0,
+       0.02
+      ]
+     }
+    },
+    "max_position_error_m": 2e-06,
+    "triangles": 1128
+   },
+   "hidden_triangles_removed": 4140,
+   "layout": {
+    "reachable_area_m2": 27.5,
+    "leaks": 0,
+    "spots": {
+     "sit_1": 0.64,
+     "sit_2": 0.64,
+     "sit_3": 0.64,
+     "sit_4": 0.64,
+     "sit_5": 0.64,
+     "sit_6": 0.64,
+     "sit_7": 0.64,
+     "sit_8": 0.64,
+     "led": 0.01,
+     "route": 0.02,
+     "hanging": 0.01,
+     "ads_side": 0.03,
+     "view": 0.04,
+     "gate": 0.01,
+     "whale": 0.02,
+     "umbrella": 0.03,
+     "newspaper": 0.65,
+     "sos": 0.03
+    },
+    "doors": {
+     "exit": 0.0
+    },
+    "walk_nodes": 14,
+    "walk_edges": 13,
+    "walk_components": 1,
+    "seats": 8,
+    "stands": 6,
+    "lamps": 5,
+    "movers": 37
+   },
+   "coplanar_overlaps": {
+    "count": 0,
+    "area_cm2": 0.0,
+    "worst": []
+   },
+   "errors": []
+  }
+ ],
+ "errors": [],
+ "passed": true,
+ "rebuild": null
+}

@@ -1,0 +1,98 @@
+{
+ "key": "train_inside",
+ "version": 1,
+ "spawns": [
+  {"id": "entry", "pos": [0.0, 0.0, 0.85], "yaw": 0},
+  {"id": "platform", "pos": [0.0, 0.0, -0.8], "yaw": 0}
+ ],
+ "doors": [
+  {"id": "exit", "name": "下车", "pos": [0.0, 0.0, 0.0], "yaw": 180, "width": 1.3}
+ ],
+ "spots": [
+  {"id": "sit_1", "kind": "sit", "name": "靠门的座位", "pos": [1.3, 0.445, 2.62], "yaw": 180},
+  {"id": "sit_2", "kind": "sit", "name": "座位", "pos": [3.2, 0.445, 2.62], "yaw": 180},
+  {"id": "sit_3", "kind": "sit", "name": "座位", "pos": [-1.78, 0.445, 2.62], "yaw": 180},
+  {"id": "sit_4", "kind": "sit", "name": "座位", "pos": [-4.15, 0.445, 2.62], "yaw": 180},
+  {"id": "sit_5", "kind": "sit", "name": "靠门的座位", "pos": [-1.3, 0.445, 0.38], "yaw": 0},
+  {"id": "sit_6", "kind": "sit", "name": "座位", "pos": [-4.6, 0.445, 0.38], "yaw": 0},
+  {"id": "sit_7", "kind": "sit", "name": "座位", "pos": [2.25, 0.445, 0.38], "yaw": 0},
+  {"id": "sit_8", "kind": "sit", "name": "优先席", "pos": [-8.47, 0.445, 0.38], "yaw": 0},
+  {"id": "led", "kind": "look", "name": "下一站的屏", "pos": [0.0, 0.0, 1.75], "yaw": 0},
+  {"id": "route", "kind": "look", "name": "路线图", "pos": [6.4, 0.0, 1.8], "yaw": 0},
+  {"id": "hanging", "kind": "look", "name": "吊挂广告", "pos": [-3.35, 0.0, 1.5], "yaw": 270},
+  {"id": "ads_side", "kind": "look", "name": "窗上的广告", "pos": [3.45, 0.0, 1.55], "yaw": 0},
+  {"id": "view", "kind": "photo", "name": "车窗外的镜原", "pos": [-2.55, 0.0, 1.65], "yaw": 180},
+  {"id": "gate", "kind": "look", "name": "连廊门", "pos": [9.35, 0.0, 1.5], "yaw": 90},
+  {"id": "whale", "kind": "look", "name": "行李架上的鲸鱼", "pos": [-1.72, 0.0, 1.2], "yaw": 180},
+  {"id": "umbrella", "kind": "item", "name": "忘带走的伞", "pos": [7.35, 0.0, 2.05], "yaw": 60},
+  {"id": "newspaper", "kind": "item", "name": "镜原早报", "pos": [3.75, 0.445, 2.62], "yaw": 180},
+  {"id": "sos", "kind": "look", "name": "紧急通报器", "pos": [0.56, 0.0, 2.26], "yaw": 24}
+ ],
+ "stands": [
+  {"pos": [0.38, 0.0, 2.42], "yaw": 0, "pose": "phone", "who": "student"},
+  {"pos": [-6.05, 0.0, 0.62], "yaw": 180, "pose": "stand", "who": "adult"},
+  {"pos": [2.0, 0.0, 1.98], "yaw": 0, "pose": "stand", "who": "any"},
+  {"pos": [-3.4, 0.0, 1.02], "yaw": 180, "pose": "phone", "who": "any"},
+  {"pos": [7.44, 0.0, 0.42], "yaw": 270, "pose": "lean", "who": "student"},
+  {"pos": [-8.7, 0.0, 2.3], "yaw": 90, "pose": "stand", "who": "elder"}
+ ],
+ "walk": {
+  "nodes": [[0.0, 0.0, -0.8], [0.0, 0.0, 0.6], [0.0, 0.0, 1.5], [-3.2, 0.0, 1.5], [-6.4, 0.0, 1.5], [-9.35, 0.0, 1.5], [3.2, 0.0, 1.5], [6.4, 0.0, 1.5], [9.35, 0.0, 1.5], [-6.4, 0.0, 0.55], [6.4, 0.0, 0.55], [-6.4, 0.0, 2.45], [6.4, 0.0, 2.45], [0.0, 0.0, 2.45]],
+  "edges": [[0, 1, 1.0], [1, 2, 1.0], [2, 3, 1.6], [3, 4, 1.6], [4, 5, 1.6], [2, 6, 1.6], [6, 7, 1.6], [7, 8, 1.6], [4, 9, 1.0], [7, 10, 1.0], [4, 11, 1.0], [7, 12, 1.0], [2, 13, 1.0]]
+ },
+ "props": [],
+ "lamps": [
+  {"id": "car_1", "pos": [-8.1, 1.4, 1.5], "color": "#B0997A", "range": 5.0, "kind": "indoor", "mat": "M_lamp_train"},
+  {"id": "car_2", "pos": [-4.05, 1.4, 1.5], "color": "#B0997A", "range": 5.0, "kind": "indoor", "mat": "M_lamp_train"},
+  {"id": "car_3", "pos": [0.0, 1.4, 1.5], "color": "#B0997A", "range": 5.0, "kind": "indoor", "mat": "M_lamp_train"},
+  {"id": "car_4", "pos": [4.05, 1.4, 1.5], "color": "#B0997A", "range": 5.0, "kind": "indoor", "mat": "M_lamp_train"},
+  {"id": "car_5", "pos": [8.1, 1.4, 1.5], "color": "#B0997A", "range": 5.0, "kind": "indoor", "mat": "M_lamp_train"}
+ ],
+ "sounds": [
+  {"kind": "station", "pos": [0.0, 1.4, 1.5], "radius": 14},
+  {"kind": "indoor", "pos": [0.0, 2.2, 1.5], "radius": 14}
+ ],
+ "movers": [
+  {"object": "A_gate_e", "kind": "slide", "axis": [0, 0, 1], "amount": 0.8, "seconds": 1.0, "on": "switch"},
+  {"object": "A_gate_w", "kind": "slide", "axis": [0, 0, 1], "amount": -0.8, "seconds": 1.0, "on": "switch"},
+  {"object": "A_platform", "kind": "slide", "axis": [1, 0, 0], "amount": -26.0, "seconds": 6.0, "on": "switch"},
+  {"object": "A_door_n0_l", "kind": "slide", "axis": [-1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_n0_r", "kind": "slide", "axis": [1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_n1_l", "kind": "slide", "axis": [-1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_n1_r", "kind": "slide", "axis": [1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_n2_l", "kind": "slide", "axis": [-1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_n2_r", "kind": "slide", "axis": [1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_s0_l", "kind": "slide", "axis": [1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_s0_r", "kind": "slide", "axis": [-1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_s1_l", "kind": "slide", "axis": [1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_s1_r", "kind": "slide", "axis": [-1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_s2_l", "kind": "slide", "axis": [1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_door_s2_r", "kind": "slide", "axis": [-1, 0, 0], "amount": 0.645, "seconds": 1.6, "on": "switch"},
+  {"object": "A_strap_01", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.3, "on": "loop"},
+  {"object": "A_strap_02", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.6, "on": "loop"},
+  {"object": "A_strap_03", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.15, "on": "loop"},
+  {"object": "A_strap_04", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.45, "on": "loop"},
+  {"object": "A_strap_05", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.0, "on": "loop"},
+  {"object": "A_strap_06", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.3, "on": "loop"},
+  {"object": "A_strap_07", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.6, "on": "loop"},
+  {"object": "A_strap_08", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.15, "on": "loop"},
+  {"object": "A_strap_09", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.45, "on": "loop"},
+  {"object": "A_strap_10", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.0, "on": "loop"},
+  {"object": "A_strap_11", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.3, "on": "loop"},
+  {"object": "A_strap_12", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.6, "on": "loop"},
+  {"object": "A_strap_13", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.15, "on": "loop"},
+  {"object": "A_strap_14", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.45, "on": "loop"},
+  {"object": "A_strap_15", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.0, "on": "loop"},
+  {"object": "A_strap_16", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.3, "on": "loop"},
+  {"object": "A_strap_17", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.6, "on": "loop"},
+  {"object": "A_strap_18", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.15, "on": "loop"},
+  {"object": "A_strap_19", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.45, "on": "loop"},
+  {"object": "A_strap_20", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.0, "on": "loop"},
+  {"object": "A_strap_21", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.3, "on": "loop"},
+  {"object": "A_strap_22", "kind": "turn", "axis": [1, 0, 0], "amount": 6, "seconds": 2.6, "on": "loop"}
+ ],
+ "areas": [
+  {"name": "车厢", "center": [0.0, 1.5], "size": [20.0, 2.9]},
+  {"name": "站台", "center": [0.0, -0.75], "size": [4, 1.5]}
+ ]
+}
