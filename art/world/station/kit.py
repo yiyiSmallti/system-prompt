@@ -444,13 +444,21 @@ class Kit:
         u = _crs((0., 0., 1.), T[0]) if abs(T[0][2]) < .95 else (1., 0., 0.)
         u = _nrm(_sub(u, _mul(T[0], _dot(u, T[0]))))
         rings = []
+        def turn(u, a, b):                           # 把 a 方向转到 b 方向的最小旋转带着 u 走；只做投影的话急弯处截面会翻面
+            w, c = _crs(a, b), _dot(a, b)
+            return u if c < -.999 else _add(_add(_mul(u, c), _crs(w, u)), _mul(w, _dot(w, u) / (1 + c)))
         for i in range(n):
+            u = turn(u, T[i - 1], T[i]) if i else u
             u = _nrm(_sub(u, _mul(T[i], _dot(u, T[i]))))
             v = _crs(T[i], u)
             q = r[i] if isinstance(r, (list, tuple)) else r
             rings.append([_add(path[i], _add(_mul(u, q * math.cos(TAU * j / seg)), _mul(v, q * math.sin(TAU * j / seg)))) for j in range(seg)])
-        if closed:
-            rings.append(rings[0])
+            if i == 0:
+                u0, v0 = u, v
+        if closed:                                   # 绕一圈回来截面可能转了角度，错开几格接上，免得拧麻花
+            u = turn(u, T[-1], T[0])
+            j = round(math.atan2(_dot(u, v0), _dot(u, u0)) / TAU * seg) % seg
+            rings.append(rings[0][j:] + rings[0][:j])
         elif caps:
             rings = [[path[0]] * seg] + rings + [[path[-1]] * seg]
         s.loft(rings, m, True, thr, **kw)

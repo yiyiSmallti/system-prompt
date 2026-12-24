@@ -5,7 +5,7 @@ import random
 
 from hall import ball, curtain, goods, rod, spread, vplane, win
 from kit import TAU, arc, circle, offset, rect, resample, rrect
-from plaza import DINER, OFFICE, STORE, Z, ac, adframe, bench, flowers, hedge, meter, pipe, planter, shrub, vent
+from plaza import DINER, OFFICE, STORE, Z, ac, adframe, bench, flowers, hedge, meter, pipe, planter, shrub, telescope, tree_ring, vent
 
 
 def ring_z(b, poly, z0, z1, sp, thr=30.):
@@ -259,8 +259,15 @@ def entrance(b):
         for x, y in resample(path, .55):
             q = .93
             if y < -.2: k.lathe([(0, 4.54), (.045, 4.56), (.05, 4.60), (.03, 4.63)], x * q, y * q + .05, m.lamp, 6)
-        k.sign(-2.7, 5.56, 2.7, 5.56 + .945, -1.62, S.store, P.gold, .16, .03, .9, frame=.06)
-        for x in (-2, 0, 2): k.box(x - .04, -1.44, 5.45, x + .04, -1.30, 6.3, P.gold)
+        # 店名灯箱顺着雨棚前沿弯，走到门口抬头也看得全
+        F = [(u, -1.2 - 1.44 * math.sqrt(1 - (u / 3.6) ** 2)) for u in (-2.7 + 5.4 * i / 16 for i in range(17))]
+        k.new()
+        for i, ((x0, y0), (x1, y1)) in enumerate(zip(F, F[1:])): k.emit([(x0, y0, 5.58), (x1, y1, 5.58), (x1, y1, 6.525), (x0, y0, 6.525)], S.store, [(i / 16, 0), ((i + 1) / 16, 0), ((i + 1) / 16, 1), (i / 16, 1)], (1, 1), rnd=.9)
+        k.sweep(F, [(-.16, 5.50), (.045, 5.50), (.045, 5.58), (0, 5.58)], P.gold); k.sweep(F, [(0, 6.525), (.045, 6.525), (.045, 6.61), (-.16, 6.61), (-.16, 5.50)], P.gold)
+        for e in (0, -1):
+            a, d = offset(F, .045)[e], offset(F, -.16)[e]
+            q = [(*d, 5.5), (*a, 5.5), (*a, 6.61), (*d, 6.61)]; k.emit(q if e == 0 else q[::-1], P.gold)
+        for i in (3, 8, 13): k.box(F[i][0] - .04, F[i][1] + .15, 5.45, F[i][0] + .04, F[i][1] + .27, 6.4, P.gold)
         for s in (-1, 1): rod(b, (s * 3.0, -.5, 7.0), (s * 3.0, -2.2, 5.45), .03, P.gold, 6)
         for s in (-1, 1):                            # 门口盆景
             k.cyl(s * 4.0, -1.35, Z, Z + .62, .30, P.white, 14, .40, .03); k.cyl(s * 4.0, -1.35, Z + .56, Z + .57, .36, P.soil, 14)
@@ -509,6 +516,7 @@ def door2(b, x, hw, y, zt, fr, pic, metal, sgn=None):
     for s in (-1, 1):
         a, d = (x - hw + .01, x - .005) if s < 0 else (x + .005, x + hw - .01)
         k.frame(a, Z + .02, d, 2.28, y, .09, .06, fr, 1, 1, zs=[.66], back=False); k.pane(a + .07, .7, d - .07, 2.22, y + .05, pic, .8); k.pane(a + .07, .2, d - .07, .64, y + .04, fr, 0.); k.box(x + s * .11 - .018, y - .07, 1.0, x + s * .11 + .018, y - .03, 1.55, metal, 0)
+    k.box(x - .05, y + .062, Z, x + .05, y + .075, 2.28, P.ink, 0, 'BT')      # 门缝后的挡条
     k.box(x - hw, -.05, Z - .02, x + hw, y + .1, Z + .02, P.silver, 0, 'BN')
 
 
@@ -544,7 +552,7 @@ def tower(b, of):
         # 绿色竖带：电梯厅，藤蔓墙
         a = X1 - 6.
         with k.at(0, Y0 - .9, 0):
-            k.box(a, 0, z0, X1 + .03, 1.2, ZT + 2.6, P.green, .05, 'B'); k.box(a + .45, -.05, z0 + .4, a + 2.6, .02, ZT + 2.2, P.white, .02, 'N')
+            k.box(a, 0, z0, X1 + .03, 1.2, ZT + 2.6, P.green, .05, 'B'); k.box(a + .45, -.05, z0 + .4, a + 2.6, .02, ZT + 2.2, P.navy, .02, 'N')
             for j in range(N): win(b, a + 3.2, z0 + j * FH + .9, X1 - .6, z0 + j * FH + 3.0, W.n1 if j % 2 else W.n2, 2, 1, y=-.32, dep=.3, f=P.white, sill=False); k.box(a + 3.1, -.10, z0 + j * FH + .8, X1 - .5, .0, z0 + j * FH + 3.1, P.white, .02, 'N')
             k.text('站前大厦', 1.45, .10, S.g_white, P.lgray, a + 1.52, ZT - .8, -.05, vertical=True, gap=.4)
         # 檐口、屋顶花园
@@ -740,14 +748,31 @@ def corners(b):
     k, P, T, G, S, W, m, c, L, F = b.k, b.P, b.T, b.G, b.S, b.W, b.m, b.c, b.L, b.F
     with k.part('看电车的小花园'):
         q = rrect(50.5, -56.8, 71.6, -46.6, 2.2, 5)
-        inner, z = planter(b, q, .30, .14, col=False)
+        inner, z = planter(b, q, .30, .14, col=False, top=m.lawn)
         c.prism(offset(q, 0, True), 0, Z + .30)
         for i, (x, y) in enumerate(((54, -53.6), (61.4, -50.2), (68.4, -53.6))): L.prop(('sakura_b', 'sakura_a', 'tree_green_b')[i], (x, y, z), 'N')
-        for r in (rect(51.4, -49.4, 58.4, -47.4), rect(63.4, -49.6, 70.8, -47.4)): flowers(b, r, z, ('f_pink', 'f_white', 'f_yellow'), .55, .42, int(r[0][0]))
+        for r in (rect(51.4, -49.0, 58.4, -47.2), rect(63.4, -49.2, 70.8, -47.2)): flowers(b, r, z, ('f_pink', 'f_white', 'f_yellow'), .48, .42, int(r[0][0]))
+        for x, y, u, v, q2 in ((61.2, -53.4, 3.4, 1.2, ('f_blue', 'f_white')), (56.4, -51.2, 1.5, .9, ('f_white', 't_pink')), (66.6, -51.6, 1.6, .9, ('t_red', 'f_yellow'))): flowers(b, [(x + u * math.cos(TAU * i / 16), y + v * math.sin(TAU * i / 16)) for i in range(16)], z, q2, .46, .4, int(x), 0.)
         for i in range(6): shrub(b, 52.5 + i * 3.5, -55.8, z, .8, .9, 'bush' if i % 2 else 'bush2', 4, i)
         for i, x in enumerate((55, 66)):
             with k.facing('N', x, -45.7, Z): bench(b, 1.9, .46, .43, True); c.box(-.95, -.23, 0, .95, .33, .43); L.spot('garden_bench_%d' % (i + 1), 'sit', '小花园长椅', (-.4, 0, .43), (0, -1))
-        L.prop('lamp_retro', (60.5, -44.8, Z), 'N'); L.prop('bench_stone', (60.5, -33.0, Z), 'S'); L.spot('train_view', 'photo', '看电车的好位置', (46.6, -57.0, Z), 'S'); L.stand((47.8, -57.2, Z), 'S', 'stand', 'child'); L.stand((48.6, -56.8, Z), 'S', 'stand', 'adult')
+        L.prop('lamp_retro', (60.5, -44.8, Z), 'N'); L.spot('train_view', 'photo', '看电车的好位置', (46.6, -57.0, Z), 'S'); L.stand((47.8, -57.2, Z), 'S', 'stand', 'child'); L.stand((48.6, -56.8, Z), 'S', 'stand', 'adult')
+    with k.part('河边小平台'):                       # 百货南侧到河边栏杆
+        tree_ring(b, 55.4, -37.6, 'sakura_c', ('f_white', 'f_blue', 'f_pink'), 71); tree_ring(b, 62.4, -37.6, 'tree_green_b', ('f_yellow', 'f_white', 't_red'), 72)
+        for i, (x, a) in enumerate(((55.4, 200), (55.4, 75), (62.4, -60), (62.4, 110))):
+            d = (math.cos(math.radians(a)), math.sin(math.radians(a))); p = (x + 1.84 * d[0], -37.6 + 1.84 * d[1], Z + .42)
+            L.spot('river_ring_%d' % (i // 2 + 1), 'sit', '环形树凳', p, d) if i % 2 else L.stand(p, d, 'sit', ('elder', 'student')[i // 2])
+        for i, y in enumerate((-34.2, -40.8)):
+            telescope(b, 'E', 71.75, y); L.spot('telescope_%d' % (i + 1), 'look', '投币望远镜', (70.95, y, Z), 'E')
+        for i, y in enumerate((-31.4, -37.5)):
+            with k.facing('E', 70.0, y, Z):
+                bench(b, 1.8, .46, .43, True); c.box(-.9, -.23, 0, .9, .33, .43)
+                L.spot('river_bench', 'sit', '看河的长椅', (.42, 0, .43), (0, -1)) if i else L.stand((-.4, 0, .43), (0, -1), 'sit', 'adult')
+        for i, x in enumerate((54.8, 58.9)): planter_box(b, x, -28.75, 2.4, .56, .46, 61 + i, (('f_pink', 'f_white'), ('f_blue', 'f_white'))[i])
+        L.prop('crates', (61.2, -28.7, Z), 'S'); L.prop('boxes', (67.5, -28.75, Z), 'S'); L.prop('cone', (61.75, -31.2, Z), 'S'); L.prop('cone', (66.85, -31.2, Z), 'S')
+        L.prop('lamp_retro', (50.6, -37.6, Z), 'E'); L.prop('lamp_retro', (69.9, -44.2, Z), 'N'); L.prop('bins', (58.9, -40.9, Z), 'N')
+        L.stand((71.0, -41.7, Z), 'E', 'stand', 'child'); L.stand((52.4, -34.6, Z), (1, -.6), 'phone', 'student'); L.stand((59.4, -31.0, Z), (.3, 1), 'work', 'staff')
+        L.sound('river', (72, -38, 1), 18)
     with k.part('电车 1 号'):
         ox, oy = -58.6, -51.0                        # 一节圆头的老路面电车，奶油色加樱花色腰线
         with k.at(ox, oy, 0):

@@ -175,7 +175,7 @@ def hedge(b, x0, y0, x1, y1, z0, z1, tufts=True):
             k.card(rng.uniform(x0 + .1, x1 - .1), rng.uniform(y0 + .06, y1 - .06), z1 - .10, .46, .26, rng.uniform(0, 180), F.bush, sway=(.2, .5), ao=(.85, 1.))
 
 
-def planter(b, poly, h=.45, cap=.16, sp=None, soil=.07, z=Z, col=True):
+def planter(b, poly, h=.45, cap=.16, sp=None, soil=.07, z=Z, col=True, top=None):
     """石砌花坛：外壁带圆角压顶，里面是土。返回土面轮廓和高度。"""
     k, P = b.k, b.P
     sp = sp or P.stone
@@ -184,10 +184,36 @@ def planter(b, poly, h=.45, cap=.16, sp=None, soil=.07, z=Z, col=True):
             [P.plinth, P.plinth, sp, P.offwhite, P.offwhite, P.offwhite, P.offwhite, P.offwhite, P.offwhite], True, 24)
     inner = offset(poly, -cap, True)
     k.new()
-    k.emit([(x, y, z + h - soil) for x, y in inner], P.soil)
+    k.emit([(x, y, z + h - soil) for x, y in inner], top or P.soil, [(x, y) for x, y in inner] if top else None, (1, 1) if top else None)
     if col:
         b.c.prism(poly, z - .1, z + h)
     return inner, z + h - soil
+
+
+def tree_ring(b, x, y, tree, kinds, seed):
+    """圆树池外面套一圈木坐凳。"""
+    k, P = b.k, b.P
+    inner, z = planter(b, circle(x, y, 1.55, 24), .48)
+    flowers(b, inner, z, kinds, .42, .4, seed)
+    b.L.prop(tree, (x, y, z), 'S')
+    for r0, r1 in ((1.64, 1.75), (1.77, 1.88), (1.90, 2.01)):
+        k.sweep(circle(x, y, r1, 28), [(0, Z + .37), (0, Z + .42), (r0 - r1, Z + .42), (r0 - r1, Z + .37)], P.wood, True)
+    for i in range(8):
+        with k.at(x, y, 0, i * 45 + 20):
+            k.box(-.03, 1.50, Z, .03, 1.97, Z + .372, P.slate, 0, 'BTS')
+    b.c.prism(circle(x, y, 2.01, 12), 0, Z + .42)
+
+
+def telescope(b, f, x, y):
+    """投币望远镜，f 是朝向。"""
+    k, P, S = b.k, b.P, b.S
+    with k.facing(f, x, y, Z):
+        k.cyl(0, 0, -.01, .05, .21, P.slate, 14, bev=.015); k.cyl(0, 0, .04, 1.10, .055, P.white, 10, top=False)
+        k.box(-.11, -.02, .66, .11, .15, 1.0, P.sky, .025); k.box(-.05, .14, .86, .05, .165, .90, P.ink, 0); k.box(-.06, .14, .72, .06, .165, .80, P.silver, .008)
+        k.box(-.13, -.07, 1.08, .13, .07, 1.12, P.slate, .01)
+        for s in (-1, 1): k.box(s * .13 - .02, -.05, 1.08, s * .13 + .02, .05, 1.34, P.slate, .008)
+        for u in (-.045, .045): k.lathe_y(u, 0, 1.30, [(0, -.30), (.030, -.30), (.030, -.20), (.045, -.18), (.050, .10), (.062, .14), (.062, .34), (.052, .35), (.045, .32), (0, .32)], [P.ink, P.ink, P.white, P.white, P.white, P.sky, P.slate, P.slate, P.blue], 12)
+        b.c.box(-.2, -.2, 0, .2, .2, 1.4)
 
 
 def arcpoly(cx, cy, r0, r1, a0, a1, n=10, rd=.35):
@@ -214,6 +240,11 @@ def lane_z(x, y):
 
 STORE = (47., 6.)                                    # 百货正面中点
 OFFICE = (-46., 33.)
+def store_plan(d=0.):
+    """百货的占地：朝广场的两个角是半径 5 米的圆角，d 往里缩多少。"""
+    return [(72 - d, 40 - d)] + arc(52, 35, 5 - d, 90, 180, 8) + arc(52, -23, 5 - d, 180, 270, 8) + [(72 - d, -28 + d)]
+
+
 DINER = [(-71., -39.), (-48., -39.), (-48., -17.), (-52., -13.), (-71., -13.)]
 RING = (0., 6.)
 LAWN1 = smooth([(-9.4, 31), (-9.4, 48), (-9.6, 65), (-24, 66.4), (-38.4, 66), (-31, 55.5), (-23, 45), (-15.5, 34)], 9)
@@ -296,6 +327,10 @@ def ground(b):
         g.add([(x + (u * ca - v * sa) * s, y + (u * sa + v * ca) * s) for u, v in q], W, lz, ('strip', x, y, 1., 0., 4.))
     arrow(38.1, 64.5, 0); arrow(38.1, 46, 0); arrow(27, 29.0, -90); arrow(16.1, 48.7, 180); arrow(16.1, 66, 180)
     strip(36.7, 69.6, 42.8, 69.6, .3, W, lz)          # 出口停车线
+    for q in ((62.0, -31.0, 66.6, -31.0), (62.06, -30.94, 62.06, -28.15), (66.54, -30.94, 66.54, -28.15)):      # 百货卸货口
+        strip(*q, .12, G.yellow)
+    for i in range(5):
+        strip(62.35 + i * .86, -30.85, 63.35 + i * .86, -28.9, .12, G.yellow)
     # 安全岛
     isl = [(20.5, 73)] + inner[::-1][1:-1] + [(33.5, 73)]
     isl = isl[::-1]
@@ -317,7 +352,7 @@ def ground(b):
         g.add(offset(q, .16, True), G.kerb, Z + .07, ('strip', 0, 0, 1., 0., .2), skirt=P.lgray)
         g.add(q, m.lawn, Z + .10, skirt=P.leaf)
     g.add(isl, m.lawn, Z + .06, skirt=P.leaf)
-    g.add(offset(inner[::-1], -.2)[::-1] + offset(inner[::-1], .02), None)
+    g.add(offset(inner[::-1], -.2)[::-1] + offset(inner[::-1], -.01), None)
     pk = rrect(49.5, 44.5, 71.6, 71.4, 3.5, 5)       # 口袋公园
     g.add(pk, m.lawn, Z + .05, skirt=P.leaf)
     path = [(x, min(y, 73.)) for x, y in smooth([(47, 56), (53, 54.6), (58, 57), (62.4, 62), (63.4, 73), (60.2, 73), (59.6, 64), (56, 60.2), (52, 58.4), (47, 60)], 9)]          # 样条会冲出北边界，压回来
@@ -341,8 +376,8 @@ def ground(b):
     tac([(2.9, -41.4), (2.9, -51.2), (2.55, -57.3)])
     g.add(rect(-6.2, -42.6, 6.2, -41.95), G.drain, Z, ('strip', -6.2, -42.6, 1., 0., .65))
     # 楼体底下挖空（比外墙缩进 0.15 米）
-    for q in (rect(-41.4, -60, -22.1, -46.15), rect(22.1, -60, 41.4, -46.15), rect(-21.8, -60, -8.75, -56.4), rect(8.75, -60, 21.8, -53.55), rect(-8.76, -60, 8.76, -57.9),
-              rect(-70.85, 12.15, -46.15, 53.85), offset(DINER, -.15, True), rect(47.6, -27.4, 71.6, 39.4)):
+    for q in (rect(-41.05, -60, -22.1, -46.15), rect(22.1, -60, 41.05, -46.15), rect(-21.8, -60, -8.75, -56.4), rect(8.75, -60, 21.8, -53.55), rect(-8.76, -60, 8.76, -57.9),
+              rrect(-70.85, 12.15, -46.15, 53.85, (0, 1.45, 1.45, 0), 4), offset(DINER, -.15, True), store_plan(.4)):
         g.add(q, None)
     for q in b.foot:
         g.add(offset(q, -.12, True), None)
@@ -350,7 +385,7 @@ def ground(b):
             p = offset(q, d, True)
             g.scatter([c for c in resample(p + p[:1], st) if -72.9 < c[0] < 72.9 and -59.9 < c[1] < 72.9])
     g.scatter([(x + .13 * ((i * 7) % 5), y + .11 * ((i * 3) % 7)) for i, (x, y) in enumerate((x, y) for x in range(-72, 73, 4) for y in range(-58, 73, 4))])
-    for q in (rect(-41.6, -61, 41.6, -45), rect(-71, 12, -46, 54), DINER, rect(47, -28, 72, 40)):       # 墙脚加密，让接地的暗边干净
+    for q in (rect(-41.2, -61, 41.2, -45), rrect(-71, 12, -46, 54, (0, 1.6, 1.6, 0), 4), DINER, store_plan()):       # 墙脚加密，让接地的暗边干净
         for d, st in ((.0, 1.6), (.5, 1.6), (1.6, 2.4)):
             p = offset(q, d, True)
             g.scatter([c for c in resample(p + p[:1], st) if -72.9 < c[0] < 72.9 and -59.9 < c[1] < 72.9])
@@ -358,8 +393,8 @@ def ground(b):
         g.build(k, P.curb)
         # 路缘石
         prof = [(.0, -.04), (0., .085), (-.035, Z + .003), (-.206, Z + .003), (-.206, Z - .02)]
-        for q in (outer[::-1], inner[::-1]):
-            k.sweep(resample(q, 2.5), prof, G.kerb)
+        k.sweep(resample(outer[::-1], 2.5), prof, G.kerb)
+        k.sweep(resample(inner[::-1], 2.5), prof[:3] + [(-.17, Z + .003), (-.225, Z + .055)], [G.kerb, G.kerb, G.kerb, P.leaf])      # 岛上草皮高出一点，背后要封到草面
     # 碰撞：地面
     c = b.c
     h = Ground()
@@ -587,6 +622,7 @@ def rotary(b):
             for x in (-.92, .92):
                 k.box(x - .05, -.05, 0, x + .05, .05, 2.3, P.slate, .012)
             k.sign(-.85, .85, .85, 2.05, -.07, S.busboard, P.white, .14, .02, 0.)
+            with k.at(yaw=180): k.pane(-.85, .85, 0, 2.05, -.076, S.po_sakura, 0.); k.pane(0, .85, .85, 2.05, -.076, S.po_read, 0.)      # 背面朝广场，贴两张海报
             k.box(-1.0, -.16, 2.3, 1.0, .16, 2.37, P.green, .02)
             c.box(-1, -.1, 0, 1, .1, 2.3)
             L.spot('bus_board', 'look', '公交时刻表', (0, -1.1, 0), (0, 1))
@@ -900,7 +936,7 @@ def walk(b):
                       ('s0', 0, -24), ('s1', 0, -37.6), ('do_e', 2.9, -40.4), ('do_w', -2.9, -40.4), ('di_e', 2.9, -44.6), ('di_w', -2.9, -44.6), ('hall', 0, -47.4), ('hall_e', 12.6, -51.3), ('hall_w', -13.2, -51.2),
                       ('g_in', -2.55, -51.4), ('g_out', -2.55, -55.7), ('st_b', 0, -57.2), ('bus1', 26.6, 19.0), ('bus2', 9.9, 39), ('bus3', 9.9, 56.3),
                       ('store', 43.6, 6), ('st_s', 43.6, -16), ('st_n', 43.6, 22), ('taxi', 45, 36), ('taxi2', 48, 45), ('park1', 48.4, 58), ('park2', 57, 58), ('park3', 61.8, 71),
-                      ('se', 26, -26), ('se2', 43.2, -34), ('se3', 43.2, -43.4), ('se4', 24.6, -43.4), ('se5', 10.8, -42), ('sw', -25, -29.6), ('sw3', -41.6, -41.6), ('sw4', -26, -43.2), ('sw5', -10.8, -42), ('stall', -17.6, -21),
+                      ('se', 26, -26), ('se2', 43.2, -34), ('se3', 43.2, -43.4), ('se4', 24.6, -43.4), ('se5', 10.8, -42), ('rv1', 51, -32.2), ('rv2', 67.2, -32.2), ('rv3', 67.2, -42.9), ('rv4', 51, -42.9), ('sw', -25, -29.6), ('sw3', -41.6, -41.6), ('sw4', -26, -43.2), ('sw5', -10.8, -42), ('stall', -17.6, -21),
                       ('path1', -12.4, 27.6), ('path1b', -18.6, 33.6), ('path2', -28.2, 45), ('path2b', -35.2, 54), ('path3', -41.6, 63.4), ('nw', -45, 69), ('of0', -43.3, 56), ('of', -43.3, 33), ('of1', -40.5, 19), ('of2', -40.6, 12), ('of3', -42, 8.4),
                       ('diner', -43.2, -10), ('dn1', -41.8, -17), ('dn2', -41.8, -28)):
         N[key] = b.L.node(x, y, Z)
@@ -911,7 +947,7 @@ def walk(b):
                     ('rs', 's0', 6), ('s0', 's1', 6), ('s1', 'do_e', 2.6), ('s1', 'do_w', 2.6), ('do_e', 'di_e', 2.6), ('do_w', 'di_w', 2.6), ('di_e', 'hall', 2.6), ('di_w', 'hall', 2.6), ('hall', 'hall_e', 2.4), ('hall', 'hall_w', 2.4),
                     ('hall', 'g_in', 2.4), ('g_in', 'g_out', 1), ('g_out', 'st_b', 2), ('st_b', 'stair', 4), ('stair', 'pf', 4), ('pf', 'pf_x', 3), ('pf_x', 'pf_c', 3), ('pf_c', 'pf_e', 2.4), ('pf_c', 'pf_w', 2.4), ('pf_e', 'pf_e2', 2.4), ('pf_w', 'pf_w2', 2.4),
                     ('rne', 'bus1', 3), ('n2', 'bus2', 2.4), ('n1', 'bus3', 2.4), ('re', 'store', 6), ('store', 'st_s', 3), ('store', 'st_n', 3), ('st_n', 'taxi', 2.4), ('taxi', 'taxi2', 2), ('taxi2', 'park1', 2), ('park1', 'park2', 2.4), ('park2', 'park3', 2.4),
-                    ('s1', 'se', 4), ('se', 'se2', 4), ('se2', 'st_s', 3), ('se', 'rse', 4), ('se2', 'se3', 3), ('se3', 'se4', 2.4), ('se4', 'se5', 2.4), ('se5', 's1', 2.4), ('s1', 'sw', 3.6), ('sw', 'stall', 3), ('stall', 'rsw', 3),
+                    ('s1', 'se', 4), ('se', 'se2', 4), ('se2', 'st_s', 3), ('se', 'rse', 4), ('se2', 'se3', 3), ('se2', 'rv1', 2.4), ('rv1', 'rv2', 2.4), ('rv2', 'rv3', 2.4), ('rv3', 'rv4', 2.4), ('rv4', 'se3', 2.4), ('se3', 'se4', 2.4), ('se4', 'se5', 2.4), ('se5', 's1', 2.4), ('s1', 'sw', 3.6), ('sw', 'stall', 3), ('stall', 'rsw', 3),
                     ('n3', 'path1', 3), ('rnw', 'path1', 3), ('path1', 'path1b', 2.4), ('path1b', 'path2', 3), ('path2', 'path2b', 3), ('path2b', 'path3', 3), ('path3', 'nw', 3), ('nw', 'of0', 2.4), ('of0', 'of', 2.4), ('of', 'of1', 2.4), ('of1', 'of2', 2.4), ('of2', 'of3', 2.4), ('of3', 'w2', 3),
                     ('w2', 'diner', 3), ('diner', 'dn1', 2.4), ('dn1', 'dn2', 2.4), ('dn2', 'sw', 3), ('dn2', 'sw3', 2.4), ('sw3', 'sw4', 2.4), ('sw4', 'sw5', 2.4), ('sw5', 's1', 2.4)):
         b.L.edge(N[a], N[c], w)

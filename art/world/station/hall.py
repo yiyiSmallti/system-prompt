@@ -310,6 +310,16 @@ def interior(b):
             k.box(-8.24, y - .012, Z + (i + 1) * .16 - .05, 8.24, y + .05, Z + (i + 1) * .16 + .004, P.yellow if i in (0, 7) else P.sky, 0, 'NBEW')
         for s in (-1, 1):                            # 楼梯两侧的墙
             k.box(s * 8.25, 11.4 if s > 0 else 8.4, Z, s * 8.62, 15.0, 4.9, P.offwhite, .03, 'B')
+        for s in (-1, 1):                            # 墙上三色导向带顺着台阶往上走，再挂几张海报
+            with k.at(s * 8.25, 0, 0, -90 * s):
+                o, y0 = (-1, 11.46) if s > 0 else (1, 8.46)
+                for h, sp in ((.60, P.sky), (.78, P.rose), (.96, P.green)):
+                    k.new()
+                    for (a, za), (d, zd) in (((y0, 0.), (12.75, 0.)), ((12.75, 0.), (14.96, 1.18))):
+                        q = [(o * a, -.012, Z + h + za), (o * d, -.012, Z + h + zd), (o * d, -.012, Z + h + zd + .13), (o * a, -.012, Z + h + za + .13)]
+                        k.emit(q if o > 0 else q[::-1], sp)
+                for y, z, q in (((12.05, 1.52, 'po_read'), (13.75, 2.42, 'po_coexist')) if s > 0 else ((9.35, 1.52, 'po_soda'), (10.95, 1.52, 'po_sakura'), (13.45, 2.32, 'po_firework'))):
+                    adframe(b, o * y, z, 1.24, 1.74, S[q], P.white, .05)
         def hand(x, s=0):
             q = [(x, 12.3, Z + .92), (x, 12.8, Z + .92), (x, 15.0, PZ + .92), (x, 15.5, PZ + .92)]
             for dz in (0, -.3):
@@ -336,6 +346,8 @@ def interior(b):
                 for i, q in enumerate(('po_sakura', 'po_read', 'po_lost') if s > 0 else ('po_firework', 'po_soda', 'po_coexist')):
                     adframe(b, o * (2.2 + i * 1.75), 1.0, 1.24, 1.74, S[q], P.white, .05)
                 mural(b, o)
+        for s in (-1, 1): k.box(s * 21.85 - .13, .55, Z, s * 21.85 + .13, .85, 9.8, P.white, 0, 'BTS')      # 转角空腔塞实
+        for a, d in ((-21.95, -8.55), (8.55, 21.95)): k.box(a, 14.68, 10.19, d, 15.02, 10.26, P.white, .02)      # 后墙压顶
         kiosk(b); tickets(b); gates(b); booth(b)
         # 绿岛坐凳
         for s in (-1, 1):
@@ -469,6 +481,7 @@ def tickets(b):
     with k.part('售票处'):
         op = [(-14 + (i - 2) * 1.5 - .56, .80, -14 + (i - 2) * 1.5 + .56, 2.36, .16) for i in range(5)]
         k.wall(x0, x1, Z, 4.84, T.panel, op, y=y, reveal=P.lgray, zref=.12)
+        k.new(); k.emit([(x0 + 3, y + .19, .6), (x1 - 2.4, y + .19, .6), (x1 - 2.4, y + .19, 2.6), (x0 + 3, y + .19, 2.6)], P.slate)      # 售票机背板
         k.box(x0, y - .10, Z - .02, x1, y + .02, .30, T.stone, .02, 'NBE', top=P.offwhite)
         k.box(x1 - .3, y - .12, Z - .02, x1 + .34, y + .3, 4.95, P.white, .03, 'BT')
         for i in range(5):
@@ -667,6 +680,7 @@ def wings(b):
                 a, d = (dx - hw, dx) if s < 0 else (dx, dx + hw)
                 k.frame(a + .01, Z + .02, d - .01, 2.24, .36, .09, .06, fr, 1, 1, zs=[.62], back=False); k.pane(a + .08, .66, d - .08, 2.18, .405, W.s2 if east else W.h2, .8); k.pane(a + .08, .2, d - .08, .60, .39, fr, 0.)
                 k.box(dx + s * .10 - .018, .29, 1.0, dx + s * .10 + .018, .33, 1.5, P.gold if east else P.silver, 0)
+            k.box(dx - .05, .422, Z, dx + .05, .435, 2.24, P.ink, 0, 'BT')      # 门缝后的挡条
             k.box(dx - hw, -.06, Z - .02, dx + hw, .5, Z + .02, P.silver, 0, 'BN')
             if east:
                 k.prism(rrect(-1.3, -1.2, 1.3, -.12, .1, 2), Z, Z + .015, P.brick)         # 门垫

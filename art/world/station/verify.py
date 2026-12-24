@@ -440,12 +440,13 @@ def part_rerun(d, blend):
         R.ok('build.py 从零重跑，FBX、贴图、layout、materials 逐字节一致', a == b, 文件数=len(b), 秒=sec, 不一致=sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)))
         code = 'import sys; sys.path.insert(0, %r); import verify; print("SHA", verify.blend_digest(sys.argv[1]))' % str(HERE)
         ps = [subprocess.Popen([sys.executable, '-c', code, str(p)], stdout=subprocess.PIPE, text=True) for p in (blend, tmp / 'station.blend')]
-        g = [subprocess.Popen([sys.executable, str(HERE / 'check.py'), str(tmp / 'tris.npz'), w, '--json'], stdout=subprocess.PIPE, text=True) for w in ('back', 'coplanar', 'float')]
+        g = [subprocess.Popen([sys.executable, str(HERE / 'check.py'), str(tmp / 'tris.npz'), w, '--json'], stdout=subprocess.PIPE, text=True) for w in ('back', 'coplanar', 'float', 'hole')]
         h = [p.communicate()[0].split('SHA')[-1].strip() for p in ps]
         R.ok('station.blend 内容一致，不超过 20 MB', h[0] == h[1] and len(h[0]) == 64 and blend.stat().st_size < 20e6, MB=round(blend.stat().st_size / 1e6, 2))
         G = {}
         for p in g:
             G.update(json.loads(p.communicate()[0].split('JSON')[-1]))
+        R.ok('地面没有洞：俯看整块地都有东西接住，平视没有视线漏到地下', G['地面洞'] == 0 and G['漏出视线'] <= 6, 俯查点=G['俯查点'], 地面洞=G['地面洞'], 洞位置=G['洞位置'], 漏出视线=G['漏出视线'], 漏出位置=G['漏出位置'])
         R.ok('没有悬空件', G['悬空组'] == 0, 悬空组=G['悬空组'], 例=G['悬空例'])
         R.ok('没有共面重叠（叶片不算）', G['共面对'] <= 12, 共面对=G['共面对'], 分布=G['共面分布'])
         R.ok('人眼和相机高度看不到反面', G['反面占比'] < .0006, 视点=G['视点'], 射线=G['射线'], 命中反面=G['反面'], 占比=G['反面占比'], 分布=G['反面分布'])

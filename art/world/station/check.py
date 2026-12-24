@@ -30,16 +30,35 @@ def _back(a):
         o = Vector(e)
         for v in d:
             q, _, i, _ = t.ray_cast(o, Vector(v))
-            if i is not None and N[i] @ v > .02:
+            if i is None:
+                if v[2] < -.01:                      # 往下看却什么都没打到：在地块范围里就是漏洞
+                    x, y = e[:2] - v[:2] * e[2] / v[2]
+                    if abs(x) < 72.9 and -84.9 < y < 72.9:
+                        out.append((-1, x, y, 0., *e))
+            elif N[i] @ v > .02:
                 out.append((i, *q, *e))
     return out
 
 
 def back_faces(P, eyes, rays=2500, procs=4):
-    """从 eyes 往四面八方看，打到背面的三角形。P 里不要放玻璃和叶片。"""
+    """从 eyes 往四面八方看，打到背面的三角形；三角形号是 -1 的是从地上的洞漏出去的视线。P 里不要放玻璃和叶片。"""
     with mp.get_context('fork').Pool(procs) as p:
         r = p.map(_back, [(P, e, rays, i) for i, e in enumerate(np.array_split(eyes, procs))])
     return [q for s in r for q in s]
+
+
+def _down(a):
+    P, pts = a
+    t = _tree(P)
+    return [(x, y) for x, y in pts if t.ray_cast(Vector((x, y, 80)), Vector((0, 0, -1)))[0] is None]
+
+
+def holes(P, step=.2, procs=4):
+    """从天上往下看，整块地 ±73 × −85…73 都得有东西接住。"""
+    X, Y = np.meshgrid(np.arange(-72.93, 73, step), np.arange(-84.93, 73, step))
+    pts = np.stack([X.ravel(), Y.ravel()], 1)
+    with mp.get_context('fork').Pool(procs) as p:
+        return [q for s in p.map(_down, [(P, a) for a in np.array_split(pts, procs * 3)], 1) for q in s], len(pts)
 
 
 def _near(a):
@@ -149,8 +168,13 @@ def summary(P, mat, tag, prim, mats, solid, what, pts):
     top = lambda c: {str(k): int(n) for k, n in Counter(c).most_common(8)}
     if 'back' in what:
         E = eyes_for(P[solid], pts)
-        h = [tag[idx[i]] for i, *_ in back_faces(P[solid], E)]
-        o.update(视点=len(E), 射线=len(E) * 2500, 反面=len(h), 反面占比=round(len(h) / max(1, len(E) * 2500), 6), 反面分布=top(h))
+        r = back_faces(P[solid], E)
+        h = [tag[idx[i]] for i, *_ in r if i >= 0]
+        esc = [(round(float(q[0])), round(float(q[1]))) for i, *q in r if i < 0]
+        o.update(视点=len(E), 射线=len(E) * 2500, 反面=len(h), 反面占比=round(len(h) / max(1, len(E) * 2500), 6), 反面分布=top(h), 漏出视线=len(esc), 漏出位置=top(esc))
+    if 'hole' in what:
+        h, n = holes(P[solid])
+        o.update(俯查点=n, 地面洞=len(h), 洞位置=top([(round(x), round(y)) for x, y in h]))
     if 'coplanar' in what:
         h = {tuple(sorted((int(prim[idx[i]]), int(prim[idx[j]])))): tag[idx[i]] for i, j in coplanar(P[solid])}
         o.update(共面对=len(h), 共面分布=top(h.values()))
@@ -175,10 +199,15 @@ def main():
         idx = np.nonzero(solid)[0]
         g = defaultdict(list)
         for i, *q in back_faces(P[solid], E):
+            if i < 0:
+                g[('漏洞', '')].append((-1, *np.round(q[:3]), tuple(np.round(q[3:], 1).tolist()))); continue
             i = idx[i]; g[(tag[i], mats[mat[i]])].append((i, *N[i], tuple(np.round(q[3:], 1).tolist())))
         print('反面：%d 个视点 %.1f 秒' % (len(E), time.time() - t))
         for k, v in sorted(g.items(), key=lambda q: -len(q[1])):
             c = defaultdict(int)
+            if k[0] == '漏洞':
+                for q in v: c[tuple(float(x) for x in q[1:3])] += 1
+                print('  %5d 视线从地上漏出去' % len(v), sorted(c.items(), key=lambda q: -q[1])[:8]); continue
             for q in v: c[q[0]] += 1
             e = defaultdict(int)
             for q in v: e[q[4]] += 1
