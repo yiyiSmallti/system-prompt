@@ -19,13 +19,13 @@
     ]
    ],
    "degenerate": 0,
-   "bytes": 11015772,
+   "bytes": 11015292,
    "ao_range": [
     0.549,
     1.0
    ],
    "ao_mean": 0.851,
-   "wind_corners": 23998,
+   "wind_corners": 24070,
    "alpha_min": 1.0,
    "materials": [
     "M_OT_Glass",
@@ -43,7 +43,7 @@
    ]
   },
   "oldtown_col": {
-   "triangles": 5986,
+   "triangles": 5989,
    "limit": 8000,
    "objects": 3,
    "max_slots": 0,
@@ -103,7 +103,7 @@
  },
  "blocks": {
   "V_0_0": {
-   "triangles": 10150,
+   "triangles": 10121,
    "slots": 10,
    "size": [
     53.9,
@@ -112,7 +112,7 @@
    ]
   },
   "V_0_1": {
-   "triangles": 22390,
+   "triangles": 22395,
    "slots": 11,
    "size": [
     55.9,
@@ -121,7 +121,7 @@
    ]
   },
   "V_0_2": {
-   "triangles": 23930,
+   "triangles": 23662,
    "slots": 12,
    "size": [
     61.5,
@@ -130,7 +130,7 @@
    ]
   },
   "V_1_0": {
-   "triangles": 25050,
+   "triangles": 24953,
    "slots": 11,
    "size": [
     62.0,
@@ -139,7 +139,7 @@
    ]
   },
   "V_1_1": {
-   "triangles": 59857,
+   "triangles": 60866,
    "slots": 12,
    "size": [
     59.6,
@@ -148,7 +148,7 @@
    ]
   },
   "V_1_2": {
-   "triangles": 52328,
+   "triangles": 52235,
    "slots": 11,
    "size": [
     65.6,
@@ -157,7 +157,7 @@
    ]
   },
   "V_2_0": {
-   "triangles": 28507,
+   "triangles": 28282,
    "slots": 12,
    "size": [
     53.8,
@@ -166,7 +166,7 @@
    ]
   },
   "V_2_1": {
-   "triangles": 51508,
+   "triangles": 51345,
    "slots": 12,
    "size": [
     53.3,
@@ -175,7 +175,7 @@
    ]
   },
   "V_2_2": {
-   "triangles": 24084,
+   "triangles": 23945,
    "slots": 12,
    "size": [
     52.0,
@@ -275,62 +275,62 @@
   }
  },
  "coplanar": {
-  "same_plane_m2": 4.07,
-  "flicker_m2": 0.34,
+  "same_plane_m2": 3.85,
+  "flicker_m2": 0.38,
   "worst": [
    [
-    0.04,
+    0.03,
+    [
+     -24.54,
+     -43.5,
+     8.14
+    ],
+    "Wood/Wood"
+   ],
+   [
+    0.025,
     [
      -72.6,
-     -72.55,
-     5.11
+     -3.03,
+     2.61
     ],
     "Wall/Wall"
    ],
    [
-    0.023,
+    0.025,
     [
-     -67.61,
-     -25.51,
+     -67.49,
+     -29.86,
      7.35
     ],
     "Roof/Roof"
    ],
    [
-    0.022,
+    0.021,
     [
-     37.05,
-     40.31,
-     3.54
+     -4.0,
+     61.42,
+     0.86
     ],
-    "Paint/Roof"
+    "Wood/Wood"
    ],
    [
     0.021,
     [
-     -4.0,
-     61.44,
-     0.9
+     19.59,
+     23.2,
+     6.14
     ],
-    "Wood/Wood"
+    "Paint/Paint"
    ],
    [
     0.019,
     [
-     -3.4,
-     -72.33,
-     5.26
+     28.0,
+     -13.23,
+     0.56
     ],
-    "Wall/Wall"
-   ],
-   [
-    0.016,
-    [
-     -30.27,
-     39.91,
-     1.82
-    ],
-    "Wood/Wood"
+    "Paint/Paint"
    ]
   ]
  },
@@ -363,7 +363,7 @@
   "print.png": [
    2048,
    2048,
-   1554612
+   1553466
   ],
   "roof.png": [
    1024,
@@ -373,7 +373,7 @@
   "sign.png": [
    2048,
    2048,
-   1680625
+   1693754
   ],
   "wall.png": [
    2048,
@@ -396,8 +396,8 @@
    776302
   ]
  },
- "texture_bytes": 7211815,
- "blend_bytes": 10786945,
+ "texture_bytes": 7223798,
+ "blend_bytes": 10780812,
  "points": {
   "spawns": 7,
   "doors": 1,
@@ -411,8 +411,8 @@
  },
  "reach": {
   "radius": 0.4,
-  "cells": 93825,
-  "area_m2": 5864.1,
+  "cells": 93819,
+  "area_m2": 5863.7,
   "unreachable": {},
   "leaks": [],
   "leak_count": 0,
@@ -447,8 +447,8 @@
     0.865,
     -10.0
    ],
-   "hits": 7604,
-   "nearest": 0.14,
+   "hits": 0,
+   "nearest": 0.39,
    "floor": 0.86
   },
   "roof_cats": {
@@ -457,8 +457,8 @@
     6.14,
     23.05
    ],
-   "hits": 89433,
-   "nearest": 0.64,
+   "hits": 0,
+   "nearest": 0.81,
    "floor": 6.14
   },
   "shrine_mask": {
@@ -475,25 +475,26 @@
  "sha256": {
   "layout.json": "58fa97c1ddcb22f80cd9af062b294a0f33e8581c48ae75d14babcac63e5860d2",
   "materials.json": "2aa13b5e185dd34794863d1d358e89c1b5780ccec8e29a6694030f8978d7afa4",
-  "oldtown.fbx": "b9f8abcdfda7ebb1246483cfa07108e8144e5b26010d40db4985ed8eb7dd767e",
-  "oldtown_col.fbx": "9626b55746e4a53c866bb3b9b81fd9b138f776e64999e595e142651032333f08",
-  "oldtown_far.fbx": "20c2f058aa5656e208cb6a1de332b23de3a1bc1bc17181a5e50549913a197a10",
+  "oldtown.fbx": "a3be1e830d2c689bd70d1b636dce57653f54729ade558281f7b2b70cde74a54f",
+  "oldtown_col.fbx": "f1e8987880d69e19d195362d4cba421274393075f091a8128e1f1f53007c5d35",
+  "oldtown_far.fbx": "3d0c402584aa6be3a3e6a16a3e5d33ce627a15735321685cd505fe7adfdfcce5",
   "tex/glass.png": "746375bbad18706f4a3ac22b0cd576f88235fb46f6c10ca4797f203bbbb1b4fb",
   "tex/ground.png": "ec8b17ef706a1b3622ea0f4940d4a8907961f7a9d713eb3269e635f55704db4a",
   "tex/lamp.png": "f7c7dc43a71978af29928d99bf6f82f53015ac7db6c7924104b412bb3dce4f30",
   "tex/leaf.png": "505a3de3736ed3a173bd4f9f7665ac06b64ae8ef0f61526e51411c3edee0bedc",
   "tex/paint.png": "b974033f653d547d28d82539ce8b07c82787018c77f4a62a4f651ea515db109c",
-  "tex/print.png": "e430bde616ef523ea42bd58092671ade34282d98c2391b54413c8d4a747d0bf5",
+  "tex/print.png": "033fbd863cdea487873aec83ec597f03b8050fd1a9ed94a82a311571db14436a",
   "tex/roof.png": "3eee684d25b80a66a47172804ddf1181e5ed97fc191636e034492996d65d2b7c",
-  "tex/sign.png": "0ef953f8efa8817ee224f1e96aeab1ef45fd68e67588dfdfec92a7f7efdb4066",
+  "tex/sign.png": "881e21cd70a6074bb7e9f34f1448a6b9a22955fb967029407f2237c118f62712",
   "tex/wall.png": "920f4cd08c1c578fc62706e3dc8240a2fa266a75581e37987078bbbbd247d4dd",
   "tex/water.png": "d03a4139e33da71d6c480ba70e2ec9a1ecf3ab206e791a2eefae723563b32d8d",
   "tex/window.png": "305d431db7fc56952ae3a97492ae42f48b5ef6c5a63e2719e1f0fa7e192e28ef",
   "tex/wood.png": "03b1a2672b7be24b0183dfb451423a0d6b1268d4832b709b8cb2850a284a109c"
  },
- "passed": false,
- "failures": [
-  "chip_cloth 里有东西 7604",
-  "roof_cats 里有东西 89433"
- ]
+ "rebuild": {
+  "identical": true,
+  "different": []
+ },
+ "passed": true,
+ "failures": []
 }

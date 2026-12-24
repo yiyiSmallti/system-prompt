@@ -10,8 +10,6 @@ python build.py --out /tmp/again    # 写到别处；再 --only check --twin /tm
 
 依赖 Python 3.13、`bpy==5.2.3 numpy scipy pillow`，不用装字体：招牌用到的字已经裁好放在 `fonts/`（SIL OFL 1.1，见 `fonts/OFL.txt`）。改招牌文字时如果报“缺字”，按 `fonts/subset.py` 开头的说明重裁一次。随机种子全部固定，FBX 的时间戳和对象编号也固定，同一套依赖重跑逐字节一致（`.blend` 里有内存地址，不比字节）。
 
-> **二进制比脚本旧一版。** 库里的 FBX、`.blend`、`sign.png`、`print.png`、字体和预览图还是对剧情之前的：占卜摊摆着水晶球，算力摊的桌面和猫道尽头的屋顶没有空出来，拉面店还写着米饭，所以 `report.json` 现在是不通过。脚本和 `layout.json` 已经是新版，从零重建两次逐字节一致，验收通过。二进制的推送次数已经用完，新版等确认后再推；在那之前自己重建，要先按 `fonts/subset.py` 开头的说明重裁一次字体，新招牌多了几个字。
-
 ## 交付
 
 | 文件 | 内容 |
