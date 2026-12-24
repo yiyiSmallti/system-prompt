@@ -17,7 +17,7 @@ class Fac:
         dx, dy = dx / s.L, dy / s.L
         s.nx, s.ny = dy, -dx
         s.f = Frame((a[0], a[1], z), (dx, dy, 0.), (0., 0., 1.), (dy, -dx, 0.))
-        s.z, s.holes = z, []
+        s.z, s.holes, s.occ = z, [], []
         s.yaw = yaw_of(s.nx, s.ny)
 
     def p(s, u, v, n=0.): return s.f.p(u, v, n)
@@ -105,12 +105,15 @@ class Fac:
     def win(s, u, v, w, h, i=0, trim='white', nx=2, ny=1, depth=.14, case=.07, sill=True, hood='', shut=None, box=None, arch=0., fw=.05, bar=.032, glass=False, bev=0., upper=None):
         """u,v 是洞口左下角。glass=True 时用透明玻璃（橱窗），否则是画好窗帘的窗。upper=气窗横档的高度。"""
         K, m = s.K, P(trim)
+        e = .72 if shut else .12
+        s.occ.append((u - e, u + w + e, v - (.55 if box else .12), v + h + (.5 if hood == 'gable' else .22)))
         hp = s.hole(u, u + w, v, v + h, arch)
         n = -depth
         keep = K.b
         K.b = round(random.Random(int(u * 971 + v * 577 + s.a[0] * 131 + s.a[1] * 313) & 0xffffff).random(), 3)
         if glass:
             K.face([s.p(*q, n + .02) for q in hp], One('M_Glass'))
+            s.shine(u + fw, u + w - fw, v + fw, v + h - fw, n + .026)
         elif not arch:
             K.quad_pic(s.p(u, v, n + .012), s.p(u + w, v, n + .012), s.p(u + w, v + h, n + .012), s.p(u, v + h, n + .012), window(i))
         else:
@@ -148,7 +151,7 @@ class Fac:
                 K.face([s.p(*k_, .20) for k_ in q], m)
                 K.face([s.p(q[2][0], q[2][1], .20), s.p(q[2][0], q[2][1], 0), s.p(q[3][0], q[3][1], 0), s.p(q[3][0], q[3][1], .20)][::-1] if sg > 0 else [s.p(b[0], b[1] + t, .20), s.p(b[0], b[1] + t, 0), s.p(a[0], a[1] + t, 0), s.p(a[0], a[1] + t, .20)], m)
                 K.face([s.p(a[0], a[1], .20), s.p(a[0], a[1], 0), s.p(b[0], b[1], 0), s.p(b[0], b[1], .20)] if sg < 0 else [s.p(b[0], b[1], .20), s.p(b[0], b[1], 0), s.p(a[0], a[1], 0), s.p(a[0], a[1], .20)], m)
-            K.face([s.p(c - hw + .05, y, .05), s.p(c + hw - .05, y, .05), s.p(c, y + hw * .5 - .03, .05)], P('cream'))
+            K.face([s.p(c - hw, y, .05), s.p(c + hw, y, .05), s.p(c, y + hw * .5, .05)], P('cream'))
         if shut:
             sw = w / nx * .92 if nx > 1 else w * .5
             sw = min(sw, .62)
@@ -160,6 +163,14 @@ class Fac:
         if box:
             s.flowerbox(u - .02, u + w + .02, v - .10, box)
         return hp
+
+    def shine(s, u0, u1, v0, v1, n):
+        """大玻璃上两道斜斜的反光：再叠一层玻璃"""
+        k = (v1 - v0) * .45
+        for a, wd in ((.06, .34), (.06 + .46 / max(u1 - u0, .1), .10), (.60, .22)):
+            x = u0 + (u1 - u0) * a
+            if u1 - u0 > 1.4 and x + wd + k < u1:
+                s.K.face([s.p(x, v0, n), s.p(x + wd, v0, n), s.p(x + wd + k, v1, n), s.p(x + k, v1, n)], One('M_Glass'))
 
     def flowerbox(s, u0, u1, v, kind='fl_pink', col='wood', n0=.05, d=.24, h=.2):
         s.box(u0, u1, v - h, v, n0, n0 + d, P(col), .012, skip='')
@@ -176,6 +187,7 @@ class Fac:
     def door(s, u, v, w, h, leafc='wood', trim='white', glass=.5, step=True, hood=True, lamp=True, win_i=5, knob='brass', number=True):
         """住家的门：门框、门扇（带小窗和镶板）、把手、门槛、台阶、门头"""
         K, m, lc = s.K, P(trim), P(leafc)
+        s.occ.append((u - .5, u + w + .55, 0, v + h + .5))
         hp = s.hole(u, u + w, v, v + h)
         K.farq.append(([s.p(u, v, .035), s.p(u + w, v, .035), s.p(u + w, v + h, .035), s.p(u, v + h, .035)], lc, 0.))
         n = -.13
@@ -211,6 +223,7 @@ class Fac:
 
     def walllamp(s, u, v, rng=4.5, col='#FFD9A0', body='iron'):
         K = s.K
+        s.occ.append((u - .15, u + .15, v - .25, v + .25))
         s.box(u - .05, u + .05, v - .09, v + .09, 0, .03, P(body), .006)
         K.tube([s.p(u, v + .02, .03), s.p(u, v + .10, .11), s.p(u, v + .06, .17)], .012, 5, P(body), caps=False)
         f = Frame(s.p(u, v - .12, .17))
@@ -233,6 +246,7 @@ class Fac:
     # ---------------------------------------------------------------- 阳台
     def balcony(s, u0, u1, v, d=1.05, rail='bars', col='white', slab='stone_l', laundry=None, pots=2, h=1.02, brk=True):
         K, m = s.K, P(col)
+        s.occ.append((u0 - .1, u1 + .1, v - .7, v + 2.5))
         s.box(u0, u1, v - .17, v, 0, d, P(slab), .022, skip='c-', top=W('trim'))
         s.box(u0 + .06, u1 - .06, v - .23, v - .17, 0, d - .07, P(slab), 0, skip='c- b+')
         if brk:
@@ -330,6 +344,7 @@ class Fac:
     def awning(s, u0, u1, v, drop=.5, out=1.1, cols=('cafe', 'cream'), sw=.26, val=.2, n0=.02, arms=True):
         """条纹雨篷：每条一片，前沿有圆齿垂边，能随风摆"""
         K = s.K
+        s.occ.append((u0, u1, v - drop - .45, v + .05))
         q = [s.p(u0, v - drop, out), s.p(u1, v - drop, out), s.p(u1, v, n0), s.p(u0, v, n0)]
         K.farq.append((q, P(cols[0]), 0.))
         k = max(3, int(round((u1 - u0) / sw)))
@@ -369,6 +384,7 @@ class Fac:
     def pipe(s, u, v0, v1, n=.075, col='white', elbow=.45):
         """雨水管：上端弯到檐沟，下端有弯头"""
         K, m = s.K, P(col)
+        s.occ.append((u - .14, u + .14, v0, v1 + .3))
         top = [s.p(u, v1 + .22, elbow), s.p(u, v1 + .02, elbow * .72), s.p(u, v1 - .12, n)] if elbow else [s.p(u, v1, n)]
         K.tube(top + [s.p(u, v0 + .16, n), s.p(u, v0 + .06, n + .12)], .042, 6, m, caps=True)
         k = max(2, int((v1 - v0) / 1.6))
@@ -379,6 +395,7 @@ class Fac:
     def ac(s, u, v, hose=True):
         """空调外机：机器是公共道具，这里做支架和铜管"""
         K = s.K
+        s.occ.append((u - .55, u + .75, v - .4, v + 1.12))
         s.prop('ac_unit', u, v, .27)
         for x in (u - .26, u + .26):
             s.box(x - .02, x + .02, v - .045, v - .005, 0, .47, P('steel'), 0, skip='c-')
@@ -390,6 +407,7 @@ class Fac:
     def meter(s, u, v):
         """电表箱、燃气表和进线管"""
         K = s.K
+        s.occ.append((u - .1, u + .76, v - .5, v + 1.4))
         s.box(u, u + .30, v, v + .40, 0, .13, P('steel'), .012)
         s.box(u + .05, u + .25, v + .17, v + .35, .13, .15, P('sky_l'), .006)
         s.box(u + .10, u + .20, v + .05, v + .10, .13, .145, P('red'), 0)
@@ -399,6 +417,7 @@ class Fac:
         K.tube([s.p(u + .60, v + .30, .08), s.p(u + .60, v + .55, .08), s.p(u + .60, v + .58, .0)], .016, 5, P('mgray'), caps=False)
 
     def vent(s, u, v, w=.24):
+        s.occ.append((u - .1, u + w + .1, v - .1, v + w + .1))
         s.box(u, u + w, v, v + w, 0, .05, P('steel'), .008)
         for i in range(3):
             y = v + .035 + i * (w - .05) / 3
@@ -406,6 +425,7 @@ class Fac:
 
     def board(s, u0, u1, v0, v1, n, pic, frame='wood_d', t=.06, bev=.012, fw=.045, back=False):
         """带边框的牌子"""
+        s.occ.append((u0 - .12, u1 + .12, v0 - .12, v1 + .12))
         if (u1 - u0) * (v1 - v0) > .5:
             s.K.farq.append(([s.p(u0, v0, n + t), s.p(u1, v0, n + t), s.p(u1, v1, n + t), s.p(u0, v1, n + t)], pic, s.K.b))
         s.box(u0 - fw, u1 + fw, v0 - fw, v1 + fw, n, n + t, P(frame), bev, skip='' if back else 'c-')

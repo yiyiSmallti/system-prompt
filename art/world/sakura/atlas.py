@@ -10,9 +10,9 @@ MATERIALS = {
     'M_Wall':   dict(kind='opaque', color='#FFFFFF', shade=SHADE, tex='wall.png', night=0),
     'M_Roof':   dict(kind='opaque', color='#FFFFFF', shade='#A9A3DA', tex='roof.png', night=0),
     'M_Paint':  dict(kind='opaque', color='#FFFFFF', shade='#B7ACE0', tex='paint.png', night=0),
-    'M_Sign':   dict(kind='sign',   color='#FFFFFF', shade='#C6BCE8', tex='sign.png', night=1.1),
+    'M_Sign':   dict(kind='sign',   color='#FFFFFF', shade='#F1E4EA', tex='sign.png', night=1.1),
     'M_Window': dict(kind='window', color='#FFFFFF', shade='#A9AFE2', tex='window.png', night=1.4),
-    'M_Glass':  dict(kind='glass',  color='#E3F2FC', shade='#B9CCF2', alpha=0.15, night=0),
+    'M_Glass':  dict(kind='glass',  color='#EDF7FF', shade='#D3E3FA', alpha=0.10, night=0),
     'M_Lamp':   dict(kind='lamp',   color='#FFFFFF', shade='#E4CFE2', tex='lamp.png', night=2.4),
     'M_Leaf':   dict(kind='cutout', color='#FFFFFF', shade='#AFA6E0', tex='leaf.png', night=0),
     'M_Blossom': dict(kind='cutout', color='#FFFFFF', shade='#E9C6E4', tex='leaf.png', night=0),   # 同一张图，樱花专用：暗面偏藕荷，和公共樱花树一致
@@ -129,6 +129,7 @@ LEAF = {
 }
 for i, n in enumerate(('warm', 'mint', 'sky', 'butter', 'paper', 'oak')):          # 店内墙面用的素色块：跟招牌一样夜里会亮
     SIGN['in_' + n] = (1024 + 128 * i, 2027, 120, 18)
+INK = (1984, 1584, 10, 6)     # 店内小色板：左上角、每格像素、每行几格。店里的东西用它取色，跟招牌一个材质
 WINDOW_SIZE = 1024
 WINDOW = {f'w{i}': ((i % 4) * 256, (i // 4) * 256, 256, 256) for i in range(16)}
 PETALS = {'drift_a', 'drift_b', 'scat', 'strip_a', 'strip_b', 'float', 'clus_a', 'clus_b', 'clus_c', 'bough'}

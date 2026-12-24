@@ -106,6 +106,16 @@ def toon(m, lit, dark, kind='opaque', alpha=None, gl_alpha=.25, glow=None, base=
         s_ = q.math('MULTIPLY', sF, q.math('SUBTRACT', 1., q.math('MULTIPLY', geo.outputs['Backfacing'], 2.))) if double else sF
         on = q.math('GREATER_THAN', s_, EDGE)
         k = q.math('DIVIDE', on, q.math('MAXIMUM', q.math('ABSOLUTE', sF), .02))
+        if kind == 'glass':                                    # 按比例叠加，不随机取舍，画面没有麻点
+            em, tr, ad = q.n('Emission'), q.n('BsdfTransparent'), q.n('AddShader')
+            q.l(q.mix(on, dark, lit), em.inputs[0])
+            cam = path.outputs['Is Camera Ray']
+            q.l(q.math('MULTIPLY', cam, gl_alpha), em.inputs[1])
+            q.l(q.math('SUBTRACT', 1., q.math('MULTIPLY', cam, gl_alpha)), tr.inputs[0])
+            q.l(em.outputs[0], ad.inputs[0])
+            q.l(tr.outputs[0], ad.inputs[1])
+            q.l(ad.outputs[0], q.n('OutputMaterial').inputs[0])
+            return
         if shadow:
             sub_ = q.n('VectorMath', operation='SUBTRACT')
             for i, c in enumerate((lit, dark)):
@@ -505,20 +515,20 @@ def place_props(props, mats, night=False, pic=None):
 def outside(night=False):
     """北口外的校门剪影（灰色示意）、四周的路和浅色远景"""
     g = lambda c, d=None: flat('o' + c + (d or ''), c, d, night)
-    K = {'gate': [], 'road': [], 'far': [], 'pave': [], 'line': []}
+    K = {'gate': [], 'school': [], 'road': [], 'far': [], 'pave': [], 'line': []}
 
     def box(k, x0, x1, y0, y1, z0, z1):
         K[k].append((x0, x1, y0, y1, z0, z1))
     for s in (-1, 1):
-        box('gate', s * 6.5 - .9, s * 6.5 + .9, 87.2, 88.8, 0, 5.2)
-        box('gate', s * 6.5 - 1.15, s * 6.5 + 1.15, 87, 89, 5.2, 5.7)
-        box('gate', s * 24 - 16.4, s * 24 + 16.4, 87.7, 88.3, 0, 2.2)
-        box('gate', s * 17 - 9, s * 17 + 9, 126, 140, 0, 15)
-    box('gate', -7, 7, 87.75, 88.25, 4.3, 5.0)
-    box('gate', -9, 9, 122, 138, 0, 19)
-    box('gate', -3.2, 3.2, 121, 127, 19, 27)
-    box('gate', -4, 4, 120.4, 127.6, 27, 27.8)
-    box('gate', -.3, .3, 123.6, 124.2, 27.8, 33)
+        box('gate', s * 5.0 - .75, s * 5.0 + .75, 87.2, 88.8, 0, 5.2)          # 门洞和大道一样宽
+        box('gate', s * 5.0 - 1., s * 5.0 + 1., 87, 89, 5.2, 5.7)
+        box('gate', s * 23 - 17.4, s * 23 + 17.4, 87.7, 88.3, 0, 2.6)
+        box('school', s * 17 - 9, s * 17 + 9, 126, 140, 0, 15)
+    box('gate', -4.3, 4.3, 87.75, 88.25, 4.1, 5.0)
+    box('school', -9, 9, 122, 138, 0, 19)
+    box('school', -3.2, 3.2, 121, 127, 19, 27)
+    box('school', -4, 4, 120.4, 127.6, 27, 27.8)
+    box('school', -.3, .3, 123.6, 124.2, 27.8, 33)
     for q in ((-330, 330, 73, 330), (-330, 330, -330, -73), (-330, -73, -73, 73), (73, 330, -73, 73)):   # 只铺街区外面，别盖住水渠
         box('road', *q, -.6, -.02)
     for s in (-1, 1):
@@ -541,7 +551,7 @@ def outside(night=False):
             continue
         w, dd, h = r.uniform(6, 13), r.uniform(6, 13), r.uniform(5, 11) if d < 150 else r.uniform(7, 18)
         box('far', x - w / 2, x + w / 2, y - dd / 2, y + dd / 2, 0, h)
-    cols = {'gate': ('#C4C9D8', '#A6ACC4'), 'road': ('#C9C8D4', '#A5A4C0'), 'far': ('#DCE6F2', '#BECDE4'), 'pave': ('#DEDAD8', '#B4AFCB'), 'line': ('#F6F4F2', '#C4C0DA')}
+    cols = {'gate': ('#9AA3BE', '#7F88A8'), 'school': ('#D3D9E6', '#B7BED4'), 'road': ('#C9C8D4', '#A5A4C0'), 'far': ('#DCE6F2', '#BECDE4'), 'pave': ('#DEDAD8', '#B4AFCB'), 'line': ('#F6F4F2', '#C4C0DA')}
     for k, L in K.items():
         V, F = [], []
         for x0, x1, y0, y1, z0, z1 in L:

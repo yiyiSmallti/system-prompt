@@ -27,7 +27,7 @@ def around(d):
     return x, cross(d, x)
 
 
-def puff(K, r, c, b, pics, soft, n, half=(.34, .47), sq=.86, low=.86, only=None):
+def puff(K, r, c, b, pics, soft, n, half=(.34, .47), sq=.86, low=.86, only=None, clear=None):
     """一个花团：里面一层实心的垫底，外面贴一圈花簇片。soft(p, d) 给柔和的球形法线"""
     core = leaf(pics[0])
     nu, nv = 8, 5
@@ -37,6 +37,8 @@ def puff(K, r, c, b, pics, soft, n, half=(.34, .47), sq=.86, low=.86, only=None)
         for i in range(nu):
             D = [g(i, j + 1), g(i + 1, j + 1), g(i + 1, j), g(i, j)]
             p = [at(d, .74) for d in D]
+            if clear and any(clear(q, .10) for q in p + [lerp(p[0], p[2], .5)]):
+                continue
             K.r = .84 + .08 * D[2][2]
             h, v = r.uniform(.14, .42), r.uniform(.20, .38)
             K.face(p, core, [soft(q, d) for q, d in zip(p, D)], core.quad(h, v, h + .44, v + .42))
@@ -48,6 +50,8 @@ def puff(K, r, c, b, pics, soft, n, half=(.34, .47), sq=.86, low=.86, only=None)
         t = unit(add(d, (r.uniform(-.75, .75), r.uniform(-.75, .75), r.uniform(-.6, .6))))
         x, y = around(t)
         a, s = r.uniform(-.7, .7), b * r.uniform(*half)
+        if clear and clear(p, s * .8):
+            continue
         u, v = add(mul(x, math.cos(a) * s), mul(y, math.sin(a) * s)), add(mul(x, -math.sin(a) * s), mul(y, math.cos(a) * s))
         K.r = low + (1 - low) * min(1., max(0., .62 + d[2] * .75))
         nn = soft(p, d)
@@ -115,8 +119,8 @@ def tree(name, seed):
     for i in range(nl):                                        # 主枝
         c, b, d = low[int(len(low) * (i + .5) / nl)]
         e = (c[0] - (c[0] - top[0]) * .10, c[1] - (c[1] - top[1]) * .10, c[2] + b * .05)
-        limbs.append(limb(K, (top[0], top[1], top[2] - .10), e, r0 * .54, r0 * .13, bark, .02, 8, r))
-    limbs.append(limb(K, (top[0], top[1], top[2] - .10), (C[0], C[1], zc + hu * .45), r0 * .60, r0 * .16, bark, .0, 8, r))
+        limbs.append(limb(K, (top[0], top[1], top[2] - .10), e, r0 * .50, r0 * .07, bark, .02, 8, r))
+    limbs.append(limb(K, (top[0], top[1], top[2] - .10), (C[0], C[1], zc + hu * .45), r0 * .58, r0 * .12, bark, .0, 8, r))
     for c, b, d in P_:                                         # 小枝接到每个花团
         if d is None:
             continue
@@ -124,8 +128,25 @@ def tree(name, seed):
         s = min(L[2:], key=lambda v: math.dist(v, c))
         if math.dist(s, c) > b * .5:
             limb(K, s, (c[0], c[1], c[2] - b * .1), r0 * .19, r0 * .07, bark, .06, 5, r)
+    air = [(v, i / (len(q) - 1)) for q in limbs for i, v in enumerate(q) if i / (len(q) - 1) < .80]
+
+    def clear(p, s):
+        """粗枝下方留空档：仰视时枝条一直看得到变细，才像长在花里"""
+        return any(p[2] < v[2] + .10 and math.dist(p, v) < s + .30 * k * (1.1 - t) for v, t in air)
     for c, b, d in P_:
-        puff(K, r, c, b, pics, soft, 74 if pink else 58, only=d)
+        puff(K, r, c, b, pics, soft, 74 if pink else 58, only=d, clear=clear)
+    for q in limbs:                                            # 枝条钻进花里的一段，前后穿插几簇，不然像锯断的
+        for j in range(int(len(q) * .72), len(q)):
+            for _ in range(4):
+                d = unit((r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(-1, .5)))
+                s = R * r.uniform(.075, .125)
+                p = add(q[j], mul(d, s * r.uniform(.45, 1.1)))
+                x, y = around(unit(add(d, (r.uniform(-.7, .7), r.uniform(-.7, .7), r.uniform(-.7, .7)))))
+                a = r.uniform(0, math.tau)
+                u, v = add(mul(x, math.cos(a) * s), mul(y, math.sin(a) * s)), add(mul(x, -math.sin(a) * s), mul(y, math.cos(a) * s))
+                K.r = r.uniform(.86, .96)
+                K.face([sub(sub(p, u), v), sub(add(p, u), v), add(add(p, u), v), add(sub(p, u), v)], leaf(r.choice(pics)), [soft(p, d)] * 4)
+    K.r = -1.
     if pink:                                                   # 冠底外沿垂下的花枝
         for i in range(12 if not name.endswith('young') else 5):
             c, b, d = r.choice(low)

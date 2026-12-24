@@ -631,7 +631,7 @@ def roof():
     S = ROOF_SIZE
     out = np.zeros((S, S, 3), np.float32)
     ppx, ch, tw = S / 8., 64, 32
-    fams = {'navy': (['#4A5E8C', '#435582', '#536897', '#3F507B'], 'flat'), 'red': (['#D9826A', '#D0755D', '#E09078', '#C86C56'], 'barrel'),
+    fams = {'navy': (['#4A5E8C', '#435582', '#536897', '#3F507B'], 'flat'), 'red': (['#C97365', '#BE675A', '#D38274', '#B45D52'], 'barrel'),
             'green': (['#8FA89C', '#869F95', '#9BB3A6', '#7E988F'], 'round'), 'teal': (['#4E6472', '#475B69', '#58707E', '#41535F'], 'round')}
     for f, (name, (cols, shape)) in enumerate(fams.items()):
         y0 = ROOF_ROW[name][0]

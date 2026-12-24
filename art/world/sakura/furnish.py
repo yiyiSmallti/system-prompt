@@ -224,6 +224,7 @@ def roofvent(K, x, y, z, k=0):
 def lattice(K, F, u0, u1, v0, v1, pic='ivy_a', n=.05):
     """爬藤花格"""
     p = leaf('lattice')
+    F.occ.append((u0 - .1, u1 + .1, v0, v1 + .1))
     F.box(u0 - .03, u1 + .03, v1 - .02, v1 + .03, 0, n + .02, P('white'), 0, 'c-')
     K.face([F.p(u0, v0, n), F.p(u1, v0, n), F.p(u1, v1, n), F.p(u0, v1, n)], p, uv=p.quad(0, 0, min(1, (u1 - u0) / 2), min(1, (v1 - v0) / 1)))
     r = rnd('lat', u0, v0, F.a[0])

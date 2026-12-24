@@ -355,6 +355,10 @@ def signs():
     for n, h in (('warm', '#FFEFD6'), ('mint', '#D6F0E2'), ('sky', '#DCECFA'), ('butter', '#FFE9B4'), ('paper', '#FFFBF2'), ('oak', '#D9B083')):
         x, y, w, h_ = SIGN['in_' + n]
         out[y - 1:y + h_ + 1, x - 4:x + w + 4] = hf(h)
+    x, y, q, n = INK
+    for name, i in PAINT_INDEX.items():
+        j, k = divmod(i, n)
+        out[y + j * q:y + (j + 1) * q, x + k * q:x + (k + 1) * q] = np.clip(hf(name) * np.linspace(1.04, .90, q)[:, None, None], 0, 1)
 
     c = Cv('sg_cafe', 'cafe_d')
     c.rect(6, 6, 1018, 106, None, 8, line='brass', lw=2)

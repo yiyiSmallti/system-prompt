@@ -44,7 +44,7 @@
  "M_Sign": {
   "kind": "sign",
   "color": "#FFFFFF",
-  "shade": "#C6BCE8",
+  "shade": "#F1E4EA",
   "tex": "sign.png",
   "night": 1.1
  },
@@ -57,9 +57,9 @@
  },
  "M_Glass": {
   "kind": "glass",
-  "color": "#E3F2FC",
-  "shade": "#B9CCF2",
-  "alpha": 0.15,
+  "color": "#EDF7FF",
+  "shade": "#D3E3FA",
+  "alpha": 0.1,
   "night": 0
  },
  "M_Lamp": {

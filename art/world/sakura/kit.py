@@ -141,10 +141,27 @@ class One:
         return [((q[0] * tx + q[1] * ty) / s.m, q[2] / s.m) for q in p]
 
 
-_pc, _sc = {}, {}
+_pc, _sc, _ic, _in = {}, {}, {}, [False]
+
+
+def indoor(on):
+    """开着的时候 P() 取店内小色板：白天不发灰，夜里跟着店里的灯亮"""
+    _in[0] = on
+
+
+def lit(name):
+    """店内小色板里的一格：橱窗洞口的侧壁也沾着店里的灯光"""
+    keep, _in[0] = _in[0], True
+    p = P(name)
+    _in[0] = keep
+    return p
 
 
 def P(name):
+    if _in[0]:
+        if name not in _ic:
+            _ic[name] = Indoor(name)
+        return _ic[name]
     if name not in _pc:
         _pc[name] = Paint(name)
     return _pc[name]
@@ -169,6 +186,14 @@ class Tint(Paint):
         x, y, w, h = SIGN[name]
         s.mi, s.u = MI['M_Sign'], (x + w / 2) / SIGN_SIZE
         s.v0 = s.v1 = 1 - (y + h / 2) / SIGN_SIZE
+
+
+class Indoor(Paint):
+    def __init__(s, name):
+        x, y, q, n = INK
+        j, k = divmod(PAINT_INDEX[name], n)
+        s.mi, s.u = MI['M_Sign'], (x + q * (k + .5)) / SIGN_SIZE
+        s.v0, s.v1 = 1 - (y + q * (j + .85)) / SIGN_SIZE, 1 - (y + q * (j + .15)) / SIGN_SIZE
 
 
 def pave_uv(name, across, along, flip=False):
@@ -688,13 +713,13 @@ _ctx = {}
 
 
 def _ao_job(rng):
-    bvh, O, D, R = _ctx['bvh'], _ctx['O'], _ctx['D'], _ctx['R']
+    O, D, R, W_ = _ctx['O'], _ctx['D'], _ctx['R'], _ctx['W']
+    casts = _ctx['bvh'].ray_cast, _ctx['big'].ray_cast
     a, b = rng
     out = np.zeros(b - a, np.float32)
-    cast = bvh.ray_cast
     k = len(D[0])
     for i in range(a, b):
-        best = -1.
+        cast, best = casts[W_[i]], -1.
         for o in O[i]:                                        # 逐个备选点：落在别的零件里面（多数射线打到背面）就换下一个
             tot, back = 0., 0
             for d in D[i]:
@@ -715,15 +740,28 @@ def P3n(N3): return N3.reshape(-1, 3)
 
 def bake_ao(K, rays=14, dist=1.6, lo=.55, gain=1.0, workers=4):
     """每个角按自己的法线朝半球打射线，距离越近遮得越重；1 亮，角落和檐下约 0.55–0.8。植物、玻璃、水、灯不参与遮挡。
-    取样点往三角形里挪最多 12 厘米，免得几厘米高的线脚把整面墙压黑；同一点同一朝向的角取平均，平面里不出三角纹。"""
+    取样点往三角形里挪最多 12 厘米，免得几厘米高的线脚把整面墙压黑；同一点同一朝向的角取平均，平面里不出三角纹。
+    大块墙面只认大件（地面、屋檐、阳台、别的墙）的遮挡：水管、空调、花盆这些小件的影子摊到一米一格的墙上会成脏斑。"""
     import multiprocessing as mp
     from mathutils.bvhtree import BVHTree
     P3 = np.array(K.Pv, np.float64).reshape(-1, 3, 3)
     N3 = np.array(K.Nv, np.float64).reshape(-1, 3, 3)
     mi, fix = np.array(K.Mi), np.array(K.Rv, np.float32)
     opaque = ~np.isin(mi, [MI['M_Leaf'], MI['M_Blossom'], MI['M_Glass'], MI['M_Water'], MI['M_Lamp']])
-    Pq = P3[opaque].reshape(-1, 3)
-    bvh = BVHTree.FromPolygons([tuple(p) for p in Pq], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(Pq) // 3)], all_triangles=True)
+    pi = np.array(K.Pi)
+    lo_, hi_ = P3.min(1), P3.max(1)
+    n_ = pi.max() + 1
+    a_, b_ = np.full((n_ + 1, 3), 1e9), np.full((n_ + 1, 3), -1e9)
+    np.minimum.at(a_, pi, lo_)
+    np.maximum.at(b_, pi, hi_)
+    size = np.where(pi[:, None] >= 0, (b_ - a_)[pi], hi_ - lo_)  # 所在建件的外形，第二长的边够长才算大件
+    big = (np.sort(size, 1)[:, 1] >= .9) | ((pi < 0) & np.isin(mi, [MI[m] for m in ('M_Wall', 'M_Roof', 'M_Pave', 'M_Avenue', 'M_Grass')]))
+    wall = (pi < 0) & (mi == MI['M_Wall'])
+
+    def tree(m):
+        Pq = P3[m].reshape(-1, 3)
+        return BVHTree.FromPolygons([tuple(p) for p in Pq], [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(Pq) // 3)], all_triangles=True)
+    bvh, bvh2 = tree(opaque), tree(opaque & big) if wall.any() else None
     R = np.where(fix[:, None] >= 0, fix[:, None], 1.).repeat(3, 1).astype(np.float32)
     need = (fix < 0) & opaque
     if not need.any():
@@ -734,7 +772,8 @@ def bake_ao(K, rays=14, dist=1.6, lo=.55, gain=1.0, workers=4):
     L = np.linalg.norm(d, axis=1, keepdims=True) + 1e-9
     lift = n * np.minimum(.035, .005 + L * .04)
     o = np.stack([p + d / L * np.minimum(a_, L * b_) + lift for a_, b_ in ((.10, .25), (.26, .45), (.45, .7), (9., 1.))], 1)
-    key = np.round(np.concatenate([o[:, 0] * 200, o[:, 1] * 200, n * 20], 1)).astype(np.int64)
+    wp = wall[need].repeat(3)
+    key = np.round(np.concatenate([o[:, 0] * 200, o[:, 1] * 200, n * 20, wp[:, None]], 1)).astype(np.int64)
     _, idx, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
     inv = inv.ravel()
     o, n = o[idx], n[idx]
@@ -748,7 +787,7 @@ def bake_ao(K, rays=14, dist=1.6, lo=.55, gain=1.0, workers=4):
     x /= np.linalg.norm(x, axis=1, keepdims=True) + 1e-12
     y = np.cross(n, x)
     D = loc[None, :, 0:1] * x[:, None] + loc[None, :, 1:2] * y[:, None] + loc[None, :, 2:3] * n[:, None]
-    _ctx.update(bvh=bvh, O=[[Vector(q) for q in v] for v in o], D=[[Vector(q) for q in r] for r in D], R=dist)
+    _ctx.update(bvh=bvh, big=bvh2 or bvh, W=wp[idx].astype(int).tolist(), O=[[Vector(q) for q in v] for v in o], D=[[Vector(q) for q in r] for r in D], R=dist)
     m = len(o)
     step = max(1, m // (workers * 6) + 1)
     jobs = [(a, min(m, a + step)) for a in range(0, m, step)]
@@ -758,7 +797,7 @@ def bake_ao(K, rays=14, dist=1.6, lo=.55, gain=1.0, workers=4):
     else:
         occ = np.concatenate([_ao_job(j) for j in jobs])
     occ = occ[inv]
-    key = np.round(np.concatenate([p * 500, P3n(N3[need]) * 12], 1)).astype(np.int64)
+    key = np.round(np.concatenate([p * 500, P3n(N3[need]) * 12, wp[:, None]], 1)).astype(np.int64)
     _, g_ = np.unique(key, axis=0, return_inverse=True)
     g_ = g_.ravel()
     seen = occ >= 0                                            # 全被埋住的点不参与平均
@@ -766,6 +805,7 @@ def bake_ao(K, rays=14, dist=1.6, lo=.55, gain=1.0, workers=4):
     occ = (np.bincount(g_, np.where(seen, occ, 0.)) / np.maximum(w, 1))[g_]
     val = np.clip(1.05 - gain * occ, lo, 1)
     val = np.clip(1 - np.maximum(0, (1 - val) - .09) * 1.22, lo, 1)     # 大块平面上的轻微遮蔽抹掉，只留墙角、檐下的暗部
+    val = np.where(mi[need].repeat(3) == MI['M_Sign'], 1 - (1 - val) * .5, val)     # 招牌和店里的东西有灯照着，暗部减半
     R[need] = val.reshape(-1, 3)
     _ctx.clear()
     return R

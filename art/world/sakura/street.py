@@ -179,7 +179,7 @@ def sprig(K, r, p, s, up_=(0., 0., 1.)):
 
 def boughs(K):
     """大道上方的花拱：每棵行道樱朝路中间伸一根大枝，东西错开，梢头在头顶相遇。
-    枝条从树冠里长出来，根部藏在花里；最低处离地 4.2 米，不挡人也不挡相机。"""
+    枝条根部埋在树冠深处（离地 5.4 米以上），下面看不到断口，换哪一棵公共樱花都成立；最低处离地 4.2 米，不挡人也不挡相机。"""
     r = rnd('花拱')
     bk = P('bark')
     K.r = 1.
@@ -189,8 +189,8 @@ def boughs(K):
             end = r.uniform(-.95, .75)                         # 梢头过没过中线
             dy = r.uniform(-1.3, 1.3)
             hz = r.uniform(5.25, 5.75)
-            pts = smooth3([(sd * 4.75, y + dy * .05, G + 3.75), (sd * 3.7, y + dy * .25, G + 4.75), (sd * 2.2, y + dy * .60, G + hz), (sd * (end * .55 + .55), y + dy * .92, G + hz + .02), (sd * end, y + dy * 1.15, G + hz - .42)], 3)
-            K.tube(pts, .085, 6, bk, caps=False, r1=.016)
+            pts = smooth3([(sd * (TX - .7), y + dy * .05, G + 5.45), (sd * 3.5, y + dy * .25, G + 5.62), (sd * 2.2, y + dy * .60, G + hz), (sd * (end * .55 + .55), y + dy * .92, G + hz + .02), (sd * end, y + dy * 1.15, G + hz - .42)], 3)
+            K.tube(pts, .058, 6, bk, caps=False, r1=.010)
             n = len(pts)
             tips = []
             for t, sg in ((.34, 1), (.48, -1), (.62, 1), (.76, -1), (.88, 1)):   # 小枝
@@ -201,7 +201,7 @@ def boughs(K):
                 L = r.uniform(.75, 1.25) * (1.15 - t * .5)
                 e = add(q, add(mul(d, L * .55), add(mul(side, L * .80), (0, 0, r.uniform(-.10, .34)))))
                 m = add(lerp(q, e, .5), (0, 0, .09))
-                K.tube([q, m, e], .030, 4, bk, caps=False, r1=.010)
+                K.tube([q, m, e], .020, 4, bk, caps=False, r1=.006)
                 tips += [e, m]
             for q in pts[n // 3::2] + tips + [pts[-1]]:
                 q = add(q, (r.uniform(-.14, .14), r.uniform(-.14, .14), r.uniform(-.06, .14)))
@@ -259,10 +259,10 @@ def pits(K):
 def pit(K, x, y, s=.75):
     K.hold(x, y)
     f = up(x, y)
-    m = P('iron')
-    for a0, a1, b0, b1 in ((-s, s, -s, -s + .06), (-s, s, s - .06, s), (-s, -s + .06, -s + .06, s - .06), (s - .06, s, -s + .06, s - .06)):
-        K.box(f, a0, a1, b0, b1, 0., .024, m, 0, 'c-')
-    K.flat(x, y, G + .016, 2 * s - .1, 2 * s - .1, 0, leaf('grate'))
+    for m, o, w, h in ((P('stone_l'), s + .10, .11, .034), (P('iron_l'), s - .01, .035, .024)):
+        for a0, a1, b0, b1 in ((-o, o, -o, -o + w), (-o, o, o - w, o), (-o, -o + w, -o + w, o - w), (o - w, o, -o + w, o - w)):
+            K.box(f, a0, a1, b0, b1, 0., h, m, 0, 'c-')
+    K.flat(x, y, G + .016, 2 * s - .08, 2 * s - .08, 0, leaf('grate'))
     r = rnd('pit', x, y)
     for i in range(3):
         a = r.uniform(0, math.tau)
@@ -512,7 +512,7 @@ def canal(K):
             if any(a - .4 < y < b + .4 for a, b in (GAP_W if sd < 0 else GAP_E)):
                 continue
             c, n = cp(y, sd * 2.), cn(y)
-            f = Frame((*c, 0.), (n[1] * sd, -n[0] * sd, 0.) if False else (-n[1] * -sd, n[0] * -sd, 0.), (0., 0., 1.), (-n[0] * sd, -n[1] * sd, 0.))
+            f = Frame((*c, 0.), (n[1] * sd, -n[0] * sd, 0.), (0., 0., 1.), (-n[0] * sd, -n[1] * sd, 0.))
             K.box(f, -.21, .21, -1.53, G - .02, 0, .10, cw, .0, 'c- b-')
         y += 5.6
         i += 1
@@ -577,7 +577,7 @@ def portals(K):
             a, b, c, d = ring[i], ring[i + 1], o[i + 1], o[i]
             m = P('stone' if i % 2 else 'stone_l')
             K.face([f.p(*d, .05), f.p(*c, .05), f.p(*b, .05), f.p(*a, .05)][::-1], m)
-            K.face([f.p(*d, 0), f.p(*c, 0), f.p(*c, .05), f.p(*d, .05)][::-1], m) if False else K.face([f.p(*d, .05), f.p(*d, 0), f.p(*c, 0), f.p(*c, .05)], m)
+            K.face([f.p(*d, .05), f.p(*d, 0), f.p(*c, 0), f.p(*c, .05)], m)
         f.box(-.5, 4.5, G - .01, COP, -.5, .06, W('trim'), .03, skip='b-')
         parapet(K, [(x0 - .25, y + s * .25), (x1 + .25, y + s * .25)])
         K.face([(x0, y + s * .01, WATER), (x1, y + s * .01, WATER), (x1, y + s * 1.2, WATER), (x0, y + s * 1.2, WATER)][::s], One('M_Water', 6.))
@@ -626,8 +626,6 @@ def rail_run(K, seg, z, h=.90, lan=(), side=1, zs=None):
             c = lerp(a, b, j / k)
             g = Frame(c, f.A, f.B, (0., 0., 1.))
             K.box(g, -.010, .010, -.010, .010, .11, h - .16, m, 0, 'c- c+')
-            if j % 2 == 0:
-                K.box(g, -.022, .022, -.012, .012, (.11 + h - .16) / 2 - .02, (.11 + h - .16) / 2 + .02, m, 0, 'c- c+') if False else None
     return
 
 
@@ -816,7 +814,7 @@ def bridge(K, name):
 
 def plate(K, x, y, z, pic, face, w=.42, h=.21):
     """桥名牌，face=(nx,ny)"""
-    f = Fac(K, (x, y), (x - face[1] * 1e-0 if False else x - face[1], y + face[0]), 0.)
+    f = Fac(K, (x, y), (x - face[1], y + face[0]), 0.)
     f.box(-w / 2, w / 2, z - h / 2, z + h / 2, 0, .02, P('stone_l'), .006)
     K.quad_pic(f.p(-w / 2 + .015, z - h / 2 + .012, .024), f.p(w / 2 - .015, z - h / 2 + .012, .024), f.p(w / 2 - .015, z + h / 2 - .012, .024), f.p(-w / 2 + .015, z + h / 2 - .012, .024), sign(pic))
 
@@ -871,7 +869,7 @@ def bridge_north(K, y, hw, x0, x1, top, c):
         for a, b in zip(sub_[:-1], sub_[1:]):
             for h, w, t in ((.86, .095, .075), (.56, .05, .06), (.22, .05, .06)):
                 K.bar((a, v, top(a) + h), (b, v, top(b) + h), w, t, m, 0, 'a- a+')
-            K.bar((a, v, top(a) - .05), (b, v, top(b) - .05), .15, .20, P('walnut') if False else m, 0, 'a- a+')
+            K.bar((a, v, top(a) - .05), (b, v, top(b) - .05), .15, .20, m, 0, 'a- a+')
         for i in range(n * 2):                                 # 小立杆
             x = (sub_[i] + sub_[i + 1]) / 2
             K.box(up(x, v, top(x)), -.022, .022, -.022, .022, .22, .56, m, 0, 'c- c+')

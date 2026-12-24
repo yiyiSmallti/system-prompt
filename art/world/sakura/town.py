@@ -1,5 +1,6 @@
 """楼：五家店（咖啡、面包、花、照相、文具）和大道两侧、横街两侧的住宅。"""
 from furnish import *
+import dress
 from plan import rrect, arc, sector
 
 
@@ -29,7 +30,7 @@ def band(F, v, h=.15, t=.07, m='white', u0=None, u1=None, bev=0.):
     F.box(a, b, v, v + h, 0, t, P(m), bev, skip='c-')
 
 
-def house(K, name, x0, x1, y0, y1, h=(3.0, 2.8), walls=('cream', 'whitep'), roofc='navy', slope=.62, gable='S N', trim='white', over=.55, plan=None, bandc=None, chim=None, corners=True, base='plinth', apr=.42, extra=None):
+def house(K, name, x0, x1, y0, y1, h=(3.0, 2.8), walls=('cream', 'whitep'), roofc='navy', slope=.62, gable='S N', trim='white', over=.55, plan=None, bandc=None, chim=None, corners=True, base='plinth', apr=.42, yard=''):
     """一栋住宅。plan = {面: [(件, 参数…)…]}，v 从街区地面起算。"""
     K.hold((x0 + x1) / 2, (y0 + y1) / 2)
     K.b = rnd(name).random()
@@ -53,6 +54,10 @@ def house(K, name, x0, x1, y0, y1, h=(3.0, 2.8), walls=('cream', 'whitep'), roof
                 f.cuts.append((a[0] - .10, a[0] + a[2] + .10))
             else:
                 todo.append((f, kind, a, kw))
+                f.occ.append(dress.rect_of(kind, a, kw))
+    shut = next((q['shut'] for it in (plan or {}).values() for t in it for q in t if isinstance(q, dict) and q.get('shut')), 'sage')
+    for i, k in enumerate('SENW'):                             # 空着的开间补窗；山墙顶上的窗已经在表里
+        dress.windows(K, F[k], lv, rnd(name, 'win', k), trim, shut)
     for i, k in enumerate('SENW'):
         f = F[k]
         for j in range(len(h)):
@@ -74,17 +79,13 @@ def house(K, name, x0, x1, y0, y1, h=(3.0, 2.8), walls=('cream', 'whitep'), roof
     K.b = rnd(name, 'roof').random()
     roof(K, foot, G + top, slope, roofc, over=over, gables=gs, trim=trim)
     for f, kind, a, kw in todo:
-        if kind == 'fn':
-            a[0](K, f, *a[1:], **kw)
-        else:
-            getattr(f, kind)(*a, **kw)
+        getattr(f, kind)(*a, **kw)
+    dress.dress(K, F, lv, rnd(name, 'dress'), yard)
     if chim:
         chimney(K, chim[0], chim[1], G + top - .2, G + chim[2])
     apron(K, foot, apr)
     K.fard.append(dict(foot=foot, lv=lv, walls=[walls[min(j, len(walls) - 1)] for j in range(len(h))], roof=roofc, slope=slope, gables=gs, over=over))
     K.solids.append(('poly', foot, 0, G + top + 1.5))
-    if extra:
-        extra(K, F)
     K.b = 0.
     K.hold()
     return F, foot
@@ -100,7 +101,7 @@ def doorleaf(K, F, name, hinge, w, h, sg, n=-.10, col='cafe', pan='cafe_l', gy=.
         a, b = sorted((hinge + sg * t0, hinge + sg * t1))
         F.box(a, b, v0, v1, n + n0, n + n1, m, bev, skip=skip)
     s, t = .095, .022
-    bx(.008, .008 + s, v, h, -t, t, B, 0, 'b+ b-' if False else '')
+    bx(.008, .008 + s, v, h, -t, t, B)
     bx(w - s, w - .006, v, h, -t, t, B)
     bx(.008 + s, w - s, v, v + .20, -t, t, B, 0, 'a- a+')
     bx(.008 + s, w - s, gy - .045, gy + .045, -t, t, B, 0, 'a- a+')
@@ -177,7 +178,7 @@ def cafe(K):
     S.win(.9, 1.05, 1.5, 1.45, i=11, trim='cafe', nx=2, sill=True)
     S.win(3.2, 1.05, 1.5, 1.45, i=2, trim='cafe', nx=2, sill=True)
     for f in (S, C, E):
-        f.wall(0, g, gr, rm=gr, back=(.20, warm), lines=[])
+        f.wall(0, g, gr, rm=lit('cafe_l'), back=(.20, warm), lines=[])
     N.win(1.3, 1.05, 1.5, 1.4, i=6, trim='cafe')
     N.win(4.0, 1.05, 1.5, 1.4, i=9, trim='cafe')
     N.door(9.6, .16, .95, 2.15, leafc='cafe', glass=.42, hood=True, number=False)
@@ -232,6 +233,7 @@ def cafe(K):
     S.board(4.78, 5.22, 1.12, 1.12 + .44 * 1.333, .0, sign('mn_cafe'), 'cafe_d', .05, .006, .03)
     K.b = 0.
     # 室内
+    indoor(True)
     z0, zc = G + .02, G + 3.30
     cut = [(1, -1, -55.72)]
     floorrows(K, -18., -10.8, -69.4, -58.0, z0, W('plank'), cut)
@@ -270,6 +272,7 @@ def cafe(K):
     for y in (-65.6, -63.5, -61.4):
         pendant(K, -16.0, y, zc, z0 + 2.2, 'brass', .15)
     K.lamp((-14.5, -63.5, G + 2.6), '#FFD9A0', 8, 'indoor')
+    indoor(False)
     # 二层
     for f, us in ((E, (.95, 4.10, 7.25)), (S, (1.2, 4.3, 7.4))):
         for j, u in enumerate(us):
@@ -329,6 +332,7 @@ def cafe(K):
     roofvent(K, -17.6, -66.0, G + 8.79, 0)
     roofvent(K, -21.2, -63.6, G + 8.79, 2)
     chimney(K, -15.2, -59.4, G + 7.0, G + 9.6, .62, .5, 2)
+    dress.dress(K, dict(N=N, W=B), [0, g, t], rnd('cafe', 'dress'))
     apron(K, q, .42, skip=())
     K.solids.append(('poly', q[:2] + [C.p(1.20, 0, 0)[:2], C.p(1.20, 0, -.75)[:2], C.p(3.04, 0, -.75)[:2], C.p(3.04, 0, 0)[:2]] + q[2:], 0, G + 8.8))
     K.fard.append(dict(foot=q, lv=[0, 3.6, 6.35], walls=['@cafe', 'cream'], mansard=(lo, 6.62, hi, 8.80), roof='teal'))
@@ -392,7 +396,7 @@ def bay(K, F, u0, u1, v0, v1, out, col, seed, roofc='red'):
     for u in np.linspace(u0 + .035, u1 - .035, n + 1):
         F.box(u - .035, u + .035, v0 + .02, v1, out - .07, out, m, 0, skip='b- b+')
     for u in (u0 + .035, u1 - .035):
-        F.box(u - .035, u + .035, v0 + .02, v1, -.02, .05, m, 0, skip='b- b+ c-')
+        F.box(u - .035, u + .035, v0 + .02, v1, -.02, .05, lit(col), 0, skip='b- b+ c-')
     F.box(u0, u1, v1 - .10, v1 + .12, out - .07, out, m, 0, skip='b-')
     for u, s in ((u0, -1), (u1, 1)):
         a, b = sorted((u, u - s * .07))
@@ -418,9 +422,12 @@ def bay(K, F, u0, u1, v0, v1, out, col, seed, roofc='red'):
         o_ = mul(F.f.A, -1 if s is q[0] else 1)
         K.face(p if dot(newell(p), o_) > 0 else p[::-1], rm, uv=[(0, vv(.02)), (.1, vv(.02)), (.05, vv(.4))])
     K.face([F.p(a, y0, 0), F.p(b, y0, 0), F.p(b, y0, out + o), F.p(a, y0, out + o)], P('cream'))
+    indoor(True)
     F.box(u0 + .05, u1 - .05, 1.42, 1.45, -.50, out - .14, P('oak'), 0, skip='')    # 上层搁板
     breads(K, F, u0 + .1, u1 - .1, v0 + .02, .10, (seed, 0))
     breads(K, F, u0 + .1, u1 - .1, 1.45, .06, (seed, 1))
+    indoor(False)
+    F.shine(u0 + .07, u1 - .07, v0 + .02, v1 - .10, out - .024)
 
 
 def bakery(K):
@@ -433,7 +440,7 @@ def bakery(K):
     for a, b in ((.85, 4.55), (7.85, 11.55)):
         E.hole(a + .07, b - .07, .70, 2.50)
     dh = E.hole(5.28, 7.12, 0, 2.86, .50)
-    E.wall(0, g, yl, rm=wd, back=(.2, Tint('in_butter')), lines=[])
+    E.wall(0, g, yl, rm=lit('wood'), back=(.2, Tint('in_butter')), lines=[])
     S.win(1.2, 1.0, 1.5, 1.35, i=6, trim='wood', nx=2, box='fl_warm')
     S.win(6.3, 1.0, 1.5, 1.35, i=8, trim='wood', nx=2, box='fl_warm')
     N.win(1.6, 1.0, 1.4, 1.3, i=10, trim='wood', nx=2)
@@ -471,6 +478,7 @@ def bakery(K):
     E.board(7.36, 7.66, 1.02, 1.02 + .30 * 1.333, 0, sign('mn_bakery'), 'wood_d', .04, .005, .025)
     K.b = 0.
     # 室内
+    indoor(True)
     z0, zc = G + .02, G + 3.45
     floorrows(K, -14.3, -10.8, 56.6, 68.6, z0, W('plank'), along='y')
     K.face([(-14.3, 56.6, zc), (-14.3, 68.6, zc), (-10.8, 68.6, zc), (-10.8, 56.6, zc)], Tint('in_warm'))
@@ -485,9 +493,10 @@ def bakery(K):
     for y in (59.6, 61.4, 63.2, 65.0):
         pendant(K, -13.0, y, zc, z0 + 2.15, 'wheat_d')
     K.lamp((-12.4, 62.6, G + 2.7), '#FFD28A', 8, 'indoor')
+    indoor(False)
     # 二层：木筋墙
     for j, u in enumerate((1.05, 3.05, 8.05, 10.10)):
-        E.win(u, 4.72, 1.05, 1.18, i=(2, 9, 15, 4)[j], trim='wood_l', nx=2, box=('fl_warm', 'fl_mix')[j % 2], shut=None)
+        E.win(u, 4.72, 1.05, 1.18, i=(2, 9, 12, 4)[j], trim='wood_l', nx=2, box=('fl_warm', 'fl_mix')[j % 2], shut=None)
     E.win(5.35, 4.72, 1.70, 1.28, i=7, trim='wood_l', nx=3, box='fl_warm')
     S.win(3.9, 4.75, 1.7, 1.25, i=5, trim='wood_l', nx=3, box='fl_mix')
     N.win(3.9, 4.75, 1.7, 1.25, i=0, trim='wood_l', nx=3)
@@ -529,6 +538,7 @@ def bakery(K):
     B.meter(6.6, 1.1)
     B.vent(4.6, 2.5)
     lattice(K, S, 3.3, 5.7, .8, 3.3, 'rose')
+    dress.dress(K, dict(S=S, N=N, W=B), [0, g, t], rnd('bakery', 'dress'))
     apron(K, foot, .42, skip=())
     K.solids.append(('poly', foot[:2] + [(x1, 61.71), (x1 - .75, 61.71), (x1 - .75, 63.49), (x1, 63.49)] + foot[2:], 0, G + 8.))
     K.solids.append(('poly', rect(-10.7, -10.12, 57.2, 61.0), 0, G + 3))
@@ -605,8 +615,8 @@ def florist(K):
     N.door(7.6, .16, .95, 2.1, leafc='cafe_l', number=False)
     B.win(2., 1., 1.4, 1.3, i=8)
     B.win(6., 1., 1.4, 1.3, i=12)
-    S.wall(0, g, pk, rm=mt, back=(.2, Tint('in_mint')), lines=[])
-    E.wall(0, g, pk, rm=mt, back=(.2, Tint('in_mint')), lines=[])
+    S.wall(0, g, pk, rm=lit('cafe_l'), back=(.2, Tint('in_mint')), lines=[])
+    E.wall(0, g, pk, rm=lit('cafe_l'), back=(.2, Tint('in_mint')), lines=[])
     N.wall(0, g, pk, rm=P('white'), lines=[])
     B.wall(0, g, pk, rm=P('white'), lines=[])
     plinth(S, .42, [(6.05, 7.3)])
@@ -623,6 +633,7 @@ def florist(K):
     S.board(7.36, 7.76, 1.15, 1.15 + .40 * 1.333, 0, sign('mn_florist'), 'cafe_l', .04, .005, .025)
     K.b = 0.
     S.walllamp(5.82, 2.05)
+    indoor(True)
     z0, zc = G + .02, G + 3.25                                 # 室内
     floorrows(K, -23.3, -13.4, 6.8, 9.7, z0, W('tile'), along='x')
     K.face([(-23.3, 6.8, zc), (-23.3, 9.7, zc), (-13.4, 9.7, zc), (-13.4, 6.8, zc)], Tint('in_paper'))
@@ -638,6 +649,7 @@ def florist(K):
     for i in range(3):
         pendant(K, -21.4 + i * 2.4, 7.9, zc, z0 + 2.25, 'cafe_l', .15)
     K.lamp((-18.6, 8.1, G + 2.6), '#FFE2B4', 7, 'indoor')
+    indoor(False)
     # 二层
     S.win(1.35, 3.62, 1.7, 2.12, i=4, nx=2, sill=False)
     S.win(5.3, 4.35, 1.15, 1.3, i=1, shut='pink_d', box='fl_pink')
@@ -646,7 +658,7 @@ def florist(K):
     E.win(4.2, 4.35, 1.15, 1.3, i=5, shut='pink_d', box='fl_pink')
     E.win(7.35, 4.35, 1.15, 1.3, i=0, shut='pink_d')
     for f in (N, B):
-        f.win(1.6, 4.35, 1.2, 1.3, i=7)
+        f.win(1.6, 4.35, 1.2, 1.3, i=9)
         f.win(6.2, 4.35, 1.2, 1.3, i=11)
     for f in (S, E, N, B):
         f.wall(g, t, wh, rm=P('white'), lines=[])
@@ -662,6 +674,7 @@ def florist(K):
     N.ac(4.8, 3.85)
     N.meter(5.4, 1.1)
     chimney(K, -20.6, 12.6, G + 7.2, G + 9.2, .6, .5, 1)
+    dress.dress(K, dict(N=N, W=B), [0, g, t], rnd('florist', 'dress'))
     apron(K, foot, .42)
     K.solids.append(('poly', foot, 0, G + 8.))
     K.fard.append(dict(foot=foot, lv=[0, g, t], walls=['pinkp', 'whitep'], roof='green', slope=.58, gables=set(), over=.62))
@@ -719,8 +732,8 @@ def photo(K):
     N.door(6.2, .16, .95, 2.1, leafc='denim', number=False)
     E.win(1.6, 1.1, 1.4, 1.2, i=9)
     E.win(5.8, 1.1, 1.4, 1.2, i=14)
-    S.wall(0, g, bl, rm=P('navy'), back=(.2, Tint('in_sky')), lines=[])
-    B.wall(0, g, bl, rm=P('navy'), back=(.2, Tint('in_sky')), lines=[])
+    S.wall(0, g, bl, rm=lit('denim'), back=(.2, Tint('in_sky')), lines=[])
+    B.wall(0, g, bl, rm=lit('denim'), back=(.2, Tint('in_sky')), lines=[])
     N.wall(0, g, bl, rm=P('white'), lines=[])
     E.wall(0, g, bl, rm=P('white'), lines=[])
     plinth(S, .42, [(5.05, 6.3)])
@@ -740,6 +753,7 @@ def photo(K):
     S.blade(9.12, 3.75, .58, 2.32, sign('v_photo'), .14, 'navy', bracket='side')
     S.board(4.56, 4.94, 1.12, 1.12 + .38 * 1.333, 0, sign('mn_photo'), 'navy', .04, .005, .025)
     K.b = 0.
+    indoor(True)
     z0, zc = G + .02, G + 3.2                                  # 室内
     floorrows(K, 21.8, 30.8, 6.8, 9.3, z0, W('plank'), along='x')
     K.face([(21.8, 6.8, zc), (21.8, 9.3, zc), (30.8, 9.3, zc), (30.8, 6.8, zc)], Tint('in_paper'))
@@ -767,6 +781,7 @@ def photo(K):
     K.box(f, -.15, .15, .14, .32, 1.19, 1.48, P('ink'), 0, 'b-')
     K.lathe(Frame(f.p(0, .32, 1.33), mul(f.A, -1), f.C, f.B), [(.09, 0), (.09, .1), (.07, .1), (.06, .04), (0, .04)], 12, P('brass'))
     K.lamp((26.3, 8.0, G + 2.6), '#F4F0E4', 7, 'indoor')
+    indoor(False)
     # 二层：西面挑出的大镜头窗
     for j, u in enumerate((.9, 3.65)):
         S.win(u, 4.35, 1.25, 1.35, i=(8, 1)[j], trim='white', nx=2, hood='flat')
@@ -814,7 +829,7 @@ def photo(K):
     zr_ = G + t + .14
     H = [Fac(K, a, b, zr_) for a, b in (((25.6, 11.4), (29.8, 11.4)), ((29.8, 11.4), (29.8, 14.6)), ((29.8, 14.6), (25.6, 14.6)), ((25.6, 14.6), (25.6, 11.4)))]
     H[0].door(.6, .02, .9, 2.0, leafc='denim', glass=.4, step=False, hood=True, lamp=True, number=False)
-    H[0].win(2.3, .9, 1.2, .95, i=7)
+    H[0].win(2.3, .9, 1.2, .95, i=4)
     H[3].win(1.0, .9, 1.2, .95, i=3)
     for h_ in H:
         h_.wall(0, 2.35, wh, rm=P('white'), lines=[])
@@ -838,6 +853,7 @@ def photo(K):
     N.pipe(.3, 0, 6.3, elbow=0)
     E.pipe(9.1, 0, 6.3, elbow=0)
     E.ac(4.3, 1.1)
+    dress.dress(K, dict(N=N, E=E), [0, g, t], rnd('photo', 'dress'))
     apron(K, foot, .42)
     K.solids.append(('poly', foot, 0, G + 7.1))
     K.fard.append(dict(foot=foot, lv=[0, g, 7.1], walls=['bluep', 'whitep'], roof=None))
@@ -871,15 +887,15 @@ def stationery(K):
     wh, tl, nv = W('whitep'), W('tile'), P('navy')
     N.win(.75, .78, 2.85, 1.92, trim='navy', nx=3, depth=.12, case=.08, sill=True, glass=True, upper=2.26, fw=.06, bar=.04)
     N.win(5.8, .78, 2.85, 1.92, trim='navy', nx=3, depth=.12, case=.08, sill=True, glass=True, upper=2.26, fw=.06, bar=.04)
-    N.door(4.17, .02, 1.06, 2.25, leafc='sky_d', trim='white', glass=.66, step=False, hood=False, lamp=False, win_i=7, number=False)
+    N.door(4.17, .02, 1.06, 2.25, leafc='sky_d', trim='white', glass=.66, step=False, hood=False, lamp=False, win_i=5, number=False)
     B.win(.75, .78, 2.0, 1.92, trim='navy', nx=2, depth=.12, case=.08, sill=True, glass=True, upper=2.26, fw=.06, bar=.04)
     B.win(4.4, 1.05, 1.4, 1.3, i=2, shut='sky', box='fl_blue')
     B.win(7.1, 1.05, 1.4, 1.3, i=9, shut='sky', box='fl_blue')
     E.win(1.5, 1.05, 1.4, 1.3, i=4)
     S.win(1.5, 1.05, 1.4, 1.3, i=11)
     S.door(5.6, .16, .95, 2.1, leafc='sky_d', number=False)
-    N.wall(0, g, wh, rm=nv, back=(.2, Tint('in_sky')), lines=[])
-    B.wall(0, g, wh, rm=nv, back=(.2, Tint('in_sky')), lines=[])
+    N.wall(0, g, wh, rm=lit('denim'), back=(.2, Tint('in_sky')), lines=[])
+    B.wall(0, g, wh, rm=lit('denim'), back=(.2, Tint('in_sky')), lines=[])
     S.wall(0, g, wh, rm=P('white'), lines=[])
     E.wall(0, g, wh, rm=P('white'), lines=[])
     for f, cu in ((N, [(4.05, 5.35)]), (B, []), (S, [(5.5, 6.65)]), (E, [])):
@@ -896,6 +912,7 @@ def stationery(K):
     K.b = .5
     B.blade(3.45, 3.0, .58, 2.32, sign('v_station'), .14, 'navy', bracket='side')
     K.b = 0.
+    indoor(True)
     z0, zc = G + .02, G + 3.2                                  # 室内
     floorrows(K, 21.8, 30.8, -9.6, -6.8, z0, W('tile'), along='x')
     K.face([(21.8, -9.6, zc), (21.8, -6.8, zc), (30.8, -6.8, zc), (30.8, -9.6, zc)], Tint('in_paper'))
@@ -924,6 +941,7 @@ def stationery(K):
                 a = i * 1.26
                 K.bar(c.p(math.cos(a) * .02, math.sin(a) * .02, .04), c.p(math.cos(a) * .045, math.sin(a) * .045, .20), .011, .011, P(['red', 'sky_d', 'sun', 'leaf', 'violet'][i]), 0, 'a-')
     K.lamp((26.3, -8.1, G + 2.6), '#F6F2E2', 7, 'indoor')
+    indoor(False)
     # 二层
     N.win(1.0, 4.22, 1.2, 1.3, i=5, box='fl_blue')
     N.win(3.60, 4.22, 2.2, 1.3, i=1, nx=3, box='fl_mix')
@@ -954,6 +972,7 @@ def stationery(K):
     S.ac(4.4, 3.8)
     S.meter(8.0, 1.1)
     chimney(K, 28.6, -13.2, G + 7.0, G + 9.1, .55, .5, 1)
+    dress.dress(K, dict(S=S, E=E), [0, g, t], rnd('station', 'dress'))
     apron(K, foot, .42)
     K.solids.append(('poly', foot, 0, G + 8.))
     K.fard.append(dict(foot=foot, lv=[0, g, t], walls=['whitep', 'siding'], roof='navy', slope=sl, gables={0, 2}, over=.58))
@@ -965,27 +984,27 @@ def stationery(K):
 # ------------------------------------------------------------------ 住宅
 def houses(K):
     D = dict
-    house(K, 'W1', -20.6, -12.0, -42.4, -32.8, (3.0, 2.8), ('brick', 'cream'), 'red', .60, 'S N', plan=D(
+    house(K, 'W1', -20.6, -12.0, -42.4, -32.8, (3.0, 2.8), ('brick', 'cream'), 'red', .60, 'S N', yard='E', plan=D(
         E=[('door', 7.35, .34, 1.0, 2.15, D(leafc='wood', hood=True)), ('win', 1.0, 1.0, 1.9, 1.35, D(nx=3, box='fl_warm')), ('win', 4.4, 1.0, 1.5, 1.35, D(box='fl_mix', shut='wood_l')),
            ('win', 1.2, 3.12, 1.7, 2.1, D(sill=False)), ('win', 5.0, 3.95, 1.1, 1.25, D(hood='gable')), ('win', 7.6, 3.95, 1.1, 1.25, D(hood='gable')), ('balcony', .55, 3.6, 3.08, D(rail='panel', col='wood_l', laundry=2, pots=2)),
            ('pipe', 9.35, 0, 5.6), ('ac', 4.25, 3.35), ('meter', 6.25, 1.15)],
         S=[('win', 1.3, 1.0, 1.4, 1.3), ('win', 5.6, 1.0, 1.4, 1.3, D(shut='wood_l')), ('win', 3.55, 6.15, 1.5, 1.2, D(arch=.45)), ('win', 1.4, 3.95, 1.3, 1.25), ('win', 5.8, 3.95, 1.3, 1.25, D(box='fl_warm')), ('pipe', .3, 0, 5.6)],
         N=[('win', 1.4, 1.0, 1.4, 1.3), ('win', 5.6, 1.0, 1.2, 1.1), ('win', 1.4, 3.95, 1.3, 1.25), ('win', 5.8, 3.95, 1.3, 1.25), ('ac', 4.3, 3.4), ('vent', 4.4, 2.2)],
         W=[('win', 1.4, 1.0, 1.4, 1.3), ('win', 6., 1.0, 1.4, 1.3), ('win', 1.4, 3.95, 1.3, 1.25), ('win', 6., 3.95, 1.3, 1.25)]), chim=(-18.6, -40.4, 8.9), bandc='stone_l')
-    house(K, 'W2', -20.4, -11.8, -30.2, -20.6, (3.0, 2.8), ('cream', 'whitep'), 'navy', .62, 'S N', plan=D(
+    house(K, 'W2', -20.4, -11.8, -30.2, -20.6, (3.0, 2.8), ('cream', 'whitep'), 'navy', .62, 'S N', yard='E', plan=D(
         E=[('door', 1.0, .34, 1.0, 2.15, D(leafc='teal', hood=False)), ('win', 3.4, .95, 1.6, 1.35, D(box='fl_pink')), ('win', 6.6, .95, 1.6, 1.35, D(shut='sky', box='fl_mix')),
            ('win', 1.0, 3.12, 1.6, 2.05, D(sill=False)), ('win', 4.6, 3.95, .9, 1.2, D(nx=1, hood='gable')), ('win', 6.7, 3.95, 1.5, 1.2, D(shut='sky', box='fl_warm')),
            ('balcony', .5, 3.5, 3.08, D(rail='bars', laundry=3, pots=2)), ('pipe', 9.35, 0, 5.6), ('ac', 5.45, 3.28), ('meter', 2.42, 1.15), ('awning', 3.25, 8.45, 2.84, D(cols=('sky', 'paper'), out=.9, drop=.35))],
         S=[('win', 1.2, 1.0, 1.4, 1.2), ('win', 5.4, 1.0, 1.4, 1.2, D(shut='sky')), ('win', 3.55, 6.2, 1.5, 1.2, D(arch=.4)), ('win', 1.5, 3.95, 1.3, 1.2), ('win', 5.6, 3.95, 1.3, 1.2), ('pipe', .3, 0, 5.6)],
         N=[('win', 1.2, 1.0, 1.4, 1.2), ('win', 5.4, 3.95, 1.4, 1.2), ('win', 1.4, 3.95, 1.4, 1.2), ('win', 3.55, 6.2, 1.5, 1.1), ('ac', 5.4, 1.4)],
         W=[('win', 3., 1., 1.4, 1.2), ('win', 6., 3.95, 1.4, 1.2), ('win', 2., 3.95, 1.4, 1.2)]))
-    house(K, 'W3', -20.4, -11.9, 20.4, 30.0, (3.0, 2.7), ('bluep', 'siding'), 'green', .64, 'S N', plan=D(
+    house(K, 'W3', -20.4, -11.9, 20.4, 30.0, (3.0, 2.7), ('bluep', 'siding'), 'green', .64, 'S N', yard='E', plan=D(
         E=[('door', 4.3, .34, 1.0, 2.15, D(leafc='brick', hood=True)), ('win', 1.1, .95, 1.7, 1.4, D(box='fl_blue', nx=3)), ('win', 6.7, .95, 1.7, 1.4, D(box='fl_blue', nx=3)),
            ('win', 1.2, 3.9, 1.3, 1.25, D(shut='denim')), ('win', 6.3, 3.12, 1.7, 2.0, D(sill=False)), ('balcony', 5.55, 8.75, 3.06, D(rail='bars', laundry=7, pots=2)), ('win', 4.25, 3.9, .95, 1.25, D(nx=1)),
            ('pipe', .28, 0, 5.5), ('meter', 5.75, 1.15), ('walllamp', 8.9, 2.0)],
         S=[('win', 1.2, 1.0, 1.4, 1.2), ('win', 5.6, 1.0, 1.4, 1.2, D(box='fl_mix')), ('win', 3.5, 6.0, 1.5, 1.2, D(arch=.45)), ('win', 1.4, 3.9, 1.3, 1.2, D(shut='denim')), ('win', 5.6, 3.9, 1.3, 1.2, D(shut='denim')), ('ac', 4.2, 1.2)],
         N=[('win', 1.2, 1.0, 1.4, 1.2), ('win', 5.6, 3.9, 1.3, 1.2), ('win', 1.4, 3.9, 1.3, 1.2), ('ac', 4.2, 3.4)], W=[('win', 2., 1., 1.4, 1.2), ('win', 6., 3.9, 1.4, 1.2)]), chim=(-18.4, 27.4, 8.6))
-    house(K, 'W4', -20.6, -12.1, 32.6, 42.2, (3.1, 2.8), ('whitep', 'pinkp'), 'navy', .58, '', trim='white', plan=D(
+    house(K, 'W4', -20.6, -12.1, 32.6, 42.2, (3.1, 2.8), ('whitep', 'pinkp'), 'navy', .58, '', trim='white', yard='E', plan=D(
         E=[('door', 7.3, .34, 1.0, 2.15, D(leafc='navy', hood=True)), ('win', 1.0, 1.0, 1.5, 1.4, D(shut='rose', box='fl_pink')), ('win', 4.2, 1.0, 1.5, 1.4, D(shut='rose', box='fl_pink')),
            ('win', 3.2, 3.22, 2.6, 2.05, D(sill=False, nx=3)), ('win', .95, 4.05, 1.1, 1.25, D(hood='flat')), ('win', 7.5, 4.05, 1.1, 1.25, D(hood='flat')), ('balcony', 2.7, 6.3, 3.18, D(rail='iron', col='iron', laundry=None, pots=3)),
            ('pipe', 9.35, 0, 5.7), ('meter', 6.05, 1.2)],

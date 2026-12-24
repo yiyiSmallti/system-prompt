@@ -135,7 +135,8 @@ def far(K):
         Zc.append((Line(pts_, h).poly(), P('sand')))
     cx, cy, r = park.PLAY
     Zc.append((circle(cx, cy, r, 18), P('rub_b')))
-    Zc.append((rect(-40.8, -26.6, 51.4, 66.4), P('wheat')))
+    for w in park.WHEAT:
+        Zc.append((rect(*w), P('wheat')))
     for i in range(6):
         Zc.append((rect(-60.5, -30.5, -66.6 + i * 2.5 - .5, -66.6 + i * 2.5 + .5), P(['pink', 'paper', 'coral', 'sun', 'sakura', 'paper'][i])))
     hx, hy, hr, _ = HILL
@@ -201,6 +202,9 @@ def far(K):
     D.lathe(up(0, 0), [(2.4, 0), (2.4, 1.0), (.55, 1.1), (.42, 3.9), (.72, 4.0), (.72, 5.2), (0, 5.9)], 8, P('cafe_l'), smooth=False)
     D.box(up(-37., -38.7), -3.8, 3.8, -4.3, 4.3, 0, 2.3, P('sky_l'), 0, 'c-')
     D.prism(Frame((-37., -34.4, G + 2.3), (1., 0., 0.), (0., 0., 1.), (0., -1., 0.)), [(-3.8, 0), (3.8, 0), (0, 1.6)], 0, 8.6, P('sky_l'), bottom=True)
+    gx, gy = park.green.GAZEBO
+    D.lathe(up(gx, gy), [(2.95, 2.6), (1.6, 3.4), (.35, 4.1), (0, 4.9)], 8, P('navy'), smooth=False, a0=math.pi / 8)
+    D.lathe(up(gx, gy), [(2.4, 0), (2.4, 2.6)], 8, P('white'), smooth=False, a0=math.pi / 8)
     D.box(up(-16.95, -52.1), -5.9, 5.9, -4.4, 4.4, -.04, .02, W('deck'), 0, 'c-')
     return D
 
@@ -237,7 +241,7 @@ def flat_roof(D, foot, z, slope, col, over, gables):
     n = len(foot)
     eav = offset_edges(foot, [.35 if i in gables else over for i in range(n)])
     ze = z - slope * over
-    m = P({'navy': 'navy', 'red': 'brick_r', 'green': 'moss', 'teal': 'teal'}[col]) if False else P({'navy': 'navy', 'red': 'red', 'green': 'sage', 'teal': 'teal'}[col])
+    m = P({'navy': 'navy', 'red': 'brick', 'green': 'sage', 'teal': 'teal'}[col])
     E = []
     for i in range(n):
         a, b = eav[i], eav[(i + 1) % n]

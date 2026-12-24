@@ -80,6 +80,7 @@ def park_zones(Z, H, L):
     blob = lambda k, a=0., w=.08: [(cx + r * k * (1 + w * math.sin(3 * t + a)) * math.cos(t), cy + r * k * (1 + w * math.sin(3 * t + a)) * math.sin(t)) for t in np.linspace(0, math.tau, 49)[:-1]]
     Z.append((blob(1.0, .4), P('rub_g')))
     Z.append((blob(.955, .4), P('rub_b')))
+    Z.append(([(cx + 5.2 + (5.6 * (1 + .1 * math.sin(2 * t)) + .16 * math.sin(9 * t)) * math.cos(t), cy + 4.0 + (5.0 + .16 * math.sin(9 * t)) * math.sin(t)) for t in np.linspace(0, math.tau, 55)[:-1]], P('sky_l')))
     Z.append(([(cx + 5.2 + 5.0 * math.cos(t) * (1 + .1 * math.sin(2 * t)), cy + 4.0 + 4.4 * math.sin(t)) for t in np.linspace(0, math.tau, 33)[:-1]], P('rub_y')))
     Z.append(([(cx - 4.6 + 4.6 * math.cos(t), cy + 6.0 + 3.6 * math.sin(t) * (1 + .12 * math.sin(3 * t))) for t in np.linspace(0, math.tau, 33)[:-1]], P('rub_p')))
     # 田
@@ -422,6 +423,105 @@ def climber(K):
     K.hold()
 
 
+def marks(K):
+    """软垫上的画线：黄圈粉圈的白边、鲸鱼岛外的浪线、小鱼海星、跳格子、一排跳跳丘、皮球"""
+    cx, cy, r = PLAY
+    K.hold(cx, cy)
+    wh = P('paper')
+
+    def flat(p, m, z=.0045):
+        K.face([(x, y, G + z) for x, y in (p if area2(p) > 0 else p[::-1])], m)
+
+    def line(p, m, w=.09, z=.0045):
+        o = offset_poly(p, -w)
+        n = len(p)
+        for i in range(n):
+            j = (i + 1) % n
+            flat([p[i], p[j], o[j], o[i]], m, z)
+    K.r = 1.
+    line([(cx + 5.2 + 5.25 * math.cos(t) * (1 + .1 * math.sin(2 * t)), cy + 4.0 + 4.65 * math.sin(t)) for t in np.linspace(0, math.tau, 45)[:-1]], wh)
+    line([(cx - 4.6 + 4.85 * math.cos(t), cy + 6.0 + 3.85 * math.sin(t) * (1 + .12 * math.sin(3 * t))) for t in np.linspace(0, math.tau, 45)[:-1]], wh)
+    x0, y0, a = 44.6, 34.6, math.radians(28)                   # 跳格子
+    c, s = math.cos(a), math.sin(a)
+    q = lambda u, v: (x0 + u * c - v * s, y0 + u * s + v * c)
+    cell = [(0, 0), (1, 0), (2, -.5), (2, .5), (3, 0), (4, -.5), (4, .5), (5, 0), (6, -.5), (6, .5), (7, 0)]
+    for i, (u, v) in enumerate(cell):
+        p = [q((u + e) * .56, (v + g) * .56 - .28) for e, g in ((.03, .03), (.97, .03), (.97, .97), (.03, .97))]
+        flat(p, P(['sun', 'coral', 'mint', 'pink', 'paper'][i % 5]))
+        line(p, wh, .045, .008)
+
+    ix, iy = cx + 5.2, cy + 4.0                                # 鲸鱼岛外一圈圈的浪，两头收尖
+    hop = [q(-.5, -1.2), q(4.9, -1.2), q(4.9, 1.2), q(-.5, 1.2)]
+    for off, w, amp, fr, ph in ((1.15, .16, .16, 13, 0.), (2.35, .13, .20, 11, 1.2), (3.70, .11, .24, 11, 2.6), (5.20, .10, .26, 10, .4), (6.80, .09, .28, 9, 2.), (8.50, .09, .28, 9, 3.2)):
+        T = np.linspace(0, math.tau, 181)
+        pts = []
+        for t in T:
+            e = off + amp * math.sin(fr * t + ph)
+            pts.append((ix + (5.0 * (1 + .1 * math.sin(2 * t)) + e) * math.cos(t), iy + (4.4 + e) * math.sin(t)))
+        ok = []
+        for x, y in pts:
+            a = math.atan2(y - cy, x - cx)
+            d = math.hypot((x - cx + 4.6) / 5.5, (y - cy - 6.0) / 4.5)
+            in_ = math.hypot(x - cx, y - cy) < r * .955 * (1 + .08 * math.sin(3 * a + .4)) - .45
+            u, v = (x - x0) * c + (y - y0) * s, -(x - x0) * s + (y - y0) * c
+            ok.append(in_ and d > 1. and not (-.45 < u < 4.75 and -1.05 < v < 1.05))
+        k = 0
+        while k < len(ok):
+            if not ok[k]:
+                k += 1
+                continue
+            e = k
+            while e + 1 < len(ok) and ok[e + 1]:
+                e += 1
+            m_ = e - k
+            if m_ >= 10:
+                for a in range(k, e):
+                    wa, wb = (w * min(1., .12 + (g - k) / 5, .12 + (e - g) / 5) for g in (a, a + 1))
+                    A, B = pts[a], pts[a + 1]
+                    na, nb = (unit((p[0] - ix, p[1] - iy)) for p in (A, B))
+                    flat([(A[0] - na[0] * wa / 2, A[1] - na[1] * wa / 2), (A[0] + na[0] * wa / 2, A[1] + na[1] * wa / 2), (B[0] + nb[0] * wb / 2, B[1] + nb[1] * wb / 2), (B[0] - nb[0] * wb / 2, B[1] - nb[1] * wb / 2)], wh)
+            k = e + 1
+
+    def fish(x, y, R, m, turn):
+        """小鱼：身子、尾巴、白肚条、眼睛"""
+        ca, sa = math.cos(turn), math.sin(turn)
+        T_ = lambda a, b: (x + (a * ca - b * sa) * R, y + (a * sa + b * ca) * R)
+        flat([T_(-.72, 0), T_(-1.25, .42), T_(-1.10, 0), T_(-1.25, -.42)][:2] + [T_(-1.10, 0)], m, .009)
+        flat([T_(-.72, 0), T_(-1.10, 0), T_(-1.25, -.42)], m, .009)
+        flat([T_(.9 * math.cos(t), .48 * math.sin(t)) for t in np.linspace(0, math.tau, 17)[:-1]], m, .012)
+        for a in (-.28, .10):
+            flat([T_(a, -.40), T_(a + .13, -.40), T_(a + .13, .40), T_(a, .40)], wh, .016)
+        flat([T_(.56 + .09 * math.cos(t), .12 + .09 * math.sin(t)) for t in np.linspace(0, math.tau, 9)[:-1]], P('ink'), .016)
+
+    def star(x, y, R, m, turn=0.):
+        """海星：凹多边形，绕着中心一瓣一瓣铺"""
+        p = [(x + R * (1. if i % 2 == 0 else .5) * math.cos(turn + math.pi * i / 5), y + R * (1. if i % 2 == 0 else .5) * math.sin(turn + math.pi * i / 5)) for i in range(10)]
+        for i in range(10):
+            flat([(x, y), p[i], p[(i + 1) % 10]], m, .009)
+    for x, y, R, m, t in ((42.6, 40.6, .62, 'coral', .5), (50.6, 36.0, .56, 'sun', 2.7), (57.0, 36.6, .66, 'pink_d', .3), (45.6, 52.3, .50, 'sun', 3.3), (59.2, 40.0, .44, 'coral', 2.2)):
+        fish(x, y, R, P(m), t)
+    for x, y, R, m, t in ((50.4, 47.6, .40, 'coral', .3), (55.7, 43.2, .34, 'pink_d', 1.), (48.0, 40.4, .30, 'coral', .1), (54.6, 34.0, .36, 'sun', .5)):
+        star(x, y, R, P(m), t)
+    K.r = -1.
+    for i in range(6):                                         # 跳跳丘
+        t = math.radians(200 + i * 17)
+        x, y, R = 50.0 + 5.4 * math.cos(t), 40.6 + 5.4 * math.sin(t) - 1.2, .30 + .05 * (i % 2)
+        K.lathe(up(x, y), [(R * 1.12, 0), (R * 1.06, .035), (R, .05), (R * .80, .17), (R * .42, .25), (0, .27)], 12, P(['coral', 'sun', 'mint', 'pink', 'violet', 'sky_l'][i]), sharp=60)
+    b = Frame((47.9, 46.8, G + .19), unit((.8, .3, .52)), unit(cross((-.5, .1, .86), unit((.8, .3, .52)))), unit(cross(unit((.8, .3, .52)), unit(cross((-.5, .1, .86), unit((.8, .3, .52)))))))
+    for i in range(6):                                         # 六瓣皮球
+        a0, a1 = math.tau * i / 6, math.tau * (i + 1) / 6
+        m = P(['red', 'paper', 'sun', 'paper', 'sky_d', 'paper'][i])
+        h = np.linspace(0, math.pi, 6)
+        pt = lambda t, a: b.p(.2 * math.sin(t) * math.cos(a), .2 * math.sin(t) * math.sin(a), -.2 * math.cos(t))
+        for u, v in zip(h[:-1], h[1:]):
+            am = (a0 + a1) / 2
+            for e, g in ((a0, am), (am, a1)):
+                p = [pt(u, e), pt(u, g), pt(v, g), pt(v, e)]
+                p = p[1:] if u < 1e-6 else p[:3] if v > math.pi - 1e-6 else p
+                K.face(p, m, [unit(sub(w, b.o)) for w in p])
+    K.hold()
+
+
 def park(K):
     pergola(K)
     slide(K)
@@ -429,6 +529,7 @@ def park(K):
     sandbox(K)
     riders(K)
     climber(K)
+    marks(K)
     # 园名牌
     K.hold(19, 44)
     f = Fac(K, (18.9, 45.2), (18.9, 43.6))                     # 朝西
