@@ -19,7 +19,7 @@
     ]
    ],
    "degenerate": 0,
-   "bytes": 11014460,
+   "bytes": 11015772,
    "ao_range": [
     0.549,
     1.0
@@ -103,7 +103,7 @@
  },
  "blocks": {
   "V_0_0": {
-   "triangles": 10149,
+   "triangles": 10150,
    "slots": 10,
    "size": [
     53.9,
@@ -112,7 +112,7 @@
    ]
   },
   "V_0_1": {
-   "triangles": 22386,
+   "triangles": 22390,
    "slots": 11,
    "size": [
     55.9,
@@ -121,7 +121,7 @@
    ]
   },
   "V_0_2": {
-   "triangles": 23929,
+   "triangles": 23930,
    "slots": 12,
    "size": [
     61.5,
@@ -148,7 +148,7 @@
    ]
   },
   "V_1_2": {
-   "triangles": 52329,
+   "triangles": 52328,
    "slots": 11,
    "size": [
     65.6,
@@ -157,7 +157,7 @@
    ]
   },
   "V_2_0": {
-   "triangles": 28508,
+   "triangles": 28507,
    "slots": 12,
    "size": [
     53.8,
@@ -175,7 +175,7 @@
    ]
   },
   "V_2_2": {
-   "triangles": 24088,
+   "triangles": 24084,
    "slots": 12,
    "size": [
     52.0,
@@ -275,62 +275,62 @@
   }
  },
  "coplanar": {
-  "same_plane_m2": 16.07,
-  "flicker_m2": 5.54,
+  "same_plane_m2": 4.07,
+  "flicker_m2": 0.34,
   "worst": [
    [
-    0.216,
+    0.04,
     [
-     23.19,
-     -44.29,
-     0.53
+     -72.6,
+     -72.55,
+     5.11
     ],
-    "Leaf/Wall"
+    "Wall/Wall"
    ],
    [
-    0.156,
+    0.023,
     [
-     -62.73,
-     -32.72,
-     5.51
+     -67.61,
+     -25.51,
+     7.35
     ],
-    "Leaf/Wall"
+    "Roof/Roof"
    ],
    [
-    0.141,
+    0.022,
     [
-     -41.2,
-     62.13,
-     0.5
+     37.05,
+     40.31,
+     3.54
     ],
-    "Leaf/Wall"
+    "Paint/Roof"
    ],
    [
-    0.122,
+    0.021,
     [
-     8.4,
-     29.19,
-     0.51
+     -4.0,
+     61.44,
+     0.9
     ],
-    "Leaf/Wall"
+    "Wood/Wood"
    ],
    [
-    0.107,
+    0.019,
     [
-     0.86,
-     42.93,
-     0.46
+     -3.4,
+     -72.33,
+     5.26
     ],
-    "Leaf/Wall"
+    "Wall/Wall"
    ],
    [
-    0.102,
+    0.016,
     [
-     -52.69,
-     -22.06,
-     5.46
+     -30.27,
+     39.91,
+     1.82
     ],
-    "Leaf/Wall"
+    "Wood/Wood"
    ]
   ]
  },
@@ -397,7 +397,7 @@
   ]
  },
  "texture_bytes": 7211815,
- "blend_bytes": 10792512,
+ "blend_bytes": 10786945,
  "points": {
   "spawns": 7,
   "doors": 1,
@@ -443,7 +443,7 @@
  "sha256": {
   "layout.json": "eac2000694279b798705db757026ff5bad93580218972e10c4878fe31e81ffe3",
   "materials.json": "2aa13b5e185dd34794863d1d358e89c1b5780ccec8e29a6694030f8978d7afa4",
-  "oldtown.fbx": "46eb4c8c60651f6735578bba182f852c985bbbb44d515f07091534b599e5f5e5",
+  "oldtown.fbx": "b9f8abcdfda7ebb1246483cfa07108e8144e5b26010d40db4985ed8eb7dd767e",
   "oldtown_col.fbx": "9626b55746e4a53c866bb3b9b81fd9b138f776e64999e595e142651032333f08",
   "oldtown_far.fbx": "20c2f058aa5656e208cb6a1de332b23de3a1bc1bc17181a5e50549913a197a10",
   "tex/glass.png": "746375bbad18706f4a3ac22b0cd576f88235fb46f6c10ca4797f203bbbb1b4fb",
@@ -459,8 +459,10 @@
   "tex/window.png": "305d431db7fc56952ae3a97492ae42f48b5ef6c5a63e2719e1f0fa7e192e28ef",
   "tex/wood.png": "03b1a2672b7be24b0183dfb451423a0d6b1268d4832b709b8cb2850a284a109c"
  },
- "passed": false,
- "failures": [
-  "会闪的共面重叠 5.54 平方米"
- ]
+ "rebuild": {
+  "identical": true,
+  "different": []
+ },
+ "passed": true,
+ "failures": []
 }
