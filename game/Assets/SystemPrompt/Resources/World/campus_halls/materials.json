@@ -23,7 +23,7 @@
  "M_wall": {
   "kind": "opaque",
   "color": "#FFFFFF",
-  "shade": "#E9E3F0",
+  "shade": "#F1ECF6",
   "tex": "paint.png",
   "night": 0
  },
@@ -72,28 +72,28 @@
  "M_print_canteen": {
   "kind": "opaque",
   "color": "#FFFFFF",
-  "shade": "#D8D0EC",
+  "shade": "#E8E2F4",
   "tex": "prt_canteen.png",
   "night": 0
  },
  "M_print_gym": {
   "kind": "opaque",
   "color": "#FFFFFF",
-  "shade": "#D8D0EC",
+  "shade": "#E8E2F4",
   "tex": "prt_gym.png",
   "night": 0
  },
  "M_print_music": {
   "kind": "opaque",
   "color": "#FFFFFF",
-  "shade": "#D8D0EC",
+  "shade": "#E8E2F4",
   "tex": "prt_music.png",
   "night": 0
  },
  "M_print_ai": {
   "kind": "opaque",
   "color": "#FFFFFF",
-  "shade": "#D8D0EC",
+  "shade": "#E8E2F4",
   "tex": "prt_ai.png",
   "night": 0
  },

@@ -17,8 +17,8 @@ def cable(pts, r=.008, m='ink', n=5, k=5): return tube(curve(pts, k), r, n, m)
 def sag(a, b, drop, k=7): a, b = np.array(a, float), np.array(b, float); t = np.linspace(0, 1, k)[:, None]; p = a + (b - a) * t; p[:, 2] -= drop * 4 * (t * (1 - t))[:, 0]; return p
 
 # ---------- 餐桌、餐具 ----------
-def long_table(L=2.6, W=.8, H=.72, top='tr:oak', leg='slate'):
-    o = [prism(rrect(W, L, .07, 2), .038, top, .009).at(z=H - .038)]
+def long_table(L=2.6, W=.8, H=.72, top='tr:whitew', leg='slate'):
+    o = [prism(rrect(W, L, .07, 2), .038, 'tr:oak', .009, cap=top).at(z=H - .038)]
     for y in (-L / 2 + .4, L / 2 - .4): o += [beam((-.32, y, .0175), (.32, y, .0175), .075, .035, leg, caps=True), beam((-.17, y, .03), (-.21, y, H - .038), .045, .06, leg), beam((.17, y, .03), (.21, y, H - .038), .045, .06, leg), beam((-.3, y, H - .055), (.3, y, H - .055), .06, .034, leg, caps=True)]
     return cat(o + [beam((0, -L / 2 + .4, H - .087), (0, L / 2 - .4, H - .087), .05, .035, leg)])
 def bench(L=2.4, H=.44, seat='tr:oak', leg='slate', W=.32):
@@ -100,7 +100,7 @@ def _slat(w, z, c):
     p = np.array([[(-w/2, -c, z + c * .75), (w/2, -c, z + c * .75), (w/2, c, z - c * .75)], [(-w/2, -c, z + c * .75), (w/2, c, z - c * .75), (-w/2, c, z - c * .75)]]); p = np.concatenate([p, p[:, ::-1]]); n = np.array([[(0, .6, .8)] * 3] * 2 + [[(0, -.6, -.8)] * 3] * 2); t = np.array([[.95] * 3] * 2 + [[.55] * 3] * 2); return p, n, uvof('white', t, t, 1, 1, t)
 def door_frame(w, h, m='tr:honey', dep=.24, bw=.09):
     """门套：两边立框和上槛，包住墙厚。原点在门槛中点。"""
-    return cat([box(bw, dep + .06, h + bw, m, .008).at(s * (w + bw) / 2, 0, 0) for s in (-1, 1)] + [box(w, dep + .06, bw, m, .008, True).at(0, 0, h), box(w, dep, .012, 'silver', .004)])
+    return cat([box(bw, dep + .06, h + bw, m, .008).at(s * (w + bw) / 2, 0, 0) for s in (-1, 1)] + [box(w, dep + .06, bw, m, .008, True).at(0, 0, h), box(w, dep, .012, 'silver', .004)]).hung()
 def slide_door(w=1.24, h=2.08, m='tr:honey', panel='tr:whitew', glassz=(1.1, 1.85), handle=-1, sign=None):
     """推拉门扇：外框、上半玻璃、下半嵌板、凹拉手，两面都建。"""
     t = .04; st = .1; z0, z1 = glassz; o = [box(st, t, h, m, .006, True).at(s * (w - st) / 2) for s in (-1, 1)] + [box(w - 2 * st, t, zz, m, .006, True).at(0, 0, z) for z, zz in ((0, .16), (z0 - .1, .1), (z1, h - z1))]

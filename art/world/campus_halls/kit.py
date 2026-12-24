@@ -14,17 +14,17 @@ MATS = {
     'M_paint': dict(kind='opaque', color='#FFFFFF', shade='#DAD3EA', tex='paint.png', night=0),
     'M_trim': dict(kind='opaque', color='#FFFFFF', shade='#D8C8DA', tex='trim.png', night=0),
     'M_cloth': dict(kind='opaque', color='#FFFFFF', shade='#E9DFF2', tex='paint.png', night=0),
-    'M_wall': dict(kind='opaque', color='#FFFFFF', shade='#E9E3F0', tex='paint.png', night=0),
+    'M_wall': dict(kind='opaque', color='#FFFFFF', shade='#F1ECF6', tex='paint.png', night=0),
     'M_ceilw': dict(kind='opaque', color='#FFFFFF', shade='#EDE2E6', tex='trim.png', night=0),
     'M_floor_tile': dict(kind='ground', color='#FFFFFF', shade='#C6BBDD', tex='floor_tile.png', night=0),
     'M_floor_oak': dict(kind='ground', color='#FFFFFF', shade='#C6B2CF', tex='floor_oak.png', night=0),
     'M_floor_gym': dict(kind='ground', color='#FFFFFF', shade='#C6B2CF', tex='floor_gym.png', night=0),
     'M_floor_music': dict(kind='ground', color='#FFFFFF', shade='#C6B2CF', tex='floor_music.png', night=0),
     'M_floor_ai': dict(kind='ground', color='#FFFFFF', shade='#C6BBDD', tex='floor_ai.png', night=0),
-    'M_print_canteen': dict(kind='opaque', color='#FFFFFF', shade='#D8D0EC', tex='prt_canteen.png', night=0),
-    'M_print_gym': dict(kind='opaque', color='#FFFFFF', shade='#D8D0EC', tex='prt_gym.png', night=0),
-    'M_print_music': dict(kind='opaque', color='#FFFFFF', shade='#D8D0EC', tex='prt_music.png', night=0),
-    'M_print_ai': dict(kind='opaque', color='#FFFFFF', shade='#D8D0EC', tex='prt_ai.png', night=0),
+    'M_print_canteen': dict(kind='opaque', color='#FFFFFF', shade='#E8E2F4', tex='prt_canteen.png', night=0),
+    'M_print_gym': dict(kind='opaque', color='#FFFFFF', shade='#E8E2F4', tex='prt_gym.png', night=0),
+    'M_print_music': dict(kind='opaque', color='#FFFFFF', shade='#E8E2F4', tex='prt_music.png', night=0),
+    'M_print_ai': dict(kind='opaque', color='#FFFFFF', shade='#E8E2F4', tex='prt_ai.png', night=0),
     'M_sign': dict(kind='sign', color='#FFFFFF', shade='#F4EEFA', tex='signs.png', night=1.6),
     'M_lamp': dict(kind='lamp', color='#FFFFFF', shade='#FFF6E6', tex='paint.png', night=2.4),
     'M_glass': dict(kind='glass', color='#F2FAFF', shade='#DDE6F6', tex='paint.png', night=0, alpha=.2),
@@ -35,7 +35,7 @@ MATS = {
 }
 MID = {n: i for i, n in enumerate(MATS)}; MNAME = list(MATS)
 NOAO = {MID[n] for n in ('M_sign', 'M_lamp', 'M_glass', 'M_haze', 'M_beam', 'M_back')}
-SOFT = {MID[n]: v for n, v in dict(M_cloth=.4, M_wall=.78, M_ceilw=.55, M_print_canteen=.3, M_print_gym=.3, M_print_music=.3, M_print_ai=.3).items()}  # 大张的画和透光的布，遮蔽减弱
+SOFT = {MID[n]: v for n, v in dict(M_cloth=.4, M_wall=.66, M_ceilw=.55, M_print_canteen=.3, M_print_gym=.3, M_print_music=.3, M_print_ai=.3).items()}  # 大张的画和透光的布，遮蔽减弱
 NOOCC = {MID[n] for n in ('M_glass', 'M_haze', 'M_beam', 'M_back', 'M_cut')}
 FLOORS = {'tile': ('M_floor_tile', 4.8), 'oak': ('M_floor_oak', 3.6), 'gym': ('M_floor_gym', 4.0), 'music': ('M_floor_music', 3.6), 'ai': ('M_floor_ai', 4.0)}
 
@@ -293,7 +293,9 @@ def quad(w, h, m, t0=0., t1=1.):
 def flat(w, d, m, t=1.): x, y = w / 2, d / 2; return _q([[(-x, -y, 0), (x, -y, 0), (x, y, 0), (-x, y, 0)]], [[(0, 0, 1)] * 4], [uvof(m, [0, w, w, 0], [0, 0, d, d], w, d, t)], U(m).mat)
 def quad4(p, m, two=False, t=(.2, .2, .9, .9)):
     """任意四点一片，从正面看逆时针。"""
-    p = np.asarray(p, float); n = np.cross(p[1] - p[0], p[3] - p[0]); n /= np.linalg.norm(n); w, h = np.linalg.norm(p[1] - p[0]), np.linalg.norm(p[3] - p[0]); s = _q([p], [[n] * 4], [uvof(m, [0, w, w, 0], [0, 0, h, h], w, h, t)], U(m).mat); return s.two() if two else s
+    p = np.asarray(p, float); n = np.cross(p[1] - p[0], p[3] - p[0]); n /= np.linalg.norm(n); w, h = np.linalg.norm(p[1] - p[0]), np.linalg.norm(p[3] - p[0]); a, b = [0, w, w, 0], [0, 0, h, h]
+    if U(m).kind == 'tr': e = (p[1] - p[0]) / w; a, b = (p - p[0]) @ e, (p - p[0]) @ np.cross(n, e); h = b.max()  # 条纹按平面坐标铺，梯形面上也是直的
+    s = _q([p], [[n] * 4], [uvof(m, a, b, w, h, t)], U(m).mat); return s.two() if two else s
 def card(m, w, h=None, th=.005, edge='white'):
     """贴在墙上的纸或薄板：正面一张图，四边有厚度，背面贴墙不建。原点在底边中心、墙面上。"""
     h = h or w * aspect(m); s = box(w, th, h, edge, 0, True, fm={'f': m, 'k': None}); return s.at(0, -th / 2, 0)
@@ -441,11 +443,12 @@ class Room:
         def tree(L): T = np.concatenate(L); return BVHTree.FromPolygons(T.reshape(-1, 3).tolist(), np.arange(len(T) * 3).reshape(-1, 3).tolist(), all_triangles=True)
         casts = [tree([o.p[solid[n]] for n, o in W.items()]).ray_cast, tree([o.p[solid[n] & (cls[n] != 2)] for n, o in W.items() if n[:2] != 'A_']).ray_cast, tree([o.p[solid[n] & ((cls[n] == 1) | (cls[n] == 3))] for n, o in W.items()]).ray_cast]  # 全部｜不含挂件和活动件｜只有墙地顶
         for o in objs.values(): o.b = np.where(o.b >= 0, o.b % 10, o.b)
+        def buried(q, ds): return sum(h[3] is not None and h[1][0] * d[0] + h[1][1] * d[1] + h[1][2] * d[2] > 0 for d, h in ((d, casts[0](q, d, D)) for d in ds)) > .3 * rays  # 三成以上的光线先打到反面
         i = np.arange(rays) + .5; ph = math.pi * (1 + 5 ** .5) * i; rr = np.sqrt(i / rays); dirs = np.stack([rr * np.cos(ph), rr * np.sin(ph), np.sqrt(1 - rr ** 2)], 1); s.ao = {}; tot = 0
         for n, o in W.items():
             use = ~np.isin(o.m, list(NOAO)); R = np.ones(o.p.shape[:2]); 
             if use.any():
-                p = o.p[use]; nn = o.n[use]; ce = p.mean(1, keepdims=True) - p; ln = np.linalg.norm(ce, axis=-1, keepdims=True); q = p + ce / np.maximum(ln, 1e-9) * np.minimum(ln * .3, .02) + nn * .008; wl = np.repeat(np.where(cls[n][use] == 3, 2, cls[n][use] == 1), 3); key = np.c_[np.round(np.concatenate([p, nn * 2], -1).reshape(-1, 6) * 200).astype(np.int64), wl]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1); cnt = np.bincount(inv); Q = np.stack([np.bincount(inv, q.reshape(-1, 3)[:, a]) / cnt for a in range(3)], 1); N = nn.reshape(-1, 3)[first]; C = [(((casts[0], 1.),), ((casts[2], .6), (casts[1], .4)), ((casts[1], 1.),))[int(v)] for v in wl[first]]; val = np.empty(len(Q)); tot += len(Q); cache = {}
+                p = o.p[use]; nn = o.n[use]; ce = p.mean(1, keepdims=True) - p; ln = np.linalg.norm(ce, axis=-1, keepdims=True); q = p + ce / np.maximum(ln, 1e-9) * np.minimum(ln * .3, .02) + nn * .008; wl = np.repeat(np.where(cls[n][use] == 3, 2, cls[n][use] == 1), 3); key = np.c_[np.round(np.concatenate([p, nn * 2], -1).reshape(-1, 6) * 200).astype(np.int64), wl]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1); cnt = np.bincount(inv); Q = np.stack([np.bincount(inv, q.reshape(-1, 3)[:, a]) / cnt for a in range(3)], 1); N = nn.reshape(-1, 3)[first]; P1 = p.reshape(-1, 3)[first]; E = np.stack([np.bincount(inv, np.broadcast_to(ce, p.shape).reshape(-1, 3)[:, a]) / cnt for a in range(3)], 1); C = [(((casts[0], 1.),), ((casts[2], .6), (casts[1], .4)), ((casts[1], 1.),))[int(v)] for v in wl[first]]; val = np.empty(len(Q)); tot += len(Q); cache = {}
                 for a in range(len(Q)):
                     nv = N[a]; kk = (round(nv[0], 2), round(nv[1], 2), round(nv[2], 2)); ds = cache.get(kk)
                     if ds is None: up_ = np.array([0, 0, 1.]) if abs(nv[2]) < .9 else np.array([1., 0, 0]); t = np.cross(up_, nv); t /= np.linalg.norm(t); bt = np.cross(nv, t); ds = cache[kk] = [tuple(v) for v in (dirs[:, :1] * t + dirs[:, 1:2] * bt + dirs[:, 2:] * nv).tolist()]
@@ -456,6 +459,10 @@ class Room:
                             h = cast(o3, d, D)[3]
                             if h is not None: acc += 1 - h / D
                         val[a] += acc * wt
+                    if C[a][0][0] is casts[0] and val[a] > .3 * rays and buried(o3, ds):  # 顶点埋在别的东西里（柱脚、柱顶）：往面中间挪，在露出来的地方取样
+                        for f in (.3, .6):
+                            o4 = tuple((P1[a] + E[a] * f + nv * .008).tolist())
+                            if not buried(o4, ds): val[a] = min(val[a], sum(1 - h / D for h in (casts[0](o4, d, D)[3] for d in ds) if h is not None)); break
                 R[use] = np.clip(1 - k * val / rays, low, 1)[inv].reshape(-1, 3)
             for mm, k_ in SOFT.items(): q = o.m == mm; R[q] = 1 - (1 - R[q]) * k_
             s.ao[n] = flip_quads(objs[n], R)
