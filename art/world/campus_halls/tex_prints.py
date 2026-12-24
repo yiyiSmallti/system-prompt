@@ -350,7 +350,7 @@ def _(c):
 def _(c):
     c.rect(0, 0, 200, 284, 'yellow'); c.ell(100, 142, 64, 26, fill='red'); c.rect(36, 142, 164, 188, 'red'); c.ell(100, 188, 64, 26, fill='red'); c.ell(100, 142, 60, 23, fill='white'); [c.line([(40 + i * 24, 152 + 8 * (i % 2)), (52 + i * 24, 196)], 'white', 2.5) for i in range(5)]
     for a, b in (((40, 96), (92, 140)), ((160, 96), (108, 140))): c.line([a, b], 'umber', 6); c.ell(*b, 6, fill='honey')
-    c.text(100, 44, '急招鼓手', 44, 'ink', 'y'); c.text(100, 76, '会数到四就行', 18, 'red', 'b'); c.text(100, 240, '有红茶，有蛋糕。', 17, 'ink', 'b'); c.text(100, 264, '轻音部（特别楼 2 层）', 13, 'umber', 'b')
+    c.text(100, 44, '急招鼓手', 44, 'ink', 'y'); c.text(100, 76, '会数到四就行', 18, 'red', 'b'); c.text(100, 240, '有红茶，有蛋糕。', 17, 'ink', 'b'); c.text(100, 264, '轻音部（社团楼 1 层）', 13, 'umber', 'b')
 @it('prt_music', 'po1', 200, 284)
 def _(c): c.rect(0, 0, 200, 284, 'teal'); [c.ell(100, 150, 88 - i * 14, fill=q) for i, q in enumerate(('ink', 'coral', 'cream', 'amber', 'ink', 'cream'))]; c.text(100, 38, 'SLOW WAVE', 28, 'cream', 'b', maxw=180); c.text(100, 264, '1998 — 巡回纪念', 14, 'cream', 'b')
 @it('prt_music', 'po2', 200, 284)
@@ -451,7 +451,7 @@ def _(c):
 @it('prt_ai', 'join', 200, 284)
 def _(c):
     c.rect(0, 0, 200, 284, '#12302A'); [c.line([(0, i * 14), (200, i * 14)], '#173B33', 1) for i in range(21)]; c.text(18, 40, '> 招新', 38, 'ledg', 'b', 'lm'); c.rect(148, 24, 166, 56, 'ledg'); [c.text(18, 98 + i * 30, t, 18, 'white', 'b', 'lm') for i, t in enumerate(('不需要天赋。', '会重启就行。', '会等就更好了。'))]
-    c.rect(18, 198, 182, 232, 'green', r=6); c.text(100, 215, '电脑部', 22, '#12302A', 'b', sp=6); c.text(100, 258, '特别楼 2 层 · 有泡面', 13, 'mint', 'b')
+    c.rect(18, 198, 182, 232, 'green', r=6); c.text(100, 215, '电脑部', 22, '#12302A', 'b', sp=6); c.text(100, 258, '社团楼 2 层 · 有泡面', 13, 'mint', 'b')
 @it('prt_ai', 'memo', 200, 270)
 def _(c):
     c.rect(0, 0, 200, 270, 'white'); c.rect(0, 0, 200, 8, 'purple'); c.text(100, 32, '社团经费申请单', 20, 'ink', 's'); [c.text(16, 66 + i * 26, t, 14.5, 'ink', 'k', 'lm') for i, t in enumerate(('社团：电脑部', '用途：显卡 × 1', '理由：小潜想变聪明'))]; c.line([(14, 142), (186, 142)], 'silver', 1.5)
