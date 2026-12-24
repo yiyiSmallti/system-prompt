@@ -133,11 +133,12 @@ def tube(m, P, R, strip, sides, G, A, wraps=1, stretch=1.5, u0=0., tip=True, sha
     N = unit(N)
     if base_axis is not None:
         q, d = base_axis
-        for i, k in ((0, .85), (1, .35)):
+        for i, k in ((1, .85), (2, .35)):       # 0 是埋在芯里的尖
             v = ring[i] - q
             g = N[i]
             b = unit(g * (1 - k) + unit(v - (v @ d)[:, None] * d) * k)
-            N[i] = np.where((b * g).sum(1)[:, None] < .35, unit(g * .75 + b * .25), b)      # 拧过头的少掺一点，别翻到背面
+            bad = ((b * g).sum(1) < .35) | ((b * N[0]).sum(1) < .1)
+            N[i] = np.where(bad[:, None], unit(g * .75 + b * .25), b)      # 拧过头的少掺一点，别翻到背面
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]
     if u_per_m is None:
         rr = max(float(np.mean(R[:max(2, n // 2)])), .008)
@@ -373,14 +374,15 @@ class Bones:
             d = unit(np.gradient(pr['P'], axis=0))[k]
             dist = np.linalg.norm(P - q, axis=1)
             L = dist[-1]
-            # 切掉埋在母枝里的一段，再重采样
-            cut = np.interp(rp * .55, dist, np.linspace(0, 1, len(P)))
-            tt = np.linspace(cut, 1, max(3, int(round(len(P) * step))))
+            # 根部从母枝芯里的一个尖开始，再接加粗的那圈：两根枝夹角小的时候也没有口子露在外面、看穿到后面
+            core, cut = np.interp([rp * .15, rp * .55], dist, np.linspace(0, 1, len(P)))
+            tt = np.r_[core, np.linspace(cut, 1, max(3, int(round(len(P) * step)) - 1))]
             f0 = np.linspace(0, 1, len(P))
             P2 = np.c_[tuple(np.interp(tt, f0, P[:, c]) for c in range(3))]
             R2 = np.interp(tt, f0, R)
             s_ = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P2, axis=0), axis=1))]
-            R2 = R2 * (1 + .50 * np.exp(-s_ / max(R2[0] * 1.6, .02)))
+            R2 = R2 * (1 + .50 * np.exp(-(s_ - s_[1]) / max(R2[1] * 1.6, .02)))
+            R2[0] = min(rp, R2[1]) * .15
             sd = sides(R[0])
             tube(m, P2, R2, strip, sd, G, crown.bark_ao, stretch=1.3 + 1.5 * (1 - min(1, R[0] / .1)), u0=rng.random(), base_axis=(q, d))
 
