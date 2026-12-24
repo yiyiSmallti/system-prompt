@@ -101,10 +101,28 @@ class Baked:
     pass
 
 
+def _area(V, f):
+    a = b = c = 0.0
+    x0, y0, z0 = V[f[0]]
+    for i in range(1, len(f) - 1):
+        p, q = V[f[i]], V[f[i + 1]]
+        ux, uy, uz, vx, vy, vz = p[0] - x0, p[1] - y0, p[2] - z0, q[0] - x0, q[1] - y0, q[2] - z0
+        a += uy * vz - uz * vy
+        b += uz * vx - ux * vz
+        c += ux * vy - uy * vx
+    return math.sqrt(a * a + b * b + c * c) / 2
+
+
 def bake_obj(o):
     r = Baked()
     r.name, r.pivot = o.name, o.pivot
     r.V = np.array(o.v, float)
+    # 去掉没有面积的面
+    ok = [i for i, f in enumerate(o.f) if len(set(f)) > 2 and _area(o.v, f) > 1e-9]
+    if len(ok) < len(o.f):
+        for k in ('f', 'uv', 'cell', 'mat', 'cr', 'rnd', 'part', 'big', 'lit'):
+            q = getattr(o, k)
+            setattr(o, k, [q[i] for i in ok])
     r.FN, r.CN, r.area, st = corner_normals(r.V, o.f, o.cr)
     r.T, r.own = triangulate(r.V, o.f, st)
     r.cv = np.fromiter((i for f in o.f for i in f), np.int64)
@@ -118,6 +136,7 @@ def bake_obj(o):
     r.rnd = np.array(o.rnd)
     r.part = np.array(o.part)
     r.big = np.array(o.big, bool)
+    r.lit = np.array(o.lit, float)
     r.sw = np.array(o.sw)
     r.cf = np.repeat(np.arange(len(o.f)), [len(f) for f in o.f])
     return r
@@ -140,7 +159,7 @@ def _tree(V, T):
     return BVHTree.FromPolygons(V.tolist(), T.tolist(), all_triangles=True)
 
 
-def bake_ao(objs, dist=.80, rays=26, lo=.58, gain=.92, off=.022, big=.75):
+def bake_ao(objs, dist=.80, rays=26, lo=.58, gain=.92, wall=.78, wdist=.58, off=.022, big=.75):
     """逐角 AO。墙、地、顶只被大件（最长边超过 big 米）遮，免得挂件在墙上留下一团团脏影。"""
     V, T, B, base = [], [], [], 0
     for r in objs:
@@ -195,13 +214,14 @@ def bake_ao(objs, dist=.80, rays=26, lo=.58, gain=.92, off=.022, big=.75):
             cast = coarse.ray_cast if Bl[i] else full.ray_cast
             oc = 0.0
             p = Pl[i]
+            far = wdist if Bl[i] else dist
             for d in Wl[i]:
-                h = cast(p, d, dist)[3]
+                h = cast(p, d, far)[3]
                 if h is not None:
-                    oc += 1 - h / dist
+                    oc += 1 - h / far
             res[i] = oc / rays
-        a = np.clip(1 - gain * res, lo, 1)
-        r.ao = a[inv]
+        a = np.clip(1 - np.where(uq[:, 4] > 0, wall, gain) * res, lo, 1)
+        r.ao = 1 - (1 - a[inv]) * (1 - r.lit[r.cf])
         glow = np.array([paint.MATS[n]['kind'] in ('sign', 'lamp') for n in r.names], bool)
         fm = np.zeros(len(r.FN), np.int64)
         fm[r.own] = r.M

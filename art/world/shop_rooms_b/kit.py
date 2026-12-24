@@ -345,8 +345,9 @@ def tube(pts, r, seg=8, caps=True, closed=False, up=None, flat=1.0, crease=60):
                  ((j + 1) / seg, ln[i + 1] / tot, (j + 1) / seg * TAU * rm, ln[i + 1]), (j / seg, ln[i + 1] / tot, j / seg * TAU * rm, ln[i + 1])]
             g.face([g.p(*e) for e in q], c, 'side', 'cl')
     if caps and not closed:
-        for i, rev in ((0, True), (n - 1, False)):
-            if rr[i] < 1e-4:
+        c0, c1 = caps if isinstance(caps, tuple) else (True, True)
+        for i, rev, on in ((0, True, c0), (n - 1, False, c1)):
+            if rr[i] < 1e-4 or not on:
                 continue
             ids = [g.p(*pt(i, j)) for j in range(seg)]
             cor = [(.5 + .5 * math.cos(TAU * j / seg), .5 + .5 * math.sin(TAU * j / seg), rr[i] * math.cos(TAU * j / seg), rr[i] * math.sin(TAU * j / seg)) for j in range(seg)]
@@ -583,6 +584,25 @@ def sheet(fn, nu, nv, two=False, crease=70, tag='f'):
     return g
 
 
+def rpanel(w, h, r, nx=8, nz=6):
+    """圆角背板，切成格子承接 AO。底边中点在原点，正面朝 -Y。"""
+    k = 3
+    zs = [r * (1 - math.cos(math.pi / 2 * i / k)) for i in range(k + 1)]
+    zs = zs + [lerp(r, h - r, i / nz) for i in range(1, nz)] + [h - z for z in zs[::-1]]
+    g = G()
+    g.dim = (w, .01, h)
+    row = []
+    for z in zs:
+        d = max(0.0, r - min(z, h - z))
+        hw = w / 2 - (r - math.sqrt(max(0.0, r * r - d * d)))
+        row.append([(lerp(-hw, hw, i / nx), z) for i in range(nx + 1)])
+    for j in range(len(row) - 1):
+        for i in range(nx):
+            q = [row[j][i], row[j][i + 1], row[j + 1][i + 1], row[j + 1][i]]
+            g.face([g.p(x, 0, z) for x, z in q], [(x / w + .5, z / h, x, z) for x, z in q], 'f', 'xz')
+    return g
+
+
 def card(w, h, two=False):
     """贴片：正面朝 -Y，原点在底边中点。"""
     return sheet(lambda u, v: ((u - .5) * w, 0, v * h), 1, 1, two)
@@ -621,7 +641,7 @@ def smooth_path(pts, n=6):
 _FT = {}
 
 
-def text3d(s, fontfile, size, depth, bev=0.0, num=0, steps=3, gap=0.0, crease=40):
+def text3d(s, fontfile, size, depth, bev=0.0, num=0, steps=3, gap=0.0, crease=40, tol=.010):
     """把字的轮廓拉成立体字，正面朝 -Y，整串居中，底边在 z=0。size 是字高（米）。"""
     from fontTools.ttLib import TTFont
     from fontTools.pens.recordingPen import DecomposingRecordingPen
@@ -639,7 +659,7 @@ def text3d(s, fontfile, size, depth, bev=0.0, num=0, steps=3, gap=0.0, crease=40
     parts = []
     for ch in s:
         if ch == ' ':
-            x += size * .3
+            x += size * .3 + gap
             continue
         name = cm[ord(ch)]
         pen = DecomposingRecordingPen(gs)
@@ -676,9 +696,9 @@ def text3d(s, fontfile, size, depth, bev=0.0, num=0, steps=3, gap=0.0, crease=40
             q = []
             for p in c:
                 p = (x + p[0] * k, p[1] * k)
-                if not q or math.dist(p, q[-1]) > size * .004:
+                if not q or math.dist(p, q[-1]) > size * tol:
                     q.append(p)
-            if len(q) > 2 and math.dist(q[0], q[-1]) < size * .004:
+            if len(q) > 2 and math.dist(q[0], q[-1]) < size * tol:
                 q.pop()
             if len(q) > 2:
                 polys.append(q)
@@ -828,6 +848,7 @@ class Obj:
         s.rnd = []
         s.part = []
         s.big = []
+        s.lit = []
 
 
 class Builder:
@@ -838,6 +859,7 @@ class Builder:
         s.rng = random.Random(seed)
         s.parts = []
         s.free = False
+        s.lit = 0.0
         s.label = 'room'
 
     def obj(s, name, pivot=(0, 0, 0)):
@@ -875,6 +897,15 @@ class Builder:
             yield s
         finally:
             s.free = old
+
+    @contextlib.contextmanager
+    def bright(s, k=.55):
+        """有陈列灯照着的格子：角落的暗部按比例收浅。"""
+        old, s.lit = s.lit, k
+        try:
+            yield s
+        finally:
+            s.lit = old
 
     def w(s, x, y, z):
         return s.m @ Vector((x, y, z))
@@ -932,6 +963,7 @@ class Builder:
             o.rnd.append(r)
             o.part.append(part)
             o.big.append(g.big)
+            o.lit.append(s.lit)
         return m
 
 
@@ -1013,7 +1045,9 @@ def wall(p0, p1, z0, z1, holes=(), step=.5):
     L = d.length
     d.normalize()
     g.dim = (L, .01, .01)
-    S = _cuts(0, L, step, [e for h in holes for e in h[:2]])
+    # 墙角附近加两道线，暗部收在角上，不会拖成一大片
+    edge = [e for e in (.13, .36, L - .36, L - .13) if L > 1.6]
+    S = _cuts(0, L, step, [e for h in holes for e in h[:2]] + edge)
     Z = _cuts(z0, z1, step, [e for h in holes for e in h[2:4]])
     for i in range(len(S) - 1):
         for j in range(len(Z) - 1):

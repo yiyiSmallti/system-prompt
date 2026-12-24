@@ -334,8 +334,8 @@ class Canvas:
         s.vgrad(x0 + lw * .6, y0, x1 - lw * .6, y1 - lw, tone(fill, hi * .45), fill, max(0, r - lw * .3))
         s.line([(x0 + r + lw, y0 + lw * .6), (x1 - r - lw, y0 + lw * .6)], al('#FFFFFF', .5), lw * .8)
 
-    def out(s):
-        return s.im.resize((int(s.w), int(s.h)), Image.LANCZOS)
+    def out(s, size=None):
+        return s.im.resize(size or (int(s.w), int(s.h)), Image.LANCZOS)
 
 
 # ------------------------------------------------------------------ 图集
@@ -345,12 +345,13 @@ class Atlas:
         s.tex, s.mat, s.w, s.h, s.alpha, s.ss, s.pad = tex, mat, w, h or w, alpha, ss, pad
         s.cells = {}
 
-    def cell(s, key, w, h, fn, ss=None, bg='#FFFFFF', mat=None):
+    def cell(s, key, w, h, fn, ss=None, bg='#FFFFFF', mat=None, zoom=1.0):
         """登记一格；fn(c) 拿到画布，坐标以成品像素计。重复的 key 直接复用。"""
         if key not in s.cells:
-            c = Cell(s, key, int(w), int(h), fn, mat)
+            c = Cell(s, key, int(round(w * zoom)), int(round(h * zoom)), fn, mat)
             c.bg = bg
             c.ss = ss or s.ss
+            c.logical = (int(w), int(h))
             s.cells[key] = c
         return s.cells[key]
 
@@ -368,7 +369,7 @@ class Atlas:
                 c.vgrad(c.w * .34, 0, c.w * .68, c.h, tone(edge, .02), mix(edge, color, .35))
                 c.vgrad(c.w * .68, 0, c.w, c.h, cool(color, .3), cool(color, .42))
             c = Sw(s, key, 42, 40, fn, mat)
-            c.bg, c.ss = color, 1
+            c.bg, c.ss, c.logical = color, 1, (42, 40)
             s.cells[key] = c
         c = s.cells[key]
         return c.on(mat) if mat else c
@@ -428,9 +429,10 @@ class Atlas:
     def render(s, path, save=True):
         im = Image.new('RGBA' if s.alpha else 'RGB', (s.w, s.h), (128, 128, 128, 0) if s.alpha else (200, 196, 204))
         for c in s.cells.values():
-            cv = Canvas(c.w, c.h, c.bg, c.ss, s.alpha)
+            lw, lh = c.logical
+            cv = Canvas(lw, lh, c.bg, c.ss, s.alpha)
             c.fn(cv)
-            t = cv.out()
+            t = cv.out((c.w, c.h))
             x, y, w, h = c.rect
             p = s.pad
             a = np.pad(np.asarray(t), ((p, p), (p, p), (0, 0)), 'edge')
@@ -612,12 +614,12 @@ def tex_plaster(n=512, seed=11, a=.05, ss=2):
     rg = random.Random(seed)
     c = Canvas(n, n, '#FBF9F6', ss)
     for i in range(150):
-        x, y, L, w = rg.uniform(0, n), rg.uniform(0, n), rg.uniform(60, 220), rg.uniform(8, 26)
-        an = rg.uniform(-.5, .5)
+        x, y, L, w = rg.uniform(0, n), rg.uniform(0, n), rg.uniform(50, 150), rg.uniform(14, 40)
+        an = rg.uniform(0, 3.14)
         pts = [(x + L * t / 8 * math.cos(an), y + L * t / 8 * math.sin(an) + 5 * math.sin(t)) for t in range(9)]
-        col = al(rg.choice(['#FFFFFF', '#F4F0EC', '#F8F4F0']), rg.uniform(.12, .36))
+        col = al(rg.choice(['#FFFFFF', '#F6F2EE', '#F9F6F2']), rg.uniform(.10, .26))
         c.tiled(lambda: c.stroke(pts, w * .3, w * .2, col, w))
-    im = c.im.filter(ImageFilter.GaussianBlur(3 * ss))
+    im = c.im.filter(ImageFilter.GaussianBlur(5 * ss))
     c.im.paste(im)
     return c.out()
 

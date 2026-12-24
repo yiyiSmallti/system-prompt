@@ -196,7 +196,7 @@ def outside(K, x0, x1, H, pave, tint=None, depth=4.6, porch=None, u=(0, 1)):
         return (-w * cos(an), depth * max(.001, sin(an)) ** .8 * max(k, .02), z)
     with b.loose():
         with b.at((a + c) / 2, -.1, 0, face=0, name='窗外'):
-            b.put(sheet(dome, 20, 9), _Full(tint or 'M_Sky', *u))
+            b.put(sheet(dome, 16, 7), _Full(tint or 'M_Sky', *u))
         g = G()
         n = 20
         P = [(-w * cos(pi * i / n), depth * sin(pi * i / n) ** .8 if 0 < i < n else 0) for i in range(n + 1)]
