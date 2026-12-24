@@ -1183,7 +1183,7 @@ def toy(W, nf):
                 k.lathe(0, 0, [(.1, -.02), (.1, .03)], 'c:charcoal', 9, 't')
     k.cyl(1.45, -.18, 4.8, 5.02, .07, 'c:charcoal', 8, .1)
     k.box(1.0, -.36, 4.28, 5.0, 0, 4.33, 'c:wood', 'flrtd')
-    stand(2.2, -1.25, (0, 1), 'stand', 'child')
+    stand(1.66, -.64, (0, 1), 'stand', 'child')
     return zt
 
 
@@ -1528,7 +1528,7 @@ def udon(W, nf):
         lantern(x, -.5, 2.12, .17, 'l:white', 'c:charcoal', .28, True)
     zt = upper(W, H1, nf, 'wood', 'pl:cream', 'c:brown', 'c:darkwood', 3, 1.3, 1.35, 1.35, ('cream', 'sheer'), .5, accent='c:brown', acs=.4)
     vsign('v_udon', .4, 4.5, 3.8, .24, .22, 'c:darkwood', 'l:amber')
-    stand(d + 1.4, -1.1, (0, -1), 'stand', 'adult')
+    stand(d + 1.4, -2.34, (0, -1), 'stand', 'adult')
     return zt
 
 
