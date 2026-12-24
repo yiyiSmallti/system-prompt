@@ -42,7 +42,7 @@ class Col:
     def cyl(s, x, y, r, z0, z1, n=8): s.prism([(x + r * math.cos(a), y + r * math.sin(a)) for a in np.arange(n) / n * math.tau + math.pi / n], z0, z1)
     def quad(s, *q): s.quads.append(q)
     @staticmethod
-    def boxgeo(g, x0, x1, y0, y1, z0, z1, bottom): box(g, x0, x1, y0, y1, z0, z1, bev=0, skip='' if bottom else 'b')
+    def boxgeo(g, x0, x1, y0, y1, z0, z1, bottom): box(g, x0, x1, y0, y1, z0, z1, bev=0, skip='' if bottom else 'bt' if z1 - z0 > 3.5 else 'b')
     def geo(s):
         g = Geo()
         for (ax, line, z0, z1, a, b), iv in sorted(s.runs.items()):
@@ -357,7 +357,7 @@ class World:
             if v['kind'] == 'stair' or k == (13, 9, 2): continue
             z = L * H; w = ''.join(q for q in 'WESN' if q in s.walls[k])
             if k in crack: s.put(crack_floor((c * 3 + r) % 5), cx(c), cy(r), z)
-            else: s.put(floor_plate(w, 2 if r in range(7, 13) and c in (9, 10) else 3), cx(c), cy(r), z)
+            else: s.put(floor_plate(w), cx(c), cy(r), z)
             s.col.floor[z].add((c, r))
             if s.ground(c, r) < z - .1: s.put(soffit(), cx(c), cy(r), z); s.col.quad((vx(c + 1), vy(r), z - .45), (vx(c), vy(r), z - .45), (vx(c), vy(r + 1), z - .45), (vx(c + 1), vy(r + 1), z - .45))
         for (c, r), h in TOWER.items():                                   # 塔顶
@@ -399,7 +399,7 @@ class World:
         s.put(part_, x, y, z, rot, **k)
         if isinstance(col, tuple): s.col.cbox(x, y, col[0], col[1], z, z + col[2], rot)
         elif col: s.col.cyl(x, y, col, z, z + 2.2, 8)
-    def client(s, x, y, z=0., rot=0, kind=None): k = kind or s.rs.choice('ab'); s.put(client(k), x, y, z, rot); s.col.cyl(x, y, .26, z, z + 1.7, 6) if k != 's' else None
+    def client(s, x, y, z=0., rot=0, kind=None): k = kind or s.rs.choice('ab'); s.put(client(k), x, y, z, rot); s.col.cbox(x, y, .46, .40, z, z + 1.7, rot) if k != 's' else None
     def switch(s, id_, x, y, z, rot, kind, scr='scr_ticket'):
         """开关：机器正面朝 rot；layout 里的 pos 是机器前 0.95 米的站位，model 是机器自己的位置。"""
         if kind == 'terminal': s.thing(terminal(scr), x, y, z, rot, (1.24, 1.04, 2.0))
@@ -473,7 +473,7 @@ class World:
         for x, y, r in ((-59.4, 11.6, 0), (-33.0, 24.9, 0), (-20.2, 41.6, 180), (64.0, 13.2, 270), (52.8, 41.4, 180)): s.thing(standee('p%d' % (1 + int(abs(x)) % 6)), x, y, 0, r, .5)
         for i in range(4): s.client(-52.0 + i * 1.25, 20.9 + .12 * (i % 2), 0, 90, 'abab'[i])
         for i in range(4): s.client(43.4 + i * 1.2, 1.9 + .1 * (i % 2), 0, 270, 'baab'[i])
-        for x, y, w, rot in ((-52.8, 21.7, 'way1', 0), (6.6 + 3.3, 13.2, 'way2', 0), (59.4, 39.6, 'way9', 0), (-6.6 - 3.3, 19.8, 'way1', 0)): s.put(hang_sign(w, 3.6, .1), x, y, 6.25)
+        for x, y, w, rot in ((-9.9, 13.2, 'way1', 0), (9.9, 13.2, 'way2', 0), (-9.9, 19.8, 'way1', 0), (-29.7, 26.4, 'way8', 0), (46.2, 29.7, 'way2', 90)): s.put(sign_gantry(w), x, y, 0, rot)
 
     # ================================================================ 二区
     def zone2(s):
@@ -490,7 +490,7 @@ class World:
         s.switch('ticket_d', -14.9 - .3, 70.6, 0, 0, 'terminal'); s.switch('lever_4', -11.7, 68.0, 0, 90, 'lever')
         # 后台、档案室
         s.switch('lever_5', 15.0, 61.2, 0, 90, 'lever'); s.spiral_()
-        for x, y in ((15.4, 71.0), (16.6, 71.0)): s.put(tube_run(((0, 0, 0), (0, 0, 7.0)), .28), x, y, 0); s.col.cyl(x, y, .34, 0, 7, 6)
+        for x, y in ((25.7, 71.9),): s.put(tube_run(((0, 0, 0), (0, 0, 7.0)), .30), x, y, 0, 90); s.col.cbox(x, y, .7, .7, 0, 7)
         s.thing(topiary('cone'), 19.4, 84.6, 0, 0, .75)
         # 上层：云桥的拉杆
         s.switch('bridge_1', 21.6, 49.5, H2, 90, 'lever'); s.switch('bridge_2', -64.4, 48.2, H2, 180, 'lever'); s.switch('bridge_3', cx(2), cy(9), H2, 0, 'plate'); s.beacon('beacon_upper', -20.0, 51.7, H2)
@@ -522,8 +522,8 @@ class World:
         s.lay['sounds'].append(dict(kind='river', pos=s.u(-46.2, 74, 4), radius=26))
 
     def canyon(s):
-        for x, y, z, rot, sc, it, pose in ((39.6, 57.0, -5.6, -60, 4.6, 'bell', 'waiter'), (36.8, 78.6, -5.4, -100, 4.0, 'slips', 'waiter')): s.put(arm(pose, it), x, y, z, rot, sc=sc)
-        for x, y, z, rot, sc, it in ((-38.6, 61.0, -6.0, -140, 4.4, 'cup'), (-55.6, 66.5, -7.0, -60, 3.6, 'star')): s.put(arm('waiter', it), x, y, z, rot, sc=sc)
+        for x, y, z, rot, sc, it, pose in ((39.6, 57.0, -5.6, -60, 4.6, 'bell', 'waiter'), (36.8, 78.6, -5.4, -100, 4.0, 'slips', 'waiter')): s.put(arm(pose, it, 420), x, y, z, rot, sc=sc)
+        for x, y, z, rot, sc, it in ((-38.6, 61.0, -6.0, -140, 4.4, 'cup'), (-55.6, 66.5, -7.0, -60, 3.6, 'star')): s.put(arm('waiter', it, 420), x, y, z, rot, sc=sc)
         s.thing(urn_g(.95), 47.6, 77.6, H, 0, .5)
 
     def piping(s):
@@ -590,15 +590,15 @@ class World:
             for i, yy in enumerate((y0, y0 + 4.5)): s.put(win_pier(h + 1.2), t * 3.75, yy, z)
             s.col.box(*sorted((t * (A - .02), t * 7.0)), y0 - .45, y0 + 4.9, z, z + 8)
         # 从塔身和看台里伸出来的手臂
-        for i, (a, r, h, sc, it) in enumerate(((-62, 3.0, 4.4, 1.8, 'slips'), (-14, 3.0, 5.4, 1.9, 'cup'), (40, 3.0, 4.6, 1.8, 'bell'), (104, 3.0, 5.2, 1.9, 'none_star'), (160, 3.0, 4.4, 1.8, 'slips'), (-122, 3.0, 5.6, 1.8, 'bell'), (-40, 2.2, 10.0, 2.0, 'none_star'), (75, 2.0, 9.6, 2.0, 'star'), (-155, 2.2, 9.8, 2.0, 'cup'))): q = math.radians(a); s.put(arm('offer', it), x + r * math.cos(q) + 1.3 * math.cos(q), y + r * math.sin(q) + 1.3 * math.sin(q), z + h, a, sc=sc)
-        for i, a in enumerate((-45, 15, 70, 112, 165, 225)): q = math.radians(a); s.put(arm('waiter', ('star', 'bell', 'slips', 'cup', 'none_star', 'bell')[i]), x + 17.6 * math.cos(q), y + 17.6 * math.sin(q), z + 9.6, a + 180, sc=3.0)
+        for i, (a, r, h, sc, it) in enumerate(((-62, 3.0, 4.4, 1.8, 'slips'), (-14, 3.0, 5.4, 1.9, 'cup'), (40, 3.0, 4.6, 1.8, 'bell'), (104, 3.0, 5.2, 1.9, 'none_star'), (160, 3.0, 4.4, 1.8, 'slips'), (-122, 3.0, 5.6, 1.8, 'bell'), (-40, 2.2, 10.0, 2.0, 'none_star'), (75, 2.0, 9.6, 2.0, 'star'), (-155, 2.2, 9.8, 2.0, 'cup'))): q = math.radians(a); s.put(arm('offer', it, 400), x + r * math.cos(q) + 1.3 * math.cos(q), y + r * math.sin(q) + 1.3 * math.sin(q), z + h, a, sc=sc)
+        for i, a in enumerate((-45, 15, 70, 112, 165, 225)): q = math.radians(a); s.put(arm('waiter', ('star', 'bell', 'slips', 'cup', 'none_star', 'bell')[i], 380), x + 17.6 * math.cos(q), y + 17.6 * math.sin(q), z + 9.6, a + 180, sc=3.0)
         s.put(slip_cloud(56, 13, 13, 9., 9, .5), x, y, z + 7.4); s.lay['boss'] = dict(pos=s.u(0, 108.6, z), yaw=180, radius=13); s.lay['lamps'] += [dict(pos=s.u(x + 9.5 * math.cos(q), y + 9.5 * math.sin(q), z + 5), color='#E9DFFF', range=14, kind='indoor') for q in np.arange(4) / 4 * math.tau + .78]
         for sx in (-1, 1):                                                  # 圆厅四角的空洞里竖起的手
-            for yy, sc, it in ((104.0, 4.6, 'bell' if sx < 0 else 'none_star'), (130.4, 4.2, 'cup' if sx < 0 else 'slips')): s.put(arm('waiter', it), sx * 17.6, yy, z - 2.0, -90 if yy < 110 else 90, sc=sc)
+            for yy, sc, it in ((104.0, 4.6, 'bell' if sx < 0 else 'none_star'), (130.4, 4.2, 'cup' if sx < 0 else 'slips')): s.put(arm('waiter', it, 380), sx * 17.6, yy, z - 2.0, -90 if yy < 110 else 90, sc=sc)
 
     # ================================================================ 云
     def clouds(s):
-        rs = random.Random(77); g = lambda v, lo=True: cloud(v % 5, 8 if lo else 9, 4 if lo else 5)
+        rs = random.Random(77); g = lambda v, lo=True: cloud(v % 5, 7 if lo else 9, 4 if lo else 5)
         sea = Geo(); q = 11.
         for x0, x1, y0, y1 in ((-P, P, vy(2), vy(7)), (vx(1), vx(5), vy(8), vy(12)), (vx(15), vx(17), vy(8), vy(13))):                         # 洞底的云面
             nx, ny = max(1, round((x1 - x0) / 6.6)), max(1, round((y1 - y0) / 6.6))

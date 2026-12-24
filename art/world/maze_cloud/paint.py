@@ -551,43 +551,47 @@ def props():
 def leaf():
     """白色花园：银紫叶、白玫瑰、紫藤；右侧几块带透明的叶丛。"""
     S = 1024; k = 2; rs = random.Random(9); A = Atlas(S, S, (200, 196, 220, 255), 'RGBA')
-    def leaves(d, w, h, n, cols, size, wrap=True, mask=None):
+    LIVE = ['#8A94B4', '#A3AFC8', '#BBC8D8', '#D2DDE5', '#E8EFF1']; DEAD = ['#5B556E', '#6F6982', '#857F95', '#9C96A8', '#B0AAB8']
+    def leaf_(d, x, y, r, a, c, w=0, h=0):
+        """一片叶：半边亮半边暗，中间一道叶脉。"""
+        L = [(-1, 0), (-.45, -.36), (.25, -.40), (1, 0)]; R = [(-1, 0), (-.45, .36), (.25, .40), (1, 0)]; ca, sa = math.cos(a), math.sin(a); up = ca > 0
+        for ox in ((-w, 0, w) if w else (0,)):
+            for oy in ((-h, 0, h) if h else (0,)):
+                if w and not (-r * 2 < x + ox < w + r * 2 and -r * 2 < y + oy < h + r * 2): continue
+                for side, k in ((L, 1.035 if up else .955), (R, .955 if up else 1.035)): d.polygon([(x + ox + (px * ca - py * sa) * r, y + oy + (px * sa + py * ca) * r) for px, py in side], fill=tuple(min(255, int(v * k)) for v in c) + (255,))
+    def clump(d, cx, cy, R, cols, size, n, w=0, h=0):
+        """一团叶：叶尖朝外往下披，左上亮、右下暗，先画边上的再画当中的。"""
         for i in range(n):
-            x, y = rs.uniform(0, w), rs.uniform(0, h); a = rs.uniform(0, math.tau); r = size * rs.uniform(.7, 1.3); c = rgb(cols[min(len(cols) - 1, int(i / n * len(cols)))]) + (255,)
-            if mask and not mask(x, y): continue
-            p = [(-1, 0), (-.35, -.42), (.35, -.36), (1, 0), (.35, .36), (-.35, .42)]; ca, sa = math.cos(a), math.sin(a)
-            for ox in ((-w, 0, w) if wrap else (0,)):
-                for oy in ((-h, 0, h) if wrap else (0,)):
-                    if not (-r * 2 < x + ox < w + r * 2 and -r * 2 < y + oy < h + r * 2): continue
-                    q = [(x + ox + (px * ca - py * sa) * r, y + oy + (px * sa + py * ca) * r) for px, py in p]; d.polygon(q, fill=c); d.line([q[0], q[3]], fill=tuple(int(v * .93) for v in c[:3]) + (255,), width=2)
+            q = 1 - (i + .5) / n; q = q ** .6; t = rs.uniform(0, math.tau); x, y = cx + math.cos(t) * R * q, cy + math.sin(t) * R * q * .86; lit = .52 + .46 * q * (-math.cos(t) * .55 - math.sin(t) * .83) + (1 - q) * .16 + rs.uniform(-.10, .10); c = rgb(cols[int(np.clip(lit * len(cols), 0, len(cols) - 1))]); leaf_(d, x, y, size * rs.uniform(.80, 1.2), math.atan2(math.sin(t) * .8 + .55, math.cos(t)) + rs.uniform(-.45, .45), c, w, h)
+    def hedge(cols, base, m, R, size, n):
+        """无缝的树篱面：错开的一团团，上一行压着下一行。"""
+        W = 512 * k; im = Image.new('RGBA', (W, W), rgb(base) + (255,)); d = ImageDraw.Draw(im); q = W / m; P_ = [((i + .5 * (j % 2) + rs.uniform(-.22, .22)) * q, (j + rs.uniform(-.2, .2)) * q * .86, rs.uniform(.86, 1.16)) for j in range(round(m / .86)) for i in range(m)]; P_.sort(key=lambda p: -p[1])
+        for x, y, s in P_: clump(d, x, y, R * s, cols, size, n, W, W)
+        return im.resize((512, 512), Image.LANCZOS)
     def rose(d, x, y, r):
         for ring, (n, rad, pr) in enumerate(((7, .60, .46), (6, .40, .40), (5, .20, .32), (3, .07, .22))):
             for i in range(n):
                 a = i / n * math.tau + ring * .5; cx, cy = x + math.cos(a) * r * rad, y + math.sin(a) * r * rad; q = r * pr
                 d.ellipse([cx - q, cy - q, cx + q, cy + q], fill=rgb(['#C4BBE2', '#D3CBEA', '#DED7F0', '#EADFD8'][ring]) + (255,)); q *= .86; cx -= r * .035; cy -= r * .045
                 d.ellipse([cx - q, cy - q, cx + q, cy + q], fill=rgb(['#F1EDFB', '#FAF8FE', '#FFFFFF', '#FFF4D6'][ring]) + (255,))
-    im = Image.new('RGBA', (512 * k, 512 * k), rgb('#7F79A6') + (255,)); d = ImageDraw.Draw(im)
-    leaves(d, 512 * k, 512 * k, 2600, ['#8E89B4', '#A5A2C6', '#B9B8D4', '#CDCEE2', '#DEE0EE'], 25)
-    A.put('hedge', im.resize((512, 512), Image.LANCZOS), 0)
-    im = Image.new('RGBA', (512 * k, 512 * k), rgb('#5E5878') + (255,)); d = ImageDraw.Draw(im)
-    leaves(d, 512 * k, 512 * k, 1900, ['#6C6686', '#7D7794', '#8E88A2', '#A39DB2'], 23)
-    A.put('hedge_x', im.resize((512, 512), Image.LANCZOS), 0)
+    A.put('hedge', hedge(LIVE, '#808AAE', 6, 118, 27, 92), 0); A.put('hedge_x', hedge(DEAD, '#544E68', 6, 112, 24, 62), 0)
     def card(name, w, h, fn):
         im = Image.new('RGBA', (w * k, h * k), (190, 186, 214, 0)); d = ImageDraw.Draw(im); fn(d, w * k, h * k); A.put(name, im.resize((w, h), Image.LANCZOS), 1)
-    ball = lambda w, h: (lambda x, y: ((x / w - .5) / .46) ** 2 + ((y / h - .5) / .44) ** 2 < 1)
-    card('tuft', 256, 256, lambda d, w, h: (leaves(d, w, h, 420, ['#8E89B4', '#A5A2C6', '#B9B8D4', '#CDCEE2', '#E2E4F0'], 30, False, ball(w, h)), [rose(d, w * x, h * y, w * .085) for x, y in ((.36, .42), (.62, .34), (.55, .62))]))
-    card('tuft2', 256, 256, lambda d, w, h: leaves(d, w, h, 420, ['#8E89B4', '#A5A2C6', '#B9B8D4', '#CDCEE2', '#E2E4F0'], 30, False, ball(w, h)))
+    def tuft(d, w, h, cols, roses=False, n=44):
+        for x, y, r in ((.30, .60, .23), (.70, .62, .24), (.50, .70, .22), (.32, .36, .22), (.66, .34, .23), (.50, .48, .27)): clump(d, w * x, h * y, w * r, cols, 29, n)
+        if roses: [rose(d, w * x, h * y, w * .095) for x, y in ((.34, .42), (.64, .33), (.54, .64))]
+    card('tuft', 256, 256, lambda d, w, h: tuft(d, w, h, LIVE, True)); card('tuft2', 256, 256, lambda d, w, h: tuft(d, w, h, LIVE))
     def wist(d, w, h, cols):
         for col in range(4):
             cx = w * (.14 + .24 * col); L = h * rs.uniform(.62, .97)
             for i in range(120):
                 t = rs.random() ** .8; ww = w * .105 * (1 - t) ** .6 + 4; x = cx + rs.uniform(-ww, ww); y = t * L; r = 13 * (1.15 - t * .6); d.ellipse([x - r, y - r * .8, x + r, y + r * .8], fill=rgb(rs.choice(cols)) + (255,))
-        for i in range(26): x, y = rs.uniform(0, w), rs.uniform(0, h * .10); d.ellipse([x - 22, y - 12, x + 22, y + 12], fill=rgb(rs.choice(['#A5A2C6', '#C3C4DC'])) + (255,))
+        for i in range(26): x, y = rs.uniform(0, w), rs.uniform(0, h * .10); d.ellipse([x - 22, y - 12, x + 22, y + 12], fill=rgb(rs.choice(['#A3AFC8', '#C3CEDC'] if len(cols) > 4 else ['#6F6982', '#857F95'])) + (255,))
     card('wisteria', 256, 256, lambda d, w, h: wist(d, w, h, ['#8E7FC8', '#A597DA', '#BFB3E8', '#D9D0F4', '#F1EDFC'])); card('wisteria_x', 256, 256, lambda d, w, h: wist(d, w, h, ['#57506C', '#6B6480', '#827B94', '#4A4460']))
     def flowers(d, w, h):
-        for i in range(60): x = rs.uniform(.08, .92) * w; d.line([(x, h), (x + rs.uniform(-14, 14), h * rs.uniform(.3, .6))], fill=rgb('#A5A2C6') + (255,), width=5)
+        for i in range(60): x = rs.uniform(.08, .92) * w; d.line([(x, h), (x + rs.uniform(-14, 14), h * rs.uniform(.3, .6))], fill=rgb('#A3AFC8') + (255,), width=5)
         for i in range(34): x, y, r = rs.uniform(.1, .9) * w, rs.uniform(.12, .62) * h, rs.uniform(18, 30); [d.ellipse([x + math.cos(a * 1.257) * r * .62 - r * .5, y + math.sin(a * 1.257) * r * .62 - r * .5, x + math.cos(a * 1.257) * r * .62 + r * .5, y + math.sin(a * 1.257) * r * .62 + r * .5], fill=rgb(c) + (255,)) for c in [rs.choice(['#FFFFFF', '#CFC4F2', '#A999E0'])] for a in range(5)]; d.ellipse([x - r * .28, y - r * .28, x + r * .28, y + r * .28], fill=rgb('#F3D98E') + (255,))
-    card('flowers', 256, 256, flowers); card('rose', 128, 128, lambda d, w, h: rose(d, w / 2, h / 2, w * .46))
+    card('flowers', 256, 256, flowers); card('rose', 128, 128, lambda d, w, h: rose(d, w / 2, h / 2, w * .46)); card('tuft_x', 256, 256, lambda d, w, h: tuft(d, w, h, DEAD, n=26))
     RECT['leaf'] = A.rect; return A.img
 
 
@@ -612,16 +616,22 @@ def slips():
     m = Image.new('L', (W, H_), 0); md = ImageDraw.Draw(m); pts = []
     for y in range(0, H_ + 1, 32): pts.append((26 + 14 * math.sin(y / H_ * math.tau * 3) + 7 * math.sin(y / H_ * math.tau * 7), y))
     R_ = [(W - x, (y + 300) % H_ if False else y) for x, y in pts][::-1]; md.polygon(pts + R_, fill=255); fall.paste(base, (0, 0), m)
-    sl = [slip_img(72, 112, i, 2) for i in range(12)]
-    items = [(rs.uniform(10, W - 80), rs.uniform(0, H_), rs.uniform(-28, 28), rs.randrange(12), rs.uniform(.75, 1.15)) for _ in range(190)]
-    for x, y, a, i, q in items:
-        s = sl[i].resize((int(72 * q), int(112 * q)), Image.LANCZOS).rotate(a, expand=True, resample=Image.BICUBIC)
-        sh = Image.new('RGBA', s.size, rgb('#A59BCB') + (0,)); sh.putalpha(s.getchannel('A').point(lambda v: int(v * .55)))
+    sl = [slip_img(56, 88, i, 2) for i in range(12)]; soft = []
+    for s in sl: q = Image.blend(s, Image.merge('RGBA', [Image.new('L', s.size, v) for v in (247, 245, 253)] + [s.getchannel('A')]), .50); q.putalpha(s.getchannel('A')); soft.append(q)
+    wav = lambda x, y: 15 * math.sin(y / H_ * math.tau * 2 + x * .021) + 6 * math.sin(y / H_ * math.tau * 5 + x * .05); items = []                      # 水流的弯
+    for c in range(9):
+        y = rs.uniform(0, 60)
+        while y < H_ - 20: x = 22 + c * 53 + rs.uniform(-13, 13); items.append((x + wav(x, y) - 12, y, math.degrees(math.atan2(wav(x, y + 20) - wav(x, y - 20), 40)) + rs.gauss(0, 9), rs.randrange(12), rs.uniform(.86, 1.12), rs.random() < .10)); y += rs.uniform(38, 58)
+    rs.shuffle(items); items.sort(key=lambda t: t[5])
+    for x, y, a, i, q, hot in items:
+        s = (sl if hot else soft)[i].resize((int(56 * q), int(88 * q)), Image.LANCZOS).rotate(a, expand=True, resample=Image.BICUBIC)
+        sh = Image.new('RGBA', s.size, rgb('#A59BCB') + (0,)); sh.putalpha(s.getchannel('A').point(lambda v: int(v * .42)))
         for oy in (-H_, 0, H_):
-            for im_, dx, dy in ((sh, 5, 7), (s, 0, 0)):
+            for im_, dx, dy in ((sh, 4, 6), (s, 0, 0)):
                 X, Y = max(0, int(x) + dx), int(y + oy) + dy; cut = max(0, -Y)
                 if Y >= H_ or cut >= im_.height: continue
                 fall.alpha_composite(im_.crop((0, cut, im_.width, im_.height)), (X, Y + cut))
+    yy, xx = np.mgrid[0:H_, 0:W].astype(np.float32); ph = (xx - 15 * np.sin(yy / H_ * math.tau * 2 + xx * .021) - 6 * np.sin(yy / H_ * math.tau * 5 + xx * .05)) / 53 * math.tau; band = np.clip(.5 + .75 * np.cos(ph + 2.2) + .35 * np.sin(yy / H_ * math.tau * 3 + xx * .013), 0, 1)[..., None]; q = np.asarray(fall, np.float32).copy(); q[..., :3] *= 1 - band * (1 - np.array([.80, .79, .925], np.float32)); fall = Image.fromarray(np.clip(q, 0, 255).astype(np.uint8), 'RGBA')
     a = np.asarray(fall).copy(); a[..., 3] = (a[..., 3] > 110) * 255; A.put('fall', Image.fromarray(a), 0); A.split(512)
     for i in range(12): A.put('slip%d' % i, slip_img(128, 200, i, 3), 1)
     im = Image.new('RGBA', (512, 96), rgb('#FFFDF6') + (255,)); d = ImageDraw.Draw(im)                              # 取号纸带（横向循环）

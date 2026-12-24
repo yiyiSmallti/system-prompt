@@ -72,7 +72,7 @@ def world(night=0., strength=math.pi):
     e[0].position, e[0].color = pal[0][0], (*lin(pal[0][1]), 1); e[1].position, e[1].color = pal[-1][0], (*lin(pal[-1][1]), 1)
     for p, c in pal[1:-1]: q = e.new(p); q.color = (*lin(c), 1)
     lp = N('ShaderNodeLightPath'); bg = N('ShaderNodeBackground'); L(cr.outputs[0], bg.inputs[0]); L(lp.outputs[0], bg.inputs[1]); o = N('ShaderNodeOutputWorld'); L(bg.outputs[0], o.inputs[0])
-    old = bpy.data.objects.get('Sun'); l = old.data if old else bpy.data.lights.new('Sun', 'SUN'); l.energy = strength; l.angle = math.radians(.6); l.use_shadow = True
+    old = bpy.data.objects.get('Sun'); l = old.data if old else bpy.data.lights.new('Sun', 'SUN'); l.energy = strength; l.angle = 0.; l.use_shadow = True
     if not old: ob = bpy.data.objects.new('Sun', l); s.collection.objects.link(ob); ob.rotation_euler = Vector(SUN).to_track_quat('Z', 'Y').to_euler()
 
 
@@ -90,18 +90,18 @@ def render(path): bpy.context.scene.render.filepath = str(path); bpy.ops.render.
 
 
 MATERIALS = {
-    'M_Arch': dict(kind='opaque', color='#FFFFFF', shade='#C2BBE6', tex='trim.png', night=0),
-    'M_Floor': dict(kind='ground', color='#FFFFFF', shade='#C8C3EA', tex='floor.png', night=0),
+    'M_Arch': dict(kind='opaque', color='#FFFFFF', shade='#CDCFEA', tex='trim.png', night=0),
+    'M_Floor': dict(kind='ground', color='#FFFFFF', shade='#C9D0EE', tex='floor.png', night=0),
     'M_Window': dict(kind='window', color='#FFFFFF', shade='#DAD3F2', tex='windows.png', night=1.6),
     'M_Sky': dict(kind='window', color='#FFFFFF', shade='#E2DEF6', tex='sky.png', night=.7),
     'M_Sign': dict(kind='sign', color='#FFFFFF', shade='#E0DAF5', tex='signs.png', night=1.8),
-    'M_Prop': dict(kind='opaque', color='#FFFFFF', shade='#C6BFE8', tex='props.png', night=0),
-    'M_Cloth': dict(kind='opaque', color='#FFFFFF', shade='#C6BFE8', tex='trim.png', night=0),
+    'M_Prop': dict(kind='opaque', color='#FFFFFF', shade='#CECFEA', tex='props.png', night=0),
+    'M_Cloth': dict(kind='opaque', color='#FFFFFF', shade='#CCCDEA', tex='trim.png', night=0),
     'M_Glass': dict(kind='glass', color='#E4F0FC', shade='#C9CDF0', tex='trim.png', alpha=.26, night=0),
-    'M_Plaster': dict(kind='opaque', color='#FFFDFA', shade='#BFB4DA', tex='props.png', night=0),
-    'M_Paper': dict(kind='cutout', color='#FFFFFF', shade='#CFC9EC', tex='slips.png', night=.2),
-    'M_Leaf': dict(kind='cutout', color='#FFFFFF', shade='#A79FD2', tex='leaf.png', night=0),
-    'M_Stele': dict(kind='opaque', color='#FFFFFF', shade='#C3BCE4', tex='stele.png', night=0),
+    'M_Plaster': dict(kind='opaque', color='#FFFDFA', shade='#C6C4E0', tex='props.png', night=0),
+    'M_Paper': dict(kind='cutout', color='#FFFFFF', shade='#D2D0EC', tex='slips.png', night=.2),
+    'M_Leaf': dict(kind='cutout', color='#FFFFFF', shade='#A9A9D8', tex='leaf.png', night=0),
+    'M_Stele': dict(kind='opaque', color='#FFFFFF', shade='#CBCCE7', tex='stele.png', night=0),
     'M_Crack': dict(kind='sign', color='#FFFFFF', shade='#EDE8FA', tex='crack.png', night=.9),
     'M_Clock': dict(kind='sign', color='#FFFFFF', shade='#D9D3F2', tex='clock.png', night=1.3),
     'M_Cloud': dict(kind='opaque', color='#FFFFFF', shade='#CFCBF0', tex='cloud.png', night=0),

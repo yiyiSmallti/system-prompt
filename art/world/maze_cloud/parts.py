@@ -118,7 +118,7 @@ def pier(w=.96, h=PH, crown='ball', st='white'):
     g = Geo(); a = w / 2; b = a - .07; collar(g, a, a, [(.08, 0), (.08, .45), (.03, .52), (-.12, .52)], ['marble', 'pearl', 'pearl']); column(g, b, b, .50, h - .40, st)
     for s in (0, 90, 180, 270): q = Geo(); face(q, rrect(-.13, .13, .92, h - .77, .12, 1), -b - .008, uv_trim('gold', .9, h - .8)); face(q, rrect(-.10, .10, .95, h - .8, .09, 1), -b - .018, uv_trim('lilac', .9, h - .8)); g.put(q, rot=s)
     collar(g, a, a, [(-.12, h - .42), (0, h - .40), (0, h - .30), (.07, h - .25), (.07, h + .03), (.04, h + .06), (None, 0)], ['pearl', 'gold', 'pearl', 'white', 'white', 'white'])
-    if crown == 'ball': lathe(g, [(.20, h + .06), (.18, h + .14), (.10, h + .20)], 8, 'white'); ball(g, 0, 0, h + .42, .26, 'gold', 8, 5)
+    if crown == 'ball': lathe(g, [(.20, h + .06), (.18, h + .14), (.10, h + .20)], 8, 'white'); ball(g, 0, 0, h + .42, .26, 'gold', 9, 5)
     return g
 
 
@@ -141,14 +141,14 @@ def panel_wall(kind='sky1', v=0, PH=PH):
     if kind in ('sky1', 'sky2', 'mural', 'mural2', 'stall'):
         sp = dict(sky1=[(0, 4.5, .98, 2.62, 1.50)], sky2=[(-1.52, 2.34, .98, 3.02, 1.10), (1.52, 2.34, .98, 3.02, 1.10)], mural=[(0, 4.3, .50, 2.55, 1.6)], mural2=[(0, 4.3, .50, 2.55, 1.6)], stall=[(0, 4.4, .98, PH - 3.72, 2.02)])[kind]; holes = []
         for i, (cx, w, sill, spring, rise) in enumerate(sp):
-            p = arch_path(w, sill, spring, rise, 10, cx); holes.append(p); d = .20; reveal(g, p, -t, -t + d, 'pearl')
+            p = arch_path(w, sill, spring, rise, 10 if w > 3 else 8, cx); holes.append(p); d = .20; reveal(g, p, -t, -t + d, 'pearl')
             if kind[0] == 's':
                 quad(g, (cx - w / 2, -t, sill), (cx + w / 2, -t, sill), (cx + w / 2, -t + d, sill), (cx - w / 2, -t + d, sill), 'pearl', vr=(.6, .9))
                 nm = 'sky_a' if (v + i) % 2 == 0 else 'sky_b'; hh = spring + rise - sill; k = min(1, w / hh / .5); face(g, p, -t + d, uv_rect('sky', nm, (cx - w / 2, cx + w / 2, sill, sill + hh), sub=(.5 - .5 * k, .02, .5 + .5 * k, .98)), 'M_Sky', b=1 + i)
                 mullions(g, w, sill, spring, rise, -t + d, 2 if kind == 'sky2' else 4, 2 if kind == 'stall' else 1, 'white', .075, .09, cx)
                 course(g, cx - w / 2 - .20, cx + w / 2 + .20, t, sill - .14, .14, .13)
             else: face(g, p, -t + d, uv_rect('props', 'mural_lane' if kind == 'mural' else 'mural_lane2', (cx - w / 2, cx + w / 2, sill, sill + w * 1.5)), 'M_Prop')
-            moulding(g, p, [(0, 0), (-.09, .05), (-.09, .19), (0, .23)], ['gold', 'white', 'pearl'], y=-t)
+            moulding(g, p, [(0, 0), (-.09, .045), (0, .23)], ['gold', 'white'], y=-t)
             zt = spring + rise; face(g, [(cx - .13, zt - .10), (cx + .13, zt - .10), (cx + .20, zt + .30), (cx - .20, zt + .30)], -t - .15, uv_trim('lilac', zt - .1, zt + .3)); reveal(g, [(cx - .13, zt - .10), (cx - .20, zt + .30), (cx + .20, zt + .30), (cx + .13, zt - .10)], -t - .15, -t, 'white', closed=True, inward=False)
         face(g, R, -t, wt, holes=holes)
     else:
@@ -179,10 +179,10 @@ def back_plain(h, z=-.6, y=.10, st='white'):
 @part
 def arcade(h=10., curtain=0, glass=True, v=0, w=4.5):
     """高大的拱窗，真的开着口，看得见外面的云。半厚 0.36，两面都做。"""
-    g = Geo(); t = .36; z0, z1 = .50, h - 1.06; rise = w / 2 * .98; sill = 1.12; spring = z1 - rise - .62; p = arch_path(w, sill, spring, rise, 11); R = [(-A, z0), (A, z0), (A, z1), (-A, z1)]
+    g = Geo(); t = .36; z0, z1 = .50, h - 1.06; rise = w / 2 * .98; sill = 1.12; spring = z1 - rise - .62; p = arch_path(w, sill, spring, rise, 10); R = [(-A, z0), (A, z0), (A, z1), (-A, z1)]
     plinth(g, -A, A, t); entab(g, -A, A, t, z1, back=t); face(g, R, -t, uv_trim('white', z0 - 1, z1), holes=[p]); face(g, [(-A, -.6), (A, -.6), (A, h), (-A, h)], t, uv_trim('white', -1, h), holes=[p], back=True)
     reveal(g, p, -t, t, 'pearl'); quad(g, (-w / 2, -t, sill), (w / 2, -t, sill), (w / 2, t, sill), (-w / 2, t, sill), 'white', vr=(.6, .9))
-    moulding(g, p, [(0, 0), (-.11, .07), (-.11, .27), (0, .34)], ['gold', 'white', 'pearl'], y=-t); course(g, -w / 2 - .34, w / 2 + .34, t, sill - .18, .18, .18)
+    moulding(g, p, [(0, 0), (-.11, .06), (0, .33)], ['gold', 'white'], y=-t); course(g, -w / 2 - .34, w / 2 + .34, t, sill - .18, .18, .18)
     zt = spring + rise; key = [(-.17, zt - .16), (-.27, zt + .44), (.27, zt + .44), (.17, zt - .16)]; face(g, key[::-1], -t - .20, uv_trim('lilac', zt - .2, zt + .5)); reveal(g, key, -t - .20, -t, 'white', closed=True, inward=False)
     for s in (-1, 1): rect_mould(g, *sorted((s * (w / 2 + .46), s * (A - .52))), 1.5, spring + .4, -t, .03, .05, 'white') if A - .52 - w / 2 - .46 > .1 else None
     # 窗棂：金色细条，拱顶一把扇骨
@@ -190,8 +190,8 @@ def arcade(h=10., curtain=0, glass=True, v=0, w=4.5):
     for i in range(1, 4): x = -w / 2 + w * i / 4; top = spring + rise * math.sqrt(1 - (2 * x / w) ** 2); bar(g, x - .04, x + .04, y - .05, y + .05, sill, top, 'white', skip='bt')
     for z in (sill + (spring - sill) * .5, spring): bar(g, -w / 2, w / 2, y - .045, y + .045, z - .045, z + .045, 'gold', skip='lr')
     if glass: face(g, p, y, uv_trim('white', sill, zt), 'M_Glass')
-    for i in range(6): x = -w / 2 + w * (i + .5) / 6; collar(g, .06, .06, [(.0, sill), (.035, sill + .20), (-.02, sill + .56)], 'white', x, -.16)          # 窗台上一排小柱
-    extrude(g, [(-.07, sill + .55), (-.25, sill + .55), (-.25, sill + .64), (-.23, sill + .66), (-.09, sill + .66), (-.07, sill + .64), (-.07, sill + .55)], -w / 2, w / 2, ['pearl', 'white', 'gold', 'white', 'gold', 'white'])
+    for i in range(5): x = -w / 2 + w * (i + .5) / 5; collar(g, .06, .06, [(.0, sill), (.035, sill + .20), (-.02, sill + .56)], 'white', x, -.16)          # 窗台上一排小柱
+    extrude(g, [(-.07, sill + .55), (-.25, sill + .55), (-.25, sill + .64), (-.23, sill + .66), (-.07, sill + .66), (-.07, sill + .55)], -w / 2, w / 2, ['pearl', 'white', 'gold', 'white', 'white'])
     if curtain:
         for s in ((-1, 1) if curtain == 2 else (-1 if v % 2 else 1,)):
             n = 9; xs = np.linspace(0, 1, n); zs = np.array([sill + .72, sill + 1.9, spring - .9, spring + .55]); wd = np.array([.62, .50, 1.05, 1.55]); V = []; uv = []
@@ -218,10 +218,10 @@ def pier_tall(h=10.3, w=1.16):
 # ---------------------------------------------------------------- 服务窗口墙
 def service_window(g, cx, z, pic, sign, t, lod=0, bid=1, frame='lilac', num=None, w=1.92):
     """一扇服务窗口：内缩的窗、淡紫窗框、伸出来的台面、灯牌、铃、窗号。"""
-    sill, spring, rise = z + 1.08, z + 2.76, .42; p = arch_path(w, sill, spring, rise, 6 if lod < 1 else 5 if lod < 2 else 3, cx); d = .19
-    reveal(g, p, -t, -t + d, 'pearl', b=bid); face(g, p, -t + d, uv_rect('windows', pic, (cx - 1.06, cx + 1.06, sill - .02, sill + 2.10)), 'M_Window', b=bid)
-    moulding(g, p, [(0, 0), (-.075, 0), (-.075, .13), (0, .15)] if lod < 2 else [(0, 0), (-.07, .0), (0, .15)], ['gold', frame, 'pearl'] if lod < 2 else ['gold', frame], y=-t, b=bid)
-    if lod == 1: extrude(g, [(-t, sill - .15), (-t - .25, sill - .13), (-t - .30, sill - .08), (-t - .30, sill - .02), (-t - .28, sill), (-t + d, sill)], cx - 1.12, cx + 1.12, ['pearl', 'gold', 'white', 'gold', 'white'], caps=True)
+    sill, spring, rise = z + 1.08, z + 2.76, .42; p = arch_path(w, sill, spring, rise, 6 if lod < 1 else 4 if lod < 2 else 3, cx); d = .19
+    reveal(g, p, -t - (.06 if lod > 1 else 0), -t + d, 'gold' if lod > 1 else 'pearl', b=bid); face(g, p, -t + d, uv_rect('windows', pic, (cx - 1.06, cx + 1.06, sill - .02, sill + 2.10)), 'M_Window', b=bid)
+    moulding(g, p, *(([(0, 0), (-.075, 0), (-.075, .13), (0, .15)], ['gold', frame, 'pearl']) if lod < 1 else ([(0, 0), (-.075, .015), (0, .155)], ['gold', frame]) if lod < 2 else ([(-.06, 0), (0, .155)], [frame])), y=-t, b=bid)
+    if lod == 1: extrude(g, [(-t, sill - .15), (-t - .28, sill - .11), (-t - .30, sill - .05), (-t - .28, sill), (-t + d, sill)], cx - 1.12, cx + 1.12, ['pearl', 'gold', 'white', 'white'], caps=True)
     elif lod < 1:
         box(g, cx - 1.12, cx + 1.12, -t - .30, -t + d, sill - .09, sill, 'white', bev=.025, skip='k', top='white'); bar(g, cx - 1.05, cx + 1.05, -t - .25, -t, sill - .15, sill - .09, 'gold', skip='ktb'); quad(g, (cx - 1.05, -t, sill - .15), (cx + 1.05, -t, sill - .15), (cx + 1.05, -t - .25, sill - .15), (cx - 1.05, -t - .25, sill - .15), 'pearl', vr=(.1, .3))
     else: extrude(g, [(-t, sill - .10), (-t - .24, sill - .10), (-t - .24, sill), (-t + d, sill)], cx - 1.12, cx + 1.12, ['pearl', 'gold', 'white'])
@@ -375,6 +375,8 @@ def gate_leaf(sign='gate_A', st='lilac', w=5.2, h=4.72):
         q = Geo(); y = -.135
         for s in (-1, 1): x0, x1 = sorted((s * .92, s * (a - .16))); face(q, rrect(x0, x1, .30, h - .62, .10, 3), y, uv_trim(st, .1, h - .4)); rect_mould(q, x0 + .16, x1 - .16, .48, h - .80, y, .035, .06, 'gold')
         face(q, rrect(-.80, .80, .30, h - .62, .10, 3), y, uv_trim('white' if st != 'white' else 'mist', .1, h)); sw, sh = 1.36, 1.60; z = 1.72; box(q, -sw / 2 - .10, sw / 2 + .10, y - .09, y, z - .10, z + sh + .10, 'gold', bev=.03, skip='k'); rquad(q, (-sw / 2, y - .095, z), (sw / 2, y - .095, z), (sw / 2, y - .095, z + sh), (-sw / 2, y - .095, z + sh), 'signs', sign, 'M_Sign', b=1 + f / 180)
+        rect_mould(q, -.64, .64, .46, 1.42, y, .035, .05, 'gold'); face(q, rrect(-.50, .50, .60, 1.28, .05, 1), y - .006, uv_trim('mist' if st != 'white' else 'pearl', .2, 1.5)); c = [(0, .70), (.24, .94), (0, 1.18), (-.24, .94)]; face(q, c, y - .05, uv_trim('gold', .7, 1.2)); [quad(q, (c[i][0] * 1.35, y - .006, .94 + (c[i][1] - .94) * 1.35), (c[(i + 1) % 4][0] * 1.35, y - .006, .94 + (c[(i + 1) % 4][1] - .94) * 1.35), (c[(i + 1) % 4][0], y - .05, c[(i + 1) % 4][1]), (c[i][0], y - .05, c[i][1]), 'white') for i in range(4)]
+        extrude(q, [(y, 3.52), (y - .04, 3.55), (y - .04, 3.90), (y, 3.93)], -.74, .74, ['gold', 'frieze', 'gold'])
         extrude(q, [(y, h - .42), (y - .05, h - .38), (y - .05, h - .24), (y, h - .20)], -a + .06, a - .06, ['gold', 'dentil', 'gold']); g.put(q, rot=f)
     return g
 
@@ -412,7 +414,7 @@ def terminal(scr='scr_ticket'):
     q = lambda x0, x1, k0, k1, o: [f(x0, k0, o), f(x1, k0, o), f(x1, k1, o), f(x0, k1, o)]
     rquad(g, *q(-.36, .36, .06, .92, .012), 'signs', scr, 'M_Sign', b=1)
     for x in (-.40, .40): tube(g, [f(x, .02, .02), f(x, .97, .02)], .022, 6, 'gold')
-    box(g, -.20, .20, -.40, -.33, .66, .74, 'ink', bev=.01, skip='k'); r = RECT['slips']['slip8']; quad(g, (-.13, -.41, .44), (.13, -.41, .44), (.13, -.405, .70), (-.13, -.405, .70), mat='M_Paper', uv=[(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])])
+    box(g, -.20, .20, -.40, -.33, .66, .74, 'ink', bev=.01, skip='k'); r = RECT['props']['forms']; e = r[0] + (r[2] - r[0]) / 3; quad(g, (-.10, -.41, .44), (.10, -.41, .44), (.10, -.405, .70), (-.10, -.405, .70), mat='M_Prop', uv=[(r[0], r[1]), (e, r[1]), (e, r[3]), (r[0], r[3])])
     for z in (.32, .40, .48): bar(g, -.34, -.20, -.355, -.33, z, z + .03, 'silver', skip='k');
     lathe(g, [(.10, 2.04), (.10, 2.10), (.06, 2.14)], 8, 'gold', y=.02); lathe(g, [(.06, 2.14), (.06, 2.34)], 8, 'silver', y=.02); tube(g, [(.30 * math.cos(i / 16 * math.tau), .02 + .30 * math.sin(i / 16 * math.tau), 2.38) for i in range(16)], .035, 6, 'gold', closed=True)
     k = Geo(); lathe(k, [(.0, 2.33), (.22, 2.35), (.24, 2.40), (0, 2.44)], 14, 'white', y=.02); V, F, T, M, S, G, B = k.arrays(); g.add(V, F, np.full_like(T, .5), 'M_Lamp', smooth=True); return g
@@ -445,8 +447,8 @@ def seat_row(n=4, st='lilac'):
     g = Geo(); w = .60; L = n * w; tube(g, [(-L / 2, .05, .30), (L / 2, .05, .30)], .045, 6, 'silver', caps=True)
     for s in (-1, 1): x = s * (L / 2 - .3); bar(g, x - .03, x + .03, -.05, .15, .04, .30, 'silver', skip='bt'); box(g, x - .04, x + .04, -.32, .38, 0, .05, 'silver', bev=0, skip='b')
     for i in range(n):
-        x = -L / 2 + w * (i + .5); q = .265; prof = [(-.24, .40), (-.26, .45), (-.20, .475), (.16, .45), (.24, .54), (.34, .92), (.38, .92), (.29, .50), (.20, .39)]; extrude(g, prof, x - q, x + q, ['white', st, st, st, st, 'white', 'white', 'white'], caps=True, cap_st='white')
-    for i in range(n + 1): x = -L / 2 + w * i; bar(g, x - .02, x + .02, -.18, .24, .62, .655, 'silver', skip='b'), bar(g, x - .015, x + .015, .0, .05, .32, .62, 'silver', skip='bt')
+        x = -L / 2 + w * (i + .5); q = .265; prof = [(-.25, .40), (-.24, .47), (.16, .45), (.24, .54), (.34, .92), (.38, .92), (.29, .50), (.20, .39)]; extrude(g, prof, x - q, x + q, [st, st, st, st, 'gold', 'frieze', 'white'], caps=True, cap_st='white')
+    for i in range(n + 1): x = -L / 2 + w * i; bar(g, x - .025, x + .025, -.18, .24, .615, .655, 'silver', skip=''), bar(g, x - .015, x + .015, .0, .05, .32, .62, 'silver', skip='btk')
     return g
 
 
@@ -484,6 +486,14 @@ def hang_sign(name, L=4.2, drop=1.4, poles=True):
     for f in (0, 180): q = Geo(); rquad(q, (-a, -.105, .08), (a, -.105, .08), (a, -.105, .08 + h), (-a, -.105, .08 + h), 'signs', name, 'M_Sign', b=1); g.put(q, rot=f)
     if poles:
         for s in (-1, 1): tube(g, [(s * a * .7, 0, h + .14), (s * a * .7, 0, h + .16 + drop)], .03, 6, 'silver')
+    return g
+
+
+@part
+def sign_gantry(name, L=3.6):
+    """指示牌门架：两根银杆立在口子两边的柱头上（从金球里穿出来），横杆底下吊一块双面牌。原点在地面，牌底离地 7.1 米。"""
+    g = Geo(); r = RECT['signs'][name]; h = L * (r[3] - r[1]) / (r[2] - r[0]); z = 7.1; q = z + h + .52; g.put(hang_sign(name, L, q - z - h - .16), 0, 0, z); tube(g, [(-P / 2 - .35, 0, q), (P / 2 + .35, 0, q)], .06, 7, 'gold')
+    for s in (-1, 1): x = s * P / 2; lathe(g, [(.055, 5.7), (.045, q)], 7, 'silver', x=x); lathe(g, [(.13, q - .16), (.13, q - .02), (.07, q + .04), (.0, q + .26)], 8, ['gold', 'gold', 'gold'], x=x); tube(g, [(x - s * .02, 0, q - .85), (x - s * .8, 0, q - .03)], .025, 5, 'silver')
     return g
 
 
@@ -534,14 +544,20 @@ def rib(span=13.2, rise=4.2, d=.62, w=.62, n=20):
 
 @part
 def tube_run(pts, r=.30, rings=3.3, st='silver'):
-    """气送管：玻璃管加银箍。pts 是元组。"""
-    g = Geo(); P_ = np.array(pts, float); tube(g, P_, r, 9, 'white', 'M_Glass'); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]); n = max(2, int(L[-1] / rings) + 1)
+    """气送管：下半是银槽（外白内淡紫），上半罩玻璃，两道金边，隔几米一个箍。pts 是元组。"""
+    g = Geo(); P_ = np.array(pts, float); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]); n = max(2, int(L[-1] / rings) + 1)
+    for k in range(len(P_) - 1):
+        p, e = P_[k], P_[k + 1]; m = max(1, round((L[k + 1] - L[k]) / 13.2)); d = (e - p) / np.linalg.norm(e - p); s = np.cross(d, (0, 0, 1.)) if abs(d[2]) < .9 else np.array([1., 0, 0]); s /= np.linalg.norm(s); t = np.cross(s, d); c = lambda a, q, o: q + (s * math.cos(a) + t * math.sin(a)) * o
+        for i in range(m):
+            a_, b_ = p + (e - p) * i / m, p + (e - p) * (i + 1) / m
+            for A0, A1, mat, sts, cnt in ((math.pi - .15, math.tau + .15, 'M_Arch', 'white', 4), (.15, math.pi - .15, 'M_Glass', 'white', 3)):
+                an = np.linspace(A0, A1, cnt + 1)
+                for j in range(cnt):
+                    q = [c(an[j], a_, r), c(an[j + 1], a_, r), c(an[j + 1], b_, r), c(an[j], b_, r)]; quad(g, *q[::-1], sts, mat, smooth=False, vr=(.1 + .2 * j, .3 + .2 * j))
+                    if mat == 'M_Arch' and r > .29: quad(g, *[c(x, y, r - .035) for x, y in ((an[j], a_), (an[j + 1], a_), (an[j + 1], b_), (an[j], b_))], 'mist', mat, vr=(.1 + .2 * j, .3 + .2 * j))
+            for A0 in (math.pi - .15, .15): x = c(A0, a_, r + .012), c(A0, b_, r + .012); tube(g, x, .032, 4, 'gold', smooth=False)
     for s in np.linspace(.12, L[-1] - .12, n):
-        i = min(len(P_) - 2, max(0, np.searchsorted(L, s) - 1)); d = (P_[i + 1] - P_[i]) / (L[i + 1] - L[i]); p = P_[i] + d * (s - L[i]); tube(g, [p - d * .08, p - d * .05, p + d * .05, p + d * .08], 0, 8, st, rs=[r, r + .05, r + .05, r])
-    for i in range(3):                                                  # 三根细杆把箍串起来，远看也是一整根管子
-        a = i / 3 * math.tau + .5
-        for k in range(len(P_) - 1):
-            d = P_[k + 1] - P_[k]; d /= np.linalg.norm(d); s = np.cross(d, (0, 0, 1.)) if abs(d[2]) < .9 else np.array([1., 0, 0]); s /= np.linalg.norm(s); t = np.cross(s, d); o = (s * math.cos(a) + t * math.sin(a)) * (r + .02); tube(g, [P_[k] + o, P_[k + 1] + o], .022, 4, 'gold', smooth=False)
+        i = min(len(P_) - 2, max(0, np.searchsorted(L, s) - 1)); d = (P_[i + 1] - P_[i]) / (L[i + 1] - L[i]); p = P_[i] + d * (s - L[i]); tube(g, [p - d * .10, p - d * .05, p + d * .05, p + d * .10], 0, 10, 'lilac', rs=[r, r + .06, r + .06, r])
     return g
 
 
@@ -584,29 +600,29 @@ def ledge(t=.30, L=P):
 @part
 def win_pier(h, w=.88, storey=H, crown=True):
     """窗口墙之间的方柱，每层一道箍，高度任意。"""
-    g = Geo(); a = w / 2; b = a - .05; collar(g, a, a, [(.07, 0), (.07, .48), (.02, .54), (-.10, .54)], ['marble', 'pearl', 'pearl']); column(g, b, b, .52, h - .30); k = 1
-    while k * storey < h - .8: z = k * storey - .22; collar(g, b, b, [(-.04, z), (.05, z + .05), (.05, z + .17), (-.04, z + .19)], ['pearl', 'gold' if k % 2 else 'silver', 'white']); k += 1
+    g = Geo(); a = w / 2; b = a - .05; collar(g, a, a, [(.07, 0), (.07, .48), (-.05, .55)], ['marble', 'pearl']); column(g, b, b, .52, h - .30); k = 1
+    while k * storey < h - .8: z = k * storey - .22; collar(g, b, b, [(-.04, z), (.055, z + .06), (-.04, z + .19)], ['gold' if k % 2 else 'silver', 'white']); k += 1
     for f in (0, 90, 180, 270):
         q = Geo()
         for i in range(k):
             z0, z1 = max(.95, i * storey + .45), min((i + 1) * storey - .6, h - .75)
             if z1 - z0 > .5: face(q, rrect(-.09, .09, z0, z1, .085, 1) if i < 2 else [(-.08, z0), (.08, z0), (.08, z1), (-.08, z1)], -b - .012, uv_trim('lilac' if i == 0 else 'mist', z0, z1))
         g.put(q, rot=f)
-    collar(g, a, a, [(-.10, h - .33), (.03, h - .31), (.03, h - .23), (.12, h - .18), (.12, h + .04), (None, 0)], ['pearl', 'gold', 'pearl', 'white', 'white'])
-    if crown: lathe(g, [(.17, h + .04), (.08, h + .19)], 7, 'white'); ball(g, 0, 0, h + .37, .22, 'gold', 7, 4)
+    collar(g, a, a, [(-.06, h - .33), (.03, h - .27), (.12, h - .17), (.12, h + .04), (None, 0)], ['gold', 'pearl', 'white', 'white'])
+    if crown: lathe(g, [(.15, h + .04), (.08, h + .19)], 6, 'white'); ball(g, 0, 0, h + .37, .22, 'gold', 9, 5)
     return g
 
 
 @part
 def newel(h=1.34):
     """栏杆拐角的小柱。"""
-    g = Geo(); column(g, .16, .16, 0, h - .05, ch=.025); collar(g, .16, .16, [(-.03, h - .08), (.04, h - .06), (.04, h - .01), (.02, h), (None, 0)], ['pearl', 'gold', 'gold', 'gold']); ball(g, 0, 0, h + .12, .13, 'gold', 7, 4); return g
+    g = Geo(); column(g, .16, .16, 0, h - .05, ch=.025); collar(g, .16, .16, [(-.03, h - .08), (.04, h - .06), (.04, h - .01), (.02, h), (None, 0)], ['pearl', 'gold', 'gold', 'gold']); ball(g, 0, 0, h + .12, .13, 'gold', 10, 6); return g
 
 
 @part
 def note_stand():
     """放字条的小讲台。正面 -y。"""
-    g = Geo(); lathe(g, [(.22, 0), (.22, .05), (.06, .10), (.04, .16)], 10, ['marble', 'gold', 'silver']); lathe(g, [(.04, .16), (.04, .98)], 8, 'silver'); k = Geo(); box(k, -.22, .22, -.02, .02, -.17, .17, 'lilac', bev=.01, skip=''); r = RECT['slips']['slip0']; quad(k, (-.125, -.026, -.14), (.125, -.026, -.14), (.125, -.026, .15), (-.125, -.026, .15), mat='M_Paper', uv=[(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])]); bar(k, -.06, .06, -.045, -.02, .12, .17, 'gold', skip='k'); g.put(k, z=1.06, tilt=-52); return g
+    g = Geo(); lathe(g, [(.22, 0), (.22, .05), (.06, .10), (.04, .16)], 10, ['marble', 'gold', 'silver']); lathe(g, [(.04, .16), (.04, .98)], 8, 'silver'); k = Geo(); box(k, -.22, .22, -.02, .02, -.17, .17, 'lilac', bev=.01, skip=''); r = RECT['props']['forms']; e = r[0] + (r[2] - r[0]) / 3; quad(k, (-.115, -.026, -.14), (.115, -.026, -.14), (.115, -.026, .15), (-.115, -.026, .15), mat='M_Prop', uv=[(r[0], r[1]), (e, r[1]), (e, r[3]), (r[0], r[3])]); bar(k, -.06, .06, -.045, -.02, .12, .17, 'gold', skip='k'); g.put(k, z=1.06, tilt=-52); return g
 
 
 @part
@@ -641,7 +657,7 @@ def exit_portal():
         tube(g, [(s * .16, y - .02, 1.5), (s * .16, y - .22, 1.55), (s * .16, y - .22, 3.0), (s * .16, y - .02, 3.05)], .045, 8, 'gold')
     bar(g, -.035, .035, y - .05, y, 0, 7.4, 'gold', skip='bk')
     for i in range(1, 8): a = math.pi * i / 8; tube(g, [(.9 * math.cos(a), y - .03, 5.0 + .9 * math.sin(a)), (3.0 * math.cos(a), y - .03, 5.0 + 2.5 * math.sin(a))], .04, 5, 'gold')
-    lathe_h(g, .9, 5.0, y); w, hh = 5.0, .894; box(g, -w / 2 - .12, w / 2 + .12, -t - .55, -t - .30, 7.55, 7.79 + hh, 'gold', bev=.05, skip=''); rquad(g, (-w / 2, -t - .555, 7.67), (w / 2, -t - .555, 7.67), (w / 2, -t - .555, 7.67 + hh), (-w / 2, -t - .555, 7.67 + hh), 'signs', 'way4', 'M_Sign', b=1)
+    lathe_h(g, .9, 5.0, y); w, hh = 5.0, .894; box(g, -w / 2 - .12, w / 2 + .12, -t - .55, -t - .30, 7.55, 7.79 + hh, 'gold', bev=.05, skip=''); rquad(g, (-w / 2, -t - .555, 7.67), (w / 2, -t - .555, 7.67), (w / 2, -t - .555, 7.67 + hh), (-w / 2, -t - .555, 7.67 + hh), 'signs', 'way6', 'M_Sign', b=1)
     for s in (-1, 1): bar(g, s * 1.8 - .06, s * 1.8 + .06, -t - .32, -t, 8.0, 8.12, 'silver', skip='k')
     for s in (-1, 1): x = s * 4.95; w, hh = 1.55, 2.35; box(g, x - w / 2 - .1, x + w / 2 + .1, -t - .09, -t, 1.7, 1.9 + hh, 'gold', bev=.03, skip='k'); rquad(g, (x - w / 2, -t - .095, 1.8), (x + w / 2, -t - .095, 1.8), (x + w / 2, -t - .095, 1.8 + hh), (x - w / 2, -t - .095, 1.8 + hh), 'signs', 'p5' if s < 0 else 'p1', 'M_Sign', b=2 + s)
     return g
@@ -653,7 +669,7 @@ def lathe_h(g, r, z, y):
 
 
 @part
-def floor_plate(side='', sub=3):
+def floor_plate(side='', sub=2):
     """一格地面：靠墙的边走一圈石边，中间是映着天空的地砖（UV 在摆放时按世界坐标重算）。side 是有墙的方向。"""
     g = Geo(); b = .52; a = A; xs = [-a, -a + b, a - b, a]; W, E, S, N = ('W' in side, 'E' in side, 'S' in side, 'N' in side); v0, v1 = TRIM['border']
     x0, x1, y0, y1 = (-a + b if W else -a), (a - b if E else a), (-a + b if S else -a), (a - b if N else a)

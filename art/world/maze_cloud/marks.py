@@ -104,9 +104,9 @@ def chain(L):
 def _hand(P_):
     """手（手腕在原点，掌心朝天）。五根指头张得很开，从托盘边沿外面弯上来扣住。"""
     c = np.array([.04, 0, .09]); d = sd_ell(P_, c, (.205, .215, .080)); d = smin(d, sd_cap(P_, (-.02, 0, -.10), (.0, 0, .05), .100, .118), .08)
-    for deg, L, r in ((-46, .43, .050), (-15, .50, .053), (15, .49, .052), (45, .42, .045), (-112, .43, .057), ):
+    for deg, L, r in ((-47, .43, .060), (-15.5, .50, .064), (15.5, .49, .063), (46, .42, .055), (-113, .43, .068), ):
         a = math.radians(deg); u = np.array([math.cos(a), math.sin(a), 0.]); b0 = c + u * .15 + (0, 0, -.012); b1 = b0 + u * L * .48 + (0, 0, -.045); b2 = b1 + u * L * .33 + (0, 0, .045); b3 = b2 + u * L * .07 + (0, 0, .135)
-        q = sd_cap(P_, b0, b1, r * 1.12, r); q = smin(q, sd_cap(P_, b1, b2, r * 1.02, r * .94), .012); q = smin(q, sd_cap(P_, b2, b3, r * .94, r * .74), .014); d = smin(d, q, .028)
+        q = sd_cap(P_, b0, b1, r * 1.12, r); q = smin(q, sd_cap(P_, b1, b2, r * 1.02, r * .94), .02); q = smin(q, sd_cap(P_, b2, b3, r * .94, r * .80), .03); d = smin(d, q, .034)
     return d
 
 
@@ -117,10 +117,10 @@ def tray(g, x, y, z, r=.62, item='bell', n=20):
     elif item == 'slips':
         rs = random.Random(4)
         for i in range(7): w = .13; h = w * 1.58; c, s = math.cos(a := rs.uniform(-.6, .6)), math.sin(a); o = (x + rs.uniform(-.05, .05), y + rs.uniform(-.04, .04)); p = [(o[0] + c * u - s * v, o[1] + s * u + c * v, q + .012 + i * .016) for u, v in ((-w, -h), (w, -h), (w, h), (-w, h))]; rquad(g, *p, 'slips', 'slip%d' % (i % 12), 'M_Paper')
-    elif item == 'star': k = Geo(); star(k, 0, .30, .30, 0, .10); g.put(k, x, y, q); lathe(g, [(.16, q), (.16, q + .04), (.06, q + .07)], 10, 'white', x=x, y=y)
+    elif item == 'star': k = Geo(); star(k, 0, .30, .30, 0, .10); g.put(k, x, y, q, rot=90); lathe(g, [(.16, q), (.16, q + .04), (.06, q + .07)], 10, 'white', x=x, y=y)
     elif item == 'cup':
         lathe(g, [(.26, q), (.30, q + .03), (.10, q + .035)], m, ['white', 'gold'], x=x, y=y); lathe(g, [(.11, q + .035), (.20, q + .14), (.235, q + .30), (.215, q + .30), (.0, q + .26)], m, ['white', 'white', 'gold', 'lilac'], x=x, y=y); tube(g, [(x + .21, y, q + .25), (x + .32, y, q + .24), (x + .32, y, q + .14), (x + .19, y, q + .12)], .022, 5, 'white')
-    elif item == 'none_star': k = Geo(); star(k, 0, .31, .31, 0, .10, hollow=True); g.put(k, x, y, q)
+    elif item == 'none_star': k = Geo(); star(k, 0, .31, .31, 0, .10, hollow=True); g.put(k, x, y, q, rot=90)
 
 
 def cuff(g, p, d, r, n=14):
@@ -130,7 +130,7 @@ def cuff(g, p, d, r, n=14):
 
 
 @part
-def arm(pose='waiter', item='bell', n=540):
+def arm(pose='waiter', item='bell', n=500):
     """石膏手臂。waiter：小臂竖直，手掌向后折平托盘；offer：斜着递出来。约等于真人两倍，摆放时再放大。"""
     g = Geo(); k = 12 if n < 900 else 20
     if pose == 'waiter':
@@ -180,12 +180,12 @@ def client(kind='a'):
         if kind == 'a': d = smin(d, sd_ell(Q, (0, .045, 1.455), (.140, .100, .125)), .05); d = np.maximum(d, 1.385 - Q[..., 2]); return np.maximum(d, -face_)
         d = np.maximum(d, -face_); d = np.maximum(d, (1.500 if kind == 's' else 1.485) - Q[..., 2] - np.clip(Q[..., 1], -.1, .1) * .55)
         return smin(d, sd_ell(Q, (0, .085, 1.715), (.066, .066, .058)), .02) if kind == 's' else d
-    sculpt(g, body, lo, hi, .021, 250, PL); _cloth(g, wear, lo, hi, .022, 190, 'pearl' if kind == 'a' else 'mist'); _cloth(g, hair, np.array([-.2, -.2, 1.3]) + o, np.array([.2, .2, 1.82]) + o, .018, 96, 'mist' if kind == 'a' else 'silver')
+    sculpt(g, body, lo, hi, .021, 204, PL); _cloth(g, wear, lo, hi, .022, 160, 'pearl' if kind == 'a' else 'mist'); _cloth(g, hair, np.array([-.2, -.2, 1.3]) + o, np.array([.2, .2, 1.82]) + o, .018, 112, 'lilac')
     if kind == 'b': _cloth(g, legs, (-.24, -.24, -.03), (.24, .16, .96), .022, 96, 'silver')
     for s in (-1, 1): tube(g, [(s * .043 + x, -.1235 + (s * .043 + x) ** 2 * 4.6, 1.532 + o[2] + .013 * (1 - (x / .023) ** 2)) for x in np.linspace(-.023, .023, 4)], .0055, 3, 'ink')
     tube(g, [(x, -.1200 + x * x * 5, 1.468 + o[2] - .015 * (1 - (x / .030) ** 2)) for x in np.linspace(-.030, .030, 5)], .0052, 3, 'ink')
-    r = RECT['slips']['slip%d' % dict(a=8, b=9, s=10)[kind]]; z = 1.13 + o[2]; uv = [(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])]
-    for y, back in ((-.284, False), (-.280, True)): p = [(-.060, y, z), (.060, y, z), (.060, y + .02, z + .165), (-.060, y + .02, z + .165)]; quad(g, *([p[1], p[0], p[3], p[2]] if back else p), mat='M_Paper', uv=uv)
+    r = RECT['props']['forms']; e = (r[2] - r[0]) / 3; i = dict(a=0, b=1, s=2)[kind]; z = 1.13 + o[2]; uv = [(r[0] + e * i, r[1]), (r[0] + e * (i + 1), r[1]), (r[0] + e * (i + 1), r[3]), (r[0] + e * i, r[3])]
+    for y, back in ((-.284, False), (-.280, True)): p = [(-.060, y, z), (.060, y, z), (.060, y + .02, z + .165), (-.060, y + .02, z + .165)]; quad(g, *([p[1], p[0], p[3], p[2]] if back else p), mat='M_Prop', uv=uv)
     return g
 
 
@@ -214,14 +214,14 @@ def hedge_wall(v=0, dead=False, h=4.55, t=.46, flowers=True, L=P):
     """修剪过的树篱：石座、起伏的叶面、顶上探出来的枝叶。dead 是三区东边枯掉的样子。"""
     g = Geo(); rs = random.Random(v * 13 + 7 + dead * 500); a = L / 2; nm = 'hedge_x' if dead else 'hedge'; r = RECT['leaf'][nm]; e = lambda x: min(1, (a - abs(x)) / .7); extrude(g, [(-t - .14, 0), (-t - .14, .30), (-t - .08, .37), (-t + .10, .37)], -a, a, ['marble', 'white', 'white'])
     def f(x, z): k = max(0, (z - h * .80) / (h * .20)); return (x, -t - .11 * _wave(x, z, v + 1) * e(x) - .03 + .20 * k * k, z + (.10 * _wave(x, 9, v) * e(x) if z > h * .9 else 0))
-    nx, nz = max(1, round(L / 3.3)), 1; q = 3; zs = [.37, 1.15, 2.0, 2.85, 3.67, h]          # 3.3 米一幅，竖向正好接着重复
+    nx, nz = max(1, round(L / 3.3)), 1; q = 2; zs = [.37, 1.15, 2.0, 2.85, 3.67, h]          # 3.3 米一幅，竖向正好接着重复
     for i in range(nx):
         X_ = lambda c: -a + L * (i + c / q) / nx
         for lo_, hi_ in ((0, 4), (4, 5)): V = [[f(X_(c), z) for c in range(q + 1)] for z in zs[lo_:hi_ + 1]]; uv = [[(r[0] + (r[2] - r[0]) * c / q, r[1] + (r[3] - r[1]) * ((z - zs[lo_]) / 3.3)) for c in range(q + 1)] for z in zs[lo_:hi_ + 1]]; sheet(g, V, uv, 'M_Leaf')
         V = [[f(X_(c), h) for c in range(q + 1)], [(lambda p: (p[0], 0, p[2] + .06))(f(X_(c), h)) for c in range(q + 1)]]; sheet(g, V, [[(r[0] + (r[2] - r[0]) * c / q, r[1] + (r[3] - r[1]) * (.27 + b * .15)) for c in range(q + 1)] for b in (0, 1)], 'M_Leaf')
     nt = max(3, round(7 * L / P))
-    for i in range(nt): x = -a + .3 + (L - .6) * (i + rs.uniform(.25, .75)) / nt; w = rs.uniform(1.15, 1.55); card(g, (x, -t + .26, h - w * .52), w, w * .86, rs.uniform(-20, 20), 'leaf', 'tuft2' if dead or i % 3 else 'tuft', sway=(0, .35))
-    for i in range(max(1, round(4 * L / P))): x = rs.uniform(-a + .7, a - .7); z = rs.uniform(.6, h - 1.9); w = rs.uniform(.8, 1.1); p = f(x, z); card(g, (x, p[1] - .02, z), w, w, rs.uniform(-20, 20), 'leaf', 'tuft2', tilt=-14, sway=(0, .3), two=False)
+    for i in range(nt): x = -a + .3 + (L - .6) * (i + rs.uniform(.25, .75)) / nt; w = rs.uniform(1.15, 1.55); card(g, (x, -t + .26, h - w * .52), w, w * .86, rs.uniform(-20, 20), 'leaf', 'tuft_x' if dead else 'tuft2' if i % 3 else 'tuft', sway=(0, .35), two=i % 2 == 0)
+    for i in range(max(1, round(4 * L / P))): x = rs.uniform(-a + .7, a - .7); z = rs.uniform(.6, h - 1.9); w = rs.uniform(.8, 1.1); p = f(x, z); card(g, (x, p[1] - .02, z), w, w, rs.uniform(-20, 20), 'leaf', 'tuft_x' if dead else 'tuft2', tilt=-14, sway=(0, .3), two=False)
     if flowers and not dead:
         for k in range(max(1, round(3 * L / P))):
             X, Z = rs.uniform(-a + .8, a - .8), rs.uniform(1.0, h - .9)
@@ -232,9 +232,9 @@ def hedge_wall(v=0, dead=False, h=4.55, t=.46, flowers=True, L=P):
 @part
 def stone_pier(h=5.0, top='ball', w=1.12):
     """花园的石墩：白石、嵌一颗星，顶上石球或瓮里一丛花。"""
-    g = Geo(); a = w / 2; collar(g, a, a, [(.09, 0), (.09, .37), (.03, .44), (-.08, .46)], ['marble', 'pearl', 'pearl']); column(g, a, a, .44, h - .40, ch=.06)
+    g = Geo(); a = w / 2; collar(g, a, a, [(.09, 0), (.09, .37), (0, .45)], ['marble', 'pearl']); column(g, a, a, .44, h - .40, ch=.06)
     for f in (0, 90, 180, 270): q = Geo(); face(q, rrect(-.24, .24, 1.0, h - 1.0, .22, 1), -a - .012, uv_trim('pearl', .5, h)); face(q, star_loop(0, h * .56, .20), -a - .03, uv_trim('gold', h * .56 - .25, h * .56 + .25)); g.put(q, rot=f)
-    collar(g, a, a, [(-.08, h - .48), (.05, h - .45), (.05, h - .36), (.14, h - .30), (.14, h - .05), (.10, h), (None, 0)], ['pearl', 'gold', 'pearl', 'white', 'white', 'white'])
+    collar(g, a, a, [(0, h - .48), (.05, h - .44), (.05, h - .36), (.14, h - .29), (.14, h - .02), (None, 0)], ['pearl', 'gold', 'pearl', 'white', 'white'])
     if top == 'ball': lathe(g, [(.26, h), (.12, h + .14)], 7, 'white'); ball(g, 0, 0, h + .46, .34, 'white', 8, 5)
     else: urn(g, 0, 0, h, .8, top)
     return g
@@ -244,7 +244,7 @@ def urn(g, x, y, z, s=1., plant='rose', st='white'):
     """石瓮和里面的花。"""
     lathe(g, [(.26 * s, z), (.26 * s, z + .06 * s), (.11 * s, z + .14 * s), (.13 * s, z + .24 * s), (.36 * s, z + .46 * s), (.42 * s, z + .66 * s), (.46 * s, z + .70 * s), (.40 * s, z + .70 * s), (0, z + .62 * s)], 12, [st, st, 'gold', st, st, 'gold', st, 'pearl'], x=x, y=y)
     if plant: 
-        for i in range(3): card(g, (x, y, z + .55 * s), 1.15 * s, 1.05 * s, i * 60 + 10, 'leaf', 'tuft' if plant == 'rose' else 'tuft2', sway=(0, .4))
+        for i in range(3): card(g, (x, y, z + .55 * s), 1.15 * s, 1.05 * s, i * 60 + 10, 'leaf', 'tuft' if plant == 'rose' else 'tuft_x', sway=(0, .4))
 
 
 @part
@@ -271,7 +271,7 @@ def pergola(v=0, L=P, dead=False):
     for i in range(6): x = -A + .55 + i * 1.1; box(g, x - .07, x + .07, -L / 2, L / 2, z + .34, z + .56, 'white' if i % 2 else 'mist', bev=0, skip='')
     nm = 'wisteria_x' if dead else 'wisteria'
     for i in range(15): x = rs.uniform(-A + .3, A - .3); y = rs.uniform(-L / 2 + .3, L / 2 - .3); w = rs.uniform(.95, 1.35); card(g, (x, y, z + .42 - w * 1.02), w, w * 1.02, rs.uniform(0, 180), 'leaf', nm, sway=(.6, 0))
-    for i in range(9): x = -A + .7 + (i % 3) * 2.6 + rs.uniform(-.4, .4); y = -L / 2 + 1.0 + (i // 3) * L * .33 + rs.uniform(-.4, .4); w = rs.uniform(1.9, 2.5); q = Geo(); card(q, (0, 0, -w / 2), w, w, 0, 'leaf', 'tuft2', two=True, sway=(.2, .2)); g.put(q, x, y, z + .62 + i * .02, tilt=-90 + rs.uniform(-9, 9), rot=rs.uniform(0, 360))
+    for i in range(9): x = -A + .7 + (i % 3) * 2.6 + rs.uniform(-.4, .4); y = -L / 2 + 1.0 + (i // 3) * L * .33 + rs.uniform(-.4, .4); w = rs.uniform(1.9, 2.5); q = Geo(); card(q, (0, 0, -w / 2), w, w, 0, 'leaf', 'tuft_x' if dead else 'tuft2', two=True, sway=(.2, .2)); g.put(q, x, y, z + .62 + i * .02, tilt=-90 + rs.uniform(-9, 9), rot=rs.uniform(0, 360))
     return g
 
 
@@ -295,7 +295,7 @@ def flower_bed(w, d, v=0, dead=False):
         for i in range(4): a, c = P0[i], P0[(i + 1) % 4]; e0, e1 = P1[i], P1[(i + 1) % 4]; quad(g, (*a, 0), (*c, 0), (*e1, h), (*e0, h), mat='M_Leaf', uv=[u(0, 0), u(1 if math.dist(a, c) > 1 else .1, 0), u(1 if math.dist(a, c) > 1 else .1, .16), u(0, .16)])
         quad(g, *[(*p, h) for p in P1], mat='M_Leaf', uv=[u(0, .2), u(1, .2), u(1, .3), u(0, .3)] if x1 - x0 > y1 - y0 else [u(0, .2), u(0, .3), u(1, .3), u(1, .2)])
     q = RECT['props']['gravel']; quad(g, (-w / 2 + b, -d / 2 + b, .16), (w / 2 - b, -d / 2 + b, .16), (w / 2 - b, d / 2 - b, .16), (-w / 2 + b, d / 2 - b, .16), mat='M_Prop', uv=[(q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3])])
-    for i in range(int(w * d * .9)): card(g, (rs.uniform(-w / 2 + .6, w / 2 - .6), rs.uniform(-d / 2 + .6, d / 2 - .6), .14), .85, .85, rs.uniform(0, 180), 'leaf', 'tuft2' if dead else 'flowers', sway=(0, .7))
+    for i in range(int(w * d * .9)): card(g, (rs.uniform(-w / 2 + .6, w / 2 - .6), rs.uniform(-d / 2 + .6, d / 2 - .6), .14), .85, .85, rs.uniform(0, 180), 'leaf', 'tuft_x' if dead else 'flowers', sway=(0, .7))
     return g
 
 
@@ -372,7 +372,7 @@ def ring_bays(g, n, r, z, sc, pics, signs, lod, skip=(), base=False, a0=-90., in
     """把单窗开间围成一圈。inward：窗朝圆心（看台）；否则朝外（塔身）。"""
     for i in range(n):
         if i in skip: continue
-        a = a0 + 360 * i / n; pc = pics[(i * 7 + i // 3) % len(pics)]; sg = signs[i % len(signs)]; q = bay(pc, sg, lod, base); x, y = r * math.cos(math.radians(a)), r * math.sin(math.radians(a)); w = 2 * r * math.tan(math.pi / n) / (A)
+        a = a0 + 360 * i / n; pc = pics[(i * 7 + i // 3) % len(pics)]; sg = signs[i % len(signs)]; q = bay(pc, sg, lod, base); x, y = r * math.cos(math.radians(a)), r * math.sin(math.radians(a)); w = 2 * (r if inward else r + .30 * sc) * math.tan(math.pi / n) / A
         g.put(q, x, y, z, rot=a - 90 if inward else a + 90, sc=(w, sc, sc), b=bfn)
 
 
@@ -385,8 +385,11 @@ def service_tower():
     for i in range(8): a = math.radians(45 * i + 22.5); tray_bell(g, 3.72 * math.cos(a), 3.72 * math.sin(a), 1.22, .30)
     z = 1.22
     for k, (m, r, sc, st, pics, signs) in enumerate(((12, 2.95, .60, 2, ('w_a', 'w_b', 'w_wide', 'w_c', 'w_d'), ('help', 'help2', 'help3')), (10, 2.38, .56, 2, ('w_wide', 'w_wide2', 'w_look', 'w_blank'), ('help', 'helpx', 'help2')), (8, 1.80, .50, 2, ('w_blank', 'w_dark', 'w_wide2', 'w_dark2'), ('helpx', 'helpn', 'help')))):
-        for j in range(st): ring_bays(g, m, r, z, sc, pics[j:] + pics[:j], signs, 1 if k == 0 and j == 0 else 2, inward=False, bfn=bf); z += H * sc
-        r1 = r / math.cos(math.pi / m); lathe(g, [(r1 + .02, z), (r1 + .20, z + .08), (r1 + .20, z + .58), (r1 + .34, z + .64), (r1 + .34, z + .80), (r1 + .10, z + .92), (r1 - .6, z + 1.0)], m, ['pearl', 'frieze', 'white', 'gold', 'white', 'white'], smooth=False, a0=math.radians(-90 - 180 / m), a1=math.radians(270 - 180 / m)); z += 1.0
+        for j in range(st):
+            ring_bays(g, m, r, z, sc, pics[j:] + pics[:j], signs, 1 if k == 0 and j == 0 else 2, inward=False, bfn=bf)
+            for i in range(m): q = Geo(); R_ = (r + .30 * sc) / math.cos(math.pi / m); bar(q, -.11, .11, -.07, .10, z, z + H * sc - .02, 'white', skip='btk'); quad(q, (-.045, -.076, z + .35), (.045, -.076, z + .35), (.045, -.076, z + H * sc - .35), (-.045, -.076, z + H * sc - .35), 'lilac'); g.put(q, R_ * math.cos(a_ := math.radians(-90 + 360 * (i + .5) / m)), R_ * math.sin(a_), 0, rot=math.degrees(a_) + 90)
+            z += H * sc
+        r1 = (r + .30 * sc) / math.cos(math.pi / m) - .06; lathe(g, [(r1 + .02, z), (r1 + .20, z + .08), (r1 + .20, z + .58), (r1 + .34, z + .64), (r1 + .34, z + .80), (r1 + .10, z + .92), (r1 - .6, z + 1.0)], m, ['pearl', 'frieze', 'white', 'gold', 'white', 'white'], smooth=False, a0=math.radians(-90 - 180 / m), a1=math.radians(270 - 180 / m)); z += 1.0
         if k == 0:                                                       # 四面大字招牌
             for f in range(4): q = Geo(); w, h = 4.7, .93; box(q, -w / 2 - .12, w / 2 + .12, -3.62, -3.34, z + .1, z + .34 + h, 'gold', bev=.05, skip='b'); rquad(q, (-w / 2, -3.63, z + .22), (w / 2, -3.63, z + .22), (w / 2, -3.63, z + .22 + h), (-w / 2, -3.63, z + .22 + h), 'signs', 'desk', 'M_Sign', b=.3 + f); [bar(q, s * 1.7 - .06, s * 1.7 + .06, -3.42, -3.30 + .0, z - .3, z + .12, 'silver', skip='') for s in (-1, 1)]; g.put(q, rot=90 * f)
             lathe(g, [(2.5, z - .1), (2.42, z + .55)], 12, 'white', smooth=False)
@@ -491,7 +494,7 @@ def hedge_top(dead=False):
     g = Geo(); r = RECT['leaf']['hedge_x' if dead else 'hedge']; n = 4; X = np.linspace(-A, A, n + 1); V = [[(x, y, .55 * (1 - (x / A) ** 2) * (1 - (y / A) ** 2) + .02 * math.sin(3 * x + 5 * y)) for x in X] for y in X]
     for i in range(2):
         for j in range(2): s = [row[i * 2:i * 2 + 3] for row in V[j * 2:j * 2 + 3]]; sheet(g, s, [[(r[0] + (r[2] - r[0]) * a / 2, r[1] + (r[3] - r[1]) * b / 2) for a in range(3)] for b in range(3)], 'M_Leaf')
-    for i in range(6): rs = random.Random(i); card(g, (rs.uniform(-2.4, 2.4), rs.uniform(-2.4, 2.4), .1), 1.5, 1.2, i * 30, 'leaf', 'tuft2', sway=(0, .4))
+    for i in range(6): rs = random.Random(i); card(g, (rs.uniform(-2.4, 2.4), rs.uniform(-2.4, 2.4), .1), 1.5, 1.2, i * 30, 'leaf', 'tuft_x' if dead else 'tuft2', sway=(0, .4))
     return g
 
 

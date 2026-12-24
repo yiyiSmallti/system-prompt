@@ -42,7 +42,9 @@ def textures(force=False):
 
 def tags(w):
     """每个三角面来自哪种构件（只用来数面）。"""
-    return {'V_%d_%d' % k: np.repeat([t for t, _ in v], [n for _, n in v]) for k, v in w.runs.items()}
+    r = {}
+    for k, v in w.runs.items(): V, F = w.ch[k].arrays()[:2]; ok = np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1) > 1e-7; r['V_%d_%d' % k] = np.repeat([t for t, _ in v], [n for _, n in v])[ok]
+    return r
 
 
 def finish(g):
@@ -87,20 +89,35 @@ def save_cache(w, ao=None):
 def load_cache(): return pickle.load(open(CACHE / 'scene.pkl', 'rb'))
 
 
+def shade(w, raw, rawmv):
+    """逐角 AO。遮挡物用没剔除过的几何；会动的件只受静止的东西和自己遮挡，不往静止的东西上投。"""
+    r = bake.ao(w.parts, raw); far = {}
+    for n, (a, o) in w.moving.items(): b = [a[0] + np.asarray(o, float)] + list(a[1:]); c = [rawmv[n][0] + np.asarray(o, float)] + list(rawmv[n][1:]); far[n] = (b, c)
+    r.update(bake.ao({n: v[0] for n, v in far.items()}, dict(raw, **{n: v[1] for n, v in far.items()}))); return r
+
+
 def summary(w):
     tot = 0
     for n, a in w.parts.items(): tot += len(a[1]); print('%-8s 面 %6d 材质 %2d  %s' % (n, len(a[1]), len(np.unique(a[3])), ' '.join('%s:%d' % (MATS[i][2:], (a[3] == i).sum()) for i in np.unique(a[3]))))
     mv = sum(len(a[1]) for a, _ in w.moving.values()); print('静态', tot, ' 会动', mv, '（%d 个）' % len(w.moving), ' 合计', tot + mv, ' 碰撞', w.col.geo().nf + sum(g.nf for g, _ in w.col.mv.values()))
 
 
+def count(w, raw, tg, keep):
+    """每种构件剔除前后各有多少面。"""
+    from collections import Counter
+    a, c, q = Counter(), Counter(), Counter()
+    for v in w.runs.values(): q.update(k for k, _ in v)
+    for n, k in keep.items(): a.update(tg[n]); c.update(tg[n][k])
+    for n, v in c.most_common(46): print('%-14s ×%4d  原 %6d  留 %6d  每个留 %5d' % (n, q[n], a[n], v, v / q[n]))
+
+
+def geometry(log=print):
+    """组装 → 剔除 → AO，结果存进缓存。"""
+    t = time.time(); w = assemble(); tg = tags(w); raw = dict(w.parts); rawmv = {n: a for n, (a, _) in w.moving.items()}; log('组装 %.1f 秒' % (time.time() - t)); t = time.time()
+    w.parts, keep = bake.cull(w.parts, w.eyes()); log('剔除 %.1f 秒' % (time.time() - t)); t = time.time(); ao = shade(w, raw, rawmv); log('AO %.1f 秒' % (time.time() - t)); save_cache(w, ao); summary(w)
+    if '--count' in sys.argv: count(w, raw, tg, keep)
+    return w, ao
+
+
 if __name__ == '__main__':
-    t = time.time(); tex = textures(); print('贴图', round(time.time() - t, 1)); w = assemble(); print('组装', round(time.time() - t, 1)); summary(w)
-    if '--cull' in sys.argv:
-        t = time.time(); tg = tags(w); raw = {n: w.ch[tuple(map(int, n[2:].split('_')))].arrays() for n in w.parts}; w.parts, keep = bake.cull(w.parts, w.eyes()); print('剔除用时', round(time.time() - t, 1)); summary(w)
-        if '--count' in sys.argv:
-            from collections import Counter
-            a = Counter(); c = Counter(); q = Counter()
-            for n, v in w.runs.items(): q.update(k for k, _ in v)
-            for n, k in keep.items(): V, F = raw[n][:2]; ok = np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]), axis=1) > 1e-7; g = tg[n][ok]; a.update(g); c.update(g[k])
-            for n, v in c.most_common(46): print('%-14s ×%4d  原 %6d  留 %6d  每个留 %5d' % (n, q[n], a[n], v, v / q[n]))
-    save_cache(w)
+    textures(); geometry()
