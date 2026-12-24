@@ -102,11 +102,45 @@ def _scr(v, i):
     v.rect(w * .34, h * .018, w * .66, h * .042, '#161A30', 5)
 
 
-def _lens(v, c1, c2, c3):
+def _lens(v, c1, c2, c3, t):
+    """镜头正面：刻字外圈、镀膜、窗户形的高光。"""
     w = v.w
     c = w / 2
-    v.fill('#1A1E38'); v.circ(c, c, c, '#1A1E38'); v.circ(c, c, c * .93, '#2A3056'); v.circ(c, c, c * .80, '#151A34'); v.circ(c, c, c * .70, c1); v.circ(c + c * .05, c + c * .07, c * .54, c2); v.circ(c + c * .02, c + c * .04, c * .34, c3); v.circ(c, c + c * .02, c * .17, '#121630')
-    v.rell(c - c * .30, c - c * .34, c * .26, c * .13, -42, '#F2FAFF'); v.circ(c + c * .34, c + c * .36, c * .08, lt(c1, .7)); v.rell(c + c * .16, c + c * .52, c * .16, c * .05, -30, lt(c2, .5))
+    P2 = lambda r, a: (c + c * r * math.cos(math.radians(a)), c - c * r * math.sin(math.radians(a)))
+    v.fill('#171B34'); v.circ(c, c, c, '#20264A'); v.circ(c, c, c * .985, None, line='#59638F', lw=c * .02)
+    sp = min(230, len(t) * 11.5)
+    for i, ch in enumerate(t):
+        a = 90 + sp / 2 - sp * i / (len(t) - 1)
+        if ch != ' ': v.text(*P2(.875, a), ch, 'black', c * .125, '#EEF3FD', rot=a - 90)
+    v.circ(*P2(.875, 270), c * .032, c3)
+    v.circ(c, c, c * .78, '#0D1124'); v.circ(c, c, c * .755, '#39416D'); v.circ(c, c, c * .73, '#0F142B')
+    st = ((.70, mix('#0F142B', c1, .35)), (.58, c1), (.44, c2), (.33, mix(c1, '#10142C', .45)), (.22, '#10142C'), (.0, '#080B1C'))
+    for i in range(36):
+        r = .70 * (1 - i / 36)
+        for (ra, ca), (rb, cb) in zip(st, st[1:]):
+            if rb <= r <= ra: v.circ(c, c, c * r, mix(ca, cb, (ra - r) / (ra - rb))); break
+    q = lambda r0, r1, a0, a1: [P2(r1, a0 + (a1 - a0) * i / 10) for i in range(11)] + [P2(r0, a1 - (a1 - a0) * i / 10) for i in range(11)]
+    v.poly(q(.50, .655, -78, -14), c3, .75); v.poly(q(.30, .38, -70, -20), lt(c2, .45), .55)
+    v.poly(q(.40, .635, 112, 139), '#FFFFFF', .95); v.poly(q(.40, .635, 143, 166), '#FFFFFF', .95)
+    v.circ(*P2(.20, 135), c * .045, '#FFFFFF', .9); v.circ(*P2(.26, -45), c * .03, lt(c3, .6), .9)
+
+
+def _scale(v, i):
+    """镜筒上的刻度圈。"""
+    w, h = v.w, v.h
+    bg, fg, ac = (('#262B4C', '#F4F7FE', '#8CC7F0'), ('#262B4C', '#F4F7FE', '#7BE0A8'), ('#262B4C', '#F4F7FE', '#FFB765'), ('#FBFAFD', '#2B3154', '#E54B50'), ('#20263F', '#D9FFEC', '#7CF2B0'))[i]
+    v.fill(bg)
+    for x in range(0, w, 10): v.rect(x, h * .84, x + (2.4 if x % 40 else 3.6), h, ac if x % 40 == 0 else mix(bg, fg, .55))
+    T = (('0.45', '0.6', '1', '1.5', '3', '∞'), ('0.2', '0.3', '0.5', '1', '2', '∞'), ('1:1', '1:2', '1:3', '1:5', '1:10', '∞'), ('2.5', '4', '6', '10', '30', '∞'), ('0.4', '0.7', '1', '2', '5', '∞'))[i]
+    N = ('50mm', '16mm', '100mm', '400mm', '35mm')[i]
+    for k in range(2):
+        for q, t in enumerate(T): v.text(w * (.04 + k * .5 + q * .062), h * .42, t, 'black', h * .56, fg if q < 5 else ac)
+        v.text(w * (.445 + k * .5), h * .42, N, 'black', h * .62, ac)
+
+
+def _logo(v):
+    w, h = v.w, v.h
+    v.fill('#F4FAFF'); icon(v, 'bars', w * .52, h * .40, h * .30, BL); v.text(w / 2, h * .82, '满格', 'black', h * .24, DB)
 
 
 def _label(v, i):
@@ -121,6 +155,13 @@ def _peg(v):
     v.fill('#EAF4FC')
     for x in range(8, w, 16):
         for y in range(8, h, 16): v.circ(x, y, 2.1, '#BBD5EC')
+
+
+def _rules(v):
+    w, h = v.w, v.h
+    v.fill('#FFFDF4'); v.rect(0, 0, w, h * .24, '#F5C24E'); v.text(w * .06, h * .12, '师傅守则', 'black', h * .13, '#4A3A12', 'lm'); icon(v, 'gear', w * .90, h * .12, h * .085, '#FFFFFF')
+    for i, t in enumerate(('先备份，再拆机', '螺丝按顺序放', '装完不许剩零件')):
+        y = h * (.38 + i * .21); v.circ(w * .10, y, h * .065, '#3E8FD6'); v.text(w * .10, y, str(i + 1), 'black', h * .085, '#FFFFFF'); v.text(w * .19, y, t, 'kai', h * .105, IK, 'lm', maxw=w * .76)
 
 
 def _plan(v, t, rows, c):
@@ -179,12 +220,15 @@ def art(R):
     g = R.atlas('goods', 2048)
     for i in range(32): g.add(f'case{i}', 96, 192, _case, i)
     for i in range(8): g.add(f'scr{i}', 110, 226, _scr, i)
-    for i, c in enumerate((('#3E63B8', '#7C5BD0', '#5FB8E0'), ('#2FA86E', '#8CE0B0', '#5FB8E0'), ('#E0822E', '#FFC98A', '#E36A9A'), ('#C83A48', '#FF9C8A', '#7C5BD0'), ('#1F8F5C', '#7CF2B0', '#C8FFE0'))): g.add(f'lens{i}', 160, 160, _lens, *c); g.add(f'lb{i}', 280, 112, _label, i)
+    for i, c in enumerate((('#3E63B8', '#7C8BF0', '#8FD8F5', 'MIRROR CITY 50mm 1:1.8'), ('#2FA86E', '#8CE0B0', '#6FC4F0', 'WIDE 16mm 1:2.8 ALL IN'), ('#E0822E', '#FFC98A', '#F08FB4', 'MACRO 100mm 1:2.8'), ('#C83A48', '#FF9C8A', '#A98BEE', 'TELE 400mm 1:4 SUPER FAR'), ('#1F8F5C', '#7CF2B0', '#D2FFE6', 'NIGHT 35mm 1:0.95'))): g.add(f'lens{i}', 256, 256, _lens, *c); g.add(f'lscale{i}', 640, 40, _scale, i); g.add(f'lb{i}', 280, 112, _label, i)
+    for i, (t, c) in enumerate((('待修', '#4A8FDB'), ('已修好', '#2FA86E'), ('配件', '#8C93AA'), ('旧机回收', '#E0822E'), ('先别碰', '#E54B50'), ('备用电池', '#7D57C2'))): g.add(f'tl{i}', 126, 46, lambda v, t=t, c=c: (v.fill('#FFFFFF'), v.rect(0, 0, 10, 46, c), v.text(68, 24, t, 'black', 25, IK, maxw=104)))
+    g.add('logo', 108, 90, _logo)
     for s in ACC: g.add(s['k'], 134, 182, pack, s)
-    g.add('peg', 512, 256, _peg); g.add('rib', 128, 32, lambda v: (v.fill('#2B3154'), [v.rect(x, 0, x + 2.4, 32, '#5A6390') for x in range(0, 128, 6)]))
+    g.add('peg', 512, 512, _peg); g.add('rib', 128, 32, lambda v: (v.fill('#2B3154'), [v.rect(x, 0, x + 2.4, 32, '#5A6390') for x in range(0, 128, 6)]))
     g.add('esd', 420, 230, lambda v: (v.fill('#3E7FC4'), v.rect(6, 6, 414, 224, None, 10, line='#8CC7F0', lw=3), [v.line([(x, 14), (x, 216)], '#5594D4', 1) for x in range(30, 414, 24)], [v.line([(14, y), (406, y)], '#5594D4', 1) for y in range(30, 216, 24)], v.text(70, 204, '螺丝别弄丢', 'sans', 15, '#CFE8FB')))
     g.add('inside', 120, 246, lambda v: (v.fill('#23305A'), v.rect(8, 8, 112, 96, '#2F6E58', 6), v.rect(18, 20, 52, 54, '#1E2340', 3), v.rect(60, 16, 104, 44, '#C9D1E2', 3), v.rect(62, 52, 82, 84, '#D9A85A', 3), v.circ(98, 68, 9, '#4C6FC0'), [v.line([(20 + i * 9, 58), (20 + i * 9, 90)], '#8CE0B0', 1.6) for i in range(4)], v.rect(10, 104, 72, 212, '#E9EEF7', 5), v.text(41, 150, '电池', 'black', 21, '#2B3154'), v.text(41, 176, '92%', 'black', 16, '#2FA86E'), v.rect(80, 104, 110, 170, '#D9A85A', 4), v.rect(80, 178, 110, 236, '#6C7390', 4), [v.circ(x, y, 3.4, '#F2F6FC') for x, y in ((12, 12), (108, 12), (12, 238), (108, 238), (76, 100))], v.rect(12, 220, 70, 236, '#8C93AA', 3)))
     g.add('po_photo', 460, 420, lambda v: (v.grad(0, 0, 460, 420, [(0, '#8CC7F0'), (1, '#FFE3EC')]), [icon(v, 'sakura', x, y, r, '#FFFFFF', None) for x, y, r in ((60, 90, 34), (400, 70, 44), (350, 330, 30), (90, 340, 40), (230, 60, 22))], icon(v, 'cloud', 330, 180, 60), v.text(230, 220, '在线中', 'black', 80, '#FFFFFF', st=5, sc='#4A8FDB')))
+    g.add('rules', 330, 230, _rules)
     g.add('po_heal', 250, 360, lambda v: (v.fill('#EAF4FC'), v.circ(125, 160, 92, SK), v.circ(125, 160, 78, '#FFFFFF'), icon(v, 'heart', 125, 158, 52, '#F2688A'), v.line([(66, 158), (100, 158), (114, 128), (132, 190), (146, 158), (186, 158)], '#FFFFFF', 6), v.text(125, 40, '摔了别哭', 'black', 44, DB), v.text(125, 282, '它也会疼，但修得好', 'sans', 22, '#4A6FA8', maxw=225), v.text(125, 326, '免费检测', 'black', 34, '#D8323C')))
     g.add('po_sig', 250, 360, lambda v: (v.grad(0, 0, 250, 360, [(0, '#2B3154'), (1, '#5A5CB0')]), icon(v, 'bars', 128, 170, 70, '#7CF2B0'), v.text(125, 48, '哪里没信号', 'black', 38, '#FFFFFF', maxw=225), v.text(125, 270, '告诉我们', 'black', 34, '#7CF2B0'), v.text(125, 320, '基站的事我们去跑', 'sans', 20, '#CFE0FF')))
     for k, t, p in (('p1', '晴空 12', '39,800'), ('p2', '晴空 12 Pro', '59,800'), ('p3', '小满 mini', '19,800'), ('p4', '自拍杆', '2,400')): g.add(k, 130, 62, lambda v, t=t, p=p: (v.fill('#FFFFFF'), v.rect(0, 0, 6, 62, BL), v.text(14, 20, t, 'black', 19, IK, 'lm'), v.text(14, 45, p, 'black', 18, '#D8323C', 'lm')))
@@ -242,31 +286,68 @@ def on_stand(b, scr, body='ink', tag=None, tilt=26):
         if tag: P.tent(b, .105, -.02, 0, .085, .0405, '@' + tag, 0, 30)
 
 
-def lens(b, k):
+THEME = ('skyd', 'green', 'orange', 'red', 'ledgreen')
+# 每支镜头的外形：(半径, 高, 这一段的皮肤)；S = 刻度圈
+BARREL = (
+    ((.0, .0), (.036, .0, 'steel'), (.036, .004, 'steel'), (.046, .006, 'gunmetal'), (.0482, .009, 'gunmetal'), (.0482, .017, 'gunmetal'), (.0498, .018, 'ink'), (.0498, .030, '@rib'), (.0482, .031, 'ink'), (.0482, .034, 'gunmetal'), (.0535, .036, 'ink'), (.0535, .057, '@rib'), (.052, .058, 'ink'), (.052, .071, 'S'),
+     (.0535, .072, 'skyd'), (.0535, .0755, 'skyd'), (.0515, .0765, 'gunmetal'), (.0515, .087, 'gunmetal'), (.0500, .0885, 'gunmetal'), (.0462, .0885, 'ink'), (.0430, .078, 'ink')),
+    ((.0, .0), (.040, .0, 'steel'), (.040, .004, 'steel'), (.050, .007, 'gunmetal'), (.0525, .010, 'gunmetal'), (.0525, .020, 'gunmetal'), (.0545, .021, 'ink'), (.0545, .036, '@rib'), (.0525, .037, 'ink'), (.0525, .050, 'S'), (.0565, .052, 'green'), (.0565, .057, 'green'), (.0545, .058, 'gunmetal'), (.083, .086, 'gunmetal'), (.088, .092, 'gunmetal'), (.0885, .100, 'gunmetal'), (.0800, .100, 'ink'), (.0785, .094, 'ink')),
+    ((.0, .0), (.036, .0, 'steel'), (.036, .004, 'steel'), (.046, .007, 'gunmetal'), (.050, .011, 'gunmetal'), (.050, .021, 'gunmetal'), (.052, .022, 'ink'), (.052, .058, '@rib'), (.050, .059, 'ink'), (.050, .072, 'S'), (.052, .073, 'orange'), (.052, .078, 'orange'), (.050, .079, 'gunmetal'), (.044, .090, 'gunmetal'), (.0365, .118, 'gunmetal'), (.0365, .146, 'ink'),
+     (.058, .148, 'white'), (.0635, .152, 'white'), (.0635, .163, 'white'), (.0605, .167, 'white'), (.0580, .167, 'white'), (.0380, .167, '!led'), (.0345, .167, 'white'), (.0315, .160, 'ink')),
+    ((.0, .0), (.042, .0, 'steel'), (.042, .005, 'steel'), (.052, .008, 'gunmetal'), (.055, .011, 'ink'), (.055, .024, '@rib'), (.054, .025, 'ink'), (.054, .050, 'snow'), (.058, .053, 'snow'), (.058, .060, 'snow'), (.0655, .062, 'pearl'), (.0655, .092, 'pearl'), (.0605, .094, 'pearl'), (.0605, .099, 'snow'), (.0605, .114, 'S'), (.0625, .1155, 'ink'), (.0625, .158, '@rib'), (.0605, .1595, 'ink'), (.0605, .164, 'snow'),
+     (.0625, .165, 'red'), (.0625, .173, 'red'), (.0605, .174, 'snow'), (.0735, .204, 'snow'), (.0745, .210, 'snow'), (.0745, .226, 'snow'), (.077, .228, 'ink'), (.077, .290, 'gunmetal'), (.0785, .291, 'red'), (.0785, .2955, 'red'), (.077, .297, 'ink'), (.077, .304, 'gunmetal'), (.0745, .305, 'ink'), (.0710, .280, 'ink')),
+    ((.0, .0), (.044, .0, 'steel'), (.044, .005, 'steel'), (.058, .009, 'gunmetal'), (.064, .014, 'gunmetal'), (.064, .034, 'gunmetal'), (.069, .036, 'slate'), (.069, .042, '!ledgreen'), (.066, .044, 'slate'), (.066, .048, 'gunmetal'), (.068, .049, 'ink'), (.068, .080, '@rib'), (.066, .081, 'ink'), (.066, .096, 'S'), (.069, .098, 'slate'), (.069, .104, '!ledgreen'), (.066, .106, 'slate'), (.072, .122, 'gunmetal'), (.076, .128, 'gunmetal'), (.076, .156, 'gunmetal'), (.078, .157, 'ink'), (.078, .167, 'gunmetal'), (.0755, .1685, 'ink'), (.0695, .1685, 'ink'), (.0670, .156, 'ink')),
+)
+DOME = (.012, .030, .008, .013, .017)
+
+
+def lens(b, k, n=32):
     """五种镜头，镜头朝 -Y、轴线在 z=0，卡口端在原点。"""
-    n = 18
+    S = BARREL[k]
     with b.at(rx=90):
-        if k == 0:
-            b.lathe([(0, 0), (.036, 0), (.040, .006), (.048, .010), (.048, .034), (.052, .036), (.052, .046), (.050, .050), (.050, .066), (.041, .068), (.040, .056)], None, n, skins=['steel', 'steel', 'ink', 'ink', 'skyd', 'skyd', 'ink', '@rib', 'ink', 'ink'])
-            r, z = .040, .057
-        elif k == 1:
-            b.lathe([(0, 0), (.040, 0), (.044, .008), (.052, .012), (.052, .040), (.056, .042), (.058, .052), (.056, .054), (.088, .088), (.092, .104), (.084, .106), (.080, .092)], None, n, skins=['steel', 'steel', 'ink', '@rib', 'green', 'green', 'green', 'slate', 'slate', 'ink', 'ink'])
-            for q in range(4):          # 花瓣遮光罩
-                b.lathe([(.092, .100), (.094, .128), (.088, .128), (.086, .100)], 'ink', 5, q * 90 - 28, q * 90 + 28, closed=True)
-            r, z = .080, .092
-        elif k == 2:
-            b.lathe([(0, 0), (.036, 0), (.040, .008), (.050, .012), (.050, .060), (.053, .062), (.053, .070), (.048, .072), (.034, .120), (.034, .150), (.054, .152), (.056, .160), (.054, .168), (.036, .170), (.026, .166)], None, n, skins=['steel', 'steel', 'ink', '@rib', 'orange', 'orange', 'orange', 'slate', 'ink', 'white', 'white', 'white', '!led', 'ink'])
-            r, z = .028, .164
-        elif k == 3:
-            b.lathe([(0, 0), (.042, 0), (.046, .010), (.056, .014), (.056, .070), (.062, .074), (.062, .150), (.065, .152), (.065, .164), (.062, .166), (.074, .200), (.074, .286), (.078, .288), (.078, .300), (.067, .302), (.065, .280)], None, n, skins=['steel', 'steel', 'ink', 'snow', 'snow', '@rib', 'red', 'red', 'red', 'snow', 'snow', 'ink', 'ink', 'ink', 'ink'])
-            b.box(-.02, -.094, .10, .02, -.055, .15, 'steel', .005); b.box(-.034, -.104, .08, .034, -.092, .17, 'steel', .004)
-            r, z = .066, .282
-        else:
-            b.lathe([(0, 0), (.044, 0), (.048, .010), (.066, .016), (.066, .050), (.070, .052), (.070, .060), (.066, .062), (.066, .100), (.070, .102), (.070, .110), (.066, .112), (.074, .130), (.076, .168), (.066, .170), (.062, .154)], None, n, skins=['steel', 'steel', 'ink', 'slate', '!ledgreen', '!ledgreen', '!ledgreen', '@rib', '!ledgreen', '!ledgreen', '!ledgreen', 'slate', 'ink', 'ink', 'ink'])
-            for q in range(6):
-                with b.at(rz=q * 60): b.box(-.006, -.082, .020, .006, -.062, .125, 'gunmetal', .003)
-            r, z = .063, .155
-        b.face([(p[0], p[1], z) for p in b.ngon(0, 0, r, n)], f'@lens{k}', uv=[(.5 + p[0] / 2, .5 + p[1] / 2) for p in b.ngon(0, 0, 1, n)])
+        b.lathe([s[:2] for s in S], None, n, skins=[None if s[2] == 'S' else s[2] for s in S[1:]], hard=30)
+        for p, s in zip(S, S[1:]):                              # 刻度圈：字头朝卡口，站在镜头前面看是正的
+            if s[2] == 'S': b.lathe([p[:2], s[:2]], b.sub(f'@lscale{k}', 1, 1, 0, 0), n, wrap='full')
+        r, z = S[-1][:2]; h = DOME[k]
+        b.lathe([(r, z), (r * .86, z + h * .30), (r * .60, z + h * .68), (r * .30, z + h * .92), (0, z + h)], f'@lens{k}', n, wrap='top', hard=80, k=-1.)
+        with b.at(rz=128): b.ball(S[3][0] - .003, 0, S[3][1] + .002, .0035, 'red', 6, 4)      # 卡口对位红点
+        if k == 1:                                              # 花瓣遮光罩：上下长、左右短
+            q = lambda j: -math.cos(2 * math.tau * j / n)
+            zt = [.116 + .015 * math.copysign(abs(q(j)) ** .55, q(j)) for j in range(n + 1)]
+            ring = lambda r_, zz: [(r_ * math.cos(math.tau * j / n), r_ * math.sin(math.tau * j / n), zz if not callable(zz) else zz(j)) for j in range(n + 1)]
+            for A, B in ((ring(.0905, .086), ring(.0985, lambda j: zt[j])), (ring(.0985, lambda j: zt[j]), ring(.0952, lambda j: zt[j])), (ring(.0952, lambda j: zt[j]), ring(.0885, .097))): b.grid([A, B], 'ink', wrap=True)
+            b.lathe([(.0885, .086), (.0905, .086)][::-1], 'ink', n)
+        elif k == 3:                                            # 脚架环
+            b.box(-.017, -.098, .064, .017, -.060, .090, 'pearl', .004); b.box(-.025, -.108, .036, .025, -.097, .150, 'lgrey', .003)
+            with b.at(.060, .024, .077, ry=90): b.cyl(0, 0, 0, .020, .011, 'gunmetal', n=12, bev=.002)
+        elif k == 4:                                            # 散热鳍片
+            for q in range(12):
+                with b.at(rz=q * 30 + 15): b.box(.060, -.0022, .013, .0745, .0022, .033, 'slate', skip='w')
+
+
+def headset(b, col):
+    """头戴耳机挂在支架上。"""
+    b.cyl(0, 0, 0, .012, .058, 'lgrey', n=16, bev=.003); b.cyl(0, 0, .012, .186, .008, 'chrome', False, 8)
+    with b.at(0, 0, .10, rx=90): b.torus(.085, .009, col, 18, 6, 0, 180); b.torus(.076, .006, 'ink', 12, 5, 35, 145)
+    for s in (-1, 1):
+        with b.at(s * .082, 0, .095, ry=s * 90): b.lathe([(.0, -.024), (.034, -.024), (.041, -.014), (.042, .006), (.038, .014), (.026, .018), (.024, .016), (0, .016)], None, 16, skins=['ink', 'ink', 'ink', col, col, 'lgrey', 'chrome'], hard=50)
+
+
+def speaker(b, col):
+    """胶囊小音箱：网布正面、一大一小两个喇叭。"""
+    b.rbox(-.062, -.045, .006, .062, .045, .175, .040, col, bev=.012, seg=4); b.rbox(-.052, -.036, 0, .052, .036, .007, .03, 'ink', bev=0, seg=3)
+    for z, r in ((.066, .036), (.130, .020)):
+        with b.at(0, -.0455, z, rx=90): b.lathe([(r + .005, 0), (r + .004, .003), (r, .002), (r * .55, -.002), (r * .40, .004), (0, .007)], None, 18, skins=['chrome', 'chrome', 'ink', 'lgrey', 'lgrey'], hard=30)
+    b.box(-.010, -.0475, .156, .010, -.045, .160, '!ledgreen', skip='n')
+
+
+def watch(b, col):
+    """手表套在 C 形托上，表盘朝外上方。"""
+    b.rbox(-.045, -.040, 0, .045, .040, .012, .014, 'white', bev=.003, seg=3)
+    with b.at(0, .004, .066, rx=-22):
+        b.grid([[(-.017 * (1 - .22 * abs(math.sin(a))), -.040 * math.cos(a) * .80, .050 * math.sin(a)), (.017 * (1 - .22 * abs(math.sin(a))), -.040 * math.cos(a) * .80, .050 * math.sin(a))] for a in [math.radians(-168 + 336 * i / 18) for i in range(19)]], col, double=.004, k=-.95)
+        P.poly_y(b, -.044, .012, b.rrect(-.021, -.025, .021, .025, .008, 3), 'chrome', 'black', 'chrome', smooth=60); b.sheet(-.018, -.022, .018, .022, -.0452, b.sub('@scr5', .06, .10, .94, .60)); b.box(.021, -.040, .002, .025, -.034, .012, 'chrome', skip='w')
+    b.box(-.012, -.006, .010, .012, .012, .030, 'lgrey', skip='b')
 
 
 def buddy(b):
@@ -291,10 +372,15 @@ def lens_case(b, R):
         b.prism(b.rrect(-L + .062, -W + .062, L - .062, W - .062, .30, 5), .885, .895, 'navy', 'navy', smooth=50); b.prism(q, .886, 1.52, '~glass', False, False, smooth=50); b.prism(b.rrect(-L + .035, -W + .035, L - .035, W - .035, .32, 5), 1.52, 1.545, 'chrome', '~glass', smooth=50, bev=.004)
         for i, (x, y, h, k, yaw) in enumerate(((-.78, .02, .10, 0, 16), (-.42, -.06, .16, 1, 8), (-.02, .03, .10, 3, -10), (.40, -.06, .18, 2, -8), (.78, .02, .13, 4, -16))):
             r = (.12, .135, .15, .12, .135)[i]
-            b.cyl(x, y, .895, .895 + h, r, 'skyl', 'white', 18, bev=.006); b.cyl(x, y, .895 + h, .899 + h, r * .82, '!led', '!led', 18)
-            lift = {0: .062, 1: .10, 2: .066, 3: .112, 4: .092}[k]
-            with b.at(x, y + {0: .02, 1: .05, 2: .07, 3: .14, 4: .07}[k], .90 + h + lift, rz=yaw, rx=-7): lens(b, k)
-            if k != 3: P.poly_x(b, x - .012, .024, [(y - .02, .897 + h), (y + .05, .897 + h), (y + .04, .90 + h + lift * .55), (y - .01, .90 + h + lift * .55)], 'glassy', 'glassy', 'glassy')
+            with b.at(x, y, .895):                             # 展台：白底座、主题色光环、深色绒面
+                m = 40
+                b.lathe([(r + .012, .0), (r + .012, .010), (r + .004, .014)], 'white', m); b.lathe([(r, .014), (r, .024)], '!' + THEME[k], m)
+                b.lathe([(r + .004, .024), (r + .004, h - .010), (r - .004, h), (r * .90, h)], None, m, skins=['skyl' if k != 3 else 'dblue', 'white', 'white']); b.lathe([(r * .90, h), (r * .84, h - .0015)], '!led', m); P.disc_up(b, 0, 0, h - .0015, r * .84, 'navy' if k == 3 else 'skyl', m)
+                if h > .12:                                     # 展台正面的信号格
+                    for q in range(5): b.box(-.034 + q * .016, -r - .0055, .040, -.022 + q * .016, -r + .004, .046 + .007 * q, THEME[k] if q <= k else 'white', skip='n')
+            lift = {0: .062, 1: .108, 2: .066, 3: .112, 4: .088}[k]
+            with b.at(x, y + {0: .03, 1: .05, 2: .07, 3: .14, 4: .07}[k], .895 + h + lift, rz=yaw, rx=-7): lens(b, k)
+            if k != 3: P.poly_x(b, x - .014, .028, [(y - .030, .8935 + h), (y + .055, .8935 + h), (y + .045, .895 + h + lift * .42), (y + .012, .895 + h + lift * .30), (y - .020, .895 + h + lift * .38)], 'glassy', 'glassy', 'glassy')
             with b.at(x, -W + .115, .896, rz=yaw * .4, rx=-38): b.box(-.10, 0, 0, .10, .004, .08, 'white', skip='nb', south=f'@lb{k}')
         # 两圈光环
         for r, z in ((.86, 3.02), (.56, 3.17)):
@@ -309,7 +395,7 @@ def table(b, R, cx, cy, L, W, rz, seed):
         b.rbox(-L + .3, -W + .2, 0, L - .3, W - .2, .80, W - .22, 'skyl', bev=0, seg=5, top=False); b.rbox(-L + .27, -W + .17, 0, L - .27, W - .17, .07, W - .2, 'skyd', bev=.01, seg=5)
         b.rbox(-L + .05, -W + .05, .80, L - .05, W - .05, .835, W - .06, '!coolglow', bev=0, seg=6, top=False, bottom='white'); b.rbox(-L, -W, .835, L, W, .895, W - .01, 'white', bev=.016, seg=6)
         z = .895
-        b.rbox(-L + .5, -.14, z, L - .5, .14, z + .07, .13, 'skyl', 'white', bev=.01, seg=4)
+        b.rbox(-L + .38, -.14, z, L - .38, .14, z + .07, .13, 'skyl', 'white', bev=.01, seg=4)
         n = 5
         for sd in (0, 180):
             with b.at(rz=sd):
@@ -317,7 +403,7 @@ def table(b, R, cx, cy, L, W, rz, seed):
                     with b.at(-L + .42 + (2 * L - .84) * i / (n - 1), -W + .15, z, rz=0): on_stand(b, (i * 3 + seed + sd // 60) % 8, ('ink', 'white', 'skyd', 'pink', 'violet')[(i + seed) % 5], ('p1', 'p2', 'p3', 'p1', 'p2')[i])
         with b.at(0, 0, z + .07):
             for i, x in enumerate((-.62, -.31, .0, .33, .62)):
-                with b.at(x, 0, 0):
+                with b.at(x * (L - .54) / .62, 0, 0):
                     if i == 0:                                    # 耳机盒
                         b.rbox(-.045, -.035, 0, .045, .035, .045, .03, 'white', bev=.012, seg=3); [b.ball(s * .02, -.0, .062, .014, 'white', 8, 5) for s in (-1, 1)]; b.rbox(-.045, .028, .03, .045, .045, .10, .008, 'white', bev=.004, seg=2)
                     elif i == 1:                                  # 小三脚架夹手机
@@ -345,7 +431,7 @@ def case_wall(b, R):
             b.box(a, -.06, .82, c, 0, 2.52, 'white', .012, skip='n')
             for i in range(4):
                 x0, x1 = a + .03 + (c - a - .06) * i / 4, a + .03 + (c - a - .06) * (i + 1) / 4
-                b.sheet(x0, .85, x1, 1.67, -.0625, '@peg'); b.sheet(x0, 1.67, x1, 2.49, -.0625, '@peg')
+                b.sheet(x0, .85, x1, 1.67, -.0625, '@peg', k=-.97); b.sheet(x0, 1.67, x1, 2.49, -.0625, '@peg', k=-.97)
             nc, k = 20, 0
             for r in range(6):
                 for i in range(nc):
@@ -357,7 +443,7 @@ def case_wall(b, R):
                     b.box(x - .003, -.13, z + .199, x + .003, -.062, z + .205, 'chrome', skip='n')
             b.box(a - .02, -.16, 2.56, c + .02, 0, 2.94, 'white', .02, skip='n'); b.sheet(a + .02, 2.582, c - .02, 2.582 + 3.36 * 104 / 1040, -.1625, '@case'); b.box(a + .05, -.14, 2.545, c - .05, -.1, 2.56, '!led', skip='t')
             # 下面一排抽屉柜，台面摆配件盒
-            b.box(a, -.36, 0, c, 0, .08, 'dblue', skip='nb'); b.box(a, -.38, .08, c, 0, .58, 'white', .01, skip='n'); b.box(a - .01, -.40, .58, c + .01, 0, .61, 'skyl', .008, skip='n')
+            b.box(a, -.36, 0, c, 0, .078, 'dblue', skip='nb'); b.box(a, -.38, .076, c, 0, .58, 'white', .01, skip='n'); b.box(a - .01, -.40, .58, c + .01, 0, .61, 'skyl', .008, skip='n')
             for i in range(6):
                 x = a + .02 + i * .562
                 b.box(x, -.392, .11, x + .54, -.38, .55, ('white', 'skyl')[i % 2], .006, skip='n'); b.box(x + .2, -.402, .47, x + .34, -.392, .485, 'chrome', .003, skip='n')
@@ -368,18 +454,16 @@ def case_wall(b, R):
             a, c = 5.45, 7.5
             b.box(a, -.36, 0, c, 0, .9, 'white', .01, skip='nb'); b.box(a - .01, -.38, .9, c + .01, 0, .93, 'skyl', .008, skip='n')
             for z in (1.35, 1.78, 2.2): b.box(a, -.28, z - .025, c, 0, z, 'white', .006, skip='n'); b.box(a + .03, -.27, z - .034, c - .03, -.255, z - .025, '!led', skip='t')
+            cols = ('white', 'skyd', 'pink', 'ink', 'violet', 'term', 'yellow')
             for j, z in enumerate((.93, 1.35, 1.78)):
-                for i in range(4):
-                    x = a + .27 + i * .5
-                    if (i + j) % 2 == 0:
-                        with b.at(x, -.15, z):
-                            col = ('white', 'skyd', 'pink', 'ink', 'violet', 'term')[(i + j * 2) % 6]
-                            b.cyl(0, 0, 0, .01, .06, 'lgrey', n=12); b.cyl(0, 0, .01, .19, .008, 'chrome', False, 6)
-                            with b.at(0, 0, .10, rx=90): b.torus(.085, .008, col, 14, 6, 0, 180)
-                            for s in (-1, 1):
-                                with b.at(s * .082, 0, .095, ry=s * 90): b.lathe([(.0, -.022), (.036, -.022), (.042, -.012), (.042, .008), (.030, .018), (0, .018)], None, 12, skins=['ink', 'ink', col, col, 'lgrey'])
+                for i, t in enumerate(('hbhshbh', 'wbshwbs', 'hshbbhs')[j]):
+                    x, col = a + .165 + i * .286, cols[(i * 3 + j * 2) % 7]
+                    if t == 'h': b_ = headset
+                    elif t == 's': b_ = speaker
+                    elif t == 'w': b_ = watch
                     else:
-                        P.fill(b, x - .2, x + .2, -.15, z, bx[(i + j) % 5:] + bx[:(i + j) % 5], reps=(1, 2), gap=.01, rot=4, start=0)
+                        P.fill(b, x - .125, x + .125, -.15, z, bx[(i + j * 3) % 8:] + bx[:(i + j * 3) % 8], reps=(1, 2), gap=.008, rot=4, start=0); continue
+                    with b.at(x, -.15, z, rz=b.rng.uniform(-7, 7)): b_(b, col)
     R.col(X0, 1.9, 0, X0 + .42, 7.55, 3.0)
 
 
@@ -407,16 +491,20 @@ def counter(b, R):
                 if i % 2 == 0:
                     with b.at(x, -.02, .034): b.lathe([(.05, 0), (.05, .012), (.042, .012), (.042, 0)], ('red', 'brass', 'green', 'violet')[i // 2], 16); b.face([(p[0], p[1], .006) for p in b.ngon(0, 0, .042, 16)], f'@lens{(1, 0, 2, 4)[i // 2]}', uv=[(.5 + p[0] / 2, .5 + p[1] / 2) for p in b.ngon(0, 0, 1, 16)])
                 else:
-                    with b.at(x, .06, .075, rx=-25): lens(b, 0)
+                    with b.at(x, .06, .078, rx=-25): lens(b, (0, 0, 2)[i // 2], 16)
+                    P.poly_x(b, x - .022, .044, [(-.030, .034), (.028, .034), (-.030, .061)], 'white', 'white', 'white')
         P.register(b, '@pos', '@pos_c', x=.95, y=.34, z=z); P.card_reader(b, .52, .12, z)
         with b.at(.18, .2, z, rz=-6): buddy(b)
         with b.at(1.62, .14, z): b.box(-.07, -.03, 0, .07, .04, .012, 'white', .003); b.box(-.06, -.004, .012, .06, .004, .135, 'white', skip='b', south='@scan')
         with b.at(1.66, .44, z): b.cyl(0, 0, 0, .012, .07, 'white', n=14); [b.box(-.05, -.035 + i * .02, .012, .05, -.03 + i * .02, .09, c) for i, c in enumerate(('skyl', 'term', 'yellow', 'pink'))]
     R.col(-2.45, 5.5, 0, 1.75, 6.24, 1.15)
     with b.at(-.35, 5.85, 0), b.tag('店招'):
-        b.rbox(-2.35, -.42, 2.60, 2.35, .42, 3.06, .20, 'white', bev=.0, seg=4, bottom='white'); b.box(-2.2, -.436, 2.64, 2.2, -.41, 3.03, 'white', .01, skip='n') ; b.sheet(-1.42, 2.645, 1.42, 2.645 + 2.84 * 200 / 1500, -.4385, '@brand')
-        for s in (-1, 1):
-            for i in range(5): b.box(s * 1.56 + s * i * .125 - .04, -.446, 2.68, s * 1.56 + s * i * .125 + .04, -.436, 2.72 + .06 * (4 - i), ('dblue', 'blue', 'skyd', 'sky', 'skyl')[i], .004, skip='n')
+        b.rbox(-2.35, -.42, 2.60, 2.35, .42, 3.06, .20, 'white', bev=.0, seg=4, bottom='white'); b.box(-2.2, -.436, 2.64, 2.2, -.41, 3.03, 'white', .01, skip='n'); b.box(-2.2, .41, 2.64, 2.2, .436, 3.03, 'white', .01, skip='s')
+        for rz in (0, 180):                                       # 正反两面一样，店员那边也看得到店名
+            with b.at(rz=rz):
+                b.sheet(-1.42, 2.645, 1.42, 2.645 + 2.84 * 200 / 1500, -.4385, '@brand')
+                for s in (-1, 1):
+                    for i in range(5): b.box(s * 1.56 + s * i * .125 - .04, -.446, 2.68, s * 1.56 + s * i * .125 + .04, -.436, 2.72 + .06 * (4 - i), ('dblue', 'blue', 'skyd', 'sky', 'skyl')[i], .004, skip='n')
         for i in range(6): b.face([(p[0], p[1], 2.597) for p in b.ngon(-1.9 + i * .76, -.05, .075, 14)][::-1], '!bulb')
         for x in (-2.0, 2.0): b.cyl(x, 0, 3.06, H, .012, 'chrome', False, 6)
 
@@ -455,10 +543,17 @@ def repair(b, R):
         with b.at(-.32, .30, z + .006, rz=8):
             b.box(-.052, -.105, 0, .052, .105, .010, 'ink', .003, skip='b', top='@inside')
         with b.at(-.18, .31, z + .006, rz=-5): b.box(-.05, -.102, 0, .05, .102, .005, 'ink', skip='b', top='slate'); b.box(-.044, -.09, .005, .044, .09, .0062, 'navy', skip='b')
-        with b.at(-.045, .24, z + .006, rz=14): b.box(-.026, -.05, 0, .026, .05, .006, 'white', .002, skip='b'); b.box(-.02, .03, .006, .02, .046, .0065, 'ink', skip='b')
+        with b.at(-.045, .24, z + .006, rz=14): b.box(-.026, -.05, 0, .026, .05, .006, 'white', .002, skip='b'); b.box(-.02, .03, .005, .02, .046, .0085, 'ink', skip='b')
         with b.at(.10, .34, z + .006, rz=-20): b.box(-.05, -.102, 0, .05, .102, .010, 'pink', .003, skip='b', top='@scr7')
         for i in range(7): b.cyl(-.50 + (i % 3) * .022, .20 + (i // 3) * .022, z + .006, z + .012, .006, 'steel', n=6)
         for i, c in enumerate(('red', 'yellow', 'term')): b.tube([(-.62 + i * .03, .42, z + .015), (-.60 + i * .03, .53, z + .015)], .009, c, 6); b.tube([(-.62 + i * .03, .42, z + .015), (-.628 + i * .03, .36, z + .014)], .0035, 'steel', 4)
+        with b.at(.335, .17, z, rz=-6):                            # 万用表
+            b.rbox(-.044, -.080, 0, .044, .080, .030, .012, 'yellow', bev=.006, seg=2); b.box(-.034, .024, .030, .034, .068, .0315, 'ink', skip='b', top='!ledgreen'); b.cyl(0, -.018, .030, .036, .021, 'ink', n=14, bev=.002); b.box(-.002, -.018, .036, .002, .001, .0375, 'snow', skip='b')
+            for s, c in ((-1, 'red'), (1, 'ink')): b.cyl(s * .024, -.062, .030, .036, .006, c, n=8); b.tube([(s * .024, -.062, .036), (s * .030, -.10, .030), (s * .055 - .03, -.125, .006), (s * .08 - .08, -.115, .006)], .003, c, 4)
+        with b.at(-.46, .52, z + .006): b.lathe([(.040, 0), (.046, .010), (.043, .010), (.038, .003), (0, .003)], 'steel', 18); [b.cyl(.020 * math.cos(q * 1.26 + .3), .020 * math.sin(q * 1.26 + .3), .003, .010, .0045, ('gold', 'silver')[q % 2], n=6) for q in range(5)]
+        with b.at(-.115, .52, z + .006, rz=-28): b.tube([(-.004, -.060, .004), (-.006, .0, .010), (0, .062, .006), (.006, .0, .010), (.004, -.060, .004)], .0028, 'chrome', 5)
+        with b.at(.075, .56, z + .006): b.lathe([(.030, 0), (.026, .008), (.010, .014), (.010, .026)], 'red', 16, k=-1.); b.ball(0, 0, .030, .012, 'ink', 8, 5)
+        with b.at(-.615, .20, z + .006, rz=12): b.box(-.018, -.014, 0, .018, .014, .007, 'gunmetal', .002, skip='b'); b.cyl(-.006, 0, .007, .012, .009, 'ink', n=12); P.disc_up(b, -.006, 0, .0125, .0065, '@lens0', 12); b.box(.018, -.005, 0, .052, .005, .0015, 'orange', skip='bw')
         # 体视显微镜
         with b.at(.58, .40, z):
             b.rbox(-.13, -.17, 0, .13, .15, .022, .03, 'white', bev=.006, seg=2); b.cyl(0, .10, .022, .40, .015, 'chrome', n=10); b.box(-.035, .02, .24, .035, .13, .31, 'ink', .008)
@@ -484,25 +579,39 @@ def repair(b, R):
         b.box(a, -.34, 0, c, 0, .82, 'white', .01, skip='nb'); b.box(a - .01, -.36, .82, c + .01, 0, .86, 'birch', .01, skip='n')
         for i in range(12):
             for j in range(3): x, z = a + .03 + i * .246, .08 + j * .245; b.box(x, -.352, z, x + .23, -.34, z + .225, ('skyl', 'white', 'sky', 'white', 'mintl')[(i * 2 + j) % 5], .004, skip='n'); b.box(x + .085, -.362, z + .15, x + .145, -.352, z + .165, 'chrome', skip='n')
-        b.box(a + 1.0, -.03, 1.2, c - .02, 0, 2.45, 'white', .01, skip='n'); [b.sheet(a + 1.02 + i * .98, 1.22, a + 2.0 + i * .98, 2.43, -.0315, b.sub('@peg', 0, 0, 1, 1)) for i in range(2)]
-        for i in range(9):                                        # 螺丝刀
-            x = a + 1.18 + i * .10
-            with b.at(x, -.055, 2.02): b.cyl(0, 0, 0, .10, .013, ('red', 'orange', 'yellow', 'term', 'skyd', 'blue', 'violet', 'pink', 'ink')[i], n=8, bev=.004); b.cyl(0, 0, -.12, 0, .004, 'steel', False, 5)
-        for i, c2 in enumerate(('red', 'blue', 'orange')):        # 钳子
-            with b.at(a + 2.25 + i * .19, -.05, 2.05):
-                for s in (-1, 1): b.tube([(s * .012, 0, .03), (s * .034, 0, -.03), (s * .030, 0, -.13)], .010, c2, 6); b.tube([(-s * .004, 0, .03), (s * .010, 0, .09)], .009, 'steel', 5)
-        for i in range(5): b.box(a + 1.2 + i * .13, -.05, 1.45, a + 1.225 + i * .13, -.035, 1.72, 'steel', .003); b.box(a + 1.195 + i * .13, -.052, 1.45, a + 1.23 + i * .13, -.034, 1.53, ('ink', 'blue')[i % 2], .003)
+        b.box(a + 1.0, -.03, 1.2, c - .02, 0, 2.45, 'white', .01, skip='n'); [b.sheet(a + 1.02 + (i % 3) * 1.96 / 3, (1.22, 1.825)[i // 3], a + 1.02 + (i % 3 + 1) * 1.96 / 3, (1.825, 2.43)[i // 3], -.0315, b.sub('@peg', 0, 0, .7824, .7246), k=-.98) for i in range(6)]
+        for i in range(9):                                        # 螺丝刀，长短交替
+            with b.at(a + 1.16 + i * .118, -.055, 2.10, s=(1.35, 1.2, 1.35)): b.cyl(0, 0, 0, .10, .013, ('red', 'orange', 'yellow', 'term', 'skyd', 'blue', 'violet', 'pink', 'ink')[i], n=8, bev=.004); b.cyl(0, 0, -.09 - .05 * (i % 2), 0, .004, 'steel', False, 5); b.cyl(0, 0, .04, .052, .0145, 'white', False, 8)
+        b.box(a + 1.09, -.075, 2.075, a + 2.18, -.03, 2.095, 'steel', .003, skip='n')
+        for i, c2 in enumerate(('red', 'blue', 'orange', 'term')):        # 钳子
+            with b.at(a + 2.34 + i * .165, -.05, 2.14, s=1.32):
+                for s in (-1, 1): b.tube([(s * .012, s * .003, .03), (s * .034, 0, -.03), (s * .030, 0, -.13)], .010, c2, 6); b.tube([(-s * .004, s * .003, .03), (s * .010, s * .002, .09)], .009, 'steel', 5)
+        for i in range(6):                                        # 撬棒、镊子
+            x = a + 1.13 + i * .115; b.box(x, -.05, 1.52, x + .026, -.035, 1.84, 'steel', .003); b.box(x - .005, -.054, 1.516, x + .031, -.031, 1.62, ('ink', 'blue', 'red')[i % 3], .003)
+        for i, L in enumerate((.30, .26, .22, .19, .16)):         # 扳手，从大到小
+            x = a + 1.90 + i * .082; w = L * .075
+            P.poly_y(b, -.045, .012, [(x - w * .5, 1.85 - L), (x + w * .5, 1.85 - L), (x + w * .5, 1.85 - w * 1.6), (x + w * 1.1, 1.85 - w), (x + w * 1.1, 1.85), (x + w * .45, 1.85), (x + w * .45, 1.85 - w * .8), (x - w * .45, 1.85 - w * .8), (x - w * .45, 1.85), (x - w * 1.1, 1.85), (x - w * 1.1, 1.85 - w), (x - w * .5, 1.85 - w * 1.6)], 'steel', 'chrome', 'steel')
         for i in range(4):                                        # 卷线、胶带
-            with b.at(a + 1.95 + i * .23, -.05, 1.55, rx=90): b.lathe([(.075, 0), (.075, .04), (.035, .04), (.035, 0)], ('yellow', 'skyd', 'white', 'term')[i], 14)
+            with b.at(a + 2.36 + (i % 2) * .30, -.032, 1.79 - (i // 2) * .20, rx=90): b.lathe([(.088, 0), (.088, .05), (.040, .05), (.040, 0)], ('yellow', 'skyd', 'white', 'term')[i], 16); b.box(-.006, -.006, 0, .006, .006, .07, 'steel', skip='b')
+        b.box(a + 1.06, -.055, 1.27, c - .08, -.03, 1.30, 'steel', .004, skip='n')
+        for i in range(8):                                        # 一排小料盒，斜口朝外，装着螺丝和小件
+            x, w, cc = a + 1.08 + i * .228, .206, ('sky', 'yellow', 'white', 'mintl', 'skyd', 'pinkl', 'white', 'sky')[i]
+            P.poly_x(b, x, w, [(-.16, 1.25), (-.035, 1.25), (-.035, 1.42), (-.075, 1.42), (-.16, 1.325)], cc, cc, cc)
+            b.sheet(x + .02, 1.262, x + w - .02, 1.306, -.1615, 'white'); b.box(x + .05, -.1635, 1.277, x + .05 + .03 * (1 + i % 3), -.1618, 1.291, ('blue', 'red', 'term')[i % 3], skip='n')
+            for q in range(4):
+                with b.at(x + .035 + q * .044, -.098, 1.396, rz=q * 40 + i * 25, rx=20): b.cyl(0, 0, -.012, .012, .012, ('gold', 'silver', 'copper', 'gunmetal')[(q + i) % 4], n=6)
         with b.at(a + .5, -.18, .86): b.rbox(-.12, -.08, 0, .12, .08, .015, .02, 'ink', bev=.004, seg=2); b.box(-.02, -.02, .015, .02, .01, .14, 'ink'); b.box(-.31, -.03, .12, .31, .0, .52, 'ink', .01); b.sheet(-.295, .135, .295, .505, -.0325, '@board')
-        for i in range(6): b.box(a + 1.15 + i * .29, -.28, .86, a + 1.38 + i * .29, -.08, .97 + .05 * (i % 2), ('sky', 'white', 'mint', 'sky', 'yellowl', 'white')[i], .006, skip='nb')
+        for i in range(6):                                        # 贴了标签的收纳盒，盖子颜色不一样
+            x, h_, cc = a + 1.13 + i * .305, .105 + .035 * (i % 2), ('skyl', 'mintl', 'white', 'peach', 'pinkl', 'lilacl')[i]
+            b.box(x, -.28, .86, x + .25, -.08, .86 + h_, cc, .008, skip='nbt'); b.box(x - .006, -.287, .86 + h_ - .006, x + .256, -.078, .86 + h_ + .016, ('skyd', 'term', 'lgrey', 'orange', 'red', 'violet')[i], .005, skip='n'); b.sheet(x + .062, .876, x + .188, .876 + .046, -.2815, f'@tl{i}')
     R.col(4.6, 4.26, 0, X1, 7.35, 2.6)
     # 隔断：半高书架加玻璃，挂维修价目
     with b.at(4.25, 4.12, 0), b.tag('隔断'):
         b.box(-.80, -.12, 0, .75, .12, .06, 'dblue', skip='b'); b.box(-.80, -.13, .06, .75, .13, 1.02, 'white', .012, skip='b'); b.box(-.82, -.15, 1.02, .75, .15, 1.06, 'birch', .01)
         for i in range(3): b.box(-.76 + i * .505, -.142, .12, -.28 + i * .505, -.13, .96, ('skyl', 'white', 'skyl')[i], .006, skip='n')
-        b.box(-.78, -.012, 1.06, .75, .012, 2.35, '~glass', skip='bt'); b.box(-.82, -.025, 1.06, -.78, .025, 2.4, 'white', .006); b.box(-.82, -.025, 2.35, .75, .025, 2.4, 'white', .006)
+        b.box(-.78, -.012, 1.06, .75, .012, 2.35, '~glass', skip='bt'); b.box(-.82, -.025, 1.06, -.78, .025, 2.4, 'white', .006, skip='b'); b.box(-.782, -.023, 2.352, .75, .023, 2.398, 'white', .006, skip='we')
         b.box(-.42, -.035, 1.50, .44, -.013, 2.10, 'white', .006); b.sheet(-.41, 1.507, .43, 1.507 + .84 * 320 / 460, -.0375, '@plan2')
+        with b.at(.01, 0, 0, rz=180): b.box(-.43, -.035, 1.50, .43, -.013, 2.10, 'white', .006); b.sheet(-.42, 1.507, .42, 1.507 + .84 * 320 / 460, -.0375, '@rules')
         P.plant(b, -.60, 0, 1.06, .34, 'skyl', .10, .06, 9)
     R.col(3.43, 3.97, 0, X1, 4.27, 2.45)
     # 柜台和维修台之间的小闸门
@@ -516,47 +625,46 @@ def repair(b, R):
 
 def waiting(b, R):
     with b.tag('等候区'):
-        cx, cy = 3.05, 2.12
+        cx, cy, A = 2.72, 2.12, (-56, 56)
         with b.at(cx, cy, 0):
-            P.rug(b, .1, 0, 2.5, None, 'skyl', edge='white', n=36); b.prism(b.ngon(.1, 0, 1.08, 36), .012, .015, 'white', smooth=50); b.prism(b.ngon(.1, 0, 1.02, 36), .015, .018, 'sky', smooth=50)
-            A = (-62, 62)
-            P.arc_solid(b, [(1.66, .06), (1.66, .30), (.98, .30), (.98, .06)], 'dblue', 14, *A)
+            P.rug(b, 0, 0, 2.44, None, 'skyl', edge='white', n=36); b.prism(b.ngon(0, 0, 1.06, 36), .012, .015, 'white', smooth=50); b.prism(b.ngon(0, 0, 1.0, 36), .015, .018, 'sky', smooth=50)
+            P.arc_solid(b, [(1.99, .06), (1.99, .30), (1.31, .30), (1.31, .06)], 'dblue', 16, *A)
             for i in range(4):                                   # 四块坐垫、四块靠背，留细缝
-                a0 = A[0] + 1 + i * 31; a1 = a0 + 29.6
-                P.arc_solid(b, [(1.46, .30), (1.46, .42), (1.43, .45), (.98, .45), (.95, .42), (.95, .30)], ('sky', 'skyl', 'sky', 'skyl')[i], 5, a0, a1, hard=60)
-                P.arc_solid(b, [(1.68, .30), (1.72, .78), (1.68, .86), (1.60, .87), (1.53, .80), (1.46, .46), (1.46, .30)], ('skyd', 'sky', 'skyd', 'sky')[i], 5, a0, a1, hard=60)
-            P.rtable(b, 0, 0, .36, .40, 'white', 'white', n=22)
-            for i, (x, y, a) in enumerate(((-.12, .08, 14), (-.09, .10, 32))):
+                a0 = A[0] + .6 + i * 28; a1 = a0 + 26.8
+                P.arc_solid(b, [(1.79, .30), (1.79, .42), (1.76, .45), (1.31, .45), (1.28, .42), (1.28, .30)], ('sky', 'skyl', 'sky', 'skyl')[i], 6, a0, a1, hard=60)
+                P.arc_solid(b, [(2.01, .30), (2.05, .78), (2.01, .86), (1.93, .87), (1.86, .80), (1.79, .46), (1.79, .30)], ('skyd', 'sky', 'skyd', 'sky')[i], 6, a0, a1, hard=60)
+            P.rtable(b, 0, 0, .30, .40, 'white', 'white', n=24)
+            for i, (x, y, a) in enumerate(((-.10, .06, 14), (-.08, .08, 32))):
                 with b.at(x, y, .40 + i * .008, rz=a): b.box(-.085, -.113, 0, .085, .113, .007, 'paper', skip='b', top='@mag')
-            with b.at(.14, -.10, .40): P.can(b, 'skyd', .033, .11, 10)
-            with b.at(.17, .13, .40): b.cyl(0, 0, 0, .045, .035, 'white', 'leafd', 12); b.ball(0, 0, .055, .034, 'leaf', 8, 5)
-        for a, c in ((-31, 'yellow'), (47, 'pink')):
-            with b.at(3.05 + 1.37 * math.cos(math.radians(a)), 2.12 + 1.37 * math.sin(math.radians(a)), .455, rz=a - 90, rx=-16): P.cushion(b, .36, .30, .12, c)
+            with b.at(.13, -.11, .40): P.can(b, 'skyd', .033, .11, 10)
+            with b.at(.17, .10, .40): b.cyl(0, 0, 0, .045, .035, 'white', 'leafd', 12); b.ball(0, 0, .055, .034, 'leaf', 8, 5)
+        for a, c in ((-28, 'yellow'), (43, 'pink')):
+            with b.at(cx + 1.70 * math.cos(math.radians(a)), cy + 1.70 * math.sin(math.radians(a)), .455, rz=a - 90, rx=-16): P.cushion(b, .36, .30, .12, c)
         with b.at(X1, 0, 0, rz=-90):                               # 墙上的信号地图
             b.box(-3.42, -.05, 1.26, -1.02, 0, 2.36, 'white', .014, skip='n'); b.box(-3.39, -.056, 1.29, -1.05, -.05, 2.33, '!coolglow', skip='n'); b.sheet(-3.37, 1.31, -1.07, 2.31, -.0575, '@map')
         # 饮水机
-        with b.at(4.62, .52, 0, rz=180):
+        with b.at(2.56, .34, 0, rz=180):
             b.rbox(-.17, -.17, 0, .17, .17, 1.0, .03, 'white', bev=.012, seg=2); b.box(-.12, -.18, .62, .12, -.165, .90, 'skyl', .006, skip='n'); [b.box(s * .05 - .014, -.205, .78, s * .05 + .014, -.178, .82, c) for s, c in ((-1, 'red'), (1, 'blue'))]; b.box(-.11, -.20, .60, .11, -.16, .62, 'steel', .003)
-            with b.at(0, 0, 1.0): b.lathe([(.05, 0), (.06, .03), (.13, .08), (.135, .14), (.128, .16), (.135, .18), (.135, .30), (.11, .35), (0, .36)], 'aqua', 16)
-        P.plant(b, 4.55, 3.62, 0, 1.45, 'white', .36, .19, 18)
+            with b.at(0, 0, 1.0): b.lathe([(.05, 0), (.06, .03), (.115, .062), (.132, .085), (.135, .14), (.128, .155), (.128, .165), (.135, .18), (.135, .29), (.125, .325), (.095, .352), (0, .36)], 'aqua', 24, hard=60)
+        P.plant(b, 4.55, 3.62, 0, 1.45, 'white', .36, .19, 18); P.plant(b, 4.55, .60, 0, 1.15, 'skyd', .34, .18, 16)
         # 取号机
         with b.at(1.78, .72, 0, rz=196):
             b.lathe([(.17, 0), (.17, .02), (.06, .04)], 'chrome', 16); b.rbox(-.06, -.05, .03, .06, .05, .98, .03, 'white', bev=0, seg=3)
             with b.at(0, -.02, 1.02, rx=-32): b.box(-.16, -.03, -.06, .16, .04, .22, 'white', .015); b.sheet(-.14, -.03, .14, .18, -.0325, '@ticket')
             b.box(-.05, -.085, .86, .05, -.045, .90, 'ink', .004); b.box(-.035, -.12, .866, .035, -.08, .869, 'paper')
         P.hang_sign(b, 2.62, 3.72, 2.52, .82, .466, '@queue', H=H, frame='navy')
-    # 沙发碰撞：分段
+    # 沙发碰撞：分段，座面和靠背分开；靠背一直垫到墙，后面钻不进去
+    arc = lambda r0, r1, a0, a1: [(cx + r * math.cos(a), cy + r * math.sin(a)) for r, a in ((r0, a0), (r1, a0), (r1, a1), (r0, a1))]
     for i in range(5):
-        a0, a1 = math.radians(-62 + i * 24.8), math.radians(-62 + (i + 1) * 24.8)
-        R.colprism([(3.05 + r * math.cos(a), 2.12 + r * math.sin(a)) for r, a in ((.96, a0), (1.72, a0), (1.72, a1), (.96, a1))], 0, .5)
-        R.colprism([(3.05 + r * math.cos(a), 2.12 + r * math.sin(a)) for r, a in ((1.5, a0), (2.6, a0), (2.6, a1), (1.5, a1))], 0, 1.0)
-    R.colcyl(3.05, 2.12, .37, 0, .55, 10); R.col(4.35, .12, 0, X1, .78, 1.4); R.col(4.3, 3.4, 0, X1, 3.98, 1.5); R.colcyl(1.78, .72, .17, 0, 1.2, 8)
+        a0, a1 = math.radians(A[0] + i * 22.4), math.radians(A[0] + (i + 1) * 22.4)
+        R.colprism(arc(1.29, 1.85, a0, a1), 0, .45); R.colprism(arc(1.83, 2.62, a0, a1), 0, 1.0)
+    R.colcyl(cx, cy, .31, 0, .55, 10); R.col(2.36, .12, 0, 2.76, .58, 1.4); R.col(4.2, .12, 0, X1, .9, 1.3); R.col(4.2, 3.4, 0, X1, 3.98, 1.5); R.colcyl(1.78, .72, .17, 0, 1.2, 8)
 
 
 def standee(b, R):
     """巨型手机相框，拍照用，朝东。"""
     with b.at(-4.12, 1.12, 0, rz=70), b.tag('拍照相框'):
-        o, q = b.rrect(-.62, .12, .62, 2.36, .14, 4), b.rrect(-.54, .20, .54, 2.28, .09, 4)
+        o, q = b.rrect(-.62, .10, .62, 2.36, .14, 4), b.rrect(-.54, .20, .54, 2.28, .09, 4)
         n = len(o)
         for s, y in ((1, -.03), (-1, .03)):
             for i in range(n):
@@ -567,10 +675,10 @@ def standee(b, R):
             j = (i + 1) % n
             b.face(((o[i][0], .03, o[i][1]), (o[j][0], .03, o[j][1]), (o[j][0], -.03, o[j][1]), (o[i][0], -.03, o[i][1]))[::-1], 'skyd', t=(.5,) * 4); b.face(((q[i][0], .03, q[i][1]), (q[j][0], .03, q[j][1]), (q[j][0], -.03, q[j][1]), (q[i][0], -.03, q[i][1])), 'skyd', t=(.5,) * 4)
         b.box(-.70, -.24, 0, .70, .24, .12, 'skyd', .02, skip='b'); b.box(-.12, -.034, 2.235, .12, -.03, 2.265, 'black', skip='n')
-        b.box(-.54, -.028, .20, .54, -.012, .62, 'white', .004, skip='b'); b.box(-.40, -.034, .33, .40, -.028, .50, 'skyd', .006, skip='n')
+        b.box(-.537, -.028, .15, .537, -.012, .62, 'white', .004, skip='bwe'); b.box(-.5385, -.024, 2.075, .5385, -.012, 2.30, 'navy', .003, skip='twe'); b.box(-.50, -.0265, 2.115, -.22, -.024, 2.165, 'term', .001, skip='n'); b.box(-.40, -.034, .33, .40, -.028, .50, 'skyd', .006, skip='n')
         for i in range(5): b.box(.24 + i * .045, -.034, 2.10, .272 + i * .045, -.02, 2.12 + .022 * i, 'term')
         P.disc(b, 0, .415, .055, -.0365, 'snow', 16); P.disc(b, 0, .415, .042, -.0385, 'red', 16)
-        for x, z, c in ((-.44, 1.95, 'hotpink'), (-.36, 1.84, 'pink')): b.ball(x, -.035, z, .045, c, 10, 6, sy=.4)
+        for x, z, r_, c in ((.565, 1.02, .052, 'hotpink'), (.59, .90, .034, 'pink'), (-.575, 1.62, .044, 'yellow')): b.ball(x, -.032, z, r_, c, 10, 6, sy=.4)
     with b.at(X0, 0, 0, rz=90), b.tag('拍照相框'): P.frame(b, 1.12, 1.62, 1.40, 1.28, 0, '@po_photo', 'white', .03, .03)
     R.col(-.70, -.24, 0, .70, .24, 2.4, rz=70, at=(-4.12, 1.12)); R.col(X0, .12, 0, -4.35, 1.95, 1.2)
 
@@ -613,7 +721,7 @@ def build(R):
                 for j in range(n):
                     a0, a1 = math.radians(212 + 116 * j / n), math.radians(212 + 116 * (j + 1) / n)
                     b.face([(q * math.cos(a), q * math.sin(a), .004) for q, a in ((r + .06, a0), (r + .06, a1), (r - .06, a1), (r - .06, a0))], ('skyd', 'sky', 'sky', 'skyl')[i], t=(.7,) * 4)
-    lens_case(b, R); table(b, R, -2.75, 3.55, 1.38, .50, 90, 1); case_wall(b, R); counter(b, R); back_wall(b, R); repair(b, R); waiting(b, R); standee(b, R)
+    lens_case(b, R); table(b, R, -2.75, 3.50, 1.0, .50, 90, 1); case_wall(b, R); counter(b, R); back_wall(b, R); repair(b, R); waiting(b, R); standee(b, R)
 
 
 def layout(R):
@@ -622,11 +730,11 @@ def layout(R):
     S = R.spot
     S('counter', 'shop', '柜台', .3, 4.92, 0); S('lenses', 'look', '镜头展柜', 0, 2.42, 0); S('repair', 'talk', '维修台', 2.15, 5.3, 90); S('cases', 'look', '手机壳墙', -4.05, 3.6, 270); S('phones', 'phone', '新款手机', -1.72, 3.55, 270); S('screen', 'look', '轮播大屏', -.9, 4.6, 0)
     S('photo', 'photo', '巨型手机相框', -3.05, 1.5, 250); S('ticket', 'item', '取号机', 1.55, 1.35, 164); S('queue', 'board', '叫号屏', 2.35, 3.15, 0)
-    for i, a in enumerate((-46.5, -15.5, 15.5, 46.5)): S(f'sofa_{i + 1}', 'sit', '等候沙发', 3.05 + 1.2 * math.cos(math.radians(a)), 2.12 + 1.2 * math.sin(math.radians(a)), (270 - a) % 360, .45)
+    for i, a in enumerate((-42, -14, 14, 42)): S(f'sofa_{i + 1}', 'sit', '等候沙发', 2.72 + 1.52 * math.cos(math.radians(a)), 2.12 + 1.52 * math.sin(math.radians(a)), (270 - a) % 360, .45)
     T = R.stand
-    T(.45, 6.62, 180, 'stand', 'staff'); T(-1.2, 6.62, 180, 'work', 'staff'); T(3.85, 5.62, 270, 'work', 'staff'); T(-.5, 4.95, 0, 'queue', 'adult'); T(2.1, 5.8, 90, 'chat', 'elder'); T(-1.7, 2.9, 270, 'phone', 'student'); T(-1.7, 4.3, 270, 'stand', 'student'); T(-3.9, 4.6, 270, 'stand', 'student'); T(-4.0, 2.6, 270, 'stand', 'child'); T(.55, 2.4, 0, 'stand', 'student'); T(-.7, 4.4, 180, 'stand', 'adult'); T(1.0, 1.5, 100, 'phone', 'any')
-    N = [(0, 0), (0, 1.35), (-1.65, 2.2), (-1.65, 4.6), (0, 4.75), (1.75, 4.75), (1.75, 2.9), (1.55, 1.6), (-3.75, 5.2), (-3.8, 3.5), (-3.65, 2.0), (-2.7, 1.6), (2.25, 3.4), (2.2, 5.5)]
-    R.walk(N, [(0, 1, 2.0), (1, 2, 1.2), (2, 3, 1.0), (3, 4, 1.2), (4, 5, 1.4), (5, 6, 1.3), (6, 7, 1.2), (7, 1, 1.2), (3, 8, 1.0), (8, 9, .9), (9, 10, .9), (10, 11, .9), (11, 1, 1.1), (2, 11, 1.0), (6, 12, 1.0), (5, 13, .9), (1, 6, 1.0)])
+    T(.45, 6.62, 180, 'stand', 'staff'); T(-1.2, 6.62, 180, 'work', 'staff'); T(3.85, 5.62, 270, 'work', 'staff'); T(-.5, 4.95, 0, 'queue', 'adult'); T(2.1, 5.8, 90, 'chat', 'elder'); T(-1.7, 2.9, 270, 'phone', 'student'); T(-1.7, 4.3, 270, 'stand', 'student'); T(-4.1, 4.5, 270, 'stand', 'student'); T(-4.1, 2.75, 270, 'stand', 'child'); T(.55, 2.4, 0, 'stand', 'student'); T(-.7, 4.4, 180, 'stand', 'adult'); T(1.0, 1.5, 100, 'phone', 'any')
+    N = [(0, 0), (0, 1.35), (-1.67, 2.2), (-1.67, 4.6), (0, 4.75), (2.0, 4.72), (1.75, 2.9), (1.55, 1.55), (-3.85, 4.9), (-3.93, 3.5), (-3.55, 2.3), (-2.7, 1.72), (2.25, 3.4), (2.23, 5.5), (-2.85, 5.0), (-2.1, 4.95)]
+    R.walk(N, [(0, 1, 2.0), (1, 2, 1.2), (2, 3, 1.1), (3, 4, 1.2), (4, 5, 1.4), (5, 6, 1.3), (6, 7, 1.2), (7, 1, 1.2), (3, 15, 1.0), (15, 14, 1.0), (14, 8, 1.0), (8, 9, 1.0), (9, 10, 1.0), (10, 11, 1.0), (11, 1, 1.1), (2, 11, 1.0), (6, 12, 1.0), (5, 13, .9), (1, 6, 1.0)])
     for x, y in ((-3.4, 1.6), (0, 1.6), (3.3, 1.8), (-3.4, 4.2), (0, 3.6), (0, 6.2), (3.9, 5.7), (-3.4, 6.6)): R.lamp(x, y, 3.1, '#E9F5FF', 4.4)
     R.lamp(-.35, 7.2, 2.0, '#BFE0FF', 3.4); R.lamp(0, 3.45, 1.5, '#DDF1FF', 2.0)
     R.sound(0, 4, 2.2, 9)

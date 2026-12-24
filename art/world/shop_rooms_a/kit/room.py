@@ -35,6 +35,7 @@ def U(x, y, z=0.):
 class Room:
     def __init__(self, key, name, seed):
         self.key, self.name = key, name
+        self.cp = []                       # 碰撞块的平面轮廓，给路网量净宽
         self.b = Builder(seed)
         self.mats = OrderedDict()
         self.atlases = []
@@ -87,6 +88,7 @@ class Room:
         pts = [(p[0] * c - p[1] * s + at[0], p[0] * s + p[1] * c + at[1]) for p in pts]
         lo = z0 if isinstance(z0, (list, tuple)) else [z0] * n
         hi = z1 if isinstance(z1, (list, tuple)) else [z1] * n
+        if 'door' not in name: self.cp.append((pts, lo, hi))
         vs += [(*p, q) for p, q in zip(pts, lo)] + [(*p, q) for p, q in zip(pts, hi)]
         for i in range(1, n - 1):
             fs += [(b, b + i + 1, b + i), (b + n, b + n + i, b + n + i + 1)]
@@ -127,11 +129,47 @@ class Room:
         self.lay['walk']['nodes'] += [U(*n) for n in nodes]
         self.lay['walk']['edges'] += [[a + base, b + base, w] for a, b, w in edges]
 
+    def clearance(self, x, y, z):
+        """站在这里，身子（离地 0.3 到 1.7 米）离最近的碰撞体多远。"""
+        best = 9.
+        for pts, lo, hi in self.cp:
+            n, ins, d, q = len(pts), True, 9., (x, y)
+            for i in range(n):
+                (ax, ay), (bx, by) = pts[i], pts[(i + 1) % n]
+                ex, ey = bx - ax, by - ay
+                if ex * (y - ay) - ey * (x - ax) < 0: ins = False
+                t = max(0., min(1., ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey + 1e-12)))
+                px, py = ax + ex * t, ay + ey * t
+                e = math.hypot(x - px, y - py)
+                if e < d: d, q = e, (px, py)
+            if ins: d, q = 0., (x, y)
+            if d >= best: continue
+
+            def h(zs):                                  # 斜顶：按前三个角定平面
+                (ax, ay), (bx, by), (cx, cy) = pts[:3]
+                u, v = (bx - ax, by - ay, zs[1] - zs[0]), (cx - ax, cy - ay, zs[2] - zs[0])
+                nx, ny, nz = u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]
+                return zs[0] - (nx * (q[0] - ax) + ny * (q[1] - ay)) / nz
+            if h(hi) > z + .3 and h(lo) < z + 1.7: best = d
+        return best
+
+    def fit_walk(self):
+        """路段宽度不许写得比实际净宽还大；太窄的点报出来。"""
+        N, out = self.lay['walk']['nodes'], []
+        for k, (a, b, w) in enumerate(self.lay['walk']['edges']):
+            p, q = N[a], N[b]
+            m = max(2, int(math.dist(p, q) / .08))
+            d = min(self.clearance(*(p[i] + (q[i] - p[i]) * t / m for i in (0, 2, 1))) for t in range(m + 1))
+            if d < .42: out.append(f'{a}-{b}:{d * 2:.2f}')
+            self.lay['walk']['edges'][k][2] = min(w, math.floor(d * 20 + 1e-6) / 10)
+        if out: print(f'{self.key} 路段太窄：', ' '.join(out))
+
     def view(self, name, pos, look, fov=68, kind='eye', hide=()):
         self.views.append(dict(name=name, pos=pos, look=look, fov=fov, kind=kind, hide=hide))
 
     # ------------------------------------------------ 写文件
     def write_json(self):
+        self.fit_walk()
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / f'{self.key}.json').write_text(compact(self.lay), encoding='utf-8')
 

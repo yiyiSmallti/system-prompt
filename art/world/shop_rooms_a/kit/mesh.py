@@ -11,6 +11,8 @@ from contextlib import contextmanager
 
 import numpy as np
 from mathutils import Matrix, Vector
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import tessellate_polygon
 
@@ -559,8 +561,8 @@ class Builder:
             c = (0, s * depth / 2, 0)
             for i in range(2 * n):
                 p, q = pts[i], pts[(i + 1) % (2 * n)]
-                f = (c, p, q) if s > 0 else (c, q, p)
-                self.face(f, skin, t=(1, .35 if i % 2 else .8, .8 if i % 2 else .35) if s > 0 else (1, .8 if i % 2 else .35, .35 if i % 2 else .8), k=k)
+                f = (c, q, p) if s > 0 else (c, p, q)
+                self.face(f, skin, t=(1, .8 if i % 2 else .35, .35 if i % 2 else .8) if s > 0 else (1, .35 if i % 2 else .8, .8 if i % 2 else .35), k=k)
 
     def card(self, x0, z0, x1, z1, y, skin, th=.004, back=None, edge='white', k=1.):
         """朝 -Y 的薄板（海报、价签），有厚度，不会穿帮。"""
@@ -581,8 +583,9 @@ def _dirs(n):
     return out
 
 
-def bake_ao(parts, open_mats, rays=18, dist=.8, strength=.72, low=.55, soft=None):
-    """对每个角点朝法线半球投射短射线，返回 {对象: 每个角的 R 值}。open_mats 里的材质不挡光也不变暗。"""
+def bake_ao(parts, open_mats, rays=18, dist=.8, strength=.72, low=.55, soft=None, flat=('wall', 'ceil')):
+    """对每个角点朝法线半球投射短射线，返回 {对象: 每个角的 R 值}。open_mats 里的材质不挡光也不变暗。
+    flat 是大块墙面和天花板：网格疏，被招牌、相框盖住的角点会把暗色一路带到旁边，所以盖住的角点不压暗，射线也放短。"""
     vs, fs = [], []
     for p in parts.values():
         for i, m in enumerate(p.M):
@@ -616,12 +619,38 @@ def bake_ao(parts, open_mats, rays=18, dist=.8, strength=.72, low=.55, soft=None
                     a = V((0, 0, 1)) if abs(n.z) < .9 else V((1, 0, 0))
                     x = n.cross(a).normalized()
                     y = n.cross(x)
-                    occ = 0.
-                    for dx, dy, dz in D:
-                        h = bvh.ray_cast(o, x * dx + y * dy + n * dz, dist)
+                    occ, far = 0., .5 if m in flat else dist
+                    covered = m in flat and bvh.ray_cast(o, n, .5)[3] is not None
+                    for dx, dy, dz in () if covered else D:
+                        h = bvh.ray_cast(o, x * dx + y * dy + n * dz, far)
                         if h[3] is not None:
-                            occ += 1 - (h[3] / dist) ** 1.5
-                    v = cache[key] = max(low, 1 - strength * (soft or {}).get(m, 1.) * (occ / rays) ** 1.4)
+                            occ += 1 - (h[3] / far) ** 1.5
+                    v = cache[key] = .95 if covered else max(low, 1 - strength * (soft or {}).get(m, 1.) * (occ / rays) ** 1.4)
                 res[q] = v * p.K[i]
-        out[name] = np.clip(res, low * .9, 1)
+        out[name] = np.clip(_smooth_small(p, res, open_mats), low * .9, 1)
     return out
+
+
+def _smooth_small(p, res, open_mats, size=.62):
+    """小物件顶点少，逐点算出来的明暗会一格一格跳。每个小物件改成「位置＋朝向」的一次函数，明暗就平滑了。"""
+    P, N, K = np.array(p.P, 'f8'), np.array(p.N, 'f8'), np.repeat(np.array(p.K, 'f8'), 3)
+    use = (K > 0) & np.repeat(np.array([m not in open_mats for m in p.M]), 3)
+    if not use.any():
+        return res
+    _, vid = np.unique(np.round(P * 5000).astype('i8'), axis=0, return_inverse=True)
+    vid = vid.ravel(); t = vid.reshape(-1, 3); n = int(vid.max()) + 1
+    g = coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), shape=(n, n))
+    lab = connected_components(g, directed=False)[1][vid]
+    order = np.argsort(lab, kind='stable')
+    for ix in np.split(order, np.flatnonzero(np.diff(lab[order])) + 1):
+        ix = ix[use[ix]]
+        if len(ix) < 24:
+            continue
+        q = P[ix]
+        if np.linalg.norm(q.max(0) - q.min(0)) > size:
+            continue
+        A = np.c_[np.ones(len(ix)), (q - q.mean(0)) * 4, N[ix]]
+        y = res[ix] / K[ix]
+        c = np.linalg.lstsq(A.T @ A + np.eye(7) * 1e-3 * len(ix), A.T @ y, rcond=None)[0]
+        res[ix] = np.clip(A @ c, min(y.min(), .97), 1) * K[ix]
+    return res

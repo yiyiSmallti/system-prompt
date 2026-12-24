@@ -17,6 +17,9 @@ from kit import preview  # noqa: E402
 from kit.room import OUT  # noqa: E402
 
 
+HERE = Path(__file__).resolve().parent.parent
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('room')
@@ -29,6 +32,7 @@ def main():
     ap.add_argument('--samples', type=int, default=12)
     ap.add_argument('--threads', type=int, default=0)
     ap.add_argument('--rays', type=int, default=18)
+    ap.add_argument('--final', action='store_true', help='渲终稿预览（日景 8、夜景 2、俯视 1、白模 1）写进 preview/，并把带预览材质的场景存给 assemble.py')
     ap.add_argument('--sheet', default='', help='把日景拼成一张联系表')
     ap.add_argument('--cam', default='', help='临时机位，用来看细节：名:x,y,z:x,y,z:视角;…')
     a = ap.parse_args()
@@ -55,6 +59,24 @@ def main():
         R.export()
         bpy.ops.wm.save_as_mainfile(filepath=str(work / f'{a.room}.blend'), compress=True)
         log('导出', f'{(OUT / (a.room + ".fbx")).stat().st_size / 1e6:.2f} MB')
+    if a.final:
+        from PIL import Image
+        out = HERE / 'preview'; out.mkdir(exist_ok=True)
+        preview.prepare(R)
+        preview.setup(1280, 720, 14, a.threads)
+        eye, top = [v for v in R.views if v['kind'] == 'eye'][:8], [v for v in R.views if v['kind'] == 'top'][:1]
+        shots = [('clay', 'clay', eye[0])] + [('night', f'night{i + 1}', v) for i, v in enumerate((eye[0], eye[2]))] + [('day', 'top', v) for v in top] + [('day', f'day{i + 1}', v) for i, v in enumerate(eye)]
+        last = None
+        for mode, tag, v in shots:
+            if mode != last: preview.shade_all(R, mode); last = mode
+            f = work / f'{a.room}_{tag}.png'
+            preview.render(R, v, f, mode)
+            Image.open(f).convert('RGB').save(out / f'{a.room}_{tag}.jpg', quality=84, optimize=True, progressive=True)
+        for o in list(bpy.data.objects):                      # 五间放进一个文件时名字不能撞
+            if o.type == 'CAMERA': bpy.data.objects.remove(o)
+            elif not o.name.startswith(a.room): o.name = f'{a.room}|{o.name}'
+        bpy.ops.wm.save_as_mainfile(filepath=str(work / f'{a.room}.scene.blend'), compress=True)
+        log('终稿预览', len(shots))
     for q in filter(None, a.cam.split(';')):
         nm, p, l, f = q.split(':')
         R.view(nm, tuple(map(float, p.split(','))), tuple(map(float, l.split(','))), float(f))

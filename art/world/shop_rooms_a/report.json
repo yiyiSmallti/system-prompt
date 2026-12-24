@@ -1,0 +1,1382 @@
+{
+ "key": "shop_rooms_a",
+ "ok": true,
+ "limits": {
+  "room_tris": 60000,
+  "col_tris": 8000,
+  "slots": 12,
+  "texture_mb": 12.0,
+  "body_radius": 0.4
+ },
+ "textures": {
+  "files": {
+   "accessory_ceil.png": [
+    1024,
+    1024,
+    183388
+   ],
+   "accessory_floor.png": [
+    512,
+    512,
+    9379
+   ],
+   "accessory_goods.png": [
+    2048,
+    1024,
+    465035
+   ],
+   "accessory_sign.png": [
+    2048,
+    512,
+    195065
+   ],
+   "accessory_wall.png": [
+    512,
+    1024,
+    12153
+   ],
+   "bookshop_floor.png": [
+    1024,
+    512,
+    19344
+   ],
+   "bookshop_goods.png": [
+    2048,
+    2048,
+    1351148
+   ],
+   "bookshop_oak.png": [
+    1024,
+    512,
+    61377
+   ],
+   "bookshop_sign.png": [
+    2048,
+    1024,
+    341800
+   ],
+   "bookshop_wall.png": [
+    256,
+    1024,
+    12766
+   ],
+   "bookshop_wood.png": [
+    1024,
+    512,
+    64671
+   ],
+   "conbini_ceil.png": [
+    512,
+    512,
+    2102
+   ],
+   "conbini_floor.png": [
+    512,
+    512,
+    5524
+   ],
+   "conbini_goods.png": [
+    2048,
+    2048,
+    1390832
+   ],
+   "conbini_sign.png": [
+    2048,
+    2048,
+    980477
+   ],
+   "conbini_wall.png": [
+    512,
+    1024,
+    4450
+   ],
+   "homeware_floor.png": [
+    512,
+    512,
+    7596
+   ],
+   "homeware_goods.png": [
+    2048,
+    2048,
+    1133697
+   ],
+   "homeware_sign.png": [
+    2048,
+    1024,
+    349948
+   ],
+   "homeware_wall.png": [
+    512,
+    1024,
+    19381
+   ],
+   "homeware_wood.png": [
+    1024,
+    512,
+    67983
+   ],
+   "phone_shop_floor.png": [
+    512,
+    512,
+    5081
+   ],
+   "phone_shop_goods.png": [
+    2048,
+    2048,
+    965898
+   ],
+   "phone_shop_screen.png": [
+    1024,
+    2048,
+    385914
+   ],
+   "phone_shop_sign.png": [
+    2048,
+    1024,
+    399623
+   ],
+   "phone_shop_wall.png": [
+    512,
+    1024,
+    5384
+   ],
+   "shop_pal.png": [
+    1024,
+    1024,
+    14684
+   ],
+   "shop_pave.png": [
+    512,
+    512,
+    2795
+   ],
+   "shop_sky.png": [
+    1024,
+    512,
+    31028
+   ]
+  },
+  "total_mb": 8.49,
+  "materials": 51,
+  "errors": []
+ },
+ "rebuild": {
+  "same": true,
+  "files": 45,
+  "diff": [],
+  "errors": []
+ },
+ "blend_mb": 9.54,
+ "rooms": {
+  "conbini": {
+   "tris": 56285,
+   "objects": {
+    "A_door_l": {
+     "tris": 280,
+     "slots": 2,
+     "origin": [
+      -0.485,
+      0.16,
+      0.0
+     ],
+     "min": [
+      -0.97,
+      0.115,
+      0.02
+     ],
+     "max": [
+      -0.0,
+      0.205,
+      2.3
+     ],
+     "ao": [
+      0.549,
+      0.74
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "A_door_r": {
+     "tris": 280,
+     "slots": 2,
+     "origin": [
+      0.485,
+      0.16,
+      0.0
+     ],
+     "min": [
+      -0.0,
+      0.115,
+      0.02
+     ],
+     "max": [
+      0.97,
+      0.205,
+      2.3
+     ],
+     "ao": [
+      0.549,
+      0.739
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "Ceiling": {
+     "tris": 2248,
+     "slots": 3,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -7.2,
+      0.12,
+      3.21
+     ],
+     "max": [
+      4.8,
+      9.0,
+      3.3
+     ],
+     "ao": [
+      0.549,
+      0.842
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "V_0_0": {
+     "tris": 53477,
+     "slots": 9,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -9.2,
+      -4.6,
+      -0.12
+     ],
+     "max": [
+      6.8,
+      9.2,
+      5.2
+     ],
+     "ao": [
+      0.549,
+      0.706
+     ],
+     "sway_faces": 180,
+     "zero_area": 0
+    }
+   },
+   "coplanar": {
+    "pairs": 4,
+    "area_cm2": 3.06,
+    "worst": [
+     {
+      "at": [
+       2.95,
+       4.945,
+       1.07
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 1.54
+     },
+     {
+      "at": [
+       2.95,
+       5.0,
+       1.068
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 1.42
+     },
+     {
+      "at": [
+       2.95,
+       4.965,
+       1.057
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.05
+     },
+     {
+      "at": [
+       2.95,
+       5.02,
+       1.056
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.05
+     }
+    ]
+   },
+   "floating": [],
+   "inverted": [],
+   "stretch": {
+    "over": 8,
+    "worst": [
+     {
+      "ratio": 2.35,
+      "at": [
+       -0.607,
+       -4.483,
+       1.653
+      ],
+      "mat": "sky",
+      "m2": 4.7443
+     },
+     {
+      "ratio": 2.35,
+      "at": [
+       -0.013,
+       -4.446,
+       3.427
+      ],
+      "mat": "sky",
+      "m2": 4.7443
+     },
+     {
+      "ratio": 2.35,
+      "at": [
+       -2.387,
+       -4.446,
+       1.653
+      ],
+      "mat": "sky",
+      "m2": 4.7443
+     },
+     {
+      "ratio": 2.35,
+      "at": [
+       -1.793,
+       -4.483,
+       3.427
+      ],
+      "mat": "sky",
+      "m2": 4.7443
+     },
+     {
+      "ratio": 2.27,
+      "at": [
+       -3.544,
+       -4.301,
+       3.427
+      ],
+      "mat": "sky",
+      "m2": 4.5803
+     },
+     {
+      "ratio": 2.27,
+      "at": [
+       -4.107,
+       -4.193,
+       1.653
+      ],
+      "mat": "sky",
+      "m2": 4.5803
+     },
+     {
+      "ratio": 2.27,
+      "at": [
+       1.707,
+       -4.193,
+       3.427
+      ],
+      "mat": "sky",
+      "m2": 4.5803
+     },
+     {
+      "ratio": 2.27,
+      "at": [
+       1.144,
+       -4.301,
+       1.653
+      ],
+      "mat": "sky",
+      "m2": 4.5803
+     }
+    ]
+   },
+   "col_tris": 472,
+   "col_parts": 30,
+   "col_open": 0,
+   "reach_m2": 42.2,
+   "reach_box": [
+    -6.3,
+    -1.1,
+    -0.0,
+    3.7,
+    7.5,
+    0.0
+   ],
+   "reach_targets": {
+    "total": 26,
+    "missed": []
+   },
+   "headroom": 2.3,
+   "shop_to_staff": 1.95,
+   "counts": {
+    "spots": 15,
+    "stands": 12,
+    "lamps": 12,
+    "movers": 2,
+    "areas": 6,
+    "walk": [
+     17,
+     19
+    ]
+   },
+   "errors": [],
+   "warnings": []
+  },
+  "bookshop": {
+   "tris": 59775,
+   "objects": {
+    "A_door_l": {
+     "tris": 312,
+     "slots": 3,
+     "origin": [
+      -0.95,
+      0.0,
+      0.0
+     ],
+     "min": [
+      -0.945,
+      -0.079,
+      0.015
+     ],
+     "max": [
+      -0.004,
+      0.079,
+      2.28
+     ],
+     "ao": [
+      0.549,
+      0.731
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "A_door_r": {
+     "tris": 312,
+     "slots": 3,
+     "origin": [
+      0.95,
+      -0.0,
+      -0.0
+     ],
+     "min": [
+      0.004,
+      -0.079,
+      0.015
+     ],
+     "max": [
+      0.945,
+      0.079,
+      2.28
+     ],
+     "ao": [
+      0.549,
+      0.731
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "A_ladder": {
+     "tris": 384,
+     "slots": 2,
+     "origin": [
+      -4.52,
+      2.55,
+      0.0
+     ],
+     "min": [
+      -5.094,
+      2.316,
+      0.0
+     ],
+     "max": [
+      -4.475,
+      2.784,
+      3.124
+     ],
+     "ao": [
+      0.549,
+      0.795
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "Ceiling": {
+     "tris": 320,
+     "slots": 2,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -5.5,
+      0.12,
+      6.14
+     ],
+     "max": [
+      5.5,
+      9.0,
+      6.4
+     ],
+     "ao": [
+      0.549,
+      0.695
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "V_0_0": {
+     "tris": 58447,
+     "slots": 11,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -7.5,
+      -4.6,
+      -0.12
+     ],
+     "max": [
+      7.5,
+      9.2,
+      11.0
+     ],
+     "ao": [
+      0.549,
+      0.747
+     ],
+     "sway_faces": 3000,
+     "zero_area": 0
+    }
+   },
+   "coplanar": {
+    "pairs": 11,
+    "area_cm2": 1.27,
+    "worst": [
+     {
+      "at": [
+       -1.702,
+       0.828,
+       0.617
+      ],
+      "mats": [
+       "oak",
+       "oak"
+      ],
+      "cm2": 0.54
+     },
+     {
+      "at": [
+       -1.702,
+       0.828,
+       0.617
+      ],
+      "mats": [
+       "oak",
+       "oak"
+      ],
+      "cm2": 0.1
+     },
+     {
+      "at": [
+       -2.164,
+       1.178,
+       0.617
+      ],
+      "mats": [
+       "oak",
+       "oak"
+      ],
+      "cm2": 0.09
+     },
+     {
+      "at": [
+       -1.668,
+       0.872,
+       0.341
+      ],
+      "mats": [
+       "oak",
+       "oak"
+      ],
+      "cm2": 0.09
+     },
+     {
+      "at": [
+       -5.24,
+       4.304,
+       1.544
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.07
+     },
+     {
+      "at": [
+       -1.329,
+       3.051,
+       0.984
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.07
+     },
+     {
+      "at": [
+       -2.155,
+       8.779,
+       0.854
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.07
+     },
+     {
+      "at": [
+       -1.762,
+       3.049,
+       0.981
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.07
+     },
+     {
+      "at": [
+       4.368,
+       6.451,
+       1.1
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.07
+     },
+     {
+      "at": [
+       -5.257,
+       8.378,
+       1.191
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.06
+     },
+     {
+      "at": [
+       -0.801,
+       2.847,
+       0.981
+      ],
+      "mats": [
+       "paint",
+       "paint"
+      ],
+      "cm2": 0.06
+     }
+    ]
+   },
+   "floating": [],
+   "inverted": [],
+   "stretch": {
+    "over": 4,
+    "worst": [
+     {
+      "ratio": 2.41,
+      "at": [
+       -3.815,
+       7.22,
+       0.207
+      ],
+      "mat": "goods",
+      "m2": 0.0125
+     },
+     {
+      "ratio": 2.41,
+      "at": [
+       -3.826,
+       7.303,
+       0.173
+      ],
+      "mat": "goods",
+      "m2": 0.0125
+     },
+     {
+      "ratio": 2.41,
+      "at": [
+       -3.066,
+       7.302,
+       0.173
+      ],
+      "mat": "goods",
+      "m2": 0.0125
+     },
+     {
+      "ratio": 2.41,
+      "at": [
+       -3.075,
+       7.219,
+       0.207
+      ],
+      "mat": "goods",
+      "m2": 0.0125
+     }
+    ]
+   },
+   "col_tris": 716,
+   "col_parts": 49,
+   "col_open": 0,
+   "reach_m2": 54.1,
+   "reach_box": [
+    -4.7,
+    -1.1,
+    -0.0,
+    5.1,
+    8.2,
+    3.2
+   ],
+   "reach_targets": {
+    "total": 27,
+    "missed": []
+   },
+   "headroom": 3.0,
+   "shop_to_staff": 1.76,
+   "counts": {
+    "spots": 15,
+    "stands": 13,
+    "lamps": 10,
+    "movers": 3,
+    "areas": 7,
+    "walk": [
+     33,
+     36
+    ]
+   },
+   "errors": [],
+   "warnings": []
+  },
+  "phone_shop": {
+   "tris": 57854,
+   "objects": {
+    "A_door_l": {
+     "tris": 332,
+     "slots": 2,
+     "origin": [
+      -0.53,
+      0.16,
+      0.0
+     ],
+     "min": [
+      -1.07,
+      0.115,
+      0.02
+     ],
+     "max": [
+      -0.0,
+      0.205,
+      2.4
+     ],
+     "ao": [
+      0.549,
+      0.796
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "A_door_r": {
+     "tris": 332,
+     "slots": 2,
+     "origin": [
+      0.53,
+      0.16,
+      0.0
+     ],
+     "min": [
+      -0.0,
+      0.115,
+      0.02
+     ],
+     "max": [
+      1.07,
+      0.205,
+      2.4
+     ],
+     "ao": [
+      0.549,
+      0.796
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "Ceiling": {
+     "tris": 2012,
+     "slots": 2,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -5.0,
+      0.12,
+      3.31
+     ],
+     "max": [
+      5.0,
+      8.0,
+      3.4
+     ],
+     "ao": [
+      0.549,
+      0.837
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "V_0_0": {
+     "tris": 55178,
+     "slots": 10,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -7.0,
+      -4.6,
+      -0.12
+     ],
+     "max": [
+      7.0,
+      8.2,
+      5.6
+     ],
+     "ao": [
+      0.549,
+      0.772
+     ],
+     "sway_faces": 1040,
+     "zero_area": 0
+    }
+   },
+   "coplanar": {
+    "pairs": 10,
+    "area_cm2": 0.6,
+    "worst": [
+     {
+      "at": [
+       2.949,
+       6.077,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.1
+     },
+     {
+      "at": [
+       2.946,
+       6.076,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.1
+     },
+     {
+      "at": [
+       2.952,
+       6.076,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.06
+     },
+     {
+      "at": [
+       2.944,
+       6.074,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.06
+     },
+     {
+      "at": [
+       2.954,
+       6.073,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.05
+     },
+     {
+      "at": [
+       2.943,
+       6.071,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.05
+     },
+     {
+      "at": [
+       2.955,
+       6.071,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.05
+     },
+     {
+      "at": [
+       2.944,
+       6.068,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.05
+     },
+     {
+      "at": [
+       2.954,
+       6.073,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.04
+     },
+     {
+      "at": [
+       2.943,
+       6.071,
+       0.983
+      ],
+      "mats": [
+       "paint",
+       "goods"
+      ],
+      "cm2": 0.04
+     }
+    ]
+   },
+   "floating": [],
+   "inverted": [],
+   "stretch": {
+    "over": 0,
+    "worst": []
+   },
+   "col_tris": 624,
+   "col_parts": 39,
+   "col_open": 0,
+   "reach_m2": 24.4,
+   "reach_box": [
+    -4.1,
+    -1.1,
+    -0.0,
+    3.5,
+    5.6,
+    0.0
+   ],
+   "reach_targets": {
+    "total": 23,
+    "missed": []
+   },
+   "headroom": 2.4,
+   "shop_to_staff": 1.71,
+   "counts": {
+    "spots": 13,
+    "stands": 12,
+    "lamps": 10,
+    "movers": 2,
+    "areas": 6,
+    "walk": [
+     16,
+     19
+    ]
+   },
+   "errors": [],
+   "warnings": []
+  },
+  "homeware": {
+   "tris": 59551,
+   "objects": {
+    "A_door_l": {
+     "tris": 280,
+     "slots": 3,
+     "origin": [
+      -0.49,
+      0.0,
+      0.0
+     ],
+     "min": [
+      -0.97,
+      -0.043,
+      0.02
+     ],
+     "max": [
+      -0.0,
+      0.003,
+      2.32
+     ],
+     "ao": [
+      0.549,
+      0.733
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "A_door_r": {
+     "tris": 280,
+     "slots": 3,
+     "origin": [
+      0.49,
+      -0.0,
+      -0.0
+     ],
+     "min": [
+      -0.0,
+      0.007,
+      0.02
+     ],
+     "max": [
+      0.97,
+      0.053,
+      2.32
+     ],
+     "ao": [
+      0.549,
+      0.724
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "Ceiling": {
+     "tris": 1150,
+     "slots": 2,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -5.5,
+      0.12,
+      3.28
+     ],
+     "max": [
+      5.5,
+      9.0,
+      3.5
+     ],
+     "ao": [
+      0.549,
+      0.808
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "V_0_0": {
+     "tris": 57841,
+     "slots": 10,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -7.5,
+      -4.6,
+      -0.12
+     ],
+     "max": [
+      7.5,
+      9.2,
+      5.4
+     ],
+     "ao": [
+      0.549,
+      0.746
+     ],
+     "sway_faces": 2880,
+     "zero_area": 0
+    }
+   },
+   "coplanar": {
+    "pairs": 0,
+    "area_cm2": 0.0,
+    "worst": []
+   },
+   "floating": [],
+   "inverted": [],
+   "stretch": {
+    "over": 0,
+    "worst": []
+   },
+   "col_tris": 572,
+   "col_parts": 30,
+   "col_open": 0,
+   "reach_m2": 34.8,
+   "reach_box": [
+    -5.1,
+    -1.1,
+    -0.0,
+    4.7,
+    8.1,
+    0.0
+   ],
+   "reach_targets": {
+    "total": 23,
+    "missed": []
+   },
+   "headroom": 99,
+   "shop_to_staff": 1.83,
+   "counts": {
+    "spots": 12,
+    "stands": 12,
+    "lamps": 8,
+    "movers": 2,
+    "areas": 7,
+    "walk": [
+     22,
+     26
+    ]
+   },
+   "errors": [],
+   "warnings": []
+  },
+  "accessory": {
+   "tris": 59518,
+   "objects": {
+    "A_door_l": {
+     "tris": 324,
+     "slots": 2,
+     "origin": [
+      -0.89,
+      0.0,
+      0.0
+     ],
+     "min": [
+      -0.885,
+      -0.083,
+      0.015
+     ],
+     "max": [
+      -0.004,
+      0.082,
+      2.19
+     ],
+     "ao": [
+      0.549,
+      0.81
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "A_door_r": {
+     "tris": 324,
+     "slots": 2,
+     "origin": [
+      0.89,
+      -0.0,
+      -0.0
+     ],
+     "min": [
+      0.004,
+      -0.083,
+      0.015
+     ],
+     "max": [
+      0.885,
+      0.082,
+      2.19
+     ],
+     "ao": [
+      0.549,
+      0.811
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "A_spinner": {
+     "tris": 838,
+     "slots": 3,
+     "origin": [
+      -2.35,
+      4.35,
+      0.0
+     ],
+     "min": [
+      -2.55,
+      4.153,
+      0.62
+     ],
+     "max": [
+      -2.15,
+      4.547,
+      1.785
+     ],
+     "ao": [
+      0.549,
+      0.819
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "Ceiling": {
+     "tris": 648,
+     "slots": 3,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -4.5,
+      0.12,
+      3.21
+     ],
+     "max": [
+      4.5,
+      7.0,
+      3.3
+     ],
+     "ao": [
+      0.549,
+      0.889
+     ],
+     "sway_faces": 0,
+     "zero_area": 0
+    },
+    "V_0_0": {
+     "tris": 57384,
+     "slots": 9,
+     "origin": [
+      -0.0,
+      -0.0,
+      0.0
+     ],
+     "min": [
+      -6.5,
+      -4.6,
+      -0.12
+     ],
+     "max": [
+      6.5,
+      7.2,
+      5.2
+     ],
+     "ao": [
+      0.549,
+      0.763
+     ],
+     "sway_faces": 2052,
+     "zero_area": 0
+    }
+   },
+   "coplanar": {
+    "pairs": 0,
+    "area_cm2": 0.0,
+    "worst": []
+   },
+   "floating": [],
+   "inverted": [],
+   "stretch": {
+    "over": 0,
+    "worst": []
+   },
+   "col_tris": 548,
+   "col_parts": 31,
+   "col_open": 0,
+   "reach_m2": 27.0,
+   "reach_box": [
+    -4.1,
+    -1.1,
+    -0.0,
+    4.1,
+    6.1,
+    0.0
+   ],
+   "reach_targets": {
+    "total": 20,
+    "missed": []
+   },
+   "headroom": 2.85,
+   "shop_to_staff": 1.63,
+   "counts": {
+    "spots": 11,
+    "stands": 10,
+    "lamps": 10,
+    "movers": 3,
+    "areas": 6,
+    "walk": [
+     18,
+     20
+    ]
+   },
+   "errors": [],
+   "warnings": []
+  }
+ }
+}

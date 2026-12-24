@@ -362,7 +362,7 @@ def front(b, R):
                     with b.at(xh, y * .060, 1.12, rz=0 if y < 0 else 180): b.star(.085, .045, 'silver', back=False)
                 for x, z, r in ((.30, 1.86, .05), (.52, 1.92, .034), (.62, 1.80, .024)): X = a + .10 + x if s < 0 else c - .10 - x; [b.face([(p[0], y * .0045, p[1]) for p in star2(X, z, r)][::-y], 'snow', t=(.9,) * 10, convex=False) for y in (-1, 1)]
             R.col(a, -.03, 0, c, .03, 2.2, 'C_' + nm)
-        P.rug(b, 0, .92, 1.4, .76, '@mat', edge='lilac')
+        P.rug(b, 0, .72, 1.05, .57, '@mat', edge='lilac')
 
 
 def star2(x, z, r, n=5, inner=.46):
@@ -508,7 +508,8 @@ def back_wall(b, R):
         for i in range(6): x = -1.93 + i * .645; b.box(x, -.492, .13, x + .62, -.48, .88, ('lilacl', 'white')[i % 2], .007, skip='n'); b.ball(x + (.56 if i % 2 == 0 else .06), -.502, .52, .014, 'silver', 7, 5)
         for z, w in ((1.30, 1.06), (1.60, .98)): b.box(-w, -.24, z, -.36, -.012, z + .022, '~glass'); b.box(.36, -.24, z, w, -.012, z + .022, '~glass'); [b.box(x - .012, -.24, z - .010, x + .012, -.012, z, 'silver', skip='tn') for x in (-w + .05, -.42, .42, w - .05)]
         with b.at(0, -.10, 1.62): moon(b, .30, .07, '!warmglow', 'silver', 24)                       # 月亮灯
-        with b.at(.10, -.12, 1.62): b.star(.085, .05, '!bulb', back=False)
+        with b.at(.10, -.12, 1.62): b.star(.085, .05, '!bulb', back=True)
+        b.tube([(.10, -.12, 1.70), (.10, -.10, 1.90)], .003, 'silver', 3, caps=False); b.tube([(0, -.10, 1.90), (0, -.07, 2.24)], .004, 'silver', 4, caps=False)      # 月亮挂在拱顶，星星挂在月亮上
         for x, z, r in ((-.16, 2.06, .040), (.30, 1.98, .030), (.24, 1.24, .028), (-.36, 1.98, .022), (.12, 1.16, .020)):
             with b.at(x, -.05, z): spark(b, r, '!bulb')
         for sd in (-1, 1):
@@ -523,7 +524,7 @@ def back_wall(b, R):
                         elif q2 == 2: bottle_star(b, i + j + (3 if sd > 0 else 0), .045, .15)
                         else: bust(b, .22, 'velvetl', i + j)
         # 店招
-        b.box(-1.36, -.12, 2.44, 1.36, -.03, 2.95, 'plum', .02); b.sheet(-1.34, 2.459, 1.34, 2.459 + 2.68 * 250 / 1420, -.1225, '@brand')
+        b.box(-1.36, -.12, 2.44, 1.36, 0, 2.95, 'plum', .02, skip='n'); b.sheet(-1.34, 2.459, 1.34, 2.459 + 2.68 * 250 / 1420, -.1225, '@brand')
         for s in (-1, 1):
             with b.at(s * 1.52, -.08, 2.70): spark(b, .11, '!warmglow')
             with b.at(s * 1.72, -.06, 2.56): spark(b, .06, '!bulb')
@@ -546,7 +547,7 @@ def phases(b, xc, wane):
             with b.at(t * .88, -.030, z, ry=180 if (i > 2) != wane else 0):
                 if i in (0, 4): moon(b, r, .024, 'silver', n=12)
                 elif i in (1, 3): P.poly_y(b, -.012, .024, [(r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in range(90, 271, 15)], 'silver', 'silver', 'silver', smooth=40)
-                else: P.poly_y(b, -.014, .028, b.ngon(0, 0, r, 20), 'silver', '!warmglow', 'silver', smooth=40); [b.face([(x + q[0], -.0145, z_ + q[1]) for q in b.ngon(0, 0, rr, 8)], '!bulb') for x, z_, rr in ((-.04, .03, .026), (.045, -.01, .018), (-.01, -.055, .020))]
+                else: P.poly_y(b, -.014, .028, b.ngon(0, 0, r, 20), 'silver', '!warmglow', 'silver', smooth=40); [b.face([(x + q[0], -.0168, z_ + q[1]) for q in b.ngon(0, 0, rr, 8)], '!bulb') for x, z_, rr in ((-.04, .03, .026), (.045, -.01, .018), (-.01, -.055, .020))]
 
 
 def neck_wall(b, R, rng):
@@ -573,8 +574,8 @@ def neck_wall(b, R, rng):
             with b.at(x, -.25, .84, rz=rng.uniform(-12, 12)): bust(b, (.30, .25, .33)[i % 3], ('snow', 'velvetd', 'lilac', 'snow')[i % 4], i, ('silver', 'gold', 'silver', 'rosegold')[i % 4])
         P.tent(b, a + .47, -.36, .84, .19, .078, '@l_chain'); P.tent(b, a + 1.86, -.36, .84, .19, .078, '@l_amy'); P.tent(b, c - .47, -.36, .84, .19, .078, '@l_tas')
         b.box(a + .62, -.05, 2.52, c - .62, 0, 2.80, 'white', .012, skip='n'); b.sheet(a + .64, 2.527, c - .64, 2.527 + (c - a - 1.28) * 100 / 760, -.0525, '@neck')
-        with b.at(a + .30, -.05, 2.66): b.star(.12, .05, 'silver', back=False)
-        with b.at(c - .30, -.05, 2.66): moon(b, .13, .04, 'silver')
+        with b.at(a + .30, -.003, 2.66): b.star(.12, .05, 'silver', back=False)
+        with b.at(c - .30, -.019, 2.66): moon(b, .13, .04, 'silver')
     R.col(X0, 1.92, 0, X0 + .48, 5.23, 2.4)
 
 
@@ -584,7 +585,7 @@ def drawers(b, R, rng):
         a, c = -5.05, -1.85
         nx, nz = 12, 8
         w, h, z0 = (c - a - .10) / nx, .178, .42
-        b.box(a, -.36, 0, c, 0, .08, 'violet', skip='nb'); b.box(a, -.38, .08, c, 0, z0 - .02, 'white', .012, skip='nt'); b.box(a - .02, -.40, z0 - .04, c + .02, 0, z0 - .01, 'silver', .006, skip='n'); b.box(a, -.36, z0 - .01, c, 0, z0 + nz * h + .03, 'violet', skip='nb'); b.box(a - .03, -.41, z0 + nz * h + .03, c + .03, 0, z0 + nz * h + .07, 'snow', .010, skip='n')
+        b.box(a, -.36, 0, c, 0, .08, 'violet', skip='nb'); b.box(a, -.38, .08, c, 0, z0 - .02, 'white', .012, skip='nt'); b.box(a - .02, -.40, z0 - .04, c + .02, 0, z0 - .01, 'silver', .006, skip='n'); b.box(a + .006, -.36, z0 - .01, c - .006, 0, z0 + nz * h + .03, 'violet', skip='nbwe'); b.box(a - .03, -.41, z0 + nz * h + .03, c + .03, 0, z0 + nz * h + .07, 'snow', .010, skip='n')
         for x in (a, c - .05): b.box(x, -.385, z0 - .01, x + .05, -.30, z0 + nz * h + .03, 'white', .006, skip='ntb')
         for i in range(4): x = a + .03 + i * .79; b.box(x, -.394, .12, x + .765, -.38, .35, 'lilacl', .007, skip='n'); b.ball(x + .38, -.404, .235, .014, 'silver', 7, 5)
         op = {(2, 5): .16, (3, 5): .09, (7, 3): .18, (9, 6): .12, (5, 2): .14}
@@ -617,7 +618,7 @@ def plugins(b, R):
         L, d = .66, .52
         b.box(-L + .03, -d + .03, 0, L - .03, 0, .08, 'plum', skip='nb'); b.box(-L, -d, .08, L, 0, .80, 'plum', .014, skip='n'); b.box(-L - .02, -d - .02, .80, L + .02, 0, .84, 'silver', .008, skip='n'); b.box(-L + .08, -d - .010, .16, L - .08, -d, .72, 'violet', .008, skip='n')
         with b.at(0, -d - .012, .44): b.star(.13, .04, '!lilacglow', back=False)
-        b.box(-L, -.03, .84, L, 0, 2.02, 'violet', skip='nb', k=-.90, south='@plugbg'); b.box(-L - .02, -d + .10, 2.02, L + .02, 0, 2.26, 'plum', .012, skip='n'); b.sheet(-L + .01, 2.055, L - .01, 2.055 + (2 * L - .02) * 100 / 760, -d + .0975, '@plug'); b.box(-L + .05, -.40, 2.005, L - .05, -.36, 2.02, '!lilacglow', skip='t')
+        b.box(-L, -.03, .84, L, 0, 2.02, 'violet', skip='nbwe', k=-.90, south='@plugbg'); b.box(-L - .02, -d + .10, 2.02, L + .02, 0, 2.26, 'plum', .012, skip='n'); b.sheet(-L + .01, 2.055, L - .01, 2.055 + (2 * L - .02) * 100 / 760, -d + .0975, '@plug'); b.box(-L + .05, -.40, 2.005, L - .05, -.36, 2.02, '!lilacglow', skip='t')
         for x in (-L, L - .025): b.box(x, -d + .01, .84, x + .025, -d + .035, 2.02, 'silver', .004, skip='tb')
         b.face(((-L, -d + .02, .84), (L, -d + .02, .84), (L, -d + .02, 2.02), (-L, -d + .02, 2.02)), '~glass')
         for s in (-1, 1): b.face(((s * L, -d + .035, .84), (s * L, 0, .84), (s * L, 0, 2.02), (s * L, -d + .035, 2.02))[::s], '~glass')
@@ -629,7 +630,7 @@ def plugins(b, R):
                 P.tent(b, 0, -.165, 0, .24, .0984, f'@pg{i}')
                 with b.at(0, 0, .055, rz=-12, s=1.45):
                     if i == 0:                                        # 内存条
-                        with b.at(rx=-10): b.box(-.13, -.006, .02, .13, .006, .125, 'navy', .002, south='@chip', north='@chip'); b.box(-.132, -.009, .100, .132, .009, .128, 'silver', .003)
+                        with b.at(z=-.021, rx=-10): b.box(-.13, -.006, .02, .13, .006, .125, 'navy', .002, south='@chip', north='@chip'); b.box(-.132, -.009, .100, .132, .009, .128, 'silver', .003)
                     elif i == 1:                                      # 长上下文：展开的卷轴
                         for s in (-1, 1): b.cyl(s * .10, 0, .005, .165, .020, 'crystal', 'silver', 12); b.cyl(s * .10, 0, .165, .180, .010, 'silver', n=8)
                         G = [[(-.10 + .2 * j / 8, -.012 * math.sin(math.pi * j / 8) - .006, .018 + .135 * k) for j in range(9)] for k in range(2)]; b.grid(G, 'paper', double=.002); [b.box(-.07, -.021, .04 + q * .022, .07 - .03 * (q % 2), -.0195, .046 + q * .022, 'violet', skip='nbtwe') for q in range(5)]
@@ -641,7 +642,7 @@ def plugins(b, R):
                         b.box(-.004, -.0375, .088, .004, -.036, .125, 'snow', skip='n')
                     else:                                             # 散热贴
                         for q in range(3):
-                            with b.at(-.03 + q * .03, .02 - q * .02, .01, rx=-14, rz=-8 + q * 8): P.poly_y(b, 0, .006, b.rrect(-.055, 0, .055, .13, .018, 3), 'aqua', ('skyl', 'aqua', 'mintl')[q], 'skyl', smooth=60); b.box(-.03, -.002, .058, .03, 0, .070, 'snow', skip='n'); b.box(-.006, -.002, .034, .006, 0, .094, 'snow', skip='n')
+                            with b.at(-.03 + q * .03, .02 - q * .02, .01, rx=-14, rz=-8 + q * 8): P.poly_y(b, 0, .006, b.rrect(-.055, 0, .055, .13, .018, 3), 'aqua', ('skyl', 'aqua', 'mintl')[q], 'skyl', smooth=60); b.box(-.03, -.002, .058, .03, .001, .070, 'snow', skip='n'); b.box(-.006, -.0036, .034, .006, .001, .094, 'snow', skip='n')
     R.col(X1 - .56, .30, 0, X1, 1.66, 2.3)
 
 

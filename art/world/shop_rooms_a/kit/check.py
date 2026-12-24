@@ -20,7 +20,7 @@ sys.path.insert(0, str(HERE))
 import numpy as np  # noqa: E402
 
 ROOMS = ('conbini', 'bookshop', 'phone_shop', 'homeware', 'accessory')
-SIZE = {'conbini': (-6, 6, 9), 'bookshop': (-5.5, 5.5, 9), 'phone_shop': (-5, 5, 8), 'homeware': (-5.5, 5.5, 9), 'accessory': (-4.5, 4.5, 7)}
+SIZE = {'conbini': (-7.2, 4.8, 9), 'bookshop': (-5.5, 5.5, 9), 'phone_shop': (-5, 5, 8), 'homeware': (-5.5, 5.5, 9), 'accessory': (-4.5, 4.5, 7)}
 TRI, COL, SLOT, TEXMB = 60000, 8000, 12, 12.0
 R = .4                                   # 可达性检查的人体半径
 r3 = lambda v: [round(float(x), 3) for x in v]
@@ -68,8 +68,8 @@ def coplanar(P, lab, full=False):
     n = n[ok] / L[ok, None]; Q = P[ok]
     d = (n * Q.mean(1)).sum(1)
     hits = {}
-    for off in (0., .5):
-        key = np.concatenate([np.round(n * 150), np.floor(d / .0008 + off)[:, None]], 1).astype('i4')
+    for off, no in ((0., .5), (.5, .5), (0., .0), (.5, .0)):          # 法线和距离的格子各错开半格，免得正好压在格线上漏掉
+        key = np.concatenate([np.floor(n * 150 + no), np.floor(d / .0008 + off)[:, None]], 1).astype('i4')
         _, inv = np.unique(key, axis=0, return_inverse=True)
         order = np.argsort(inv.ravel(), kind='stable'); g = inv.ravel()[order]
         cut = np.flatnonzero(np.diff(g)) + 1
@@ -87,10 +87,14 @@ def coplanar(P, lab, full=False):
                 js = np.arange(i + 1, j1)
                 js = js[(lo[js, 1] < hi[i, 1]) & (hi[js, 1] > lo[i, 1])]
                 for j in js:
-                    a = _clip(T[i], T[j])
+                    q = _clip(T[i], T[j])
+                    a = 0. if q is None else abs(_area(q))
                     if a > 4e-6:
-                        k = (int(idx[gr[i]]), int(idx[gr[j]]))
-                        hits[tuple(sorted(k))] = a
+                        k = tuple(sorted((int(idx[gr[i]]), int(idx[gr[j]]))))
+                        if k in hits: continue
+                        c, z = q.mean(0), []                     # 格子只是初筛，再量一次重叠处两个面真正隔多远
+                        for t in (gr[i], gr[j]): z.append((n[t] @ Q[t][0] - n[t][uv] @ c) / n[t][ax])
+                        if abs(z[0] - z[1]) * abs(n[gr[i]][ax]) < .0008: hits[k] = a
     items = sorted(hits.items(), key=lambda kv: -kv[1])
     if full: return items
     return dict(pairs=len(items), area_cm2=round(sum(hits.values()) * 1e4, 2), worst=[dict(at=r3(P[a].mean(0)), mats=[lab[a], lab[b]], cm2=round(s * 1e4, 2)) for (a, b), s in items[:12]])
@@ -115,8 +119,8 @@ def _clip(A, B):
             if sp >= 0: new.append(p)
             if sp * sq < 0: t = sp / (sp - sq); new.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
         out = new
-        if len(out) < 3: return 0.
-    return abs(_area(np.array(out)))
+        if len(out) < 3: return None
+    return np.array(out)
 
 
 def floating(P, skip, vox=.022, want=None):
@@ -164,6 +168,42 @@ def floating(P, skip, vox=.022, want=None):
         res.append(dict(at=r3((X.min(0) + X.max(0)) / 2), size=r3(X.max(0) - X.min(0)), tris=int(size[q])))
         if want is not None: res[-1]['src'] = sorted({want[i] for i in np.flatnonzero(grp[tl] == q)})[:4]
     return sorted(res, key=lambda d: -d['tris'])
+
+
+def inverted(P, lab, want=None):
+    """面朝里的小件（在引擎里会被剔掉）。封闭的件看有向体积；敞口的件看正面是不是紧贴着别的东西、背面反而空着。"""
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    _, v = np.unique(np.round(P.reshape(-1, 3) * 4000).astype('i8'), axis=0, return_inverse=True)
+    t = v.ravel().reshape(-1, 3); n = int(t.max()) + 1
+    k = connected_components(coo_matrix((np.ones(len(t) * 2), (np.r_[t[:, 0], t[:, 1]], np.r_[t[:, 1], t[:, 2]])), shape=(n, n)), directed=False)[1][t[:, 0]]
+    N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]) / 2; A = np.linalg.norm(N, axis=1); c = P.mean(1); m = int(k.max()) + 1
+    cnt = np.bincount(k, None, m); lo, hi = np.full((m, 3), 9e9), np.full((m, 3), -9e9)
+    for i in range(3):
+        for q in range(3):
+            np.minimum.at(lo[:, i], k, P[:, q, i]); np.maximum.at(hi[:, i], k, P[:, q, i])
+    mid = (lo + hi) / 2; vol = np.bincount(k, (N * (c - mid[k])).sum(1), m) / 3
+    e = np.sort(np.r_[t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]], 1); _, inv, num = np.unique(e, axis=0, return_inverse=True, return_counts=True)
+    closed = np.ones(m, bool); closed[np.r_[k, k, k][num[inv.ravel()] % 2 == 1]] = False
+    size = np.linalg.norm(hi - lo, axis=1)
+    bv = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), [(i * 3, i * 3 + 1, i * 3 + 2) for i in range(len(P))])
+    order = np.argsort(k, kind='stable'); start = np.searchsorted(k[order], np.arange(m + 1))
+    out = []
+    for i in range(m):
+        if cnt[i] < 4 or size[i] > 1.6: continue
+        f = order[start[i]:start[i + 1]]
+        if closed[i]: bad = vol[i] < -.003 * A[f].sum() * size[i]
+        else:
+            f = f[np.argsort(-A[f])[:7]]; F, B = [], []
+            for j in f:
+                d = Vector(N[j] / max(A[j], 1e-12)); o = Vector(c[j])
+                q = bv.ray_cast(o - d * .0015, -d, 3.)
+                F.append(bv.ray_cast(o + d * .0015, d, 3.)[3] or 3.); B.append(0. if q[2] is not None and k[q[2]] == i else q[3] or 3.)
+            bad = np.median(F) < .07 and np.median(B) > .6
+        if bad: out.append(dict(at=r3(mid[i]), size=round(float(size[i]), 3), mat=lab[f[0]], tris=int(cnt[i]), **({'src': sorted({want[j] for j in f})[:3]} if want is not None else {})))
+    return out
 
 
 def stretch(d, tex):
@@ -247,7 +287,7 @@ class Solid:
 
     def clear_many(self, P, r=R - .005):
         ok = np.ones(len(P), bool)
-        for h in (r + .05, .9, 1.25, 1.6):
+        for h in (.52, .9, 1.25, 1.6):                  # 最低的球抬到 0.52：35 度以内的坡面不算碰撞
             s = np.flatnonzero(ok); Q = P[s] + (0, 0, h)
             bad = self.inside_many(Q)
             f = self.bvh.find_nearest
@@ -325,6 +365,8 @@ def check_room(key, out):
     rep['floating'] = floating(P, np.array([q in ('sky',) for q in lab]))
     tm['floating'] = time.time() - T0; T0 = time.time()
     if rep['floating']: warn('悬空件', len(rep['floating']))
+    rep['inverted'] = inverted(P, lab); tm['inverted'] = time.time() - T0; T0 = time.time()
+    if rep['inverted']: err('面朝里的小件', len(rep['inverted']), rep['inverted'][:3])
     st = [stretch(d, tex) for d in ms.values()]
     rep['stretch'] = dict(over=sum(s['over'] for s in st), worst=sorted((w for s in st for w in s['worst']), key=lambda w: -w['ratio'])[:8])
     tm['stretch'] = time.time() - T0; T0 = time.time()

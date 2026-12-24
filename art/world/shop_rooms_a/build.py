@@ -69,17 +69,15 @@ def main():
     work = Path(a.work or tmp.name)
     work.mkdir(parents=True, exist_ok=True)
     shared_textures()
+    more = [] if a.quick else ['--final', '--threads', '1']
     with ThreadPoolExecutor(a.jobs) as ex:
-        list(ex.map(lambda r: sh(['kit/run.py', r, '--work', work, '--tex', '--export'], env, work / f'{r}.log'), rooms))
+        list(ex.map(lambda r: sh(['kit/run.py', r, '--work', work, '--tex', '--export', *more], env, work / f'{r}.log'), rooms))
     write_materials(work)
     print(f'模型完成 {time.time() - t0:.0f}s', flush=True)
     if a.quick:
         return
-    jobs = [lambda: sh(['kit/assemble.py', '--work', work], env, work / 'assemble.log')] if len(rooms) == len(ROOMS) else []
-    jobs += [lambda r=r: sh(['kit/run.py', r, '--work', work, '--final', '--threads', '2'], env, work / f'{r}.final.log') for r in rooms]
-    with ThreadPoolExecutor(max(1, a.jobs - 1)) as ex:
-        list(ex.map(lambda f: f(), jobs))
-    print(f'预览完成 {time.time() - t0:.0f}s', flush=True)
+    if len(rooms) == len(ROOMS): sh(['kit/assemble.py', '--work', work], env, work / 'assemble.log')
+    print(f'预览和 .blend 完成 {time.time() - t0:.0f}s', flush=True)
     sh(['kit/check.py', '--work', work], env, work / 'check.log')
     print(f'全部完成 {time.time() - t0:.0f}s', flush=True)
 

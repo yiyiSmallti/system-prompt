@@ -67,7 +67,7 @@ def shell(R, x0, x1, D, H, door=(1.9, 2.3), windows=(), wall='white', south=None
             b.box(x1 - c * .7, .12, H - c, x1, D, H, cornice, c * .3, skip='etns')
         # 门槛、门廊、室外地面
         if sill:
-            b.box(-dw / 2, -.12, -.02, dw / 2, .12, .012, sill, .005, skip='bwe')
+            b.box(-dw / 2, -.12, 0, dw / 2, .12, .012, sill, .005, skip='bwe')
         b.box(-porch, -1.5, -.12, porch, -.12, 0, pave, .02, skip='nb')
         b.plane((0, 0, -.12), (1, 0, 0), (0, 1, 0), [x0 - 2, x0, -porch, 0, porch, x1, x1 + 2], [-sky_r - .2, -3, -1.5, -.12], pave)
         # 背景板：椭圆弧，朝屋里
@@ -117,7 +117,7 @@ def window(b, x0, x1, z0, z1, n=2, fr='white', d=.07, w=.05, glass='~glass', sil
             a, c = xs[i] + w, xs[i + 1] - w
             glare_on(b, a, z0 + w, c, z1 - w, y, glass, (i % 2) * .12)
     if sill:
-        b.box(x0 - .05, .1, z0 - .045, x1 + .05, .24, z0, sill, .01, skip='')
+        b.box(x0 - .05, .1, z0 - .041, x1 + .05, .24, z0 + .004, sill, .01, skip='')
 
 
 def pane(b, x0, z0, x1, z1, y, glass='~glass', th=.006):
@@ -162,7 +162,7 @@ def ac_cassette(b, x, y, H, s=.84, body='white'):
         for r in range(4):
             with b.at(rz=90 * r):
                 b.box(-i * .95, i + .035, -.058, i * .95, i + .095, -.05, 'dgrey', skip='t')
-                b.box(-i * .95, i + .085, -.075, i * .95, i + .1, -.05, body, .004, skip='t')
+                b.box(-i * .955, i + .085, -.075, i * .955, i + .1, -.05, body, .004, skip='t')
 
 
 def ceil_bits(b, H, vents=(), speakers=(), sprinklers=(), cams=(), smoke=()):
@@ -256,7 +256,7 @@ def register(b, screen='@pos', cust='@pos_c', body='white', dark='ink', rz=0, x=
             b.box(-.18, -.015, -.12, .18, .018, .12, dark, .01)
             with b.at(rz=180):
                 b.sheet(-.168, -.108, .168, .108, -.0195, screen)
-            b.box(-.06, -.021, -.05, .06, -.015, .05, 'slate', .003, skip='n')
+            b.box(-.06, -.021, -.05, .06, -.015, .05, 'slate', .003, skip='n', south='@logo' if 'logo' in b.regions else 'slate')
         with b.at(.06, -.09, .15, rx=-22):
             b.box(-.09, -.012, -.05, .09, .012, .06, dark, .008); b.sheet(-.08, -.04, .08, .05, -.0135, cust)
         b.cyl(.06, -.08, .085, .12, .012, dark, False, 6)
@@ -279,7 +279,7 @@ def card_reader(b, x, y, z, rz=0, scr='sky'):
 def stool(b, x, y, h=.68, r=.17, seat='green', leg='chrome', foot=True, z=0, back=False, n=14):
     with b.at(x, y, z):
         b.lathe([(.2, 0), (.2, .012), (.05, .035), (.028, .06), (.028, h - .07)], leg, n)
-        b.lathe([(r * .55, h - .08), (r * .95, h - .055), (r, h - .03), (r * .97, h - .008), (r * .8, h), (0, h + .004)], seat, n, hard=70)
+        b.lathe([(.024, h - .082), (r * .55, h - .08), (r * .95, h - .055), (r, h - .03), (r * .97, h - .008), (r * .8, h), (0, h + .004)], seat, n, hard=70)
         if foot:
             with b.at(z=h * .36):
                 b.torus(.13, .009, leg, 14, 5)
@@ -311,7 +311,8 @@ def plant(b, x, y, z=0, h=.9, pot='white', ph=.3, pr=.16, leaves=12, skins=('lea
                 L = (h - ph) * (.62 - .28 * t) * rng.uniform(.85, 1.15)
                 el = 20 + 45 * t
                 if stems:
-                    b.tube([(0, 0, ph * .85), (.012 * math.cos(a), .012 * math.sin(a), zz)], .006, 'leafd', 4, caps=False)
+                    q = min(.04, pr * .42)
+                    with b.at(rz=a): b.tube([(q, 0, ph * .85), (.012, 0, zz)], .0055, 'leafd', 3, caps=False)
                 with b.at(0, 0, zz, rz=a, rx=el):
                     leaf(b, L, L * .52, .7, skins[i % len(skins)])
             else:  # 剑叶
@@ -543,12 +544,12 @@ def pendant(b, x, y, z, H, r, kind='dome', shade='white', cord='ink', cap='brass
         elif kind == 'dome':
             with b.at(z=z):
                 b.lathe([(0, r * .72), (r * .4, r * .68), (r * .8, r * .42), (r * .95, 0), (r, 0), (r * .985, r * .06), (r * .84, r * .48), (r * .44, r * .78), (.022, r * .84), (.022, r * .84 + .05), (0, r * .84 + .05)], None, n, skins=['warmglow'] * 3 + [shade] * 5 + [cap] * 2, hard=60)
-            b.ball(0, 0, z + r * .22, r * .26, lamp, 8, 5)
+            b.ball(0, 0, z + r * .22, r * .26, lamp, 8, 5); b.cyl(0, 0, z + r * .44, z + r * .72, r * .11, cap, False, 5)
             top = z + r * .84 + .05
         elif kind == 'cone':
             with b.at(z=z):
                 b.lathe([(r * .16, r * 1.0), (r * .94, .01), (r, 0), (r * .2, r * 1.06), (.02, r * 1.1), (0, r * 1.1)], None, n, skins=['warmglow', shade, shade, cap, cap])
-            b.ball(0, 0, z + r * .3, r * .24, lamp, 10, 6)
+            b.ball(0, 0, z + r * .3, r * .24, lamp, 10, 6); b.cyl(0, 0, z + r * .5, z + r * 1.05, r * .1, cap, False, 6)
             top = z + r * 1.1
         elif kind == 'drum':
             with b.at(z=z):
@@ -638,7 +639,7 @@ def tent(b, x, y, z, w, h, region, rz=0, tilt=16, back='white'):
     with b.at(x, y, z, rz=rz):
         b.box(-w * .3, -.012, 0, w * .3, .03, .008, back, skip='b')
         with b.at(0, 0, .006, rx=-tilt):
-            b.box(-w / 2, 0, 0, w / 2, .006, h, back, skip='b', south=region)
+            b.box(-w / 2, 0, 0, w / 2, .006, h, back, skip='b', south=region, north=region)
 
 
 def arch_ring(b, r, w, d, skin, n=24, a0=0, a1=360, flat=None):
@@ -651,3 +652,9 @@ def disc(b, x, z, r, y, skin, n=24, uv=True, k=1.):
     """朝 -Y 的圆片。"""
     p = b.ngon(0, 0, r, n)
     b.face([(x + a, y, z + c) for a, c in p], skin, uv=[(.5 + a / r / 2, .5 + c / r / 2) for a, c in p], k=k)
+
+
+def disc_up(b, x, y, z, r, skin, n=24, k=1.):
+    """朝上的圆片。"""
+    p = b.ngon(0, 0, r, n)
+    b.face([(x + a, y + c, z) for a, c in p], skin, uv=[(.5 + a / r / 2, .5 + c / r / 2) for a, c in p], k=k)
