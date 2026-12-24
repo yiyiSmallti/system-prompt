@@ -15,7 +15,7 @@
   {"id":"used","kind":"item","name":"旧书角","pos":[-3.55,0.0,6.42],"yaw":0},
   {"id":"reference","kind":"look","name":"镇店重器","pos":[3.9,0.0,7.95],"yaw":0},
   {"id":"stationery","kind":"look","name":"文具圆桌","pos":[1.42,0.0,3.35],"yaw":90},
-  {"id":"cat","kind":"cat","name":"店长咕噜的垫子","pos":[-3.65,0.0,0.92],"yaw":0},
+  {"id":"cat","kind":"cat","name":"店长酱油的垫子","pos":[-3.65,0.0,0.92],"yaw":0},
   {"id":"quotes","kind":"board","name":"今日推荐","pos":[-1.52,0.0,1.55],"yaw":217},
   {"id":"seat_1","kind":"sit","name":"窗边座","pos":[2.1,0.5,0.42],"yaw":0},
   {"id":"seat_2","kind":"sit","name":"窗边座","pos":[3.05,0.5,0.42],"yaw":0},
