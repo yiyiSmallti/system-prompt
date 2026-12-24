@@ -131,6 +131,7 @@ def basin(W):
         P.box((x0 + L / 2 - .2, J + s * .66, PZ - .17), (L - .1, .10, .16), 'wood.dark', .01, skip='t')
         for i, x in enumerate((73.6, 75.9, 78.6)):
             top = PZ + (.62 if i != 1 else .10); P.cyl((x, J + s * .93, -4.4), .10, top + 4.4, 'wood.dark', 10, bev=0, cap=''); P.lathe([(.12, top - .05), (.12, top + .03), (.001, top + .07)], 'paint.white', 10, (x, J + s * .93, 0), ang=30)
+            if (s, i) in ((-1, 0), (1, 2)): bits.globe(P, (x, J + s * .93, top + .05), .11)          # 另外两根柱头站着鸥
             if i != 1:
                 for k in range(3): t = np.arange(10) / 10 * TAU; P.tube(np.stack([x + .115 * np.cos(t), J + s * .93 + .115 * np.sin(t), np.full(10, top - .30 + k * .036)], 1), .019, 'paint.rope', 4, closed=True)
     e = x0 + L - .22; W.cbox((x0 + L / 2 - .2, J, PZ - .3), (L + .2, 1.76, .34)); W.cwall([(x0, J - .85), (e, J - .85), (e, J + .85), (x0, J + .85)], -.9, -3.4, .08)
@@ -227,6 +228,10 @@ def lagoon(W):
     c = A(keep)[:215]; z = pl.height(c[:, 0], c[:, 1])
     for i, (p, zz) in enumerate(zip(c, z)):
         k = ('reed1', 'reed2', 'cattail', 'reed2', 'reed1')[i % 5]; s = g.uniform(.74, 1.12); w, h = dict(reed1=(.70, 2.28), reed2=(.70, 2.28), cattail=(.56, 2.05))[k]; P.card('leaf.' + k, (p[0], p[1], max(zz, -3.45) - .04), w * s, h * s, yaw=g.uniform(0, PI), cross=2, sway=.8, rows=3, bend=g.uniform(-.03, .03), r=(.70, 1.))
+    for i in range(26):          # 小滩上的草和野花
+        a, r = i * 2.4, .28 + .66 * (i * .618 % 1); x, y = ISX + 2.7 * r * math.cos(a), ISY + 1.95 * r * math.sin(a)
+        if math.hypot(x - ITEM[0], y - ITEM[1]) < .62 or (abs(y - YS) < .55 and x < ISX): continue
+        k, w, h = (('tuft1', .66, .38), ('daisy', .62, .40), ('tuft2', .66, .38), ('tall', .52, .90))[i % 4]; P.card('leaf.' + k, (x, y, H(x, y) - .03), w, h, yaw=i * .9, cross=2, sway=.35, rows=1, r=(.74, 1.))
     # 浮萍荷叶几片，漂流瓶藏在芦苇后
     for i in range(16): a = g.uniform(0, TAU); px, py = 77 + g.uniform(-4.4, 4.6), -44 + g.uniform(-5, 4); (pl.lagoon(A([px]), A([py]))[0] < -1.3) and P.rect('leaf.lotus', [(px + .42 * math.cos(a + b), py + .42 * math.sin(a + b), WZ + .02 + .004 * i) for b in (-2.356, -.785, .785, 2.356)], N=(0, 0, 1), r=1.)
     q = Part(); q.lathe([(.001, 0), (.05, .0), (.055, .02), (.055, .17), (.022, .22), (.022, .28), (.028, .285), (.028, .30)], 'glass', 12, ang=40); q.cyl((0, 0, .27), .02, .06, 'wood.end', 8); q.cyl((0, 0, .03), .026, .15, 'paint.cream', 8); q.lathe([(.028, .09), (.028, .105)], 'paint.coral', 8); ix, iy = ITEM; P.add(q.tf(rz(.6) @ rx(1.15), (ix, iy + .05, H(ix, iy) + .06)))
@@ -301,6 +306,12 @@ def footbridge(W):
 
 
 # ---------------------------------------------------------------- 平台上的花坛坐凳和皮艇架
+def bulbs(P, a, b, sag=.35, gap=.62):
+    """一根灯串：垂线加小灯泡。"""
+    a, b = A(a, float), A(b, float); L = np.linalg.norm(b - a); f = lambda t: a + (b - a) * t - A([0, 0, sag * 4 * t * (1 - t)]); P.tube(A([f(t) for t in np.linspace(0, 1, max(6, int(L / 1.1)) + 1)]), .011, 'paint.char', 3, caps=False)
+    for t in np.arange(gap * .5, L, gap) / L: P.lathe([(.001, -.13), (.044, -.08), (.017, -.018), (.012, .006)], 'lamp.lwarm', 6, tuple(f(t)))
+
+
 def plaza(W):
     P = Part()
     for s in (1, -1):
@@ -309,6 +320,14 @@ def plaza(W):
             for i in range(3): P.box(((x0 + x1) / 2, s * (10.66 - i * .15), PZ + .40), (x1 - x0 - .1, .138, .05), 'wood.honey', .012)
             for x in (x0 + .5, (x0 + x1) / 2, x1 - .5): P.box((x, s * 10.56, PZ), (.09, .34, .40), 'paint.navy', .01, skip='b')
             P.box(((x0 + x1) / 2, s * 10.72, PZ + .30), (x1 - x0 - .5, .03, .035), 'lamp.lwarm', 0, skip='kbt' if s > 0 else 'fbt'); W.cbox(((x0 + x1) / 2, s * 11.31, PZ), (x1 - x0 + .1, 1.9, .47))
+    # 露天座位的灯串：外侧两根立在花箱里，内侧两根立在平台上
+    top = PZ + 3.35
+    for s in (1, -1):
+        c = [(70.2, s * 5.2), (79.6, s * 5.2), (79.4, s * 11.86), (70.0, s * 11.86)]
+        for i, (x, y) in enumerate(c):
+            z = PZ if i < 2 else PZ + .36; P.cyl((x, y, z), .042, top + .06 - z, 'paint.navy', 8, bev=0); P.cyl((x, y, z), .11 if i < 2 else .07, .07, 'paint.navy', 10); P.ball((x, y, top + .10), .062, 'paint.brass', 8, 5); i < 2 and W.ccyl((x, y, PZ), .1, 2.4, 6)
+        for i, j, h in ((0, 1, .34), (1, 2, .26), (2, 3, .34), (3, 0, .26), (0, 2, .46), (1, 3, .52)): bulbs(P, (*c[i], top), (*c[j], top), h)
+    bulbs(P, (79.6, 5.2, top), (79.6, -5.2, top), .42)
     W.add(P, tag='平台小品')
     # 皮艇架：两层，三条小艇，桨靠在一头
     P = Part(); cx, cy = 77.2, 37.75

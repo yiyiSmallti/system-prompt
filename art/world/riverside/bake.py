@@ -90,10 +90,12 @@ def mesh(name, d, sel, coll, origin=(0, 0, 0)):
     P = d['P'][sel] - np.asarray(origin, float); T = len(P); used, mi = np.unique(d['M'][sel], return_inverse=True)
     V, inv = np.unique(np.round(P.reshape(-1, 3), 4), axis=0, return_inverse=True); inv = inv.ravel(); F = inv.reshape(-1, 3)
     ok = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2]); idx = np.where(sel)[0][ok] if sel.dtype == bool else np.asarray(sel)[ok]; F = F[ok]; mi = mi[ok]; T = len(F)
-    for _ in range(3):             # 双面薄片正反两层共用同三个点，有的导入器会当重复面删掉：给第二层另配一套顶点
+    for _ in range(3):             # 双面薄片正反两层共用同三个点，有的导入器会当重复面删掉：给第二层另配一套顶点，再朝它自己的正面错开 1 毫米
         first, k = np.unique(np.sort(F, 1), axis=0, return_index=True, return_inverse=True)[1:]; dup = first[k.ravel()] != np.arange(T)
         if not dup.any(): break
-        u, w = np.unique(F[dup], return_inverse=True); F[dup] = len(V) + w.reshape(-1, 3); V = np.concatenate([V, V[u]])
+        q = V[F[dup]]; u, w = np.unique(F[dup], return_inverse=True); w = w.reshape(-1, 3); n = np.zeros((len(u), 3)); f = np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])
+        for k in range(3): np.add.at(n, w[:, k], f)
+        F[dup] = len(V) + w; V = np.concatenate([V, V[u] + .001 * n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)])
     me = bpy.data.meshes.new(name); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel())
     me.loops.add(3 * T); me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); me.polygons.add(T); me.polygons.foreach_set('loop_start', np.arange(T, dtype=np.int32) * 3)
     for m in used: me.materials.append(material(d['mats'][m]))

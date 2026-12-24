@@ -79,7 +79,7 @@ SIGN = dict(brass=(960, 450), mural=(832, 624), mosaic=(512, 512), parkname=(896
             boat1=(224, 56), boat2=(224, 56), sunset=(256, 176), drink=(176, 60), plate=(160, 48), scope=(128, 60), ging1=(128, 128), ging2=(128, 128), hop=(144, 432), light=(320, 80),
             cat=(176, 224), fish=(96, 96), banner=(560, 77), wtile=(128, 128), packet=(112, 112), pier=(320, 88), bridge=(320, 88), fit=(224, 288), stamp=(128, 128))
 LEAF = dict(wist1=(160, 576), wist2=(160, 576), wistleaf=(512, 384), vine=(256, 576), tuft1=(384, 224), tuft2=(384, 224), tall=(256, 448), reed1=(256, 832), reed2=(256, 832), cattail=(192, 704),
-            rape1=(320, 416), rape2=(320, 416), daisy=(320, 208), bloom=(320, 208), lotus=(352, 352), leaves=(384, 384), petals=(320, 320), clover=(256, 176))
+            rape1=(320, 416), rape2=(320, 416), daisy=(320, 208), bloom=(320, 208), lotus=(352, 352), leaves=(384, 384), petals=(512, 512), clover=(256, 176))
 
 
 def _pack(order, items, W, H, pad):
@@ -474,8 +474,8 @@ def signs(planimg=None):
     c = Cv(112, 144, '#EF9FB8'); person(c, 56, 78, 78, '#FFFFFF', True); S['women'] = c
     c = Cv(112, 144, '#3FBF7F'); c.ell(52, 32, 11, 11, '#FFFFFF'); c.line([(52, 46), (54, 80), (78, 80), (88, 108)], '#FFFFFF', 11); c.line([(54, 60), (76, 60)], '#FFFFFF', 8); c.arc(54, 92, 27, 60, 250, '#FFFFFF', 8); S['access'] = c
     c = Cv(224, 288, '#FBF8F2'); c.rect(0, 0, 224, 62, '#EF9FB8'); c.text(112, 32, '儿童游乐场', 34, '#FFFFFF')
-    for i, t in enumerate(('3 到 12 岁适用', '请大人陪着玩', '滑梯一次滑一个人', '雨天路滑先别爬', '日落后请回家')): c.ell(24, 94 + i * 36, 6, 6, '#9CC8EE'); c.text(38, 93 + i * 36, t, 20, '#4B5068', 'lm')
-    whale(c, 106, 262, 24); S['playrule'] = c
+    for i, t in enumerate(('3 到 12 岁适用', '请大人陪着玩', '滑梯一次滑一个人', '雨天路滑先别爬', '日落后请回家')): c.ell(24, 88 + i * 32, 6, 6, '#9CC8EE'); c.text(38, 87 + i * 32, t, 20, '#4B5068', 'lm')
+    whale(c, 106, 262, 21); S['playrule'] = c
     c = Cv(224, 304, '#3A4E7C'); c.ell(112, 152, 58, 58, '#F6A85E'); c.poly([(0, 150), (224, 150), (224, 304), (0, 304)], '#2F4068'); c.rect(40, 146, 144, 6, '#FCEDAA'); c.text(112, 30, '露天小剧场', 32, '#FFFFFF'); c.text(112, 66, '本 周 演 出', 18, '#FCEDAA'); c.rect(20, 84, 184, 2, '#5E76AE')
     for i, (a, b) in enumerate((('轻音部', '周五 17:30'), ('朗读会', '周六 16:00'), ('夕阳电影', '周日 18:30'))): c.text(18, 182 + i * 36, a, 22, '#FFFFFF', 'lm'); c.text(208, 182 + i * 36, b, 18, '#9CC8EE', 'rm')
     c.text(112, 288, '免费入座，带上外套', 15, '#D3E7F6', bold=False); S['theatre'] = c
@@ -533,8 +533,16 @@ def signs(planimg=None):
 
 
 # ---------------------------------------------------------------- 植物
+def lean(c, x, a, l, bend=0., m=.07):
+    """叶尖会伸出格子的，把倾角和弯度一起收小，让叶尖落在边内（每片落点不同，不排成一列）。"""
+    k = (x * .37 + l * .113) % 1 * .16 + m; lo, hi = c.w * k, c.w * (1 - k); t = x + l * math.sin(a + bend); q = min(max(t, lo), hi)
+    if q == t: return a, bend
+    n = math.asin(max(-1., min(1., (q - x) / l))); return (a / (a + bend) * n, bend / (a + bend) * n) if abs(a + bend) > 1e-3 else (n, 0.)
+
+
 def blade(c, x, y, a, l, w, col, bend=.25, hi=None):
     """一片草叶：根 (x,y)，角度 a（向上为 0），长 l。"""
+    a, bend = lean(c, x, a, l, bend)
     P, L, R = [], [], []
     for t in np.linspace(0, 1, 9):
         q = a + bend * t * t * 2; X = x + l * t * math.sin(a + bend * t); Y = y - l * t * math.cos(a + bend * t); e = w * (1 - t ** 1.7) * (.55 + .9 * min(t * 3, 1) * .5)
@@ -544,6 +552,29 @@ def blade(c, x, y, a, l, w, col, bend=.25, hi=None):
     return P[-1]
 
 
+class Plant(Cv):
+    """画草木的画布：伸到格子边上的笔画往里收，不会被切成一条直边。tb=True 时上下也收。"""
+    def __init__(s, w, h, tb=False): super().__init__(w, h); s.tb = tb
+
+    @staticmethod
+    def fold(v, n, m=.72, e=.965):
+        u = v / n * 2 - 1; a = abs(u); return v if a <= m else n / 2 * (1 + math.copysign(m + (e - m) * math.tanh((a - m) / (e - m)), u))
+
+    def at(s, x, y): return s.fold(x, s.w), s.fold(y, s.h) if s.tb else y
+    def q(s, p): return super().q([s.at(*a) for a in p])
+    def ell(s, x, y, rx, ry, col, line=None, lw=0): return super().ell(*s.at(x, y), rx, ry, col, line, lw)
+
+
+def plume(c, x, y, a, sd, L, r, cols):
+    """芦苇穗：一条往一边垂的主轴，细枝顺着主轴往前长；背光一侧深，迎光一侧浅。"""
+    s = np.linspace(0, 1, 30); X = x + L * (math.sin(a) * s + sd * .36 * s ** 2.2); Y = y - L * (math.cos(a) * s - .30 * s ** 2.6); T = np.arctan2(np.gradient(X), -np.gradient(Y)); U = r.uniform
+    c.line(list(zip(X, Y)), cols[0], 3)
+    for n, wide, tone in ((44, 1., 0), (46, .78, 1), (26, .46, 2)):
+        for j in range(n):
+            t = (j + U(0, 1)) / n * .95; i = int(t * 29); sg = (sd if j % 2 else -sd) if tone < 2 else -sd
+            leafshape(c, X[i], Y[i], T[i] + sg * wide * (.66 - .36 * t) * U(.5, 1.05), L * (.32 - .17 * t) * U(.75, 1.1) * min(1, .55 + t * 4), L * .021, mix(cols[tone], cols[0], .55 if sg == sd and tone else 0))
+
+
 def leafshape(c, x, y, a, l, w, col, vein=None):
     d = (math.sin(a), -math.cos(a)); n = (-d[1], d[0]); t = np.linspace(0, 1, 10); e = np.sin(t ** .8 * PI) * w
     c.poly([(x + d[0] * l * u + n[0] * q, y + d[1] * l * u + n[1] * q) for u, q in zip(t, e)] + [(x + d[0] * l * u - n[0] * q, y + d[1] * l * u - n[1] * q) for u, q in zip(t[::-1], e[::-1])], col)
@@ -551,7 +582,7 @@ def leafshape(c, x, y, a, l, w, col, vein=None):
 
 
 def leaves():
-    S = {}; r = np.random.default_rng(41); U = r.uniform; pick = lambda *a: a[int(r.integers(len(a)))]
+    S = {}; r = np.random.default_rng(41); U = r.uniform; pick = lambda *a: a[int(r.integers(len(a)))]; near = lambda x, w: x + w * (U(-1, 1) + U(-1, 1)) / 2          # 中间密两边稀，不会撒到格子外
     for k, cols in (('wist1', ('#8E74CE', '#A78BE0', '#BFA6EE', '#D9C8F8', '#EFE6FF')), ('wist2', ('#C78FC6', '#DDA6D8', '#EBBFE4', '#F6D9F0', '#FFF0FB'))):
         c = Cv(160, 576); c.line([(80, 0), (80, 520)], '#8FB56A', 3)
         for i in range(330):
@@ -559,7 +590,7 @@ def leaves():
             col = cols[min(4, int(d * 1.6 + U(0, 1.9) + t * .8))]; a = U(-.6, .6); c.ell(x, y, q, q * .82, col); c.ell(x - q * .25, y - q * .3, q * .5, q * .38, mix(col, '#FFFFFF', .42))
             if U() < .25: c.ell(x + q * .3, y + q * .25, q * .3, q * .26, mix(col, '#5B3F9E', .35))
         S[k] = c
-    c = Cv(512, 384)
+    c = Plant(512, 384, True)
     for i in range(24):
         x, y = U(60, 450), U(60, 330); a = U(-PI, PI); L = U(80, 130); g = pick('#6FAE5A', '#86C25F', '#9BD070', '#5E9E58')
         for j in range(6):
@@ -567,46 +598,44 @@ def leaves():
             for sg in (-1, 1): leafshape(c, X, Y, a + sg * (1.15 - .35 * t), 34 - 8 * t, 8.5, g, mix(g, '#FFFFFF', .28))
         leafshape(c, x + math.sin(a) * L, y - math.cos(a) * L, a, 34, 9, g, mix(g, '#FFFFFF', .28))
     S['wistleaf'] = c
-    c = Cv(256, 576)
+    c = Plant(256, 576)
     for i in range(5):
         x = 40 + i * 44; L = U(380, 560); P = [(x + 16 * math.sin(t * 6 + i), t * L) for t in np.linspace(0, 1, 30)]; c.line(P, '#6E9A56', 3)
         for j, (X, Y) in enumerate(P[1:]):
             for _ in range(2): g = pick('#5E9E58', '#74B35C', '#8CC66A', '#4F8E55'); leafshape(c, X, Y, PI + U(-1.3, 1.3), U(24, 40), U(9, 14), g, mix(g, '#FFFFFF', .3))
     S['vine'] = c
     for k, cols in (('tuft1', ('#86BA5E', '#95C669', '#A6D274', '#C0E48E')), ('tuft2', ('#7FB35C', '#95C669', '#B3DB80', '#CDEB9C'))):
-        c = Cv(384, 224)
-        for i in range(64): x = 192 + r.normal(0, 72); x = min(max(x, 26), 358); g = cols[min(3, i // 16)]; blade(c, x, 224, (x - 192) / 330 + r.normal(0, .16), U(90, 200) * (1 - abs(x - 192) / 330), U(4.5, 7.5), g, U(-.35, .35), mix(g, '#FFFFFF', .22) if i > 40 else None)
+        c = Plant(384, 224)
+        for i in range(64): x = near(192, 158); g = cols[min(3, i // 16)]; blade(c, x, 224, (x - 192) / 330 + r.normal(0, .16), U(90, 200) * (1 - abs(x - 192) / 330), U(4.5, 7.5), g, U(-.35, .35), mix(g, '#FFFFFF', .22) if i > 40 else None)
         S[k] = c
-    c = Cv(256, 448)
-    for i in range(40): g = ('#6FA552', '#86BA5E', '#A0CC70', '#C2E28E')[min(3, i // 10)]; x = 128 + r.normal(0, 34); blade(c, x, 448, (x - 128) / 260 + r.normal(0, .13), U(220, 425), U(4, 7), g, U(-.4, .4), mix(g, '#FFFFFF', .25) if i > 24 else None)
+    c = Plant(256, 448)
+    for i in range(40): g = ('#6FA552', '#86BA5E', '#A0CC70', '#C2E28E')[min(3, i // 10)]; x = near(128, 78); blade(c, x, 448, (x - 128) / 260 + r.normal(0, .13), U(220, 425), U(4, 7), g, U(-.4, .4), mix(g, '#FFFFFF', .25) if i > 24 else None)
     S['tall'] = c
-    for k, n in (('reed1', 11), ('reed2', 8)):
-        c = Cv(256, 832)
-        for i in range(26): g = ('#7E9F58', '#94B264', '#B3C878', '#CBD98E')[min(3, i // 7)]; x = 128 + r.normal(0, 34); blade(c, x, 832, (x - 128) / 420 + r.normal(0, .10), U(330, 620), U(5, 8.5), g, U(-.5, .5), mix(g, '#FFFFFF', .22))
+    for k, n in (('reed1', 6), ('reed2', 5)):
+        c = Plant(256, 832)
+        for i in range(24): g = ('#7E9F58', '#94B264', '#B3C878', '#CBD98E')[min(3, i // 6)]; x = near(128, 76); blade(c, x, 832, (x - 128) / 420 + r.normal(0, .10), U(300, 600), U(5, 8.5), g, U(-.5, .5), mix(g, '#FFFFFF', .22))
         for i in range(n):
-            x = 128 + r.normal(0, 40); a = (x - 128) / 420 + r.normal(0, .045); L = U(560, 720); X, Y = x + L * math.sin(a), 832 - L * math.cos(a); c.line([(x, 832), (X, Y)], '#B5A768', 4)
-            sd = pick(-1, 1); col = pick('#E9D8B4', '#DCC49A', '#F3E7CB', '#D3B78C')
-            for j in range(46):
-                t = j / 45; px, py = X + sd * t * t * 26 + math.sin(a) * t * 96, Y - t * 96 + t * t * 14
-                for sg in (-1, 1): e = (1 - t) * 20 * U(.55, 1.1) + 4; c.line([(px, py), (px + sg * e * .8 + sd * 7, py + e * .75)], mix(col, '#FFFFFF' if U() < .4 else '#B99B6C', U(0, .3)), 3.4)
+            f = (i + U(.3, .7)) / n; sd = 1 if k == 'reed1' else -1; X = 128 + sd * (118 * f - 86); x = 128 + (X - 128) * .62 - sd * 12; L = 545 + 125 * ((i * .618 + .3) % 1); a = math.asin((X - x) / L); X, Y = x + L * math.sin(a), 832 - L * math.cos(a); c.line([(x, 832), (X, Y)], '#B9A866', 4)
+            for t in (.34, .50, .66): b = pick(-1, 1); g = pick('#94B264', '#B3C878', '#A5BD6B'); blade(c, x + L * t * math.sin(a), 832 - L * t * math.cos(a), a + b * U(.35, .6), U(95, 150), U(4, 6), g, b * U(.3, .6), mix(g, '#FFFFFF', .22))
+            plume(c, X, Y, a, sd, U(138, 168), r, (('#B27A40', '#E4AE6C', '#F9D08C'), ('#BC874B', '#ECBB7B', '#FCDA9F'))[i % 2])
         S[k] = c
-    c = Cv(192, 704)
-    for i in range(18): g = ('#5F9A58', '#78B060', '#97C872')[min(2, i // 6)]; x = 96 + r.normal(0, 24); blade(c, x, 704, (x - 96) / 320 + r.normal(0, .07), U(360, 640), U(5, 8), g, U(-.22, .22), mix(g, '#FFFFFF', .22))
+    c = Plant(192, 704)
+    for i in range(18): g = ('#5F9A58', '#78B060', '#97C872')[min(2, i // 6)]; x = near(96, 52); blade(c, x, 704, (x - 96) / 320 + r.normal(0, .07), U(360, 640), U(5, 8), g, U(-.22, .22), mix(g, '#FFFFFF', .22))
     for x, a, L in ((80, -.05, 560), (112, .06, 500), (98, .01, 610)): X, Y = x + L * math.sin(a), 704 - L * math.cos(a); c.line([(x, 704), (X, Y - 34)], '#86A55C', 5); c.rect(X - 9, Y, 18, 78, '#9A6A48', 9); c.rect(X - 6, Y + 5, 5, 62, '#BD8C62', 3)
     S['cattail'] = c
     for k in ('rape1', 'rape2'):
-        c = Cv(320, 416)
-        for i in range(30): g = pick('#6FA552', '#86BA5E', '#7DB46A'); x = 160 + r.normal(0, 52); leafshape(c, x, U(330, 416), U(-1.1, 1.1), U(50, 90), U(9, 15), g, mix(g, '#FFFFFF', .25))
+        c = Plant(320, 416)
+        for i in range(30): g = pick('#6FA552', '#86BA5E', '#7DB46A'); x = near(160, 112); leafshape(c, x, U(330, 416), U(-1.1, 1.1), U(50, 90), U(9, 15), g, mix(g, '#FFFFFF', .25))
         for i in range(17):
-            x = 160 + r.normal(0, 56); a = (x - 160) / 420 + r.normal(0, .07); L = U(210, 370); X, Y = x + L * math.sin(a), 416 - L * math.cos(a); c.line([(x, 416), (X, Y)], '#8DBB62', 4)
+            x = near(160, 118); L = U(210, 370); a = lean(c, x, (x - 160) / 420 + r.normal(0, .07), L, 0., .12)[0]; X, Y = x + L * math.sin(a), 416 - L * math.cos(a); c.line([(x, 416), (X, Y)], '#8DBB62', 4)
             for j in range(4): t = U(.35, .75); leafshape(c, x + L * t * math.sin(a), 416 - L * t * math.cos(a), a + pick(-1, 1) * U(.6, 1.1), U(22, 40), U(5, 8), '#86BA5E')
-            for j in range(26): u, v = r.normal(0, 13), r.normal(0, 15); q = U(4.5, 7.5); col = pick('#F9D94E', '#FBE373', '#F4C93C', '#FDEE9C'); c.ell(min(max(X + u, 8), 312), max(Y + v + 6, 8), q, q * .85, col)
+            for j in range(26): u, v = r.normal(0, 13), r.normal(0, 15); q = U(4.5, 7.5); col = pick('#F9D94E', '#FBE373', '#F4C93C', '#FDEE9C'); c.ell(X + u, max(Y + v + 6, 8), q, q * .85, col)
         S[k] = c
     for k, cols in (('daisy', ('#FFFFFF', '#FBEFF4', '#FFFFFF')), ('bloom', ('#F6A8C0', '#F9D568', '#FFFFFF', '#C2A8EA', '#F0937C'))):
-        c = Cv(320, 208)
-        for i in range(46): g = pick('#7FB35C', '#95C669', '#A6D274'); x = 160 + r.normal(0, 72); blade(c, min(max(x, 14), 306), 208, r.normal(0, .35), U(50, 125), U(4, 6.5), g, U(-.4, .4))
+        c = Plant(320, 208)
+        for i in range(46): g = pick('#7FB35C', '#95C669', '#A6D274'); x = near(160, 138); blade(c, x, 208, r.normal(0, .35), U(50, 125), U(4, 6.5), g, U(-.4, .4))
         for i in range(17):
-            x, y, q = min(max(160 + r.normal(0, 70), 20), 300), U(24, 130), U(10, 15); c.line([(x + U(-8, 8), 208), (x, y)], '#86BA5E', 3); col = pick(*cols)
+            x, y, q = near(160, 126), U(24, 130), U(10, 15); c.line([(x + U(-8, 8), 208), (x, y)], '#86BA5E', 3); col = pick(*cols)
             for j in range(7): a = j / 7 * TAU + i; c.ell(x + math.cos(a) * q * .72, y + math.sin(a) * q * .56, q * .46, q * .38, mix(col, '#B9A0D0', .12 if j > 3 else 0))
             c.ell(x, y, q * .36, q * .30, '#F6B73C')
         S[k] = c
@@ -617,12 +646,12 @@ def leaves():
     c = Cv(384, 384)
     for i in range(230): g = ('#5E9E58', '#74B35C', '#8CC66A', '#A9D982')[min(3, i // 58)]; a, q = U(0, TAU), U(0, 1) ** .6 * 150; leafshape(c, 192 + q * math.cos(a), 192 + q * math.sin(a), U(-PI, PI), U(26, 42), U(9, 14), g, mix(g, '#FFFFFF', .3))
     S['leaves'] = c
-    c = Cv(320, 320)
-    for i in range(74): x, y = 160 + r.normal(0, 66), 160 + r.normal(0, 66); g = pick('#F9CBDA', '#FBDDE6', '#F4B4C9', '#FFEAF0'); leafshape(c, min(max(x, 14), 306), min(max(y, 14), 306), U(-PI, PI), U(11, 17), U(4.5, 7), g)
+    c = Plant(512, 512, True)      # 落花：中间密，边上散
+    for i in range(250): a, q = U(0, TAU), U(0, 1) ** .68 * 238; g = pick('#F7BACD', '#FAD3DF', '#F09DB9', '#FFE3EB', '#F4AEC5'); leafshape(c, 256 + q * math.cos(a), 256 + q * math.sin(a), U(-PI, PI), U(14, 22), U(6, 9.5), g)
     S['petals'] = c
-    c = Cv(256, 176)
+    c = Plant(256, 176)
     for i in range(44):
-        x = 128 + r.normal(0, 56); y = U(60, 160); g = pick('#7FB86A', '#95CB76', '#6CA85E'); c.line([(x, 176), (x, y)], '#86BA5E', 3)
+        x = near(128, 104); y = U(60, 160); g = pick('#7FB86A', '#95CB76', '#6CA85E'); c.line([(x, 176), (x, y)], '#86BA5E', 3)
         for j in range(3): a = j / 3 * TAU + U(0, 1); c.ell(min(max(x + 9 * math.cos(a), 12), 244), y + 7 * math.sin(a), 9.5, 7.5, g)
     S['clover'] = c
     sheet = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0)); assert set(S) == set(LEAF), set(S) ^ set(LEAF)

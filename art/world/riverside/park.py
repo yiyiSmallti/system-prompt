@@ -39,6 +39,7 @@ def tower_slide(W, x, y):
     o = rrect(1.68, .86, .10, 3); hole = arc(.275, 0, TAU, 16)[:-1]; P.prism(o, .06, 'paint.lemon', .012, M=FLAT, t=(0, s + .03, zp + .47), holes=[hole]); P.lathe([(.26, -.04), (.31, -.04), (.31, .04), (.26, .04), (.26, -.04)], 'paint.coral', 16, (0, s, zp + .47), R=rx(PI / 2), ang=30)
     P.prism(rrect(1.70, 1.60, .08, 2), .07, 'paint.mint', .014, M=YZ @ np.diag([1, 1, 1]), t=(-s - .07, 0, zp - .82)); g = np.random.default_rng(3)
     for i in range(13): P.ball((-s - .10, -.62 + .41 * (i % 4) + .12 * (i // 4 % 2) + g.uniform(-.04, .04), .24 + .38 * (i // 4) + g.uniform(-.05, .05)), .07, ('paint.coral', 'paint.sky', 'paint.yellow', 'paint.violet')[i * 3 % 4], 7, 4, (.6, 1.1, .9))
+    P.add(bits.panel(1.36, 1.023, 'print.mural', 'paint.coral', .04, .04).tf(rz(PI / 2), (-s + .022, 0, zp - .80)))       # 塔底下的小天地：里侧贴一幅鲸鱼画
     P.prism(rrect(1.68, .80, .10, 3), .06, 'paint.sky', .012, M=YZ, t=(-s - .03, 0, zp + .44))
     for b in (-1, 1): P.prism(rrect(.50, .80, .10, 3), .06, 'paint.pink', .012, M=YZ, t=(s - .03, b * .60, zp + .44)); P.prism(rrect(.48, .80, .10, 3), .06, 'paint.mint', .012, M=FLAT, t=(b * .60, -s + .03, zp + .44))
     # 爬梯（东）
@@ -175,7 +176,7 @@ def truck(W):
 # ---------------------------------------------------------------- 公厕小屋
 def toilet(W):
     P = Part(); w, d, h = 3.2, 2.0, 2.80; b = .15; P.box((0, -.35, -.05), (2 * w + .7, 2 * d + 1.3, b + .05), 'stone.plain', .02, skip='b', top='stone.slab')
-    P.quads('stone.slab', [[(-.8, -4.0, -.0), (.8, -4.0, 0), (.8, -2.98, b), (-.8, -2.98, b)]]); [P.emit('stone.plain', [[(s * .8, -4.0, 0), (s * .8, -2.98, 0), (s * .8, -2.98, b)][::s]], [(s, 0, 0)]) for s in (-1, 1)]
+    e = .014; P.quads('stone.slab', [[(-.8, -4.0, e), (.8, -4.0, e), (.8, -2.98, b), (-.8, -2.98, b)]]); P.quads('stone.plain', [[(-.8, -4.0, 0), (.8, -4.0, 0), (.8, -4.0, e), (-.8, -4.0, e)]] + [[(s * .8, -4.0, 0), (s * .8, -2.98, 0), (s * .8, -2.98, b), (s * .8, -4.0, e)][::s] for s in (-1, 1)])
     D = [(-2.75, -1.75, 2.12, 'paint.blue'), (-.62, .62, 2.12, 'paint.teal'), (1.75, 2.75, 2.12, 'paint.rose')]
     ring = [(-w, 0)]
     for x0, x1, z, _ in D: ring += [(x0, 0), (x0, z), (x1, z), (x1, 0)]

@@ -3,7 +3,7 @@
 亮 = color×贴图，暗 = shade×贴图，再乘顶点色 R，全部在 Gamma 空间里算，和游戏一致。
 公共道具和树是同尺寸的占位（这里做成简单形体，方便看构图），河面、对岸、街对面的楼也只是预览背景，都不导出。
 
-用法：python preview.py [--views a,b] [--out 目录] [--scale 1] [--samples 12] [--white] [--sheet 联系表.jpg]
+用法：python preview.py [--views a,b@night] [--out 目录] [--scale 1] [--samples 12] [--white] [--sheet 联系表.jpg]
 不带 --views 就出终稿那一套（FINAL），写到 preview/。
 """
 import json
@@ -132,7 +132,7 @@ def toon(m, spec, mode, tex, white=False):
     if mode == 'night':
         ps = g.n('ShaderNodeSeparateXYZ'); g.link(geo.outputs['Position'], ps.inputs[0]); uv = g.n('ShaderNodeCombineXYZ'); g.link(g.math('DIVIDE', g.math('ADD', ps.outputs[0], 73.), 161.), uv.inputs[0]); g.link(g.math('DIVIDE', g.math('ADD', ps.outputs[1], 73.), 146.), uv.inputs[1])
         lm = g.n('ShaderNodeTexImage', image=bpy.data.images['NightMap'], interpolation='Linear', extension='CLIP'); g.link(uv.outputs[0], lm.inputs['Vector']); up = g.math('SUBTRACT', ps.outputs[2], g.math('MULTIPLY', g.math('SUBTRACT', lm.outputs['Alpha'], .5), 40.))
-        k = g.math('SUBTRACT', 1., g.math('MULTIPLY', g.math('MAXIMUM', g.math('SUBTRACT', up, .5), 0.), .28)); f = g.vec('ADD', f, g.vec('SCALE', g.vec('MULTIPLY', lm.outputs['Color'], tuple(col)), k=g.math('MAXIMUM', k, 0.)))
+        k = g.math('SUBTRACT', 1., g.math('MULTIPLY', g.math('MAXIMUM', g.math('SUBTRACT', up, .5), 0.), .28)); k = g.math('MAXIMUM', k, 0.); q = g.n('ShaderNodeSeparateXYZ'); g.link(lm.outputs['Color'], q.inputs[0]); f = g.vec('SCALE', f, k=g.math('SUBTRACT', 1., g.math('MULTIPLY', g.math('MINIMUM', g.math('MULTIPLY', q.outputs[0], k), 1.), .55))); f = g.vec('ADD', f, g.vec('SCALE', g.vec('MULTIPLY', lm.outputs['Color'], tuple(col)), k=k))       # 灯下暖光盖过夜色
     if base is not None: f = g.vec('MULTIPLY', f, base)
     f = g.vec('SCALE', f, k=ao)
     if not white and mode in ('night', 'dusk') and spec.get('night'):
@@ -184,7 +184,13 @@ def proxies():
     b = Part(); [b.box((0, -.2 + i * .16, .42), (1.6, .13, .04), 'wood.honey', .008) for i in range(4)]; [b.box((0, .27 + i * .02, .55 + i * .13), (1.6, .03, .10), 'wood.honey', .008) for i in range(2)]; [b.box((s * .62, .0, 0), (.06, .5, .42), 'paint.char', .01) for s in (-1, 1)]; [b.box((s * .62, .27, .4), (.05, .04, .4), 'paint.char', .01) for s in (-1, 1)]; D['bench_wood'] = b
     D['bench_stone'] = Part().box((0, 0, .33), (1.8, .5, .12), 'stone.slab', .02).box((-.6, 0, 0), (.3, .4, .33), 'stone.plain', .02).box((.6, 0, 0), (.3, .4, .33), 'stone.plain', .02)
     l = Part().cyl((0, 0, 0), .13, .3, 'paint.navy', 10).tube([(0, 0, .3), (0, 0, 3.2)], .045, 'paint.navy', 8).cyl((0, 0, 3.2), .17, .06, 'paint.navy', 10).cyl((0, 0, 3.26), .13, .34, 'lamp.lwarm', 8, r2=.17).cyl((0, 0, 3.6), .24, .12, 'paint.navy', 8, r2=.05).ball((0, 0, 3.75), .05, 'paint.navy', 6, 4); D['lamp_retro'] = l
-    D['bins'] = Part().box((-.3, 0, 0), (.55, .5, 1.0), 'paint.sky', .04).box((.3, 0, 0), (.55, .5, 1.0), 'paint.mint', .04); D['vending_a'] = Part().box((0, 0, 0), (1.15, .75, 1.83), 'paint.white', .03).box((0, -.36, .8), (1.0, .04, .85), 'paint.aqua', .01); D['vending_b'] = Part().box((0, 0, 0), (1.15, .75, 1.83), 'paint.pink', .03).box((0, -.36, .8), (1.0, .04, .85), 'paint.aqua', .01)
+    q = Part()
+    for s, m in ((-1, 'paint.sky'), (1, 'paint.mint')):
+        q.box((s * .30, 0, .06), (.54, .48, .80), m, .03).box((s * .30, 0, 0), (.46, .40, .06), 'paint.char', 0).box((s * .30, 0, .86), (.58, .52, .05), 'paint.white', .015).lathe([(.25, .91), (.20, 1.02), (.001, 1.06)], m, 14, (s * .30, 0, 0)).box((s * .30, -.245, .66), (.30, .02, .09), 'paint.ink', .008).box((s * .30, -.245, .30), (.24, .015, .20), 'paint.white', .008)
+    D['bins'] = q; D['vending_a'] = Part().box((0, 0, 0), (1.15, .75, 1.83), 'paint.white', .03).box((0, -.36, .8), (1.0, .04, .85), 'paint.aqua', .01); D['vending_b'] = Part().box((0, 0, 0), (1.15, .75, 1.83), 'paint.pink', .03).box((0, -.36, .8), (1.0, .04, .85), 'paint.aqua', .01)
+    for v in 'ab':
+        for r_ in range(3): [D['vending_' + v].cyl((-.36 + .145 * i, -.395, .86 + .27 * r_), .042, .17, ('paint.coral', 'paint.teal', 'paint.yellow', 'paint.blue')[(i + r_ * 2) % 4], 8) for i in range(6)]
+        D['vending_' + v].box((-.05, -.375, .28), (.72, .03, .20), 'paint.char', .01).box((.44, -.375, .52), (.12, .03, .22), 'paint.lgray', .008)
     D['notice_board'] = Part().box((-.8, 0, 0), (.08, .08, 2.), 'wood.dark', .01).box((.8, 0, 0), (.08, .08, 2.), 'wood.dark', .01).box((0, 0, .8), (1.7, .1, 1.05), 'wood.honey', .02); D['bike_rack'] = Part().tube([(-1.2, 0, 0), (-1.2, 0, .8), (1.2, 0, .8), (1.2, 0, 0)], .03, 'paint.lgray', 6)
     D['a_board'] = Part().box((0, 0, 0), (.6, .3, .9), 'wood.honey', .02); D['cone'] = Part().cyl((0, 0, 0), .2, .03, 'paint.coral', 8).cyl((0, 0, .03), .13, .67, 'paint.coral', 10, r2=.03); D['bollard'] = Part().cyl((0, 0, 0), .09, .8, 'paint.navy', 10)
     D['planter'] = Part().box((0, 0, 0), (1.2, .45, .4), 'wood.dark', .02).add(Part().ball((-.3, 0, .42), .25, 'paint.leafg', 8, 4, (1, .8, .8))).add(Part().ball((.25, 0, .42), .27, 'paint.rose', 8, 4, (1, .8, .7))); D['crates'] = Part().box((0, 0, 0), (.9, .6, .45), 'wood.honey', .02).box((.1, 0, .45), (.6, .5, .45), 'wood.honey', .02)
@@ -193,8 +199,9 @@ def proxies():
     D['parasol_set'] = Part().add(D['cafe_set']).cyl((0, 0, .7), .03, 1.6, 'paint.white', 8).cyl((0, 0, 2.05), 1.1, .35, 'paint.pink', 8, r2=.05)
     V, F = blob(.5, 9, .2, 2, .82); D['bush_round'] = Part().tri(V + A([0, 0, .38]), F, 'paint.leafg', 60); h = Part(); [h.tri(blob(.42, 20 + i, .2, 2, 1.)[0] * A([1, .85, 1.05]) + A([-.72 + i * .48, 0, .45]), F, 'paint.leafg', 60) for i in range(4)]; D['hedge'] = h
     for n, cs in (('flowers_a', ('paint.rose', 'paint.white', 'paint.yellow')), ('flowers_b', ('paint.lilac', 'paint.white', 'paint.sky'))):
-        p = Part(); g = np.random.default_rng(3); V, F = blob(.5, 8, .2, 2, .35); p.tri(V + A([0, 0, .08]), F, 'paint.leafg', 60)
-        for i in range(26): a, r = g.uniform(0, TAU), .45 * math.sqrt(g.random()); p.ball((r * math.cos(a), r * math.sin(a), .25 - .2 * r), .055, cs[i % 3], 6, 3)
+        p = Part(); g = np.random.default_rng(3); V, F = blob(.44, 8, .2, 2, .30); p.tri(V + A([0, 0, .05]), F, 'paint.leafg', 60)
+        for i in range(9): a, r = i * 2.4, .44 * math.sqrt((i + .3) / 9); p.card('leaf.' + ('bloom' if n == 'flowers_a' else 'daisy'), (r * math.cos(a), r * math.sin(a), .02), .50, .40, yaw=a, cross=2)
+        for i in range(20): a, r = g.uniform(0, TAU), .42 * math.sqrt(g.random()); p.ball((r * math.cos(a), r * math.sin(a), .36 - .3 * r), .038, cs[i % 3], 6, 3)
         D[n] = p
     D['grass'] = Part().card('leaf.tuft1', (0, 0, 0), .6, .3, cross=2); D['bike_a'] = Part().tube([(0, -.85, .33), (0, -.5, .33), (0, 0, .33), (0, .55, .33)], .02, 'paint.sky', 5).lathe([(.31, -.02), (.33, 0), (.31, .02)], 'paint.char', 14, (0, -.55, .33), R=A([[0, 0, 1], [1, 0, 0], [0, 1, 0]])).lathe([(.31, -.02), (.33, 0), (.31, .02)], 'paint.char', 14, (0, .55, .33), R=A([[0, 0, 1], [1, 0, 0], [0, 1, 0]])).tube([(0, -.45, .95), (0, -.5, .33)], .02, 'paint.sky', 5).tube([(0, .25, .9), (0, 0, .33)], .02, 'paint.sky', 5).box((0, .25, .9), (.14, .24, .05), 'paint.dbrown', .01); D['bike_b'] = D['bike_a']
     D['string_lights'] = Part().tube([(4 * t, 0, -.9 * 4 * t * (1 - t) * .5) for t in np.linspace(0, 1, 9)], .008, 'paint.char', 4)
@@ -320,8 +327,8 @@ for k, v in dict(
     crest=((41, -24, 5.6), (36.5, 2, 7.4), 66), crestn=((41.6, 27, 5.55), (44.5, 60, 3.8), 66), rail=((40.4, 6.6, 5.6), (74, 24, -2.2), 66), sunset=((35.9, 14.6, 5.6), (0, 13, 1), 66), bridge=((42.6, 38.6, 5.6), (58, 42, 5.2), 62), rampa=((44.6, -13.2, 5.65), (47.6, -23, 3.4), 70), stepstop=((43.4, -7.6, 5.7), (50.4, 1.8, 3.2), 70),
     steps=((74.4, -3.2, P_), (52, 1, 4.2), 68), stepsz=((66.6, 0, P_), (54, 0, 1.6), 62), platform=((67.4, -11.4, P_), (84, 14, -1.8), 70), basin=((69.6, 20.8, P_), (84, 30.4, -1.9), 70), lampr=((66.4, 24.8, .2), (76.4, 26.6, -2.4), 62), kayak=((72.6, 40, P_), (77.6, 37.4, -1.5), 58),
     fish=((81.6, 9.2, P_), (86.2, 15.8, -2.2), 62), stones=((69.4, -34.8, P_), (80.6, -37.2, -2.5), 60), heron=((80.6, -20.6, -.9), (75.6, -31, -2.6), 56), levee=((80.8, 58, P_), (60, 30, .8), 68), ramp=((52.8, -29.8, 4.6), (72, -40, -2.6), 66),
-    top=((7.5, 0, 140), (7.5, .01, 0), -166), dusk=((74, -2.4, P_), (40, .6, 6.4), 58, 'dusk'), night1=((8, -6.6, E), (27, 1.4, 6), 72, 'night'), night2=((67.6, 12.4, P_), (84, 27, -1.2), 70, 'night'), night3=((-17.2, -8.2, E), (-10.4, -14.6, 1.75), 66, 'night')).items(): view(k, *v)
-FINAL = dict(day1_gate='gate', day2_pond='pond', day3_truck='truck', day4_play='play', day5_theatre='theatre', day6_lighthouse='bastion', day7_steps='steps', day8_pier='basin', dusk_lighthouse='dusk', night1_plaza='night1', night2_pier='night2', top='top', white='bastion')
+    top=((7.5, 0, 140), (7.5, .01, 0), -166), topc=((42, 0, 60), (42, .01, 0), -40), topr=((74, 4, 60), (74, 4.01, 0), -44), islet=((75.4, -33.2, P_), (79.4, -37, -2.6), 58), rule=((-35.4, -17.9, 1.6), (-36.6, -16.0, 1.3), 40), petals=((-52.4, 3.2, E), (-48.2, 8.2, .2), 60), door=((35.4, -2.6, 5.6), (30.4, -.4, 5.5), 62), tele=((43.6, 8.8, 5.6), (46.6, 12.6, 5.), 56), seats=((19.6, -32.4, 3.6), (8.2, -37, 1.4), 64), wave=((60.8, 1.2, 1.5), (77, 0, -2.4), 66), slide=((-41.6, -29.6, 1.6), (-47.2, -25.6, 1.4), 62), swing=((-49.6, -19.8, 1.6), (-52.2, -28.6, 1.4), 62), dusk=((74, -2.4, P_), (40, .6, 6.4), 58, 'dusk'), night1=((8, -6.6, E), (27, 1.4, 6), 72, 'night'), night2=((67.6, 12.4, P_), (84, 27, -1.2), 70, 'night'), night3=((-17.2, -8.2, E), (-10.4, -14.6, 1.75), 66, 'night')).items(): view(k, *v)
+FINAL = dict(day1_gate='gate', day2_pond='pond@am', day3_truck='truck', day4_play='play', day5_theatre='theatre', day6_lighthouse='bastion', day7_steps='steps@am', day8_pier='basin@am', dusk_lighthouse='dusk', night1_plaza='night1', night2_platform='platform@night', top='top', white='bastion')
 
 
 def main():
@@ -331,6 +338,8 @@ def main():
     a = argparse.ArgumentParser(); a.add_argument('--views'); a.add_argument('--out', type=Path, default=BASE / 'preview'); a.add_argument('--scale', type=float, default=1.); a.add_argument('--samples', type=int, default=12); a.add_argument('--sheet', type=Path); a.add_argument('--white', action='store_true'); k = a.parse_args()
     L, M = (json.load(open(GAME / f)) for f in ('layout.json', 'materials.json')); setup(blend=BASE / 'riverside.blend', layout=L); t = Path(tempfile.mkdtemp()); k.out.mkdir(parents=True, exist_ok=True)
     jobs = {n: FINAL.get(n, n) for n in k.views.split(',')} if k.views else FINAL; made = {}
+    for n in list(jobs.values()):          # 写成 avenue@night 就把那个视角换个时段
+        if '@' in n: b, m = n.split('@'); VIEWS[n] = (*VIEWS[b][:3], m, '')
     for w in (False, True):
         q = {n: v for n, v in jobs.items() if (n == 'white' or k.white) == w}
         if q: r = dict(zip(sorted(q.values(), key=lambda n: VIEWS[n][3]), render(list(q.values()), t / str(w), L, M, GAME / 'tex', k.scale, k.samples, white=w))); made |= {n: r[v] for n, v in q.items()}

@@ -205,6 +205,9 @@ BIKES = [(38.5, y, 1.1, 2.2, 'bike') for y in (-52, -20.5, 19.5, 51)] + [(38.5, 
 BANDS_TOP = [(29.4, 37.4, y) for y in (-9.35, 9.35)] + [(42.6, 46.9, y) for y in (-9.35, -4.7, 4.7, 9.35)]
 BANDS_LOW = [(66.4, 83.9, y) for y in (-9, -4.8, 4.8, 9)]
 CROSS = np.arange(-64, -14, 8.)
+# 亲水平台上的水纹镶嵌，从大台阶脚下流到河边，接住台阶上那头鲸：(中线 y, 宽, 颜色)
+RIBBON = [(-2.95, .24, 'play.sky'), (-1.75, .50, 'play.blue'), (-.45, .20, 'play.sky'), (.75, .56, 'play.teal'), (2.10, .26, 'play.sky'), (3.05, .16, 'play.blue')]
+RX = np.arange(66., 84.8, .55); RY = .62 * np.sin(.72 * (RX - 66.2) + .5)
 
 
 def playground_mark(x, y):
@@ -243,6 +246,8 @@ def classify(x, y):
     for x0, x1, yy in BANDS_TOP: c[top & (x > x0) & (x < x1) & (np.abs(y - yy) < .2) & (r > 4.5)] = 'brick'
     lo = (x > 66) & (ay < 12) & (m < -.55)
     for x0, x1, yy in BANDS_LOW: c[lo & (x > x0) & (x < x1) & (np.abs(y - yy) < .2)] = 'brick'
+    for yy, w, k in RIBBON: c[lo & (np.abs(y - yy - np.interp(x, RX, RY)) < w / 2)] = k
+    c[top & (np.abs(x - 42.6) < .2) & (ay < 9.55)] = 'brick'
     for x0 in CROSS: c[(x > x0) & (x < x0 + .55) & (ay < 2.56)] = 'brick'
     r0 = np.hypot(x, y); c[r0 < 8.3] = 'brick'; c[r0 < 7.6] = 'pave'; c[r0 < 3.3] = 'brick'; c[r0 < 2.6] = 'print.mosaic'
     g = pl.play(x, y) < 0
@@ -277,7 +282,7 @@ def build(W):
     d = np.where((X > 6) & (X < 38), pl.polyline(X, Y, pl.PATHN)[0], 9); iso(d, 1.35, .03); iso(d, 2.3, .04); iso(d, 3.3, .05)
     lines += hole_lines() + play_lines()
     lines += [rect(39.54, 39.66, a, b) for a, b in DASH] + [rect(x - w / 2, x + w / 2, y - h / 2, y + h / 2) for x, y, w, h, _ in BIKES]
-    lines += [rect(x0, x1, y - .2, y + .2) for x0, x1, y in BANDS_TOP + BANDS_LOW] + [rect(x0, x0 + .55, -2.56, 2.56) for x0 in CROSS]
+    lines += [rect(x0, x1, y - .2, y + .2) for x0, x1, y in BANDS_TOP + BANDS_LOW] + [rect(x0, x0 + .55, -2.56, 2.56) for x0 in CROSS] + [rect(42.4, 42.8, -9.55, 9.55)] + [(np.stack([RX, yy + RY + s * w / 2], 1), False) for yy, w, _ in RIBBON for s in (-1, 1)]
     lines += [(arc(r, 0, TAU, n, (0, 0))[:-1], True) for r, n in ((2.6, 32), (3.3, 32), (7.6, 48), (8.3, 48))] + [(arc(r, 0, TAU, 32, pl.LIGHT)[:-1], True) for r in (3.9, 4.5)] + [(np.vstack([[(29.4, 7.5)], arc(7.5, PI / 2, 1.5 * PI, 26, BC), [(29.4, -7.5)]]), False)]
     lines += [(A([(39.6 - 2.2, -73), (37.4, 73)], float), False), (A([(39.6, -73), (39.6, 73)], float), False), rect(29.0, 46.3, -13.05, 13.05), rect(HOP[0] - .75, HOP[0] + .75, HOP[1] - 2.25, HOP[1] + 2.25)]
     lines.append((resample(rect(pl.X_W, pl.X_EDGE, -pl.YB, pl.YB)[0], 2.6, True), True)); lines.append((resample(A([(47., -73), (47., 73)]), 2.4), False))
@@ -389,18 +394,17 @@ def greenery(W):
     for y0, y1, x0, x1, n in [(11, 38.4, 57.2, 65.4, 260), (43.6, 60, 57.5, 65.6, 120), (-57, -11, 50.5, 65.2, 330), (15, 26, 14.6, 20, 60), (-20, -15, 15, 24, 34), (54, 66, 14.5, 23, 60)]:
         c = np.stack([g.uniform(x0, x1, n), g.uniform(y0, y1, n)], 1); w = np.sin(c[:, 0] * .8 + c[:, 1] * .22) + np.sin(c[:, 1] * .43 + c[:, 0] * .2) + .5; band.append(c[w > g.uniform(-.5, .9, n)])
     c = np.concatenate(band); c = c[free(c, .45)]; k = g.random(len(c)); put('rape1', c[k < .5], (.75, 1.1)); put('rape2', c[k >= .5], (.75, 1.1))
-    # 樱花树下的落瓣：贴地 1.2 厘米
+    # 落花：贴地一两厘米，树下密，路面上零星几片
+    def petals(cx, cy, w, k):
+        b = g.uniform(0, TAU); q = A([(cx + w / 2 * (u * math.cos(b) - v * math.sin(b)), cy + w / 2 * (u * math.sin(b) + v * math.cos(b))) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]); x, y = q.T
+        if holes(x, y).any() or (np.abs(y) > 72.8).any() or (x < -72.8).any(): return
+        z = pl.height(x, y); f = pl.paths(x, y)
+        if abs(z[1] + z[3] - z[0] - z[2]) > .02 or np.ptp(z) > .7 or (f.min() < .12 and f.max() > -.12): return          # 坡上放不平的、跨路缘的不放
+        P.rect('leaf.petals', np.c_[x, y, z + .010 + .004 * (k % 5)], N=(0, 0, 1), r=1.)
     for i, x, y, _, s in pl.trees():
         if not i.startswith('sakura'): continue
-        for _ in range(4):
-            a, d = g.uniform(0, TAU), g.uniform(.8, 3.4); cx, cy = x + d * math.cos(a), y + d * math.sin(a); w = g.uniform(1.0, 1.7); b = g.uniform(0, TAU)
-            q = [(cx + w / 2 * (u * math.cos(b) - v * math.sin(b)), cy + w / 2 * (u * math.sin(b) + v * math.cos(b))) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; qx, qy = A(q)[:, 0], A(q)[:, 1]
-            if holes(qx, qy).any() or (np.abs(qy) > 72.8).any() or (qx < -72.8).any(): continue
-            z = pl.height(qx, qy); fl = z[0] + (z[1] - z[0]) + (z[3] - z[0])
-            if abs(fl - z[2]) > .02 or np.ptp(z) > .7: continue
-            fp = pl.paths(qx, qy)
-            if fp.min() < .12 and fp.max() > -.12: continue          # 不跨路缘
-            P.rect('leaf.petals', np.c_[qx, qy, z + .014], N=(0, 0, 1), r=1.)
+        for k in range(11): a, d = k * 2.4 + g.uniform(-.5, .5), .7 + 3.6 * ((k + .5) / 11) ** .8; petals(x + d * math.cos(a), y + d * math.sin(a), g.uniform(1.7, 2.6) * (1 if k % 3 else .5), k)
+    for k in range(76): petals(-69.5 + 54 * (k * .618 % 1), (1 if k % 2 else -1) * (2.75 - 2.5 * (k * .381 % 1) ** 1.7), g.uniform(.9, 1.7), k)
     W.add(P, tag='草丛野花', soft=True)
 
 

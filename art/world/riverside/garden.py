@@ -4,6 +4,7 @@ import numpy as np
 
 import bits
 import ground as gr
+import paint as tx
 import plan as pl
 from ground import H, along, coping, length, miter, railing, wall
 from kit import A, PI, TAU, Part, arc, norm, rad, rx, ry, rz
@@ -43,6 +44,15 @@ def flower(P, x, y, z, k, col, seed):
     P.lathe([(.001, z + .0), (.034 * k, z + .03 * k), (.040 * k, z + .065 * k), (.001, z + .07 * k)], 'paint.yellow', 8, (x, y, 0))
 
 
+def cup(r, tone):
+    """挺出水面的荷叶：浅碗形，贴荷叶图（绕开贴图上的缺口），法线朝上，正反面都透着光。"""
+    q = Part().lathe([(.012, -.27 * r), (r * .45, -.16 * r), (r * .86, .0), (r, .05)], 'paint.lotus1', 10, ang=60, r=tone, g=.15, flip=True); u0, v0, u1, v1 = tx.atlas('leaf.lotus', (0, 0, 1, 1))
+    for e in q.b:
+        x, y = e[1][..., 0], e[1][..., 1]; c = np.arctan2(y.mean(1), x.mean(1))[:, None]; a = c % TAU + (np.arctan2(y, x) - c + PI) % TAU - PI; t = .20 + a / TAU * (TAU - .40); d = np.hypot(x, y) / r * .455
+        e[0] = 'leaf.lotus'; e[3] = np.stack([u0 + (u1 - u0) * (.5 + d * np.cos(t)), v0 + (v1 - v0) * (.5 + d * np.sin(t))], -1)
+    return q
+
+
 def pond(W):
     P = Part(); from river import quad_grid
     quad_grid(P, 'water', -58.2, -15.6, 22.0, 50.2, -.22, 6.); g = np.random.default_rng(21); BW = A(pl.BOARDWALK)
@@ -60,12 +70,21 @@ def pond(W):
         if all(np.hypot(*(c[i] - c[j])) > (R[i] + R[j]) * .98 for j in pads): pads.append(i)
     for n, i in enumerate(pads):
         a = g.uniform(0, TAU); r = R[i] * 1.18; q = [(c[i, 0] + r * math.cos(a + b), c[i, 1] + r * math.sin(a + b), -.205) for b in (-2.356, -.785, .785, 2.356)]; P.rect('leaf.lotus', q, N=(0, 0, 1), r=1.)
-    top = [i for i in ok if i not in set(pads)][:400:9]
-    for n, i in enumerate(top[:40]):
-        x, y = c[i]; h = g.uniform(.10, .42); r = g.uniform(.24, .40); al, be = g.uniform(-.22, .22, 2); m = 'paint.lotus1' if n % 3 else 'paint.lotus2'; M = rx(al) @ ry(be); prof = [(.012, -.07), (r * .45, -.035), (r * .86, .0), (r, .035)]
-        q = Part().lathe(prof, m, 9, ang=60, r=.96, g=.15, flip=True); q.lathe(prof, 'paint.lotus2', 9, ang=60, r=.70, g=.15); P.add(q.tf(M, (x, y, h))); P.tube([(x + .04, y, -.5), (x, y, h - .06)], .011, 'paint.leafg', 4, caps=False)
-    for n, i in enumerate(ok[5::max(1, len(ok) // 34)][:30]):
-        x, y = c[i]; z = g.uniform(.12, .52); col = ('paint.lpink', 'paint.lwhite', 'paint.lpink', 'paint.pink')[n % 4]
+    # 四片荷叶田：叶子叠着叶子，中间留出水面和鸭子游的地方
+    F = np.min([np.hypot(c[:, 0] - x, c[:, 1] - y) / r for x, y, r in ((-51.6, 41.0, 4.2), (-23.6, 31.4, 4.0), (-27.6, 43.8, 3.8), (-48.6, 26.8, 3.0))], 0); field = np.where((F < 1 + .16 * np.sin(c[:, 0] * 2.1) * np.sin(c[:, 1] * 1.7)) & (f < -.95) & (d > 1.6) & (dp > 3.1))[0]
+    more, top = [], [i for i in ok if i not in set(pads)][:400:14][:26]
+    for i in field:
+        if i not in set(pads) and all(np.hypot(*(c[i] - c[j])) > (R[i] + R[j]) * .74 for j in pads + more): more.append(i)
+    for n, i in enumerate(more): a = g.uniform(0, TAU); r = R[i] * 1.18; P.rect('leaf.lotus', [(c[i, 0] + r * math.cos(a + b), c[i, 1] + r * math.sin(a + b), -.201 + .004 * (n % 4)) for b in (-2.356, -.785, .785, 2.356)], N=(0, 0, 1), r=1.)
+    tall = []
+    for i in field[::-1]:
+        if len(tall) < 74 and all(np.hypot(*(c[i] - c[j])) > .62 for j in tall): tall.append(i)
+    for n, i in enumerate(top + tall):
+        x, y = c[i]; big = n >= len(top); h = g.uniform(.22, .78) if big else g.uniform(.10, .42); r = g.uniform(.30, .50) if big else g.uniform(.24, .40); al, be = g.uniform(-.30, .30, 2)
+        P.add(cup(r, g.uniform(.86, 1.)).tf(rx(al) @ ry(be) @ rz(g.uniform(0, TAU)), (x, y, h))); P.tube([(x + .04, y, -.5), (x, y, h - .26 * r)], .011, 'paint.leafg', 4, caps=False)
+    bloom = [i for i in field if all(np.hypot(*(c[i] - c[j])) > .34 for j in tall)][::7][:18]
+    for n, i in enumerate(list(ok[5::max(1, len(ok) // 34)][:26]) + bloom):
+        x, y = c[i]; z = g.uniform(.12, .52) if n < 26 else g.uniform(.45, .95); col = ('paint.lpink', 'paint.lwhite', 'paint.lpink', 'paint.pink')[n % 4]
         if n % 4 == 3: P.tube([(x + .03, y, -.5), (x, y, z)], .011, 'paint.leafg', 4, caps=False); P.lathe([(.012, z - .02), (.055, z + .04), (.045, z + .11), (.002, z + .18)], 'paint.rose', 7, (x, y, 0), ang=50, g=.12)
         else: flower(P, x, y, z, g.uniform(.95, 1.35), col, n)
     # 水边的菖蒲
@@ -75,7 +94,7 @@ def pond(W):
     # 一家子鸭：绕着水心慢慢游（原点在圆心）
     q = Part()
     for i, (r, a, k_, b, w) in enumerate(((2.3, 0, 1., 'paint.white', 'paint.lwhite'), (2.35, -.36, .5, 'paint.lemon', 'paint.yellow'), (2.15, -.58, .5, 'paint.lemon', 'paint.yellow'), (2.4, -.80, .46, 'paint.lemon', 'paint.yellow'))):
-        D = Part(); D.ball((0, .02, .07), .2, b, 12, 7, (.78, 1.25, .62)); D.ball((0, -.22, .30), .095, b, 10, 6); D.tube([(0, -.14, .12), (0, -.21, .22), (0, -.22, .30)], [.085, .065, .06], b, 8); D.prism([(-.035, 0), (.035, 0), (.028, .10), (-.028, .10)], .022, 'paint.orange', 0, M=rz(PI), t=(0, -.30, .27)); D.lathe([(.09, 0), (.001, .16)], b, 7, (0, .22, .12), R=rx(-.9))
+        D = Part(); D.ball((0, .02, .07), .2, b, 12, 7, (.78, 1.25, .62)); D.ball((0, -.22, .30), .095, b, 10, 6); D.tube([(0, -.14, .12), (0, -.21, .22), (0, -.22, .30)], [.085, .065, .06], b, 8); D.prism([(-.035, 0), (.035, 0), (.028, .10), (-.028, .10)], .022, 'paint.orange', 0, M=rz(PI), t=(0, -.30, .27)); D.lathe([(.001, 0), (.09, 0), (.001, .16)], b, 7, (0, .22, .12), R=rx(-.9))
         for s in (-1, 1): D.ball((s * .13, .05, .11), .13, w, 8, 5, (.35, 1.15, .55)); D.ball((s * .07, -.265, .335), .014, 'paint.ink', 6, 4)
         q.add(D.tf(rz(a + PI), (r * math.cos(a), r * math.sin(a), 0), k_))
     W.move('A_ducks', q, -46.6, 33.4, -.22)
