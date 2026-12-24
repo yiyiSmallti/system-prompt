@@ -445,21 +445,22 @@ def ring_hole(gl, d=.05):
     return Region(q, None)
 
 
-def cabin_inner(car, gl, holes, d=.04, mat='@roof', corner=2, top=True, sides=(1, -1), v0=0.0, head=None, tol=.006, lmax=1.2):
-    """座舱内壁：外壳往里 d，开同样的窗洞；连同顶棚。holes(side) 返回窗洞多边形（曲面坐标）。"""
+def cabin_inner(car, gl, holes, d=.04, mat='@roof', corner=2, top=True, sides=(1, -1), v0=0.0, head=None, tol=.006, lmax=1.2, lap=.012):
+    """座舱内壁：外壳往里 d，开同样的窗洞；连同顶棚。holes(side) 返回窗洞多边形（曲面坐标）。
+    lap：顶棚压到内壁上沿以下、又伸进内壁背后多少，车顶有弧度时板边也不露缝。"""
     for g in sides:
         rs = [Region(h, None) for h in holes(g)]
         skin(Offset(gl, -d), gl.rect(v0, gl.H), rs, car.out, base=mat, lines=gl.iso(s=gl.corners(corner), v0=v0, v1=gl.H), flip=True, tol=tol,
              lmax=lmax, mirror=g < 0)
     if top:
         s = np.unique(np.concatenate([np.linspace(0, gl.S, 9), gl.corners(corner)]))
-        o = Offset(gl, -d)
-        q = o.P(np.column_stack([s, np.full(len(s), gl.H)]))
+        q = Offset(gl, lap - d).P(np.column_stack([s, np.full(len(s), gl.H - lap)]))
+        q[0, 0] = q[-1, 0] = 0
         poly = np.vstack([q[:, :2], (q[:, :2] * [-1, 1])[::-1][1:-1]])
         zz = np.concatenate([q[:, 2], q[::-1, 2][1:-1]])
         vv, tt = tri_poly(poly)
         z = np.array([zz[np.argmin(((poly - v) ** 2).sum(1))] for v in vv])
-        P = np.column_stack([vv, z + .002])[tt]
+        P = np.column_stack([vv, z])[tt]
         car.out['body'].add(P[:, ::-1], -Z, head or mat)
 
 
@@ -575,7 +576,7 @@ def shark(mat='M_paint', L=.16, w=.055, h=.062):
 # ------------------------------------------------------------------ 整套装配
 
 def cabin(c, gl, roof, panes, ws, rw, frames, base='M_paint', zf=.30, corner=3, roofregs=lambda g: [], gx=(.15, .32), gy=(), vlines=(.05,),
-          extra=lambda g: [], inner='@roof', wall='@panel', floor='@floor', low=None, xin=.45):
+          extra=lambda g: [], inner='@roof', wall='@panel', floor='@floor', low=None, xin=.45, lap=.012):
     """两厢、三厢车的座舱：窗框、玻璃、车顶、内壁、地板。panes 是侧窗，ws/rw 是前后风挡，frames(g) 给黑色窗框。
     low 是下车身，xin 是轮拱内衬的里端，用来在地板上留轮包。"""
     def regs(g):
@@ -585,7 +586,7 @@ def cabin(c, gl, roof, panes, ws, rw, frames, base='M_paint', zf=.30, corner=3, 
     e = lower(c, gl, regs, base=base, corner=corner, vlines=list(vlines))
     deck(c, gl, e, roof, roofregs, base=base, gx=gx, gy=gy)
     holes = [gl.side(fillet(p, True, 30)) for p in panes] + [gl.front(fillet(ws, True, 30)), gl.rear(fillet(rw, True, 30))]
-    cabin_inner(c, gl, lambda g: holes, mat=inner)
+    cabin_inner(c, gl, lambda g: holes, mat=inner, lap=lap)
     tub(c, gl, zf, wall=wall, floor=floor, bays=arch_bays(low, xin))
 
 

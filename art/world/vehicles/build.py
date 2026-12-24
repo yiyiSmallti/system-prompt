@@ -238,6 +238,8 @@ def accept(keys, tmp, out, jobs, twin, blend):
     ok('共面重叠：逐对三角形算出的面积，每辆车低于 100 平方厘米', max(q.values()) < 100, q)
     q = {k: a['exposed']['cm2'] for k, a in A.items() if 'exposed' in a}
     ok('内饰不外露：从车外不隔玻璃就能看见的内饰，每辆车低于 100 平方厘米', max(q.values()) < 100, q)
+    q = {k: a['inside']['ratio'] for k, a in A.items() if 'inside' in a}
+    ok('车内看不穿：坐在座位上往四周看，先看到背面的比例低于千分之二', max(q.values()) < 2e-3, q)
     q = {k: a['floating']['loose'] for k, a in A.items() if 'floating' in a}
     ok('悬空件：没有和车身脱开的零件', not any(q.values()), q)
     q = {}
@@ -287,7 +289,7 @@ def accept(keys, tmp, out, jobs, twin, blend):
         ok('vehicles.blend 不超过 20 MB', mb < 20, f'{mb:.1f} MB')
     for k, a in A.items():
         files[k] = {n: a[n] for n in ('kb', 'tris', 'min', 'max', 'objects')}
-        for n in ('backfaces', 'coplanar', 'exposed', 'floating'):
+        for n in ('backfaces', 'coplanar', 'exposed', 'inside', 'floating'):
             if n in a:
                 files[k][n] = {x: y for x, y in a[n].items() if x != 'top'}
     r = dict(key='vehicles', passed=all(c['ok'] for c in checks), checks=checks, textures=tex, files=files, sha256=digest(out))

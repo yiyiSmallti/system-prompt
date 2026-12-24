@@ -84,7 +84,7 @@ def car_kei():
 
     cabin(c, gl, roof, panes, ws, rw,
           lambda g: [patch(dlo, gl.side, '@trim'), patch(inset(ws, -.026), gl.front, '@trim'), patch(inset(rw, -.022), gl.rear, '@trim')],
-          base='@cream', zf=.33, low=low, xin=.42, roofregs=lambda g: [groove(arr([(.475, -.62), (.482, .4), (.470, 1.50)]), .006, .010)], gy=np.arange(-.5, 1.5, .35))
+          base='@cream', zf=.33, low=low, xin=.42, lap=.004, roofregs=lambda g: [groove(arr([(.475, -.62), (.482, .4), (.470, 1.50)]), .006, .010)], gy=np.arange(-.5, 1.5, .35))
     chassis(c, low, .42)
 
     # 车灯

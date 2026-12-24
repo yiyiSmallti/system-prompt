@@ -330,6 +330,30 @@ def poke(a, b, cm=8):
     return round(float(max((p & ~binary_dilation(q, disk)).sum() / p.sum() for p, q in ((a, b), (b, a)))), 4)
 
 
+def inside(P, m, k, parts, sits, rays=60000, seed=3):
+    """坐在座位上往四周看（长车再加站在过道里），第一下碰到背面的比例，也就是能把车壁看穿的比例。碰到玻璃就停。"""
+    eyes = [np.array([-x, -z, y + .72]) for x, y, z in sits[::max(1, len(sits) // 7)]]
+    if P[..., 1].max() > 5:
+        eyes += [np.array([0, y, np.median([s[1] for s in sits]) + 1.15]) for y in (-3, 0, 3)]
+    n, _, thin = geom(P)
+    t = tree(P)
+    rng = np.random.default_rng(seed)
+    where, spot, N = Counter(), {}, rays // len(eyes)
+    for e in eyes:
+        v = rng.normal(size=(N, 3))
+        v /= np.linalg.norm(v, axis=1)[:, None]
+        E = Vector(e)
+        for w in v:
+            h = t.ray_cast(E, Vector(w), 60)
+            f = h[2]
+            if f is None or m[f] == 'M_glass' or n[f] @ w < .02 or thin[f] <= THIN:
+                continue
+            key = (parts[k[f]]['name'], m[f], *np.round(np.array(h[0]) / .15).astype(int))
+            where[key] += 1
+            spot.setdefault(key, dict(at=np.round(np.array(h[0]), 3).tolist(), eye=np.round(e, 2).tolist()))
+    return dict(ratio=round(sum(where.values()) / (N * len(eyes)), 6), top=[dict(part=q[0], mat=q[1], hits=c, **spot[q]) for q, c in where.most_common(8)])
+
+
 def check(path, mats, deep=True):
     roots, parts = load(path)
     r = dict(file=path.name, kb=round(path.stat().st_size / 1024, 1), root=roots, objects={}, problems=[])
@@ -388,6 +412,8 @@ def check(path, mats, deep=True):
         P, m, k = merge(parts, ())
         r['coplanar'] = coplanar(P, m, k, parts)
         r['exposed'] = exposed(P, m, k, parts)
+        if key != 'scooter':
+            r['inside'] = inside(P, m, k, parts, [s['pos'] for s in json.loads((path.parent / 'catalog.json').read_text())[key]['sits']])
         # 车身和每个活动件各自成一体，活动件之间隔着间隙是正常的
         r['floating'] = dict(pieces=0, loose=0, top=[])
         fixed = np.array([p['name'] in ('Body', 'Glass') for p in parts])[k]

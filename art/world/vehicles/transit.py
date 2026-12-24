@@ -128,7 +128,7 @@ def bus_city():
         h += [sh.side([(y0, .322), (y1, .322), (y1, zt), (y0, zt)]) for y0, y1, _, zt in arch_bays(sh, .86)]
         return h + ([sh.side(fillet([(a, .322), (b, .322), *doorway(a, b)[2:]], True, 30)) for a, b in (d1, d2)] if g < 0 else [])
     vf = (.344 - .30) / 2.465 * H          # 内壁下沿埋到地板以下
-    cabin_inner(c, sh, holes, d=.05, mat='%white', head='%roof', v0=vf, corner=3, lmax=2.4)
+    cabin_inner(c, sh, holes, d=.05, mat='%white', head='%roof', v0=vf, corner=3, lmax=2.4, lap=.004)
     tub(c, sh, .360, d=.05, wall='%panel', floor='%floor', v0=vf, taper=0, n=5, bays=arch_bays(sh, .86), tuck=0)
     chassis(c, sh, .86)
 
@@ -245,7 +245,10 @@ def bus_city():
     f = Far(c, xw=W)
     kb = (zb - .30) / (2.955 - .066 - .14 - .30)
     f.shell(sh, [(0, .06, '@trim'), (.06, kb, 'M_paint'), (kb, 1, '@cream'), (1, None, '@cream')], deck=roof, crown=True)
-    f.tile(sh, 'side', [(-4.860, 1.066), (4.930, 1.066), (4.930, 2.314), (-4.860, 2.314)], '@trim', .012)
+    # 前脸黑面罩绕过车角、接成侧窗带：折线和粗网格的列对齐，才不会被车身顶穿
+    q = [(0, 2.730), (sh.s1, 2.730), (sh.sf(1.08, 2.730), 2.730), ((sh.s1 + sh.s2) / 2, 2.340), (sh.s2, 2.314), ((sh.s2 + sh.s3) / 2, 2.314), (sh.s_at(4.930, 1.7), 2.314)]
+    for (a, za), (b, z_) in zip(q, q[1:]):
+        f.tile(sh, 'sz', [(a, 1.050), (b, 1.050), (b, z_), (a, za)], '@trim', .012)
     for g, w in ((1, left), (-1, right)):
         for a, b in w:
             f.tile(sh, 'side', pane(a, b), LIT, .024, sides=(g,))
@@ -254,7 +257,8 @@ def bus_city():
         m_ = (a + b) / 2
         for u0, u1 in ((a + .09, m_ - .05), (m_ + .05, b - .09)):
             f.tile(sh, 'side', [(u0, .50), (u1, .50), (u1, 2.30), (u0, 2.30)], LIT, .042, sides=(-1,))
-    f.screen(sh, 'front', [(0, 1.035), (1.17, 1.035), (1.08, 2.730), (0, 2.730)], '@trim', .012).screen(sh, 'front', [(0, 1.080), (1.090, 1.080), (1.050, 2.420), (0, 2.420)], LIT, .024)
+    f.tile(sh, 'sz', [(0, 1.080), (sh.s1, 1.080), (sh.s1, 2.420), (0, 2.420)], LIT, .024)
+    f.tile(sh, 'sz', [(sh.s1, 1.080), (sh.sf(1.090, 1.080), 1.080), (sh.sf(1.050, 2.420), 2.420), (sh.s1, 2.420)], LIT, .024)
     f.screen(sh, 'rear', [(0, 1.420), (1.02, 1.420), (1.0, 2.720), (0, 2.720)], '@trim', .012).screen(sh, 'rear', [(0, 1.480), (.900, 1.480), (.880, 2.240), (0, 2.240)], LIT, .024)
     f.screen(sh, 'front', [(0, 2.475), (.890, 2.475), (.890, 2.705), (0, 2.705)], 'M_sign', .024, lambda g: atlas.decal('led_bus', (-.890, 0, 2.475), X, Z, 1.780, .230, True))
     f.screen(sh, 'rear', [(0, 2.368), (.440, 2.368), (.440, 2.632), (0, 2.632)], 'M_sign', .024, lambda g: atlas.decal('led_bus_rear', (.440, 0, 2.368), -X, Z, .880, .264, True))
@@ -477,7 +481,7 @@ def coach(key, head):
         h += [sh.side(fillet([(a[0], a[1] - .04 * (a[1] < ZF + .01), *a[2:]) for a in q], True, 30)) for _, q in dws]
         h += [(sh.rear if k > 0 else sh.front)(fillet(rrect(0, 2.040, .900, 1.960, .04), True, 45)) for k in ends]
         return h + ([sh.front(fillet(ws, True, 30))] if head else [])
-    cabin_inner(c, sh, holes, d=.085, mat='%white', head='%roof', v0=vf, corner=(3, 2) if head else 2, lmax=2.6)
+    cabin_inner(c, sh, holes, d=.085, mat='%white', head='%roof', v0=vf, corner=(3, 2) if head else 2, lmax=2.6, lap=.004)
     tub(c, sh, ZF, d=.085, wall='%panel', floor='%floor', v0=vf, taper=0, n=5, tuck=0)
     under(sh, .932, [], c.out, '@dgrey')
 
