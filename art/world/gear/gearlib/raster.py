@@ -158,11 +158,14 @@ class Scene:
         s.np = 0
         s.no = 0
         s.looks = looks
+        s.ghost = []                                      # 不投影子的件（投影出来的光）
         s.names = list(looks)
         s.idx = {n: i for i, n in enumerate(s.names)}
 
-    def add(s, arr, M=None, t=(0, 0, 0)):
-        """arr: {对象: dict(V,T,N,UV,COL,MAT,PID)}；M: 3×3 旋转（可带等比缩放）。"""
+    def add(s, arr, M=None, t=(0, 0, 0), cast=True):
+        """arr: {对象: dict(V,T,N,UV,COL,MAT,PID)}；M: 3×3 旋转（可带等比缩放）；cast: 要不要投影子。"""
+        if not cast:
+            s.ghost.append(s.no)
         M = np.eye(3) if M is None else np.asarray(M, float)
         R = M / np.cbrt(np.linalg.det(M))
         for a in arr.values():
@@ -246,7 +249,7 @@ class Shadow:
         x = (P[:, 0] - c[0] + half) / s.px
         y = (P[:, 1] - c[1] + half) / s.px
         solid = np.array([sc.looks[n]['kind'] not in ('glass', 'lamp') or sc.looks[n].get('cast', False) for n in sc.names])
-        T = sc.T[solid[sc.M]]
+        T = sc.T[solid[sc.M] & ~np.isin(sc.O, sc.ghost)]
         _, _, _, s.z = raster(x, y, P[:, 2] - s.z0, T, size, size, cull=0)
         s.L = L
 

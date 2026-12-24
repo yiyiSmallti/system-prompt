@@ -763,14 +763,17 @@ def gem(r, up, down, sides, mat, rect, table=0.0, girdle=0.0, name='', flat=True
         tri(bot0[(i + 1) % n], bot0[i], (0, 0, -down))
     v = np.array(v, float)
     zmin, zmax = -down, up
+    dens = getattr(rect, 'h', 130) / getattr(rect, 'w', 100) / (zmax - zmin)   # 横竖像素密度取成一样，贴图上的亮线才不会被拉长
     for k, q in enumerate(f):
-        cc = v[list(q)].mean(0)
-        shift = ((k * 7) % 5) / 5 * 0.8 + 0.1             # 相邻切面取渐变的不同段
-        u = []
-        for i in q:
-            b = min(1.0, max(0.0, (v[i][2] - zmin) / (zmax - zmin)))
-            u.append(rect(min(0.98, max(0.02, shift + 0.08 * (v[i][0] - cc[0]) / r)), b))
-        uv.append(u)
+        pts = v[list(q)]
+        cc = pts.mean(0)
+        nn = np.cross(pts[1] - pts[0], pts[2] - pts[0])
+        tx = np.array([-nn[1], nn[0], 0.0])
+        tx = tx / np.linalg.norm(tx) if np.linalg.norm(tx) > 1e-12 else np.array([1.0, 0, 0])
+        w = (pts - cc) @ tx * dens
+        half = min(0.30, float(np.abs(w).max()))
+        shift = 0.02 + half + ((k * 7) % 5) / 4 * (0.96 - 2 * half)      # 相邻切面取渐变的不同段
+        uv.append([rect(shift + min(half, max(-half, float(x))), min(1.0, max(0.0, (z - zmin) / (zmax - zmin)))) for x, z in zip(w, pts[:, 2])])
     p = Part(v, f, uv, mat, 5, name)
     if p.volume() < 0:
         p.flip()

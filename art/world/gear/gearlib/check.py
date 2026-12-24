@@ -213,9 +213,9 @@ def floating(a, size):
     return len(gs), [x[:4] for x in gs[1:6]]
 
 
-def stretch(a, mats, sizes, vis, rows):
+def stretch(a, mats, sizes, vis, rows, texdir):
     """看得见的画图面里，一个方向比另一个方向拉长 4 倍以上的占多少。
-    图集最下面几行是色卡和渐变条，不算；只沿一个方向取色的面（页边、布料厚度）也不算。"""
+    图集最下面几行是色卡和渐变条，不算；拉长的那个方向上贴图本来就没有变化的（页边的细线、水晶的渐变刻面）看不出来，也不算。"""
     V, T, U_ = a['V'], a['T'], a['UV']
     wh = np.array([sizes[mats[m]['tex']] for m in a['MAT']], float)
     pic = U_[:, :, 1].min(1) > 16 * rows / wh[:, 1]
@@ -226,9 +226,20 @@ def stretch(a, mats, sizes, vis, rows):
     l2 = np.maximum(np.linalg.norm(e2 - x * k[:, None], axis=1), 1e-12)
     d1, d2 = (U_[:, 1] - U_[:, 0]) * wh, (U_[:, 2] - U_[:, 0]) * wh
     jx = d1 / l1[:, None]
-    s = np.linalg.svd(np.stack([jx, (d2 - jx * k[:, None]) / l2[:, None]], 2), compute_uv=False)
+    u, s, _ = np.linalg.svd(np.stack([jx, (d2 - jx * k[:, None]) / l2[:, None]], 2))
     r = s[:, 0] / np.maximum(s[:, 1], 1e-9)
-    return round(float(vis[pic & (r > 4) & (r < 1000)].sum() / max(vis.sum(), 1) * 100), 2)
+    bad = 0.0
+    names = np.array([mats[m]['tex'] for m in a['MAT']])
+    for t in set(names):
+        q = np.flatnonzero(pic & (r > 4) & (names == t) & (vis > 0))
+        if not len(q):
+            continue
+        im = np.asarray(Image.open(f'{texdir}/{t}').convert('RGB'), np.float32) / 255
+        c = U_[q].mean(1) * wh[q]                          # 面心所在的像素，沿拉长方向前后各看两个像素
+        px = [im[np.clip(sizes[t][1] - 1 - (c[:, 1] + h * u[q, 1, 1]), 0, sizes[t][1] - 1).astype(int), np.clip(c[:, 0] + h * u[q, 0, 1], 0, sizes[t][0] - 1).astype(int)] for h in (-2, -1, 0, 1, 2)]
+        d = np.max([np.abs(px[i + 1] - px[i]).max(1) for i in range(4)], 0)
+        bad += vis[q[d > 0.05]].sum()
+    return round(float(bad / max(vis.sum(), 1) * 100), 2)
 
 
 def item(args):
@@ -292,8 +303,8 @@ def item(args):
         if g > 1 and iid != 'viewfinder':                  # 取景框是投影出来的光，框和碎光本来就浮着
             e.append(f'悬空 {g - 1} 处：' + '，'.join('+'.join(names[i] for i in q) for q in iso))
     import importlib
-    r['stretch_pct'] = stretch(a, mats, sizes, w['vis'], getattr(importlib.import_module(f'gearlib.{fam}'), 'SW_ROWS', 4))
-    need(r['stretch_pct'] < 8, f'贴图拉伸 {r["stretch_pct"]}%')
+    r['stretch_pct'] = stretch(a, mats, sizes, w['vis'], getattr(importlib.import_module(f'gearlib.{fam}'), 'SW_ROWS', 4), f'{out}/tex')
+    need(r['stretch_pct'] < 5, f'贴图拉伸 {r["stretch_pct"]}%')
     ic = Image.open(f'{out}/icons/{iid}.png')
     A = np.asarray(ic)[..., 3]
     ys, xs = np.nonzero(A > 128)

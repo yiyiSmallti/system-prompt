@@ -166,6 +166,19 @@ def rotx(d):
     return np.array([[1.0, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]])
 
 
+def cradle(c0, c1, h, deg, mat, d=.050):
+    """书架：底板、两块侧板、一块背板，前面空着让书签垂下来。c0、c1: 两块侧板顶面中心。"""
+    from .mesh import cbox
+    P = lambda a, b: (.5, .5)
+    c0, c1 = np.asarray(c0, float), np.asarray(c1, float)
+    m, w = (c0 + c1) / 2, float(np.linalg.norm((c1 - c0)[:2]))
+    n = rotz(deg) @ np.array([0, d / 2 - .006, 0])        # 背板往后靠
+    q = [cbox(.016, d, h, .002, mat, P).rot('z', deg).move(c[0], c[1], h / 2) for c in (c0, c1)]
+    q.append(cbox(w, .008, h - .004, .001, mat, P).rot('z', deg).move(m[0] + n[0], m[1] + n[1], h / 2 - .002))
+    q.append(cbox(w + .034, d + .018, .010, .003, mat, P).rot('z', deg).move(m[0], m[1], .005))
+    return q
+
+
 class Shot:
     def __init__(s, out, cache, look, W, H, title, sub, accent, night=False):
         s.night, s.lamps = night, []
@@ -183,7 +196,7 @@ class Shot:
 
     def add(s, iid, M=None, t=(0, 0, 0), label=None):
         a = load(s.cache, iid)['back']
-        s.sc.add(a, M, t)
+        s.sc.add(a, M, t, cast=iid != 'viewfinder')       # 取景框是一片光，不该有影子
         M = np.eye(3) if M is None else M
         V = np.concatenate([q['V'] for q in a.values()]) @ M.T + np.asarray(t, float)
         s.keep.append(V)
@@ -284,9 +297,7 @@ def shot_chain(out, cache, path, look, fast):
 
 
 def shot_book(out, cache, path, look, fast):
-    from .mesh import cbox
     s = Shot(out, cache, look, 1920, 1080, 'Claude · 书', '从巴掌大的文库本到 29 厘米高的百科全书；最后一本书页会漏光', '#C4622D')
-    P = lambda a, b: (.5, .5)
     x, parts = -.47, []
     M = rotz(33)
     for iid, w in (('book_pocket', .150), ('book_hard', .195), ('book_dictionary', .215), ('book_encyclopedia', .275), ('book_chrysanthemum', .10)):
@@ -297,9 +308,7 @@ def shot_book(out, cache, path, look, fast):
         k = {'book_pocket': .17, 'book_hard': .17, 'book_dictionary': .15, 'book_encyclopedia': .15, 'book_chrysanthemum': .16}[iid]
         t = np.array([x + .04, 0, h / 2 + .082])
         s.add(iid, M, t, (x + .075, -.10, -.006))
-        for f in (.10, .90):
-            c = M @ np.array([W_ * (f - k), 0, 0]) + t
-            parts.append(cbox(.014, .05, .080, .002, 'P_White', P).rot('z', 33).move(c[0], c[1], .040))
+        parts += cradle(*(M @ np.array([W_ * (f - k), 0, 0]) + t for f in (.07, .93)), .080, 33, 'P_White')
         x += w
     s.prop(parts)
     s.shoot(path, (-.10, -3.2, .62), (0, 0, .19), fast, fill=.76, wfill=.90, ground=dict(z=0, color='#F6E8E4', shade='#BFA8CE', c=(0, 0, 0), fade=1.6, dark=.5), shift=.010)
@@ -436,9 +445,8 @@ def shot_hero(out, cache, path, look, fast):
     M = rotz(28) @ rotx(-10)
     t = np.array([x + .275, -.02, .275])
     s.add('book_chrysanthemum', M, t, None)
-    for f in (-.045, .115):
-        c = M @ np.array([f, 0, -.128]) + t
-        parts.append(cbox(.018, .060, c[2] - .004, .003, D, P).rot('z', 28).move(c[0], c[1], (c[2] - .004) / 2))
+    c = [M @ np.array([f, 0, -.128]) + t for f in (-.030, .136)]
+    parts += cradle(*c, c[0][2] - .004, 28, D, d=.060)
     s.labels.append(((x + .22, -.24, -.02), NAMES['book_chrysanthemum'][0], NAMES['book_chrysanthemum'][2], TIER[NAMES['book_chrysanthemum'][1]]))
     s.prop(parts)
     s.shoot(path, (-.5, -5.2, 1.15), (0, 0, .48), fast, fill=.80, wfill=.88, ground=dict(z=0, color='#2B2552', shade='#161232', c=(0, 0, 0), fade=1.8, dark=.75), pts=[(-.90, 0, 0), (.86, 0, 1.08), (0, -.9, -.06)], shift=.030, glow=.8)
