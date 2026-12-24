@@ -168,11 +168,12 @@ class Part:
             if f in skip:
                 continue
             hn, hu, hv = abs(n @ h), abs(u @ h), abs(v @ h)
-            q = A([n * hn - u * (hu - bv) - v * (hv - bv), n * hn + u * (hu - bv) - v * (hv - bv),
-                   n * hn + u * (hu - bv) + v * (hv - bv), n * hn - u * (hu - bv) + v * (hv - bv)])
+            u0, u1, v0_, v1_ = (0. if _side(w) in skip else bv for w in (-u, u, -v, v))       # 挨着省掉的面：不留倒角，直接到边
+            q = A([n * hn - u * (hu - u0) - v * (hv - v0_), n * hn + u * (hu - u1) - v * (hv - v0_),
+                   n * hn + u * (hu - u1) + v * (hv - v1_), n * hn - u * (hu - u0) + v * (hv - v1_)])
             ST = None; m = (top if top and f == 't' else mat)
             if cls == 'wood':
-                a, b = 2 * (hu - bv), 2 * (hv - bv)
+                a, b = 2 * hu - u0 - u1, 2 * hv - v0_ - v1_
                 if max(a, b) < 3.2 * min(a, b) and min(a, b) < .3 and max(a, b) < .35 and max(2 * h) > .5:
                     m = 'wood.end'
                 ST = A([[[0, 0], [a, 0], [a, b], [0, b]]]) if a >= b else A([[[0, 0], [0, a], [b, a], [b, 0]]])
@@ -191,9 +192,9 @@ class Part:
                 if a in skip or b in skip:
                     continue
                 n1, n2 = _FACES[a][0], _FACES[b][0]; e = np.cross(n1, n2)
-                h1, h2, he = abs(n1 @ h), abs(n2 @ h), abs(e @ h) - bv
+                h1, h2 = abs(n1 @ h), abs(n2 @ h); e0, e1 = (abs(e @ h) - (0. if _side(w) in skip else bv) for w in (-e, e))
                 p, q = n1 * h1 + n2 * (h2 - bv), n2 * h2 + n1 * (h1 - bv)
-                E.append(A([p - e * he, q - e * he, q + e * he, p + e * he]))
+                E.append(A([p - e * e0, q - e * e0, q + e * e1, p + e * e1]))
             if E:
                 Q = np.stack(E) @ M.T + O
                 s.quads(lm, Q, **k)
@@ -427,6 +428,11 @@ _FACES = {'r': (A([1., 0, 0]), A([0, 1., 0]), A([0, 0, 1.])), 'l': (A([-1., 0, 0
           'k': (A([0, 1., 0]), A([-1., 0, 0]), A([0, 0, 1.])), 'f': (A([0, -1., 0]), A([1., 0, 0]), A([0, 0, 1.])),
           't': (A([0, 0, 1.]), A([1., 0, 0]), A([0, 1., 0])), 'b': (A([0, 0, -1.]), A([1., 0, 0]), A([0, -1., 0]))}
 _EDGES = [(a, b) for a in 'rl' for b in 'kftb'] + [(a, b) for a in 'kf' for b in 'tb']
+
+
+def _side(w):
+    """单位方向 → 盒子那一面的名字。"""
+    return 'lfbrkt'[int(np.abs(w).argmax()) + (3 if w.sum() > 0 else 0)]
 
 
 def _ext(M, h):

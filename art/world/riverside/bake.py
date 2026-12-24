@@ -64,8 +64,8 @@ def occlusion(d, extra=None, dist=2.3, rays=26):
     D = lambda s: x[s, None] * L[None, :, 0, None] + y[s, None] * L[None, :, 1, None] + n[s, None] * L[None, :, 2, None]
     jobs = ((p[i:i + 4000] + n[i:i + 4000] * .012, D(slice(i, i + 4000)), dist) for i in range(0, len(p), 4000))
     with mp.get_context('fork').Pool(4) as pool: occ = np.concatenate(pool.map(_cast, jobs, chunksize=1)) if len(p) else np.zeros(0)
-    ao = np.clip(1 - occ, 0, 1); r = np.clip(.52 + .48 * np.clip((ao - .12) / .78, 0, 1) ** .9, .52, 1)
-    r = r[inv.ravel()]; gnd = np.array([tx.KIND[m] == 'ground' for m in d['mats']])[d['M']]; gr_ = np.broadcast_to(gnd[:, None], d['R'].shape)[need]; r = np.where(gr_, .70 + .30 * (r - .52) / .48, r)      # 地面只留淡淡的接触暗部
+    ao = np.clip(1 - occ, 0, 1); r = np.clip(.57 + .43 * np.clip((ao - .10) / .72, 0, 1) ** .85, .57, 1)
+    r = r[inv.ravel()]; gnd = np.array([tx.KIND[m] == 'ground' for m in d['mats']])[d['M']]; gr_ = np.broadcast_to(gnd[:, None], d['R'].shape)[need]; r = np.where(gr_, .72 + .28 * (r - .57) / .43, r)      # 地面只留淡淡的接触暗部
     R = d['R'].copy(); R[need] = r * -d['R'][need]; d['R'] = np.clip(R, .5, 1); return len(p)
 
 
@@ -100,8 +100,19 @@ def mesh(name, d, sel, coll, origin=(0, 0, 0)):
     o = bpy.data.objects.new(name, me); o.location = origin; coll.objects.link(o); return o
 
 
-def chunks(d, coll):
-    c = d['P'].mean(1); i = np.clip(np.searchsorted(CX, c[:, 0], 'right') - 1, 0, 4); j = np.clip(np.searchsorted(CY, c[:, 1], 'right') - 1, 0, 2); out = []
+def chunks(d, coll, cap=12):
+    """按格子分块；材质超过 cap 种的块，把面数最少、邻块已经在用的材质让给最近的邻块。"""
+    c = d['P'].mean(1); i = np.clip(np.searchsorted(CX, c[:, 0], 'right') - 1, 0, 4); j = np.clip(np.searchsorted(CY, c[:, 1], 'right') - 1, 0, 2); out = []; M = d['M']; mid = lambda a, b: np.array([(CX[a] + CX[a + 1]) / 2, (CY[b] + CY[b + 1]) / 2])
+    use = lambda a, b: set(np.unique(M[(i == a) & (j == b)]).tolist())
+    for a in range(5):
+        for b in range(3):
+            dead = set()
+            while len(use(a, b)) > cap:
+                U = sorted(use(a, b) - dead, key=lambda m: int(((i == a) & (j == b) & (M == m)).sum())); done = False
+                if not U: raise RuntimeError(f'V_{a}_{b} 材质太多')
+                s = (i == a) & (j == b) & (M == U[0]); g = c[s][:, :2].mean(0); N = [(p, q) for p in range(5) for q in range(3) if (p, q) != (a, b) and abs(p - a) < 2 and abs(q - b) < 2 and U[0] in use(p, q)]
+                if N: p, q = min(N, key=lambda v: np.linalg.norm(mid(*v) - g)); i[s], j[s] = p, q; print(f'  V_{a}_{b} 的 {d["mats"][U[0]]}（{int(s.sum())} 面）并入 V_{p}_{q}')
+                else: dead.add(U[0])
     for a in range(5):
         for b in range(3):
             s = (i == a) & (j == b)

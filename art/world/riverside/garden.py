@@ -8,7 +8,7 @@ import plan as pl
 from ground import H, along, coping, length, miter, railing, wall
 from kit import A, PI, TAU, Part, arc, norm, rad, rx, ry, rz
 
-ZD = .17            # 栈桥板面
+ZD = .178           # 栈桥板面
 
 
 def plank(P, c, u, hl, hw, z, mat='wood.deck', ch=.012):
@@ -84,20 +84,20 @@ def pond(W):
 
 def boardwalk(W):
     P = Part(); B = A(pl.BOARDWALK); hw = 1.2
-    for a, b in zip(B[:-1], B[1:]):
+    for k, (a, b) in enumerate(zip(B[:-1], B[1:])):
         L = np.linalg.norm(b - a); d = (b - a) / L; n = int(round(L / .205)); u = A([-d[1], d[0]])
-        for i in range(n): plank(P, a + d * (i + .5) * L / n, u, hw, L / n / 2 - .005, ZD)
+        for i in range(n):
+            if (k and i * L / n < .82) or (k < len(B) - 2 and L - (i + 1) * L / n < .82): continue
+            plank(P, a + d * (i + .5) * L / n, u, hw, L / n / 2 - .005, ZD)
     for v in B[1:-1]: ring = arc(1.66, PI / 8, TAU + PI / 8, 8, v)[:-1]; deck_poly(P, ring, ZD + .014, .205); P.sweep(np.c_[ring, np.full(8, ZD - .13)], [(-.06, 0), (.04, 0), (.04, .15), (-.06, .15)], 'wood.dark', closed=True)
     _, m = miter(B, False)
     for s in (-1, 1): e = B + m * s * hw; P.sweep(np.c_[e, np.full(len(e), ZD - .16)][::1], [(-.05, 0), (.05, 0), (.05, .15), (-.05, .15)], 'wood.dark')
     for s in np.arange(.8, length(B), 2.05):
         c = along(B, s); d = norm(along(B, min(s + .1, length(B))) - along(B, max(s - .1, 0))); u = A([-d[1], d[0]])
-        for q in (-1, 1): p = c + u * q * .98; P.cyl((p[0], p[1], -1.15), .085, 1.2, 'wood.dark', 7, bev=0, cap='')
+        for q in (-1, 1): p = c + u * q * .98; P.cyl((p[0], p[1], -1.15), .085, 1.31, 'wood.dark', 7, bev=0, cap='')
     # 矮栏杆：通亭子的那一段留口
     k = 1.12; L, R = B + m * -k, B + m * k; z3 = lambda q: np.c_[q, np.full(len(q), ZD)]; runs = [L, np.vstack([R[:2], R[2:3], [(R[2, 0], 33.30)]]), np.vstack([[(R[3, 0], 35.90)], R[3:]])]
     for q in runs: railing(P, z3(A(q)), .74, 1.75, mat='wood.dark', top='wood.honey', low=(.38,)); W.cwall(q, 1.35, -.4, .08)
-    for a, b in ((B[0], B[1]), (B[4], B[5])):
-        d = norm(b - a); e = a if a is B[0] else b; 
     for y in (B[0][1] + .25, B[-1][1] - .25):
         for s in (-1, 1): x = (B[0][0] if y < 30 else B[-1][0]) + s * 1.12; P.box((x, y, .0), (.15, .15, 1.16), 'wood.dark', .015); bits.globe(P, (x, y, 1.16), .10)
     W.add(P, tag='木栈桥')
@@ -109,7 +109,7 @@ def pavilion(W):
     """六角水亭：蓝瓦顶、木柱、三面坐凳，西面接栈桥。"""
     P = Part(); cx, cy = pl.PAVILION; hx = lambda r, z, c=(0, 0): np.c_[arc(r, PI / 6, TAU + PI / 6, 6, c)[:-1], np.full(6, z)]
     ring = hx(2.8, 0)[:, :2]; deck_poly(P, ring, ZD + .028, .21); P.sweep(np.c_[ring, np.full(6, ZD - .16)], [(-.07, 0), (.05, 0), (.05, .18), (-.07, .18)], 'wood.dark', closed=True)
-    for q in hx(2.3, 0): P.cyl((q[0], q[1], -1.2), .13, 1.25, 'stone.plain', 8, bev=0, cap=''); P.lathe([(.17, ZD + .02), (.17, ZD + .14), (.12, ZD + .18)], 'stone.cope', 10, (q[0], q[1], 0), ang=30); P.cyl((q[0], q[1], ZD + .16), .09, 2.42, 'wood.dark', 10, bev=0, cap='')
+    for q in hx(2.3, 0): P.cyl((q[0], q[1], -1.2), .13, 1.25, 'stone.plain', 8, bev=0, cap=''); P.lathe([(.17, ZD + .02), (.17, ZD + .14), (.12, ZD + .18), (.08, ZD + .185)], 'stone.cope', 10, (q[0], q[1], 0), ang=30); P.cyl((q[0], q[1], ZD + .16), .09, 2.42, 'wood.dark', 10, bev=0, cap='')
     P.sweep(hx(2.3, 2.52), [(-.07, 0), (.07, 0), (.07, .2), (-.07, .2)], 'wood.dark', closed=True); P.sweep(hx(2.3, 2.12), [(-.03, 0), (.03, 0), (.03, .07), (-.03, .07)], 'wood.honey', closed=True)
     for a, b in zip(hx(2.3, 0), np.roll(hx(2.3, 0), -1, 0)):
         for t in np.linspace(.12, .88, 6): p = a + (b - a) * t; P.box((p[0], p[1], 2.18), (.03, .03, .35), 'wood.honey', 0, skip='bt', R=rz(math.atan2(*(b - a)[[1, 0]])))
@@ -117,7 +117,7 @@ def pavilion(W):
     for i in range(7): t0, t1 = i / 7, (i + 1) / 7; f = lambda t: (3.35 * (1 - t) + .16 * t, 2.60 + 1.62 * (t * .55 + .45 * t * t)); a, b = f(t0), f(t1); prof += [(a[0], a[1]), (a[0] - .012, a[1] + .055), (b[0] + .02, b[1] + .035)]
     L = Part(); M = rz(PI / 6)
     for i in range(7): L.lathe(prof[i * 3:i * 3 + 2], 'paint.navy', 6, ang=5); L.lathe(prof[i * 3 + 1:i * 3 + 3], 'paint.blue', 6, ang=5)
-    L.lathe([(.4, 2.86), (3.33, 2.60)][::-1], 'wood.honey', 6, ang=5, flip=True); P.add(L.tf(M))
+    L.lathe([(3.35, 2.60), (.001, 2.89)], 'wood.honey', 6, ang=5, flip=True); P.add(L.tf(M))
     for q in hx(1, 0):
         a = math.atan2(q[1], q[0]); t = np.linspace(0, 1, 6); P.tube(np.stack([(3.43 * (1 - t) + .14 * t) * math.cos(a), (3.43 * (1 - t) + .14 * t) * math.sin(a), 2.68 + 1.62 * (t * .55 + .45 * t * t) + .05 * (1 - t) ** 4], 1), .055, 'paint.navy', 6)
         P.ball((3.45 * math.cos(a), 3.45 * math.sin(a), 2.76), .075, 'paint.white', 8, 5)
@@ -134,8 +134,8 @@ def pavilion(W):
         for t in np.linspace(.14, .86, 6): p = a + (b - a) * t; P.box((p[0], p[1], ZD + .62), (.028, .028, .36), 'wood.dark', 0, R=rz(an), skip='bt')
         W.cwall([(cx + a[0], cy + a[1]), (cx + b[0], cy + b[1])], 1.4, -.3, .1); p = c + inn * 0; W.col.box((cx + p[0], cy + p[1], ZD), (Lb, .42, .45), 'paint.white', 0, R=rz(an), skip='b')
     # 吊灯和风铃
-    P.tube([(0, 0, 2.95), (0, 0, 2.42)], .010, 'paint.navy', 4, caps=False); P.lathe([(.05, 2.16), (.13, 2.20), (.15, 2.30), (.11, 2.40), (.03, 2.43)], 'lamp.lwarm', 10, ang=60, bot=True); P.lathe([(.12, 2.395), (.16, 2.39), (.03, 2.47)], 'paint.navy', 10, ang=20)
-    q = hx(3.0, 0)[1]; P.tube([(q[0] * .98, q[1] * .98, 2.66), (q[0] * .98, q[1] * .98, 2.42)], .005, 'paint.white', 3, caps=False); P.lathe([(.055, 2.30), (.055, 2.37), (.02, 2.42), (.001, 2.42)], 'paint.aqua', 9, (q[0] * .98, q[1] * .98, 0), ang=40); P.box((q[0] * .98, q[1] * .98, 2.06), (.05, .006, .16), 'paint.lpink', 0)
+    P.tube([(0, 0, 2.90), (0, 0, 2.42)], .010, 'paint.navy', 4, caps=False); P.lathe([(.05, 2.16), (.13, 2.20), (.15, 2.30), (.11, 2.40), (.03, 2.43)], 'lamp.lwarm', 10, ang=60, bot=True); P.lathe([(.12, 2.395), (.16, 2.39), (.03, 2.47)], 'paint.navy', 10, ang=20)
+    q = hx(3.0, 0)[1]; P.tube([(q[0] * .98, q[1] * .98, 2.66), (q[0] * .98, q[1] * .98, 2.42)], .005, 'paint.white', 3, caps=False); P.lathe([(.055, 2.30), (.055, 2.37), (.02, 2.42), (.001, 2.42)], 'paint.aqua', 9, (q[0] * .98, q[1] * .98, 0), ang=40); P.tube([(q[0] * .98, q[1] * .98, 2.42), (q[0] * .98, q[1] * .98, 2.20)], .003, 'paint.white', 3, caps=False); P.box((q[0] * .98, q[1] * .98, 2.06), (.05, .006, .16), 'paint.lpink', 0)
     W.add(P, cx, cy, 0, tag='水亭'); W.col.prism([(cx + a, cy + b) for a, b, _ in hx(2.8, 0)], .3, 'paint.white', t=(0, 0, ZD - .28), bot=False)
     for q in hx(2.3, 0): W.ccyl((cx + q[0], cy + q[1], 0), .16, 2.8, 6)
 
@@ -153,7 +153,7 @@ def pergola(W):
     n = 35
     for i in range(n):
         x = x0 + .1 + (x1 - x0 - .2) * i / (n - 1); e = 2.25; P.prism([(-e, .12), (-e + .05, .05), (-e + .22, 0), (e - .22, 0), (e - .05, .05), (e, .12), (e, .16), (-e, .16)], .07, 'wood.honey', 0, M=A([[0, 0, 1.], [1, 0, 0], [0, 1, 0]]), t=(x - .035, yc, 2.80))
-    for y in np.linspace(yc - 1.95, yc + 1.95, 6): P.box(((x0 + x1) / 2, y, 2.96), (x1 - x0 + .3, .045, .045), 'wood.honey', 0, skip='b')
+    for y in np.linspace(yc - 1.95, yc + 1.95, 6): P.box(((x0 + x1) / 2, y, 2.96), (x1 - x0 + .3, .045, .045), 'wood.honey', 0)
     # 顶上的叶子、垂下的花穗
     for i in range(210):
         x, y = g.uniform(x0 - .2, x1 + .2), yc + g.uniform(-2.25, 2.25); z = 3.03 + g.uniform(0, .26); a = g.uniform(0, TAU); w, h = g.uniform(1.0, 1.5), g.uniform(.75, 1.1); t1, t2 = g.uniform(-.30, .30, 2); M = rz(a) @ rx(t1) @ ry(t2); q = A([(-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0)]) @ M.T + A([x, y, z]); P.rect('leaf.wistleaf', q, N=norm(A([math.cos(a) * .25, math.sin(a) * .25, 1.])), r=1., g=.12)
@@ -163,8 +163,10 @@ def pergola(W):
     for i in range(330):
         x = g.uniform(x0, x1); e = g.random() < .52; y = yc + (math.copysign(g.uniform(1.72, 2.2), g.random() - .5) if e else g.uniform(-1.6, 1.6)); L = g.uniform(.65, 1.25) if e else g.uniform(.40, .72)
         if abs(x + 41) < 1.35: L = min(L, .5)
-        z = 2.80 if not e else 2.92; bits.hang(P, 'wist1' if i % 2 else 'wist2', (x, y, z + g.uniform(-.04, .08)), .30 * (.8 + .35 * L), L, yaw=g.uniform(0, PI), out=(0, .5 * (1 if y > yc else -1), .9), sway=.42, rows=2, cross=2, r=(.86, 1.)); m += 1
-    for x in (-54, -46, -37.4): P.tube([(x, yc, 2.8), (x, yc, 2.40)], .008, 'paint.navy', 4, caps=False); P.lathe([(.055, 2.12), (.095, 2.16), (.095, 2.34), (.03, 2.40)], 'lamp.lwarm', 8, (x, yc, 0), ang=30, bot=True); P.lathe([(.10, 2.335), (.125, 2.34), (.03, 2.43)], 'paint.navy', 8, (x, yc, 0), ang=20)
+        if e or i % 3: x = x0 + .1 + (x1 - x0 - .2) * round((x - x0 - .1) / (x1 - x0 - .2) * (n - 1)) / (n - 1) + g.uniform(-.03, .03); z = 2.84
+        else: y = yc - 1.95 + .78 * round((y - yc + 1.95) / .78); z = 3.0
+        bits.hang(P, 'wist1' if i % 2 else 'wist2', (x, y, z + g.uniform(-.02, .06)), .30 * (.8 + .35 * L), L, yaw=g.uniform(0, PI), out=(0, .5 * (1 if y > yc else -1), .9), sway=.42, rows=2, cross=2, r=(.86, 1.)); m += 1
+    for x in pl.PERG_LAMP: P.tube([(x, yc, 2.84), (x, yc, 2.40)], .008, 'paint.navy', 4, caps=False); P.lathe([(.055, 2.12), (.095, 2.16), (.095, 2.34), (.03, 2.40)], 'lamp.lwarm', 8, (x, yc, 0), ang=30, bot=True); P.lathe([(.10, 2.335), (.125, 2.34), (.03, 2.43)], 'paint.navy', 8, (x, yc, 0), ang=20)
     # 柱间的石条凳
     for i in (0, 1, 2, 4, 5):
         xm = (X[i] + X[i + 1]) / 2; s = 1 if i % 2 == 0 else -1
@@ -180,7 +182,7 @@ def theatre(W):
     T = pl.THEATRE; cx, cy = T['c']; h = T['half']; r0, rise = T['r0'], T['rise']; P = Part(); G0 = pl.G0; AI = [rad(-50), 0., rad(50)]
     for k in range(T['rows']):
         r = r0 + k; z0 = G0 + k * rise; z1 = z0 + rise; n = 26 + 2 * k; L = lambda prof, m, a0=-h, a1=h, nn=n, **q: P.lathe(prof, m, nn, (cx, cy, 0), a0=a0, a1=a1, ang=20, **q)
-        L([(r + 1.0, z1 - .035), (r + .50, z1 - .035)], 'grass' if k < 5 else 'stone.slab', r=-1.); L([(r + .50, z1 - .035), (r + .485, z1)], 'stone.edge'); L([(r + .485, z1), (r - .005, z1)], 'stone.slab', r=1.); L([(r - .005, z1), (r - .03, z1 - .025)], 'stone.edge', r=1.); L([(r - .03, z1 - .025), (r - .03, z1 - .10), (r, z1 - .10)], 'stone.cope'); L([(r, z1 - .10), (r, z0 - .04)], 'stone.plain')
+        L([(r + 1.0, z1 - .035), (r + .50, z1 - .035)], 'grass', r=-1.) if k < 5 else L([(r + 1.06, z1 - .012), (r + .485, z1)], 'stone.slab', r=1.); L([(r + .50, z1 - .035), (r + .485, z1)], 'stone.edge') if k < 5 else None; L([(r + .485, z1), (r - .005, z1)], 'stone.slab', r=1.); L([(r - .005, z1), (r - .03, z1 - .025)], 'stone.edge', r=1.); L([(r - .03, z1 - .025), (r - .03, z1 - .10), (r, z1 - .10)], 'stone.cope'); L([(r, z1 - .10), (r, z0 - .04)], 'stone.plain')
         # 木坐面
         for a0, a1 in ((-h + .10, AI[0] - .13), (AI[0] + .14, -.14), (.14, AI[2] - .14), (AI[2] + .13, h - .10)):
             if (k + (a0 > -.5) + (a0 > .5)) % 2: continue
@@ -190,7 +192,7 @@ def theatre(W):
             d = A([math.cos(a), math.sin(a)]); M = rz(a)
             for j in (0, 1): rc = r - .5 + j * .333; P.box((cx + d[0] * rc, cy + d[1] * rc, z0 - .03), (.333 + (.0 if j else 0), 1.24, .03 + .15 * (j + 1)), 'stone.plain', .014, R=M, skip='br', top='stone.slab')
     col = lambda *q: W.col.lathe(*q[:-1], 'paint.white', q[-1], (cx, cy, 0), a0=-h, a1=h)
-    for k in range(T['rows']): r = r0 + k; z0 = G0 + k * rise; col([(r + 1.02, z0 + rise), (r, z0 + rise), (r, z0 - .05)], 13)
+    for k in range(T['rows']): r = r0 + k; z0 = G0 + k * rise; col([(r + (1.02 if k < 5 else 1.16), z0 + rise), (r, z0 + rise), (r, z0 - .05)], 13)
     for a in AI:
         d, u = A([math.cos(a), math.sin(a), 0]), A([-math.sin(a), math.cos(a), 0]); c = A([cx, cy, 0]); q = lambda r, s, z: c + d * r + u * s * .66 + A([0, 0, z]); W.cquad(q(4.4, -1, G0), q(10.4, -1, G0 + 2.7), q(10.4, 1, G0 + 2.7), q(4.4, 1, G0))
         for s in (-1, 1): e = [q(4.4, s, G0 - .1), q(10.4, s, G0 + 2.6), q(10.4, s, G0 + 2.7), q(4.4, s, G0)]; W.cquad(*(e if s < 0 else e[::-1]))
@@ -204,13 +206,13 @@ def theatre(W):
         x, y = sx - 1.9, sy + s * 3.15; P.box((x, y, G0 - .05), (.5, .5, .2), 'paint.navy', .02, skip='b'); W.cbox((x, y, 0), (.5, .5, 4.))
         for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)): P.tube([(x + a * .13, y + b * .13, G0 + .1), (x + a * .13, y + b * .13, G0 + 4.05)], .024, 'paint.white', 5)
         for i in range(8): z = G0 + .3 + i * .47; P.tube([(x - .13, y - .13, z), (x + .13, y - .13, z + .235), (x + .13, y + .13, z + .47), (x - .13, y + .13, z + .235), (x - .13, y - .13, z)], .010, 'paint.lgray', 3, caps=False)
-        B = Part().box((0, 0, 0), (.46, .40, .74), 'paint.char', .025); [B.lathe([(.001, 0), (r * .5, .012), (r, .03), (r + .02, .02)], 'paint.dgray', 12, (0, -.202, z), R=rx(PI / 2), ang=40) for r, z in ((.16, .27), (.08, .55))]; P.add(B.at(sx + 1.0, sy + s * 2.25, G0 + .32, 90 - s * 22))
+        B = Part().box((0, 0, 0), (.46, .40, .74), 'paint.char', .025); [B.lathe([(r + .02, 0), (r + .015, .035), (r, .03), (r * .5, .012), (.001, .008)], 'paint.dgray', 12, (0, -.198, z), R=rx(PI / 2), ang=40) for r, z in ((.16, .27), (.08, .55))]; P.add(B.at(sx + 1.0, sy + s * 2.25, G0 + .32, 90 - s * 22))
     x = sx - 1.9; P.box((x, sy, G0 + 3.92), (.30, 6.5, .055), 'paint.white', .01); P.box((x, sy, G0 + 4.22), (.30, 6.5, .055), 'paint.white', .01)
     for i in range(13): y = sy - 3.1 + i * 6.2 / 12; P.tube([(x + .12, y, G0 + 3.96), (x + .12, y + .258, G0 + 4.24), (x + .12, y + .516, G0 + 3.96)], .012, 'paint.lgray', 4, caps=False) if i < 12 else None
-    P.add(bits.panel(4.9, .674, 'sign.banner', 'paint.navy', .04, .06, 'paint.navy').at(x + .20, sy, G0 + 3.50, 90))
+    P.add(bits.panel(4.9, .674, 'sign.banner', 'paint.navy', .04, .06, 'paint.navy', two=True).at(x, sy, G0 + 3.555, 90))
     for y in (-2.6, -1.0, 1.0, 2.6): q = Part().lathe([(.05, -.16), (.075, -.10), (.09, .12), (.08, .12)], 'paint.char', 10, ang=30, bot=True); q.lathe([(.08, .10), (.001, .10)], 'lamp.lwarm', 10); P.add(q.tf(ry(PI / 2 + .75), (x + .24, sy + y, G0 + 4.02)))
     m = (sx + 1.2, sy); P.cyl((m[0], m[1], G0 + .32), .14, .03, 'paint.char', 12); P.tube([(m[0], m[1], G0 + .34), (m[0], m[1], G0 + 1.62)], .011, 'paint.dgray', 5); P.tube([(m[0], m[1], G0 + 1.60), (m[0] - .07, m[1], G0 + 1.70)], .016, 'paint.char', 6); P.ball((m[0] - .09, m[1], G0 + 1.73), .035, 'paint.lgray', 8, 5)
-    q = Part().prism(np.vstack([arc(.19, rad(150), rad(390), 9), arc(.145, rad(-20), rad(200), 8, (0, .27))]), .10, 'paint.dbrown', .015, bot=False); q.box((0, .72, .0), (.10, .66, .07), 'paint.dbrown', .012, skip='b'); P.add(q.tf(rz(.9), (sx - .7, sy - 1.5, G0 + .325))); P.cyl((sx + .1, sy + .9, G0 + .32), .17, .05, 'wood.honey', 12) if False else None; P.lathe([(.15, .44), (.17, .47), (.15, .50), (.001, .50)], 'paint.rose', 12, (sx + .2, sy + .95, G0 + .32)); [P.tube([(sx + .2 + .17 * math.cos(a), sy + .95 + .17 * math.sin(a), G0 + .32), (sx + .2 + .10 * math.cos(a), sy + .95 + .10 * math.sin(a), G0 + .78)], .012, 'wood.dark', 4) for a in (.4, 2.0, 3.5, 5.1)]
+    q = Part().prism(np.vstack([arc(.19, rad(150), rad(390), 9), arc(.145, rad(-20), rad(200), 8, (0, .27))]), .10, 'paint.dbrown', .015, bot=False); q.box((0, .72, .0), (.10, .66, .07), 'paint.dbrown', .012, skip='b'); P.add(q.tf(rz(.9), (sx - .7, sy - 1.5, G0 + .325))); P.lathe([(.15, .44), (.17, .47), (.15, .50), (.001, .50)], 'paint.rose', 12, (sx + .2, sy + .95, G0 + .32), bot=True); [P.tube([(sx + .2 + .17 * math.cos(a), sy + .95 + .17 * math.sin(a), G0 + .32), (sx + .2 + .10 * math.cos(a), sy + .95 + .10 * math.sin(a), G0 + .80)], .012, 'wood.dark', 4) for a in (.4, 2.0, 3.5, 5.1)]
     P.add(bits.boardstand('theatre', .56, .76, .55).at(1.9 + 1.4, cy + 3.0, H(3.3, cy + 3.0), 285)); W.cbox((3.3, cy + 3.0, 0), (.95, .22, 1.7), 285)
     W.add(P, tag='小剧场')
 

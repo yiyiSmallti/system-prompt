@@ -30,15 +30,16 @@ ISLET = (78.4, -36.6)                                        # 芦苇塘里的�
 STONES_Y = -36.5                                            # 石墩跳桥的轴线
 BRIDGE_Y, BRIDGE_X1 = 41.0, 150.0
 PERGOLA = dict(x0=-58.0, x1=-34.0, y=13.2)
+PERG_LAMP = (-53.7, -46.0, -37.6)       # 长廊里的三盏吊灯，都挂在椽子上
 PAVILION = (-31.6, 34.6)
-TRUCK = (-17.8, -14.8, 45.0)
+TRUCK = (-10.4, -13.4, 270.0)
 TOILET = (-14.6, -55.0, 90.0)
 PLAYBOX = dict(c=(-39.0, -26.5), h=(16.0, 11.2), r=6.0)
 FITBOX = dict(c=(-52.0, -55.5), h=(8.2, 5.2), r=3.0)
 
 BOARDWALK = [(-41.0, 20.4), (-41.0, 28.6), (-34.8, 32.6), (-34.8, 37.2), (-39.4, 41.6), (-39.4, 51.4)]
 PATH_N = [(-1.6, 26.5), (5.0, 29.0), (13.0, 32.8), (22.0, 37.6), (30.0, 42.6), (38.4, 46.6)]
-RAMP_S = [(44.3, -12.0), (46.3, -18.0), (50.2, -25.6), (56.0, -38.0), (62.0, -51.0), (66.8, -58.2)]
+RAMP_S = [(44.3, -12.0), (46.3, -18.0), (50.0, -25.6), (55.0, -36.4), (60.0, -46.4), (64.2, -52.2), (69.4, -54.6)]
 
 
 def step_x(j):
@@ -129,6 +130,7 @@ LOOP_N = spline([(-62, 0), (-64.5, 14), (-64, 32), (-61, 48), (-52, 58.5), (-36,
 LOOP_S = spline([(-62, 0), (-64.5, -14), (-64.5, -30), (-62, -46), (-52, -48.6), (-38, -49.5), (-24, -47), (-10, -45), (0, -42)], 1.0)
 PATHN = spline(PATH_N, 1.0)
 RAMPS = spline(RAMP_S, 1.0)
+PERG_E = spline([(-34, 13.2), (-28.6, 13.0), (-22.6, 11.2)], 1.0)
 LINKS = [
     (spline([(-24, 0), (-23.4, 9), (-19.5, 19)], 1.0), 1.25),      # 林荫道 → 荷花池环路
     (spline([(-13.4, 33.6), (-7, 32), (-2, 33)], 1.0), 1.25),      # 荷花池 → 南北路
@@ -203,10 +205,13 @@ def minor_net(x, y, f):
     f = smin(f, polyline(x, y, LOOP_S)[0] - 1.2, k)
     f = smin(f, np.abs(pond(x, y) - 3.0) - 1.05, 1.6)
     f = smin(f, box(x, y, (-46, 13.2), (13.6, 2.6), .5), 1.2)
+    f = smin(f, polyline(x, y, [(-64.4, 13.2), (-58, 13.2)])[0] - 1.3, 1.6); f = smin(f, polyline(x, y, PERG_E)[0] - 1.2, 1.6)      # 长廊两头接上小路
     f = smin(f, polyline(x, y, PATHN)[0] - 1.2, k)
     for P, w in LINKS[:-2]:
         f = smin(f, polyline(x, y, P)[0] - w, 1.8)
     f = smin(f, circle(x, y, THEATRE['c'], 5.5), 1.2)
+    f = smin(f, circle(x, y, (8.2, -37), 5.2), 1.0)                # 舞台四周留一圈走道
+    f = smin(f, box(x, y, (-59.4, 4.9), (2.4, 1.5), .4), 1.0)      # 停自行车的小港湾
     return smin(f, box(x, y, (-9.0, -55), (3.2, 5.2), .5), 1.2)
 
 
@@ -295,6 +300,8 @@ def height(x, y, fp=None):
     inside = np.abs(a) < THEATRE['half'] + .02
     berm = THE_TOP - np.maximum(r - THE_OUT - 1.4, 0) * math.tan(math.radians(27))
     z = np.where(inside & (r > THE_OUT - .6), np.maximum(z, berm), z)
+    # 小剧场顶圈去堤顶的那条路：先平着走到堤坡，不绕下去再爬上来
+    d = polyline(x, y, [(22.4, -37.0), (27.2, -37.0)])[0]; z = np.where((x > 20) & (d < 6), np.maximum(z, THE_TOP - .56 * np.maximum(d - 1.45, 0)), z)
     # 荷花池
     fpo = pond(x, y)
     z = np.where(fpo < 0, z - 1.15 * smooth(-fpo / 1.7), z)
@@ -304,14 +311,14 @@ def height(x, y, fp=None):
     # 东坡
     re = roundlin((x - X_CE) / (X_PL - X_CE), .14)
     e = c * (1 - re) + PLAT * re
-    e = np.where(x > 45, corridor(x, y, e, RAMPS, CREST, PLAT, .04, .97, 1.35), e)
+    e = np.where(x > 45, corridor(x, y, e, RAMPS, CREST, PLAT, .215, .97, 1.35), e)
     t = G0 + (c - G0) * (1 - roundlin((x - X_CE) / 9, .25))
     fl = lagoon(x, y)
     e = np.where((fl < 0) & (ay < Y_TERR), PLAT - 1.5 * smooth(-fl / 2.0), e)
     fi = islet(x, y)
     e = np.where(fi < .8, np.maximum(e, WATER - .75 + 1.32 * smooth((.8 - fi) / 1.9)), e)
     e = np.where(ay > Y_TERR, t, e)
-    z = np.where(x > X_CE, e, z)
+    z = np.where(x > X_CE, np.where((x < 47.75) & (ay < 9.6), CREST, e), z)          # 大台阶顶端接平
     court = in_court(x, y)
     return np.where(court, np.where(on_top(x, y), CREST, np.where(x < 14, z, G0)), z)
 

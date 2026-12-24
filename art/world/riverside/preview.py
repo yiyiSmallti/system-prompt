@@ -91,6 +91,19 @@ GRADE = dict(pm=((1, 1, 1), (1, 1, 1)), am=((1, 1, 1), (1, 1, 1)), noon=((1, 1, 
 FOG = dict(dusk='#F9C4A4', night='#33406F')
 
 
+def nightmap(lamps, k=8):
+    """夜里的灯光落点：俯视的光照图，RGB 是灯色之和，A 存灯的高度。"""
+    W, Hh = int(161 * k), int(146 * k); M = np.zeros((Hh, W, 4), np.float32); w = np.full((Hh, W), 1e-6, np.float32)
+    for (x, y, z), col, r in lamps:
+        g = float(pl.height(A([np.clip(x, -73, 85.)]), A([np.clip(y, -72.9, 72.9)]))[0]); dz = min(abs(z - g), r * .75); a, b = int((x + 73) * k), int((y + 73) * k); R = int(r * k); xs = slice(max(0, a - R), min(W, a + R)); ys = slice(max(0, b - R), min(Hh, b + R))
+        if xs.start >= xs.stop or ys.start >= ys.stop: continue
+        X, Y = np.meshgrid(np.arange(xs.start, xs.stop), np.arange(ys.start, ys.stop)); q = np.clip(1 - np.sqrt(((X - a) / k) ** 2 + ((Y - b) / k) ** 2 + dz * dz) / r, 0, 1) ** 1.25; M[ys, xs, :3] += q[..., None] * A(col, np.float32) * 1.15; M[ys, xs, 3] += q * z; w[ys, xs] += q
+    M[..., 3] = M[..., 3] / w / 40 + .5; M[..., :3] = np.minimum(M[..., :3], 1.15); im = bpy.data.images.get('NightMap') or bpy.data.images.new('NightMap', W, Hh, float_buffer=True, alpha=True); im.colorspace_settings.name = 'Non-Color'; im.alpha_mode = 'CHANNEL_PACKED'; im.pixels.foreach_set(M.ravel()); im.update(); return im
+
+
+CROWN = dict(sakura='#E2B4DE', tree='#86AFC0', willow='#93B4BE', bush='#86AFC0', hedge='#86AFC0', flowers='#9DB4CC')       # 占位植物单独的背光色
+
+
 def toon(m, spec, mode, tex, white=False):
     """spec: materials.json 里的一项。"""
     m.use_nodes = True; g = G(m.node_tree); az, el = (rad(v) for v in SUN[mode]); sun = A([math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)])
@@ -104,13 +117,21 @@ def toon(m, spec, mode, tex, white=False):
     nl = g.vec('DOT_PRODUCT', geo.outputs['Normal'], tuple(sun)); back = geo.outputs['Backfacing']
     if kind == 'cutout': nl = g.math('ADD', nl, .0)
     lit = g.math('GREATER_THAN', nl, .06)
-    rc = g.n('ShaderNodeRaycast'); g.link(g.vec('ADD', geo.outputs['Position'], g.vec('SCALE', geo.outputs['True Normal'], k=g.math('SUBTRACT', .02, g.math('MULTIPLY', back, .04)))), rc.inputs['Position']); dv = g.n('ShaderNodeCombineXYZ'); [setattr(dv.inputs[i], 'default_value', float(sun[i])) for i in range(3)]; g.link(dv.outputs[0], rc.inputs['Direction']); rc.inputs['Length'].default_value = 160      # 方向必须连线，不连就默认用法线
-    lit = g.math('MULTIPLY', lit, g.math('SUBTRACT', 1., rc.outputs['Is Hit']))
+    dv = g.n('ShaderNodeCombineXYZ'); [setattr(dv.inputs[i], 'default_value', float(sun[i])) for i in range(3)]      # 方向必须连线，不连就默认用法线
+    pos = g.vec('ADD', geo.outputs['Position'], g.vec('SCALE', geo.outputs['True Normal'], k=g.math('SUBTRACT', .02, g.math('MULTIPLY', back, .04)))); sun_in, thru = None, None
+    for i in range(3):       # 打到叶片卡片就查那一点贴图的透明度，镂空处继续往前走，最多穿三层
+        rc = g.n('ShaderNodeRaycast'); rc.sample_attribute_items.new('VECTOR', 'UVMap'); rc.sample_attribute_items.new('FLOAT', 'Leaf'); rc.inputs['Value_0'].default_value = 'UVMap'; rc.inputs['Value_1'].default_value = 'Leaf'
+        g.link(pos, rc.inputs['Position']); g.link(dv.outputs[0], rc.inputs['Direction']); rc.inputs['Length'].default_value = 160; hit = rc.outputs['Is Hit']; free = g.math('SUBTRACT', 1., hit)
+        sun_in = free if thru is None else g.math('ADD', sun_in, g.math('MULTIPLY', thru, free)); lt = g.n('ShaderNodeTexImage', image=rawimg(tex / 'leaf.png'), interpolation='Closest'); g.link(rc.outputs['Attribute_0'], lt.inputs['Vector'])
+        cut = g.math('MULTIPLY', hit, g.math('MULTIPLY', rc.outputs['Attribute_1'], g.math('LESS_THAN', lt.outputs['Alpha'], .5))); thru = cut if thru is None else g.math('MULTIPLY', thru, cut); pos = g.vec('ADD', rc.outputs['Hit Position'], g.vec('SCALE', dv.outputs[0], k=.02))
+    lit = g.math('MULTIPLY', lit, g.math('ADD', sun_in, thru))
     at = g.n('ShaderNodeAttribute', attribute_name='Raw'); sep = g.n('ShaderNodeSeparateXYZ'); g.link(at.outputs['Vector'], sep.inputs[0]); ao = sep.outputs[0]; rnd = sep.outputs[2]
     c1, c0 = tuple(col * lg), tuple(sh * dg)
     f = g.mix(lit, c0, c1)
     if mode == 'night':
-        nlg = g.n('ShaderNodeAttribute', attribute_name='Lamp'); f = g.vec('ADD', f, g.vec('MULTIPLY', nlg.outputs['Vector'], tuple(col)))
+        ps = g.n('ShaderNodeSeparateXYZ'); g.link(geo.outputs['Position'], ps.inputs[0]); uv = g.n('ShaderNodeCombineXYZ'); g.link(g.math('DIVIDE', g.math('ADD', ps.outputs[0], 73.), 161.), uv.inputs[0]); g.link(g.math('DIVIDE', g.math('ADD', ps.outputs[1], 73.), 146.), uv.inputs[1])
+        lm = g.n('ShaderNodeTexImage', image=bpy.data.images['NightMap'], interpolation='Linear', extension='CLIP'); g.link(uv.outputs[0], lm.inputs['Vector']); up = g.math('SUBTRACT', ps.outputs[2], g.math('MULTIPLY', g.math('SUBTRACT', lm.outputs['Alpha'], .5), 40.))
+        k = g.math('SUBTRACT', 1., g.math('MULTIPLY', g.math('MAXIMUM', g.math('SUBTRACT', up, .5), 0.), .28)); f = g.vec('ADD', f, g.vec('SCALE', g.vec('MULTIPLY', lm.outputs['Color'], tuple(col)), k=g.math('MAXIMUM', k, 0.)))
     if base is not None: f = g.vec('MULTIPLY', f, base)
     f = g.vec('SCALE', f, k=ao)
     if not white and mode in ('night', 'dusk') and spec.get('night'):
@@ -143,10 +164,12 @@ def proxies():
     def crown(n, h, w, cols, trunk, seed, form='round'):
         p = Part(); g = np.random.default_rng(seed); th = h * .42; p.tube([(0, 0, -.05), (.06, .02, th * .5), (0, 0, th), (.05, -.04, h * .66)], [.21 * w / 6, .17 * w / 6, .14 * w / 6, .06], trunk, 8)
         if form == 'willow':
-            V, F = blob(w * .36, seed, .2); p.tri(V + A([0, 0, h * .80]), F, cols[0], 60)
-            for i in range(34):
-                a = i * 2.4; rr = w * .5 * math.sqrt((i + .8) / 34); z1 = h * (.80 + .10 * math.cos(rr / w * 3)); L = h * g.uniform(.45, .62); x, y = rr * math.cos(a), rr * math.sin(a)
-                p.tube([(x * .8, y * .8, z1), (x * 1.02, y * 1.02, z1 - L * .3), (x * 1.08, y * 1.08, z1 - L * .7), (x * 1.04, y * 1.04, z1 - L)], [.12, .24, .20, .03], cols[i % len(cols)], 5)
+            for i in range(7):       # 伞形树冠
+                a = i * 2.4; rr = w * .24 * (i > 0); V, F = blob(w * (.25 if i else .30), seed * 7 + i, .16, 3, .62); p.tri(V + A([rr * math.cos(a), rr * math.sin(a), h * (.84 if i else .90)]), F, cols[i % 2], 60)
+            for i in range(84):      # 垂下来的枝条：借藤蔓卡片，绕冠沿三圈
+                a = i * 2.39996; k = i % 3; rr = w * (.27, .39, .49)[k]; z1 = h * (.90, .85, .77)[k]; L = h * g.uniform(.40, .62); W_ = g.uniform(.95, 1.35); d = A([math.cos(a), math.sin(a), 0]); s = A([-d[1], d[0], 0]); t = np.linspace(0, 1, 4); c = d * (rr * (.93 + .16 * np.sin(t * 2.1)))[:, None] + A([0, 0, 1.]) * (z1 - L * t)[:, None]
+                u0, v0, u1, v1 = tx.atlas('leaf.vine', (0, 0, 1, 1))
+                for q in range(3): X = A([c[q + 1] - s * W_ / 2, c[q + 1] + s * W_ / 2, c[q] + s * W_ / 2, c[q] - s * W_ / 2]); va, vb = v1 + (v0 - v1) * t[q + 1], v1 + (v0 - v1) * t[q]; U = A([(u0, va), (u1, va), (u1, vb), (u0, vb)]); ix = [[0, 1, 2], [0, 2, 3]]; p.emit('leaf.vine', X[ix], np.broadcast_to(norm(d + A([0, 0, .8])), (2, 3, 3)), U[ix], r=1.)
         else:
             m = 11
             for i in range(m):
@@ -154,7 +177,7 @@ def proxies():
             for s in (-1, 1): p.tube([(0, 0, th * .7), (s * w * .13, .1, th * 1.05), (s * w * .22, .2, th * 1.35)], [.1, .07, .04], trunk, 6)
         D[n] = p
     crown('sakura_a', 6.4, 6.2, ['paint.pink', 'paint.pink!', 'paint.lpink'], 'paint.bark', 1); crown('sakura_b', 7.2, 6.8, ['paint.pink', 'paint.pink!', 'paint.pink'], 'paint.bark', 2); crown('sakura_c', 6.8, 6.4, ['paint.pink!', 'paint.pink', 'paint.lpink'], 'paint.bark', 3)
-    crown('sakura_young', 4, 2.9, ['paint.pink', 'paint.pink!'], 'paint.bark', 4); crown('tree_green_a', 7, 6, ['paint.leafg', 'paint.moss', 'paint.leafg'], 'paint.brown', 5); crown('tree_green_b', 7, 5.6, ['paint.leafg', 'paint.leafg', 'paint.dkgreen'], 'paint.brown', 6); crown('willow', 7.2, 6.4, ['paint.moss', 'paint.leafg', 'paint.moss!'], 'paint.brown', 7, 'willow')
+    crown('sakura_young', 4, 2.9, ['paint.pink', 'paint.pink!'], 'paint.bark', 4); crown('tree_green_a', 7, 6, ['paint.leafg', 'paint.moss', 'paint.leafg'], 'paint.brown', 5); crown('tree_green_b', 7, 5.6, ['paint.leafg', 'paint.leafg', 'paint.dkgreen'], 'paint.brown', 6); crown('willow', 7.2, 6.4, ['paint.leafg', 'paint.moss', 'paint.leafg!', 'paint.moss!'], 'paint.brown', 7, 'willow')
     b = Part(); [b.box((0, -.2 + i * .16, .42), (1.6, .13, .04), 'wood.honey', .008) for i in range(4)]; [b.box((0, .27 + i * .02, .55 + i * .13), (1.6, .03, .10), 'wood.honey', .008) for i in range(2)]; [b.box((s * .62, .0, 0), (.06, .5, .42), 'paint.char', .01) for s in (-1, 1)]; [b.box((s * .62, .27, .4), (.05, .04, .4), 'paint.char', .01) for s in (-1, 1)]; D['bench_wood'] = b
     D['bench_stone'] = Part().box((0, 0, .33), (1.8, .5, .12), 'stone.slab', .02).box((-.6, 0, 0), (.3, .4, .33), 'stone.plain', .02).box((.6, 0, 0), (.3, .4, .33), 'stone.plain', .02)
     l = Part().cyl((0, 0, 0), .13, .3, 'paint.navy', 10).tube([(0, 0, .3), (0, 0, 3.2)], .045, 'paint.navy', 8).cyl((0, 0, 3.2), .17, .06, 'paint.navy', 10).cyl((0, 0, 3.26), .13, .34, 'lamp.lwarm', 8, r2=.17).cyl((0, 0, 3.6), .24, .12, 'paint.navy', 8, r2=.05).ball((0, 0, 3.75), .05, 'paint.navy', 6, 4); D['lamp_retro'] = l
@@ -186,7 +209,7 @@ def proxies():
 def instance(name, part, coll):
     """占位件和背景：不走 AO，直接给白色顶点色。"""
     import bake
-    d = bake.flat(part); d['R'] = np.where(d['R'] < 0, 1., d['R']); return bake.mesh(name, d, np.ones(len(d['P']), bool), coll)
+    d = bake.flat(part); z = d['P'][..., 2]; t = (z - z.min()) / max(1e-6, np.ptp(z)); d['R'] = np.where(d['R'] < 0, .84 + .16 * np.clip(t * 1.5, 0, 1) if name.startswith('PX_') else 1., d['R']); return bake.mesh(name, d, np.ones(len(d['P']), bool), coll)
 
 
 def backdrop(coll, layout):
@@ -213,7 +236,10 @@ def backdrop(coll, layout):
     for it in layout['props']:
         n = it['id']
         if n not in D: D[n] = Part().box((0, 0, 0), (.6, .6, .8), 'paint.mgray', .03)
-        if n not in px: px[n] = instance('PX_' + n, D[n], coll); px[n].hide_render = True
+        if n not in px:
+            px[n] = instance('PX_' + n, D[n], coll); px[n].hide_render = True; fam = next((k for k in CROWN if n.startswith(k)), None)
+            if fam:
+                me = px[n].data; me.materials[me.materials.find('M_rv_paint')] = bpy.data.materials.get('PX_' + fam) or bpy.data.materials.new('PX_' + fam)
         q = bpy.data.objects.new('px', px[n].data); q.location = (it['pos'][0], it['pos'][2], it['pos'][1]); q.rotation_euler = (0, 0, PI - rad(it['yaw'])); q.scale = (it['scale'],) * 3; coll.objects.link(q)
     ppl = ['person_a', 'person_b', 'person_c', 'person_d']
     for i, it in enumerate(layout['stands']):
@@ -233,6 +259,8 @@ def raw_attr(lamps):
         me = o.data; done.add(me.name); n = len(me.loops)
         if 'Raw' not in me.attributes:
             c = np.zeros(n * 4, np.float32); me.color_attributes['Col'].data.foreach_get('color_srgb', c); a = me.attributes.new('Raw', 'FLOAT_VECTOR', 'CORNER'); a.data.foreach_set('vector', c.reshape(-1, 4)[:, :3].ravel())
+        if 'Leaf' not in me.attributes:
+            mi = np.zeros(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi); lf = np.array([m is not None and m.name.endswith('_leaf') for m in me.materials] or [False], np.float32); me.attributes.new('Leaf', 'FLOAT', 'FACE').data.foreach_set('value', lf[np.minimum(mi, len(lf) - 1)])
         if lamps is None: continue
         v = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); M = np.array(o.matrix_world); v = v @ M[:3, :3].T + M[:3, 3]
         li = np.zeros(n, np.int32); me.loops.foreach_get('vertex_index', li); N = np.zeros(n * 3, np.float32); me.corner_normals.foreach_get('vector', N); N = N.reshape(-1, 3) @ M[:3, :3].T; p = v[li]; L = np.zeros((n, 3), np.float32)
@@ -260,7 +288,10 @@ def render(names, out, layout, mats, tex, scale=1., samples=12, white=False, tag
     for nm in sorted(names, key=lambda n: VIEWS[n][3]):
         cam, to, fov, mode, _ = VIEWS[nm]
         if state != mode:
-            raw_attr(lamps if mode == 'night' else None)
+            raw_attr(None)
+            if mode == 'night': nightmap(lamps)
+            for n, h in CROWN.items():
+                if 'PX_' + n in bpy.data.materials: toon(bpy.data.materials['PX_' + n], dict(mats['M_rv_paint'], shade=h), mode, tex, white)
             for m in bpy.data.materials:
                 if m.name in mats: toon(m, mats[m.name], mode, tex, white)
             f = Path(out) / f'.sky_{mode}.png'; sky(mode).save(f); w = sc.world or bpy.data.worlds.new('W'); sc.world = w; w.use_nodes = True; g = G(w.node_tree); im = bpy.data.images.load(str(f), check_existing=False); im.colorspace_settings.name = 'Non-Color'; e = g.n('ShaderNodeTexEnvironment', image=im); b = g.n('ShaderNodeBackground'); g.link(e.outputs[0], b.inputs[0]); g.link(b.outputs[0], g.n('ShaderNodeOutputWorld').inputs[0]); state = mode

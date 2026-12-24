@@ -17,11 +17,11 @@ class World:
 
     def __init__(s):
         s.main, s.soft, s.col, s.mov, s.count = Part(), Part(), Part(), {}, {}      # soft：不参与遮蔽的小件（路缘、草、花瓣）
-        s.guard = []            # 只在自查里用：挡路的公共道具
+        s.tags = []             # (是否软件, 到第几段为止, 标签)，体检时用来指回模块
 
     def add(s, part, x=0., y=0., z=0., yaw=None, k=1., tag='其他', soft=False):
         p = part if (x, y, z, yaw, k) == (0., 0., 0., None, 1.) else part.at(x, y, z, yaw, k)
-        (s.soft if soft else s.main).add(p); s.count[tag] = s.count.get(tag, 0) + p.tris(); return p
+        q = s.soft if soft else s.main; q.add(p); s.count[tag] = s.count.get(tag, 0) + p.tris(); s.tags.append((soft, len(q.b), tag)); return p
 
     def move(s, name, part, x, y, z, yaw=None):
         """活动件：几何留在自己的坐标里，原点就是转轴。"""
@@ -84,17 +84,23 @@ def coping(P, pts, w, h, closed=False, mat='stone.cope', c=.022, ext=0., under=T
     return P.sweep(p, f, mat, closed=closed, mats=[mat if under else None, mat, e, mat, e, mat])
 
 
-def stairs(P, W, o, f, width, risers, rise, tread, land=0., nx=3, top=.3, tm='stone.slab', rm='stone.riser', nos=.018, ramp=True, cw=None):
+def stairs(P, W, o, f, width, risers, rise, tread, land=0., nx=3, top=.3, tm='stone.slab', rm='stone.riser', nos=.018, ramp=True, cw=None, art=None):
     """往上走的台阶。o 是第一级踢面底边中点，f 是上行方向。返回 (顶端的 s, z)。"""
     o = A(o, float); f = norm(A([f[0], f[1], 0.])); z = A([0, 0, 1.]); r = np.cross(f, z); u = np.linspace(-width / 2, width / 2, nx + 1)
     pt = lambda a, s, h: o + r * a + f * s + z * h
-    s = h = 0.; T, R, E, st = [], [], [], []
+    s = h = 0.; T, R, E, st, done = [], [], [], [], []
     for i, n in enumerate(risers):
         s0, h0 = s, h
         for j in range(n):
             last = j == n - 1; dp = tread if not last else (top if i == len(risers) - 1 else land)
+            if art is not None:          # 踢面上的像素画：同色的连成一条
+                row = art[len(done)]; w = width / len(row); k = 0; done.append(1)
+                while k < len(row):
+                    e = k
+                    while e < len(row) and row[e] == row[k]: e += 1
+                    a, b = -width / 2 + k * w, -width / 2 + e * w; P.quads(row[k], [[pt(a, s, h), pt(b, s, h), pt(b, s, h + rise - nos), pt(a, s, h + rise - nos)]], r=1.); k = e
             for a, b in zip(u[:-1], u[1:]):
-                R.append([pt(a, s, h), pt(b, s, h), pt(b, s, h + rise - nos), pt(a, s, h + rise - nos)])
+                if art is None: R.append([pt(a, s, h), pt(b, s, h), pt(b, s, h + rise - nos), pt(a, s, h + rise - nos)])
                 E.append([pt(a, s, h + rise - nos), pt(b, s, h + rise - nos), pt(b, s + nos, h + rise), pt(a, s + nos, h + rise)])
                 T.append([pt(a, s + nos, h + rise), pt(b, s + nos, h + rise), pt(b, s + dp, h + rise), pt(a, s + dp, h + rise)])
                 st.append([[a, 0], [b, 0], [b, dp], [a, dp]])
@@ -102,8 +108,9 @@ def stairs(P, W, o, f, width, risers, rise, tread, land=0., nx=3, top=.3, tm='st
         if ramp and W is not None:
             w = (cw or width) / 2; a, b = s0 - tread / 2, s - dp + tread / 2
             W.cquad(pt(-w, a, h0), pt(w, a, h0), pt(w, b, h), pt(-w, b, h))
-            if i < len(risers) - 1: W.cquad(pt(-w, b, h), pt(w, b, h), pt(w, s - tread / 2, h), pt(-w, s - tread / 2, h))
-    P.quads(rm, R, r=-.94 if W is None else .86); P.quads(rm.split('.')[0] + '.edge' if '.' in rm and not rm.startswith('paint') else rm + '!', E, r=1.); P.quads(tm, T, ST=A(st) + A([0, .03]), r=.97)     # 台阶用固定明暗，免得整片发灰
+            e = s - tread / 2 if i < len(risers) - 1 else s + .06; W.cquad(pt(-w, b, h), pt(w, b, h), pt(w, e, h), pt(-w, e, h))        # 歇脚平台和顶端平台
+    if R: P.quads(rm, R, r=-.94 if W is None else .86)
+    P.quads(rm.split('.')[0] + '.edge' if '.' in rm and not rm.startswith('paint') else rm + '!', E, r=1.); P.quads(tm, T, ST=A(st) + A([0, .03]), r=.97)     # 台阶用固定明暗，免得整片发灰
     return s, h
 
 
@@ -124,7 +131,7 @@ def railing(P, pts, h=1.05, post=2., style='plain', mat='paint.white', top='wood
         if (i == 0 and not ends[0]) or (i == n and not ends[1]): continue
         d = along(p, min(u[i] + .05, L)) - along(p, max(u[i] - .05, 0)); a = math.atan2(d[1], d[0])
         from kit import rz
-        P.box(c, (.07, .07, h - .035), mat, .012, R=rz(a), skip='b' if not cap else 'bt')
+        P.box(c, (.064, .064, h - .008), mat, .012, R=rz(a), skip='b' if not cap else 'bt')
         P.box(c, (.13, .13, .03), mat, 0, R=rz(a), skip='b')
     lift = lambda z: p + up * z
     P.tube(lift(h), .034, top, seg, caps=True)
@@ -169,7 +176,7 @@ def holes(x, y):
     ay = np.abs(y); r = np.hypot(x - BC[0], y - BC[1]); rt, at = pl.theatre_polar(x, y)
     h = (ay > 13.66) & (ay < 14.0) & (x > 14.2) & (x < 34.0)
     h |= (ay > 9.35) & (ay < 13.66) & (x > SW['x0']) & (x < SW['x1']); h |= (ay > 9.35) & (ay < 9.69) & (x > 16.6) & (x < SW['x1'])
-    h |= (r > 8.3) & (r < 8.9) & (x < 29.0); h |= (x > 28.8) & (x < 29.2) & (ay > 8.3) & (ay < 9.5)
+    h |= (r > 8.3) & (r < 8.9) & (x < 29.0); h |= (x > 28.8) & (x < 29.2) & (ay > 8.5) & (ay < 9.5)
     h |= (x > 47.7) & (x < 65.1) & (ay < 9.62)
     h |= (rt > TH['r0']) & (rt < pl.THE_OUT) & (np.abs(at) < TH['half'])
     for sg in (1, -1):
@@ -184,16 +191,16 @@ def hole_lines():
     L = []
     for s in (1, -1):
         f = lambda x0, x1, a, b: rect(x0, x1, min(s * a, s * b), max(s * a, s * b))
-        L += [f(14.2, 34.0, 13.66, 14.0), f(SW['x0'], SW['x1'], 9.35, 13.66), f(16.6, SW['x0'], 9.35, 9.69), f(28.8, 29.2, 8.3, 9.5), f(51.5, 85.4, 61.3, 61.7), f(67.0, 70.6, 56.2, 61.3)]
+        L += [f(14.2, 34.0, 13.66, 14.0), f(SW['x0'], SW['x1'], 9.35, 13.66), f(16.6, SW['x0'], 9.35, 9.69), f(28.8, 29.2, 8.5, 9.5), f(51.5, 85.4, 61.3, 61.7), f(67.0, 70.6, 56.2, 61.3)]
         d, n = wing(s); p = [TC + d * a + n * b for a, b in ((5.2, 0), (R17, 0), (R17, .45), (5.2, .45))]; L.append((A(p), True))
     L += [(arc(r, PI / 2, 1.5 * PI, 40, BC), False) for r in (8.3, 8.9)]
     h = TH['half']; L += [(arc(r, -h, h, n, TC), False) for r, n in ((TH['r0'], 26), (pl.THE_OUT, 40), (pl.THE_OUT + 1.4, 40))]
     B, M = pl.BASIN, pl.MOUTH
-    L += [rect(47.7, 65.1, -9.62, 9.62), rect(B['x0'], B['x1'], B['y0'], B['y1']), rect(B['x1'], 85.4, *M), rect(84.05, 85.4, -5, 5), (arc(3.05, 0, TAU, 28, pl.LIGHT)[:-1], True)]
+    L += [rect(47.7, 65.1, -9.62, 9.62), rect(47.0, 47.7, -9.62, 9.62), rect(B['x0'], B['x1'], B['y0'], B['y1']), rect(B['x1'], 85.4, *M), rect(84.05, 85.4, -5, 5), (arc(3.05, 0, TAU, 28, pl.LIGHT)[:-1], True)]
     return L
 
 
-DASH = [(y - .8, y + .8) for y in np.arange(-70.4, 71, 3.2)]
+DASH = [(-72.99, -13.9), (-13.9, 13.9), (13.9, 72.99)]      # 步道和自行车道之间一道连续的白线
 BIKES = [(38.5, y, 1.1, 2.2, 'bike') for y in (-52, -20.5, 19.5, 51)] + [(38.5, y, 1.1, 1.9, 'slow') for y in (-61.0, 60.0)]
 BANDS_TOP = [(29.4, 37.4, y) for y in (-9.35, 9.35)] + [(42.6, 46.9, y) for y in (-9.35, -4.7, 4.7, 9.35)]
 BANDS_LOW = [(66.4, 83.9, y) for y in (-9, -4.8, 4.8, 9)]
@@ -211,6 +218,7 @@ def playground_mark(x, y):
 
 
 PLAY_SPOTS = [(-31.2, -23.4, 4.5, 'play.pink'), (-46.4, -26.2, 5.2, 'play.lemon'), (-38.2, -33.4, 2.5, 'play.rose'), (-26.6, -31.6, 1.4, 'play.sky')]
+FIT_SPOTS = [(-57.0, -53.4, 1.55, 'play.mint'), (-52.6, -53.2, 1.6, 'play.pink'), (-47.4, -53.4, 1.75, 'play.lemon'), (-57.0, -58.0, 1.5, 'play.lemon'), (-52.4, -58.2, 1.6, 'play.mint'), (-47.2, -58.0, 1.8, 'play.pink')]      # 健身器材脚下的色块
 HOP = (-37.0, -21.2)
 
 
@@ -218,7 +226,7 @@ def play_lines():
     X = np.linspace(-17, 17, 60); L = []
     for f in (lambda t: 3.6 + 2.6 * np.sin(t * .34 + .6), lambda t: 3.0 + 2.6 * np.sin(t * .34 + .6), lambda t: -4.6 + 1.9 * np.sin(t * .42 + 2.1), lambda t: -4.05 + 1.9 * np.sin(t * .42 + 2.1)):
         P = np.stack([X - 39, f(X) - 26.5], 1); P = P[pl.play(P[:, 0], P[:, 1]) < .3]; L.append((P, False))
-    for cx, cy, r, _ in PLAY_SPOTS: L += [(arc(q, 0, TAU, 28, (cx, cy))[:-1], True) for q in (r, r - .28)]
+    for cx, cy, r, _ in PLAY_SPOTS + FIT_SPOTS: L += [(arc(q, 0, TAU, 28, (cx, cy))[:-1], True) for q in (r, r - .28)]
     return L
 
 
@@ -242,9 +250,10 @@ def classify(x, y):
     rt, at = pl.theatre_polar(x, y); c[(rt > pl.THE_OUT) & (rt < pl.THE_OUT + 1.4) & (np.abs(at) < TH['half'])] = 'brick'
     c[(np.abs(x - HOP[0]) < .75) & (np.abs(y - HOP[1]) < 2.25)] = 'print.hop'
     g = pl.fitness(x, y); c[g < 0] = 'play.white'; c[g < -.3] = 'play.steel'; c[g < -.55] = 'play.pale'
+    for cx, cy, r, col in FIT_SPOTS: q = np.hypot(x - cx, y - cy); c[q < r] = 'play.white'; c[q < r - .28] = col
     c[(fpo < -.55)] = 'sand'; c[(fl < -.45) & (x > 60) & (ay < 61)] = 'sand'; c[(fi < .8) & (x > 60)] = 'sand'
     c[(fi < -.75) & (x > 60)] = 'grass'
-    c[holes(x, y)] = ''; c[(x < pl.X_W) | (x > pl.X_EDGE) | (ay > pl.YB)] = ''
+    c[(x > 46.9) & (x < 47.7) & (ay < 9.62)] = 'brick'; c[holes(x, y)] = ''; c[(x < pl.X_W) | (x > pl.X_EDGE) | (ay > pl.YB)] = ''
     return c
 
 
@@ -316,7 +325,7 @@ def build(W):
     for idx, closed in boundary(F, hard):
         P = V3[idx]; c2 = P[:, :2]
         if len(P) < 2: continue
-        bad = holes_near(c2) | (np.abs(c2[:, 1]) > pl.YB - .02) | (c2[:, 0] < pl.X_W + .02) | (c2[:, 0] > pl.X_EDGE - .02)
+        bad = holes_near(c2) | (pl.polyline(c2[:, 0], c2[:, 1], A(pl.BOARDWALK))[0] < 1.22) | (np.abs(c2[:, 1]) > pl.YB - .02) | (c2[:, 0] < pl.X_W + .02) | (c2[:, 0] > pl.X_EDGE - .02)
         run, runs = [], []
         for i in range(len(P)):
             if bad[i]:
@@ -354,7 +363,7 @@ def greenery(W):
     def free(xy, m=.12):
         x, y = xy[:, 0], xy[:, 1]; f = np.minimum(np.minimum(pl.paths(x, y), pl.play(x, y)), pl.fitness(x, y)); e = holes(x, y); rt, at = pl.theatre_polar(x, y); f = np.where((np.abs(at) < TH['half'] + .05) & (rt < pl.THE_OUT + 1.6), -1, f)
         for dx, dy in ((.35, 0), (-.35, 0), (0, .35), (0, -.35)): e |= holes(x + dx, y + dy)
-        w = (pl.pond(x, y) > .1) & ((pl.lagoon(x, y) > .1) | (x < 60)); return (f > m) & ~e & w & (np.abs(y) < 72.2) & (x > -72.2) & (x < 85)
+        w = (pl.pond(x, y) > .1) & ((pl.lagoon(x, y) > .1) | (x < 60)); return (f > m) & ~e & w & (np.abs(y) < 72.2) & (x > -72.2) & (x < 85) & ~((x > 46.8) & (x < 48) & (np.abs(y) < 9.8))
     edge = []
     for p, closed in W.kerbs:
         q = np.vstack([p, p[:1]]) if closed else p; L = length(q); n = int(L / 1.5)
@@ -409,7 +418,6 @@ def fence(W, F, xs, ys, level, gap, zt, zb, tol=.12, t=.08):
 def collision(W):
     """同一个高程函数，只留主要折线。"""
     L = [(simplify(P, .06, c), c) for P, c in hole_lines()]
-    keep = lambda P: P
     xs = np.arange(-74, 86.6, .5); ys = np.arange(-74, 74.1, .5); X, Y = np.meshgrid(xs, ys)
     for F, v, t in ((pl.pond(X, Y), 0, .12), (np.where((X > 60) & (np.abs(Y) < 61), pl.lagoon(X, Y), 9), 0, .12), (np.where((X > 60) & (np.abs(Y) < 61), pl.islet(X, Y), 9), .5, .1), (np.where((X > 60) & (np.abs(Y) < 61), pl.islet(X, Y), 9), -.7, .1),
                     (np.where((X > 45) & (np.abs(Y) < 61), pl.polyline(X, Y, pl.RAMPS)[0], 9), 1.3, .1), (np.where((X > 6) & (X < 38), pl.polyline(X, Y, pl.PATHN)[0], 9), 1.3, .1)):
@@ -418,7 +426,28 @@ def collision(W):
     U = [(x, y) for x in (15.8, 18, 22, 26, 29.5, 31.6, 33.2, 40, 48.6, 50.4, 54, 58, 62, 64.4, 66.2) for y in list(np.arange(-70, -44, 4.2)) + list(np.arange(-40, 41, 8)) + list(np.arange(45, 71, 4.2))]
     U += [(x, y) for x in np.arange(-68, 13, 5.5) for y in np.arange(-69, 70, 5.5)] + [(TC[0] + r * math.cos(a), TC[1] + r * math.sin(a)) for r in (15, 17.6) for a in np.linspace(-1.35, 1.35, 13)]
     U = A(U, float); near = cKDTree(np.concatenate([resample(P, .5, c) for P, c in L])); U = U[near.query(U)[0] > 1.0]
-    V, F = cdt(L, U); c = V[F].mean(1); x, y = c[:, 0], c[:, 1]
-    ok = ~holes(x, y) & (x > pl.X_W) & (x < pl.X_EDGE) & (np.abs(y) < pl.YB) & (pl.pond(x, y) > 0) & ((pl.lagoon(x, y) > 0) | (x < 60) | (pl.islet(x, y) < .5))
+    def split(P, closed, tol=.03):
+        """长边上高程不是直线的地方加点（两侧都看）。"""
+        Q = np.vstack([P, P[:1]]) if closed else P; out = [Q[0]]
+        for a, b in zip(Q[:-1], Q[1:]):
+            n = max(1, int(np.linalg.norm(b - a) / .4)); t = np.linspace(0, 1, n + 1); d = norm(A([*(b - a), 0]))[:2]; keep = {0, n}
+            for s in (-.03, .03):
+                q = a + (b - a) * t[:, None] + A([-d[1], d[0]]) * s; z = pl.height(q[:, 0], q[:, 1]); st = [(0, n)]
+                while st:
+                    i, j = st.pop()
+                    if j - i < 3: continue
+                    e = np.abs(z[i + 1:j] - np.interp(t[i + 1:j], [t[i], t[j]], [z[i], z[j]])); k = int(e.argmax())
+                    if e[k] > tol: k += i + 1; keep.add(k); st += [(i, k), (k, j)]
+            out += [a + (b - a) * t[i] for i in sorted(keep)[1:]]
+        return A(out[:-1] if closed else out)
+    L = [(split(P, c), c) for P, c in L]
+    for _ in range(4):          # 重心处误差大的三角形里再插点
+        V, F = cdt(L, U); c = V[F].mean(1); x, y = c[:, 0], c[:, 1]
+        ok = ~holes(x, y) & (x > pl.X_W) & (x < pl.X_EDGE) & (np.abs(y) < pl.YB) & (pl.pond(x, y) > 0) & ((pl.lagoon(x, y) > 0) | (x < 60) | (pl.islet(x, y) < .5))
+        e = np.abs(pl.height(V[:, 0], V[:, 1])[F].mean(1) - pl.height(x, y)) * ok; bad = e > .07
+        if not bad.any(): break
+        U = np.concatenate([U, c[bad]])
+    xs = np.arange(68, 85.2, .25); ys = np.arange(-55, -18, .25); X, Y = np.meshgrid(xs, ys); st = lambda x, y: (np.abs(y - pl.STONES_Y) < .95) & (x < 78.5)      # 芦苇塘和小滩的水边：跳桥两头留口
+    fence(W, np.minimum(pl.lagoon(X, Y), 84.9 - X), xs, ys, .12, st, -1.1, -2.7, .14); fence(W, pl.islet(X, Y), xs, ys, .30, st, -1.4, -3.3, .12)
     F = F[ok]; V3 = np.c_[V, pl.height(V[:, 0], V[:, 1])]; P = V3[F]; W.col.emit('paint.white', P, norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])))
     return len(F)

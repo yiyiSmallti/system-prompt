@@ -16,14 +16,41 @@ def quad_grid(P, mat, x0, x1, y0, y1, z, step=4.):
 
 
 # ---------------------------------------------------------------- 临河大台阶
+def stair_art(n=40, m=42):
+    """中间台阶踢面上的像素画：鲸鱼跃出潜川。返回 m 行（从下往上）n 列的色名。
+    站在平台上往上看，竖向会被两个歇脚平台压扁，所以画得比正常高三成；下面几级离人近、显得大，水面压低一些。"""
+    from PIL import Image, ImageDraw
+    K = 8; C = ['paint.sky', 'paint.white', 'paint.navy', 'paint.blue', 'paint.teal', 'paint.lpink', 'paint.pink', 'paint.lemon', 'paint.ink']; q = lambda x, y: (x * K, (m - y) * K)
+
+    def lay(draw):
+        i = Image.new('L', (n * K, m * K)); draw(ImageDraw.Draw(i)); return (np.array(i)[K // 2::K, K // 2::K] > 0)[::-1]
+    wave = lambda y0, a, w, p: lay(lambda d: d.polygon([q(-1, -1)] + [q(x, y0 + a * math.sin(x * w + p)) for x in np.arange(-1, n + 2, .5)] + [q(n + 1, -1)], fill=255))
+    c, s = math.cos(rad(40)), math.sin(rad(40)); cx, cy = 22.0, 19.5; el = lambda a, b, ox=0, oy=0: [q(cx + (a * math.cos(t) + ox) * c - (b * math.sin(t) + oy) * s, cy + ((a * math.cos(t) + ox) * s + (b * math.sin(t) + oy) * c) * 1.25) for t in np.linspace(0, TAU, 60)]
+    px = np.zeros((m, n), int); g = np.random.default_rng(12); px[lay(lambda d: d.ellipse([*q(2.6, 41.0), *q(12.4, 29.2)], fill=255))] = 7
+    for _ in range(70):              # 花瓣
+        y, x = int(g.integers(14, m)), int(g.integers(0, n))
+        if px[y, x] == 0: px[y, x] = 5 + int(g.random() < .55)
+    body = lay(lambda d: d.polygon(el(15.6, 8.2), fill=255)); belly = lay(lambda d: d.polygon(el(15.0, 6.6, 1.2, -5.2), fill=255)) & body; px[body] = 2; px[belly] = 1
+    for k in (-3.6, -5.2): px[lay(lambda d: d.line([q(cx + u * c - k * s, cy + (u * s + k * c) * 1.25) for u in np.linspace(-7, 10.5, 9)], fill=255, width=5)) & belly] = 0
+    px[lay(lambda d: d.polygon([q(3.0, 10), q(4.4, 17.6), q(.2, 24.0), q(3.4, 25.0), q(5.8, 21.6), q(9.2, 25.4), q(12.0, 23.6), q(7.0, 17.0), q(7.8, 10)], fill=255))] = 2      # 尾鳍
+    ex, ey = 30, 29; px[ey:ey + 2, ex] = 1; px[ey, ex + 1] = 8
+    bx = 26; top = np.where(body[:, bx])[0].max()
+    for y, x in ((1, 0), (2, 0), (3, 0), (4, -1), (4, 1), (5, -2), (5, 2), (5, -1), (5, 1), (4, -3), (4, 3), (3, -3), (3, 3)):       # 喷水
+        if top + y < m: px[top + y, bx + x] = 1
+    px[lay(lambda d: d.polygon([q(20.5, 17.5), q(12.6, 11.0), q(16.0, 9.6), q(26.0, 13.4)], fill=255))] = 3                                   # 胸鳍
+    w1, w2, w3 = wave(11.2, 1.3, .44, .4), wave(7.0, 1.0, .50, 2.2), wave(3.2, .8, .46, 4.0); px[w1] = 4
+    edge = w1 & ~np.vstack([w1[1:], np.zeros((1, n), bool)]); px[edge] = 1; px[w2] = 3; px[w3] = 2
+    return [[C[v] for v in row] for row in px]
+
+
 def grand_steps(W):
     P = Part(); r = S['rise']; sx = lambda j: float(pl.step_x(j)); half, out = S['half'], S['outer']
-    stairs(P, W, (S['x1'], 0, PZ), (-1, 0), 2 * half, [15, 15, 12], r, S['tread'], S['land'], 5, sx(42) - 47.7)
+    stairs(P, W, (S['x1'], 0, PZ), (-1, 0), 2 * half + .044, [15, 15, 12], r, S['tread'], S['land'], 5, sx(42) - 47.7, art=stair_art())
     P.quads('stone.slab', [[(sx(1), a, PZ), (65.1, a, PZ), (65.1, b, PZ), (sx(1), b, PZ)] for a, b in zip(np.linspace(-out, out, 9)[:-1], np.linspace(-out, out, 9)[1:])]); W.cquad((sx(1) - .3, -out, PZ), (65.1, -out, PZ), (65.1, out, PZ), (sx(1) - .3, out, PZ))
     for s in (1, -1):
         for k in range(1, 15):
             xf = sx(3 * k - 2); xb = sx(3 * k + 1) if k < 14 else 47.7; zt = PZ + k * 3 * r; yc = s * (half + out) / 2; e = .05 if k < 14 else 0
-            P.box(((xf + xb - e) / 2, yc, zt - 3 * r), (xf - xb + e, out - half, 3 * r), 'stone.plain', .022, skip='bl' + ('k' if s > 0 else 'f'), top='stone.slab'); W.cbox(((xf + xb) / 2, yc, zt - 3 * r - .3), (xf - xb + .1, out - half, 3 * r + .3))
+            P.box(((xf + xb - e) / 2, yc, zt - 3 * r), (xf - xb + e, out - half, 3 * r), 'stone.cope', .022, skip='bl' + ('k' if s > 0 else 'f'), top='stone.slab', R=None); W.cbox(((xf + xb) / 2, yc, zt - 3 * r - .3), (xf - xb + .1, out - half, 3 * r + .3))
             if k in (2, 3, 7, 8, 12, 13):
                 for y0 in (4.05, 6.55) if k % 2 else (4.55, 7.05):
                     for i in range(3): P.box((xf - .13 - i * .155, s * (y0 + .9), zt), (.142, 1.8, .045), 'wood.honey', .012, skip='b')
@@ -52,7 +79,7 @@ def rope_fence(P, y0, y1, x=85.12, z=PZ + .1):
 
 
 def mooring(P, x, y, z=PZ + .1, k=1.):
-    q = Part(); q.lathe([(.20, 0), (.20, .05), (.12, .10), (.105, .34), (.175, .41), (.185, .47), (.15, .52), (.001, .54)], 'paint.char', 14, ang=35); q.lathe([(.113, .17), (.113, .26)], 'paint.yellow', 14)
+    q = Part(); q.lathe([(.20, 0), (.20, .05), (.12, .10), (.105, .34), (.175, .41), (.185, .47), (.15, .52), (.001, .54)], 'paint.char', 14, ang=35); q.lathe([(.116, .165), (.122, .17), (.119, .26), (.110, .265)], 'paint.yellow', 14)
     for i in range(3): t = np.arange(12) / 12 * TAU; q.tube(np.stack([(.135 + .008 * i) * np.cos(t), (.135 + .008 * i) * np.sin(t), np.full(12, .125 + .0 + i * .032)], 1), .017, 'paint.rope', 4, closed=True)
     P.add(q.at(x, y, z, None, k))
 
@@ -70,8 +97,8 @@ def shore(W):
     for s in (1, -1): q = [(85.40, s * 73, -3.40), (88, s * 73, -4.7), (85.40, s * 73, -4.7)]; P.emit('stone.plain', [q if s < 0 else q[::-1]], [(0, s, 0)])
     # 水边三级小台阶
     for i, x in enumerate((84.05, 84.5, 84.95)): z = PZ - .16 * (i + 1); P.box((x + .225 if i < 2 else x + .24, 0, z - .30), (.47 if i < 2 else .50, 10.0, .30), 'stone.plain', .018, skip='blfk', top='stone.slab')
-    P.quads('stone.riser', [[(84.05, 5, PZ), (84.05, -5, PZ), (84.05, -5, PZ - .17), (84.05, 5, PZ - .17)][::-1]]); [P.quads('stone.riser', [[(x, 5, z), (x, -5, z), (x, -5, z - .17), (x, 5, z - .17)][::-1]]) for x, z in ((84.5, PZ - .16), (84.95, PZ - .32))]
-    for s in (1, -1): q = [(84.03, s * 5, PZ), (85.45, s * 5, PZ), (85.45, s * 5, -3.4), (84.03, s * 5, -3.4)]; P.quads('stone.plain', [q if s > 0 else q[::-1]]); P.box((84.76, s * 5.16, PZ - .02), (1.5, .34, .14), 'stone.cope', .018, skip='b')
+    P.quads('stone.riser', [[(84.05, 5, PZ), (84.05, -5, PZ), (84.05, -5, PZ - .17), (84.05, 5, PZ - .17)]]); [P.quads('stone.riser', [[(x, 5, z), (x, -5, z), (x, -5, z - .17), (x, 5, z - .17)]]) for x, z in ((84.5, PZ - .16), (84.95, PZ - .32))]
+    for s in (1, -1): q = [(84.03, s * 5, PZ), (85.45, s * 5, PZ), (85.45, s * 5, -3.4), (84.03, s * 5, -3.4)]; P.quads('stone.plain', [q if s < 0 else q[::-1]]); P.box((84.76, s * 5.16, PZ - .02), (1.5, .34, .14), 'stone.cope', .018, skip='b')
     W.cquad((84.05, -5, PZ), (85.6, -5, -2.95), (85.6, 5, -2.95), (84.05, 5, PZ))
     # 护绳：钓鱼位、水阶、小桥留空
     for y0, y1 in ((-60.9, -16.4), (-12.6, -5.5), (5.5, 10.6), (14.4, 21.6), (31.8, 44.6), (48.4, 60.9)): rope_fence(P, y0, y1)
@@ -126,13 +153,13 @@ def boat(key, cols):
     """3.7 米长的小木船，船头朝 -Y，原点在水面。"""
     P = Part(); hull, band, trim = cols; n = 13; u = np.linspace(0, 1, n); L = 3.7
     b = .70 * np.interp(u, [0, .10, .35, .6, .82, .94, 1], [.62, .74, .97, 1., .74, .38, .03]); kz = np.interp(u, [0, .15, .6, .85, 1], [-.10, -.16, -.16, -.06, .20]); sh = np.interp(u, [0, .2, .55, .8, 1], [.42, .37, .34, .43, .60]); y = L / 2 - u * L
-    v = np.linspace(-1, 1, 11); prof = lambda t: np.sign(t) * np.abs(t) ** .55 if False else np.sin(t * PI / 2)
+    v = np.linspace(-1, 1, 11); prof = lambda t: np.sin(t * PI / 2)
     X = b[:, None] * prof(v)[None]; Z = kz[:, None] + (sh - kz)[:, None] * np.abs(v)[None] ** 2.2; G = np.stack([X, np.repeat(y[:, None], 11, 1), Z], -1)
-    lo, hi = np.abs(v) <= .81, None; P.grid(G[:, 1:10], hull, ang=60, flip=False); P.grid(G[:, :2], band, ang=60); P.grid(G[:, 9:], band, ang=60)
-    inn = G * A([.93, .985, 1]) + A([0, 0, .05]); inn[..., 2] = np.maximum(inn[..., 2], .045); P.grid(inn, 'wood.deck' if False else 'paint.tan', ang=60, flip=True)
-    P.poly(G[0], hull, flip=False); P.poly(inn[0] - A([0, .02, 0]), 'paint.tan', flip=True)
-    for s in (0, 10): q = G[:, s] + A([0, 0, .012]); P.tube(q, .034, trim, 6)
-    P.tube(np.stack([G[0, 0] + A([0, 0, .012]), A([0, L / 2, sh[0] + .03]), G[0, 10] + A([0, 0, .012])]), .036, trim, 6)
+    P.grid(G[:, 1:10], hull, ang=60, flip=True); P.grid(G[:, :2], band, ang=60, flip=True); P.grid(G[:, 9:], band, ang=60, flip=True)
+    inn = G * A([.93, .985, 1]) + A([0, 0, .05]); inn[..., 2] = np.maximum(inn[..., 2], .045); P.grid(inn, 'paint.tan', ang=60)
+    P.poly(G[0], hull, flip=True); P.poly(inn[0] - A([0, .02, 0]), 'paint.tan')
+    for s in (0, 10): q = G[:, s] + A([0, 0, .012]); P.tube(q, .034, trim, 6); e = np.stack([q + A([0, 0, .012]), inn[:, s] + A([0, 0, .004])], 1); P.grid(e, trim, ang=60, flip=s != 0)
+    P.box((0, L / 2 - .025, sh[0] + .012), (2 * b[0] + .03, .11, .05), trim, .015, mid=True)
     for yy, w in ((1.15, .98), (.18, 1.26), (-.78, 1.04)): P.box((0, yy, .20), (w, .27, .04), 'wood.honey', .01)
     for i in range(5): P.box((-.36 + i * .18, .15, .046), (.165, 2.3, .02), 'wood.deck', .004, skip='b')
     for s in (-1, 1): a, c = A([s * .28, 1.35, .30]), A([s * .40, -1.05, .30]); P.tube([a, c], .02, 'wood.honey', 6); P.box((c + A([s * .02, -.20, 0])), (.13, .46, .022), 'wood.honey', .008, mid=True); P.box((s * .69, .55, .37), (.05, .10, .08), 'paint.dbrass', .008)
@@ -145,12 +172,12 @@ def arch_bridge(W):
     """船湾出口上的小拱桥。"""
     P = Part(); xc, hw = 84.42, 1.12; Y0, Y1 = 21.7, 31.7; zf = lambda y: PZ + .02 + .98 * np.sin(np.clip((y - Y0) / (Y1 - Y0), 0, 1) * PI) ** 1.15; n = 44; Y = np.linspace(Y0, Y1, n + 1); Z = zf(Y)
     for i in range(n):
-        a, b = A([Y[i], Z[i]]), A([Y[i + 1], Z[i + 1]]); d = b - a; an = math.atan2(d[1], d[0]); c = (a + b) / 2; P.box((xc, c[0], c[1] - .0), (2 * hw, np.hypot(*d) - .012, .05), 'wood.deck', .010, R=rx(an), mid=True, skip='b')
+        a, b = A([Y[i], Z[i]]), A([Y[i + 1], Z[i + 1]]); d = b - a; an = math.atan2(d[1], d[0]); c = (a + b) / 2; P.box((xc, c[0], c[1] - .0), (2 * hw, np.hypot(*d) - .012, .05), 'wood.deck', .010, R=rx(an), mid=True)
     for s in (-1, 1):
-        q = np.stack([np.full(23, xc + s * (hw - .05)), Y[::2], Z[::2] - .02], 1); P.sweep(q, [(-.06, -.24), (.06, -.24), (.06, -.01), (-.06, -.01)], 'paint.white', mats=['paint.white', 'paint.white', None, 'paint.white']); r = np.stack([np.full(12, xc + s * (hw - .02)), Y[::4], Z[::4] + .02], 1); railing(P, r, 1.0, 1.9, 'wave', ends=(1, 1))
+        q = np.stack([np.full(23, xc + s * (hw - .05)), Y[::2], Z[::2] - .02], 1); P.sweep(q, [(-.06, -.24), (.06, -.24), (.06, -.01), (-.06, -.01)], 'paint.white'); r = np.stack([np.full(12, xc + s * (hw - .02)), Y[::4], Z[::4] + .02], 1); railing(P, r, 1.0, 1.9, 'wave', ends=(1, 1))
         for y in (Y0, Y1): bits.globe(P, (xc + s * (hw - .02), y, zf(y) + 1.03), .10)
         W.cwall(r[:, :2][::(1 if s < 0 else -1)], (r[:, 2] + 1.2)[::(1 if s < 0 else -1)], (r[:, 2] - .4)[::(1 if s < 0 else -1)], .1)
-        P.box((xc, (M0 - .55) if s < 0 else (M1 + .55), -3.6), (2.30, 1.1, 1.24), 'stone.ashlar', .02, skip='bt')
+        P.box((xc, (M0 - .50) if s < 0 else (M1 + .50), -3.6), (2.30, 1.1, 1.24), 'stone.ashlar', .02, skip='bt')
     q = np.stack([Y[::4], Z[::4] + .03], 1)
     for a, b in zip(q[:-1], q[1:]): W.cquad((xc - hw, a[0], a[1]), (xc + hw, a[0], a[1]), (xc + hw, b[0], b[1]), (xc - hw, b[0], b[1]))
     W.add(P, tag='小拱桥')
@@ -169,18 +196,18 @@ def fishing(W):
             P.box((0, 0, .41), (.42, .32, .04), 'paint.lemon', .018)
         # 鱼竿：竿架、竿、线、浮漂
         P.tube([(.36, -.42, 0), (.36, -.42, .46)], .014, 'paint.steel', 5); P.tube([(.31, -.42, .54), (.33, -.42, .47), (.36, -.42, .455), (.39, -.42, .47), (.41, -.42, .54)], .010, 'paint.steel', 5)
-        t = np.linspace(0, 1, 8); rod = np.stack([np.full(8, .36), .22 - 3.5 * t, .24 + 1.42 * t - .22 * t ** 3], 1); P.tube(rod, .017 - .0135 * t, 'paint.char', 5); P.tube(rod[:2], .021, 'paint.coral', 6); P.cyl((.36, -.06, .30), .045, .05, 'paint.brass', 8, R=ry(PI / 2))
+        t = np.linspace(0, 1, 8); rod = np.stack([np.full(8, .36), .22 - 3.5 * t, .222 + 1.42 * t - .22 * t ** 3], 1); P.tube(rod, .017 - .0135 * t, 'paint.char', 5); P.tube(rod[:2], .021, 'paint.coral', 6); P.cyl((.36, -.06, .285), .045, .05, 'paint.brass', 8, R=ry(PI / 2))
         e = rod[-1]; P.tube([e, (e[0], e[1] - .10, -.70)], .004, 'paint.white', 3, caps=False); P.ball((e[0], e[1] - .10, -.68), .045, 'paint.coral', 8, 5); P.cyl((e[0], e[1] - .10, -.62), .010, .12, 'paint.white', 5, bev=0)
         # 水桶、饵盒
         P.lathe([(.12, 0), (.155, .28), (.165, .29), (.165, .31), (.145, .31), (.135, .20)], 'paint.teal' if k else 'paint.lemon', 12, (-.52, -.08, 0), ang=30, bot=True); P.fan(arc(.137, 0, TAU, 12, (-.52, -.08), .205)[:-1], 'paint.aqua'); P.tube([(-.52 + .155 * math.cos(a), -.08, .29 + .13 * math.sin(a)) for a in np.linspace(0, PI, 7)], .007, 'paint.lgray', 4)
         P.box((-.44, .40, 0), (.40, .24, .17), 'paint.coral' if k else 'paint.navy', .02); P.box((-.44, .40, .17), (.41, .25, .05), 'paint.white', .015); P.tube([(-.54, .40, .22), (-.53, .40, .28), (-.35, .40, .28), (-.34, .40, .22)], .010, 'paint.navy', 4)
         if k == 1:           # 一把大伞
-            P.cyl((-.1, .52, 0), .03, 2.15, 'paint.white', 8, bev=0); n = 8
+            P.cyl((-.1, .52, 0), .03, 2.35, 'paint.white', 8, bev=0); n = 8
             for i in range(n):
                 a0, a1 = i * TAU / n, (i + 1) * TAU / n; c = A([-.1, .52, 2.36]); m = 'paint.sky' if i % 2 else 'paint.white'; r = [A([-.1 + 1.12 * math.cos(a), .52 + 1.12 * math.sin(a), 1.98]) for a in (a0, a1)]; h = [A([-.1 + .6 * math.cos(a), .52 + .6 * math.sin(a), 2.24]) for a in (a0, a1)]
-                P.quads(m, [[r[0], r[1], h[1], h[0]]]); P.emit(m, [[h[0], h[1], c]], [norm(np.cross(h[1] - h[0], c - h[0]))]); P.quads(m, [[h[0], h[1], r[1], r[0]]]); P.quads(m + '!', [[r[0] - A([0, 0, .12]), r[1] - A([0, 0, .12]), r[1], r[0]], [r[1] - A([0, 0, .12]), r[0] - A([0, 0, .12]), r[0], r[1]]], g=.25)
+                P.quads(m, [[r[0], r[1], h[1], h[0]]]); nn = norm(np.cross(h[1] - h[0], c - h[0])); P.emit(m, [[h[0], h[1], c]], [nn]); P.emit(m, [[h[1], h[0], c]], [-nn]); P.quads(m, [[h[0], h[1], r[1], r[0]]]); P.quads(m + '!', [[r[0] - A([0, 0, .12]), r[1] - A([0, 0, .12]), r[1], r[0]], [r[1] - A([0, 0, .12]), r[0] - A([0, 0, .12]), r[0], r[1]]], g=.25)
             P.ball((-.1, .52, 2.38), .04, 'paint.navy', 6, 4)
-        W.add(P, x, y, PZ + .0, 90, tag='钓鱼位'); W.cbox((x - .45, y - .5 if False else y - .52, PZ), (.7, .4, .4)); W.cbox((x + .1, y, PZ), (.5, .55, .45))
+        W.add(P, x, y, PZ + .0, 90, tag='钓鱼位'); W.cbox((x - .45, y - .5 if False else y - .52, PZ), (.7, .4, .4)); W.cbox((x + .1, y, PZ), (.5, .55, (.42, .415, .45)[k]))
 
 
 # ---------------------------------------------------------------- 芦苇塘
@@ -191,7 +218,7 @@ def lagoon(W):
     P = Part(); quad_grid(P, 'water', 70.2, 84.0, -52.6, -20.6, WZ, 5.); g = np.random.default_rng(9)
     for i, (x, dy) in enumerate(STONES):
         r = .40 + .03 * (i % 2); a = np.sort(np.arange(9) / 9 * TAU + g.uniform(-.12, .12, 9)); q = np.stack([r * np.cos(a), r * np.sin(a)], 1) * g.uniform(.93, 1.05, 9)[:, None]
-        P.prism(q, 1.22, 'stone.slab', .035, side='stone.plain', t=(x, YS + dy, -3.85), bot=False, ang=50); P.prism(q * 1.02, .10, 'paint.moss', 0, t=(x, YS + dy, -3.04), bot=False, top=False, ang=50)
+        P.prism(q, 1.22, 'stone.slab', .035, side='stone.plain', t=(x, YS + dy, -3.85), bot=False, ang=50); P.prism(q * 1.02, .10, 'paint.moss', 0, t=(x, YS + dy, -3.04), bot=False, ang=50)
     # 芦苇：岸边浅水里一丛一丛
     c = np.stack([g.uniform(70, 84.4, 2600), g.uniform(-53, -20.5, 2600)], 1); x, y = c.T; fl, fi = pl.lagoon(x, y), pl.islet(x, y); clump = np.sin(x * 1.1 + 2 * np.sin(y * .5)) + np.sin(y * .83 + x * .3) + .25
     ok = (((fl < .1) & (fl > -1.35)) | ((fi > -.35) & (fi < 1.15))) & ((np.abs(y - YS) > 1.35) | (x > 77.2)) & (clump > g.uniform(-.6, 1.0, len(x))) & (x < 82.4); ok &= ~((np.abs(y - YS - .2) < .9) & (x > 77) & (x < 80.6)); c = c[ok]; keep = []
@@ -199,11 +226,11 @@ def lagoon(W):
         if all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > .30 for q in keep[-160:]): keep.append(p)
     c = A(keep)[:215]; z = pl.height(c[:, 0], c[:, 1])
     for i, (p, zz) in enumerate(zip(c, z)):
-        k = ('reed1', 'reed2', 'cattail', 'reed2', 'reed1')[i % 5]; s = g.uniform(.74, 1.12); w, h = dict(reed1=(.70, 2.28), reed2=(.70, 2.28), cattail=(.56, 2.05))[k]; P.card('leaf.' + k, (p[0], p[1], max(zz, -3.45) - .04), w * s, h * s, yaw=g.uniform(0, PI), cross=2, sway=.8, rows=2, bend=g.uniform(-.06, .06), r=(.62, 1.))
+        k = ('reed1', 'reed2', 'cattail', 'reed2', 'reed1')[i % 5]; s = g.uniform(.74, 1.12); w, h = dict(reed1=(.70, 2.28), reed2=(.70, 2.28), cattail=(.56, 2.05))[k]; P.card('leaf.' + k, (p[0], p[1], max(zz, -3.45) - .04), w * s, h * s, yaw=g.uniform(0, PI), cross=2, sway=.8, rows=3, bend=g.uniform(-.03, .03), r=(.70, 1.))
     # 浮萍荷叶几片，漂流瓶藏在芦苇后
     for i in range(16): a = g.uniform(0, TAU); px, py = 77 + g.uniform(-4.4, 4.6), -44 + g.uniform(-5, 4); (pl.lagoon(A([px]), A([py]))[0] < -1.3) and P.rect('leaf.lotus', [(px + .42 * math.cos(a + b), py + .42 * math.sin(a + b), WZ + .02 + .004 * i) for b in (-2.356, -.785, .785, 2.356)], N=(0, 0, 1), r=1.)
     q = Part(); q.lathe([(.001, 0), (.05, .0), (.055, .02), (.055, .17), (.022, .22), (.022, .28), (.028, .285), (.028, .30)], 'glass', 12, ang=40); q.cyl((0, 0, .27), .02, .06, 'wood.end', 8); q.cyl((0, 0, .03), .026, .15, 'paint.cream', 8); q.lathe([(.028, .09), (.028, .105)], 'paint.coral', 8); ix, iy = ITEM; P.add(q.tf(rz(.6) @ rx(1.15), (ix, iy + .05, H(ix, iy) + .06)))
-    for s in range(9): a = s * 2.4; P.rock((ISX + 2.35 * math.cos(a) * (1 + .1 * math.sin(s)), ISY + 1.75 * math.sin(a), -2.86), .20 + .10 * (s % 3), 'stone.plain', s, sub=1) if abs(1.75 * math.sin(a) + ISY - YS) > .95 or math.cos(a) > 0 else None
+    for s in range(9): a = s * 2.4; P.rock((ISX + 2.35 * math.cos(a) * (1 + .1 * math.sin(s)), ISY + 1.75 * math.sin(a), -2.98), .20 + .10 * (s % 3), 'stone.plain', s, sub=1) if abs(1.75 * math.sin(a) + ISY - YS) > .95 or math.cos(a) > 0 else None
     W.add(P, tag='芦苇塘')
     x0, x1 = 71.2, 76.1; W.cquad((x0, YS - .8, -2.52), (x1, YS - .8, -2.60), (x1, YS + .8, -2.60), (x0, YS + .8, -2.52)); W.cquad((x0 - .6, YS - .8, PZ), (x0, YS - .8, -2.52), (x0, YS + .8, -2.52), (x0 - .6, YS + .8, PZ)); [W.cwall([(x0 - .2, YS + s * .8), (x1 - .1, YS + s * .8)][::s], -1.2, -3.4, .08) for s in (1, -1)]
 
@@ -256,7 +283,7 @@ def footbridge(W):
         t = np.linspace(0, 1, 13); ax = xa + (xb - xa) * t
         for s in (1, -1): P.tube(np.stack([ax, np.full(13, yc + s * 1.55), deck_z(ax) - .75 - 1.7 * (1 - 4 * t * (1 - t)) ** 1.4], 1), .11, 'paint.white', 7)
     # 桥台：这一头和对岸
-    P.box((47.9, yc, 2.2), (2.2, 4.3, 1.68), 'stone.ashlar', .04, skip='bt'); P.box((152.0, yc, -5), (7.0, 7.4, 8.86), 'stone.ashlar', .05, skip='b', top='stone.slab'); P.box((152.0, yc, 3.86), (7.4, 7.8, .16), 'stone.cope', .03)
+    P.box((48.3, yc, 1.4), (3.0, 4.3, 1.98), 'stone.ashlar', .04, skip='b'); P.box((50.9, yc, 1.2), (2.6, 4.5, 2.32), 'stone.ashlar', .04, skip='b', top='stone.slab'); g = np.random.default_rng(31); [P.rock((52.9 + .62 * (i % 3) + g.uniform(-.15, .15), yc - 2.0 + 4.0 * i / 11 + g.uniform(-.1, .1), H(52.9 + .62 * (i % 3), yc) - .05), g.uniform(.30, .46), 'stone.plain', 60 + i, sub=1) for i in range(12)]; W.cbox((50.4, yc, .6), (7.4, 4.4, 3.0)); P.box((152.0, yc, -5), (7.0, 7.4, 8.86), 'stone.ashlar', .05, skip='b', top='stone.slab'); P.box((152.0, yc, 3.86), (7.4, 7.8, .11), 'stone.cope', .03)
     # 桥头：石柱、桥名、围栏
     for s in (1, -1):
         y = yc + s * 2.20; z = H(47.2, y); P.box((47.25, y, z - .5), (.56, .56, 2.05), 'stone.plain', .025, skip='b'); P.box((47.25, y, z + 1.55), (.70, .70, .11), 'stone.cope', .02); bits.globe(P, (47.25, y, z + 1.66), .17); P.add(bits.panel(.88, .242, 'print.bridge', 'paint.brass', .025, .04).tf(rz(-PI / 2), (46.955, y, z + 1.05)).tf(None, (0, 0, 0))) if s < 0 else None; W.cbox((47.25, y, z - .5), (.6, .6, 2.4))
@@ -265,12 +292,53 @@ def footbridge(W):
         for d in (-.80, .80): q.box((s * .86 + d * .98, 0, 0), (.05, .05, 1.72), 'paint.orange', .008); q.box((s * .86 + d * .98, 0, 0), (.07, .52, .05), 'paint.char', .008)
         for h in (.14, 1.66): q.box((s * .86, 0, h), (1.58, .04, .05), 'paint.orange', .008, skip='lr')
         for i in range(9): q.box((s * .86 - .70 + i * .175, 0, .18), (.022, .022, 1.49), 'paint.orange', 0, skip='bt')
-        for i in range(6): e = .26; X0 = s * .86 - .78 + i * e; q.quads('paint.coral' if i % 2 else 'paint.white', [[(X0, -.045, .22), (X0 + e, -.045, .22), (X0 + e, -.045, .44), (X0, -.045, .44)]]); q.quads('paint.coral' if i % 2 else 'paint.white', [[(X0 + e, .045, .22), (X0, .045, .22), (X0, .045, .44), (X0 + e, .045, .44)]])
+        for i in range(6): e = .26; X0 = s * .86 - .78 + i * e; q.box((X0 + e / 2, 0, .22), (e, .09, .22), 'paint.coral' if i % 2 else 'paint.white', 0, skip=('' if i == 0 else 'l') + ('' if i == 5 else 'r'))
         q.cyl((s * 1.62, 0, 1.72), .05, .04, 'paint.char', 8); q.ball((s * 1.62, 0, 1.80), .07, 'lamp.lamber', 8, 5)
-    q.add(bits.panel(1.24, .848, 'print.maint', 'paint.yellow', .035, .04).tf(None, (0, -.07, 1.05))); P.add(q.at(x, yc, z, 270)); W.cwall([(x, yc - 2.2), (x, yc + 2.2)], z + 2.6, z - .6, .3)
+    q.add(bits.panel(1.24, .848, 'print.maint', 'paint.yellow', .035, .04).tf(None, (0, -.038, 1.05))); P.add(q.at(x, yc, z, 270)); W.cwall([(x, yc - 2.2), (x, yc + 2.2)], z + 2.6, z - .6, .3)
     q = Part().box((0, 0, 0), (1.0, .42, .30), 'paint.lemon', .02); q.box((0, 0, .30), (1.04, .46, .04), 'paint.orange', .01); [q.cyl((-.3 + i * .3, 0, .34), .07, .22, ('paint.white', 'paint.sky', 'paint.white')[i], 10) for i in range(3)]; P.add(q.at(51.0, yc + .9, float(deck_z(51.0)), 200)); [P.box((52.6 + .02 * i, yc - .75 + .03 * i, float(deck_z(52.6)) + i * .05), (2.0, .2, .045), 'wood.honey', .006, yaw=88 + 3 * i) for i in range(4)]
     W.add(P, tag='人行桥'); W.cquad((46.9, yc - 1.9, 4.0), (49.3, yc - 1.9, z), (49.3, yc + 1.9, z), (46.9, yc + 1.9, 4.0)); [W.cwall([(47.2, yc + s * 1.82), (49.2, yc + s * 1.82)][::s], 5.4, 3.0, .1) for s in (1, -1)]
 
 
+# ---------------------------------------------------------------- 平台上的花坛坐凳和皮艇架
+def plaza(W):
+    P = Part()
+    for s in (1, -1):
+        for x0, x1, k in ((69.7, 74.1, 0), (75.3, 79.7, 1)):
+            y0, y1 = sorted((s * 10.75, s * 12.15)); r = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]; bits.bed(P, r, PZ, .46, .18, fl=('bloom', 'daisy', 'tall', 'bloom', 'rape1', 'tuft2'), n=30, seed=90 + k + s, k=(.8, 1.1))
+            for i in range(3): P.box(((x0 + x1) / 2, s * (10.66 - i * .15), PZ + .40), (x1 - x0 - .1, .138, .05), 'wood.honey', .012)
+            for x in (x0 + .5, (x0 + x1) / 2, x1 - .5): P.box((x, s * 10.56, PZ), (.09, .34, .40), 'paint.navy', .01, skip='b')
+            P.box(((x0 + x1) / 2, s * 10.72, PZ + .30), (x1 - x0 - .5, .03, .035), 'lamp.lwarm', 0, skip='kbt' if s > 0 else 'fbt'); W.cbox(((x0 + x1) / 2, s * 11.31, PZ), (x1 - x0 + .1, 1.9, .47))
+    W.add(P, tag='平台小品')
+    # 皮艇架：两层，三条小艇，桨靠在一头
+    P = Part(); cx, cy = 77.2, 37.75
+    for x in (-1.25, 1.25):
+        for y in (-.36, .36): P.tube([(x, y, 0), (x, y * .8, 1.55)], .035, 'wood.dark', 6)
+        for z in (.36, .94, 1.50): P.box((x, 0, z), (.07, .98, .07), 'wood.dark', .01, mid=True)
+    P.tube([(-1.25, .30, 1.5), (1.25, .30, 1.5)], .03, 'wood.dark', 6)
+
+    def kayak(m, m2, z, y, L=3.5):
+        t = np.linspace(-1, 1, 15); w = .33 * (1 - np.abs(t) ** 2.6) ** .75 + .004; ang = np.linspace(0, TAU, 13)[:-1]; G = np.stack([np.stack([np.full(12, L / 2 * u), y + k * np.cos(ang), z + .17 + (.15 * k / .33 + .02) * np.sin(ang) + .09 * abs(u) ** 3], 1) for u, k in zip(t, w)])
+        P.grid(G, m, cv=True, ang=70, flip=True); a = np.linspace(0, TAU, 17)[:-1]; o = np.stack([.52 * np.cos(a), y + .20 * np.sin(a), z + .18 + .17 * np.sqrt(1 - (.20 * np.sin(a) / .33) ** 2)], 1); P.tube(o, .025, m2, 5, closed=True); ce = A([0, y, z + .362]); lid = np.stack([np.broadcast_to(ce, (16, 3)), o, np.roll(o, -1, 0)], 1); P.emit('paint.ink', lid, np.broadcast_to(A([0, 0, 1.]), lid.shape))
+    kayak('paint.lemon', 'paint.char', .40, -.02); kayak('paint.sky', 'paint.navy', .98, .02); kayak('paint.coral', 'paint.char', 1.54, 0., 3.2)
+    for i, m in enumerate(('paint.yellow', 'paint.aqua')):
+        a, b = A([1.62 + .10 * i, -.30 + .22 * i, .02]), A([1.36 + .08 * i, -.24 + .2 * i, 2.02]); P.tube([a, b], .017, 'paint.lgray', 6); d = norm(b - a)
+        for e, s in ((a, 1), (b, -1)): c = e + d * s * .16; P.ball(c, .21, m, 9, 5, (.30, .10, 1.))
+    W.add(P, cx, cy, PZ, 0, tag='平台小品'); W.cbox((cx, cy, PZ), (3.5, .95, 1.9)); W.cbox((cx - 1.55, cy, PZ), (.5, .7, 1.9))
+
+
+def birds(W):
+    """站在缆桩和栏杆上的鸥，芦苇塘里一只白鹭。"""
+    P = Part()
+    def gull(x, y, z, yaw, k=1., up=False):
+        q = Part(); q.ball((0, .02, .15), .075, 'paint.white', 10, 6, (.85, 1.55, .85)); q.ball((0, -.10, .245), .048, 'paint.white', 8, 5); q.lathe([(.014, 0), (.001, .055)], 'paint.orange', 5, (0, -.142, .24), R=rx(PI / 2)); q.prism([(-.028, 0), (.028, 0), (.012, .15), (-.012, .15)], .012, 'paint.char', 0, t=(0, .10, .155))
+        for s in (-1, 1): q.ball((s * .060, .045, .165), .062, 'paint.mgray', 8, 4, (.35, 1.65, .75)); q.ball((s * .034, -.125, .258), .008, 'paint.ink', 5, 3); q.tube([(s * .025, .0, .09), (s * .025, -.005, 0)], .006, 'paint.orange', 4)
+        P.add(q.at(x, y, z, yaw, k))
+    J = 26.6
+    for a in ((73.6, J + .93, PZ + .68, 60), (78.6, J - .93, PZ + .68, 110), (85.12, 8.05, PZ + .97, 95), (85.12, -7.87, PZ + .97, 40), (85.12, 36.92, PZ + .97, 130), (85.12, -44.51, PZ + .97, 80), (83.7, -4.6, PZ + .52, 20)): gull(*a, 1.05)
+    q = Part(); q.ball((0, .06, .62), .12, 'paint.white', 12, 7, (.8, 1.8, .95)); q.tube([(0, -.08, .68), (0, -.17, .80), (0, -.10, .94), (0, -.12, 1.04)], [.05, .032, .026, .03], 'paint.white', 8); q.ball((0, -.13, 1.06), .042, 'paint.white', 8, 5, (.9, 1.3, .9)); q.lathe([(.013, 0), (.001, .16)], 'paint.yellow', 5, (0, -.175, 1.055), R=rx(PI / 2)); q.tube([(.03, .04, .52), (.03, .03, .26), (.03, .05, 0)], .009, 'paint.char', 4); q.tube([(-.03, .04, .52), (-.03, -.03, .34), (-.03, .06, .20)], .009, 'paint.char', 4)
+    for s in (-1, 1): q.ball((s * .034, -.145, 1.07), .006, 'paint.ink', 5, 3)
+    P.add(q.at(76.2, -30.4, -3.16, 235, 1.1)); W.add(P, tag='水鸟')
+
+
 def build(W):
-    grand_steps(W); shore(W); basin(W); fishing(W); lagoon(W); terraces(W); footbridge(W)
+    birds(W); plaza(W); grand_steps(W); shore(W); basin(W); fishing(W); lagoon(W); terraces(W); footbridge(W)

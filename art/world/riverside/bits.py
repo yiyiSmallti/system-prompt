@@ -26,7 +26,7 @@ def decal(P, mat, ring, y=0., box=None, back=False):
 def panel(w, h, key, frame='paint.navy', fr=.035, t=.05, back='paint.lgray', two=False):
     """带边框的牌子，中心在原点，正面朝 -Y。two=True 时背面也有图。"""
     P = Part(); ring = [(-w / 2, -h / 2), (w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
-    loop_frame(P, ring, fr, t, frame, y=t / 2, c=min(.01, t * .3)); y = -t / 2 + .012
+    loop_frame(P, ring, fr, t, frame, y=t / 2, c=min(.01, t * .3)); y = -max(t / 2 - .012, t * .3)
     P.rect(key, [(-w / 2, y, -h / 2), (w / 2, y, -h / 2), (w / 2, y, h / 2), (-w / 2, y, h / 2)])
     q = [(w / 2, -y, -h / 2), (-w / 2, -y, -h / 2), (-w / 2, -y, h / 2), (w / 2, -y, h / 2)]
     return P.rect(key, q) if two else P.quads(back, [q])
@@ -34,13 +34,13 @@ def panel(w, h, key, frame='paint.navy', fr=.035, t=.05, back='paint.lgray', two
 
 def globe(P, c, r=.13, base='paint.navy', lamp='lamp.lwarm'):
     """柱头圆灯。"""
-    x, y, z = c; P.lathe([(r * .75, z), (r * .75, z + .04), (r * .45, z + .07)], base, 10, (x, y, 0)); P.ball((x, y, z + .06 + r * .92), r, lamp, 12, 8); return P.lathe([(r * .5, z + .06 + r * 1.78), (.012, z + .06 + r * 2.25)], base, 8, (x, y, 0))
+    x, y, z = c; P.lathe([(r * .75, z), (r * .75, z + .04), (r * .45, z + .07)], base, 10, (x, y, 0), bot=True); P.ball((x, y, z + .06 + r * .92), r, lamp, 12, 8); return P.lathe([(r * .5, z + .06 + r * 1.78), (.012, z + .06 + r * 2.25)], base, 8, (x, y, 0))
 
 
 def sconce(k=1.):
     """壁灯：背板、弯臂、小灯笼，挂在 y=0 的墙上。"""
     P = Part(); P.box((0, -.012, -.1), (.1, .024, .2), 'paint.navy', .006); P.tube([(0, -.02, .02), (0, -.10, .07), (0, -.18, .05), (0, -.19, -.01)], .012, 'paint.navy', 6)
-    P.lathe([(.012, .0), (.085, -.035), (.075, -.05)][::-1], 'paint.navy', 8, (0, -.19, 0)); P.lathe([(.042, -.21), (.062, -.05)], 'lamp.lwarm', 8, (0, -.19, 0), bot=True); P.cyl((0, -.19, -.235), .05, .025, 'paint.navy', 8); return P if k == 1 else P.tf(k=k)
+    P.lathe([(.05, -.05), (.075, -.05), (.085, -.035), (.012, .0)], 'paint.navy', 8, (0, -.19, 0)); P.lathe([(.042, -.21), (.062, -.05)], 'lamp.lwarm', 8, (0, -.19, 0), bot=True); P.cyl((0, -.19, -.235), .05, .025, 'paint.navy', 8); return P if k == 1 else P.tf(k=k)
 
 
 def ringbuoy(r=.3, t=.055):
@@ -49,7 +49,7 @@ def ringbuoy(r=.3, t=.055):
     for i in range(8):
         a = np.linspace(i * TAU / 8, (i + 1) * TAU / 8, 5); b = np.arange(8) / 8 * TAU
         G = np.stack([[(math.cos(p) * (r + t * math.cos(q)), t * .8 * math.sin(q), math.sin(p) * (r + t * math.cos(q))) for q in b] for p in a])
-        P.grid(G, 'paint.white' if i % 2 else 'paint.coral', cv=True, ang=70, flip=False)
+        P.grid(G, 'paint.white' if i % 2 else 'paint.coral', cv=True, ang=70, flip=True)
     return P.tf(None, (0, -t * .8, 0))
 
 
@@ -77,7 +77,7 @@ def bed(P, ring, z, h=.42, t=.2, soil='grass', wall='stone.plain', cope='stone.c
     from mathutils import geometry
     g = np.random.default_rng(seed); r = A(ring, float); pts = np.c_[r, np.full(len(r), z)]
     P.sweep(pts, [(0, 0), (t, 0), (t, h - .07), (0, h - .07)], wall, closed=True, mats=[None, wall, None, None], ang=30)
-    P.sweep(pts, [(-.02, h - .07), (t + .025, h - .07), (t + .025, h - .015), (t + .01, h), (-.005, h), (-.02, h - .015)], cope, closed=True, mats=[cope, cope, 'stone.edge' if cope.startswith('stone') else cope, cope, cope, cope], ang=30)
+    P.sweep(pts, [(-.02, h - .12), (t + .025, h - .07), (t + .025, h - .015), (t + .01, h), (-.005, h), (-.02, h - .015)], cope, closed=True, mats=[cope, cope, 'stone.edge' if cope.startswith('stone') else cope, cope, cope, cope], ang=30)
     f = A(geometry.tessellate_polygon([[(p[0], p[1], 0) for p in r]])); q = r[f]; ar = (q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0]); f[ar < 0] = f[ar < 0][:, ::-1]; q = r[f]
     X = np.concatenate([q, np.full(q.shape[:2] + (1,), z + h - .09)], -1); P.emit(soil, X, np.broadcast_to(A([0, 0, 1.]), X.shape), X[..., :2] / 4. if soil == 'grass' else None, r=-.9)
     if n: scatter_in(P, r, z + h - .1, fl, n, seed, k)
@@ -97,10 +97,10 @@ def scatter_in(P, ring, z, keys, n, seed=1, k=(.8, 1.15), size=(.62, .42), sway=
 
 def signpost(arms, h=2.5):
     """指路牌：木柱 + 几块箭头板。arms: [(key, 朝向 yaw（箭头指向）, 高度)]，自身不转。"""
-    P = Part(); P.cyl((0, 0, 0), .11, .1, 'stone.plain', 10); P.cyl((0, 0, .1), .05, h - .1, 'wood.dark', 10); P.lathe([(.065, h), (.065, h + .03), (.0, h + .10)], 'paint.blue', 10)
+    P = Part(); P.cyl((0, 0, 0), .11, .1, 'stone.plain', 10); P.cyl((0, 0, .1), .05, h - .1, 'wood.dark', 10); P.lathe([(.045, h), (.065, h), (.065, h + .03), (.0, h + .10)], 'paint.blue', 10)
     for key, yaw, z in arms:
         w, t, hh = .92, .034, .19; B = Part(); s = [(-.12, -hh / 2), (w - .1, -hh / 2), (w, 0), (w - .1, hh / 2), (-.12, hh / 2), (-.06, 0)]
-        B.prism(s, t, 'wood.edge', .006, side='wood.honey', M=rx(PI / 2), t=(0, t / 2, 0)); e = .004
+        B.prism(s, t, 'wood.edge', .006, side='wood.honey', M=rx(PI / 2), t=(0, t / 2, 0)); e = .008
         B.rect('print.' + key, [(-.02, -t / 2 - e, -.084), (w - .11, -t / 2 - e, -.084), (w - .11, -t / 2 - e, .084), (-.02, -t / 2 - e, .084)])
         B.rect('print.' + key, [(w - .11, t / 2 + e, -.084), (-.02, t / 2 + e, -.084), (-.02, t / 2 + e, .084), (w - .11, t / 2 + e, .084)])
         P.add(B.tf(rz(PI / 2 - rad(yaw)), (0, -.0, z)))
@@ -135,13 +135,12 @@ def windsock(L, r, top='paint.blue', belly='paint.white', fin='paint.navy', whal
     """挂在旗杆上的鲸鱼风向袋：嘴在原点，顺风往 +X 飘。"""
     P = Part(); n = 9; t = np.linspace(0, 1, n); rr = r * np.interp(t, [0, .12, .38, .75, 1], [.80, .98, 1., .52, .20]); z = -.10 * L * t ** 1.6 + .035 * L * np.sin(t * 5.2) * t; y = .05 * L * np.sin(t * 4.) * t
     for a0, a1, m in ((-.25, PI + .25, top), (PI + .25, TAU - .25, belly)):
-        a = np.linspace(a0, a1, 8 if m == top else 5); G = np.stack([np.stack([np.full(len(a), t[i] * L), y[i] + rr[i] * np.cos(a), z[i] + rr[i] * np.sin(a) * .92], 1) for i in range(n)]); P.grid(G, m, ang=80, flip=False, g=np.repeat((t * .9)[:, None], len(a), 1))
-    P.fan(np.stack([np.full(12, .03), rr[0] * .97 * np.cos(np.arange(12) / 12 * TAU), rr[0] * .9 * np.sin(np.arange(12) / 12 * TAU)], 1), 'paint.dark', flip=True); P.tube(np.stack([np.zeros(16), rr[0] * np.cos(np.arange(16) / 16 * TAU), rr[0] * .92 * np.sin(np.arange(16) / 16 * TAU)], 1), .014, 'paint.white', 4, closed=True)
+        a = np.linspace(a0, a1, 8 if m == top else 5); G = np.stack([np.stack([np.full(len(a), t[i] * L), y[i] + rr[i] * np.cos(a), z[i] + rr[i] * np.sin(a) * .92], 1) for i in range(n)]); P.grid(G, m, ang=80, flip=True, g=np.repeat((t * .9)[:, None], len(a), 1))
+    P.fan(np.stack([np.full(12, .010), rr[0] * .99 * np.cos(np.arange(12) / 12 * TAU), rr[0] * .915 * np.sin(np.arange(12) / 12 * TAU)], 1), 'paint.dark', flip=True); P.tube(np.stack([np.zeros(16), rr[0] * np.cos(np.arange(16) / 16 * TAU), rr[0] * .92 * np.sin(np.arange(16) / 16 * TAU)], 1), .014, 'paint.white', 4, closed=True)
     for s in (-1, 1):
         P.ball((.2 * L, s * r * .94, .12 * r), r * .13, 'paint.white', 8, 4, (1, .5, 1)); P.ball((.195 * L, s * r * 1.0, .13 * r), r * .075, 'paint.ink', 8, 4, (1, .5, 1))
         q = A([(.34 * L, s * r * .92, -.25 * r), (.52 * L, s * r * .88, -.25 * r), (.60 * L, s * r * 1.75, -.75 * r)]); q = q if s < 0 else q[::-1]; nn = norm(np.cross(q[1] - q[0], q[2] - q[0])); P.emit(fin, [q], [nn], g=.5); P.emit(fin, [q[::-1]], [-nn], g=.5)
-        e = A([(L * .97, y[-1], z[-1] + .02), (L * 1.10, y[-1] + s * .16 * L, z[-1] + .10 * L), (L * 1.24, y[-1] + s * .22 * L, z[-1] + .05 * L), (L * 1.10, y[-1], z[-1] - .0)]); e = e if s < 0 else e[::-1]; P.quads(fin, [e], g=.95); P.quads(fin, [e[::-1]], g=.95)
-    if not whale: pass
+        e = A([(L * .97, y[-1], z[-1] + .02), (L * 1.10, y[-1] + s * .16 * L, z[-1] + .10 * L), (L * 1.24, y[-1] + s * .22 * L, z[-1] + .05 * L), (L * 1.10, y[-1], z[-1] - .0)]); e = e if s < 0 else e[::-1]; P.quads(fin, [e], g=.95); P.quads(fin, [e[[2, 1, 0, 3]]], g=.95)
     for s in (-1, 1): P.tube([(0, s * rr[0], 0), (-.32 * L * .5, 0, .10)], .006, 'paint.white', 3)
     return P
 
@@ -149,13 +148,15 @@ def windsock(L, r, top='paint.blue', belly='paint.white', fin='paint.navy', whal
 def boardstand(key, w, h, z=.85, frame='wood.dark', roof=True, tilt=0., mat='print'):
     """双柱告示牌，可带小屋檐。正面朝 -Y。"""
     P = Part(); x = w / 2 + .09
-    for s in (-1, 1): P.box((s * x, 0, 0), (.09, .09, z + h + .10), 'wood.dark', .012); P.box((s * x, 0, 0), (.17, .17, .07), 'stone.plain', .012)
+    for s in (-1, 1): P.box((s * x, 0, 0), (.09, .09, z + h + (.20 if roof else .10)), 'wood.dark', .012); P.box((s * x, 0, 0), (.17, .17, .07), 'stone.plain', .012)
     P.add(panel(w, h, mat + '.' + key, 'wood.honey', .04, .06, 'wood.dark').tf(rx(-tilt), (0, -.01, z + h / 2)))
     if roof:
         for s in (-1, 1):
             q = [(-x - .16, s * .20, z + h + .10), (x + .16, s * .20, z + h + .10), (x + .16, 0, z + h + .24), (-x - .16, 0, z + h + .24)]; q = q if s < 0 else q[::-1]; e = norm(np.cross(A(q[1], float) - q[0], A(q[3], float) - q[0])) * .03
             P.quads('paint.blue', [A(q) + e]); P.quads('wood.dark', [A(q)[::-1]])
             a, b = (A(q[0]), A(q[1])) if s < 0 else (A(q[3]), A(q[2])); lo = [a, b, b + e, a + e] if s < 0 else [b, a, a + e, b + e]; P.quads('paint.blue!', [lo])
-        for s in (-1, 1): g = [(s * (x + .16), -.20, z + h + .10), (s * (x + .16), .20, z + h + .10), (s * (x + .16), 0, z + h + .24)]; g = g if s > 0 else g[::-1]; P.emit('wood.honey', [g], [(s, 0, 0)])
+            for u in (-1, 1):            # 屋檐板两端封口
+                h0, l0 = A([u * (x + .16), 0, z + h + .24]), A([u * (x + .16), s * .20, z + h + .10]); c = [h0, l0, l0 + e, h0 + e]; P.quads('paint.blue!', [c if u * s > 0 else c[::-1]])
+        for s in (-1, 1): g = [(s * (x + .16), -.20, z + h + .10), (s * (x + .16), .20, z + h + .10), (s * (x + .16), 0, z + h + .24)]; g = g if s > 0 else g[::-1]; P.emit('wood.honey', [g], [(s, 0, 0)]); P.emit('wood.dark', [g[::-1]], [(-s, 0, 0)])
         P.box((0, 0, z + h + .235), (2 * x + .36, .07, .045), 'paint.navy', .01)
     return P
