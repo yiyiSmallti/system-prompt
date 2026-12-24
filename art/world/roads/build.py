@@ -89,8 +89,6 @@ def make_materials(tex_dir):
         mul.inputs[7].default_value = linear(m['color'])
         nt.links.new(t.outputs['Color'], mul.inputs[6])
         nt.links.new(mul.outputs[2], b.inputs['Base Color'])
-        if m['kind'] == 'cutout':
-            nt.links.new(t.outputs['Alpha'], b.inputs['Alpha'])
         if m['kind'] == 'lamp':
             nt.links.new(mul.outputs[2], b.inputs['Emission Color'])
             b.inputs['Emission Strength'].default_value = .6
@@ -98,6 +96,15 @@ def make_materials(tex_dir):
         mat.diffuse_color = linear(m['color'])
         out[name] = mat
     return out
+
+
+def link_alpha(mats):
+    """镂空材质接上透明通道。要在导出 FBX 之后做：导出器会把直连的贴图连同本机绝对路径写进 FBX。"""
+    for name, m in MATERIALS.items():
+        if m['kind'] == 'cutout':
+            nt = mats[name].node_tree
+            node = {n.type: n for n in nt.nodes}
+            nt.links.new(node['TEX_IMAGE'].outputs['Alpha'], node['BSDF_PRINCIPLED'].inputs['Alpha'])
 
 
 def make_mesh(name, d, mats, coll, origin=(0, 0, 0), attrs=True):
@@ -249,6 +256,7 @@ def main():
         o.name = 'Far_' + o.name
     for o in A.values():
         o.name = o.name.replace('near.', '')
+    link_alpha(mats)
     print(f'导出 {time.time() - t0:.1f}s')
 
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))

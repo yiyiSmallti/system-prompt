@@ -1,0 +1,522 @@
+{
+ "checks": [
+  {
+   "name": "roads：只有一个根 Empty，网格直接挂它下面",
+   "ok": true,
+   "detail": [
+    "roads"
+   ]
+  },
+  {
+   "name": "roads：根变换为单位矩阵，Y 朝上，单位 1 米",
+   "ok": true,
+   "detail": {
+    "UpAxis": 1,
+    "FrontAxis": 2,
+    "CoordAxis": 0,
+    "UnitScaleFactor": 100.0
+   }
+  },
+  {
+   "name": "roads：材质只有名字，没有带进贴图和本机路径",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "roads：全部三角面，不超过 150000",
+   "ok": true,
+   "detail": 145262
+  },
+  {
+   "name": "roads：没有零面积面",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "roads_col：只有一个根 Empty，网格直接挂它下面",
+   "ok": true,
+   "detail": [
+    "roads_col"
+   ]
+  },
+  {
+   "name": "roads_col：根变换为单位矩阵，Y 朝上，单位 1 米",
+   "ok": true,
+   "detail": {
+    "UpAxis": 1,
+    "FrontAxis": 2,
+    "CoordAxis": 0,
+    "UnitScaleFactor": 100.0
+   }
+  },
+  {
+   "name": "roads_col：材质只有名字，没有带进贴图和本机路径",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "roads_col：全部三角面，不超过 8000",
+   "ok": true,
+   "detail": 3420
+  },
+  {
+   "name": "roads_col：没有零面积面",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "roads_far：只有一个根 Empty，网格直接挂它下面",
+   "ok": true,
+   "detail": [
+    "roads_far"
+   ]
+  },
+  {
+   "name": "roads_far：根变换为单位矩阵，Y 朝上，单位 1 米",
+   "ok": true,
+   "detail": {
+    "UpAxis": 1,
+    "FrontAxis": 2,
+    "CoordAxis": 0,
+    "UnitScaleFactor": 100.0
+   }
+  },
+  {
+   "name": "roads_far：材质只有名字，没有带进贴图和本机路径",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "roads_far：全部三角面，不超过 6000",
+   "ok": true,
+   "detail": 2686
+  },
+  {
+   "name": "roads_far：没有零面积面",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "模型范围在 ±233.1 以内（z 到 87.1）",
+   "ok": true,
+   "detail": {
+    "min": [
+     -233.06,
+     -0.03,
+     -233.06
+    ],
+    "max": [
+     233.06,
+     8.631,
+     87.06
+    ]
+   }
+  },
+  {
+   "name": "切块名是 V_列_行 或 A_*",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "每块材质槽不超过 12",
+   "ok": true,
+   "detail": 9
+  },
+  {
+   "name": "材质名都在 materials.json 里",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "materials.json 没有用不上的材质",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "每个网格都有 UV",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "顶点色叫 Col，byte color",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Col：R 在 0.35–1，A=1",
+   "ok": true,
+   "detail": [
+    0.51,
+    1.0
+   ]
+  },
+  {
+   "name": "Col：只有植物和旗子带摆动量 G",
+   "ok": true,
+   "detail": 0.55
+  },
+  {
+   "name": "法线与面朝向一致（没有反面）",
+   "ok": true,
+   "detail": {
+    "min": 0.803,
+    "share": 0.0
+   }
+  },
+  {
+   "name": "信号灯对象的原点在各自路口中心，灯面在路口 9 米内",
+   "ok": true,
+   "detail": 0.0
+  },
+  {
+   "name": "路口中心处路面高 0",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "街区边界处人行道高 0.12",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "同向共面重叠",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "没有悬空件（每一块都连得到地面或电线杆）",
+   "ok": true,
+   "detail": 0
+  },
+  {
+   "name": "贴图边长是 2 的幂且不超过 2048",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "贴图合计不超过 12 MB",
+   "ok": true,
+   "detail": 4.67
+  },
+  {
+   "name": "materials.json 里的贴图都在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "点位都在地面上",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "点位不在碰撞体里",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "出生点互相走得到",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "走得到全部 20 个街区口子（0.4 米半径，算上公共道具）",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "走得到全部 47 个 spot",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "口子净宽不小于 6 米",
+   "ok": true,
+   "detail": 16.2
+  },
+  {
+   "name": "六个断头都走不过去",
+   "ok": true,
+   "detail": {
+    "x": [
+     -223.9,
+     226.8
+    ],
+    "z": -227.6
+   }
+  },
+  {
+   "name": "断头里侧从街区那边也钻不进去",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "公共道具互不重叠，也不压在自己的大件上",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "人行路网连通",
+   "ok": true,
+   "detail": "292 点 310 边"
+  },
+  {
+   "name": "路网在每个口子的边界中点都有节点",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "路网每条边两侧至少留 0.35 米",
+   "ok": true,
+   "detail": [
+    [
+     0.57,
+     [
+      -86.8,
+      74.5
+     ],
+     [
+      -85.5,
+      73.2
+     ]
+    ],
+    [
+     0.57,
+     [
+      -73.2,
+      74.5
+     ],
+     [
+      -74.5,
+      73.2
+     ]
+    ],
+    [
+     0.57,
+     [
+      73.2,
+      74.5
+     ],
+     [
+      74.5,
+      73.2
+     ]
+    ],
+    [
+     0.57,
+     [
+      86.8,
+      74.5
+     ],
+     [
+      85.5,
+      73.2
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "车道 next 都存在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "每条车道都有下一条（车能一直开）",
+   "ok": true,
+   "detail": 62
+  },
+  {
+   "name": "车道首尾相接",
+   "ok": true,
+   "detail": 0.0
+  },
+  {
+   "name": "接头处转向不超过 25 度",
+   "ok": true,
+   "detail": 4.5
+  },
+  {
+   "name": "任意车道都能开到任意车道",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "车道中心线两侧 0.85 米没有障碍，不上人行道",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "name": "公交站都指向存在的车道",
+   "ok": true,
+   "detail": 4
+  },
+  {
+   "name": "stands ≥25，spots ≥12，含 1 个 wifi",
+   "ok": true,
+   "detail": {
+    "stands": 56,
+    "spots": 47,
+    "kinds": {
+     "wifi": 1,
+     "photo": 4,
+     "board": 7,
+     "look": 5,
+     "talk": 2,
+     "cat": 2,
+     "item": 2,
+     "shop": 6,
+     "phone": 3,
+     "sit": 15
+    }
+   }
+  },
+  {
+   "name": "信标位直径 2 米内没有东西",
+   "ok": true,
+   "detail": 1.1
+  },
+  {
+   "name": "点位 id 不重复",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "规定位置的斑马线都有，路口四面都有",
+   "ok": true,
+   "detail": 24
+  },
+  {
+   "name": "斑马线的灯号、信号组里的对象名都对得上",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "layout 字段齐全",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "roads.blend 不超过 20 MB",
+   "ok": true,
+   "detail": 8.62
+  },
+  {
+   "name": "从零重建，逐文件哈希一致",
+   "ok": true,
+   "detail": "13 个文件"
+  }
+ ],
+ "coplanar_samples": [],
+ "key": "roads",
+ "passed": true,
+ "failed": [],
+ "fbx": {
+  "roads": {
+   "objects": 46,
+   "triangles": 145262,
+   "bounds_unity": {
+    "min": [
+     -233.06,
+     -0.03,
+     -233.06
+    ],
+    "max": [
+     233.06,
+     8.631,
+     87.06
+    ]
+   }
+  },
+  "roads_col": {
+   "objects": 1,
+   "triangles": 3420,
+   "bounds_unity": {
+    "min": [
+     -233.0,
+     -0.5,
+     -233.0
+    ],
+    "max": [
+     233.0,
+     6.0,
+     87.0
+    ]
+   }
+  },
+  "roads_far": {
+   "objects": 30,
+   "triangles": 2686,
+   "bounds_unity": {
+    "min": [
+     -233.0,
+     -0.0,
+     -233.0
+    ],
+    "max": [
+     233.0,
+     8.642,
+     87.0
+    ]
+   }
+  }
+ },
+ "chunks": 30,
+ "animated": 16,
+ "materials": 14,
+ "texture_mb": 4.67,
+ "layout": {
+  "spawns": 6,
+  "doors": 0,
+  "spots": 47,
+  "stands": 56,
+  "walk": {
+   "nodes": 292,
+   "edges": 310
+  },
+  "props": 820,
+  "lamps": 36,
+  "sounds": 14,
+  "movers": 0,
+  "areas": 11,
+  "lanes": 62,
+  "crossings": 24,
+  "signals": 4,
+  "bus_stops": 4
+ },
+ "props": {
+  "bench_stone": 7,
+  "bench_wood": 38,
+  "bike_a": 13,
+  "bike_b": 6,
+  "bike_rack": 7,
+  "bins": 32,
+  "bollard": 80,
+  "boxes": 2,
+  "bus_stop": 4,
+  "bush_round": 12,
+  "cone": 16,
+  "crates": 2,
+  "flowers_a": 12,
+  "flowers_b": 12,
+  "fountain_drink": 2,
+  "ginkgo": 53,
+  "guard_rail": 174,
+  "hedge": 14,
+  "lamp_retro": 30,
+  "lamp_street": 56,
+  "mailbox": 6,
+  "notice_board": 1,
+  "phone_booth": 3,
+  "planter": 73,
+  "pots": 8,
+  "road_mirror": 2,
+  "sakura_a": 13,
+  "sakura_b": 20,
+  "sakura_c": 30,
+  "scooter": 6,
+  "tree_green_a": 26,
+  "tree_green_b": 26,
+  "utility_pole": 18,
+  "vending_a": 6,
+  "vending_b": 10
+ }
+}

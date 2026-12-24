@@ -1365,9 +1365,13 @@ def tex_sign():
             rr(d, [cx, cy, cx + q, cy + q], 14, fill=rgb(c))
             text(d, (cx + q / 2, cy + q / 2), s, h * (.046 if len(s) < 5 else .040), rgb('#3C4766'))
         for i, s in enumerate(('学园路', '镜面路')):
-            text(d, (x0 + q * 1.5 + g, y0 + (i + 1) * q + (i + .5) * g), s, h * .026, rgb('#7A8296'))
+            y = y0 + (i + 1) * q + (i + .5) * g
+            text(d, (x0 + q * .5, y), s, h * .028, rgb('#6B7389'))
+            d.rectangle([x0 + sz, y - 8, x0 + sz + w * .115, y + 8], fill=rgb('#FBF7EE'))        # 过河的桥
+            for e in (-8, 8):
+                d.line([(x0 + sz, y + e), (x0 + sz + w * .115, y + e)], fill=rgb('#4C5A7C'), width=3)
         for i, s in enumerate(('旧港路', '潜川路')):
-            vtext(d, x0 + (i + 1) * q + (i + .5) * g, y0 + sz * .455, s, h * .024, rgb('#7A8296'))
+            vtext(d, x0 + (i + 1) * q + (i + .5) * g, y0 + sz * .455, s, h * .025, rgb('#6B7389'))
         d.line([(x0 - 14, rail), (x0 + sz + w * .115, rail)], fill=rgb('#4C5A7C'), width=9)
         for i in range(34):
             d.line([(x0 + i * (sz + w * .115) / 34, rail - 11), (x0 + i * (sz + w * .115) / 34, rail + 11)], fill=rgb('#4C5A7C'), width=4)
@@ -1381,7 +1385,7 @@ def tex_sign():
             X = x0 + (px + 233) / 466 * sz
             Y_ = y0 + (233 - pz) / 466 * sz
             d.ellipse([X - 11, Y_ - 11, X + 11, Y_ + 11], fill=rgb(c), outline=rgb('#FFFFFF'), width=4)
-        for px, pz, c in ((-31, 80, '#2F6CC4'), (31, 80, '#2F6CC4'), (31, -80, '#2F6CC4'), (-31, -80, '#2F6CC4'), (-80, -226, '#DC4646'), (80, -226, '#DC4646'), (-226, 80, '#F28C3E'), (-226, -80, '#F28C3E'), (0, 58, '#E68FAE'), (0, 80, '#3FBF7F')):
+        for px, pz, c in ((-31, 80, '#2F6CC4'), (31, 80, '#2F6CC4'), (31, -80, '#2F6CC4'), (-31, -80, '#2F6CC4'), (-80, -226, '#DC4646'), (80, -226, '#DC4646'), (-226, 80, '#F28C3E'), (-226, -80, '#F28C3E'), (226, 80, '#F28C3E'), (226, -80, '#F28C3E'), (0, 58, '#E68FAE'), (-80, 82, '#3FBF7F')):
             dot(px, pz, c)
         d.polygon([(w * .90, h * .72), (w * .925, h * .80), (w * .90, h * .78), (w * .875, h * .80)], fill=rgb('#DC4646'))
         text(d, (w * .90, h * .835), '北', h * .036, rgb('#3C4766'))

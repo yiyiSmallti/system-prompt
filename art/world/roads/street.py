@@ -229,8 +229,8 @@ def car_head(w, tag, b):
     for x, m in ((-.38, RED), (0, YEL), (.38, GRN)):
         visor(w, x, 0, -.128, .15)
         lens(w, x, 0, -.133, .147, m, tag, b)
-    for x in (-.30, .30):
-        k.box(x, .14, .06, .06, .05, .26, 'slate', .008)
+    for x in (-.30, .30):          # 背面的固定座，贴着灯箱
+        k.box(x, .118, -.12, .07, .05, .26, 'slate', .008)
 
 
 def ped_head(w, tag, b):

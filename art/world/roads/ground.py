@@ -114,6 +114,9 @@ class Ground:
             P, uv, r = P[::-1], uv[::-1], r[::-1]
         self.k.quads(P, [[0, 1, 2, 3]], [uv], mat, R=[r], ao=False, th=1.0)
 
+    # 旧港路、潜川路的盲道只铺在口子和路口附近，这里是各段的起止点
+    TACT_END = (-173, -147, -104, -56, -13, 13, 56)
+
     # ---- 人行道
     def sidewalk(self, sd):
         fr, s = sd.fr, sd.s
@@ -124,7 +127,7 @@ class Ground:
                 br += [bu - .2, bu + .2]
         br += [-30, 30] if sd.road == 'xy' else []
         if sd.road in ('jg', 'qc'):
-            br += [-160 - 13, -160 + 13, -13, 13, -104, -56, 56]
+            br += [e + d for e in self.TACT_END for d in (-.6, 0, .6)]
         us = uniq(br, sd.a, sd.b)
         TP, PP = TRIM_PERIOD, PAVE_PERIOD
         for u0, u1 in zip(us[:-1], us[1:]):
@@ -133,6 +136,7 @@ class Ground:
             br_ = [z[4] for z in sd.zones if z[4] is not None and abs(um - z[4]) < .2]
             tact = sd.tact(um)
             inb = bool(br_) and tact
+            stop = tact and sd.road in ('jg', 'qc') and any(abs(um - e) < .6 for e in self.TACT_END)     # 起止提示砖
             H = lambda u, w: sd.h(u, w)
             hz = lambda w0, w1: [H(u0, w0), H(u1, w0), H(u1, w1), H(u0, w1)]
             # 路缘石：立面、倒角、顶面
@@ -160,7 +164,7 @@ class Ground:
                 else:
                     self.cell(fr, s, (u0, u1), (w0, w1), hz(w0, w1), 'M_trim', lambda u, w: (u / TP, self.tr('ramp', (w - w0) / .49)))
             # 盲道带
-            nm = 'tact_dot' if inb else ('tact_line' if tact else 'slab')
+            nm = 'tact_dot' if inb or stop else ('tact_line' if tact else 'slab')
             if sd.zones and tact and not inb:   # 转角一端盲道到支线为止
                 for z in sd.zones:
                     if (z[2] == 0 and um < z[4]) or (z[3] == 0 and um > z[4]):

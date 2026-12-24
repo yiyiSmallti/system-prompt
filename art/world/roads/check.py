@@ -22,8 +22,11 @@ sys.path.insert(0, str(HERE))
 import bpy
 import numpy as np
 from mathutils import Matrix
+from mathutils.bvhtree import BVHTree
 from PIL import Image
 from scipy import ndimage
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 GAME = HERE.parents[2] / 'game/Assets/SystemPrompt/Resources/World/roads'
 OPENINGS = [(x, z) for x in (-160, 0, 160) for z in (87, 73, -73, -87)] + [(x, z) for x in (-87, -73, 73, 87) for z in (0, -160)]
@@ -88,7 +91,7 @@ def root_meta(path, name):
     root = next(e for e in ob.elems if e.id == b'Model' and e.props[1].decode().split('\x00')[0] == name)
     tr = {e.props[0].decode(): list(e.props[-3:]) for e in next(e for e in root.elems if e.id == b'Properties70').elems if e.props[0] in (b'Lcl Translation', b'Lcl Rotation', b'Lcl Scaling')}
     good = all(np.allclose(v, [1, 1, 1] if 'Scaling' in k else [0, 0, 0], atol=1e-6) for k, v in tr.items())
-    return good, ax
+    return good, ax, sum(e.id in (b'Texture', b'Video') for e in ob.elems)
 
 
 def tri_arrays(objs):
@@ -147,6 +150,92 @@ def sat(t, Q, eps=1.5e-3):
 
 
 # ================================================================ 可达性
+def floating(objs, poles, tol=.012):
+    """悬空件：按相连的面拆成小块，隔着 1.2 厘米以内算挨着。一路连不到地面、也没搭在公共电线杆上的就是悬空。"""
+    V, F, off = [], [], 0
+    for d in objs.values():
+        V.append(d['V'])
+        F.append(d['F'] + off)
+        off += len(d['V'])
+    V, F = np.concatenate(V).astype(np.float64), np.concatenate(F)
+    _, inv = np.unique(np.round(V * 2e3).astype(np.int64), axis=0, return_inverse=True)
+    W = inv.reshape(-1)[F]
+    n = W.max() + 1
+    _, lab = connected_components(coo_matrix((np.ones(2 * len(W), bool), (W[:, [0, 1]].T.ravel(), W[:, [1, 2]].T.ravel())), (n, n)), directed=False)
+    fl = np.unique(lab[W[:, 0]], return_inverse=True)[1]
+    m = fl.max() + 1
+    order = np.argsort(fl, kind='stable')
+    faces = np.split(order, np.searchsorted(fl[order], np.arange(1, m)))
+    T = V[F]
+    par = list(range(m + 1))                    # m 号是地面
+
+    def find(i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+    todo = []
+    pole = np.array([[p[0], p[2]] for p in poles])
+    for i, fs in enumerate(faces):
+        P = T[fs].reshape(-1, 3)
+        x, y, z = P[P[:, 2].argmin()]
+        road = min(abs(abs(x) - 80), abs(abs(y) - 80)) < 4
+        if z <= (0 if road else .12) + .016:         # 落花贴片比地砖高 1.3 厘米
+            par[i] = m
+        elif z > 5 and (np.hypot(*(P[:, None, :2] - pole[None]).transpose(2, 0, 1)) < 1).any():
+            par[i] = m
+        else:
+            todo.append(i)
+    tree = BVHTree.FromPolygons(V.tolist(), F.tolist())
+    owner = fl.tolist()
+    rng = np.random.default_rng(1)
+
+    def points(i):
+        t = T[faces[i]]
+        yield from rng.permutation(np.unique(t.reshape(-1, 3), axis=0)).tolist()
+        s = tol * 1.3
+        e = np.linalg.norm(np.roll(t, -1, axis=1) - t, axis=2)
+        for q, w in zip(t, e):                  # 面上撒点：以最长边为底，一排一排往顶点收
+            j = int(w.argmax())
+            a, ab, ac = q[j], q[(j + 1) % 3] - q[j], q[(j + 2) % 3] - q[j]
+            L = float(w[j])
+            rows = max(1, math.ceil(np.linalg.norm(np.cross(ab, ac)) / L / s))
+            for r in range(rows + 1):
+                f = 1 - r / rows
+                u = np.linspace(0, f, max(1, math.ceil(L * f / s)) + 1)[:, None]
+                yield from (a + u * ab + (1 - f) * ac).tolist()
+    gen = {i: points(i) for i in todo}
+    moved = True
+    while moved:
+        moved = False
+        for i in list(gen):
+            if find(i) == find(m):
+                del gen[i]
+                continue
+            for p in gen[i]:
+                hit = False
+                for _, _, f, _ in tree.find_nearest_range(p, tol):
+                    a, b = find(i), find(owner[f])
+                    if a != b:
+                        par[min(a, b)] = max(a, b)
+                        hit = True
+                if hit:
+                    moved = True
+                    break
+            else:
+                del gen[i]
+    groups = {}
+    for i in todo:
+        if find(i) != find(m):
+            groups.setdefault(find(i), []).append(i)
+    out = []
+    for g in groups.values():
+        P = T[np.concatenate([faces[i] for i in g])].reshape(-1, 3)
+        lo, hi = P.min(0), P.max(0)
+        out.append([[round(float(v), 2) for v in (lo[0], lo[2], lo[1])], [round(float(v), 2) for v in (hi[0], hi[2], hi[1])]])
+    return sorted(out)
+
+
 RES = .1
 X0, Z0, NX, NZ = -240.0, -240.0, 4800, 3300
 
@@ -297,8 +386,10 @@ def main():
         lo, hi = T.min((0, 1)), T.max((0, 1))
         stats[f] = dict(objects=len(O), triangles=n, bounds_unity=dict(min=[round(float(v), 3) for v in (lo[0], lo[2], lo[1])], max=[round(float(v), 3) for v in (hi[0], hi[2], hi[1])]))
         ok(f'{f}：只有一个根 Empty，网格直接挂它下面', roots == [f] and all(d['parent'] == f for d in O.values()), roots)
-        rt, ax = root_meta(game / f'{f}.fbx', f)
+        rt, ax, linked = root_meta(game / f'{f}.fbx', f)
         ok(f'{f}：根变换为单位矩阵，Y 朝上，单位 1 米', rt and ax['UpAxis'] == 1 and ax['UnitScaleFactor'] == 100, ax)
+        raw = (game / f'{f}.fbx').read_bytes()
+        ok(f'{f}：材质只有名字，没有带进贴图和本机路径', not linked and not any(k in raw for k in (b'/home/', b'/tmp/', b'/root/')))
         ok(f'{f}：全部三角面，不超过 {limit}', all(d['tri'] for d in O.values()) and n <= limit, n)
         ok(f'{f}：没有零面积面', bool((np.linalg.norm(np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]), axis=1) > 1e-10).all()))
     R = objs['roads']
@@ -336,6 +427,8 @@ def main():
     nh = sum(hits.values())
     OUT['coplanar_samples'] = bad[:60]
     ok('同向共面重叠', nh == 0, {'/'.join(k): v for k, v in hits.most_common(6)} if nh else 0)
+    air = floating(R, [p['pos'] for p in L['props'] if p['id'] == 'utility_pole'])
+    ok('没有悬空件（每一块都连得到地面或电线杆）', not air, dict(count=len(air), boxes=air[:12]) if air else 0)
 
     # —— 贴图
     tot = 0
@@ -490,6 +583,8 @@ def main():
         prev = [c for c in json.loads(old.read_text(encoding='utf-8')).get('checks', []) if c['name'].startswith('从零重建')]
         for c in prev:
             c['note'] = '上一次 --repro 的结果'
+            if not c['ok']:
+                FAIL.append(c['name'])
         OUT['checks'] += prev
     OUT.update(key='roads', passed=not FAIL, failed=FAIL, fbx=stats, chunks=len([n for n in R if n.startswith('V_')]), animated=len([n for n in R if n.startswith('A_')]), materials=len(M), texture_mb=round(tot / 1e6, 2),
                layout={k: len(v) if isinstance(v, list) else dict(nodes=len(v['nodes']), edges=len(v['edges'])) for k, v in L.items() if isinstance(v, (list, dict))},

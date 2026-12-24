@@ -60,7 +60,7 @@ def crowd_barrier(w, L=2.0, H=1.08):
         k.rod((x, 0, .235), (x, 0, H - .015), .009, 4, 'metal', caps=False)
     for x in (-L / 2 + .22, L / 2 - .22):
         k.tube([(x, -.27, .012), (x, -.20, .03), (x, -.04, .20), (x, .04, .20), (x, .20, .03), (x, .27, .012)], .016, 5, 'metal')
-    k.plate(rrect(.62, .26, .03, 2, 0, .72), -.034, -.022, front=k.rect('wb_txt'), fmat='M_props', sw='white', back=k.rect('wb_txt'), bmat='M_props')
+    k.plate(rrect(.62, .26, .03, 2, 0, .72), -.020, -.008, front=k.rect('wb_txt'), fmat='M_props', sw='white', back=k.rect('wb_txt'), bmat='M_props')
 
 
 def mesh_fence(w, L, H=2.0, two=False, blocks=()):
@@ -116,7 +116,7 @@ def hoarding(w, L, rect=None, H=2.1):
     k.box(0, .85, 0, .30, .22, .10, 'concrete', .015, skip=('-z',))
     if rect:
         with k.at(0, 0, 1.12):
-            k.plate(rrect(min(L - .25, 2.5), min(L - .25, 2.5) / 2, .03, 2), -.034, -.014, front=k.rect(rect), fmat='M_props', sw='gray_l', bev=.004)
+            k.plate(rrect(min(L - .25, 2.5), min(L - .25, 2.5) / 2, .03, 2), -.022, -.001, front=k.rect(rect), fmat='M_props', sw='gray_l', bev=.004)
 
 
 def board_stand(w, rect, W_=2.6, H_=1.207, z=1.02, lamps=True, sheet='sign'):
@@ -208,7 +208,7 @@ def excavator(w):
         k.box(x0, y0, z0 + H_ - .02, W_ + .08, D_ + .10, .09, 'yellow', .035)
         k.box(x0 - .10, y0 - D_ / 2 + .02, z0 + H_ + .06, .16, .08, .09, 'gray_d', .015)
         beacon(w, x0 + .2, y0 + .25, z0 + H_ + .07, .06)
-        k.box(x0 - W_ / 2 - .012, y0 - .22, z0 + .70, .03, .16, .03, 'metal_l', .005)
+        k.box(x0 - W_ / 2 - .012, y0 + .03, z0 + .70, .03, .16, .03, 'metal_l', .005)        # 门把手，根部在门框上
         # 动臂、斗杆、铲斗：侧面轮廓在 yz 平面
         bx = .16
         k.box(bx, -.62, .16, .34, .30, .30, 'gray_d', .03)
@@ -280,6 +280,18 @@ def pipe(w, r=.46, L=2.0, t=.085, sw='concrete'):
         k.lathe([(r - t, .0), (r - .012, .0), (r, .012), (r, L - .20), (r + .045, L - .17), (r + .045, L - .012), (r + .033, L), (r - t, L), (r - t, 0)], 18, sw, caps=(False, False))
 
 
+def pipe_stack(w):
+    """两根垫底、一根压顶。压顶的那根调头放，承口和插口错开，两端都搁得住。"""
+    k = w.k
+    for y in (-.53, .53):
+        with k.at(0, y, 0):
+            pipe(w)
+    with k.at(0, 0, math.sqrt(.952 ** 2 - .53 ** 2), rot=180):      # 半径和 .965，减去多边形平边让出的缝
+        pipe(w)
+    for y in (-1.02, 1.02):
+        k.prism([(y - .10, 0), (y + .10, 0), (y + .10 * (y < 0) - .10 * (y > 0), .16)], -.5, .5, 'wood_d', bev=.006)
+
+
 def pallet(w, top='paver_stack', n=3):
     """托盘加码放整齐的花砖。"""
     k = w.k
@@ -331,6 +343,8 @@ def curb_stack(w):
     for j in range(3):
         for i in range(4 - j):
             k.box(-.36 + .24 * i + .12 * j, 0, .08 + .17 * j, .20, 1.35, .155, 'concrete', .018)
+        for y in (-.45, .45) if j else ():              # 层间垫条
+            k.box(0, y, .062 + .17 * j, .24 * (4 - j) + .06, .06, .020, 'wood', .003)
 
 
 def drum(w, sw='blue'):
@@ -360,6 +374,7 @@ def work_light(w):
     k.rod((0, 0, .72), (0, 0, 1.72), .02, 8, 'gray_d')
     k.rod((-.30, 0, 1.70), (.30, 0, 1.70), .018, 6, 'gray_d')
     for x in (-.24, .24):
+        k.box(x, .0, 1.69, .07, .045, .09, 'gray_d', .008)             # 灯头的支座
         with k.at(x, -.02, 1.75, rx=-18):
             k.box(0, 0, 0, .30, .09, .23, 'yellow', .018, faces={'-y': k.rect('warm')})
             k.quad([(-.125, -.0465, .025), (.125, -.0465, .025), (.125, -.0465, .205), (-.125, -.0465, .205)], lens_center(k), 'M_lamp', ao=False)
@@ -416,11 +431,7 @@ def west_end(w, fr, kind):
             with w.item(-4.4, -2.35, .02, 93, name='roller'):
                 roller(w)
             with w.item(-5.2, 2.55, .02, 78, name='pipes'):
-                for y, z in ((-.53, 0), (.53, 0), (0, .905)):
-                    with w.k.at(0, y, z):
-                        pipe(w)
-                for y in (-1.02, 1.02):
-                    w.k.prism([(y - .10, 0), (y + .10, 0), (y + .10 * (y < 0) - .10 * (y > 0), .16)], -.5, .5, 'wood_d', bev=.006)
+                pipe_stack(w)
             with w.item(-1.9, 2.5, .02, 20, name='pile'):
                 pile(w, 1.05, .72, 5)
                 with w.k.at(-.12, -.42, .28, 30, rx=14):
@@ -437,13 +448,7 @@ def west_end(w, fr, kind):
             with w.item(-3.3, -2.0, .02, IN - 22, name='excavator'):
                 excavator(w)
             with w.item(-5.5, 2.45, .02, 84, name='pipes'):
-                for y in (-.53, .53):
-                    with w.k.at(0, y, 0):
-                        pipe(w)
-                with w.k.at(0, 0, .905):
-                    pipe(w)
-                for y in (-1.02, 1.02):
-                    w.k.prism([(y - .10, 0), (y + .10, 0), (y + .10 * (y < 0) - .10 * (y > 0), .16)], -.5, .5, 'wood_d', bev=.006)
+                pipe_stack(w)
             with w.item(-1.5, 2.3, .02, 50, name='pile'):
                 pile(w, 1.25, .86, 9)
             with w.item(-6.5, 5.5, Y0, 10, name='drums'):
@@ -628,8 +633,8 @@ def crossing_gate(w, side='car'):
         for x in ((L * .33, L * .66, L - .12) if side == 'car' else (L * .5, L - .12)):
             k.box(x, 0, .05, .09, .07, .035, 'black', .008)
             beacon_red(w, x, 0, .085, .042)
-        # 配重
-        k.box(-1.02, 0, -.05, .55, .05, .10, 'gray_d', .01)
+        # 配重：臂的里端插进转轴
+        k.box(-.94, 0, -.05, .76, .05, .10, 'gray_d', .01)
         k.box(-1.22, 0, -.16, .30, .24, .30, 'black', .03)
 
 
@@ -753,13 +758,15 @@ def south_end(w, fr, name):
             with w.item(B / 2 + .1, s * 6.90, Y0, 0 if s > 0 else 180, name='mesh_fence'):
                 mesh_fence(w, abs(B) - .3, 1.8)
         # 站名牌、三不准牌、信号箱
-        with w.item(B + 1.3, -5.6, Y0, IN + 4, name='rx_board'):
+        with w.item(B + 1.3, -5.3, Y0, IN + 4, name='rx_board'):
             k = w.k
             for x in (-.72, .72):
-                k.box(x, .02, 0, .07, .07, 2.36, 'navy', .01, skip=('-z',))
-            with k.at(0, 0, 2.06):
+                k.box(x, .02, 0, .07, .07, 2.90, 'navy', .01, skip=('-z',))
+            for z in (1.56, 2.12):            # 黄牌比柱距窄，挂在两根横档上；高过栏木机，来路上能看全
+                k.box(0, .002, z, 1.42, .03, .045, 'navy', .005)
+            with k.at(0, 0, 2.60):
                 k.plate(rrect(1.62, .40, .04, 3), -.035, -.012, front=k.rect(name, 'sign'), sw='gray_l', bev=.004)
-            with k.at(0, 0, 1.32):
+            with k.at(0, 0, 1.86):
                 k.plate(rrect(1.10, .93, .05, 3), -.035, -.012, front=k.rect('rx_3', 'sign'), sw='gray_l', bev=.004)
         with w.item(B + 3.7, -6.2, Y0, 180, name='cabinet'):
             cabinet(w, 'cab_door', (.70, .40, 1.15))
