@@ -1,0 +1,51 @@
+# 人物模型
+
+大世界里的人全部用代码在 Blender 里从零做，不用外来模型。`kit/` 是工具和部件，`looks/` 每个文件是一个人的一身，`make.py` 把它做出来放进游戏。
+
+```bash
+python art/characters/make.py player_female                     # 导出到 Resources/World/People/player_female/
+python art/characters/make.py player_female --sheet /tmp/a.jpg  # 只看多姿势检查图
+```
+
+要一个装了 `bpy==5.2.*`、numpy、scipy、scikit-image、pillow 的 Python。部件算好后缓存在 `art/characters/.cache/`，改过源码的才重算。
+
+## 工具包
+
+| 文件 | 管什么 |
+| --- | --- |
+| `body.py` `shape.py` | 身体尺寸表和曲面；别的体型由同一套部件变形得到 |
+| `head.py` `face.py` `ear.py` `hair.py` `hands.py` | 头、五官和表情、耳朵、头发、手和脖子 |
+| `shirt.py` `cardigan.py` `skirt.py` `legs.py` `shoes.py` | 衣服和鞋，尺寸和颜色都是参数 |
+| `parts.py` `mesh.py` `look.py` | 部件和材质的定义、放样等网格工具、预览用的三渲二材质 |
+| `rig.py` `poses.json` | 骨架、自动权重、从游戏动作里取出来的姿势 |
+| `person.py` | 把部件装成一个人：权重、叠穿、剔除看不见的面、减面、导出 |
+| `closet.py` | 部件缓存 |
+| `stage.py` `lint.py` | 试衣台（和设定图并排渲染）、网格体检 |
+
+## 约定
+
+- 米，Z 向上，面朝 -Y，左手在 +X，脚底在 z=0，T 姿。导出后在 Unity 里面朝 +Z。
+- 引擎只画正面，单层的面片必须朝外（Blender 预览两面都画，看不出来）。
+- 描边是沿法线外推的壳，粗细看 `Part.ink` 和逐点的 `thin`；硬转角要有小倒角，不然会断。
+- 盖在外衣里的布跟着外衣的权重走，谁盖住谁用手臂张开的姿势来定（`person.share`、`settle`）；开衫下摆跟裙子的飘动链走（`ride`）。
+- 完全被盖住的面在组装时剪掉，剪完用 17 个动作姿势检查有没有露出洞。
+
+## 人物资产格式
+
+`Resources/World/People/<look>/` 里有 `<look>.fbx`、`<look>.json`、`tex/*.png`。
+
+FBX：骨头用 `mixamorig:` 前缀，手指 30 根；飘动链的骨头叫 `<链名>_0…n`，末端 `<链名>_end`。网格 `Face`（带表情形态键）、`Hair`、`Body`，远处用 `Body_L1`、`Body_L2`（全身一张 `flat` 贴图）。顶点色 r 描边粗细，g 多容易落进影子（.5 居中），b 高光多少。
+
+json：
+
+| 字段 | 意思 |
+| --- | --- |
+| `look` `sex` `tags` | 名字、`f`/`m`、分类 |
+| `height` `top` `eye` `hip` | 身高、最高点（呆毛、角都算）、眼睛、胯，米 |
+| `arms` | 垂手时上臂至少离开身体几度；衣服厚的人用，每帧在动作之后补 |
+| `grips` | 手指姿势 `relax`、`fist`：左手拇指到小指每指三节，每节一个相对上一节的四元数 xyzw；右手取 (x,-y,-z,w) |
+| `materials[]` | `name` `kind`（skin face eye hair cloth leather metal flat）`tex` `base` `shade` `edge`（明暗交界）`soft` `ink` `inkWidth` `gloss` `blend`（opaque cutout blend）`order` |
+| `springs[]` | 飘动链：`name` `kind` `parent` `bones` `stiff` `drag` `gravity` `radius` `limit`（最多偏几度）；`hinge` 只在自己的竖直面里摆，`inner` 每节往身体里最多几度 |
+| `colliders[]` | 飘动时要避开的身体：`bone` `world` `to`（空着是球）`radius`，T 姿的世界坐标 |
+| `faces[]` | 表情名 → 形态键和权重；眨眼 `Blink`、口型 `A I U E O` 单独驱动 |
+| `variants[]` | 换色：`name` 和要换的材质 `set[]` |
