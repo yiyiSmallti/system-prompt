@@ -173,11 +173,12 @@ if __name__ == '__main__':
     tex = sum(p.stat().st_size for p in (OUT / 'tex').glob('*.png')); rep = {'key': 'animals', 'fps': FPS, 'texture_MB': round(tex / 1e6, 2), 'animals': {r.pop('id'): r for r in res}}
     errs = [f'{k}：{e}' for k, r in rep['animals'].items() for e in r['errors']]
     if tex > 12e6: errs.append(f'贴图合计 {tex / 1e6:.1f} MB，超过 12 MB')
+    sig = hashlib.md5(json.dumps(md5(OUT), sort_keys=True).encode()).hexdigest()   # 产物的总指纹：文件变过，上次的重建结论就作废
     old = json.load(open(HERE / 'report.json')) if (HERE / 'report.json').exists() else {}
     if '--rebuild' in a:
-        tmp = Path(tempfile.mkdtemp(prefix='animals_re_')); env = {**os.environ, 'ANIMALS_OUT': str(tmp / 'out'), 'ANIMALS_TMP': str(tmp / 'tmp')}; subprocess.run([sys.executable, str(HERE / 'build.py'), '--no-post'], env=env, check=True); x, y = md5(OUT), md5(tmp / 'out'); diff = sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k)); rep['rebuild'] = {'files': len(x), 'identical': not diff, 'different': diff}; shutil.rmtree(tmp)
+        tmp = Path(tempfile.mkdtemp(prefix='animals_re_')); env = {**os.environ, 'ANIMALS_OUT': str(tmp / 'out'), 'ANIMALS_TMP': str(tmp / 'tmp')}; subprocess.run([sys.executable, str(HERE / 'build.py'), '--no-post'], env=env, check=True); x, y = md5(OUT), md5(tmp / 'out'); diff = sorted(k for k in set(x) | set(y) if x.get(k) != y.get(k)); rep['rebuild'] = {'files': len(x), 'identical': not diff, 'different': diff, 'md5': sig}; shutil.rmtree(tmp)
         if diff: errs.append('重建结果不一致：' + '、'.join(diff))
-    elif 'rebuild' in old: rep['rebuild'] = old['rebuild']
+    elif old.get('rebuild', {}).get('md5') == sig: rep['rebuild'] = old['rebuild']
     rep['errors'] = errs; rep['pass'] = not errs
     if '--only' not in a: json.dump(rep, open(HERE / 'report.json', 'w'), ensure_ascii=False, indent=1)
     for k, r in rep['animals'].items():

@@ -174,7 +174,7 @@ class Cat(Quad):
         if kind == 'calico':
             W, O, K = hexc('#FFFAF1'), hexc('#F2A254'), hexc('#574C5E'); c = mix(np.broadcast_to(W, P.shape), hexc('#F3E9E6'), low * .7)
             for ct, r, col in (((.050, .010, .046), (.034, .062, .052), O), ((-.052, .012, .044), (.036, .066, .058), K)): c = mix(c, col, patch(g, ct, r) * hd)
-            for ct, r, col in (((.030, -.025, .222), (.062, .062, .058), K), ((-.036, .046, .222), (.062, .056, .072), O), ((.046, .114, .190), (.050, .046, .060), O), ((-.004, .140, .196), (.040, .036, .044), K), ((-.047, .090, .092), (.03, .032, .035), K)): c = mix(c, col, patch(P, ct, r) * ~hd)
+            for ct, r, col in (((.030, -.025, .222), (.062, .062, .058), K), ((-.036, .046, .222), (.062, .056, .072), O), ((.046, .114, .190), (.050, .046, .060), O), ((-.004, .140, .196), (.040, .036, .044), K)): c = mix(c, col, patch(P, ct, r) * ~hd)
             c = mix(c, K, sstep(.06, .09, tt) * sstep(.62, .56, tt + .1 * n1)); return mix(c, O, sstep(.56, .62, tt + .1 * n1) * sstep(.90, .86, tt))
         if kind == 'black':
             c = mix(np.broadcast_to(hexc('#4E4759'), P.shape), hexc('#676076'), sstep(.18, .222, z) * .55 * ~hd); c = mix(c, hexc('#403A4A'), low * .6); c = mix(c, hexc('#6D647D'), np.exp(-((hz - .036) / .02) ** 2) * sstep(.0, -.04, hy) * hd * .45)
@@ -192,7 +192,7 @@ class Cat(Quad):
         for z0 in (.0, -.0165): c = mix(c, S, sstep(1., .5, np.abs(hz - z0 + .28 * (hy + .02)) / .0036) * sstep(.046, .052, hx) * hd)
         c = mix(c, L, np.clip(face * 1.5, 0, 1)); return mix(c, L, sstep(.0, 1, 1 - np.linalg.norm((h - V3(.022, -.02, -.043)) / V3(.040, .055, .022), axis=1) + .6 * n1) * .95 * hd)
     pal = dict(calico=dict(ear='#F2B3AC', nose='#EE9C9A', liner='#4A3540', rim=None, tuft='#FFFAF1', iris='#A6C74A', deep='#55752A', glow='#EDF58E', pad='#EFA3A0', line='#6B4A50'),
-               black=dict(ear='#9A7484', nose='#2F2833', liner='#2A2230', rim=None, tuft='#857B92', iris='#F7C23F', deep='#B06A1E', glow='#FFF39A', pad='#7A5C6C', line='#2A2230'),
+               black=dict(ear='#9A7484', nose='#2F2833', liner='#2A2230', lid='#A297B8', rim=None, tuft='#857B92', iris='#F7C23F', deep='#B06A1E', glow='#FFF39A', pad='#7A5C6C', line='#2A2230'),
                orange=dict(ear='#F4B7A4', nose='#EA9188', liner='#6A3A2B', rim='#FFF3E0', tuft='#FFF3E0', iris='#6FC48A', deep='#2C7A5C', glow='#D9F8A6', pad='#F0A69C', line='#8A4A35'),
                white=dict(ear='#F8C3C1', nose='#F2A3A6', liner='#6E5560', rim=None, tuft='#FFFDFB', iris='#5FB6F2', deep='#2C68B4', glow='#CBF5FF', pad='#F6B2B2', line='#8A6470', iris2=('#F5BC48', '#B26E22', '#FFF3A8')))
     def mouth(s, h):
@@ -253,7 +253,8 @@ class Dog(Quad):
         if kind == 'red':
             c = mix(np.broadcast_to(hexc('#EDA765'), P.shape), hexc('#DE8E4C'), np.clip(sstep(.28, .35, z) * ~hd * .8 + sstep(.03, .065, hz) * hd * .5, 0, 1)); c = mix(c, hexc('#F6C48C'), sstep(-.42, -.18, m) * .8); return mix(c, cream, sstep(-.06, .06, m))
         c = mix(np.broadcast_to(hexc('#4F4755'), P.shape), hexc('#665D70'), np.clip(sstep(.27, .345, z) * ~hd * .6 + np.exp(-((hz - .045) / .022) ** 2) * hd * .4, 0, 1)); T = hexc('#DF9A5D')
-        lg = (z < .15) & ~hd; m2 = m + np.where(lg, sstep(.155, .11, z) * .9, 0) + np.where(tl, -.0, 0); c = mix(c, T, sstep(-.50, -.40, m2)); return mix(c, cream, sstep(-.02, .08, m))
+        lg = (z < .15) & ~hd; m2 = m + np.where(lg, sstep(.155, .11, z) * .9, 0) - np.where(tl | hd, 0, 1.2 * sstep(.300, .330, z) * sstep(-.172, -.150, y) + .6 * sstep(.056, .068, ax) * (y > .08) * sstep(.13, .15, z))   # 颈侧和大腿外侧不留孤立的橙斑
+        c = mix(c, T, sstep(-.50, -.40, m2)); return mix(c, cream, sstep(-.02, .08, m))
     pal = dict(red=dict(ear='#F3BFA9', nose='#3A2E36', liner='#4A2F2C', rim=None, tuft='#FFF4E4', iris='#8A5230', deep='#4A2718', glow='#D99A5A', pad='#6A5058', line='#5B3A34'),
                black=dict(ear='#C99A90', nose='#2C2530', liner='#2A2028', rim=None, tuft='#F6E6D6', iris='#8A5230', deep='#43241A', glow='#D99A5A', pad='#4E4048', line='#3A2A30'))
     def mouth(s, h):
@@ -463,7 +464,7 @@ def paint_quad(A, M, kind, path, ss=2):
     b = sel('body'); bt = M.T[M.PI[M.T[:, 0]] == 0]; tf = Tufts(M.V, bt, A.flow, seed=5, size=A.tuft_size, **A.tuft); C[b] = tf(P[b], N[b], A.fur(tf.C, kind), under=A.fur(P[b], kind), shade=.055 if kind not in ('black',) else .10); C[b] = A.details(P[b], N[b], C[b], kind)
     for n, i2 in (('eye_L', None), ('eye_R', pal.get('iris2'))): m = sel(n); C[m] = eye_paint(uvp[m], *(i2 or (pal['iris'], pal['deep'], pal['glow'])))
     m = sel('lid_L') | sel('lid_R'); Q = P[m]; c = tf(Q, unit3(Q - V3(0, *A.eye.c[1:]) - np.sign(Q[:, :1]) * V3(A.eye.c[0], 0, 0)), A.fur(tf.C, kind), under=A.fur(Q, kind), shade=.05); la, v = uvp[m].T; th = .118 * (1 - .52 * (la / 1.2) ** 2) + .022 * la
-    C[m] = mix(c, hexc(pal['liner']), sstep(th + .014, th, v))
+    c = mix(c, hexc(pal.get('lid', pal['liner'])), sstep(th + .28, th + .02, v) * sstep(1.0, .45, np.abs(la)) * (.8 if 'lid' in pal else 0)); C[m] = mix(c, hexc(pal['liner']), sstep(th + .014, th, v))   # 黑猫的眼皮靠近眼线处提亮，否则闭上眼就看不见眼睛
     m = sel('bag'); d = uvp[m][:, 1] % 10; C[m] = mix(mix(np.broadcast_to(hexc(pal['line']), (m.sum(), 3)), hexc('#B4505F'), sstep(.10, .33, d)), hexc('#4A1F30'), sstep(.4, 1., d))
     m = sel('tongue'); u = uvp[m]; C[m] = mix(mix(np.broadcast_to(hexc('#F58F98'), (m.sum(), 3)), hexc('#D96A78'), sstep(.5, .0, u[:, 1])), hexc('#DE7480'), sstep(.10, .03, np.abs((u[:, 0] + .125) % .5 - .25)) * .35)
     m = sel('fang'); C[m] = hexc('#FFFDF6'); m = sel('whisker'); C[m] = hexc('#F6F2F4' if kind != 'white' else '#D9D0DC')

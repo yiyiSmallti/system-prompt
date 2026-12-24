@@ -30,7 +30,7 @@
     "Collar": {
      "tris": 592,
      "verts": 351,
-     "max_influences": 3,
+     "max_influences": 4,
      "materials": [
       "M_cat_collar"
      ],
@@ -82,12 +82,10 @@
      "loop": true,
      "first_last_mm": 0.0,
      "lowest_mm": -1.83,
-     "stretch": 2.17,
+     "stretch": 2.15,
      "worst": [
-      "neck2/spine2",
-      "shin_L/thigh_L",
-      "shin_L/thigh_R",
-      "shin_R/thigh_R",
+      "forearm_L/spine2",
+      "forearm_R/spine2",
       "tail1/tail2",
       "tail2"
      ],
@@ -98,11 +96,11 @@
      "loop": true,
      "first_last_mm": 0.0,
      "lowest_mm": -1.83,
-     "stretch": 3.71,
+     "stretch": 3.63,
      "worst": [
       "breath/upperarm_R",
-      "upperarm_L",
-      "upperarm_L/upperarm_R"
+      "forearm_R/neck1",
+      "forearm_R/spine2"
      ],
      "step_max_mm": 6.8
     },
@@ -111,12 +109,13 @@
      "loop": true,
      "first_last_mm": 0.0,
      "lowest_mm": -1.05,
-     "stretch": 4.89,
+     "stretch": 5.57,
      "worst": [
-      "breath/thigh_L",
-      "breath/upperarm_R",
-      "spine1/thigh_L",
-      "upperarm_L"
+      "breath/spine2",
+      "forearm_L/neck1",
+      "forearm_L/spine2",
+      "forearm_R/neck1",
+      "forearm_R/spine2"
      ],
      "step_max_mm": 7.0
     },
@@ -125,12 +124,12 @@
      "loop": true,
      "first_last_mm": 0.0,
      "lowest_mm": -0.14,
-     "stretch": 2.59,
+     "stretch": 2.76,
      "worst": [
-      "breath/upperarm_L",
-      "breath/upperarm_R",
-      "upperarm_L",
-      "upperarm_L/upperarm_R"
+      "forearm_L/neck1",
+      "forearm_L/spine2",
+      "forearm_R/neck1",
+      "forearm_R/spine2"
      ],
      "step_max_mm": 38.4,
      "pace": 0.366,
@@ -146,10 +145,12 @@
      "loop": true,
      "first_last_mm": 0.0,
      "lowest_mm": -0.17,
-     "stretch": 3.38,
+     "stretch": 3.87,
      "worst": [
-      "breath/upperarm_L",
-      "breath/upperarm_R"
+      "forearm_L/neck1",
+      "forearm_L/spine2",
+      "forearm_R/neck1",
+      "forearm_R/spine2"
      ],
      "step_max_mm": 61.7,
      "pace": 1.72,
@@ -165,12 +166,12 @@
      "loop": false,
      "first_last_mm": 0.0,
      "lowest_mm": -0.35,
-     "stretch": 5.7,
+     "stretch": 6.89,
      "worst": [
-      "breath/upperarm_L",
-      "breath/upperarm_R",
+      "forearm_L/neck1",
       "forearm_L/spine2",
-      "upperarm_L"
+      "forearm_R/neck1",
+      "forearm_R/spine2"
      ],
      "step_max_mm": 22.3
     },
@@ -199,7 +200,14 @@
      "step_max_mm": 11.6
     }
    },
-   "far_tris": 283,
+   "far_tris": 296,
+   "far_winding": {
+    "normal_against_face": 4,
+    "flipped_edges": 0,
+    "inside_out_parts": 0,
+    "parts": 5
+   },
+   "far_size_diff_mm": 9.5,
    "reimport": {
     "Cat": 7044,
     "Collar": 592
@@ -253,7 +261,8 @@
      "worst": [
       "ear_L/head",
       "ear_R/head",
-      "head/neck1"
+      "head/neck1",
+      "head/neck2"
      ],
      "step_max_mm": 22.4
     },
@@ -262,16 +271,15 @@
      "loop": true,
      "first_last_mm": 0.0,
      "lowest_mm": 0.0,
-     "stretch": 2.34,
+     "stretch": 2.16,
      "worst": [
-      "breath/thigh_L",
-      "breath/thigh_R",
+      "breath/shin_L",
+      "breath/shin_R",
+      "breath/spine2",
       "shin_L/shin_R",
       "shin_L/spine1",
       "shin_R",
-      "shin_R/spine1",
-      "thigh_L",
-      "thigh_R"
+      "shin_R/spine1"
      ],
      "step_max_mm": 18.9
     },
@@ -282,11 +290,11 @@
      "lowest_mm": -0.2,
      "stretch": 2.08,
      "worst": [
-      "shin_L/thigh_L",
-      "spine2",
-      "spine2/upperarm_L",
-      "spine2/upperarm_R",
-      "upperarm_L"
+      "forearm_L",
+      "forearm_L/spine2",
+      "forearm_R/spine2",
+      "shin_R/spine1",
+      "spine2"
      ],
      "step_max_mm": 45.4,
      "pace": 0.44,
@@ -302,12 +310,14 @@
      "loop": true,
      "first_last_mm": 0.0,
      "lowest_mm": -0.0,
-     "stretch": 2.95,
+     "stretch": 3.27,
      "worst": [
-      "spine2",
-      "spine2/upperarm_L",
-      "upperarm_L",
-      "upperarm_L/upperarm_R"
+      "forearm_L/shoulder_L",
+      "forearm_L/spine2",
+      "shoulder_L",
+      "shoulder_L/upperarm_L",
+      "shoulder_R",
+      "spine2"
      ],
      "step_max_mm": 96.3,
      "pace": 2.58,
@@ -347,15 +357,21 @@
      "loop": true,
      "first_last_mm": 0.0,
      "lowest_mm": -0.35,
-     "stretch": 3.35,
+     "stretch": 3.36,
      "worst": [
-      "neck2",
-      "neck2/spine2"
+      "neck2"
      ],
      "step_max_mm": 13.2
     }
    },
-   "far_tris": 283,
+   "far_tris": 294,
+   "far_winding": {
+    "normal_against_face": 0,
+    "flipped_edges": 0,
+    "inside_out_parts": 0,
+    "parts": 5
+   },
+   "far_size_diff_mm": 5.1,
    "reimport": {
     "Dog": 6886
    }
@@ -1069,11 +1085,24 @@
      "step_max_mm": 212.9
     }
    },
-   "far_tris": 283,
+   "far_tris": 296,
+   "far_winding": {
+    "normal_against_face": 2,
+    "flipped_edges": 0,
+    "inside_out_parts": 0,
+    "parts": 3
+   },
+   "far_size_diff_mm": 13.7,
    "reimport": {
     "Whale": 5988
    }
   }
+ },
+ "rebuild": {
+  "files": 31,
+  "identical": true,
+  "different": [],
+  "md5": "852b54059c078b7e6ed16b8b5f3531da"
  },
  "errors": [],
  "pass": true

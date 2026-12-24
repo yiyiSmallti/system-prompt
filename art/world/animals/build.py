@@ -2,7 +2,8 @@
 """一条命令从零重建：python build.py            全部动物 + 合并 + 预览 + 验收
              python build.py --only cat,dog   只做几只（其余沿用上次的中间文件）
              python build.py --fast           贴图不超采样，看造型用
-             python build.py --anim           模型和贴图用上次的，只重做动作和导出
+             python build.py --anim           模型和贴图用上次的，只重做权重、动作和导出
+             python build.py --anim --paint   再加上重画猫和狗的毛色
 每只动物一个子进程并行跑；中间文件放系统临时目录，不进仓库。"""
 import os, sys, json, time, subprocess, tempfile, shutil
 from pathlib import Path
@@ -22,7 +23,7 @@ def quad(id, ss, anim=False):
     if anim: M.parts[0].W = q.body_weights(A, M.parts[0], rig, J); q.seal_mouth(M.parts); M.reweight()   # 权重不用缓存，改了就生效
     anim or (q.calm_normals(A, M), q.eye_light(A, M))
     for k in A.kinds:
-        t = f'{id}_{k}.png'; anim or q.paint_quad(A, M, k, str(OUT / 'tex' / t), ss); mats[f'M_{id}_{k}'] = mat(t); mats[f'M_{id}_eye_{k}'] = mat(t, shade=EYE, night=.4 if id == 'cat' else .1)
+        t = f'{id}_{k}.png'; (anim and '--paint' not in sys.argv) or q.paint_quad(A, M, k, str(OUT / 'tex' / t), ss); mats[f'M_{id}_{k}'] = mat(t); mats[f'M_{id}_eye_{k}'] = mat(t, shade=EYE, night=.4 if id == 'cat' else .1)
     if A.whisk: mats[f'M_{id}_whisker'] = mat(f'{id}_{k0}.png')
     if not anim: x = M.__dict__.pop('tx', None); pickle.dump(M, open(pk, 'wb')); M.tx = x
     o = M.build(); attach(o, arm); meshes = [(o, M)]; extra = {}
@@ -77,7 +78,7 @@ if __name__ == '__main__':
     a = sys.argv[1:]; fast = '--fast' in a; val = lambda k: a[a.index(k) + 1] if k in a else None
     if '--one' in a: one(val('--one'), 1 if fast else 2, '--anim' in a); sys.exit()
     ids = val('--only').split(',') if '--only' in a else IDS; t = time.time()
-    run(ids, *[x for x in ('--fast', '--anim') if x in a]); have = [i for i in IDS if (TMP / f'{i}.json').exists()]; merge(have); print('合并', have, f'{time.time() - t:.0f}s', flush=True)
+    run(ids, *[x for x in ('--fast', '--anim', '--paint') if x in a]); have = [i for i in IDS if (TMP / f'{i}.json').exists()]; merge(have); print('合并', have, f'{time.time() - t:.0f}s', flush=True)
     if '--no-post' not in a:
         env = {**os.environ, 'PYTHONHASHSEED': '0', 'ANIMALS_TMP': str(TMP)}
         for f in ('blend.py', 'preview.py', 'check.py'):
