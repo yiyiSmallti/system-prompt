@@ -276,12 +276,15 @@ def check_walk():
         return a
     sa = _s['scenes'][allop]; main = set()
     for via, leg in order: main |= {frozenset((idx[a], idx[b])) for a, b in zip(leg, leg[1:]) if a in idx and b in idx}
+    E = {frozenset(e[:2]) for e in W}; main |= {f for a, b in [tuple(f) for f in main if f not in E] for k in range(len(nodes), len(N)) if {frozenset((a, k)), frozenset((k, b))} <= E for f in (frozenset((a, k)), frozenset((k, b)))}          # 中间补过点的边，拆成的两段也算主路线
     for i, j, w in W:
         a, b = U2B(N[i]), U2B(N[j]); par[find(i)] = find(j); e = follow(G, a, b, me)
         if e is not None: cut.append('路网 %d–%d 在 %s 处走不直' % (i, j, B2U(e)))
+        D = np.linalg.norm(b - a); o = a + np.array([(0, 0, .5), (0, 0, .9), (0, 0, 1.4)]); h, t = sa.cast(o, (b - a) / D, D); k = np.nonzero(h >= 0)[0]          # 两头直接连线，齐腿、齐腰、齐胸都不能穿过踏步、地板和墙
+        if len(k): cut.append('路网 %d–%d 的直线穿过了障碍，在 %s' % (i, j, B2U(o[k[0]] + (b - a) / D * t[k[0]])))
         if frozenset((i, j)) in main and np.linalg.norm((b - a)[:2]) > .5:
             d = np.array([-(b - a)[1], (b - a)[0], 0.]) / np.linalg.norm((b - a)[:2])
-            for k in (.25, .5, .75): p = (a + (b - a) * k + (0, 0, 1.1))[None]; l, r = [(lambda h, t: float(t[0]) if h[0] >= 0 else 30.)(*sa.cast(p, d * e, 30.)) for e in (1, -1)]; wid.append((l + r, i, j))
+            for k in (.25, .5, .75, 1.): p = (a + (b - a) * k + (0, 0, 1.1))[None]; l, r = [(lambda h, t: float(t[0]) if h[0] >= 0 else 30.)(*sa.cast(p, d * e, 30.)) for e in (1, -1)]; wid.append((l + r, i, j))
     if len({find(i) for i in range(len(N))}) != 1: bad.append('路网不连通')
     bad += cut; wid.sort()
     for v, i, j in wid[:12]:

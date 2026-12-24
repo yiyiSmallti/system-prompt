@@ -638,6 +638,10 @@ class World:
             W['edges'].append([idx[a], idx[b], w])
         x, y = cx(13), cy(9); prev = (13, 9, 0)                             # 旋转楼梯：沿螺旋补点
         for i in range(1, 14): a = math.radians(145 + 650 * i / 13.2); k = 'SP%d' % i; node(k, (x + 1.95 * math.cos(a), min(H2, H2 * i / 13.2 + .16), y + 1.95 * math.sin(a))) if i < 13 else None; W['edges'].append([idx[prev], idx[k] if i < 13 else idx[(13, 9, 2)], 1.7]); prev = k
+        # 一格升一层的楼梯：半腰的点直连楼梯顶后面那格，直线会钻进踏步和地板 → 楼梯顶各补一点，编号排在最后
+        for a, b in (('N13', 'C14'), ((19, 12, .5), (19, 11, 1)), ((19, 10, 1.5), (19, 9, 2)), ((0, 10, 1.5), (0, 9, 2))):
+            p, q = mz.node_pos(m, a), mz.node_pos(m, b); t = (P / 2 + .1) / P; k = ('顶', a); node(k, (p[0] + (q[0] - p[0]) * t, q[1], p[2] + (q[2] - p[2]) * t))
+            i, e = next((i, e) for i, e in enumerate(W['edges']) if {e[0], e[1]} == {idx[a], idx[b]}); W['edges'][i:i + 1] = [[e[0], idx[k], e[2]], [idx[k], e[1], e[2]]]
         s.idx = idx
         L['spawns'] += [dict(id='entry', pos=u(0, 2.4), yaw=0), dict(id='zone2', pos=u(9.9, 48.6), yaw=270), dict(id='zone3', pos=u(0, 95.7, H), yaw=0), dict(id='boss', pos=u(0, 106.2, H), yaw=0)]
         C = s.chest
