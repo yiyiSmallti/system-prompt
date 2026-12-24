@@ -424,8 +424,8 @@
   }
  },
  "walk": {
-  "nodes": 179,
-  "edges": 196,
+  "nodes": 183,
+  "edges": 200,
   "connected": true,
   "mouths": {
    "east": true,
@@ -473,7 +473,7 @@
   }
  },
  "sha256": {
-  "layout.json": "58fa97c1ddcb22f80cd9af062b294a0f33e8581c48ae75d14babcac63e5860d2",
+  "layout.json": "70c5e21a8f677fcc4bfc3b8a4b587c98f49bc0a8de5600ba23ea810ec2809769",
   "materials.json": "2aa13b5e185dd34794863d1d358e89c1b5780ccec8e29a6694030f8978d7afa4",
   "oldtown.fbx": "a3be1e830d2c689bd70d1b636dce57653f54729ade558281f7b2b70cde74a54f",
   "oldtown_col.fbx": "f1e8987880d69e19d195362d4cba421274393075f091a8128e1f1f53007c5d35",

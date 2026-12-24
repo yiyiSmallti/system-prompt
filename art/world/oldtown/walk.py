@@ -7,6 +7,9 @@ from nav import Nav, network
 from layout import SIZE, WALKTHRU, TRUNK
 
 MOUTH = dict(east=(73., 0.), north=(0., 73.), west=(-73., 0.), south=(0., -73.)); H0, H1, H2 = PL.H0, PL.H1, PL.H2
+# 坡顶平台东头：自动铺的网只到西头，night_view、hill_bench 离最近的节点十几米，跟着主角的同伴过不去，手工接一段。
+# 编号从起点往后排，-1 是起点；宽度和实测净宽取小。1 和 2 之间隔着 hill_bench 的长凳，经 3 从凳子背后绕。屋顶猫道故意不铺，免得路人上房。
+HILL = dict(start=(-19.625, -20.125), nodes=[(-12.0, -18.4), (-4.6, -17.6), (-7.4, -13.4), (-6.9, -15.9)], edges=[(-1, 0, 3.), (0, 1, 3.), (1, 3, 2.4), (3, 2, 2.4)])
 
 
 def prop_boxes(props):
@@ -38,4 +41,7 @@ def build(L_, V, F, log=print):
     for _ in range(3):                                      # 剪掉拐角处多出来的短刺
         deg = np.zeros(len(N), int); [deg.__setitem__(i, deg[i] + 1) for a, b, _ in E for i in (a, b)]; end = lambda i: deg[i] == 1 and min(np.linalg.norm(N[i][:2] - np.array(m)) for m in MOUTH.values()) > .1 and N[i][2] < 5.5
         E = [e for e in E if not ((end(e[0]) or end(e[1])) and np.linalg.norm(N[e[0]] - N[e[1]]) < 4.6)]
-    used = sorted({i for a, b, _ in E for i in (a, b)}); re = {o: n for n, o in enumerate(used)}; L_.nodes = [N[i] for i in used]; L_.edges = [(re[a], re[b], w) for a, b, w in E]; return nv
+    used = sorted({i for a, b, _ in E for i in (a, b)}); re = {o: n for n, o in enumerate(used)}; L_.nodes = [N[i] for i in used]; L_.edges = [(re[a], re[b], w) for a, b, w in E]
+    s = np.array([*HILL['start'], H2]); a = min(range(len(L_.nodes)), key=lambda i: np.linalg.norm(L_.nodes[i] - s)); b = len(L_.nodes); L_.nodes += [np.array([*p, H2]) for p in HILL['nodes']]
+    for i, j, w in HILL['edges']: p, q = (b + i if i >= 0 else a), b + j; L_.edges.append((p, q, round(min(w, 2 * nv.seg(L_.nodes[p], L_.nodes[q])), 2)))
+    return nv
