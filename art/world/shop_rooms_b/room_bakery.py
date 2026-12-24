@@ -170,7 +170,7 @@ def breadwall(K):
     W, n = 3.24, 3
     with b.bright(.62), b.at(X0, 3.34, 0, face=90, name='面包墙'):
         bw = W / n
-        b.put(box(W, .015, 1.90, 0, 'kb', n=(4, 1, 3)), WO.but(grain='z'), 0, -.008, .44)
+        b.put(box(W - .03, .024, 1.90, 0, 'kb', n=(4, 1, 3)), WO.but(grain='z'), 0, -.012, .44)
         # 下柜
         b.put(box(W, .50, .07, 0, 'bkt'), K.bw, 0, -.27, 0)
         b.put(box(W, .54, .36, .010, 'bk', n=(4, 1, 1)), K.sg, 0, -.27, .07)
@@ -181,8 +181,8 @@ def breadwall(K):
         b.put(box(W + .04, .57, .035, .010, 'k', n=(6, 1, 1)), WO, 0, -.285, .43)
         for i in range(n + 1):
             x = -W / 2 + i * bw
-            P = [(0, .465), (0, 2.36), (-.32, 2.36), (-.50, .465)]
-            b.put(prism(P[::-1], .045, .006, back=True), K.sg, (x if 0 < i < n else x - math.copysign(.0225, x)) + .0225, 0, 0, rz=90)
+            P = [(0, .452), (0, 2.36), (-.32, 2.36), (-.50, .452)]
+            b.put(prism(P, .045, .006, back=True), K.sg, (x if 0 < i < n else x - math.copysign(.0225, x)) + .0225, 0, 0, rz=90)
         led = K.S.sw('#FFEDBE', k=.03)
         # 四层斜板，板底藏灯条
         for j, z in enumerate((1.90, 1.46, 1.02, .58)):
@@ -194,10 +194,10 @@ def breadwall(K):
                     b.put(box(iw, dep, .020, .004, 'k'), WO, 0, -dep / 2, 0)
                     b.put(box(iw, .018, .046, .005, 'b'), K.cr, 0, -dep + .009, .018)
                     if j:
-                        b.put(box(iw - .06, .020, .012, 0, 't'), led, 0, -.24, .408)
+                        b.put(box(iw - .06, .020, .014, 0, 't'), led, 0, -.24, .416)
                     lin = {'PA': K.PA, 'GY': K.GY, 'GG': K.GG, 'WO': None}[liner]
                     if lin is not None:
-                        b.put(box(iw - .04, dep - .04, .004, 0, 'b'), {'t': lin, '*': K.cr}, 0, -dep / 2 + .012, .020)
+                        b.put(box(iw - .04, dep - .04, .004, 0, 'b'), {'t': lin.part(0, 0, 1, min(1, (dep - .04) / (iw - .04) * lin.w / lin.h)), '*': K.cr}, 0, -dep / 2 + .012, .020)
                     f = food.BREADS[key][0]
                     b.label = '面包'
                     with food.quality(.62):
@@ -225,7 +225,7 @@ def awning(K, W, d, z0, z1, n):
     for i in range(n):
         x0, x1 = -W / 2 + i * p, -W / 2 + (i + 1) * p
         g = G(60)
-        A = [(x0, -d, z0), (x1, -d, z0), (x1, -.01, z1), (x0, -.01, z1)]
+        A = [(x0, -d, z0), (x1, -d, z0), (x1, -.001, z1), (x0, -.001, z1)]
         g.face([g.p(*q) for q in A], [(0, 0, 0, 0), (1, 0, 0, 0), (1, 1, 0, 0), (0, 1, 0, 0)], 'f')
         g.face([g.p(*q, 1) for q in A][::-1], [(0, 0, 0, 0)] * 4, 'k')
         S = [(x0, z0), (x0, z0 - .06)] + [(lerp(x0, x1, .5) - cos(pi * t / 4) * p / 2, z0 - .06 - sin(pi * t / 4) * .055) for t in range(1, 4)] + [(x1, z0 - .06), (x1, z0)]
@@ -234,7 +234,7 @@ def awning(K, W, d, z0, z1, n):
         g.dim = (p, d, z1 - z0)
         b.put(g, cols[i % 2], sway=lambda a, q, c: max(0, (z0 - c) / .12) * .5)
     for s in (-1, 1):
-        b.put(tube([(s * (W / 2 - .02), -d + .01, z0 + .005), (s * (W / 2 - .02), -.01, z0 + .02)], .012, 6), K.brass)
+        b.put(tube([(s * (W / 2 - .02), -d + .01, z0 + .005), (s * (W / 2 - .02), -.001, z0 + .02)], .012, 6), K.brass)
     b.put(tube([(-W / 2, -d + .004, z0 + .002), (W / 2, -d + .004, z0 + .002)], .011, 6), K.brass)
 
 
@@ -264,15 +264,17 @@ def island(K):
         with b.at(-.18, .10, .218, face=195, name='面粉袋'):
             flour(K, .34, .25, .32)
         basket(K, .20, .16, .20, K.WV2, .30, -.12, .218, rim=K.bw)
-        for i in range(3):
-            b.put(ball(.075, .065, .05, 9, 5), K.cell('potato%d' % (i % 2), 40, 30, lambda c, k=i % 2: c.vgrad(0, 0, 40, 30, ('#F2C66C', '#E99A6A')[k], ('#D99C40', '#C96C48')[k])), .24 + i * .07, -.12 + (i % 2) * .05, .37)
+        b.put(disc(.92, 12, .150), K.cell('straw', 160, 80, straw), .30, -.12, .218, k=(.20 * 1.14, .16 * 1.14, 1))
+        for i in range(9):
+            a, q = tau * i / 6 + .3, (.62 if i < 6 else .24)
+            b.put(ball(.036, .036, .046, 7, 5), sw(('#F6DDBE', '#FFF6EA', '#E9BE94')[i % 3]), .30 + cos(a) * q * .20, -.12 + sin(a) * q * .16, .218 + (.178 if i < 6 else .205), rx=(i * 37) % 50 - 25, ry=(i * 53) % 60 - 30)
         for i in range(2):
             b.put(box(.30, .34, .13, .008, 'b'), (K.WV, K.WV2)[i], .72, 0, .218 + i * .135, rz=(-4, 6)[i])
         # 台布：一头铺黄格子
-        b.put(box(.66, dd + .012, .006, 0, 'b', n=(2, 3, 1)), {'t': K.GY, '*': K.cr}, -.62, 0, .7755)
         for s in (-1, 1):
-            with b.at(-.62, s * (dd / 2 + .008), 0, face=180 if s < 0 else 0):
-                b.put(sheet(lambda u, v: ((u - .5) * .66, -.004 - .012 * abs(sin(u * pi * 3)) * (1 - v), .775 - .17 * (1 - v)), 9, 2, two=True), K.GY, sway=lambda a, q, c: (.775 - c) * 1.5)
+            b.put(box(.66, dd / 2 + .006, .006, 0, 'b', n=(2, 2, 1)), {'t': K.GY.part(0, 0, 1, .89), '*': K.cr}, -.62, s * (dd / 4 + .003), .7755)
+            with b.at(-.62, s * (dd / 2 + .001), 0, face=180 if s < 0 else 0):
+                b.put(sheet(lambda u, v: ((u - .5) * .66, -.004 - .012 * abs(sin(u * pi * 3)) * (1 - v), .775 - .17 * (1 - v)), 9, 2, two=True), K.GY.part(0, 0, 1, .26), sway=lambda a, q, c: (.775 - c) * 1.5)
         z = .776
         # 前排
         basket(K, .22, .15, .085, K.WV, -.76, -.36, z + .006, rim=K.WV2, inside=K.GY)
@@ -330,7 +332,7 @@ def island(K):
                 with b.at(0, 0, zz, face=180 + a):
                     b.put(tube([(0, 0, 0), (0, -.10, .018)], .007, 6), WO)
                     b.label = '面包'
-                    with b.at(0, -.072, -.055, rx=84):
+                    with b.at(0, -.072, -.028, rx=84):
                         food.pretzel(K, 1.12)
                     b.label = '碱水结架'
         tag(K, 'pretzel', x=.55, y=-.052, z=zt, rx=-18)
@@ -406,7 +408,7 @@ def cakecase(K):
             b.put(prism(Q[::-1], .014, 0, back=True), GLS, s * (W / 2 - .012) + .007, 0, 0, rz=90)
             b.put(tube([(s * (W / 2 - .012), y - .004, z + .003) for y, z in P + [(.30, 1.22)]], .010, 5, up=(1, 0, 0)), K.brass)
         b.put(box(W, .46, .030, .010, '', n=(6, 1, 1)), WO, 0, .10, 1.222)
-        b.put(card(W - .04, .775), K.glow('caseback', 220, 60, caseback), 0, .29, .445)
+        b.put(card(W, .79), K.glow('caseback', 220, 60, caseback), 0, .29, .435)
         b.put(box(W, .02, .80, 0, 'fbt'), K.cr, 0, .31, .43)
         b.put(box(W - .10, .03, .018, 0, 't'), K.S.sw('#FFF4D0', k=.03), 0, -.06, 1.20)
         b.put(box(W - .05, .40, .010, .002), GLS, 0, .08, .83)
@@ -428,7 +430,7 @@ def cakecase(K):
                     if kind == 'cheese':
                         for q in range(6):
                             with b.at(0, 0, 0, face=q * 60):
-                                with b.at(0, -.078, 0):
+                                with b.at(0, .080, 0):       # 尖朝里拼成一整只
                                     food.cakeslice(K, 'cheese', 1.40)
                     else:
                         food.wholecake(K, kind, .145, .098)
@@ -451,14 +453,14 @@ def cakecase(K):
                 with b.at(-.27 + (q % 3) * .125, .17 - (q // 3) * .15, z, name='慕斯'):
                     food.mousse(K, c, t, 1.35)
             for q in range(4):
-                with b.at(.15 + (q % 2) * .14, .15 - (q // 2) * .15, z, face=180 + 84, name='蛋糕'):
+                with b.at(.15 + (q % 2) * .14, .15 - (q // 2) * .15, z, face=180 + 14, name='蛋糕'):
                     food.rollcake(K, ('#F2D49A', '#A6C274', '#8A5238', '#F6BFCB')[q], k=1.35)
             with b.at(.62, .07, z, name='马卡龙塔'):
                 b.put(cyl(.135, .010, 16, .003), sw('#FFFDF6'))
                 for lv, (m, rr) in enumerate(((7, .095), (5, .062), (3, .032), (1, 0))):
                     for q in range(m):
                         a = tau * q / m + lv * .4
-                        with b.at(cos(a) * rr, sin(a) * rr, .010 + lv * .036):
+                        with b.at(cos(a) * rr, sin(a) * rr, .005 + lv * .031):
                             food.macaron(K, ('#F6BFCB', '#C5D79A', '#FFE08A', '#C9B2E2', '#A9D4E8')[(q + lv) % 5], 1.3)
             b.put(slab(rrect(.56, .30, .03, 2), .010, .002), sw('#FFFDF6'), 1.13, .07, z)
             b.label = '蛋挞碟'
@@ -476,8 +478,8 @@ def cakecase(K):
         r.col(W + .02, .66, 1.27)
         r.col(.42, .60, .9, -1.68, .02)
         # 靠墙的窄柜补缺口
-        b.put(box(.36, .60, .90, .012, 'bk'), K.sg, -1.69, .02, 0)
-        b.put(box(.38, .64, .035, .010, 'k'), WO, -1.69, .02, .90)
+        b.put(box(.36, .60, .905, .012, 'bk'), K.sg, -1.69, .02, 0)
+        b.put(box(.38, .64, .032, .010, 'k'), WO, -1.69, .02, .904)
         with b.at(-1.69, .02, .935):
             pothos(K, 0, 0, 0, 5, .55, 4, '#FFFDF6', .085, 180, 160)
     r.spot('bakery_cakes', 'look', '蛋糕冷柜', -2.62, 4.45, 0)
@@ -512,15 +514,18 @@ def cashier(K):
         for i in range(n):
             b.put(box(W / n - .012, .014, .80, .005, 'kb'), WO.but(grain='z'), -W / 2 + (i + .5) * W / n, -.287, .12)
         b.put(box(W + .02, .68, .045, .014, '', n=(5, 1, 1)), sw('#F8F1EA'), 0, 0, .96)
-        with b.at(0, -.302, .30, name='店标'):
+        with b.at(0, -.293, .28, name='店标'):
             b.put(cyl(.20, .022, 28, .006), K.sg, 0, 0, .22, rx=90)
-            b.put(disc(.178, 28, 0).turn(rx=90), K.cell('emblem', 150, 150, emblem), 0, -.0225, .22)
+            b.put(disc(.178, 28, 0).turn(rx=90), K.cell('emblem', 180, 180, emblem), 0, -.0242, .22)
         z = 1.005
-        with b.at(.46, .08, z, face=180, name='收银机'):
+        with b.at(.46, .04, z, face=0, name='收银机'):
             b.put(extr([(-.14, 0), (-.16, .05), (-.05, .16), (.05, .30), (.12, .30), (.14, 0)], .34, ['f0', 'key', 'scr', 'top', 'back']), {'key': K.cell('keys', 80, 44, keys), 'scr': K.sg, '*': K.sg})
             for s in (-1, 1):
-                b.put(prism([(-.14, 0), (.14, 0), (.12, .30), (.05, .30), (-.05, .16), (-.16, .05)], .012, .002, back=True), K.sgd, s * .17 + .006, 0, 0, rz=90)
-            b.put(box(.26, .03, .13, .008), {'f': K.glow('till', 90, 44, lambda c: [c.rect(0, 0, 90, 44, '#23352E'), c.text(45, 24, '1,240', 'pixel', 24, '#B8F0A8')]), '*': K.cr}, 0, .07, .29)
+                b.put(prism([(-.14, 0), (.14, 0), (.12, .30), (.05, .30), (-.05, .16), (-.16, .05)], .012, .002, back=True), K.sgd, s * .1765 + .006, 0, 0, rz=90)
+            b.put(box(.27, .008, .17, .003), {'k': K.cell('tillback', 130, 82, tillback), '*': K.cr}, 0, .136, .035, rx=3.8)
+            b.put(box(.05, .03, .06, 0, 'bt'), K.sgd, 0, .08, .28)
+            tl = K.glow('till', 90, 44, lambda c: [c.rect(0, 0, 90, 44, '#23352E'), c.text(45, 24, '1,240', 'pixel', 24, '#B8F0A8')])
+            b.put(box(.26, .03, .13, .008), {'f': tl, 'k': tl, '*': K.cr}, 0, .08, .33)
         with b.at(-.66, .06, z, face=186, name='礼盒堆'):
             for i, (w, c) in enumerate(((.26, HONEY), (.22, SAGE), (.17, TERRA))):
                 b.put(box(w, w * .8, .09, .006, 'b'), {'t': K.GY if i == 0 else sw('#FFF7E4'), '*': sw(c)}, 0, 0, i * .092, rz=i * 9)
@@ -543,8 +548,34 @@ def cashier(K):
         b.put(box(.05, .06, .98, .008, 'b'), K.sgd, -.355, 0, 0)
         b.put(box(.05, .06, .98, .008, 'b'), K.sgd, .355, 0, 0)
         b.put(prism([(-.32, .22), (.32, .22), (.32, .86), (.20, .92), (0, .95), (-.20, .92), (-.32, .86)], .035, .006, back=True), K.sg, 0, -.018, 0)
-        b.put(box(.46, .046, .40, .008), K.cr, 0, 0, .34)
+        q = K.cell('staffdoor', 190, 166, staffdoor)
+        b.put(box(.46, .046, .40, .008), {'f': q, 'k': q, '*': K.cr}, 0, 0, .34)
+        for z_ in (.34, .74):
+            b.put(cyl(.014, .07, 8, .003, bottom=True), K.brass, -.326, -.020, z_)
+        b.put(box(.060, .016, .030, .004), K.brass, .322, -.024, .60)
         r.col(.76, .10, .98)
+
+
+def tillback(c):
+    w, h = c.w, c.h
+    c.rect(0, 0, w, h, CREAM)
+    c.rect(4, 4, w - 4, h - 4, None, 5, SAGE_D, 1.8)
+    for s in (-1, 1):
+        for i in range(2):
+            c.wheat(w / 2 + s * 5, 40, 30, -90 + s * (22 + i * 26), '#E9BE62', '#C08A34')
+    c.text(w / 2, 56, '麦田面包房', 'kuaile', 21, BROWN)
+    c.text(w / 2, 71, '谢谢惠顾', 'kuaile', 10.5, SAGE_D)
+
+
+def staffdoor(c):
+    w, h = c.w, c.h
+    c.rect(0, 0, w, h, CREAM)
+    c.rect(6, 6, w - 6, h - 6, None, 8, SAGE_D, 2.4)
+    for s in (-1, 1):
+        for i in range(3):
+            c.wheat(w / 2 + s * 6, 84, 58 - i * 6, -90 + s * (14 + i * 20), '#E9BE62', '#C08A34')
+    c.text(w / 2, 109, '工作间', 'kuaile', 40, BROWN)
+    c.text(w / 2, 140, '面粉多，小心滑', 'kuaile', 16, SAGE_D)
 
 
 def emblem(c):
@@ -553,8 +584,8 @@ def emblem(c):
     c.ell(m, m, m * .94, None, None, SAGE_D, 2.4)
     for s in (-1, 1):
         for i in range(3):
-            c.wheat(m + s * 3, c.h * .84, 60 - i * 6, -90 + s * (12 + i * 15), '#E9BE62', '#C08A34')
-    c.text(m, c.h * .60, '麦田', 'kuaile', 34, BROWN, st=2.4, sf=CREAM)
+            c.wheat(m + s * 4, c.h * .60, 84 - i * 9, -90 + s * (16 + i * 24), '#E9BE62', '#C08A34')
+    c.text(m, c.h * .70, '麦田', 'kuaile', 62, BROWN, st=4, sf=CREAM)
 
 
 def keys(c):
@@ -593,7 +624,7 @@ def slicer(K):
                 b.put(box(.003, .012, .19, 0, 'kbt'), sw('#8E90A0'), -.168 + i * .028, -.05, .125)
             b.put(ball(.028, seg=8, rows=5), sw(TERRA), .20, -.12, .13)
             b.label = '面包'
-            with b.at(0, .045, .10, face=270):
+            with b.at(0, .045, .102, face=270):
                 food.loaf(K, 1.0)
         for i in range(4):
             with b.at(-.12 + i * .185, .04 + .02 * (i % 2), z, face=180 + 90 + (i * 5 - 6), name='面包'):
@@ -658,13 +689,13 @@ def oven(K):
         # 炉门敞开靠在一边
         with b.at(-.60, -dd - .02, .97, face=180 - 62):
             b.put(prism([(-.0, 0), (.44, 0), (.44, .30), (.36, .44), (.22, .52), (.08, .54), (0, .54)], .022, .005, back=True), K.ink, -.44, 0, 0)
-            b.put(tube([(-.10, -.03, .20), (-.10, -.03, .32)], .010, 6), K.brass)
+            b.put(tube([(-.10, .002, .19), (-.10, -.03, .20), (-.10, -.03, .32), (-.10, .002, .33)], .010, 6, False), K.brass)
         # 柴火
         rg = random.Random(3)
         for i, (x, z, q) in enumerate(((-.30, .20, .062), (-.16, .205, .068), (-.02, .20, .060), (.13, .205, .066), (.28, .20, .062), (-.23, .315, .060), (-.08, .32, .064), (.07, .315, .058), (.21, .32, .062), (-.14, .425, .056), (.02, .43, .060), (.15, .42, .054))):
             b.put(cyl(q, .34, 9, .006), {'t': K.cell('log', 60, 60, logend), '*': sw(('#A8744A', '#96653E', '#B98556')[i % 3])}, x, -dd + .37, z, rx=90)
         # 收腰的炉罩和招牌
-        P = [(-W / 2 + .05, 2.02), (W / 2 - .05, 2.02), (W / 2 - .36, 2.34), (W / 2 - .36, H), (-W / 2 + .36, H), (-W / 2 + .36, 2.34)]
+        P = [(-W / 2 + .05, 2.05), (W / 2 - .05, 2.05), (W / 2 - .36, 2.34), (W / 2 - .36, H), (-W / 2 + .36, H), (-W / 2 + .36, 2.34)]
         b.put(prism(P, dd - .12, .010), K.BR, 0, -dd + .12, 0)
         b.put(box(W + .12, dd + .10, .065, .014, 'k', n=(3, 1, 1)), WO, 0, -(dd + .10) / 2, 2.02)
         # 台沿：铜锅、罐子、麦束
@@ -681,9 +712,9 @@ def oven(K):
             fp = fontpath('kuaile')
             t = text3d('麦田面包房', fp[0], .315, .024, num=fp[1], steps=2, gap=.030)
             b.put(t, {'f': K.S.sw('#FFF6DA', k=.04), '*': sw('#E9C98C')}, 0, -.088, .225)
-            b.put(card(1.10, .085), K.cell('en', 240, 19, lambda c: [c.rect(0, 0, 240, 19, SAGE), c.text(120, 10, 'WHEATFIELD BAKERY', 'serifb', 14, '#FFF3CC', sp=2.2)]), 0, -.0675, .100)
+            b.put(prism(rrect(1.20, .104, .052, 5, 0, .144), .010, .002), {'f': K.cell('en', 276, 24, lambda c: [c.rect(0, 0, 276, 24, SAGE_D), c.text(138, 12.5, 'WHEATFIELD BAKERY', 'serifb', 15, '#FFF3CC', sp=2.4)]), '*': sw(SAGE_D)}, 0, -.0745, 0)
             for s in (-1, 1):
-                b.put(tube([(s * .80, -.02, .60), (s * .80, .03, .92)], .008, 5, False), K.brass)
+                b.put(tube([(s * .80, -.02, .60), (s * .80, .03, .945)], .008, 5, False), K.brass)
         # 长柄木铲
         with b.at(1.02, -dd - .05, .02, rx=-7, ry=4, name='木铲'):
             b.put(tube([(0, 0, 0), (0, 0, 1.45)], .014, 8), WO)
@@ -727,9 +758,9 @@ def kitchen(K):
     # 窗口后面的小景：暖墙、三层烤炉、面包车
     with b.loose(), b.at(cx, D, 0, name='烤炉间'):
         dp = 1.15
-        b.put(card(W + 1.2, 2.2), K.glow('bkroom', 200, 90, lambda c: c.vgrad(0, 0, 200, 90, '#FFE9BC', '#F2BE7C')), 0, dp, .5)
+        b.put(card(W + 1.2, 2.2), K.glow('bkroom', 216, 132, bkroom), 0, dp, .5)
         for s in (-1, 1):
-            b.put(card(dp, 2.2), K.glow('bkroom', 200, 90, None), s * (W / 2 + .55), dp / 2, .5, rz=s * -90)
+            b.put(card(dp, 2.2), K.glow('bkroom', 216, 132, None).part(0, 0, .32, 1), s * (W / 2 + .55), dp / 2, .5, rz=s * -90)
         b.put(floor(-W / 2 - .6, W / 2 + .6, 0, dp, 0, 4), sw('#D9A878'), 0, 0, .9)
         b.put(floor(-W / 2 - .6, W / 2 + .6, 0, dp, 0, 4, up=False), sw('#E9C79A'), 0, 0, 2.62)
         with b.at(-.38, .82, .62, name='层炉'):
@@ -752,12 +783,12 @@ def kitchen(K):
     # 窗套和窗台
     with b.at(cx, D, z0, name='烤炉窗口'):
         for s in (-1, 1):
-            b.put(box(.10, .14, HH + .10, .010, 'b'), K.sg, s * (W / 2 + .03), -.02, 0)
+            b.put(box(.10, .14, HH + .03, .010, 'bt'), K.sg, s * (W / 2 + .03), -.02, 0)
         b.put(box(W + .32, .16, .10, .012, ''), K.sg, 0, -.02, HH)
         b.put(box(W + .36, .40, .045, .012, ''), WO, 0, -.10, -.045)
         for i in (-1, 1):
             b.put(box(.045, .07, HH, .006, 'bt'), K.sg, i * W / 6, 0, 0)
-        b.put(box(1.10, .012, .17, .003, 'k'), {'f': K.cell('ovensign', 230, 35, lambda c: [c.rect(0, 0, 230, 35, '#3E4A40'), c.text(115, 18, '烤箱在这里，烫！', 'kuaile', 22, '#F6DE98')]), '*': WO}, 0, -.115, HH - .035)
+        b.put(box(1.10, .012, .17, .003, 'k'), {'f': K.cell('ovensign', 230, 35, lambda c: [c.rect(0, 0, 230, 35, '#3E4A40'), c.text(115, 18, '烤箱在这里，烫！', 'kuaile', 22, '#F6DE98')]), '*': WO}, 0, -.105, HH - .035)
         # 晾架上刚出炉的
         for i in range(2):
             with b.at(-.78 + i * 1.56, -.13, .0, name='晾架'):
@@ -783,20 +814,21 @@ def kitchen(K):
         z = .86
         with b.at(-.95, -.30, z, name='揉面台'):
             b.put(box(.66, .42, .022, .006, 'b'), sw('#F8F1EA'))
-            b.put(disc(.17, 16, .0225), sw('#FFFFFF').flat(.9), .05, -.02, 0)
+            b.put(disc(.17, 16, .0236), sw('#FFFFFF').flat(.9), .05, -.02, 0)
             b.put(ball(.095, .085, .055, 12, 6, z0=-.3), sw('#FBEBC8'), .05, -.02, .036)
             for i in range(3):
                 b.put(ball(.040, .038, .028, 9, 5, z0=-.3), sw('#FBEBC8'), -.20 + (i % 2) * .09, -.10 + i * .08, .032)
             b.put(tube([(-.05, .13, .046), (.23, .16, .046)], .024, 10), WO)
             for s in (0, 1):
                 b.put(tube([[(-.05, .13, .046), (-.11, .124, .046)], [(.23, .16, .046), (.29, .166, .046)]][s], .010, 7), K.bw)
-        with b.at(-.28, -.28, z, face=200, name='厨师机'):
+        with b.at(-.28, -.28, z, face=248, name='厨师机'):
             c = sw('#E8806A')
             b.put(slab(rrect(.20, .32, .06, 4), .035, .010), c)
             b.put(box(.10, .09, .24, .025, 'b'), c, 0, .10, .03)
             b.put(soft(.13, .36, .12, .05, 2, .01), c, 0, 0, .25)
             b.put(lathe([(.05, .035), (.085, .06), (.10, .15), (.103, .16), (.094, .155), (.08, .07)], 14, crease=50), st, 0, -.07, 0)
             b.put(cyl(.018, .08, 8, .003), st, 0, -.08, .18)
+            b.put(cyl(.020, .014, 8, 0), st, .064, .06, .31, ry=90)   # 调速钮
         with b.at(.20, -.30, z, face=190, name='面粉袋'):
             flour(K, .26, .18, .32)
         for i, (n, c) in enumerate((('糖', '#FFFDF6'), ('盐', '#FFFDF6'), ('酵母', '#FFFDF6'))):
@@ -841,15 +873,29 @@ def backwall(K):
                 biscuit(K, i)
         with b.at(.50, -.13, .492, name='麦子插瓶'):
             wheatjug(K, .72, 7, '#F2D49A')
-    with b.at(-3.86, D, 2.42, name='麦穗圈'):
-        P = [(cos(tau * i / 20) * .24, -.045, sin(tau * i / 20) * .24) for i in range(20)]
-        b.put(tube(P, .030, 6, closed=True, up=(0, 1, 0)), K.cell('straw', 160, 80, straw))
+    with b.at(-3.86, D + .014, 2.42, name='麦穗圈'):
+        g = tube([(cos(tau * i / 20) * .24, -.045, sin(tau * i / 20) * .24) for i in range(20)], .030, 6, closed=True, up=(0, 1, 0))
+        for n, cs in enumerate(g.c):                  # 一圈铺四段稻草，不拉长
+            lo = math.floor(min(q[1] for q in cs) * 4 + 1e-6)
+            g.c[n] = [(q[0], q[1] * 4 - lo, *q[2:]) for q in cs]
+        b.put(g, K.cell('straw', 160, 80, straw).part(0, 0, .5, 1))
         for i in range(14):
             a = 360 * i / 14
             with b.at(cos(math.radians(a)) * .24, -.055, sin(math.radians(a)) * .24, ry=-a):
                 b.put(card(.12, .27, two=True), L_WHEAT, 0, -.012, -.04, ry=-24, rx=6)
         for s in (-1, 1):
             b.put(ball(.055, .016, .028, 8, 5), sw('#E8806A'), s * .05, -.085, -.25, ry=s * 24)
+
+
+def bkroom(c):
+    """烤炉间的暖色小方砖，越往下炉火映得越暖。"""
+    w, h = c.w, c.h
+    c.vgrad(0, 0, w, h, '#FFEFCB', '#F4C486')
+    p = 12
+    for j in range(int(h // p)):
+        for i in range(int(w // p) + 1):
+            t = j * p / h
+            c.panel(i * p + .7, j * p + .7, (i + 1) * p - .7, (j + 1) * p - .7, mix(mix('#FFF6DE', '#FBD79C', t), '#FFFFFF' if (i * 7 + j * 5) % 4 else '#F0B874', .22), 1.6)
 
 
 def deck(c, k):
@@ -907,7 +953,7 @@ def right_wall(K):
             for i in range((6, 4)[q]):
                 with b.at(x, -.26, z + i * .021, face=180 + (i % 3 - 1) * 1.6):
                     if i < (5, 3)[q]:
-                        b.put(box(.42, .31, .012, 0, 'bt'), sw('#B9824A'))
+                        b.put(box(.42, .31, .0205, 0, 'b'), sw('#B9824A'))
                         continue
                     b.put(slab(rrect(.42, .31, .05, 2), .012, .003), {'t': WO, '*': sw('#B9824A')})
                     if i == (5, 3)[q]:
@@ -927,11 +973,11 @@ def right_wall(K):
         W = 1.96
         for s in (-1, 0, 1):
             P = [(0, 0), (0, 1.72), (-.26, 1.72), (-.38, .02), (-.38, 0)]
-            b.put(prism(P[::-1], .04, .005, back=True), WO.but(grain='z'), s * (W / 2 - .02) + .02, 0, 0, rz=90)
-        b.put(box(W - .04, .012, 1.66, 0, 'kb', n=(2, 1, 2)), K.dado, 0, -.006, .04)
+            b.put(prism(P, .04, .005, back=True), WO.but(grain='z'), s * (W / 2 - .02) + .02, 0, 0, rz=90)
+        b.put(box(W - .04, .012, 1.66, 0, 'kb', n=(2, 1, 2)), sw('#F9E2B4').flat(.8), 0, -.026, .04)   # 盖住后面凸出来的墙裙
         cols = ['#D9483B', '#F2A03C', '#8C4A7C', '#F2C84B', '#C8385A', '#7FA04E']
         nm = ['草莓酱', '橘子酱', '蓝莓酱', '蜂蜜', '树莓酱', '抹茶酱']
-        for j, (z, dep) in enumerate(((.10, .36), (.50, .34), (.90, .31), (1.30, .28))):
+        for j, (z, dep) in enumerate(((.10, .36), (.50, .34), (.912, .31), (1.30, .28))):
             b.put(box(W - .04, dep, .024, .005, 'k', n=(4, 1, 1)), WO, 0, -dep / 2, z)
             for s in (-1, 1):
                 cx = s * W / 4
@@ -961,7 +1007,7 @@ def tongs(K, x, y, z, i):
     for s in (-1, 1):
         P = [(-.007, 0), (.007, 0), (.009, .10), (.006, .20), (-.006, .20), (-.009, .10)]
         b.put(prism([(p + s * .004, q) for p, q in P], .005, 0, back=True), c, x, y + s * .006, z - .20, ry=s * 3)
-        b.put(prism([(cos(a) * .016 + s * .012, sin(a) * .026 - .012) for a in [tau * t / 7 for t in range(7)]], .005, 0, back=True), c, x, y + s * .006, z - .20)
+        b.put(prism([(cos(a) * .016 + s * .012, sin(a) * .026 - .012) for a in [tau * t / 7 for t in range(7)]], .0074, 0, back=True), c, x, y + s * .006 - .0012, z - .20)
 
 
 def traysign(c):
@@ -1010,7 +1056,7 @@ def chair(K, x, y, yaw, sid, name, col):
     with b.at(x, y, 0, face=yaw, name='椅子'):
         P = [(-.18, .17), (-.20, -.19), (.20, -.19), (.18, .17)]
         b.put(slab([(p[0], p[1]) for p in rrect(.40, .38, .06, 3)], .028, .008, bottom=True), WO, 0, 0, .415)
-        b.put(soft(.35, .33, .035, .016, 2, .006), col, 0, -.005, .438)
+        b.put(soft(.35, .33, .035, .016, 2, .006), {'t': col, '*': sw('#F2C56E' if col is K.GY else SAGE)}, 0, -.005, .438)
         for sx in (-1, 1):
             b.put(tube([(sx * .155, -.15, .42), (sx * .18, -.18, 0)], [.018, .013], 7), WO.but(grain='z'))
             b.put(tube([(sx * .175, .215, 0), (sx * .160, .155, .42), (sx * .165, .185, .70), (sx * .160, .225, .90)], [.013, .018, .016, .013], 7), WO.but(grain='z'))
@@ -1040,6 +1086,7 @@ def front(K):
             with b.at(x, -.10, .50, face=180 + a, rx=-14):
                 g = soft(.34, .34, .11, .05, 2, .02, plan=.05)
                 b.put(g, {'t': K.cell('cush%d' % i, 100, 100, lambda c_, k=i: cushion(c_, k)), '*': sw(c)}, 0, .02, .16, rx=90)
+                b.put(slab(rrect(.325, .325, .05, 2), .004), sw(c), 0, .018, .16, rx=-90)
         for i, x in enumerate((.72, -.72)):
             r.spot(f'bakery_seat_{i + 1}a', 'sit', '窗边长凳', x, -.30, 180, .49)
     for i, x in enumerate((-3.52, -2.08)):
@@ -1143,7 +1190,7 @@ def bearbaker(K):
         b.put(ball(.034, .034, .058, 7, 4), sw(fur), s * .108, -.035, .150, ry=s * -34, rx=24)
     b.put(box(.10, .012, .09, .004), K.sg, 0, -.090, .06, rx=-8)
     b.put(lathe([(.070, .355), (.072, .405), (.098, .435), (.092, .475), (.05, .492), (0, .494)], 12, crease=75), sw('#FFFDF6'))
-    with b.at(0, -.135, .115, face=180):
+    with b.at(0, -.098, .100, face=180):
         food.croissant(K, .62)
 
 
@@ -1198,13 +1245,13 @@ def above(K):
             with b.at(x, y, z, k=k, name='藤灯'):
                 b.put(lathe([(.17, 0), (.215, .05), (.205, .13), (.13, .21), (.05, .245)], 13, crease=80), shade)
                 b.put(lathe([(.045, .235), (.195, .128), (.204, .05), (.162, .004)], 13, crease=80), K.S.sw('#FFE2A6', k=.04, mat='M_Bakery_Lamp'))
-                b.put(lathe([(.162, .002), (.174, -.004)], 13), K.bw)
+                b.put(lathe([(.160, .005), (.166, -.004), (.176, .006)], 13), K.bw)
                 b.put(ball(.042, seg=6, rows=4), K.BULB, 0, 0, .11)
-                b.put(cyl(.05, .03, 10, .006), K.bw, 0, 0, .24)
+                b.put(cyl(.05, .03, 10, .006, bottom=True), K.bw, 0, 0, .24)
                 b.put(tube([(0, 0, .26), (0, 0, (H - z) / k)], .006, 5, False), K.bw)
         # 梁上倒挂的干花麦束
         for i, x in enumerate((-3.6, -2.2, 1.7, 2.7, 3.9)):
-            with b.at(x, 3.36, H - .20, rx=180, k=.9, name='干麦束'):
+            with b.at(x, 3.36, H - .168, rx=180, k=.9, name='干麦束'):
                 b.put(lathe([(.020, 0), (.030, .10), (.022, .17)], 8), K.cell('straw', 160, 80, straw))
                 b.put(cyl(.027, .025, 8, .003), sw(('#E8806A', SAGE_D)[i % 2]), 0, 0, .10)
                 for q in range(5):
@@ -1219,6 +1266,8 @@ def flags(K, p0, p1, n):
     pt = lambda t: (lerp(p0[0], p1[0], t), lerp(p0[1], p1[1], t), lerp(p0[2], p1[2], t) - .22 * 4 * t * (1 - t))
     with b.at(0, 0, 0, name='彩旗'):
         b.put(tube([pt(i / (n * 2)) for i in range(n * 2 + 1)], .005, 4, False), K.cr)
+        for p in (p0, p1):                            # 两头的钩子拧在梁底
+            b.put(tube([p, (p[0], p[1], H - .165)], .006, 5, False), K.brass)
         for i in range(n):
             a, c = pt((i + .14) / n), pt((i + .86) / n)
             m = ((a[0] + c[0]) / 2, a[1] - .02, (a[2] + c[2]) / 2 - .24)
@@ -1258,7 +1307,7 @@ def layout(K):
     r.stand(3.10, 4.55, 0, 'phone', 'adult')
     r.stand(-1.55, 2.30, 60, 'stand', 'any')
     N = [(0, 0), (0, 1.35), (-1.6, 2.35), (-2.7, 2.55), (-2.7, 3.5), (-2.65, 4.36), (-1.5, 4.42), (0, 4.45), (1.65, 4.45), (2.6, 3.7), (2.6, 2.4), (1.6, 1.75)]
-    E = [(0, 1, 1.4), (1, 2, 1.2), (2, 3, 1.2), (3, 4, 1.4), (4, 5, 1.2), (5, 6, .9), (6, 7, .9), (7, 8, .9), (8, 9, 1.2), (9, 10, 1.2), (10, 11, 1.2), (11, 1, 1.2), (2, 11, .9)]
+    E = [(0, 1, 1.4), (1, 2, 1.2), (2, 3, 1.2), (3, 4, 1.4), (4, 5, 1.2), (5, 6, .9), (6, 7, .9), (7, 8, .9), (8, 9, 1.0), (9, 10, 1.2), (10, 11, 1.2), (11, 1, 1.2), (2, 11, .9)]
     r.walk(N, E)
     for x, y, z, g in ((-.98, 3.36, 2.05, 3.6), (.98, 3.36, 2.05, 3.6), (-2.5, 5.0, 2.1, 3.4), (2.5, 5.0, 2.1, 3.4), (-2.80, 1.5, 1.95, 3.4), (3.4, 2.7, 2.15, 3.4), (2.8, 6.7, 1.7, 2.6)):
         r.lamp(x, y, z, '#FFD592', g, 'indoor')

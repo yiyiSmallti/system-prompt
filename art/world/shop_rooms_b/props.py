@@ -205,8 +205,9 @@ def outside(K, x0, x1, H, pave, tint=None, depth=4.6, porch=None, u=(0, 1)):
                 q = [(P[i][0], 1.45), (P[i][0], max(1.45, P[i][1])), (P[i + 1][0], max(1.45, P[i + 1][1])), (P[i + 1][0], 1.45)]
                 g.face([g.p(x, y, -.02) for x, y in q][::-1], [(x / w / 2 + .5, y / depth, x, y) for x, y in q][::-1], 't', 'xy')
             b.put(g, K.sw('#DCD6DC').flat(.7))
-    b.put(floor(a, c, -1.55, -.1, 0, 2.0), pave)
-    b.put(box(c - a, .05, .05, skip='bkt'), K.sw('#C9C3CC'), (a + c) / 2, -1.55, -.05)
+    n = max(1, round((c - a) / 1.45 * pave.h / pave.w))
+    for i in range(n):
+        b.put(floor(lerp(a, c, i / n), lerp(a, c, (i + 1) / n), -1.55, -.1, 0, 9), pave)
     r.col(.2, 1.5, H, px0 - .1, -.85, 0)
     r.col(.2, 1.5, H, px1 + .1, -.85, 0)
     r.col(px1 - px0 + .4, .2, H, (px0 + px1) / 2, -1.6, 0)
@@ -504,7 +505,7 @@ def spot(K, x, y, H, body, lens, yaw=180, tilt=35):
     with b.at(x, y, H, face=yaw, name='射灯'):
         b.put(box(.047, .11, .036, .004, 't'), body, 0, 0, -.036)  # 接头包住轨道
         b.put(tube([(0, 0, -.03), (0, 0, -.085)], .007, 5, False), body)
-        m = lathe([(0, -.022), (.026, -.022), (.033, -.012), (.036, .105), (.031, .105), (.029, .090)], 10, crease=45)
+        m = lathe([(0, -.022), (.031, -.020), (.036, .105), (.031, .105), (.029, .090)], 10, crease=45)
         b.put(m, body, 0, 0, -.085, rx=90 + tilt)
         b.put(disc(.030, 10, .092), lens, 0, 0, -.085, rx=90 + tilt)
 
@@ -616,10 +617,16 @@ def basket(K, rx, ry, h, cell, x=0, y=0, z=0, flare=1.18, rim=None, seg=12, face
     """藤编篮：外圈贴编织纹，里面一层，粗边。"""
     b = K.b
     with b.at(x, y, z, face=face, name='藤篮'):
-        g = lathe([(1, 0), (flare, h)], seg)
-        b.put(g, cell, k=(rx, ry, 1))
-        g = lathe([(flare * .95, h), (.96, .012), (0, .012)], seg)
-        b.put(g, inside or cell, k=(rx, ry, 1))
+        half = pi * (rx + ry) / 2 * (1 + flare) / 2
+
+        def fit(c, n):
+            return c.part(0, 0, 1, max(.12, min(1, h / (half * 2 / n) * c.w / c.h)))
+        k = (rx, ry, 1)
+        for a in (0, 180):
+            b.put(lathe([(1, 0), (flare, h)], seg // 2, a - 90, a + 90), fit(cell, 2), k=k)
+        q = inside or cell
+        b.put(lathe([(flare * .95, h), (.96, .012)], seg), fit(q, 1) if not isinstance(q, kit.Sw) else q, k=k)
+        b.put(disc(.96, seg, .012), q, k=k)
         P = [(sin(tau * i / seg) * rx * flare * .98, -cos(tau * i / seg) * ry * flare * .98, h) for i in range(seg)]
         b.put(tube(P, .009, 4, closed=True), rim or cell)
 
@@ -737,7 +744,7 @@ def arcshell(r0, r1, h0, h1, a0, a1, seg=14, round_=.02, crease=60):
         cor = [(.5, (q[1] - h0) / (h1 - h0), q[0], q[1]) for q in prof]
         if rev:
             ids, cor = ids[::-1], cor[::-1]
-        g.face(ids[::-1], cor[::-1], 'cap', 'xz')
+        g.face(ids, cor, 'cap', 'xz')
     return g
 
 

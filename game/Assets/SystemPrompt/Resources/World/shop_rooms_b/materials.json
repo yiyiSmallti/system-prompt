@@ -25,7 +25,7 @@
  "M_Cafe_Floor": {"kind": "ground", "color": "#C2946C", "shade": "#97778A", "tex": "floor_herring.png", "night": 0},
  "M_Cafe_Green": {"kind": "opaque", "color": "#4A7863", "shade": "#426E64", "tex": "plaster.png", "night": 0},
  "M_Cafe_Lamp": {"kind": "lamp", "color": "#FFF4DA", "shade": "#FBE3BC", "tex": "cafe_glow.png", "night": 2.2},
- "M_Cafe_Oak": {"kind": "opaque", "color": "#D8A26C", "shade": "#B28586", "tex": "wood.png", "night": 0},
+ "M_Cafe_Oak": {"kind": "opaque", "color": "#D8A26C", "shade": "#A87D74", "tex": "wood.png", "night": 0},
  "M_Cafe_Plaster": {"kind": "opaque", "color": "#F7ECD6", "shade": "#E4D6D4", "tex": "plaster.png", "night": 0},
  "M_Cafe_Props": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C3B8DA", "tex": "cafe_atlas.png", "night": 0},
  "M_Cafe_Sign": {"kind": "sign", "color": "#FFFFFF", "shade": "#EFE6F2", "tex": "cafe_glow.png", "night": 1.4},

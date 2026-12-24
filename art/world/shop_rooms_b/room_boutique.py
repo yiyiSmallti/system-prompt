@@ -643,7 +643,7 @@ def centre(K):
         for i, cols in enumerate(([CO, PK, CR], [SK, WH, NV], [SA, CR, CM])):
             a = tau * i / 3 + .35
             with b.at(sin(a) * .30, -cos(a) * .30, z, face=180 - math.degrees(a)):
-                C.folded(K, cols, .29, .23, .050, 20 + i)
+                C.folded(K, cols, .29, .23, .050, 20 + i, k=2)
         with b.at(0, 0, z):
             h = C.hatstand(K, .30)
             with b.at(0, 0, h, rx=6):
@@ -672,7 +672,8 @@ def centre(K):
         r.col(.62, .5, 1.75, x, y)
     # 换鞋长凳
     with b.at(3.52, 4.05, 0, face=90, name='换鞋凳'):
-        b.put(slab(rrect(1.10, .34, .165, 5), .30, 0), {'t': False, '*': K.cr}, 0, 0, 0)
+        with b.bright(.5):
+            b.put(slab(rrect(1.10, .34, .165, 5), .30, 0), {'t': False, '*': sw('#F6D3C6')}, 0, 0, 0)
         b.put(tube([(x, y, .30) for x, y in rrect(1.12, .36, .175, 4)], .010, 4, closed=True, up=(0, 0, 1)), K.brass)
         b.put(soft(1.30, .52, .13, .05, 4, .012, plan=.25), K.cod, 0, 0, .30)
         r.col(1.30, .52, .43)
@@ -774,6 +775,8 @@ def corner(K):
     plant(K, 'olive', 5.02, 7.62, 0, 1.02, CREAM, seed=5, potr=.19, poth=.36, band=CORAL)
     r.col(.44, .44, 1.2, 5.02, 7.62)
     r.spot('boutique_mirror', 'photo', '落地镜', 3.72, 6.72, 0)
+    with b.at(-2.02, D, .98, name='海报'):
+        pic(K, K.cell('lookbook', 214, 400, lookbook), .66, 1.234, K.brass, 0, 0, 0, f=.022, d=.026)
     with b.at(2.52, D, 1.32, name='海报'):
         pic(K, K.cell('poster1', 220, 310, poster1), .62, .875, K.brass, 0, 0, 0, f=.022, d=.026)
     with b.at(X1, 7.35, 1.35, face=270, name='海报'):
@@ -803,6 +806,65 @@ def petalpoly(kind, s):
 
 
 SEASON = (('#F9B9C0', '#FBD3D3', '#F59AA6'), ('#9CC48C', '#BCD9A4', '#7FB07A'), ('#F6BE5C', '#F0935A', '#FBD98A'), ('#FFFFFF', '#DCEBF6', '#C5DDF0'))
+
+
+def lookbook(c):
+    """试衣间旁边的穿搭海报：拱门色块里一只人台，米白开衫配珊瑚长裙。"""
+    w, h = c.w, c.h
+    c.vgrad(0, 0, w, h, '#FFF9F1', '#FCE6DA')
+    c.rect(w * .15, h * .27, w * .85, h * .765, '#F8C3B4')
+    c.ell(w * .5, h * .27, w * .35, None, '#F8C3B4')
+    c.ell(w * .735, h * .205, w * .075, None, '#FFF0C0')
+    x, wood = w * .5, '#B9804F'
+    # 立杆、底座、颈和木顶
+    c.rect(x - 2.4, h * .66, x + 2.4, h * .745, wood)
+    c.ell(x, h * .747, w * .15, h * .010, wood)
+    c.rect(x - 8, h * .148, x + 8, h * .215, '#F1E4D2', 3)
+    c.ell(x, h * .147, 10, 4, wood)
+    c.ell(x, h * .134, 3.4, None, wood)
+    # 长裙
+    yk = lambda t: h * (.385 + .275 * t)
+    P = [(x - 23, yk(0)), (x + 23, yk(0)), (x + 38, yk(.45)), (x + 57, yk(.96)), (x + 30, yk(1.02)), (x, yk(1.04)), (x - 30, yk(1.02)), (x - 57, yk(.96)), (x - 38, yk(.45))]
+    c.poly(c.curve(P + P[:1], 6), CORAL)
+    for i in range(6):
+        t = i / 5 - .5
+        c.line(c.curve([(x + t * 34, yk(.03)), (x + t * 62, yk(.5)), (x + t * 96, yk(.99))], 5), al(CORAL_D, .55), 1.5)
+    for i in range(17):                               # 裙上的小白花：错开的几排
+        q = (0, 1, 2, 0, 1, 2, 3, 0, 1, 2, 0, 1, 2, 3, 4, 1, 3)[i]
+        lv = (0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 2, 2)[i]
+        t = .16 + lv * .235 + .045 * (q % 2)
+        m = (3, 4, 5, 5)[lv]
+        px = x + ((q + .5) / m - .5) * (50 + 56 * t)
+        for a in range(5):
+            c.ell(px + cos(tau * a / 5) * 2.4, yk(t) + sin(tau * a / 5) * 2.4, 1.8, None, '#FFF4EA')
+        c.ell(px, yk(t), 1.3, None, '#F2C14E')
+    # 开衫：两只袖子、衣身、罗纹、门襟扣子
+    kn, sh = '#FFFAF0', '#E3CDBB'
+    for s in (-1, 1):
+        A = c.curve([(x + s * 27, h * .232), (x + s * 41, h * .30), (x + s * 43, h * .372), (x + s * 38, h * .432)], 8)
+        c.stroke(A, 9.6, 6.6, sh, 8.8)
+        c.stroke(A, 8.6, 5.8, kn, 7.8)
+        c.stroke([A[-3], A[-1]], 6.0, 5.6, '#F0DDCB', 5.8)
+    B = [(x - 13, h * .212), (x + 13, h * .212), (x + 31, h * .226), (x + 31, h * .30), (x + 28, h * .405), (x, h * .412), (x - 28, h * .405), (x - 31, h * .30), (x - 31, h * .226)]
+    c.poly(c.curve(B + B[:1], 5), kn, sh, 1.2)
+    for i in range(12):
+        c.line([(x - 26 + i * 4.7, h * .390), (x - 26 + i * 4.7, h * .406)], sh, 1.2)
+    c.poly([(x - 11, h * .211), (x + 11, h * .211), (x, h * .272)], '#F8D7C6')
+    c.line([(x - 11, h * .211), (x, h * .272), (x + 11, h * .211)], sh, 1.6)
+    c.line([(x, h * .272), (x, h * .410)], sh, 1.6)
+    for i in range(4):
+        c.ell(x + 4.4, h * (.288 + i * .030), 2, None, '#E8806A')
+    rg = random.Random(8)
+    for i in range(18):                               # 飘着的花瓣
+        k, t = i % 2, rg.uniform(0, tau)
+        q = petalpoly(k, rg.uniform(4, 7))
+        px, py = rg.uniform(.06, .94) * w, rg.uniform(.05, .76) * h
+        if abs(px - x) > 58:
+            c.poly([(px + u * cos(t) - v * sin(t), py + u * sin(t) + v * cos(t)) for u, v in q], SEASON[k][i % 3])
+    c.text(w / 2, h * .826, '春天的第一件', 'xiaowei', 29, CORAL_D)
+    c.text(w / 2, h * .884, '米白开衫 配 珊瑚长裙', 'sansb', 12.5, '#8A6A66')
+    c.line([(w * .38, h * .916), (w * .62, h * .916)], '#E9B8A8', 1.4)
+    c.text(w / 2, h * .945, 'LOOK 01', 'sansb', 10, '#B98A86')
 
 
 def poster1(c):
@@ -862,7 +924,7 @@ def strings(K, pts, z1, seed, zmin, n=(2, 3), scale=1.0):
                 half = [P[(a + j) % n_] for j in range((c - a) % n_ + 1)]
                 g.join(prism(half, .0016, 0, back=True, side=False))
             g = g.warp(lambda X, Y, Z: (X, Y - fo * abs(X), Z))
-            b.put(g, col, x, y, z, rx=rg.uniform(-28, 28), ry=rg.uniform(-40, 40), rz=rg.uniform(0, 360), sway=.8)
+            b.put(g, col, x, y - .0036, z, rx=rg.uniform(-28, 28), ry=rg.uniform(-40, 40), rz=rg.uniform(0, 360), sway=.8)
     b.label = old
 
 
@@ -964,8 +1026,8 @@ def above(K):
         # 收银台两侧的球灯
         for x, y, z, rr in ((-.98, 6.28, 2.20, .15), (1.58, 6.28, 2.20, .15), (-4.75, 5.95, 2.42, .12), (2.52, 6.95, 2.34, .13)):
             with b.at(x, y, 0, name='球灯'):
-                b.put(ball(rr, seg=11, rows=7), K.BULB, 0, 0, z + rr)
-                b.put(cyl(rr * .34, .045, 12, .006), K.brass, 0, 0, z + 2 * rr - .014)
+                b.put(ball(rr, seg=11, rows=6), K.BULB, 0, 0, z + rr)
+                b.put(cyl(rr * .34, .045, 8, 0), K.brass, 0, 0, z + 2 * rr - .014)
                 b.put(tube([(0, 0, z + 2 * rr + .03), (0, 0, H - .02)], .005, 5, False), K.brass)
                 b.put(cyl(.05, .024, 12, 0, top=False, bottom=True), K.brass, 0, 0, H - .024)
         # 橱窗里垂下的花瓣
@@ -1004,7 +1066,7 @@ def layout(K):
     r.area('试衣间', -4.0, 6.9, 3.0, 2.2)
     r.area('落地镜', 3.8, 7.0, 2.6, 1.8)
     r.cam('door', (.10, .42, 1.6), (.05, 6.0, 1.45), 80)
-    r.cam('left', (-1.55, 1.55, 1.6), (-5.4, 4.6, 1.25), 74)
+    r.cam('left', (-3.60, 1.62, 1.6), (-5.0, 5.4, 1.20), 80)
     r.cam('right', (2.05, 4.35, 1.6), (5.4, 3.75, 1.40), 80)
     r.cam('fitting', (-2.75, 4.35, 1.6), (-3.6, 7.4, 1.50), 80)
     r.cam('mirror', (1.95, 5.05, 1.6), (4.1, 7.8, 1.35), 76)

@@ -94,7 +94,7 @@ def croissant(K, k=1.0):
         for j in range(m):
             b = tau * j / m
             # 截面圆：法向 (T.y,-T.x) 与 z
-            ring.append((cx + T[1] * cos(b) * r, cy - T[0] * cos(b) * r, .034 * k * env + sin(b) * r * .92 + .0))
+            ring.append((cx - T[1] * cos(b) * r, cy + T[0] * cos(b) * r, .034 * k * env + sin(b) * r * .92))
         rings.append(ring)
     g = loft(rings, crease=52)
     c = _cell(K, 'croissant', 150, 48, _croissant).spin(1)
@@ -124,9 +124,24 @@ def baguette(K, k=1.0, L=.52):
 
 
 def _dome(rx, ry, h, seg=12, rows=5, flat=.25):
-    g = ball(1, seg=S(seg, 8), rows=S(rows, 3), z0=-.42)
+    """圆面包。贴图从顶心按弧长往下铺，侧面不拉长。"""
     zb = -.42
-    return planar(g.move(0, 0, -zb).scale(rx, ry, h / (1 - zb)))
+    g = ball(1, seg=S(seg, 8), rows=S(rows, 3), z0=zb)
+    hz, r = h / (1 - zb), (rx + ry) / 2
+    top = math.acos(zb)
+    arc = [0]
+    for i in range(64):
+        a = top * (i + .5) / 64
+        arc.append(arc[-1] + math.hypot(r * cos(a), hz * sin(a)))
+
+    def uv(p):
+        a = math.acos(max(-1, min(1, p[2])))
+        t = min(63.999, a / top * 64)
+        s = lerp(arc[int(t)], arc[int(t) + 1], t % 1) / arc[-1] * .5
+        q = math.hypot(p[0], p[1]) or 1
+        return .5 + p[0] / q * s, .5 + p[1] / q * s
+    g.c = [[(*uv(g.v[i]), c[2], c[3]) for i, c in zip(f, cc)] for f, cc in zip(g.f, g.c)]
+    return g.move(0, 0, -zb).scale(rx, ry, hz)
 
 
 def melon(K, k=1.0):
@@ -563,8 +578,9 @@ def rollcake(K, col, cream='#FFF9EE', k=1.0):
             pts.append((c.w / 2 + cos(a) * r, c.h / 2 + sin(a) * r))
         c.line(pts, cream, 7)
     b = K.b
-    g = cyl(.036, .055, S(14, 11), .004)
-    b.put(g, {'t': _cell(K, 'roll_' + col, 64, 64, p), '*': K.sw(col)}, z=.036 * k, y=.0275 * k, rx=90, k=k)
+    g = cyl(.036, .055, S(14, 11), .004, bottom=True)
+    q = _cell(K, 'roll_' + col, 64, 64, p)
+    b.put(g, {'t': q, 'b': q, '*': K.sw(col)}, z=.036 * k, y=.0275 * k, rx=90, k=k)
 
 
 # ------------------------------------------------------------------ 拉面

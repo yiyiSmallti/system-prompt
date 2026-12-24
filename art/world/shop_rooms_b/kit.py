@@ -514,6 +514,9 @@ def _inset(poly, b):
 def prism(poly, depth, bev=0.0, back=False, side=True, crease=40, holes=None):
     """正面多边形（x 右 z 上，逆时针）往 +Y 拉伸，正面朝 -Y 在 y=0。标签 f / bev / side / k。"""
     g = G(crease)
+    turn = lambda r: sum(p[0] * q[1] - q[0] * p[1] for p, q in zip(r, list(r[1:]) + [r[0]]))
+    poly = list(poly) if turn(poly) > 0 else list(poly)[::-1]      # 外圈一律逆时针，洞一律顺时针
+    holes = [list(h) if turn(h) < 0 else list(h)[::-1] for h in holes or []]
     xs = [p[0] for p in poly]
     zs = [p[1] for p in poly]
     x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)

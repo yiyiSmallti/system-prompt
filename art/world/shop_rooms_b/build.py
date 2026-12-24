@@ -32,7 +32,7 @@ sys.path.insert(0, str(BASE))
 KEY = 'shop_rooms_b'
 ROOMS = ['boutique', 'cafe', 'arcade', 'ramen', 'bakery']
 # 终稿预览：白天、夜景、俯视（拿掉天花板）、白模
-FINAL = {'boutique': 'door,left,mirror', 'cafe': 'door,date,lounge', 'arcade': 'door,race,dance', 'ramen': 'door,bar,seat', 'bakery': 'door,wall,cake'}
+FINAL = {'boutique': 'door,left,fitting', 'cafe': 'door,date,lounge', 'arcade': 'door,race,dance', 'ramen': 'door,bar,seat', 'bakery': 'door,wall,cake'}
 TOP = {'boutique': (0, 3.35, 18.2), 'cafe': (2, 3.9, 20.4), 'arcade': (0, 4.35, 21.8), 'ramen': (1.1, 2.9, 16.6), 'bakery': (0, 3.05, 17.0)}
 WORK = Path(os.environ.get('SRB_WORK') or Path(tempfile.gettempdir()) / 'shop_rooms_b_work')
 

@@ -118,7 +118,7 @@ def counter(K):
     with b.at(2.0, 3.46, 0, name='吧台'):
         L, dd = 6.2, .56
         b.put(box(L, dd, .10, 0, 'bt'), K.ink, 0, .02, 0)
-        b.put(box(L, dd, .86, 0, 'bt', n=(12, 1, 2)), {'k': K.sd, '*': K.NV}, 0, 0, .10)
+        b.put(box(L, dd, .86, 0, 'b', n=(12, 1, 2)), {'k': K.sd, 't': K.sd, '*': K.NV}, 0, 0, .10)
         b.put(box(L + .02, .03, .10, .008, 'k', n=(6, 1, 1)), WD, 0, -dd / 2 - .015, .10)
         b.put(box(L + .02, .03, .08, .008, 'k', n=(6, 1, 1)), WD, 0, -dd / 2 - .015, .88)
         for i in range(9):
@@ -129,13 +129,13 @@ def counter(K):
             b.put(tube([(xx, -dd / 2 - .15, .22), (xx, -dd / 2 + .04, .22)], .013, 6, False), K.brass)
     b.put(box(6.34, .52, .055, .014, '', n=(16, 2, 1)), WL, 1.93, 3.27, .96)
     b.put(box(5.86, .30, .045, .012, '', n=(14, 1, 1)), WL, 2.17, 3.64, 1.20)
-    b.put(box(5.80, .035, .19, 0, 'kbt', n=(12, 1, 1)), WD, 2.18, 3.535, 1.013)
+    b.put(box(5.80, .035, .19, 0, 'bt', n=(12, 1, 1)), WD, 2.18, 3.535, 1.013)
     r.col(6.36, .78, 1.24, 1.92, 3.40)
     # 短边
     with b.at(-.80, 4.68, 0, face=270, name='吧台'):
         L, dd = 1.90, .56
         b.put(box(L, dd, .10, 0, 'bt'), K.ink, 0, .02, 0)
-        b.put(box(L, dd, .86, 0, 'bt', n=(4, 1, 2)), {'k': K.sd, '*': K.NV}, 0, 0, .10)
+        b.put(box(L, dd, .86, 0, 'b', n=(4, 1, 2)), {'k': K.sd, 't': K.sd, '*': K.NV}, 0, 0, .10)
         b.put(box(L + .02, .03, .10, .008, 'k'), WD, 0, -dd / 2 - .015, .10)
         b.put(box(L + .02, .03, .08, .008, 'k'), WD, 0, -dd / 2 - .015, .88)
         for i in range(3):
@@ -560,7 +560,7 @@ def left_wall(K):
     for i in range(10):
         c, q = i % 5, i // 5
         with b.at(X0, 1.02 + c * .355, 1.50 + (1 - q) * .40, face=90, name='签名板'):
-            b.put(box(.27, .012, .30, .003, 'k'), {'f': K.cell('sign%d' % i, 84, 94, lambda c_, k=i: autograph(c_, k)), '*': sw('#D9B45C')}, 0, -.006, 0, ry=rg.uniform(-3, 3))
+            b.put(box(.27, .012, .30, .003, 'k'), {'f': K.cell('sign%d' % i, 84, 94, lambda c_, k=i: autograph(c_, k), zoom=1.7), '*': sw('#D9B45C')}, 0, -.006, 0, ry=rg.uniform(-3, 3))
     r.spot('ramen_autographs', 'look', '签名板', -2.15, 1.75, 270)
     # 收音机搁架
     with b.at(X0, 6.38, 1.34, face=90, name='收音机'):
@@ -591,11 +591,11 @@ def left_wall(K):
             noren(K, -.325 + i * .325, -.07, 1.18, .315, .80, K.cell('noren%d' % i, 96, 240, lambda c, k=i: norenart(c, k, ('后', None, '厨'))), i)
     # 冰柜旁的啤酒箱换成汽水箱
     for i in range(3):
-        with b.at(-2.70, 5.74 - .02 * i, i * .25, face=90 + i * 3, name='汽水箱'):
+        with b.at(-2.70, 6.73 - .01 * i, i * .25, face=90 + i * 3, name='汽水箱'):
             crate(K, .42, .32, .25, sw(('#D9483B', '#2C4470', '#D9A955')[i]), slats=2)
             for q in range(6):
                 b.put(cyl(.032, .18, 8, .01), sw(('#8FD0C0', '#F2C66C', '#B8DCF0')[(i + q) % 3]), -.12 + (q % 3) * .12, -.07 + (q // 3) * .14, .02)
-    r.col(.36, .46, .82, -2.70, 5.72)
+    r.col(.36, .46, .82, -2.70, 6.73)
 
 
 def noren(K, x, y, z, w, h, cell, k):
@@ -642,20 +642,92 @@ def bigwhale(c):
     c.vtext(26, 40, '吞下一整片夜色', 'zhimang', 19, '#2C4470')
 
 
+SIGN = (('阿深', '好吃！'), ('小数', '九分九'), ('小满', '想了很久，还是大份'), ('晚风', '闻着味来的'), ('山田', '加面三次！'),
+        ('七月', '冬天也来'), ('老周', '二十年老客'), ('鲸太', '同名打折吗'), ('阿橘', '要两个溏心蛋'), ('月半', '半夜三点见'))
+
+
+def signdoodle(c, k, x, y):
+    """签名旁边随手画的小东西，每人一样。"""
+    if k == 0:
+        c.star(x, y, 9, '#E9A03C')
+        c.star(x - 12, y + 6, 4, '#E9A03C')
+    elif k == 1:
+        for i, t in enumerate((5, 9, 13)):
+            c.rect(x - 9 + i * 7, y + 7 - t, x - 4 + i * 7, y + 7, ('#8CC0E8', '#4F74B0', RED)[i], 1)
+    elif k == 2:
+        c.poly(c.curve([(x - 11, y - 1), (x + 11, y - 1), (x + 6, y + 8), (x - 6, y + 8), (x - 11, y - 1)], 4), RED)
+        for i in (-5, 0, 5):
+            c.line(c.curve([(x + i, y - 4), (x + i + 2, y - 7), (x + i, y - 11)], 4), '#B9A79C', 1.3)
+    elif k == 3:
+        for i in range(3):
+            c.line(c.curve([(x - 12, y - 5 + i * 5), (x + 2, y - 7 + i * 5), (x + 8 - i, y - 9 + i * 5), (x + 3, y - 11 + i * 5)], 5), '#6FA8C8', 1.5)
+    elif k == 4:
+        c.ell(x + 5, y - 7, 4.4, None, RED)
+        c.poly([(x - 13, y + 7), (x - 4, y - 6), (x + 1, y), (x + 5, y - 3), (x + 13, y + 7)], '#4F74B0')
+    elif k == 5:
+        c.ell(x, y, 5, None, '#F2A03C')
+        for i in range(8):
+            t = tau * i / 8
+            c.line([(x + cos(t) * 7.5, y + sin(t) * 7.5), (x + cos(t) * 11, y + sin(t) * 11)], '#F2A03C', 1.6)
+    elif k == 6:
+        for i in (-1, 1):
+            c.line([(x - 9, y + i * 3 - 3), (x + 11, y + i * 1.5 + 3)], '#9C5B34', 2)
+        c.heart(x - 2, y - 7, 4.4, RED)
+    elif k == 7:
+        c.whale(x - 2, y, 9, '#4F74B0', '#FFFFFF', spout='#8CC0E8')
+    elif k == 8:
+        for i in (-1, 1):
+            c.ell(x + i * 7, y, 6, 7.4, '#FFFFFF', '#B9A79C', 1)
+            c.ell(x + i * 7, y + 1, 3.2, None, '#F08A2C')
+    else:
+        c.moon(x, y, 8.5, '#E9B94C', '#F7FAFD')
+        c.star(x + 9, y - 8, 3, '#E9B94C')
+
+
 def autograph(c, k):
-    c.rect(0, 0, c.w, c.h, '#FFFDF6')
-    c.rect(1.5, 1.5, c.w - 1.5, c.h - 1.5, None, 0, '#E2BD62', 2)
+    """色纸：名字签满，底下一句话和一个小涂鸦。双数斜签，单数竖签。"""
+    w, h = c.w, c.h
+    nm, say = SIGN[k]
+    pen = (INK, INK, '#2C4470', INK, '#8E2C2A')[k % 5]
+    c.rect(0, 0, w, h, ('#F7FAFD' if k == 9 else ('#FFFDF6', '#FFF6F0', '#F5F9F4')[k % 3]))
+    c.rect(1.5, 1.5, w - 1.5, h - 1.5, None, 0, '#E2BD62', 2)
     rg = random.Random(k * 13 + 2)
-    nm = ('阿深', '小数', '克劳德', '晚风', '山田', '七月', '老周', '鲸太', '豆包', '月半')[k]
-    x, y = c.w * .5, c.h * .42
-    pts = [(x - 30, y - 4)]
-    for i in range(7):
-        pts.append((x - 26 + i * 9, y + rg.uniform(-20, 20)))
-    c.stroke(c.curve(pts, 6), 2.4, 1.2, INK, 3.4)
-    c.text(c.w * .5, c.h * .73, nm, 'zhimang', 21, INK)
-    col = (RED, '#4F74B0', '#E9A03C')[k % 3]
-    [lambda: c.heart(66, 78, 8, col), lambda: c.star(17, 78, 8, col), lambda: c.whale(64, 79, 8, col, '#FFFFFF')][k % 3]()
-    c.text(c.w * .42, c.h * .90, '好吃！', 'zhimang', 11, '#8A7A74')
+    if k % 2 == 0:
+        with c.tilt(rg.uniform(7, 13), w * .5, h * .40):
+            c.text(w * .48, h * .37, nm, 'zhimang', 45, pen)
+            c.stroke(c.curve([(w * .12, h * .665), (w * .42, h * .60), (w * .80, h * .615), (w * .93, h * .56), (w * .66, h * .70)], 8), .8, .3, pen, 2.4)
+        c.text(w * .37, h * .875, say, 'zhimang', 13, '#6B5C58', maxw=w * .62)
+        signdoodle(c, k, w * .82, h * .83)
+    else:
+        with c.tilt(rg.uniform(-4, 4), w * .6, h * .45):
+            c.vtext(w * .63, h * .06, nm, 'zhimang', 40, pen, gap=.96)
+            c.stroke(c.curve([(w * .86, h * .16), (w * .92, h * .48), (w * .84, h * .80), (w * .60, h * .92), (w * .74, h * .80)], 8), .7, .3, pen, 2.2)
+        c.vtext(w * .20, h * .09, say, 'zhimang', 11.5, '#6B5C58')
+        signdoodle(c, k, w * .235, h * .845)
+
+
+SODA = (('橘子', '#E9783C'), ('薄荷', '#4FAF8C'), ('柠檬', '#F2C14E'), ('莓果', '#D9483B'), ('海盐', '#7FB6E4'), ('葡萄', '#B98ADC'))
+
+
+def sodalabel(c, k):
+    """瓶身一圈的标签：三面都有字，转到哪面都看得到。"""
+    n, col = SODA[k]
+    c.rect(0, 0, c.w, c.h, '#FFF8E6')
+    c.rect(0, 0, c.w, 5, tone(col, -.12))
+    c.rect(0, c.h - 5, c.w, c.h, tone(col, -.12))
+    for i in range(3):
+        x = c.w * (i + .5) / 3
+        c.text(x, c.h * .51, n, 'kuaile', 17, tone(mix(col, '#5A2F4A', .35), -.10))
+        c.star(x + c.w / 6, c.h * .5, 4, col)
+
+
+def soda(K, k, x, y, z, e, rz):
+    b, sw = K.b, K.sw
+    col = SODA[k][1]
+    with b.at(x, y, z, face=180 + rz):
+        b.put(lathe([(.029, 0), (.0325, .008), (.0325, .135 + e), (.025, .165 + e), (.0125, .192 + e), (.0125, .224 + e)], 10, crease=55), sw(col, hi=tone(col, .22)))
+        b.put(lathe([(.0325, .033), (.0352, .035), (.0352, .101), (.0325, .103)], 10, crease=50), K.cell('soda%d' % k, 138, 42, lambda c: sodalabel(c, k)))
+        b.put(cyl(.0155, .014, 8, .003), sw('#F2D08A', hi='#FFF6DA'), z=.222 + e)
 
 
 def radio(c):
@@ -705,14 +777,16 @@ def front(K):
         b.put(tube([(W / 2 - .07, -dd / 2 - .02, .72), (W / 2 - .07, -dd / 2 - .02, 1.18)], .010, 6), K.st)
         for z in (.75, 1.15):
             b.put(tube([(W / 2 - .07, -dd / 2 - .02, z), (W / 2 - .07, -dd / 2 + .02, z)], .007, 5, False), K.st)
-        cc = ['#E9783C', '#4FAF8C', '#F2C14E', '#D9483B', '#8CC0E8', '#B98ADC']
+        cool_ = K.glow('coolback', 60, 120, None)
+        for s in (-1, 1):                              # 冰柜内壁也是亮的
+            b.put(card(dd - .06, HH - .34), cool_, s * (W / 2 - .041), 0, .31, rz=-s * 90)
+        rg = random.Random(31)
         for j, z in enumerate((.32, .68, 1.03, 1.38)):
             if j:
                 b.put(box(W - .08, dd - .10, .010, 0), K.st, 0, .02, z - .010)
             for i in range(5):
-                c = cc[(j * 2 + i // 2) % 6]
                 for q in range(2):
-                    b.put(lathe([(.030, 0), (.032, .01), (.032, .14 + .03 * (j % 2)), (.012, .20 + .03 * (j % 2)), (.013, .235 + .03 * (j % 2))], 8, crease=55), sw(c), -.24 + i * .12, -.15 + q * .20, z)
+                    soda(K, (j * 2 + i // 2 + q) % 6, -.24 + i * .12, -.15 + q * .20, z, .03 * (j % 2), rg.uniform(-30, 30))
         r.col(W, dd, 1.95)
         r.spot('ramen_cooler', 'item', '冰汽水柜', 0, -.82, 0)
     # 右墙：海报和挂钩
@@ -884,8 +958,8 @@ def layout(K):
     r.stand(2.70, 1.05, 60, 'chat', 'adult')
     r.stand(-2.30, 2.75, 90, 'phone', 'student')
     r.stand(4.55, 1.75, 270, 'stand', 'any')
-    N = [(0, 0), (0, 1.30), (1.3, 1.75), (2.9, 1.75), (4.2, 1.70), (-1.6, 1.75), (-2.25, 3.2), (-2.25, 4.8), (-2.05, 6.0)]
-    E = [(0, 1, 1.4), (1, 2, 1.4), (2, 3, 1.4), (3, 4, 1.2), (1, 5, 1.4), (5, 6, 1.0), (6, 7, .8), (7, 8, .8)]
+    N = [(0, 0), (0, 1.30), (1.3, 1.75), (2.9, 1.75), (4.2, 1.70), (-1.6, 1.75), (-2.25, 3.2), (-2.28, 4.8), (-2.05, 6.0), (-2.30, 5.45)]
+    E = [(0, 1, 1.4), (1, 2, 1.4), (2, 3, 1.4), (3, 4, 1.2), (1, 5, 1.4), (5, 6, 1.0), (6, 7, .8), (7, 9, .8), (9, 8, .8)]
     r.walk(N, E)
     for x in (.40, 1.60, 2.80, 4.00):
         r.lamp(x, 3.02, 1.90, '#FFCB74', 3.2, 'indoor')

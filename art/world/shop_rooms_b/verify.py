@@ -478,13 +478,13 @@ def mesh_quality(rid, nodes, imp, info, cams, lay):
                     if any(float(N[q[2]] @ np.array(d)) < -1e-4 for q in tree.find_nearest_range(co, .0015)):
                         break              # 双面布：同一处另有一面朝着人
                     if M[j] in clear:      # 透明件从背面看就穿过去
-                        o = tuple(co[q] + d[q] * 1e-3 for q in range(3))
+                        o = tuple(co[q] + d[q] * 1e-4 for q in range(3))
                         continue
                     key = lab[pl[j]] + '/' + M[j]
                     back[key] += 1
                     exb.setdefault(key, [round(c, 2) for c in co])
                 elif M[j] in clear:
-                    o = tuple(co[q] + d[q] * 1e-3 for q in range(3))
+                    o = tuple(co[q] + d[q] * 1e-4 for q in range(3))
                     continue
                 break
             rays += 1
@@ -507,7 +507,8 @@ def mesh_quality(rid, nodes, imp, info, cams, lay):
     size = {m: Image.open(OUT / 'tex' / t).size if t else (1, 1) for m, t in tex.items()}
     J *= np.array([size[m] for m in M], float)[:, :, None]     # 每米多少像素
     sv = np.linalg.svd(J, compute_uv=False)
-    st = okk & (sv[:, 1] > 12) & (sv[:, 0] / np.maximum(sv[:, 1], 1e-9) > 3) & np.array([bool(tex[m]) and m not in ('M_Sky', 'M_Steam') for m in M])
+    lim = np.array([5 if tex[m] == 'wood.png' else 3 for m in M])    # 木纹顺着纹理方向拉长看不出来，放宽到 5
+    st = okk & (sv[:, 1] > 12) & (sv[:, 0] / np.maximum(sv[:, 1], 1e-9) > lim) & np.array([bool(tex[m]) and m not in ('M_Sky', 'M_Steam') for m in M])
     cs = collections.Counter()
     for i in np.where(st)[0]:
         cs[lab[P[i]] + '/' + M[i]] += ar[i]

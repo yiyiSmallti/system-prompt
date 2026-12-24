@@ -25,7 +25,7 @@ def build():
     mat('M_Cafe_Lamp', 'lamp', '#FFF4DA', '#FBE3BC', tex='cafe_glow.png', night=2.2)
     mat('M_Cafe_Floor', 'ground', '#C2946C', '#97778A', tex='floor_herring.png')
     mat('M_Cafe_Walnut', 'opaque', '#94603F', '#754C54', tex='wood.png')
-    mat('M_Cafe_Oak', 'opaque', '#D8A26C', '#B28586', tex='wood.png')
+    mat('M_Cafe_Oak', 'opaque', '#D8A26C', '#A87D74', tex='wood.png')
     mat('M_Cafe_Plaster', 'opaque', '#F7ECD6', '#E4D6D4', tex='plaster.png')
     mat('M_Cafe_Green', 'opaque', '#4A7863', '#426E64', tex='plaster.png')
     mat('M_Cafe_Tile', 'opaque', '#5F977B', '#4F7F7F', tex='tile_kit.png')
@@ -475,10 +475,10 @@ def espresso(K, x, y, z, face=180):
                 b.put(cyl(.022, .05, 8, 0, top=False), dk, sx * .40, sy * .2)
         b.put(box(W, .54, .085, .012), st, 0, 0, .05)
         b.put(box(W - .14, .30, .010, .002, 'b'), {'t': K.cell('grid', 120, 40, lambda c: [c.rect(0, 0, 120, 40, '#8E8A9A')] + [c.rect(3 + i * 6, 4, 6 + i * 6, 36, '#3A3843') for i in range(19)]), '*': dk}, 0, -.10, .134)
-        b.put(box(W - .06, .24, .33, .02, 'b'), {'f': K.cell('espanel', 250, 86, machine_panel).part(0, 0, 1, 1), '*': body}, 0, .13, .134)
+        b.put(box(W - .06, .24, .30, .02, 'b'), {'f': K.cell('espanel', 250, 86, machine_panel).part(0, 0, 1, 1), '*': body}, 0, .13, .134)
         b.put(box(W - .04, .30, .13, .03), {'f': K.cell('espanel', 250, 86, machine_panel), '*': body}, 0, .08, .335)
         for s in (-1, 1):
-            P = [(-.27, 0), (.27, 0), (.27, .30), (.22, .44), (.10, .475), (-.12, .43), (-.20, .32), (-.27, .12)]
+            P = [(-.274, .004), (.274, .004), (.274, .30), (.22, .444), (.10, .479), (-.12, .434), (-.204, .32), (-.274, .12)]
             with b.at(s * W / 2, 0, .05, face=90):
                 g = prism(P, .035, .008, back=True)
                 b.put(g, sw(GREEN), 0, -.0175, 0)
@@ -500,7 +500,7 @@ def espresso(K, x, y, z, face=180):
             b.put(cyl(.052, .07, 14, .008, bottom=True), st, gx, -.10, .30)
             b.put(cyl(.045, .035, 14, .004, bottom=True), st, gx, -.10, .262)
             b.put(tube([(gx, -.13, .28), (gx, -.20, .272), (gx, -.31, .255)], [.012, .013, .017], 8), WALN(K))
-            b.put(ball(.018, seg=8, rows=5), brass, gx, -.312, .255)
+            b.put(ball(.0195, seg=8, rows=5), brass, gx, -.312, .255)
             b.put(tube([(gx, -.10, .262), (gx, -.10, .235), (gx - .02, -.10, .222)], .008, 6, False), st)
             b.put(tube([(gx, -.10, .235), (gx + .02, -.10, .222)], .008, 6, False), st)
         cup(K, .21, -.10, .146, '#FFFDF6', .032, .05, seg=9)
@@ -630,7 +630,7 @@ def bar_area(K, TIL, WAL, OAK):
     pothos(K, .92, D - .12, 1.77, 5, .42, 4, '#F4EFE6', .075)
     for i in range(5):
         b.put(lathe([(.034, .002), (.006, .012), (.006, .07), (.038, .115), (.034, .19)], 7, crease=50), GLS, 1.22 + i * .10, D - .12, 1.77)
-    books(K, 1.80, D - .02, 1.77, .55, ['#E9785C', '#3B6350', '#F2D08A', '#5B6FA8', '#F6EBD4', '#8A3E38'], 9, (.15, .2), .14)
+    books(K, 1.80, D - .068, 1.77, .55, ['#E9785C', '#3B6350', '#F2D08A', '#5B6FA8', '#F6EBD4', '#8A3E38'], 9, (.15, .2), .14)
     for i in range(6):
         cup_simple(K, 4.18 + i * .135, D - .13, 1.45, cols[(i * 2) % 6], .042, .07, hang=80)
     jar(K, 4.26, D - .13, 1.77, sw('#E9785C'), .16, .06, '#8A5A3E')
@@ -794,9 +794,8 @@ def roaster_nook(K):
             c = K.cell('sack%d' % i, 280, 150, lambda c, q=i: sack(c, q))
             rings = []
             for z, w, d in ((0, .24, .17), (.06, .275, .20), (.22, .285, .21), (.38, .26, .19), (.46, .20, .15), (.50, .12, .09)):
-                rings.append([(w * cos(t) * (1 + .04 * cos(3 * t)), d * sin(t), z + .012 * sin(4 * t)) for t in [tau * q / 14 - pi / 2 for q in range(14)]])
-            g = loft(rings, crease=75)
-            g.c = [[((0 if sum(g.v[q][1] for q in f_) < 0 else .5) + .25 + g.v[q][0] / 1.2, g.v[q][2] / .5, 0, 0) for q in f_] for f_ in g.f]
+                rings.append([(w * cos(t) * (1 + .04 * cos(3 * t)), d * sin(t), z + .012 * sin(4 * t)) for t in [tau * q / 16 - pi for q in range(16)]])
+            g = loft(rings, crease=75)               # 从左侧缝起绕一圈：前半圈印字，后半圈光麻布
             b.put(g, {'side': c, '*': sw('#CDAE82')})
             if i != 1:
                 b.put(lathe([(.12, 0), (.15, .035), (.10, .05), (.07, .036), (0, .030)], 12), sw('#BE9C6C'), z=.49, k=(1, .8, 1))
@@ -996,7 +995,7 @@ def clock(K, st, bg, ink, shp, rr, fc, i):
     b.put(g, fcell, 0, -.030, 0)
     hc = sw(ink)
     b.put(box(.012, .004, rr * .60, 0, 'k'), hc, 0, -.036, -rr * .08)
-    b.put(box(.016, .004, rr * .44, 0, 'k'), hc, -rr * .06, -.041, 0, ry=90)
+    b.put(box(.016, .004, rr * .44, 0, 'k'), hc, -rr * .068, -.041, 0, ry=90)
     b.put(cyl(.010, .010, 8, .002), sw(BRASS), 0, -.036, 0, rx=90)
 
 

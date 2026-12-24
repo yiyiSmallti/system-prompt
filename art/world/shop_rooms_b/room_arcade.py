@@ -480,6 +480,7 @@ def prize(K):
         P = [(q[0], q[1], 1.035) for q in rrect(W + .075, DD + .075, .02, 1)]
         b.put(tube(P, .010, 4, closed=True, up=(0, 0, 1)), K.N[MG])
         rg = random.Random(9)
+        cnt = [0] * 5
         # 柜里的小奖品
         for i in range(4):
             cx = -W / 2 + (i + .5) * W / 4
@@ -488,10 +489,12 @@ def prize(K):
                 if (i + q) % 3 == 0:
                     b.put(box(.13, .10, .16, .008, 'b'), {'f': K.cell('toybox%d' % (q % 3), 60, 74, lambda c, k=q % 3: toybox(c, k)), '*': sw((MG, CY, YL)[q % 3])}, xx, -.04, .39, rz=rg.uniform(-14, 14))
                 elif (i + q) % 3 == 1:
-                    b.put(ball(.05, seg=8, rows=5), sw(('#FF8FC0', '#8CE0F0', '#FFE08A')[i % 3]), xx, -.04, .44)
+                    capsule(K, .05, ('#FF5FA8', '#2FA8D8', '#FFC23C')[i % 3], xx, -.04, .39, rg.uniform(-60, 20))
                 else:
                     plush(K, ('star', 'pudding', 'whale', 'cat')[i], xx, -.03, .39, .55, seg=7)
-                b.put(box(.12, .09, .05 + .03 * (q % 3), .005, 'b'), sw((VI, MG, CY, YL)[(i * 3 + q) % 4]), xx, -.02, .712, rz=rg.uniform(-10, 10))
+                k = (0, 1, 3, 4, 2, 0, 4, 1, 3, 4, 0, 2, 1, 3, 2, 0)[i * 4 + q]
+                trinket(K, k, cnt[k], xx, -.02, .712, rg.uniform(-10, 10))
+                cnt[k] += 1
         # 台面：票机、铃、立牌
         with b.at(-1.35, 0, 1.06, face=170, name='数票机'):
             b.put(box(.34, .28, .30, .025), {'f': K.glow('ticket', 90, 80, lambda c: [c.im.paste(_nearest(X.led('888', 45, 40, GR, '彩票', YL), c.im.size))], ss=1), '*': K.wh})
@@ -542,6 +545,94 @@ def prizefront(c):
             for k, ch in enumerate(row):
                 if ch != '.':
                     c.rect(x - len(row) * u / 2 + k * u, 19 - len(rows) * u / 2 + j * u, x - len(row) * u / 2 + (k + 1) * u, 19 - len(rows) * u / 2 + (j + 1) * u, col)
+
+
+GIFT = ((MG, '#FFF3C0'), ('#3C6CF0', '#FFE08A'), ('#8CE0F0', '#FF5FA8'), ('#FFD86A', '#F0384C'))
+
+
+def giftwrap(c, k, top=False):
+    """包装纸：底色加小花样，正中一条丝带；顶面是十字丝带。"""
+    w, h = c.w, c.h
+    col, rib = GIFT[k]
+    c.rect(0, 0, w, h, col)
+    lt = tone(col, .15)
+    for i in range(-5, 9):
+        if k % 2:
+            c.line([(i * 9, 0), (i * 9 + h, h)], lt, 2.6)
+        else:
+            for j in range(7):
+                c.ell(i * 10 + (j % 2) * 5, j * 8 + 3, 2, None, lt)
+    c.rect(w * .42, 0, w * .58, h, rib)
+    if top:
+        c.rect(0, h * .40, w, h * .60, rib)
+
+
+def handheld(c, k):
+    w, h = c.w, c.h
+    col = ('#F4F0FF', '#8CE0F0', '#FFB6DA')[k]
+    c.vgrad(0, 0, w, h, tone(col, .04), tone(col, -.07))
+    c.rect(w * .23, h * .10, w * .77, h * .84, '#241A48', 3)
+    c.vgrad(w * .27, h * .17, w * .73, h * .74, ('#2A4A9A', '#3A2A78', '#2C7A6A')[k], ('#8CD0FF', '#FF8FC0', '#C8F08A')[k])
+    c.rect(w * .27, h * .62, w * .73, h * .74, ('#3FA868', '#5A3AA8', '#3A6A3A')[k])
+    [lambda: c.whale(w * .48, h * .44, 7, '#4F8FE8', '#EAF6FF'), lambda: c.star(w * .5, h * .42, 7, YL), lambda: c.heart(w * .5, h * .42, 6, MG)][k]()
+    c.rect(w * .055, h * .40, w * .185, h * .54, '#3A2A68', 1)
+    c.rect(w * .095, h * .31, w * .145, h * .63, '#3A2A68', 1)
+    for x, y, q in ((.88, .33, MG), (.94, .48, YL), (.82, .48, '#2FA8D8'), (.88, .63, '#3FB868')):
+        c.ell(w * x, h * y, 2.5, None, q)
+
+
+def cubeface(c):
+    c.rect(0, 0, c.w, c.h, '#2A1E50')
+    P = ('#F0384C', YL, '#3FB868', CY, '#FFFFFF', OR)
+    for i in range(9):
+        x, y = i % 3, i // 3
+        c.rect(2 + x * 14, 2 + y * 14, 14 + x * 14, 14 + y * 14, P[(i * 5 + y) % 6], 2)
+
+
+def blister(c, k):
+    """吸塑挂卡：卡纸、挂孔、泡壳里的小挂件。"""
+    w, h = c.w, c.h
+    col = (VI, '#FF7A3C', '#2C9A8C')[k]
+    c.vgrad(0, 0, w, h, tone(col, .12), tone(col, -.06))
+    c.rect(w / 2 - 6, 4, w / 2 + 6, 7.5, '#1E1440', 1.6)
+    c.text(w / 2, 17, ('鲸鱼挂件', '星星挂件', '爱心挂件')[k], 'huangyou', 11, '#FFFFFF')
+    c.rect(7, 27, w - 7, h - 7, '#F6F2FF', 8)
+    [lambda: c.whale(w * .47, h * .64, 13, '#4F8FE8', '#EAF6FF', spout='#8CD0FF'), lambda: c.star(w / 2, h * .63, 15, '#FFC23C'), lambda: c.heart(w / 2, h * .62, 12, MG)][k]()
+    c.line([(12, 34), (12, h - 20)], '#FFFFFF', 2.2)
+
+
+def capsule(K, r, col, x, y, z, rx):
+    """扭蛋：半边彩色半边白，中间一圈扣边。"""
+    b, sw = K.b, K.sw
+    with b.at(x, y, z + r, rx=rx):
+        b.put(ball(r, seg=12, rows=4, z1=0), sw(col, hi=tone(col, .2)))
+        b.put(ball(r, seg=12, rows=4, z0=0), sw('#EEF2FF', hi='#FFFFFF'))
+        b.put(lathe([(r * .99, -.005), (r * 1.05, -.003), (r * 1.05, .003), (r * .99, .005)], 12), sw(tone(col, -.12)))
+
+
+def trinket(K, k, i, x, y, z, rz):
+    """兑奖柜上层的小东西：礼盒、掌机、魔方、扭蛋、吸塑挂卡。"""
+    b, sw = K.b, K.sw
+    with b.at(x, y, z, face=180 + rz):
+        if k == 0:
+            j = i % 4
+            H = (.055, .080, .065, .090)[j]
+            b.put(box(.125, .095, H, .004, 'b'), {'t': K.cell('giftt%d' % j, 56, 44, lambda c: giftwrap(c, j, True)), '*': K.cell('gift%d' % j, 56, 40, lambda c: giftwrap(c, j))})
+            rib = sw(GIFT[j][1], hi='#FFFFFF')
+            for s in (-1, 1):
+                b.put(tube([(0, 0, H), (s * .020, -.008, H + .028), (s * .044, 0, H + .022), (s * .028, .008, H + .002)], .0055, 4, closed=True), rib)
+            b.put(ball(.009, seg=6, rows=4), rib, 0, 0, H + .007)
+        elif k == 1:
+            j = i % 3
+            b.put(box(.155, .020, .088, .008), {'f': K.cell('handheld%d' % j, 76, 43, lambda c: handheld(c, j)), '*': sw(('#D8D0F0', '#6CC8DC', '#F092C0')[j])}, 0, 0, .004, rx=-16)
+            b.put(box(.07, .05, .020, .004, 'b'), K.dk3, 0, .026, 0)
+        elif k == 2:
+            b.put(box(.080, .080, .080, .006, 'b'), K.cell('cubeface', 44, 44, cubeface), rz=24)
+        elif k == 3:
+            capsule(K, .046, (MG, '#2FA8D8', YL, '#3FB868')[i % 4], 0, 0, 0, -35)
+        else:
+            j = i % 3
+            b.put(box(.105, .010, .146, .002), {'f': K.cell('blister%d' % j, 56, 78, lambda c: blister(c, j)), '*': sw('#F6F2FF')}, 0, .010, .001, rx=-9)
 
 
 def toybox(c, k):
@@ -719,14 +810,14 @@ def hoop(K, x, y, i):
         side = sw(('#FF7A3C', '#8C5BFF')[i - 1])
         shadowbase(K, W - .08, 2 * L - .2)
         b.put(box(W, .60, .74, .03, 'b'), {'f': K.cell('hoopfront%d' % i, 130, 98, lambda c, k=i: hoopfront(c, k)), '*': side}, 0, -L + .30, .05)
-        b.put(extr([(-L + .60, .05), (-L + .60, .80), (.98, 1.28), (L, 1.28), (L, .05)], W - .08, ['f', 't', 't', 'k']), {'t': K.cell('lane', 100, 180, lane), '*': K.dk2})
+        b.put(extr([(-L + .60, .05), (-L + .60, .80), (.98, 1.28), (L, 1.28), (L, .05)], W - .08, ['f', 't', 'end', 'k']), {'t': K.cell('lane', 100, 180, lane), '*': K.dk2})
         for s in (-1, 1):
             b.put(prism([(-L + .60, .05), (L, .05), (L, 1.36), (.95, 1.36), (-L + .60, .90)], .04, .01, back=True), side, s * (W / 2 - .02) + .02, 0, 0, rz=90)
         # 接球槽和篮球
         b.put(box(W - .08, .44, .012, 0, 'b'), K.dk, 0, -L + .30, .792)
         b.put(box(W, .05, .13, .012, 'b'), K.wh, 0, -L + .03, .78)
         for q, (bx, by) in enumerate(((-.27, -.80), (.0, -.86), (.27, -.78))):
-            b.put(ball(.115, seg=12, rows=7), K.cell('bball', 96, 60, bball), bx, by, .91, rz=q * 70, rx=q * 40)
+            b.put(ball(.115, seg=18, rows=10), K.cell('bball', 96, 60, bball), bx, by, .91, rz=q * 70, rx=q * 40)
         # 护网架
         for s in (-1, 1):
             xx = s * (W / 2 - .03)
@@ -760,11 +851,13 @@ def net(b, g, x=0, y=0, z=0, cell=.34):
     hi = [max(v[k] for v in g.v) for k in range(3)]
     # 细分成一格一格，让每格正好取整张网格贴图
     out = G(80)
-    for f, c, t, ax in zip(g.f, g.c, g.t, g.ax):
+    for n, (f, c, t, ax) in enumerate(zip(g.f, g.c, g.t, g.ax)):
         P = [g.v[i] for i in f]
+        u0, u1 = n % 3 / 3, (n % 3 + 1) / 3
         if len(P) == 4 and lo[2] >= 0 and hi[2] < .5:
-            out.face([out.p(*p) for p in P], [(0, 0, 0, 0), (1, 0, 0, 0), (1, 1, 0, 0), (0, 1, 0, 0)], 'f')
-            out.face([out.p(*p, 1) for p in P][::-1], [(0, 0, 0, 0), (1, 0, 0, 0), (1, 1, 0, 0), (0, 1, 0, 0)][::-1], 'f')
+            q = [(u0, 0, 0, 0), (u1, 0, 0, 0), (u1, 1, 0, 0), (u0, 1, 0, 0)]
+            out.face([out.p(*p) for p in P], q, 'f')
+            out.face([out.p(*p, 1) for p in P][::-1], q[::-1], 'f')
             continue
         # 平面大片：按 (y,z) 网格切
         ys, zs = [p[1] for p in P], [p[2] for p in P]
@@ -856,14 +949,14 @@ def drum(K, x, y):
         b.put(tube(P, .012, 4, closed=True, up=(0, 0, 1)), K.N[YL])
         # 大鼓
         with b.at(0, -.19, .97, rx=48):
-            g = lathe([(.27, -.17), (.325, -.08), (.325, .08), (.27, .17)], 22, crease=70)
+            g = lathe([(.27, -.17), (.312, -.11), (.330, -.04), (.330, .04), (.312, .11), (.27, .17)], 32, crease=70)
             b.put(g, red)
             for z in (-.165, .165):
-                b.put(lathe([(.285, z - .022), (.292, z), (.285, z + .022)], 22, crease=70), gold)
-            for i in range(14):
-                a = tau * i / 14
+                b.put(lathe([(.285, z - .022), (.292, z), (.285, z + .022)], 32, crease=70), gold)
+            for i in range(16):
+                a = tau * i / 16
                 b.put(ball(.013, seg=5, rows=3), gold, cos(a) * .305, sin(a) * .305, .135)
-            b.put(disc(.272, 22, .172), K.cell('drumskin', 130, 130, drumskin))
+            b.put(disc(.272, 32, .172), K.cell('drumskin', 130, 130, drumskin))
             for s, q in ((-1, 0), (1, .016)):
                 b.put(tube([(s * .25, -.29, .206 + q), (s * -.02, .09, .187 + q)], [.014, .010], 6), sw('#E0B070'))
         for s in (-1, 1):
@@ -1109,8 +1202,8 @@ def lights(K):
         for x, y, rows, c in ((-3.30, 1.95, X.STAR, YL), (3.10, 2.15, X.HEART, MG)):
             with b.at(x, y, 2.62, face=0, name='吊牌'):
                 pixheart(K, .075, c, rows, back=True)  # 吊在半空，背面也看得到
-                for s in (-.15, .15):
-                    b.put(tube([(s, -.03, .40), (s, -.03, H - 2.62)], .004, 4, False), K.ch)
+                for s in ((0,) if rows is X.STAR else (-.15, .15)):
+                    b.put(tube([(s, -.03, len(rows) * .075 - .02), (s, -.03, H - 2.62)], .004, 4, False), K.ch)
     wallplay(K)
     # 地面发光线：从门口一路领到兑奖处，再把各区框出来
     def line(x0, y0, x1, y1, c, w=.045):
@@ -1150,7 +1243,28 @@ def wallplay(K):
             c.poly([(i * 18, h), (i * 18 + 9, h), (i * 18 + 9 + h * .5, 0), (i * 18 + h * .5, 0)], al('#FF3EA5', .05))
         neon(c, w * .5, h * .42, '再来一局', 'huangyou', 47, YL, blur=7, st=2.6, sp=3)
         neon(c, w * .5, h * .82, 'ONE MORE GAME', 'pixel', 17, CY, blur=4, st=1.4, sp=1.5)
-    with b.at(5.36, D, 2.44, name='再来一局'):
+    def newpost(c):
+        """跳舞机旁边墙上的新机台海报：放射光、四个方向键。"""
+        w, h = c.w, c.h
+        c.vgrad(0, 0, w, h, '#33186E', '#B52A80')
+        x, y = w * .5, h * .475
+        for i in range(12):
+            a = tau * i / 12
+            c.poly([(x, y), (x + cos(a) * h, y + sin(a) * h), (x + cos(a + .26) * h, y + sin(a + .26) * h)], al('#FF7AC0', .17))
+        for dx, dy, col in ((0, -1, CY), (1, 0, YL), (0, 1, MG), (-1, 0, GR)):
+            px_, py = x + dx * w * .205, y + dy * w * .205
+            q = w * .095
+            c.rect(px_ - q, py - q, px_ + q, py + q, '#1B1242', 5)
+            c.rect(px_ - q, py - q, px_ + q, py + q, None, 5, col, 2.6)
+            P = [(0, -.66), (.66, .06), (.28, .06), (.28, .62), (-.28, .62), (-.28, .06), (-.66, .06)]    # 朝上的箭头，按方向转
+            c.poly([(px_ + q * (-dy * u - dx * v), py + q * (dx * u - dy * v)) for u, v in P], col)
+        c.star(x, y, w * .06, '#FFFFFF')
+        neon(c, x, h * .135, '新到', 'huangyou', w * .25, YL, blur=5, st=2.2, sp=4)
+        c.text(x, h * .815, '节拍方阵', 'huangyou', w * .185, '#FFFFFF', st=2.4, sf='#33186E')
+        c.text(x, h * .915, '跳满三首，送一枚扭蛋币', 'sansb', w * .074, '#FFE6F4')
+    with b.at(4.34, D, 1.22, name='新机台海报'):
+        neonframe(K, K.glow('newpost', 190, 256, newpost), .92, 1.24, CY)
+    with b.at(-4.80, D, 2.44, name='再来一局'):       # 右边会被对战灯牌挡住，挂左边
         neonframe(K, K.glow('again', 236, 96, again), 2.26, .92, MG)
 
     def way(c):

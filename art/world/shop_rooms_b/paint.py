@@ -261,6 +261,19 @@ class Canvas:
         res = Image.fromarray((base * (1 - A) + np.clip(col, 0, 255) * A).round().astype(np.uint8), 'RGB')
         s.im.paste(res)
 
+    @contextlib.contextmanager
+    def tilt(s, deg, cx, cy):
+        """画在新图层上，绕 (cx, cy) 转一个角度再叠回来，逆时针为正。"""
+        lay = Image.new('RGBA', s.im.size, (0, 0, 0, 0))
+        im, d = s.im, s.d
+        s.im, s.d = lay, ImageDraw.Draw(lay)
+        try:
+            yield s
+        finally:
+            s.im, s.d = im, d
+        lay = lay.rotate(deg, Image.BICUBIC, center=((cx + s.ox) * s.ss, (cy + s.oy) * s.ss))
+        s.im.paste(lay, (0, 0), lay)
+
     def paste(s, im, x, y, w=None, h=None, nearest=False):
         if w:
             im = im.resize((int(w * s.ss), int(h * s.ss)), Image.NEAREST if nearest else Image.LANCZOS)
