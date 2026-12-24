@@ -1,6 +1,6 @@
 """一条命令从零重建镜原神社的全部产物（随机种子固定，重跑逐字节一致）：
 
-    python build.py            贴图、shrine.fbx、shrine_col.fbx、shrine_far.fbx、layout.json、materials.json、shrine.blend
+    python build.py            贴图、shrine.fbx、shrine_col.fbx、shrine_far.fbx、layout.json、materials.json、coin_wall.json、shrine.blend
     python build.py --draft D  只摆场景，存成 D/draft.blend 和 D/layout.json，给挑毛病的回合用
     python build.py --out D    产物写到 D，不动仓库里的（验收脚本用它核对重跑一致）
 """
@@ -211,6 +211,7 @@ def main():
     export(out / 'shrine_col.fbx', cob)
     export(out / 'shrine_far.fbx', fob)
     dump(out / 'layout.json', lay)
+    dump((HERE if out == GAME else out) / 'coin_wall.json', dict(yaw=yaw(g.coins['yaw']), points=[U(p) for p in g.coins['points']]))
     dump(out / 'materials.json', materials({k[1] for k in tri}))
     for c in (c2, c3):
         c.hide_viewport = c.hide_render = True

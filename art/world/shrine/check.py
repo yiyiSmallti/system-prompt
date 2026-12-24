@@ -33,6 +33,7 @@ KIND = {'opaque', 'ground', 'cutout', 'glass', 'window', 'sign', 'lamp', 'water'
 # 公共道具的占地（宽, 深），游戏里会自动加碰撞；None = 不挡人
 FOOT = dict(vending_a=(1.15, .75), vending_b=(1.15, .75), bench_wood=(1.6, .6), bench_stone=(1.8, .5), bins=(1.2, .5), notice_board=(1.8, .2), planter=(1.2, .45), pots=(.9, .5), a_board=(.6, .6),
             crates=(.9, .6), boxes=(1., .8), hedge=(2., .7), bush_round=(1., 1.), bamboo=(.7, .7), lantern_red=None, string_lights=None, flowers_a=None, flowers_b=None, grass=None)
+REACH = {'whale_base', 'teahouse_bench'}                     # 放在石座上、长凳底下的东西：人站在旁边伸手拿
 FOOT.update({k: (.5, .5) for k in ('sakura_a', 'sakura_b', 'sakura_c', 'tree_green_a', 'tree_green_b', 'pine', 'ginkgo', 'maple')}, sakura_young=(.25, .25))
 
 
@@ -238,7 +239,7 @@ def main():
     far = []
     for s in lay['spots']:
         d, h = near(B(s['pos']))
-        lim, dh = (1.0, .75) if s['kind'] == 'sit' else (.30, .12)
+        lim, dh = (1.0, .75) if s['kind'] == 'sit' or s['id'] in REACH else (.30, .12)
         if d > lim or abs(h - s['pos'][1]) > dh:
             far.append('%s 差 %.2f 米、高差 %.2f' % (s['id'], d, h - s['pos'][1]))
     check('每个 spot 都走得到', not far, far or '%d 个' % len(ids))
@@ -318,6 +319,28 @@ def main():
         if h is None or not -.12 < h - q[2] < .32:
             fl.append('%s (%.1f, %.1f) %s' % (p['id'], q[0], q[1], '下面没有地' if h is None else '差 %.2f' % (h - q[2])))
     check('公共道具都贴地', not fl, fl or '%d 件' % len(lay['props']))
+    # ---------- 剧情用的几处 ----------
+    bad = []
+    for s in lay['spots']:
+        if s['id'] in REACH:
+            q = B(s['pos'])
+            h = drop(q[0], q[1], q[2] + .15, .4)
+            if h is None or abs(h - q[2]) > .012:
+                bad.append('%s %s' % (s['id'], h if h is None else '%.3f' % (h - q[2])))
+    check('手拿的东西贴着看得见的面', not bad, bad or sorted(REACH))
+    coin = json.load(open((HERE if '--dir' not in A else DIR) / 'coin_wall.json', encoding='utf8'))
+    a, q = math.radians(coin['yaw']), np.array(coin['points'], float)
+    nb, rt = np.array([math.sin(a), math.cos(a), 0]), np.array([-math.cos(a), math.sin(a), 0])      # 墙面朝外；面对墙时的右手边
+    q = q[:, [0, 2, 1]]
+    ray = lambda p: (lambda h: None if h is None else (Vector(p + nb * .3) - h).length - .3)(VB.ray_cast(Vector(p + nb * .3), Vector(-nb), .6)[0])
+    bot = [ray(p) for p in q]
+    rim = [ray(p + rt * .044 * math.cos(t) + np.array([0, 0, .044 * math.sin(t)])) for p in q for t in np.arange(4) * math.pi / 2]
+    row = np.round(-q[:, 2] / .05).astype(int)
+    u = q @ rt
+    order = all((row[i + 1], u[i + 1]) > (row[i], u[i]) for i in range(len(q) - 1))
+    gap_ = min(np.linalg.norm(q[i] - q[j_]) for i in range(len(q)) for j_ in range(i))
+    ok = len(q) == 50 and len(set(row)) == 3 and order and gap_ > .10 and all(b_ is not None and abs(b_) < .002 for b_ in bot) and all(b_ is not None and -.016 < b_ < -.008 for b_ in rim)
+    check('石墙上五十个坑，三行，从左到右', ok, '%d 个，每行 %s，最近的两个相距 %.2f 米，坑深 %.3f 米' % (len(q), np.unique(row, return_counts=True)[1].tolist(), gap_, -np.mean([b_ for b_ in rim if b_ is not None])))
     # ---------- 看得见的地面和踩得到的地面 ----------
     dif = []
     for j, i in zip(jj, ii):
@@ -338,6 +361,8 @@ def main():
                     b = tmp / a.relative_to(DIR)
                     if not b.exists() or digest(a) != digest(b):
                         diff.append(str(a.relative_to(DIR)))
+            if '--dir' not in A and digest(HERE / 'coin_wall.json') != digest(tmp / 'coin_wall.json'):
+                diff.append('coin_wall.json')
             if digest(BLEND) != digest(tmp / 'shrine.blend'):
                 diff.append('shrine.blend（内容）')
         check('build.py 从零重跑，产物逐字节一致', rc == 0 and not diff, diff or '全部一致')

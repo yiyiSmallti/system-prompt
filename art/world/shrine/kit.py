@@ -355,8 +355,8 @@ class Geo:
             kw['UV'] = self.rect_uv(p[None], n[None], RECTS[mat])[0][t]
         self.add(mat, p[t], **kw)
 
-    def box(self, mat, c, size, bev=None, skip='', R=None, faces=None, **kw):
-        """倒角盒。skip 用 xXyYzZ 去掉看不见的面（小写负向）；faces 可给某面换材质 {'Z': 'moss'}。"""
+    def box(self, mat, c, size, bev=None, skip='', R=None, faces=None, hole='', **kw):
+        """倒角盒。skip 用 xXyYzZ 去掉看不见的面（小写负向），hole 只去掉面、棱照样倒；faces 可给某面换材质 {'Z': 'moss'}。"""
         h = np.asarray(size, float) / 2
         c = np.asarray(c, float)
         if bev is None:
@@ -382,7 +382,7 @@ class Geo:
         for a in range(3):
             i, j = (a + 1) % 3, (a + 2) % 3
             for s in (-1, 1):
-                if not has[(a, s)]:
+                if not has[(a, s)] or names[a][(s + 1) // 2] in hole:
                     continue
                 q = []
                 for si, sj in ((-1, -1), (1, -1), (1, 1), (-1, 1)):

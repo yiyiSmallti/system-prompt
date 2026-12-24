@@ -999,6 +999,21 @@ def _(d):
     d.text(140, 180, '守山人 留', 13, '#8A6B5A', 'Sans', 'Regular', 'rm')
 
 
+@item('reader', 88, 124)
+def _(d):
+    d.rect(0, 0, 88, 124, '#3A3C50')
+    d.rect(4, 4, 84, 120, '#4B5068', 6, '#2C2D3E', 2)
+    d.rect(14, 12, 74, 19, '#6DF2AE', 3)                                     # 状态灯
+    d.rect(12, 27, 76, 82, '#2B3044', 4)
+    d.rect(19, 45, 47, 65, '#E9E6DA', 3)                                     # 卡片和感应波纹
+    d.rect(19, 50, 47, 54, '#7F9CC4')
+    d.rect(23, 58, 34, 61, '#B9BECF')
+    for r in (9, 16, 23):
+        d.line([(46 + r * math.cos(t), 55 + r * math.sin(t)) for t in np.linspace(-.85, .85, 9)], '#6DF2AE', 2.6)
+    d.text(44, 94, '请刷卡', 17, '#F2EEE2', 'Sans')
+    d.text(44, 110, 'BASE STATION 00', 7, '#A9B4C4', 'Sans')
+
+
 @item('noentry', 240, 168)
 def _(d):
     d.wood('#A8886A', '#98785C', '#B8987A', '#7F624A', 341)

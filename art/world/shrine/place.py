@@ -22,6 +22,8 @@ class Site(Geo):
         super().__init__(seed)
         s.log, s.walk, s.areas, s.spawns = {}, [], [], []
         s.back = []                              # 背景树，远景简模要用
+        s.ramps = []                             # 屋门口的短台阶，碰撞里化成坡：(坡脚, 坡顶尽头, 半宽, [(离坡脚, 高)])
+        s.coins = None                           # 后院石墙上的五十个坑
 
     @contextmanager
     def sec(s, name):
@@ -636,7 +638,7 @@ def precinct(g, q):
     # 绘马架、神签、授与所
     for i, x in enumerate((8.4, 12.05, 15.7)):
         g.put(P.ema_rack(2.7, 120 + i, i * 5, both=True), x, .05, z, 0)
-    g.at_ground('ema', 'item', '绘马架', 11.3, -1.2, (.1, 1))
+    g.at_ground('ema', 'look', '绘马架', 11.3, -1.2, (.1, 1))
     g.put(H.kiosk(), 18.9, 7.0, z, -90)
     g.put(P.tie_rack(2.2, 123), 17.3, 9.75, z, 0)
     g.put(H.office(), 19.0, 15.3, z, -90)
@@ -948,6 +950,9 @@ def relay(g, q):
         g.rock((x, y, z), (r, r * .8, r * .75), s, 1, .7, sink=.25)
         g.scyl(x, y, r * .8, z - .3, z + r, 6, 'rock')
     G.steppers(g, [(-6.6, 50.6), (-5.7, 51.4), (-4.7, 52.0), (-3.6, 52.6), (-2.4, 52.9), (-1.2, 52.6), (.0, 52.4), (1.0, 52.9), (1.9, 53.6)], z, 206, (.28, .4))
+    g.ramps.append((np.array(W(H.HUT_DOOR, -3.0)), np.array(W(H.HUT_DOOR, -1.75)), .65, [(0, z), (.94, z + .48), (1.25, z + .48)]))
+    s = W(H.HUT_DOOR, -2.64)
+    g.spot('relay_steps', 'talk', '基站门口的石阶', (*s, z + .16), (-math.sin(ha), math.cos(ha)))
     g.at_ground('tower', 'look', '旧中继塔', -4.4, 56.2, (.2, 1))
     g.at_ground('rice', 'look', '石鲸与白米饭', -1.0, 52.2, (.0, 1))
     g.spawns.append(('relay', -5.4, 52.0, 60))
@@ -1107,6 +1112,27 @@ def forest(g, q):
     g.trees = (allt, T2, B)
 
 
+def story(g):
+    """剧情里要用到的几处。放在最后摆、自带随机数，不牵动别处。"""
+    q = np.random.default_rng(606)
+    # 两头石鲸之间的空底座，压着参道东沿的路缘石，参道正中 4 米不挡；坑底给点位
+    x, y = 2.32, 5.9
+    g.put(P.pit_base(301), x, y, ZC)
+    g.spot('whale_base', 'item', '石鲸之间的底座', (x, y, ZC + P.PIT), (0, -1))          # 朝南，和两头大石鲸一致
+    # 后院西边的矮石墙，面朝院子（东）
+    wall, pits = P.coin_wall(302)
+    x, y, a = -15.0, 29.6, rot(1, 0)
+    g.put(wall, x, y, ZC, a)
+    with g.at(x, y, ZC, a):
+        g.coins = dict(yaw=g.yaw((0, -1)), points=[g.w(p) for p in pits])
+        T = np.array([(-1.66, -.10), (-1.58, .28), (1.64, -.24), (1.70, .12), (-.35, .31), (.62, .30), (-1.12, -.30), (.98, -.29)])
+        L.tufts(g, T, np.zeros(len(T)), q, s=(.14, .24))
+    g.at_ground('coin_wall', 'look', '后院石墙', x + 1.5, y, (-1, 0))
+    # 茶屋外的缘台底下；赛钱箱旁的猫
+    g.spot('teahouse_bench', 'item', '缘台底下', (9.50, -44.6, ZA), (-1, 0))
+    g.at_ground('cat_tofu', 'cat', '豆腐', -2.1, 10.0, (0, -1))
+
+
 def compose():
     """全部摆好，返回 Site。"""
     g = Site(1)
@@ -1120,4 +1146,6 @@ def compose():
             f(g, q)
     with g.sec('植被合计'):
         forest(g, q)
+    with g.sec('剧情'):
+        story(g)
     return g

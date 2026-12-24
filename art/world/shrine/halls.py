@@ -4,13 +4,7 @@ import numpy as np
 from kit import Geo, catmull, frame, resample, smooth, unit
 from paint import FLUKE_H, WHALE
 from parts import (A3, BAMB, CLOTH, CONC, DARK, GOLD, GREEN, IRON, PALE, PI, PLANK, RED, ROPE, RUST, ST, VERD, WARM, WHITE, WOOD, ac_box, barrel, bench_red, board, broom,
-                   bucket, cable, fluke_o, flukes, framed, gable, giboshi, ladle, lampbox, lintel, meter, parasol, pipe, railing, shide, shimenawa, tassel, tsuri, twisted, wavebase, whale, loop_rope)
-
-
-def tail(w, h=None):
-    """鲸尾剪影，原点在尾根中间，向上开；越小越省点。"""
-    p = fluke_o(0 if w < .25 else 1 if w < .5 else 2)
-    return np.column_stack([p[:, 0] * w, (1 - p[:, 1]) * (h or w)])
+                   bucket, cable, fluke_o, flukes, framed, gable, giboshi, ladle, lampbox, lintel, meter, parasol, pipe, railing, shide, shimenawa, tail, tassel, tsuri, twisted, wavebase, whale, loop_rope)
 
 
 def whale_shape(L):
@@ -960,7 +954,7 @@ def kiosk():
     g.sbox(0, .22, 2.7, 1.3, -.2, 2.8, tag='kiosk')
     for sx in (-1, 1):
         g.scyl(sx * 1.18, -.78, .14, -.2, 2.6, 6, 'pillar')
-    g.spot('omikuji', 'item', '神签处', (0, -.98, .14), (0, 1))
+    g.spot('omikuji', 'shop', '神签处', (0, -.98, .14), (0, 1))
     return g
 
 
@@ -975,6 +969,10 @@ def fuda_box():
         gable(g, .86, .72, .72, .42, t=.07, raf=.22, rsz=(.04, .05), ridge=.14, ny=4)
     g.sbox(0, 0, 1.4, 1.0, -.2, 1.8, tag='box')
     return g
+
+
+HUT_DOOR = -1.14                # 小屋门中线
+HUT_STEPS = ((1.16, 1.36, .012), (.72, 1.31, -.010), (.40, 1.26, 0.))      # 三级石阶：离墙多远、多宽、左右错一点
 
 
 def hut():
@@ -1039,16 +1037,25 @@ def hut():
             s = .22 * (1 - i / 24)
             g.box(CONC if i % 3 else 'glow:led', (X - .4 + r * math.cos(a), -Y + .4 + r * math.sin(a), z), (s, s, s), bev=0, bake=False)
     # 铁门
-    framed(g, IRON, 'print:door', (-1.66, -Y), (-.62, -Y), .14, 2.24, .07, .05, out=.08)
-    g.box(CONC, (-1.14, -Y - .25, .10), (1.3, .5, .14), bev=.02, skip='z')
-    g.cyl(IRON, (-.80, -Y - .05, 1.12), (-.80, -Y + .05, 1.12), .035, .035, 8)
-    g.box(IRON, (-.86, -Y - .06, 1.12), (.16, .025, .03), bev=0)
-    for z in (.5, 1.9):
+    u = .34                                              # 门槛在三级石阶顶上
+    framed(g, IRON, 'print:door', (-1.66, -Y), (-.62, -Y), .14 + u, 2.24 + u, .07, .05, out=.08)
+    g.cyl(IRON, (-.80, -Y - .05, 1.12 + u), (-.80, -Y + .05, 1.12 + u), .035, .035, 8)
+    g.box(IRON, (-.86, -Y - .06, 1.12 + u), (.16, .025, .03), bev=0)
+    for z in (.5 + u, 1.9 + u):
         g.cyl(IRON, (-1.64, -Y - .03, z), (-1.64, -Y - .03, z + .16), .022, .022, 6)
-    g.box(CONC, (-1.14, -Y - .16, 2.42), (1.4, .36, .09), bev=.015)
-    with g.at(-1.14, -Y - .10, 2.30):
+    g.box(CONC, (-1.14, -Y - .16, 2.40 + u), (1.4, .36, .08), bev=.015)
+    with g.at(-1.14, -Y - .10, 2.29 + u):
         g.box('glow:bulb', (0, 0, -.05), (.22, .1, .07), bev=.01, bake=False)
-    g.lamp((-1.14, -Y - .3, 2.1), GREEN, 3.5, 'neon')
+    g.lamp((-1.14, -Y - .3, 2.1 + u), GREEN, 3.5, 'neon')
+    for (f, w, dx), z0, z1 in zip(HUT_STEPS, (-.10, .15, .31), (.16, .32, .48)):      # 石阶三级，最下一级宽，站得住人
+        g.box(ST, (HUT_DOOR + dx, -Y + (.02 - f) / 2, (z0 + z1) / 2), (w, f + .02, z1 - z0), bev=.022, skip='zY')
+    # 刷卡器：面板、雨檐、刷卡槽、状态灯、走线
+    rx, rz = -.44, 1.83
+    g.box(IRON, (rx, -Y - .03, rz), (.15, .062, .212), bev=.009, skip='Y', faces={'y': 'print:reader'})
+    g.box(CONC, (rx, -Y - .05, rz + .125), (.20, .11, .022), bev=0)
+    g.box('print:plain_dark', (rx + .078, -Y - .034, rz - .02), (.010, .026, .13), bev=0)
+    g.box('glow:led', (rx, -Y - .0625, rz + .078), (.088, .006, .011), bev=0, bake=False)
+    g.tube(IRON, [(rx, -Y - .018, rz + .13), (rx, -Y - .018, H)], .011, 5, (False, False))
     # 终端：遮雨罩、机柜、屏幕、键盘、听筒
     tx = .62
     g.box(IRON, (tx, -Y - .12, 1.42), (1.12, .26, 1.02), bev=.025, skip='Y')

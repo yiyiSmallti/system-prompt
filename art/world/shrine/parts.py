@@ -363,6 +363,89 @@ def guard_whale(open_=0., seed=0):
     return g
 
 
+def pitted(g, mat, cells, y, r, dep, n=12, ao=1.):
+    """朝 -y 的平面上凿圆坑。cells = [(x0, x1, z0, z1, 坑心x, 坑心z)]；r = (坑口, 坑底) 半径。返回坑底中心。"""
+    a = 2 * PI * np.arange(n) / n
+    cs = np.stack([np.cos(a), np.sin(a)], 1)
+    m = n // 4
+    F, B, S, SN, out = [], [], [], [], []
+    for x0, x1, z0, z1, cx, cz in cells:
+        A = np.column_stack([cx + r[0] * cs[:, 0], np.full(n, y), cz + r[0] * cs[:, 1]])
+        D = np.column_stack([cx + r[1] * cs[:, 0], np.full(n, y + dep), cz + r[1] * cs[:, 1]])
+        K = [A3(x1, y, z1), A3(x0, y, z1), A3(x0, y, z0), A3(x1, y, z0)]
+        for q in range(4):
+            F += [(K[q], A[(m * q + s + 1) % n], A[m * q + s]) for s in range(m)]
+            F.append((K[q], K[(q + 1) % 4], A[m * (q + 1) % n]))
+        B += [(D[0], D[i], D[i + 1]) for i in range(1, n - 1)]
+        j = np.roll(np.arange(n), -1)
+        S.append(np.stack([A, A[j], D[j], D], 1))
+        nn = unit(np.column_stack([-cs[:, 0], np.full(n, -.25), -cs[:, 1]]))
+        SN.append(np.stack([nn, nn[j], nn[j], nn], 1))
+        out.append((cx, y + dep, cz))
+    g.add(mat, np.array(F), ao=ao)
+    g.add(mat, np.concatenate(S), N=np.concatenate(SN), ao=np.broadcast_to([.84, .84, .54, .54], (len(cells) * n, 4)).copy() * ao, bake=False)
+    g.add(mat, np.array(B), ao=.80 * ao, bake=False)
+    return out
+
+
+PIT = .655                      # 空底座的坑底离地
+
+
+def pit_base(seed=0):
+    """两头石鲸之间的空底座：顶面正中一个手心大的凹坑，磨得很滑。"""
+    g = Geo(seed)
+    g.box(ST, (0, 0, .045), (.60, .60, .21), bev=.026, skip='z')
+    g.box(ST, (0, 0, .345), (.43, .43, .40), bev=.022, skip='zZ')
+    g.box(ST, (0, 0, .615), (.55, .55, .17), bev=.030, hole='Z')
+    n, e = 16, .275 - .030
+    a = 2 * PI * np.arange(n) / n
+    R = np.array([(.067, .700), (.060, .6925), (.047, .675), (.027, .6595), (0, PIT)])
+    G = np.stack([np.column_stack([r_ * np.cos(a), r_ * np.sin(a), np.full(n, z)]) for r_, z in R], 1)
+    K = [A3(e, e, .70), A3(-e, e, .70), A3(-e, -e, .70), A3(e, -e, .70)]
+    F = []
+    for q in range(4):
+        F += [(K[q], G[(4 * q + s + 1) % n, 0], G[4 * q + s, 0]) for s in range(4)]
+        F.append((K[q], K[(q + 1) % 4], G[4 * (q + 1) % n, 0]))
+    g.add(ST, np.array(F)[:, ::-1] if np.cross(F[0][1] - F[0][0], F[0][2] - F[0][0])[2] < 0 else np.array(F))
+    g.grid(ST, G, su=True, sv=True, cu=True, flip=np.cross(G[1, 0] - G[0, 0], G[0, 1] - G[0, 0])[2] < 0, ao=np.broadcast_to([1., .92, .76, .64, .60], (n, 5)).copy(), bake=False)
+    o = fluke_o(1) * (.150, -.128) + (0, .128)
+    for f in (0, -90):                               # 朝南、朝参道两面：刻着鲸尾
+        with g.at(0, 0, .205, f):
+            with g.at(0, -.219, 0):
+                g.extrude(ST, o, .016, 0, False, ao=.66, bake=False)
+    g.sbox(0, 0, .60, .60, -.3, .70, tag='box')
+    return g
+
+
+def coin_wall(seed=0):
+    """后院的矮石墙：正面（-y）三行五十个硬币大小的浅圆坑，17、16、17 错开半格。返回 (部件, 坑底中心，从左到右、从上到下)。"""
+    g = Geo(seed)
+    q = g.rng
+    D, st, h, z0 = .36, .176, .22, .28
+    for zc, hh, d, cut, bev in ((.06, .44, .50, (-1.60, -.60, .52, 1.60), .030), (1.02, .16, .48, (-1.60, -.30, .78, 1.60), .030)):      # 墙基、压顶
+        for i, (a, b) in enumerate(zip(cut[:-1], cut[1:])):
+            g.box(ST, ((a + b) / 2, 0, zc), (b - a, d + q.uniform(-.012, .012), hh), bev=bev, skip='z' if zc < .5 else '', hole=('x' if i else '') + ('X' if i < 2 else ''), ao=q.uniform(.90, 1.))
+    for w_, d_, a, b, k in ((3.12, .42, -.10, .245, 'z'), (3.06, .326, .24, .96, 'zZ'), (3.12, .40, .945, 1.065, '')):          # 内芯：砌缝交角看不穿
+        g.box(ST, (0, 0, (a + b) / 2), (w_, d_, b - a), bev=0, skip=k, ao=.5, bake=False)
+    out = []
+    for r, (n, cut) in enumerate(((17, (4, 9, 13)), (16, (3, 8, 12)), (17, (5, 9, 14)))):
+        zc = z0 + h * (2.5 - r)
+        xs = (np.arange(n) - (n - 1) / 2) * st
+        e = [-1.55] + [(xs[c - 1] + xs[c]) / 2 for c in cut] + [1.55]
+        for i, (a, b) in enumerate(zip(e[:-1], e[1:])):
+            ao, bv = q.uniform(.90, 1.), .013
+            g.box(ST, ((a + b) / 2, 0, zc), (b - a, D, h), bev=bv, hole='yzZ' + ('x' if i else '') + ('X' if i < len(e) - 2 else ''), ao=ao)
+            x = xs[(xs > a) & (xs < b)]
+            k = np.concatenate([[a + bv], (x[1:] + x[:-1]) / 2, [b - bv]])
+            out += pitted(g, ST, [(k[j], k[j + 1], zc - h / 2 + bv, zc + h / 2 - bv, x[j], zc) for j in range(len(x))], -D / 2, (.032, .0296), .012, 12, ao)
+    for (x, y, w_, d_, s_) in ((-1.22, .06, .30, .15, 1), (.98, .10, .22, .11, 2)):                   # 压顶上的苔
+        a = np.linspace(0, 2 * PI, 9, endpoint=False)
+        k = 1 + .22 * np.sin(a * 3 + s_) + .10 * np.sin(a * 5 + 2 * s_)
+        g.slab('moss', np.stack([x + w_ * k * np.cos(a), y + d_ * k * np.sin(a)], 1), 1.09, 1.112, bev=.012)
+    g.sbox(0, 0, 3.2, .50, -.3, 1.1, tag='stele')
+    return g, out
+
+
 # ---------- 鸟居 ----------
 def lintel(g, W, H, dep, h, lift, mat, over=0., cap=None, n=11, seg_ao=1.):
     """反翘的横梁：截面 dep×h，两端上翘 lift；cap 给顶面换材质。"""
@@ -483,6 +566,12 @@ def fluke_o(k=1):
     """鲸尾剪影（左右对称）：k=0 最简 12 点，k=1 控制点，k>1 细分。"""
     h = FLUKE_H[[0, 2, 4, 5, 6, 8, 10]] if k == 0 else FLUKE_H if k == 1 else catmull(FLUKE_H, k)
     return np.concatenate([h, (h * (-1, 1))[::-1][1:-1]])
+
+
+def tail(w, h=None):
+    """鲸尾剪影，原点在尾根中间，向上开；越小越省点。"""
+    p = fluke_o(0 if w < .25 else 1 if w < .5 else 2)
+    return np.column_stack([p[:, 0] * w, (1 - p[:, 1]) * (h or w)])
 
 
 def gable(g, hx, yf, yb, H, Hb=None, c=.22, t=.12, mat='roof', und=PLANK, raf=.36, rsz=(.055, .08), barge=DARK, cap=GOLD, ridge=.26, tiles=False, ny=6, lift=0., gegyo=True, ends=True, rmat=None):

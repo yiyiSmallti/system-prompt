@@ -30,8 +30,8 @@
   {"id": "cat", "kind": "cat", "name": "大吉", "pos": [-12.35, 14.0, 7.35], "yaw": 156.0},
   {"id": "tree_seat", "kind": "sit", "name": "神木旁的长椅", "pos": [-20.6, 14.45, 6.6], "yaw": 53.1},
   {"id": "legend", "kind": "look", "name": "由来碑", "pos": [-9.6, 14.0, -0.1], "yaw": 180.0},
-  {"id": "ema", "kind": "item", "name": "绘马架", "pos": [11.3, 14.0, -1.2], "yaw": 5.7},
-  {"id": "omikuji", "kind": "item", "name": "神签处", "pos": [17.92, 14.14, 7.0], "yaw": 90.0},
+  {"id": "ema", "kind": "look", "name": "绘马架", "pos": [11.3, 14.0, -1.2], "yaw": 5.7},
+  {"id": "omikuji", "kind": "shop", "name": "神签处", "pos": [17.92, 14.14, 7.0], "yaw": 90.0},
   {"id": "juyosho", "kind": "shop", "name": "授与所", "pos": [15.7, 14.0, 14.4], "yaw": 90.0},
   {"id": "hokora_row", "kind": "look", "name": "三尊小祠", "pos": [-16.0, 14.0, 26.2], "yaw": 281.9},
   {"id": "garden", "kind": "look", "name": "鲸纹枯山水", "pos": [12.6, 14.0, 23.2], "yaw": 0.0},
@@ -47,8 +47,13 @@
   {"id": "bridge", "kind": "photo", "name": "朱桥", "pos": [48.902, 1.6, 16.331], "yaw": 153.1},
   {"id": "koi", "kind": "look", "name": "锦鲤", "pos": [47.8, 1.6, -6.3], "yaw": 354.3},
   {"id": "relay", "kind": "phone", "name": "第零基站 · 旧终端", "pos": [3.0, 12.6, 54.846], "yaw": 25.0},
+  {"id": "relay_steps", "kind": "talk", "name": "基站门口的石阶", "pos": [1.451, 12.76, 55.689], "yaw": 25.0},
   {"id": "tower", "kind": "look", "name": "旧中继塔", "pos": [-4.4, 12.6, 56.2], "yaw": 11.3},
-  {"id": "rice", "kind": "look", "name": "石鲸与白米饭", "pos": [-1.0, 12.6, 52.2], "yaw": 0.0}
+  {"id": "rice", "kind": "look", "name": "石鲸与白米饭", "pos": [-1.0, 12.6, 52.2], "yaw": 0.0},
+  {"id": "whale_base", "kind": "item", "name": "石鲸之间的底座", "pos": [2.32, 14.655, 5.9], "yaw": 180.0},
+  {"id": "coin_wall", "kind": "look", "name": "后院石墙", "pos": [-13.5, 14.0, 29.6], "yaw": 270.0},
+  {"id": "teahouse_bench", "kind": "item", "name": "缘台底下", "pos": [9.5, 4.6, -44.6], "yaw": 270.0},
+  {"id": "cat_tofu", "kind": "cat", "name": "豆腐", "pos": [-2.1, 14.0, 10.0], "yaw": 180.0}
 ],
 "stands": [
   {"pos": [2.9, 0.12, -67.2], "yaw": 343.3, "pose": "phone", "who": "student"},
@@ -600,7 +605,7 @@
   {"pos": [53.0, 1.52, -0.8], "color": "#FFB35E", "range": 3.2, "kind": "lantern"},
   {"pos": [48.0, 1.52, 12.4], "color": "#FFB35E", "range": 3.2, "kind": "lantern"},
   {"pos": [50.9, 1.52, 2.0], "color": "#FFB35E", "range": 3.2, "kind": "lantern"},
-  {"pos": [1.722, 14.7, 56.269], "color": "#6DF2AE", "range": 3.5, "kind": "neon"},
+  {"pos": [1.722, 15.04, 56.269], "color": "#6DF2AE", "range": 3.5, "kind": "neon"},
   {"pos": [3.211, 14.1, 55.299], "color": "#6DF2AE", "range": 5.5, "kind": "neon"},
   {"pos": [-2.933, 27.734, 59.566], "color": "#FF6A5A", "range": 5.0, "kind": "neon"},
   {"pos": [1.982, 12.9, 54.603], "color": "#6DF2AE", "range": 4.5, "kind": "neon"}

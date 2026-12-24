@@ -107,6 +107,9 @@ def walkable(g):
     a.put(band([b0 - t * .5, b1 + t * .5], .90), lambda X, Y: G.ZP + arch(np.clip(_uv(g, X, Y)[0], 0, L)), 'set')
     for poly, z in g.floors:
         a.put(kit.ccw(poly), z, 'max')
+    for p0, p1, w, prof in g.ramps:
+        t = unit(p1 - p0)
+        a.put(band([p0, p1], w), lambda X, Y, p0=p0, t=t, prof=prof: np.interp((X - p0[0]) * t[0] + (Y - p0[1]) * t[1], *zip(*prof)), 'max')
     e = ndi.distance_transform_edt(~np.isnan(a.z)) * S         # 边上地皮比路面还高的地方，不算能走
     j, i = np.where((e > 0) & (e < 1.3))
     k = (np.abs(a.c[i]) < 72.9) & (np.abs(a.c[j]) < 72.9)
@@ -277,6 +280,16 @@ def ground(g):
             o = inset(p, -min(.30, h * 1.4 + .02))
             A, B = np.column_stack([p, np.full(len(p), z)]), np.column_stack([o, np.full(len(p), z - h - .01)])
             T.append(quads(np.stack([B, np.roll(B, -1, 0), np.roll(A, -1, 0), A], 1)))
+    for p0, p1, w, prof in g.ramps:                           # 坡面加两侧立面，人不会钻到坡底下
+        t = unit(p1 - p0)
+        n = np.array([-t[1], t[0]])
+        A, B = ([(*(p0 + t * u + n * s * w), v) for u, v in prof] for s in (1, -1))
+        T.append(ribbon(A, B))
+        for E, s in ((np.array(A), 1), (np.array(B), -1)):
+            F = E.copy()
+            F[:, 2] = prof[0][1] - .05
+            Q = np.stack([F[:-1], F[1:], E[1:], E[:-1]], 1)
+            T.append(quads(Q[:, ::-1] if s > 0 else Q))
     b0, b1, arch = g.bridge
     L = np.linalg.norm(b1 - b0)
     t = (b1 - b0) / L
