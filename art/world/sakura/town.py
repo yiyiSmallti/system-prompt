@@ -716,6 +716,96 @@ def florist(K):
 
 
 # ------------------------------------------------------------------ 晴日照相馆
+def framed(S, u, v, n, pic):
+    """「镜原八景」的相框：木边、金线、衬纸、四枚相角。pic=None 就只有衬纸"""
+    K, face = S.K, lambda x0, x1, y0, y1, c, m: S.K.face([S.p(x0, y0, c), S.p(x1, y0, c), S.p(x1, y1, c), S.p(x0, y1, c)], m)
+    a, b = .372, .322                                          # 衬纸的半宽、半高
+    op = rect(u - a, u + a, v - b, v + b)
+    S.rim(op, .030, n - .024, n + .022, P('choco'))
+    S.rim(op, -.008, n, n + .017, P('gold'))
+    face(u + a, u - a, v - b, v + b, n - .024, P('choco'))
+    K.r = 1.                                                   # 衬纸和照片不算遮蔽，免得白纸发灰
+    face(u - a, u + a, v - b, v + b, n, P('paper'))
+    x, y, v = .324, .272, v + .006                             # 相纸的半宽、半高；衬纸下边留宽一点
+    S.rim(rect(u - x - .014, u + x + .014, v - y - .014, v + y + .014), .004, n, n + .004, P('gold'), sides=False, inner=False)
+    face(u - x, u + x, v - y, v + y, n + .004, P('white' if pic else 'cream'))
+    if pic:
+        K.quad_pic(*[S.p(u + i * (x - .012), v + j * (y - .012), n + .008) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], pic)
+    for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        q = [S.p(u + i * (x + .003), v + j * (y + .003), n + .012), S.p(u + i * (x - .055), v + j * (y + .003), n + .012), S.p(u + i * (x + .003), v + j * (y - .055), n + .012)]
+        K.face(q if i * j > 0 else q[::-1], P('slate'))
+    K.r = -1.
+
+
+def bellows(S, u, v, n):
+    """木头折叠皮腔相机，镜头朝外。(u, v, n) = 底板正中"""
+    K = S.K
+    S.box(u - .10, u + .10, v, v + .022, n - .10, n + .12, P('walnut'), .004, skip='b-')
+    S.box(u - .15, u + .15, v, v + .27, n - .16, n - .08, P('wood_d'), .008, skip='b-')
+    for x in (-.15, .15):                                      # 铜包角
+        for y in (0, .235):
+            S.box(u + x - .022 * (x > 0) - .004 * (x < 0), u + x + .022 * (x < 0) + .004 * (x > 0), v + y - .004 * (y > 0), v + y + .039, n - .155, n - .076, P('brass'), 0, skip='b-' if y == 0 else '')
+    for i in range(7):                                         # 皮腔：一折大一折小，越往前越收
+        t, k = i / 6, .010 * (i % 2)
+        a, b = .112 - .040 * t - k, .108 - .034 * t - k
+        c = v + .138
+        S.box(u - a, u + a, c - b, c + b, n - .08 + .019 * i, n - .08 + .019 * (i + 1), P('maroon'), 0, skip='c-')
+    S.box(u - .088, u + .088, v + .02, v + .245, n + .053, n + .075, P('wood_d'), .005, skip='')
+    f = Frame(S.p(u, v + .138, n + .075), S.f.A, S.f.B, S.f.C)
+    K.lathe(f, [(.050, 0), (.050, .045), (.057, .045), (.057, .060), (.040, .060), (.036, .036)], 14, P('brass'))
+    K.disc(f, .037, 14, P('navy_d'), c=.037)
+    K.disc(Frame(f.p(-.013, .014, .041), f.A, f.B, f.C), .008, 6, P('sky_l'))
+    S.box(u - .035, u + .035, v + .27, v + .30, n - .14, n - .10, P('brass'), .004, skip='b-')
+
+
+def film(S, u, v, n, c):
+    """一卷胶卷"""
+    f = Frame(S.p(u, v, n))
+    S.K.lathe(f, [(.020, 0), (.020, .046)], 9, P(c))
+    S.K.lathe(f, [(.0215, .044), (.0215, .050), (.007, .052), (.007, .060), (0, .061)], 9, P('ink'), smooth=False)
+
+
+def views(K, S):
+    """照相馆橱窗：黄铜杆下挂着八只相框，左窗两排三列，右窗上排两只，最后一只是空的"""
+    n, back, top = -.36, -.56, 2.20
+    up_, lo = 1.752, .976                                      # 两排相框的中心高
+    at = [(1.35, up_), (2.55, up_), (3.75, up_), (1.35, lo), (2.55, lo), (3.75, lo), (7.3625, up_), (8.2875, up_)]
+    for a0, a1, us in ((.75, 4.35, (.88, 1.95, 3.15, 4.22)), (6.9, 8.75, (6.98, 7.825, 8.67))):
+        S.box(a0 - .15, a1 + .15, .42, .55, back - .06, -.16, P('white'), 0, skip='')           # 陈列台
+        S.box(a0 - .12, a1 + .12, .55, 2.30, back - .04, back, P('teal'), 0, skip='b- b+')      # 衬板和压顶
+        S.box(a0 - .13, a1 + .13, 2.30, 2.335, back - .055, back + .025, P('oak'), .008, skip='')
+        K.tube([S.p(a0 - .02, top, n), S.p(a1 + .02, top, n)], .011, 6, P('brass'))
+        for u in us:
+            K.bar(S.p(u, top, back - .01), S.p(u, top, n), .016, .016, P('brass'), 0, 'a- a+')
+    for i, (u, v) in enumerate(at):
+        framed(S, u, v, n, sign(f'v8_{i}') if i < 7 else None)
+        for s in (-.27, .27):                                  # 吊线：上排挂在杆上，下排挂在上排底下
+            K.tube([S.p(u + s, v + .34, n), S.p(u + s, top if v == up_ else up_ - .34, n)], .004, 4, P('brass'), caps=False)
+    u, v = 8.2875, 1.275                                       # 「第八景」标签，两头用纸胶带贴住
+    K.r = 1.
+    K.quad_pic(*[S.p(u + i * .171, v + j * .057, back + .004) for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))], sign('tag_8'))
+    for s in (-1, 1):
+        q = [(s * .171 - .036, -.015), (s * .171 + .036, -.021), (s * .171 + .036, .015), (s * .171 - .036, .021)]
+        K.face([S.p(u + a, v + b, back + .008) for a, b in q], P('sakura'))
+    K.r = -1.
+    # 右窗下半截：折叠相机、相册、胶卷、一枝樱花
+    S.box(7.31, 7.75, .55, .68, -.54, -.21, P('oak'), .01, skip='b-')
+    bellows(S, 7.53, .68, -.36)
+    for x0, x1, y0, y1, d, c in ((7.92, 8.28, .55, .600, .0, 'sky_d'), (7.94, 8.26, .600, .645, .015, 'maroon'), (7.93, 8.24, .645, .685, .005, 'wheat')):
+        S.box(x0, x1, y0, y1, -.54 + d, -.27 + d, P(c), 0, skip='b-')
+        K.face([S.p(x0 + .012, y0 + .008, -.266 + d), S.p(x1 - .012, y0 + .008, -.266 + d), S.p(x1 - .012, y1 - .008, -.266 + d), S.p(x0 + .012, y1 - .008, -.266 + d)], P('paper'))
+    for x, y, m, c in ((8.01, .685, -.39, 'coral'), (8.07, .685, -.35, 'sky_d'), (8.16, .685, -.41, 'leaf'), (8.35, .55, -.24, 'wheat'), (8.41, .55, -.27, 'coral'),
+                       (1.90, .55, -.24, 'coral'), (1.96, .55, -.27, 'wheat'), (3.12, .55, -.25, 'leaf'), (3.19, .55, -.23, 'wheat')):
+        film(S, x, y, m, c)
+    f = Frame(S.p(8.60, .55, -.42))
+    K.lathe(f, [(.040, 0), (.052, .02), (.052, .085), (.020, .125), (.018, .165), (.024, .172)], 10, P('sky_l'))
+    tw = [S.p(*q) for q in ((8.60, .70, -.42), (8.585, .84, -.41), (8.53, .97, -.39), (8.44, 1.07, -.37))]
+    K.tube(tw, .006, 4, P('bark'), r1=.003)
+    K.tube([tw[1], S.p(8.64, .95, -.38), S.p(8.70, 1.03, -.37)], .005, 4, P('bark'), r1=.003)
+    for i, (x, y, m, h) in enumerate(((8.44, 1.06, -.35, .17), (8.53, .95, -.37, .15), (8.70, 1.02, -.35, .16), (8.63, .90, -.39, .12))):
+        K.card(S.p(x, y - h * .5, m), mul(S.f.A, h * .5), h, leaf(('clus_a', 'clus_c', 'clus_b', 'clus_a')[i]), g=(0., 0.), n=S.f.C, r=1.)
+
+
 def photo(K):
     K.hold(26, 11)
     x0, x1, y0, y1 = 21.6, 31.0, 6.6, 16.0
@@ -752,7 +842,10 @@ def photo(K):
     K.b = .5
     S.blade(9.12, 3.75, .58, 2.32, sign('v_photo'), .14, 'navy', bracket='side')
     S.board(4.56, 4.94, 1.12, 1.12 + .38 * 1.333, 0, sign('mn_photo'), 'navy', .04, .005, .025)
+    S.board(2.09, 3.01, 2.42, 2.65, .22, sign('pl_8'), 'walnut', .035, .008, .022, back=True)       # 「镜原八景」小牌，吊在平檐下
     K.b = 0.
+    for u in (2.24, 2.86):
+        K.tube([S.p(u, 2.66, .2375), S.p(u, 2.985, .2375)], .007, 5, P('brass'), caps=False)
     indoor(True)
     z0, zc = G + .02, G + 3.2                                  # 室内
     floorrows(K, 21.8, 30.8, 6.8, 9.3, z0, W('plank'), along='x')
@@ -761,18 +854,7 @@ def photo(K):
     wallin(K, (21.8, 9.3), (30.8, 9.3), z0, zc, sign('bd_photo'))
     K.b = 0.
     wallin(K, (30.8, 9.3), (30.8, 6.8), z0, zc, Tint('in_sky'))
-    r = rnd('photo')
-    k = 0
-    for a0, a1 in ((.95, 4.15), (7.05, 8.6)):                  # 橱窗里的相框
-        S.box(a0 - .15, a1 + .15, .42, .55, -1.0, -.16, P('white'), 0, skip='')
-        n = int((a1 - a0) / .62)
-        for i in range(n + 1):
-            u = a0 + .25 + (a1 - a0 - .5) * i / max(1, n)
-            w, h_ = (.42, .525) if k % 3 else (.60, .75)
-            nn = -.42 - .22 * (k % 2)
-            S.box(u - w / 2 - .035, u + w / 2 + .035, .56, .56 + h_ + .07, nn - .03, nn, P(['walnut', 'gold', 'white', 'navy'][k % 4]), .006, skip='')
-            S.K.quad_pic(S.p(u - w / 2, .595, nn + .004), S.p(u + w / 2, .595, nn + .004), S.p(u + w / 2, .595 + h_, nn + .004), S.p(u - w / 2, .595 + h_, nn + .004), sign(f'ph{k % 16}'))
-            k += 1
+    views(K, S)
     f = up(29.4, 8.3, z0, 205)                                 # 老相机
     for i in range(3):
         a = math.tau * i / 3

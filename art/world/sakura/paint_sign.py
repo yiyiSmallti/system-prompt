@@ -1,5 +1,6 @@
 """sign.png：招牌、菜单、海报、照片，以及隔着橱窗看到的店内背景。文字一律用 Noto 简体中文字形，品牌全部虚构。"""
 from paint import *
+from paint_view import VIEWS
 
 
 class Cv:
@@ -604,11 +605,11 @@ def signs():
     c.text(64, 31, '推 PUSH', 24, '#FFF4DA')
     put(c)
 
-    # ---------------------------------------------------------- 照片 16 张
+    # ---------------------------------------------------------- 照片
     def ph(i, f):
         c = Cv(f'ph{i}', 'white', 4)
         f(c)
-        c.rect(0, 0, 127.6, 159.6, None, line=['#FBF9F4', '#C9A45C', '#5F4540', '#FBF9F4'][i % 4], lw=8)
+        c.rect(0, 0, 127.6, 159.6, None, line='#FBF9F4', lw=8)
         put(c)
 
     def sky(c, a='#8EC5F0', b='#E8F4FB', h=160):
@@ -621,29 +622,23 @@ def signs():
             a, d = r.uniform(0, 6.28), math.sqrt(r.random()) * s * .72
             c.dot(x + d * math.cos(a), y - s * 1.25 + d * .62 * math.sin(a), s * .2, q[i % 3])
 
-    def person(c, x, y, s, hair, top, skirt='navy'):
-        c.poly([(x - s * .34, y), (x + s * .34, y), (x + s * .22, y - s * .8), (x - s * .22, y - s * .8)], top)
-        c.poly([(x - s * .4, y), (x + s * .4, y), (x + s * .26, y - s * .28), (x - s * .26, y - s * .28)], skirt)
-        c.dot(x, y - s * 1.1, s * .33, hair)
-        c.dot(x, y - s * 1.04, s * .25, 'skin')
-        c.poly([(x - s * .3, y - s * 1.08), (x + s * .3, y - s * 1.08), (x + s * .2, y - s * 1.38), (x - s * .2, y - s * 1.38)], hair)
-
-    ph(0, lambda c: (sky(c), c.rect(0, 118, 128, 160, '#A9D67E'), tree(c, 64, 122, 58)))
-    ph(1, lambda c: (sky(c, '#2B4C86', '#5FA8D0'), c.dot(66, 92, 40, '#24406E', 20), c.poly([(102, 92), (122, 70), (120, 104)], '#24406E'), c.dot(40, 88, 2.4, 'white'), [c.dot(20 + i * 17, 34 + (i * 37) % 26, 1.8, '#BFE4F5') for i in range(6)]))
-    ph(2, lambda c: (sky(c, '#F7A77E', '#FFE6B0'), c.dot(64, 88, 20, '#FFF3C8'), c.rect(0, 100, 128, 160, '#5F7FB0'), c.rect(50, 104, 78, 158, '#FFD79A', a=150)))
     ph(3, lambda c: (sky(c), c.rect(0, 122, 128, 160, '#E4DAD2'), c.rect(18, 66, 34, 126, '#CBA79A'), c.rect(94, 66, 110, 126, '#CBA79A'), c.rect(14, 60, 38, 68, '#EFE4DA'), c.rect(90, 60, 114, 68, '#EFE4DA'), tree(c, 20, 70, 26), tree(c, 108, 70, 26)))
-    ph(4, lambda c: (sky(c, '#F9DDE6', '#FFF6F2'), person(c, 46, 146, 46, '#6F4A3A', 'white'), person(c, 84, 146, 44, '#3A4C78', '#F6C6D6', '#5A6080')))
-    ph(5, lambda c: (sky(c, '#C9DDF0', '#EFF6FB'), person(c, 64, 150, 64, '#E9E4F0', 'white', '#3A5C98')))
-    ph(6, lambda c: (sky(c, '#BFE0D0', '#F2F8EA'), c.dot(64, 112, 34, '#F3B36F', 38), c.dot(64, 70, 26, '#F3B36F'), [c.poly([(64 + s * 24, 62), (64 + s * 23, 34), (64 + s * 5, 48)], '#F3B36F') for s in (-1, 1)], [c.dot(64 + s * 10, 70, 3.4, 'ink', 5) for s in (-1, 1)]))
     ph(7, lambda c: (sky(c), c.rect(0, 112, 128, 160, '#8FD0DE'), c.dot(64, 124, 52, '#DAD4D0', 40), c.dot(64, 130, 38, '#8FD0DE', 32), c.rect(0, 128, 128, 160, '#8FD0DE'), tree(c, 16, 104, 30)))
-    ph(8, lambda c: (sky(c, '#3A4C78', '#8E7FC0'), [c.dot((i * 53) % 128, (i * 31) % 84, 1.3, 'white') for i in range(22)], c.rect(20, 78, 60, 160, '#2B385C'), c.rect(66, 58, 104, 160, '#33426C'), [c.rect(26 + (i % 3) * 11, 86 + (i // 3) * 16, 32 + (i % 3) * 11, 94 + (i // 3) * 16, '#FFE7A6') for i in range(12)]))
-    ph(9, lambda c: (sky(c, '#FFF1D2', '#FFE1C8'), person(c, 40, 148, 42, '#8E4350', '#C3E8D6'), person(c, 88, 148, 46, '#2B2E3C', '#F4C868'), person(c, 64, 154, 30, '#B07A3C', '#F29582')))
-    ph(10, lambda c: (sky(c), c.poly([(0, 118), (44, 52), (84, 112), (102, 84), (128, 118)], '#8FB0D8'), c.poly([(33, 70), (44, 52), (56, 71), (45, 78)], 'white'), c.rect(0, 116, 128, 160, '#A9D67E')))
-    ph(11, lambda c: (c.rect(0, 0, 128, 160, '#F7ECD9'), c.dot(64, 80, 44, '#FFFDF6'), c.ring(64, 80, 44, 'brass', 5), c.line([(64, 80), (64, 48)], 'ink', 4), c.line([(64, 80), (88, 80)], 'ink', 5)))
-    ph(12, lambda c: (sky(c, '#CFE6F5', '#FFF6F2'), tree(c, 30, 160, 60), tree(c, 104, 160, 54), c.poly([(44, 160), (84, 160), (68, 92), (60, 92)], '#E9E0D8')))
-    ph(13, lambda c: (sky(c, '#E1ECF8', '#FFFDF6'), person(c, 64, 150, 60, '#3A4C78', '#9CC8EE', '#3A4C78')))
-    ph(14, lambda c: (sky(c, '#F6C6D6', '#FFF6F2'), [c.blossom(20 + (i * 47) % 92, 24 + (i * 29) % 116, 12 + i % 4 * 3, ['#FFFDF6', '#EF9DB4'][i % 2]) for i in range(9)]))
-    ph(15, lambda c: (sky(c, '#DCEBD6', '#FFFDF6'), c.rect(26, 92, 102, 100, 'wood'), c.rect(32, 100, 38, 140, 'wood_d'), c.rect(90, 100, 96, 140, 'wood_d'), cup(c, 52, 84, 9), cup(c, 78, 84, 9, '#F6C6D6')))
+
+    # 镜原八景：七张糊照片、一块小牌、一张标签
+    for i, f in enumerate(VIEWS):
+        x, y, w, h = SIGN[f'v8_{i}']
+        out[y:y + h, x:x + w] = f()
+    c = Cv('pl_8', '#FFF6E2')
+    c.rect(5, 5, 379, 91, None, 5, line='brass', lw=2)
+    c.text(192, 47, '镜原八景', 60, '#4A3B49', True, .16)
+    for x in (34, 350):
+        c.blossom(x, 48, 14, 'sakura', '#D9718F', .3)
+    put(c)
+    c = Cv('tag_8', 'paper')
+    c.rect(4, 4, 188, 60, None, 0, line='#B9A79C', lw=1.4)
+    c.text(96, 31.5, '第八景', 40, '#4A3B49', True, .14)
+    put(c)
 
     # 海报 6 张
     def po(i, bg, f):

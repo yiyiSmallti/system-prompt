@@ -1,6 +1,6 @@
 """预览渲染：打开 sakura.blend，按 layout.json 摆道具替身，两段平涂出图。
 
-    python preview.py                    终稿 12 张：8 白天、2 夜景、1 俯视、1 白模
+    python preview.py                    终稿 12 张：8 白天、2 夜景、1 俯视、1 白模；另加 1 张照相馆橱窗特写
     python preview.py 名字…              只渲其中几张
     python preview.py --dev out.jpg 'ex,ey,ez>ax,ay,az@视角' …   开发用：任意机位拼成联系表（坐标为 Blender：x 东 y 北 z 上）
 """
@@ -31,6 +31,7 @@ SHOTS = {
     'night_2_canal': ('night', (13.7, 2.4, 1.9), (8.6, 26, .9), 64),
     'top': ('day', (0, 0, 120), (0, .001, 0), -262),
     'clay': ('clay', (-44, -98, 56), (2, -12, 0), 50),
+    'detail_photo': ('day', (26.45, .7, 1.7), (26.45, 6.6, 1.72), 74),
 }
 
 

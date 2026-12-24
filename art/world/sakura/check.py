@@ -203,6 +203,28 @@ def points(L, tri, W):
     return bad
 
 
+def easel(L, tri, P3, W):
+    """照相馆门外留给展架的空地：地面平、没有东西；真立上一只以后，门、互动点、站位、路网照样走得到"""
+    from plan import EASEL, G
+    x, y, w, d, yaw = EASEL
+    a, bad = math.radians(yaw), []
+
+    def inside(X, Y, m=0.):
+        u, v = (X - x) * math.cos(a) - (Y - y) * math.sin(a), (X - x) * math.sin(a) + (Y - y) * math.cos(a)
+        return (np.abs(u) <= w / 2 + m) & (np.abs(v) <= d / 2 + m)
+    X, Y = np.meshgrid(np.arange(W.n) * CELL - 73, np.arange(W.n) * CELL - 73)
+    h = W.H[inside(X, Y, .05)]
+    if h.max() - h.min() > .02 or abs(float(np.median(h)) - G) > .02:
+        bad.append(f'展架空地不平或有碰撞体：{h.min():.2f}…{h.max():.2f}')
+    q = P3.reshape(-1, 3)
+    n = int((inside(q[:, 0], q[:, 1], .05) & (q[:, 2] > G + .04) & (q[:, 2] < G + 2.2)).sum())
+    if n:
+        bad.append(f'展架空地上有模型：{n} 个顶点')
+    FOOT['_easel'] = (w, d)
+    far = [f'立上展架以后 {v}' for v in reach(L, Walkable(tri, L['props'] + [dict(id='_easel', pos=[x, G, y], yaw=yaw, scale=1.)]))[0]]
+    return bad + far, dict(中心=[x, y], 朝向=yaw, 宽深=[w, d], 空地上的顶点=n, 立上以后走不到=far)
+
+
 def graph(L):
     N, E = L['walk']['nodes'], L['walk']['edges']
     p = list(range(len(N)))
@@ -335,7 +357,8 @@ def main(res, art, extra=None, fresh=True):
             h = W.H[j - 10:j + 11, i - 10:i + 11]
             if h.max() - h.min() > .05:
                 bad.append('信标位周围 2 米内有遮挡')
-    bad += b + rb + sb
+    eb, rep['展架空地'] = easel(L, tri, P3, W)
+    bad += b + rb + sb + eb
     rep['布局'] = dict(出生点=len(L['spawns']), 门=len(L['doors']), 互动点=len(L['spots']), 站位=len(L['stands']), 道具=len(L['props']), 灯=len(L['lamps']), 活动件=len(L['movers']), 路网=dict(节点=len(L['walk']['nodes']), 边=len(L['walk']['edges']), 连通块=k),
                      可达面积平方米=area, 落点问题=b, 走不到=rb, 封边问题=sb)
     # ---- 重建一致性
