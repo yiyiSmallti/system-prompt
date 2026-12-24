@@ -4,6 +4,7 @@ import bpy
 import numpy as np
 
 KEY = 'shrine'
+LAMPS = []
 CYCLES = False                 # preview.py 打开；调部件的小图仍可用 EEVEE
 PRE = 'M_shrine_'
 # kind, 亮面色, 暗面色（偏冷紫）, 贴图, 夜里发光, 其它
@@ -12,6 +13,7 @@ MATS = {
     'dirt':   dict(kind='ground', color='#FFFFFF', shade='#AFA2CC', tex='dirt.png', night=0),
     'gravel': dict(kind='ground', color='#FFFFFF', shade='#B2AAD2', tex='gravel.png', night=0),
     'stone':  dict(kind='opaque', color='#FFFFFF', shade='#B0AAD0', tex='stone.png', night=0),
+    'rock':   dict(kind='opaque', color='#FFFFFF', shade='#A9A5CE', tex='rock.png', night=0),
     'trim':   dict(kind='opaque', color='#FFFFFF', shade='#B5A6C8', tex='trim.png', night=0),
     'print':  dict(kind='opaque', color='#FFFFFF', shade='#BAAFD4', tex='print.png', night=0),
     'roof':   dict(kind='opaque', color='#FFFFFF', shade='#99A8D2', tex='roof.png', night=0),
@@ -45,6 +47,13 @@ def to_mesh(name, tri, col=None):
     ok = (t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])
     if not ok.all():
         return to_mesh(name, {m: tuple(a[ok[mi == k]] for a in tri[m][:4]) for k, m in enumerate(mats)}, col)
+    _, ix, cnt = np.unique(np.sort(t, 1), axis=0, return_index=True, return_counts=True)
+    if (cnt > 1).any():                                     # 正反两面共用同一组点，有的导入器会当重复面删掉：背面错开半毫米
+        dup = np.ones(n, bool)
+        dup[ix] = False
+        f = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+        Q = P + (dup[:, None] * f / np.maximum(np.linalg.norm(f, axis=1, keepdims=True), 1e-12) * .0008)[:, None]
+        return to_mesh(name, {m: (Q[mi == k], *tri[m][1:4]) for k, m in enumerate(mats)}, col)
     V = flat[first]
     me = bpy.data.meshes.new(name)
     me.vertices.add(len(V))
@@ -259,7 +268,8 @@ def cy_material(m, spec, tex, mode='day', cull=True, nm=None):
     if mode == 'night':
         drk = mul(lit, (.24, .30, .56))
         if k == 'lamp':
-            lit = drk = base if hasattr(base, 'links') else mul(base, (1, 1, 1))
+            drk = base if hasattr(base, 'links') else mul(base, (1, 1, 1))
+            lit = mul(drk, (0, 0, 0))
         elif k == 'window':
             on = math_('LESS_THAN', sep.outputs[2], .55 ** 2.2)
             w = mul(base, (1., .84, .60))
@@ -284,7 +294,13 @@ def cy_material(m, spec, tex, mode='day', cull=True, nm=None):
         a = math_('LESS_THAN', wn.outputs[0], spec.get('alpha', .5) + .15)
         a = math_('MULTIPLY', a, math_('SUBTRACT', 1, lp.outputs['Is Shadow Ray']))
     if k == 'cutout':                                         # 树冠里的叶片互相不投影，免得碎成一片紫斑；往外照样投影
-        near = math_('MULTIPLY', lp.outputs['Is Shadow Ray'], math_('LESS_THAN', lp.outputs['Ray Length'], 2.6))
+        vo = node(t, 'ShaderNodeTexVoronoi', -700)            # 界线按小块随机错开，不然平卡片上会出现一条直边
+        vo.inputs['Scale'].default_value = 3.4
+        L(node(t, 'ShaderNodeNewGeometry', -800).outputs['Position'], vo.inputs['Vector'])
+        vs = node(t, 'ShaderNodeSeparateColor', -650)
+        L(vo.outputs['Color'], vs.inputs[0])
+        lim = math_('ADD', math_('MULTIPLY', vs.outputs[0], 4.2), 1.7)
+        near = math_('MULTIPLY', lp.outputs['Is Shadow Ray'], math_('LESS_THAN', lp.outputs['Ray Length'], lim))
         a = math_('MULTIPLY', a, math_('SUBTRACT', 1, near))
     if cull and k != 'cutout':
         gm = node(t, 'ShaderNodeNewGeometry', -500)
@@ -319,7 +335,7 @@ def cy_setup(w=1280, h=720, samples=8, threads=0):
     if threads:
         sc.render.threads_mode, sc.render.threads = 'FIXED', threads
     v = bpy.context.view_layer
-    v.use_pass_diffuse_direct = v.use_pass_environment = True
+    v.use_pass_diffuse_direct = v.use_pass_environment = v.use_pass_position = v.use_pass_normal = True
     for n in ('lit', 'dark'):
         if n not in [a.name for a in v.aovs]:
             v.aovs.add().name = n
@@ -390,12 +406,39 @@ def cy_shoot(path, mode='day'):
     d = np.maximum(get('Diffuse Direct', 'DiffDir'), 0)
     env = np.maximum(get('Environment', 'Env'), 0) ** (1 / 2.2)
     if mode == 'night':
-        out = drk + lit * d ** .62
+        out = np.clip(drk + lit * (d ** .62 + lamp_light(get('Position'), get('Normal'))), 0, 1.2)
+        from scipy.ndimage import gaussian_filter
+        hot = np.clip(out.max(-1, keepdims=True) - .80, 0, 1) * out          # 灯芯外一圈柔光
+        k = out.shape[1] / 1280
+        out = out + sum(gaussian_filter(hot, (s * k, s * k, 0)) * a for s, a in ((5, .55), (18, .8), (48, .7)))
     else:
         f = np.clip((d[..., :1] - .20) / .06, 0, 1)
         out = drk + (lit - drk) * f * f * (3 - 2 * f)
     out = out + env
     Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)).save(path, quality=92, subsampling=0)
+
+
+def lamp_light(P, N):
+    """夜里的点光：不投影、按距离收尾，和游戏里的小范围点光一个意思。"""
+    out = np.zeros_like(P)
+    ok = np.abs(N).sum(-1) > .1
+    p, n = P[ok], N[ok]
+    n = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-6)
+    acc = np.zeros_like(p)
+    for q, c, r, k in LAMPS:
+        v = np.asarray(q, np.float32) - p
+        d2 = (v * v).sum(1)
+        R = r * 1.45
+        i = np.where(d2 < R * R)[0]
+        if not len(i):
+            continue
+        d = np.sqrt(d2[i])
+        t = d / R
+        a = np.clip(1 - t ** 4, 0, 1) ** 2 / (1 + 9 * t * t)
+        nl = np.clip((v[i] * n[i]).sum(1) / np.maximum(d, .05) * .8 + .2, 0, 1)
+        acc[i] += (a * nl)[:, None] * np.array(rgb(c), np.float32) * 1.7
+    out[ok] = acc / (1 + .35 * acc)
+    return out
 
 
 def comb(t, L, v):
@@ -483,7 +526,8 @@ def lights(mode='day', lamps=(), sun=(-38, 0, 24)):
         o = bpy.data.objects.new('Moon', s)
         o.rotation_euler = [math.radians(a) for a in (40, 0, 30)]
         bpy.context.scene.collection.objects.link(o)
-        for p, c, r, k in lamps:
+        LAMPS[:] = lamps
+        for p, c, r, k in (() if CYCLES else lamps):
             l = bpy.data.lights.new('L', 'POINT')
             l.energy, l.color = 2.4 * r * r, tuple(v ** 2.2 for v in rgb(c))
             l.shadow_soft_size, l.use_shadow = .25, False

@@ -51,10 +51,8 @@ def fixed_clock():
         def now(cls, tz=None):
             return cls(2025, 1, 1, tzinfo=tz)
 
-    class Mod:
-        datetime = Clock
-        timezone, timedelta = datetime.timezone, datetime.timedelta
-    X.datetime = Mod
+    from types import SimpleNamespace
+    X.datetime = SimpleNamespace(datetime=Clock, timezone=datetime.timezone, timedelta=datetime.timedelta)
 
 
 def objects(tri):

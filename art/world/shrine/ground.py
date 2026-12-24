@@ -209,7 +209,7 @@ def offs(name, x, y):
             o = -2.5 * smooth((21.5 - abs(x)) / 3)
         elif y > -31.6:
             o = .95 * smooth((abs(x - 4.5) - 2.6) / .8) * smooth((21 - abs(x)) / 2)
-        elif x < -20:
+        elif x < -19.8:
             o = .7 * smooth((abs(y + 38) - 1.6) / 1.2) * smooth((y + 46.5) / 1.5)
         return o
     if name == 'C':
@@ -327,6 +327,10 @@ def walk_z(x, y):
         if n == 'P' and inside(POND, q)[0]:
             continue
         if inside(p, q)[0]:
+            for r in PATH.values():                            # 台阶头几级伸进平台里的，按台阶算
+                u, o = r.near(q)
+                if abs(o[0]) <= r.half and dist_end(r, q[0]) and r.in_flight(u, .1)[0] and z < r.z(u[0]) < z + .8:
+                    return float(r.z(u[0]))
             return z
     for n, p in PATH.items():
         u, o = p.near(q)
@@ -337,8 +341,10 @@ def walk_z(x, y):
 
 def dist_end(p, q):
     """不越过路两端。"""
-    a, b = (q - p.c[0]) @ p.t[0], (q - p.c[-1]) @ p.t[-1]
-    return a > -.3 and b < .3
+    i = int(p.tree.query(q)[1])                                # 只在离端点最近时才比，盘山路中段会绕到端点平面外
+    if i == 0:
+        return (q - p.c[0]) @ p.t[0] > -.3
+    return i < len(p.c) - 1 or (q - p.c[-1]) @ p.t[-1] < .3
 
 
 def mesh(g, extra=()):
@@ -365,18 +371,26 @@ def mesh(g, extra=()):
     for n, p, z in FEAT:
         loop(np.clip(p, -R0, R0), .75 if n not in ('SW', 'SE', 'ES', 'EN') else 1.6)
     loop(POND, .75)
+    for p in PATH.values():                                    # 台阶两端横着切一刀，挖掉台阶后不留豁口
+        for a, d, h, n, z in p.fl:
+            for u in (a, a + n * d):
+                i, j = vid(p.at(u, p.half)), vid(p.at(u, -p.half))
+                E.append((i, j))
     for p in extra:
         loop(np.asarray(p, float), .8)
     allp = np.concatenate([resample(np.concatenate([p, p[:1]]), .3) for _, p, _ in FEAT] + [POND])
     bt = cKDTree(allp)
     pts = []
-    for step, lo, hi in ((.85, .5, 2.4), (1.5, 2.2, 7.), (2.7, 6.6, 99.)):
+    for step, lo, hi in ((.94, .5, 2.4), (1.75, 2.2, 7.), (3.1, 6.6, 99.)):
         a = np.arange(-R0 + step * .6, R0 - step * .4, step)
         q = np.stack(np.meshgrid(a, a), -1).reshape(-1, 2)
         q = q + (rng.random(q.shape) - .5) * step * .62
         q = q[(np.abs(q) < R0 - .35).all(1)]
         d = bt.query(q)[0]
-        pts.append(q[(d > lo) & (d <= hi)])
+        flat = np.zeros(len(q), bool)                          # 平地上只留够算遮蔽的点
+        for _, pl, _ in FEAT:
+            flat |= inside(pl, q)
+        pts.append(q[(d > lo) & (d <= hi) & (~flat | (rng.random(len(q)) < (.42 if step < 1.2 else .7)))])
     for p in np.concatenate(pts):
         vid(p)
     r = delaunay_2d_cdt([Vector(v) for v in V], E, [], 0, 1e-4, False)
@@ -427,9 +441,41 @@ def mesh(g, extra=()):
     Q[flip] = Q[flip][:, ::-1]
     # 坡面用平滑法线（只在坡面内部平均）
     N = unit(np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]))
-    steep = ter & (N[:, 2] < .60)
-    mats[steep] = 'stone'
-    for m in ('moss', 'stone', 'dirt', 'gravel'):
+    # 岩壁：按顶点平均坡度分，再并掉零碎的三角，免得草石交界成锯齿
+    vz = np.zeros(len(P))
+    vc = np.zeros(len(P))
+    np.add.at(vz, T[ter].ravel(), np.repeat(N[ter][:, 2], 3))
+    np.add.at(vc, T[ter].ravel(), 1)
+    vz = vz / np.maximum(vc, 1)
+    steep = ter & (vz[T].mean(1) < .665) & (N[:, 2] < .76)
+    side = {}
+    for t in np.where(ter)[0]:
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            side.setdefault((min(T[t, a], T[t, b]), max(T[t, a], T[t, b])), []).append(t)
+    nb = [[] for _ in range(len(T))]
+    for v in side.values():
+        if len(v) == 2:
+            nb[v[0]].append(v[1])
+            nb[v[1]].append(v[0])
+    for _ in range(4):
+        new = steep.copy()
+        for t in np.where(ter)[0]:
+            if len(nb[t]) >= 2:
+                k = sum(steep[u] for u in nb[t])
+                if k * 2 > len(nb[t]) and not steep[t]:
+                    new[t] = True
+                elif k <= len(nb[t]) - 2 and k < 2 and steep[t]:
+                    new[t] = k == 1 and len(nb[t]) == 2
+        steep = new
+    mats[steep] = 'rock'
+    g.cliff = Q[steep]
+    g.cliff_edge = []                                          # (a, b, 岩壁一侧的中心, 草坡在上面吗)
+    for (a, b), v in side.items():
+        if len(v) == 2 and steep[v[0]] != steep[v[1]]:
+            r_, m_ = (v[0], v[1]) if steep[v[0]] else (v[1], v[0])
+            pa, pb = (np.array([*P[w], H[w]]) for w in (a, b))
+            g.cliff_edge.append((pa, pb, Q[r_].mean(0), Q[m_].mean(0)[2] > Q[r_].mean(0)[2]))
+    for m in ('moss', 'rock', 'dirt', 'gravel'):
         for cls in (ter, ~ter):
             s = keep & (mats == m) & cls
             if not s.any():
@@ -445,7 +491,10 @@ def mesh(g, extra=()):
                 nr = unit(acc)[iv].reshape(-1, 3, 3)
             x, y = q[..., 0], q[..., 1]
             shade = 1.0 - .13 * smooth((vnoise(x, y, .11, 4) - .45) * 3) if m == 'moss' else 1.
+            if m == 'rock':                                    # 岩层：一道一道的明暗，贴图之外再给大块面分层
+                shade = .93 + .07 * np.sin(q[..., 2] * 2.7 + 5 * vnoise(x, y, .16, 9))
             g.add(m, q, N=nr, ao=shade)
+    seams(g, T, Q, P, keep, flip, zone, order)
     # 街区外沿裙边（北、西是山坡断面；南、东在 0.12 收平，只留薄裙）
     on = {}
     for a, b, tz in ((0, 1, z), (1, 2, z), (2, 0, z)):
@@ -461,8 +510,76 @@ def mesh(g, extra=()):
             f = np.array([[*p0, z0], [*p1, z1], [*p1, -.6], [*p0, -.6]])
             n = np.cross(f[1] - f[0], f[2] - f[0])
             q.append(f if n[ax] * sg > 0 else f[::-1])
-        g.add('stone', np.array(q), bake=False, ao=.8)
+        g.add('rock', np.array(q), bake=False, ao=.8)
+    set_land(Q[keep])
     return Q[keep], zone[keep], names
+
+
+WALLED = ('A', 'C', 'SW', 'SE', 'ES', 'EN', 'E')               # 这几块高差大的边另砌石垣
+
+
+def seams(g, T, Q, P, keep, flip, zone, order):
+    """相邻两块地皮高低不接的地方竖一道土坎，挖掉的台阶和水沟两边往下包，免得从缝里看见天。"""
+    T = T.copy()
+    T[flip] = T[flip][:, ::-1]                                  # 与 Q 的点序一致
+    side = {}
+    for t, (a, b, c) in enumerate(T):
+        for i, j in ((0, 1), (1, 2), (2, 0)):
+            p, q = T[t, i], T[t, j]
+            side.setdefault((min(p, q), max(p, q)), []).append((t, i if p < q else j, j if p < q else i))
+    F, A = [], []
+    for (p, q), v in side.items():
+        if len(v) != 2:
+            continue
+        (s, i, j), (t, k, l) = v
+        if not keep[s] and not keep[t]:
+            continue
+        if keep[s] and keep[t]:
+            a0, a1, b0, b1 = Q[s, i, 2], Q[s, j, 2], Q[t, k, 2], Q[t, l, 2]
+            if max(abs(a0 - b0), abs(a1 - b1)) < .022 or -2 in (zone[s], zone[t]):      # 池岸另有石头围着
+                continue
+            n = [order[z] for z in (zone[s], zone[t]) if z >= 0 and order[z] in WALLED]
+            if n and min(abs(offs(n[0], *P[p])), abs(offs(n[0], *P[q]))) > .3:            # 石垣后面不用再垫
+                continue
+            lo = t if a0 + a1 > b0 + b1 else s
+            h, d = ((a0, a1), (b0, b1)) if lo == t else ((b0, b1), (a0, a1))
+            d = (min(d[0], h[0]) - .02, min(d[1], h[1]) - .02)
+        else:
+            lo = t if keep[s] else s
+            h = (Q[s, i, 2], Q[s, j, 2]) if keep[s] else (Q[t, k, 2], Q[t, l, 2])
+            d = (h[0] - .42, h[1] - .42)
+        A_, B_ = P[p], P[q]
+        f = [(*A_, d[0]), (*B_, d[1]), (*B_, h[1]), (*A_, h[0])]
+        e = B_ - A_
+        w = Q[lo].mean(0)[:2] - A_                              # 朝低的一侧
+        F.append(f if e[0] * w[1] - e[1] * w[0] < 0 else f[::-1])
+        A.append((.70, .70, .92, .92) if e[0] * w[1] - e[1] * w[0] < 0 else (.92, .92, .70, .70))
+    g.add('dirt', np.array(F), ao=np.array(A), bake=False)
+    g.log['补缝'] = len(F) * 2
+
+
+LAND = [None]
+
+
+def set_land(Q):
+    from mathutils.bvhtree import BVHTree
+    LAND[0] = BVHTree.FromPolygons(np.asarray(Q, float).reshape(-1, 3).tolist(), np.arange(len(Q) * 3).reshape(-1, 3).tolist())
+
+
+def land(x, y):
+    """地面网格的真实高度。网格比公式稀，坡上两者能差半米，往坡上摆东西以网格为准。"""
+    from mathutils import Vector
+    X, Y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
+    H = np.array(height(X, Y), float).reshape(X.shape)
+    out = np.empty(X.shape)
+    for i in np.ndindex(X.shape):
+        out[i] = H[i]
+        for e in (0, .004, -.007):                             # 正好压在边上会漏，挪一丝再试
+            h = LAND[0].ray_cast(Vector((X[i] + e, Y[i] + e * .7, 60.)), Vector((0, 0, -1)), 90.)[0]
+            if h is not None:
+                out[i] = h.z
+                break
+    return out
 
 
 # ---------- 石垣 ----------
@@ -486,9 +603,13 @@ def wall(g, P, lo, hi, out, seed=0, course=.42, lean=.09, cap=True, mat='stone',
     right = (d[0] * out[m][1] - d[1] * out[m][0]) < 0      # out 在前进方向右侧
     z, faces = top, []
     ztest = lo.min() - .2
+    ph, row, amp = rng.uniform(0, 6.28, (90, 2)), 0, .050 * min(1.3, course / .45)
+    wz = lambda u, k: 0. if k == 0 else amp * (math.sin(u * 1.7 + ph[k, 0]) + .55 * math.sin(u * 4.1 + ph[k, 1]))
     while z > ztest:
         h = course * rng.uniform(.82, 1.22)
         u = -rng.random() * .7
+        jt = jb = 0.                                        # 上一块右缝的歪斜，接给下一块的左缝
+        row += 1
         while u < L - .05:
             w = rng.uniform(.5, 1.05) * (h / .42) ** .4 * wide
             a, b = max(0, u), min(L, u + w)
@@ -499,17 +620,18 @@ def wall(g, P, lo, hi, out, seed=0, course=.42, lean=.09, cap=True, mat='stone',
                 continue
             um = (a + b) / 2
             lm, ha, hb = np.interp(um, s, lo), np.interp(a, s, hi), np.interp(b, s, hi)
+            at, ab = jt, jb
+            jt, jb = (0., 0.) if b == L else tuple(rng.uniform(-.075, .075, 2) * min(1.4, h / .42))
             if z < lm - .12 or z - h > max(ha, hb) - .06:
                 continue
-            ta, tb = min(z, ha + .02), min(z, hb + .02)
-            zb = z - h
-            if min(ta, tb) - zb < .07:
-                ta, tb = max(ta, zb + .07), max(tb, zb + .07)
+            ta, tb = min(z + wz(a, row - 1), ha + .02), min(z + wz(b, row - 1), hb + .02)
+            za, zb = z - h + wz(a, row), z - h + wz(b, row)
+            ta, tb = max(ta, za + .07), max(tb, zb + .07)
             ps = rng.uniform(.035, .075)
             g1, bv = gap, .035
-            O = [pos(a + g1, zb + g1, 0), pos(b - g1, zb + g1, 0), pos(b - g1, tb - g1, 0), pos(a + g1, ta - g1, 0)]
-            I = [pos(a + g1 + bv, zb + g1 + bv * .8, ps), pos(b - g1 - bv, zb + g1 + bv * .8, ps), pos(b - g1 - bv, tb - g1 - bv * .8, ps), pos(a + g1 + bv, ta - g1 - bv * .8, ps)]
-            fs = [I] + [[O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]] for k in range(4)]
+            O = [pos(a + ab + g1, za + g1, 0), pos(b + jb - g1, zb + g1, 0), pos(b + jt - g1, tb - g1, 0), pos(a + at + g1, ta - g1, 0)]
+            I = [pos(a + ab + g1 + bv, za + g1 + bv * .8, ps), pos(b + jb - g1 - bv, zb + g1 + bv * .8, ps), pos(b + jt - g1 - bv, tb - g1 - bv * .8, ps), pos(a + at + g1 + bv, ta - g1 - bv * .8, ps)]
+            fs = [I] + [[O[k], O[(k + 1) % 4], I[(k + 1) % 4], I[k]] for k in (1, 2, 3)]      # 下棱朝地，省掉
             fs = np.array(fs)
             if not right:
                 fs = fs[:, ::-1]
@@ -538,7 +660,7 @@ def wall(g, P, lo, hi, out, seed=0, course=.42, lean=.09, cap=True, mat='stone',
             E = [np.array([q0[0], q0[1], zt + .055]) + sg * Lh * R[:, 0] + sec[:, :1] * R[:, 1] + sec[:, 1:] * R[:, 2] for sg in (-1, 1)]
             k = np.arange(1, 6)
             ao = rng.uniform(.9, 1)
-            g.add(mat, np.stack([E[0][k], E[0][(k + 1) % 6], E[1][(k + 1) % 6], E[1][k]], 1)[:, ::-1][:-1], ao=ao)
+            g.add(mat, np.stack([E[0][k], E[0][(k + 1) % 6], E[1][(k + 1) % 6], E[1][k]], 1), ao=ao)
             for e, f in ((0, 1), (1, 0)):
                 g.add(mat, np.array([[E[e][0], E[e][1], E[e][2], E[e][5]], [E[e][5], E[e][2], E[e][3], E[e][4]]])[:, ::(-1 if e == 0 else 1)], ao=ao)
             u = b
@@ -547,7 +669,7 @@ def wall(g, P, lo, hi, out, seed=0, course=.42, lean=.09, cap=True, mat='stone',
 def plat_walls(g):
     """平台边界上高差大的地方砌石垣。"""
     done = []
-    for n in ('A', 'C', 'SW', 'SE', 'ES', 'EN', 'E'):
+    for n in WALLED:
         poly, z, _ = PLAT[n]
         q, outn = outward(poly, .4)
         o = np.array([offs(n, *p) for p in q])
@@ -569,9 +691,9 @@ def plat_walls(g):
             P, O, D = q[seg], o[seg], outn[seg]
             if sg < 0:                                      # 平台高：墙朝外
                 foot = height(P[:, 0] + D[:, 0] * .5, P[:, 1] + D[:, 1] * .5)
-                wall(g, P, np.minimum(foot, z + O) - .15, np.full(len(P), z), D, seed=len(done) + 7, course=.50, wide=1.1)
+                wall(g, P, np.minimum(foot, z + O) - .15, np.full(len(P), z), D, seed=len(done) + 7, course=.58, wide=1.2)
             else:                                           # 坡面高：墙朝里
-                wall(g, P, np.full(len(P), z), z + O, -D, seed=len(done) + 7, course=.40 if n in ('A', 'C') else .60, lean=.07, wide=1.1 if n in ('A', 'C') else 1.3)
+                wall(g, P, np.full(len(P), z), z + O, -D, seed=len(done) + 7, course=.45 if n in ('A', 'C') else .76, lean=.07, wide=1.2 if n in ('A', 'C') else 1.6)
             done.append((n, P, sg, O))
     return done
 
@@ -620,7 +742,8 @@ def rough_steps(g, p, half, seed=0):
                 A3, B3 = P(s + q[0], a1, z - h - .04), P(s + q[1], b1, z - h - .04)
                 g.add('stone', np.array([[A, B, C, D], [A2, B2, B, A], [A3, B3, B2, A2], [B2, C2, C, B], [C2, D2, D, C], [D2, A2, A, D]]), ao=rng.uniform(.84, 1.))
             P = lambda u, o, zz: np.array([*p.at(u, o), zz])
-            g.add('dirt', np.array([[P(s + .15, W, z - .02), P(s + .15, -W, z - .02), P(s + d + .06, -W, z - .012), P(s + d + .06, W, z - .012)]]))
+            g.add('dirt', np.array([[P(s + .06, W, z - .035), P(s + .06, -W, z - .035), P(s + d + .06, -W, z - .012), P(s + d + .06, W, z - .012)]]))
+            g.add('dirt', np.array([[P(s + .06, W, z - h - .06), P(s + .06, -W, z - h - .06), P(s + .06, -W, z - .035), P(s + .06, W, z - .035)]]), ao=.62)   # 石缝后面的土
 
 
 def ears(g, p, half, seed=0, w=.42):
@@ -641,15 +764,13 @@ def ears(g, p, half, seed=0, w=.42):
             g.grid('stone', G, su=False, sv=False, flip=sg < 0, ao=rng.uniform(.9, 1))
         # 沟：内壁 / 沟底水 / 外沿
         us = np.linspace(-.1, L, 11)
-        rows, wat = [], []
+        rows = []
         for u in us:
             z = z0 + max(0, (u - u0)) * h / d + .02
             c0, c1, c2 = sg * (half + w), sg * (half + w + .3), sg * (half + w + .52)
             rows.append([np.array([*p.at(u, c0), z - .28]), np.array([*p.at(u, c1), z - .28]), np.array([*p.at(u, c1), z + .11]), np.array([*p.at(u, c1 + sg * .025), z + .135]),
                          np.array([*p.at(u, c2), z + .135]), np.array([*p.at(u, c2 + sg * .2), z - .16])])
-            wat.append([np.array([*p.at(u, c0), z - .2]), np.array([*p.at(u, c1), z - .2])])
         g.grid('stone', np.array(rows), su=False, sv=False, flip=sg < 0, ao=.92)
-        g.grid('water', np.array(wat), su=False, sv=False, flip=sg < 0, bake=False)
         # 上下望柱
         for u, zz in ((-.24, z0), (L + .22, z0 + n * h)):
             c = p.at(u, sg * (half + w / 2))
@@ -684,7 +805,33 @@ def pond(g):
         c = np.concatenate([q, q[:1]])
         n = np.concatenate([o, o[:1]]) * (-1 if inward else 1)      # 石沿朝水
         G = np.stack([np.column_stack([c + n * k, np.full(len(c), z)]) for k, z in ((-.02, ZP - .02), (.05, ZP - .06), (.02, BED - .05))], 1)
-        g.grid('stone', G, su=True, sv=False, flip=inward, ao=np.broadcast_to([1., .95, .6], (len(c), 3)).copy())
+        g.grid('rock', G, su=True, sv=False, flip=inward, ao=np.broadcast_to([.9, .85, .55], (len(c), 3)).copy())
+
+
+def shore(g, poly, inward, avoid, seed=0, gap=.16):
+    """池岸石：大小不一的平顶石和圆石挨着排，探出水面，不是一圈水泥沿。avoid = [(x, y, r)]"""
+    rng = np.random.default_rng(seed)
+    q, o = outward(poly, .25)
+    L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(np.concatenate([q, q[:1]]), axis=0), axis=1))])
+    qq, oo = np.concatenate([q, q[:1]]), np.concatenate([o, o[:1]]) * (-1 if inward else 1)
+    at = lambda s: (np.array([np.interp(s, L, qq[:, 0]), np.interp(s, L, qq[:, 1])]), unit(np.array([np.interp(s, L, oo[:, 0]), np.interp(s, L, oo[:, 1])])))
+    s, i = .2, 0
+    while s < L[-1] - .5:
+        w = rng.choice([.42, .62, .85, 1.1], p=[.25, .33, .27, .15]) * rng.uniform(.9, 1.1)
+        c, n = at(s + w / 2)
+        s += w + (.03 if rng.random() > gap else rng.uniform(.5, 1.3))
+        i += 1
+        if any((c[0] - a) ** 2 + (c[1] - b) ** 2 < r * r for a, b, r in avoid):
+            continue
+        t = np.array([-n[1], n[0]])
+        if rng.random() < .68:                                  # 平顶石
+            m = int(rng.integers(6, 9))
+            th = (np.arange(m) + rng.uniform(-.22, .22, m)) * 2 * np.pi / m
+            d = rng.uniform(.26, .42)
+            pl = c + n * rng.uniform(-.06, .08) + np.outer(np.cos(th) * w / 2 * rng.uniform(.92, 1.06, m), t) + np.outer(np.sin(th) * d * rng.uniform(.9, 1.08, m), n)
+            g.slab('rock', pl, WATER - .25, ZP + rng.uniform(.03, .17), bev=.05, ao=rng.uniform(.9, 1.))
+        else:
+            g.rock((*(c + n * .06), ZP - .22), (w * .56, .36, rng.uniform(.28, .5)), 7000 + seed * 100 + i, 1, .35, sink=.2, rot=math.degrees(math.atan2(t[1], t[0])))
 
 
 def ditch(g, a, b, z, side, w=.6):
@@ -773,6 +920,45 @@ def steppers(g, pts, z, seed=0, r=(.26, .36), lift=.05, mat='stone'):
         R = rng.uniform(*r)
         q = np.stack([x + np.cos(a) * R * rng.uniform(.86, 1.12, n), y + np.sin(a) * R * rng.uniform(.8, 1.05, n)], 1)
         g.slab(mat, q, z - .06, z + lift, bev=.03, ao=rng.uniform(.9, 1))
+
+
+def cliff_grass(g, seed=4):
+    """草坡和岩壁交界处：草从边上翻过来、垂下去，盖住三角面的折线。"""
+    rng = np.random.default_rng(seed)
+    V, UV, N, A = [], [], [], []
+    u0, v0, u1, v1 = kit.RECTS['leaf:fringe']
+    h0, h1, h2, h3 = kit.RECTS['leaf:hang']
+    for a, b, c, up in g.cliff_edge:
+        L = np.linalg.norm(b - a)
+        t = (b - a) / max(L, 1e-6)
+        d = c - (a + b) / 2
+        d = unit(d - t * (d @ t))                              # 沿岩面离开草坡的方向
+        nn = unit(np.cross(t, d))
+        nn = nn if nn[2] > 0 or (abs(nn[2]) < .1 and nn[:2] @ (c - a)[:2] > 0) else -nn
+        for k in range(2 if L > 1.7 else 1):
+            m = 2 if L > 1.7 else 1
+            p, q = a + (b - a) * k / m - t * .10, a + (b - a) * (k + 1) / m + t * .10
+            h = rng.uniform(.34, .56) if up else rng.uniform(.24, .40)
+            o = nn * .05
+            w = d * h + nn * rng.uniform(.0, .10)
+            r = -d * .10 + nn * .03
+            f = rng.random() < .5
+            V.append([p + r + o, q + r + o, q + w + o, p + w + o])
+            UV.append([(u1, v0), (u0, v0), (u0, v1), (u1, v1)] if f else [(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+            N.append(unit(nn * .4 + (0, 0, .8)))
+            A.append(rng.uniform(.86, 1.))
+        if up and rng.random() < .34:                          # 岩顶垂下的藤
+            k = rng.random()
+            m, w, h = a + (b - a) * k, rng.uniform(.32, .52), rng.uniform(.75, 1.5)
+            o = nn * .11
+            tt = unit(t * (1, 1, .2))
+            V.append([m - tt * w + d * h + o, m + tt * w + d * h + o, m + tt * w - d * .08 + o, m - tt * w - d * .08 + o])
+            UV.append([(h0, h1), (h2, h1), (h2, h3), (h0, h3)])
+            N.append(unit(nn * .7 + (0, 0, .5)))
+            A.append(rng.uniform(.84, .98))
+    if V:
+        A = np.array(A)[:, None]
+        g.add('leaf', np.array(V), UV=np.array(UV), N=np.repeat(np.array(N)[:, None], 4, 1), ao=np.concatenate([A * .86, A * .86, A, A], 1), sway=np.broadcast_to([0, 0, .15, .15], (len(V), 4)), bake=False)
 
 
 def fringe(g, seed=3):

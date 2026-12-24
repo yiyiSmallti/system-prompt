@@ -9,7 +9,7 @@ from mathutils.geometry import tessellate_polygon
 
 STRIPS = {}      # trim 条带：名字 -> (v0, v1, 米)
 RECTS = {}       # 图集区域：'print:gaku' -> (u0, v0, u1, v1)
-TILE = {'stone': 2.0, 'moss': 5.0, 'dirt': 4.0, 'gravel': 2.6, 'roof': 2.4, 'water': 6.0, 'glass': 1.0}
+TILE = {'stone': 2.0, 'rock': 4.2, 'moss': 5.0, 'dirt': 4.0, 'gravel': 2.6, 'roof': 2.4, 'water': 6.0, 'glass': 1.0}
 TRIM_U = 4.0     # trim 贴图横向一整张 = 4 米
 WORLD_UV = {'moss', 'dirt', 'gravel', 'water'}
 
@@ -244,7 +244,7 @@ class Geo:
                 X, nn, off = P, np.abs(N @ self.M[:3, :3].T).mean(1), np.zeros(2)
             else:
                 X, nn, off = V, np.abs(N).mean(1), self.rng.random(2)
-            ax = np.where(nn[:, 2] >= .6 * nn.max(1), 2, np.where(nn[:, 0] > nn[:, 1], 0, 1))
+            ax = np.where(nn[:, 2] >= (1.35 * nn[:, :2].max(1) if main == 'rock' else .6 * nn.max(1)), 2, np.where(nn[:, 0] > nn[:, 1], 0, 1))
             uv = np.empty((m, k, 2))
             for a, (i, j) in {2: (0, 1), 0: (1, 2), 1: (0, 2)}.items():
                 s = ax == a
@@ -634,7 +634,7 @@ class Geo:
         self.add(mat, V, N=N, ao=ao, sway=sw, b=bb, bake=False, two=two)
 
     # ---- 岩石 ----
-    def rock(self, c, r, seed=0, detail=1, moss=0., mat='stone', cuts=7, sink=.25, rot=None):
+    def rock(self, c, r, seed=0, detail=1, moss=0., mat='rock', cuts=7, sink=.25, rot=None):
         """大块面的石头：细分二十面体被若干平面削平；moss>0 时朝上的面换青苔。"""
         rng = np.random.default_rng(seed)
         V, F = ico(detail)

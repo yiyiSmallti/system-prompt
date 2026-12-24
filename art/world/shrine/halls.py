@@ -18,6 +18,23 @@ def whale_shape(L):
     return np.column_stack([p[:, 0] * L / 2, -p[:, 1] * L / 2])
 
 
+def kibana(g, s=1.):
+    """木鼻：梁头雕成鲸首的侧影，圆额、合着嘴、下巴带喉纹，朝 -y 伸出。"""
+    o = np.array([(-.04, .19), (.14, .225), (.32, .235), (.46, .205), (.56, .135), (.61, .035), (.60, -.065), (.545, -.155), (.44, -.225), (.30, -.262), (.12, -.262), (-.04, -.19)]) * s
+    m = np.array([(.592, -.075), (.46, -.052), (.34, -.075), (.25, -.030)]) * s                 # 嘴线
+    with g.at(0, 0, 0, -90):
+        g.extrude(PALE, o, .19 * s, .028, True)
+        for sy in (-1, 1):
+            y = sy * .098 * s
+            for p, q in zip(m[:-1], m[1:]):
+                g.beam(DARK, (p[0], y, p[1]), (q[0], y, q[1]), .014, .022, bev=0, ends=False)
+            disc(g, 'print:plain_dark', (.255 * s, y, .045 * s), .026 * s, (0, sy), 7, .012)
+            for k in range(3):                                                              # 喉纹
+                p, q = A3(.47 * s, y, (-.125 - .040 * k) * s), A3((.04 + .03 * k) * s, y, (-.105 - .045 * k) * s)
+                g.beam(DARK, p, q, .010, .014, bev=0, ends=False)
+            disc(g, GOLD, (.05 * s, y, .075 * s), .052 * s, (0, sy), 8, .012)
+
+
 def disc(g, mat, c, r, face=(0, -1), n=12, t=.03, rim=GOLD):
     """贴在立面上的圆徽，face 是平面朝向。"""
     f = unit(A3(face[0], face[1], 0))
@@ -38,7 +55,7 @@ def planks(g, x0, x1, y0, y1, z, along='x', mat=PLANK, w=.5, ao=1.):
     q = []
     for a, b in zip(e[:-1], e[1:]):
         q.append([(x0, a, z), (x1, a, z), (x1, b, z), (x0, b, z)] if along == 'x' else [(a, y0, z), (b, y0, z), (b, y1, z), (a, y1, z)])
-    g.add(mat, np.array(q), ao=ao)
+    g.add(mat, np.array(q), ao=ao * np.random.default_rng(n * 7 + int(abs(x0 * 10))).uniform(.84, 1., (len(q), 1)))      # 一条一条深浅不同
 
 
 def rafts(g, A, B, w, h, mat=DARK, ao=.85):
@@ -225,9 +242,9 @@ def haiden():
     for x, y in posts:
         g.cyl(WOOD, (x, y, fz), (x, y, 3.98), .155, .148, 12, (False, False))
         with g.at(x, y, fz):
-            g.lathe(GOLD, [(.17, 0), (.17, .14), (.158, .15)], 12)
+            g.lathe(GOLD, [(.17, 0), (.17, .14), (.158, .15)], 10)
         with g.at(x, y, 3.42):
-            g.lathe(GOLD, [(.158, 0), (.166, .01), (.166, .13), (.158, .14)], 12)
+            g.lathe(GOLD, [(.158, 0), (.166, .01), (.166, .13)], 10)
     ring = [(-wx, -wy), (wx, -wy), (wx, wy), (-wx, wy), (-wx, -wy)]
     for (a, b) in zip(ring[:-1], ring[1:]):
         for z, w, h, m in ((3.49, .36, .16, WOOD), (3.86, .2, .24, WOOD), (4.02, .34, .09, DARK)):
@@ -338,7 +355,7 @@ def haiden():
     g.lamp((0, .8, 2.9), WARM, 7, 'indoor')
     # 屋顶
     with g.at(0, 0, ez):
-        Z = irimoya(g, 6.3, 5.0, 4.15, 3.95, wx + .1, wy + .1)
+        Z = irimoya(g, 6.3, 5.0, 4.15, 3.95, wx + .1, wy + .1, raf=.34)
     # 向拜（唐破风）
     ky = -5.0
     w, D = 2.85, 3.35
@@ -391,7 +408,7 @@ def haiden():
         g.sweep(WOOD, c, [(-.10, -.15), (.10, -.15), (.10, .13), (-.10, .13)], closed=True)
         for rot, dx, dy in ((0, 0, -.12), (90 * sx, sx * .12, 0)):   # 木鼻：鲸首
             with g.at(x + dx, py + dy, 2.38, rot):
-                whale(g, PALE, 1.12, [(-.50, .20), (-.3, .19), (0, .20), (.4, .22)], 0, .39, fin=0, eye=GOLD, ring=(5, 7), fat=.66)
+                kibana(g)
     P = np.array([(x, py, 2.60 + .12 * math.sin(PI * (x + 2.3) / 4.6)) for x in np.linspace(-2.3, 2.3, 11)])
     g.sweep(WOOD, P, [(-.11, -.17), (.11, -.17), (.11, .17), (-.11, .17)], closed=True)
     g.sweep(RED, P + A3(0, -.112, .06), [(-.008, -.02), (.008, -.02), (.008, .02), (-.008, .02)], closed=True)
@@ -494,11 +511,11 @@ def honden():
         bracket(g, x, 1.3, 3.94, (1, 0), WOOD, .7)
     zr = 6.42
     with g.at(0, .15, zr):
-        gable(g, 2.75, 3.55, 2.5, 2.35, 2.0, c=.28, t=.17, raf=.27, rsz=(.06, .085), ridge=.36, ny=8, lift=.10)
+        gable(g, 2.75, 3.55, 2.5, 2.35, 2.0, c=.28, t=.17, raf=.34, rsz=(.065, .085), ridge=.36, ny=8, lift=.10)
         for x in np.linspace(-1.9, 1.9, 5):          # 坚鱼木
-            g.cyl(WOOD, (x, -.62, .46), (x, .62, .46), .085, .085, 9)
+            g.cyl(WOOD, (x, -.62, .46), (x, .62, .46), .085, .085, 8, (False, False))
             for y in (-.62, .62):
-                disc(g, GOLD, (x, y, .46), .088, (0, math.copysign(1, y)), 9, .02)
+                disc(g, GOLD, (x, y, .46), .088, (0, math.copysign(1, y)), 8, .02)
         for x in (-1, 1):                              # 千木
             for d in (-1, 1):
                 p0, p1 = A3(x * 2.55, d * -.62, -.34), A3(x * 2.55 + x * .03, d * .72, 1.02)
@@ -569,7 +586,7 @@ def fence_shrine(g, pts, h=2.0, seed=0):
                 g.box(WOOD, (x, 0, .26 + h / 2), (.15, .15, h), bev=.015, skip='zZ')
             for z in (.36, .95, h + .05):
                 g.beam(WOOD, (0, 0, z), (L, 0, z), .1, .12, bev=0, ends=False)
-            for x in np.arange(.16, L - .08, .15):
+            for x in np.arange(.17, L - .08, .18):
                 g.beam(DARK, (x, 0, .4), (x, 0, h), .05, .035, bev=0, ends=False, up=(0, 1, 0))
             with g.at(L / 2, 0, h + .44):
                 gable(g, L / 2 + .1, .42, .42, .20, t=.05, raf=0, ridge=.10, gegyo=False, ny=2, c=.05, ends=False)
@@ -837,9 +854,9 @@ def office():
     with g.at(2.12, -Y - .16, 1.07):                     # 小香炉大小的铃和告示牌
         g.lathe(GOLD, [(.05, 0), (.065, .03), (.05, .07), (0, .08)], 8, ang=60)
     framed(g, WOOD, 'print:pay', (1.88, -Y - .40), (2.14, -Y - .40), 1.07, 1.40, .012, .008)
-    with g.at(.9, -Y - .12, 2.86, tilt=6):
-        g.box(DARK, (0, 0, 0), (1.72, .06, .56), bev=.015)
-        g.quad('print:sjuyo', (-.8, -.035, -.24), (.8, -.035, -.24), (.8, -.035, .24), (-.8, -.035, .24), b=.2)
+    with g.at(.9, -Y - 1.33, 2.63, tilt=5):                 # 招牌挂在前檐梁外侧，远处也看得见
+        g.box(DARK, (0, 0, 0), (1.52, .06, .50), bev=.015)
+        g.quad('print:sjuyo', (-.70, -.035, -.21), (.70, -.035, -.21), (.70, -.035, .21), (-.70, -.035, .21), b=.2)
     g.quad('print:maku', (ax, -Y + .02, 2.24), (bx, -Y + .02, 2.24), (bx, -Y + .02, 2.51), (ax, -Y + .02, 2.51), sway=.12, bake=False)
     # 玄关
     for i, (x0, x1) in enumerate(((-2.6, -1.60), (-1.64, -.64))):
@@ -873,12 +890,12 @@ def office():
         g.box(ST, (x, -Y - 1.2, .06), (.32, .32, .2), bev=.025, skip='z')
         g.scyl(x, -Y - 1.2, .13, -.2, 2.6, 6, 'pillar')
     g.beam(WOOD, (-4.8, -Y - 1.2, 2.72), (4.8, -Y - 1.2, 2.72), .13, .16, bev=.012)
-    for x in (-3.5, .9, 3.4):
+    for x in (-3.5, -1.6, 3.4):
         tsuri(g, (x, -Y - 1.2, 2.62), 1.2, WARM, 5)
     g.lamp((.9, -Y + .4, 2.3), WARM, 5, 'indoor')
     # 主屋顶
     with g.at(0, 0, 3.78):
-        irimoya(g, 5.5, 3.3, 3.9, 2.15, X + .1, Y + .1, .4, .22, .36, .34, .16, 1)
+        irimoya(g, 5.5, 3.3, 3.9, 2.15, X + .1, Y + .1, .4, .22, .43, .34, .16, 1)
     # 杂物：伞架、扫帚、消防桶、空调、电表、雨水管、旧符箱
     with g.at(-4.1, -Y - .75, 0):
         g.box(DARK, (0, 0, .3), (.5, .28, .06), bev=.01)

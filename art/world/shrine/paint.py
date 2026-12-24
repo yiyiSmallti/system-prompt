@@ -184,13 +184,13 @@ def t_gravel(W=1024):
 
 def t_stone(W=1024):
     n1, n2, n3 = fbm(W, W, 3, 3, 31), fbm(W, W, 8, 7, 32), fbm(W, W, 30, 26, 33, 2)
-    a = flat(W, W, '#D2CEC6')
-    a = mix(a, '#DCD8D0', cov(n1, .45, .06))
-    a = mix(a, '#C9C5BE', cov(n2, .24, .06))
-    a = mix(a, '#C0BCB7', cov(n2, .06, .04))
+    a = flat(W, W, '#D3CFC7')
+    a = mix(a, '#DAD6CE', cov(n1, .45, .14))
+    a = mix(a, '#CCC8C1', cov(n2, .24, .12))
+    a = mix(a, '#C6C2BC', cov(n2, .06, .08))
     a = mix(a, '#DFDBD3', cov(n3, .08, .05))
     n4 = fbm(W, W, 13, 13, 34)
-    a = mix(a, '#BFC7AC', cov(n4, .035, .02) * .62)                     # 地衣，小而淡
+    a = mix(a, '#C6CCB6', cov(n4, .035, .03) * .5)                     # 地衣，小而淡
     T, r = Tile(a), np.random.default_rng(35)
     for i in range(240):                        # 凿痕：短而斜的亮/暗笔触
         x, y, L = *(r.random(2) * W), r.uniform(14, 46)
@@ -201,6 +201,45 @@ def t_stone(W=1024):
             L = r.uniform(12, 30)
             T.poly([(x, y), (x + math.cos(A) * L, y + math.sin(A) * L), (x + math.cos(A) * L + 1.3, y + math.sin(A) * L + 1.3), (x + 1.5, y + .8)], rgb('#ADA9A9'))
             x, y, A = x + math.cos(A) * L, y + math.sin(A) * L, A + r.normal() * .55
+    return T.out()
+
+
+def t_rock(W=1024):
+    """山岩：横向错开的大块面，上沿亮、下沿暗，断续的裂缝，石顶一点青苔。"""
+    from scipy.spatial import cKDTree
+    nx, ny, k = 5, 11, 2.3                                   # 块宽约 .9 米、高约 .4 米
+    r = np.random.default_rng(61)
+    g = np.stack(np.meshgrid(np.arange(nx), np.arange(ny)), -1).astype(float)
+    g[1::2, :, 0] += .5
+    c = (g.reshape(-1, 2) + .5 + (r.random((nx * ny, 2)) - .5) * (.75, .55)) * (W / nx, W * k / ny)
+    q = np.concatenate([c + (i * W, j * W * k) for i in (-1, 0, 1) for j in (-1, 0, 1)])
+    y, x = np.mgrid[0:W, 0:W].astype(float)
+    x2 = x + (noise(W, W, 5, 7, 62) - .5) * 96 + (noise(W, W, 14, 17, 67) - .5) * 26
+    y2 = (y + (noise(W, W, 4, 6, 63) - .5) * 46 + (noise(W, W, 13, 16, 68) - .5) * 15) * k
+    d, i = cKDTree(q).query(np.stack([x2, y2], -1).reshape(-1, 2), k=2, workers=4)
+    i0, d1, d2 = i[:, 0].reshape(W, W), d[:, 0].reshape(W, W), d[:, 1].reshape(W, W)
+    pal = np.array([arr(h) for h in ('#CBC3B9', '#C2BAB2', '#D5CEC3', '#B8B0AC', '#CEC4B6', '#BDB7B4')])
+    a = pal[r.choice(6, nx * ny, p=[.26, .2, .18, .12, .14, .10])][i0 % (nx * ny)]
+    ly = (y2 - q[i0, 1]) / (W * k / ny)
+    lx = (x2 - q[i0, 0]) / (W / nx)
+    f = fbm(W, W, 6, 9, 64)
+    a = mix(a, '#E3DDD2', np.clip((-ly - .20 + (f - .5) * .24) / .05, 0, 1) * .8)            # 上沿受光
+    a = mix(a, '#A8A0A3', np.clip((ly + .25 * lx - .30 + (f - .5) * .26) / .05, 0, 1) * .62)  # 下沿转暗
+    e = d2 - d1
+    n = fbm(W, W, 5, 5, 65)
+    a = mix(a, '#9A929B', np.clip((8 - e) / 5, 0, 1) * cov(n, .30, .16))
+    s = fbm(W, W, 3, 22, 69, 2)                                # 长长的层理
+    a = mix(a, '#ABA3A5', cov(s, .10, .03) * .55)
+    a = mix(a, '#DDD6CB', cov(1 - s, .08, .03) * .5)
+    a = mix(a, '#A9BC86', np.clip((-ly - .30 + (f - .5) * .3) / .05, 0, 1) * cov(fbm(W, W, 4, 5, 66), .24, .05) * .85)
+    T = Tile(a)
+    for _ in range(9):                                        # 斜裂纹
+        x0, y0, A = *(r.random(2) * W), r.choice([1.1, 1.9]) + r.normal() * .25
+        for s in range(7):
+            L, w = r.uniform(16, 38), 2.6 * (1 - s / 8)
+            x1, y1 = x0 + math.cos(A) * L, y0 + math.sin(A) * L
+            T.poly([(x0, y0), (x1, y1), (x1 + w, y1), (x0 + w * 1.2, y0)], rgb('#948C95'))
+            x0, y0, A = x1, y1, A + r.normal() * .5
     return T.out()
 
 
@@ -313,10 +352,10 @@ def strip(name, h, W=2048):
     elif name == 'cloth':
         a = grain(W, h, 136, '#CF3E46', '#BE343E', '#DD545A', '#B02E39', .5)
     elif name == 'bamboo':
-        a = grain(W, h, 139, '#CBBE7C', '#B9AA68', '#DCD198', '#AE9D60', .7)
+        a = grain(W, h, 139, '#A3BE63', '#8FAB53', '#BBD27E', '#86A04D', .7)
         for x in range(100, W, 205):
-            a[:, x:x + 5] = arr('#8F8250')
-            a[:, x + 5:x + 9] = arr('#ECE4B4')
+            a[:, x:x + 5] = arr('#6E8743')
+            a[:, x + 5:x + 9] = arr('#E3EDBE')
     elif name == 'navy':
         a = flat(W, h, '#5D6E93')
         a = mix(a, '#6B7DA3', cov(fbm(W, h, 12, 2, 142), .4, .08))
@@ -1173,6 +1212,38 @@ def _(d):
             d.rect(9 + i * 23, 40 + j * 56 - h / 2, 21 + i * 23, 46 + j * 56 - h / 2, '#FFF8E8', 1)
 
 
+@item('fall', 176, 352)
+def _(d):
+    # 水帘：上白下白、中间蓝，一缕一缕往下
+    r = np.random.default_rng(371)
+    d.rect(0, 0, 176, 352, '#A9DDE8')
+    for i in range(30):
+        x, w = r.uniform(-4, 180), r.uniform(3, 11)
+        y0, y1 = r.uniform(-60, 120), r.uniform(200, 420)
+        m = (y0 + y1) / 2
+        k = r.normal() * 4
+        d.poly([(x, y0), (x + w * .5 + k, m), (x + w * .2, y1), (x - w * .5 + k, m)], ['#7FC3D8', '#C9EDF2', '#93D0E0', '#E9FBFC', '#FFFFFF'][i % 5])
+    for i in range(16):
+        x = i * 11.5 + r.uniform(-3, 3)
+        d.poly([(x - 8, -2), (x + 9, -2), (x + 2, r.uniform(26, 70))], '#FFFFFF')
+    for i in range(22):
+        d.ell(r.uniform(0, 176), 352 - r.uniform(0, 1) ** 2 * 58, r.uniform(7, 17), r.uniform(6, 13), ['#FFFFFF', '#F2FCFC', '#DDF4F6'][i % 3])
+
+
+@item('elev', 112, 448)
+def _(d):
+    d.rect(0, 0, 112, 448, '#E9DCC0')
+    r = np.random.default_rng(372)
+    for i in range(16):
+        x = r.uniform(4, 108)
+        d.line([(x, 0), (x + r.normal() * 3, 224), (x + r.normal() * 3, 448)], ['#DCCBA8', '#D3C09B', '#F0E6CF'][i % 3], r.uniform(1, 3))
+    d.vtext(56, 28, 270, '潮见台', 66, '#2F2B33', 'Serif')
+    d.rect(24, 288, 88, 291, '#B0463C')
+    d.text(56, 324, '海拔', 30, '#2F2B33', 'Sans')
+    d.text(56, 366, '20', 46, '#B0463C', 'Sans')
+    d.text(56, 406, '米', 30, '#2F2B33', 'Sans')
+
+
 @item('paper', 32, 32)
 def _(d):
     d.rect(0, 0, 32, 32, '#FDFBF5')
@@ -1232,7 +1303,26 @@ def _(d):                                       # 常绿：深一档，叶细密
 
 @leaf('sakura', 512, 512)
 def _(d):
-    cluster(d, 512, 512, 300, ['#D98CA8', '#E9A5BC', '#F4BCCE', '#FAD0DC', '#FFE6EC'], 60, .3, 404, petals=True)
+    # 三五朵一小簇地堆：底层深粉打轮廓，越往上越浅，最上面才看得清花瓣
+    r = np.random.default_rng(404)
+    pal = ['#D791AD', '#E4A3BB', '#EFB7CA', '#F6C6D6', '#FBD7E2', '#FFE9EF']
+    for lay, (n, rad0, lo) in enumerate(((120, .47, 0), (130, .44, 1), (120, .41, 2), (90, .37, 3))):
+        for _ in range(n):
+            a = r.random() * 6.283
+            rad = rad0 * math.sqrt(r.random()) * (.86 + .14 * math.sin(a * 5 + 1.3) * math.cos(a * 3))
+            cx, cy = 256 + math.cos(a) * rad * 512, 256 + math.sin(a) * rad * 500
+            up = .5 if cy < 215 else -.45 if cy > 330 else 0
+            for _ in range(3):
+                x, y = cx + r.normal() * 11, cy + r.normal() * 10
+                k = int(np.clip(round(lo + r.normal() * .5 + up), 0, 5))
+                s, t = r.uniform(11, 16), r.random() * 1.257
+                for q in range(5):
+                    d.poly(leafpts(x, y, s, s * .52, q * 1.257 + t, 6), pal[k])
+                if lay == 3 and r.random() < .38:
+                    d.ell(x, y, 2.1, 2.1, '#E79DB6')
+    for _ in range(26):                                    # 边上飘着的单瓣
+        a = r.random() * 6.283
+        d.poly(leafpts(256 + math.cos(a) * 512 * r.uniform(.44, .485), 256 + math.sin(a) * 500 * r.uniform(.44, .485), 11, 5.5, r.random() * 6.28, 6), pal[2 + int(r.integers(3))])
 
 
 @leaf('fern', 256, 256)
@@ -1416,16 +1506,16 @@ def t_glow(W=512):
 
 def t_lamp(W=256):
     d = Pic(W, W, '#FFE7B0')
-    a = flat(256, 256, '#FFE3A8')
+    a = flat(256, 256, '#FFCF86')
     y, x = np.mgrid[0:256, 0:128]
-    a[:, :128] = mix(a[:, :128], '#FFF6DC', np.clip(1.15 - np.hypot((x - 64) / 58, (y - 128) / 116), 0, 1))
+    a[:, :128] = mix(a[:, :128], '#FFEFC4', np.clip(1.15 - np.hypot((x - 64) / 58, (y - 128) / 116), 0, 1))
     d.im = Image.fromarray(a.astype(np.uint8)).resize((512, 512))
     d.d = ImageDraw.Draw(d.im)
     for i in range(1, 3):                       # paper：左半，带格
         d.line([(i * 42.6, 0), (i * 42.6, 256)], '#C98F4E', 2.6)
     for i in range(1, 5):
         d.line([(0, i * 51.2), (128, i * 51.2)], '#C98F4E', 2.6)
-    d.rect(128, 0, 256, 128, '#FFF0C4')                                   # bulb：右上
+    d.rect(128, 0, 256, 128, '#FFE9B4')                                   # bulb：右上
     d.rect(128, 128, 256, 256, '#FBE6B4')                                 # 提灯：右下
     for i in range(7):
         d.line([(128, 136 + i * 19), (256, 136 + i * 19)], '#EBC98A', 2)
@@ -1577,7 +1667,7 @@ def _run(j):
 def paint(out):
     import multiprocessing as mp
     Path(out).mkdir(parents=True, exist_ok=True)
-    jobs = [(k, str(out)) for k in ('print', 'trim', 'leaf', 'moss', 'dirt', 'gravel', 'stone', 'roof', 'water', 'glow', 'lamp', 'window')]
+    jobs = [(k, str(out)) for k in ('print', 'trim', 'leaf', 'moss', 'dirt', 'gravel', 'stone', 'rock', 'roof', 'water', 'glow', 'lamp', 'window')]
     with mp.get_context('fork').Pool(4) as p:
         p.map(_run, jobs, chunksize=1)
 

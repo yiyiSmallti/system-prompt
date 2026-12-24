@@ -8,7 +8,7 @@ from paint import FLUKE_H, WHALE
 
 ST, RED, WOOD, DARK, PALE, WHITE = 'stone', 'trim:red', 'trim:wood', 'trim:dark', 'trim:pale', 'trim:white'
 PLANK, IRON, GOLD, CLOTH, BAMB, VERD, ROPE, CONC, RUST = ('trim:' + n for n in ('plank', 'iron', 'gold', 'cloth', 'bamboo', 'verd', 'rope', 'conc', 'rust'))
-WARM, GREEN = '#FFD9A0', '#7DF5B8'
+WARM, GREEN = '#FFB35E', '#6DF2AE'
 PI = math.pi
 A3 = lambda *a: np.array(a, float)
 
@@ -79,11 +79,11 @@ def lantern(h=2.0, seed=0, win='lamp:paper', rng=7):
     with g.at(sc=h / 2.0):
         g.lathe(ST, [(.44, -.15), (.44, .1), (.40, .14), (.28, .14)], 6, True, P)
         g.lathe(ST, [(.32, .14), (.32, .2), (.26, .27), (.15, .31), (.12, .31)], 6, True, P)
-        g.lathe(ST, [(.135, .3), (.116, .38), (.115, .6), (.143, .63), (.143, .665), (.115, .69), (.135, .95)], 8)
-        g.lathe(ST, [(.15, .94), (.28, 1.04), (.315, 1.07), (.315, 1.14), (.285, 1.165), (.1, 1.165)], 6, True, P)
+        g.lathe(ST, [(.135, .3), (.115, .40), (.115, .61), (.145, .648), (.115, .69), (.135, .95)], 7)
+        g.lathe(ST, [(.15, .94), (.30, 1.05), (.315, 1.14), (.285, 1.165), (.1, 1.165)], 6, True, P)
         lampbox(g, ST, win, .205, 1.165, 1.5, 6, P)
         hexroof(g, ST, .47, 1.49, .25, 6, P, .075, .055, .17)
-        g.lathe(ST, [(.07, 1.77), (.105, 1.80), (.07, 1.84), (.1, 1.91), (0, 2.04)], 7)
+        g.lathe(ST, [(.105, 1.78), (.07, 1.84), (.1, 1.91), (0, 2.04)], 6)
     g.lamp((0, 0, .665 * h), WARM, rng, 'lantern')
     g.scyl(0, 0, .22 * h, -.3, h, 6, 'lantern')
     return g
@@ -104,6 +104,19 @@ def yukimi(h=1.05, seed=0):
     g.lamp((0, 0, .57 * h), WARM, 5, 'lantern')
     g.scyl(0, 0, .38 * h, -.3, h, 6, 'lantern')
     return g
+
+
+def float_lamp(g, x, y, z, seed=0):
+    """水面上漂的小纸灯：木底、四面糊纸、敞口。"""
+    a = seed * 1.7
+    with g.at(x, y, z, math.degrees(a)):
+        g.box(PLANK, (0, 0, .02), (.40, .40, .06), bev=0, skip='z')
+        q = [(-.13, -.13), (.13, -.13), (.13, .13), (-.13, .13)]
+        for i in range(4):
+            u, v = q[i], q[(i + 1) % 4]
+            g.quad('lamp:paper', (*u, .05), (*v, .05), (v[0] * 1.12, v[1] * 1.12, .33), (u[0] * 1.12, u[1] * 1.12, .33))
+        g.frame(DARK, (0, 0, .335), .33, .33, .035, .03) if hasattr(g, 'frame') else g.box(DARK, (0, 0, .335), (.32, .32, .025), bev=0)
+        g.lamp((0, 0, .3), WARM, 3.2, 'lantern')
 
 
 def tsuri(g, p, s=1., color=WARM, rng=4, lamp=True):
@@ -334,7 +347,7 @@ def guard_whale(open_=0., seed=0):
     wavebase(g, (.60, .80), 1.2, .11, seed)
     with g.at(0, .02, 1.28):
         L = 1.62
-        whale(g, ST, L, GUARD, open_, inner=ST)
+        whale(g, ST, L, GUARD, open_, inner=ST, ring=(9, 11))
         c = resample(catmull(np.array(GUARD), 10), n=200) * L
         i = 168                                       # 尾根的绳
         t = unit(np.array([0, *(c[i + 2] - c[i - 2])]))
@@ -407,11 +420,11 @@ def torii_red(W=4.3, H=4.4, seed=0, left=0, right=1, lamp=False, plaque=False, b
     for sx, who, wb in ((-1, left, back[0]), (1, right, back[1])):
         x0, x1 = sx * W / 2, sx * (W / 2 - .05)
         with g.at(x0, 0, 0):
-            g.lathe(ST, [(.30, -.35), (.30, .05), (.26, .09), (.15, .09)], 9)
-            g.lathe('trim:iron', [(r + .012, .07), (r + .012, .60), (r + .002, .615)], 10)
-        g.tube(RED, [(x0, 0, .58), (x0 + (x1 - x0) * .5, 0, zt * .5), (x1, 0, zt)], [r, r * .97, r * .9], 10, (False, False))
+            g.lathe(ST, [(.30, -.35), (.30, .05), (.26, .09), (.15, .09)], 8)
+            g.lathe('trim:iron', [(r + .012, .07), (r + .012, .60), (r + .002, .615)], 9)
+        g.tube(RED, [(x0, 0, .58), (x0 + (x1 - x0) * .5, 0, zt * .5), (x1, 0, zt)], [r, r * .97, r * .9], 9, (False, False))
         for face, w in ((-1, who), (1, wb)):          # 贴在柱面上的字条（微弧）
-            u = np.linspace(-1, 1, 4) * .80
+            u = np.linspace(-1, 1, 3) * .80
             zz = (1.02, 3.02) if zn > 3.2 else (.8, 2.7)
             G = np.array([[(x0 - face * (r + .004) * math.sin(a), face * (r + .004) * math.cos(a), z) for z in zz] for a in u])
             G[..., 0] += (x1 - x0) * np.array(zz)[None] / zt
@@ -423,8 +436,8 @@ def torii_red(W=4.3, H=4.4, seed=0, left=0, right=1, lamp=False, plaque=False, b
     for sx in (-1, 1):
         g.box('trim:iron', (sx * (W / 2 + .425), 0, zn), (.03, .15, .29), bev=0)
     g.box(RED, (0, 0, (zn + zt) / 2 + .06), (.16, .1, zt - zn - .1), bev=.012, skip='zZ')
-    lintel(g, W + .95, zt + .11, .25, .22, .13, RED, n=7)
-    lintel(g, W + 1.35, zt + .32, .34, .24, .16, RED, cap='trim:iron', n=9)
+    lintel(g, W + .95, zt + .11, .25, .22, .13, RED, n=5)
+    lintel(g, W + 1.35, zt + .32, .34, .24, .16, RED, cap='trim:iron', n=7)
     if plaque:
         with g.at(0, -.13, zn - .02, tilt=6):
             g.box('trim:gold', (0, 0, .28), (1.24, .06, .5), bev=.015, faces={'y': 'print:gakuh'})
@@ -589,9 +602,8 @@ def ema_rack(w=2.7, seed=0, k0=0, both=True):
                     dx = lay * q.uniform(-.06, .06)
                     with g.at(x + .1 + dx, y, z - .03, 0 if side < 0 else 180, roll=a, tilt=-3):
                         with g.at(0, 0, -.235 - lay * .012):
-                            g.extrude(PALE, out, .013, 0, True, 'print:ema%d' % (k % 16))
-                        g.quad(CLOTH, (-.02, -.01, -.075), (-.012, -.01, -.075), (.004, -.004, .035), (-.004, -.004, .035))
-                        g.quad(CLOTH, (.012, -.01, -.075), (.02, -.01, -.075), (.004, -.004, .035), (-.004, -.004, .035))
+                            g.extrude(PALE, out, .013, 0, False, 'print:ema%d' % (k % 16))
+                        g.quad(CLOTH, (-.013, -.01, -.075), (.013, -.01, -.075), (.004, -.004, .035), (-.004, -.004, .035))
                     k += int(q.integers(1, 6))
                 x += q.uniform(.235, .36)
     with g.at(0, 0, 2.52):
@@ -770,7 +782,7 @@ def tamagaki(g, a, b, z, h=1.12, names=True, seed=0, step=.34, solid=True):
 def bridge(L=6.8, W=2.1, rise=.85, z0=0., z1=0., seed=0):
     """朱漆拱桥：弧梁、横铺桥板、勾栏带宝珠柱。局部 y 从 0 到 L。"""
     g = Geo(seed)
-    f = lambda y: z0 + (z1 - z0) * y / L + rise * math.sin(PI * np.clip(y / L, 0, 1)) ** .92
+    f = lambda y: z0 + (z1 - z0) * y / L + rise * np.maximum(np.sin(PI * np.clip(np.asarray(y, float) / L, 0, 1)), 0) ** .92
     y = np.linspace(-.12, L + .12, 19)
     Z = np.array([f(v) for v in y])
     for sx in (-1, 1):
@@ -867,8 +879,8 @@ def windchime(g, p, L=.3, k=0, rot=0., col=None):
         g.beam('trim:cloth', (0, 0, 0), (0, 0, -L - .1), .006, .006, bev=0, ends=False)
         with g.at(0, 0, -L):
             r = .062
-            g.lathe('glass', [(r * .82, -.092), (r, -.05), (r * .92, -.012), (r * .5, .022), (0, .032)], 9, ang=70, bake=False, b=k % 6 / 6)
-            g.lathe(['trim:cloth', 'trim:navy', 'trim:gold', 'trim:verd'][k % 4], [(r * .845, -.094), (r * 1.0, -.07), (r * 1.015, -.058)], 9, ang=70, bake=False)
+            g.lathe('glass', [(r * .84, -.092), (r, -.04), (r * .72, .012), (0, .032)], 8, ang=75, bake=False, b=k % 6 / 6)
+            g.lathe(['trim:cloth', 'trim:navy', 'trim:gold', 'trim:verd'][k % 4], [(r * .86, -.094), (r * 1.01, -.062)], 8, ang=70, bake=False)
         with g.at(0, 0, -L - .12):
             g.sheet('print:tan%d' % (k % 6), .062, .21, True, .8, (1, 2))
 

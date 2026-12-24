@@ -64,7 +64,7 @@ def tree(kind='broad', h=8., r=2.6, seed=0, n=1.):
         o = A3(math.cos(a), math.sin(a), 0) * r * (.42 if i else .1)
         rr = r * q.uniform(.60, .74)
         cz = zc + (r * .28 if i == 0 else q.uniform(-.34, .05) * r)
-        if i:
+        if i == 1:                                          # 其余的枝藏在叶子里看不见
             g.tube(BARK, [top * .82, (top * .5 + (o + A3(lean[0], lean[1], cz)) * .5), o + A3(lean[0], lean[1], cz)], [.08, .06, .02], 4, (False, False))
         crown(g, o + A3(lean[0], lean[1], cz), (rr, rr, rr * .82), int((11 if i else 13) * n), leaf, rr * (1.30 if leaf not in ('maple',) else 1.1), seed * 13 + i, .62, .32, zr=(zc - r * .8, zc + r))
     return g
@@ -152,7 +152,7 @@ def sacred(g, x, y, z0, seed=9):
         for a, r, z in ((.5, 1.6, 11.6), (2.7, 1.8, 12.1), (4.6, 1.5, 11.8), (0, 0, 13.0)):
             cl.append((A3(math.cos(a) * r, math.sin(a) * r, z), 2.1))
         for k, (p, r) in enumerate(cl):
-            crown(g, p + (0, 0, .35), (r, r, r * .74), 17, ['ever', 'broad0', 'ever', 'broad1'][k % 4] if p[2] > 9.3 else 'ever', r * 1.12, 400 + k, .60, .28, zr=(6.4, 14.4))
+            crown(g, p + (0, 0, .35), (r, r, r * .74), 15, ['ever', 'broad0', 'ever', 'broad1'][k % 4] if p[2] > 9.3 else 'ever', r * 1.12, 400 + k, .60, .28, zr=(6.4, 14.4))
         wob = lambda a: float(np.interp(2.0, zs, [rad(k, a - .2) for k in range(len(zs))])) / 1.2 + .02
         loop_rope(g, (.10, .10), 1.2, 1.98, .17, 72, 8, .62, wob, True, .2)
         a = np.linspace(0, 2 * PI, 12, endpoint=False)
@@ -195,7 +195,7 @@ def normal_at(x, y, e=.25):
 
 def place(g, lib, P, rng, sc=(.85, 1.18), dz=0., z=None):
     """按撒点复制现成的部件，随机转向和大小。"""
-    H = G.height(P[:, 0], P[:, 1]) if z is None else z
+    H = G.land(P[:, 0], P[:, 1]) if z is None else z
     for i, (x, y) in enumerate(P):
         k = rng.uniform(*sc)
         g.put(lib[int(rng.integers(len(lib)))], x, y, float(H[i]) + dz, rng.uniform(0, 360), k, tilt=0)
@@ -295,7 +295,7 @@ def root(g, p, q, r=.11, seed=0, n=7):
     z = []
     for a in P:
         w = G.walk_z(*a)
-        z.append(w if w == w else float(G.height(*a)))
+        z.append(w if w == w else float(G.land(*a)))
     z = np.array(z) + .02 + r * .35 * np.sin(t * 8 + seed)
     z[0] -= .18
     z[-1] -= .18
