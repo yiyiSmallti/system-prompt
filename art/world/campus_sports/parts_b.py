@@ -126,7 +126,7 @@ def club(K, C, L, A_):
             zt = FL[f] + 3.2 - .34 if f < 2 else zroof(YP) - .5
             for s in (-1, 1):
                 if (x == xs[0] and s < 0) or (x == xs[-1] and s > 0): continue
-                K.beam((x + s * .09, YP, zt - .62), (x + s * .62, YP, zt + .02), .07, .08, 'p:wood3', False)
+                K.beam((x + s * .05, YP, zt - .668), (x + s * .62, YP, zt + .02), .07, .08, 'p:wood3', False)
     K.box(X0 - .1, YP - .08, zroof(YP) - .5, 4., YP + .08, zroof(YP) - .26, 'p:wood3', .015)
     # 屋顶
     xa, xb, ye, yb = X0 - .75, 4.75, 22.9, 33.9; zt = zroof
@@ -156,9 +156,9 @@ def club(K, C, L, A_):
     for s in (-1, 1):
         a, b, c, d = (gx + s * gw, gy, gz), (gx, gy, gz + gh), (gx, RID - (12.85 - gz - gh) / RS + .1, gz + gh), (gx + s * gw, RID - (12.85 - gz) / RS + .1, gz)
         P = [a, d, c, b] if s > 0 else [a, b, c, d]; l = hypot(gw, gh); uv = [(0, 0), (d[1] - a[1], 0), (c[1] - a[1], l), (0, l)] if s > 0 else [(9, 0), (9, l), (9 - c[1] + a[1], l), (9 - d[1] + a[1], 0)]
-        K.poly(P, 's:tileroof', uvm=uv); dn = lambda p, k: (p[0], p[1], p[2] - k); U = [dn(q, .16) for q in (a, b, (gx, gy + .42, gz + gh), (gx + s * gw, gy + .42, gz))]; K.poly(U if s > 0 else U[::-1], 'p:wood2')
+        K.poly(P, 's:tileroof', uvm=uv); dn = lambda p, k: (p[0], p[1], p[2] - k); U = [dn(q, .16) for q in ((a[0], gy - .02, a[2]), (b[0], gy - .02, b[2]), (gx, gy + .42, gz + gh), (gx + s * gw, gy + .42, gz))]; K.poly(U if s > 0 else U[::-1], 'p:wood2')
         F = [dn(a, .2), a, b, dn(b, .2)]; K.poly([(q[0], q[1] - .02, q[2] + .03 * (i in (1, 2))) for i, q in enumerate(F)][::s], 'p:offwhite', zr=(9.6, 12.2)); K.poly([(q[0], gy - .04, q[2] + (.07 if i in (1, 2) else .125)) for i, q in enumerate(F)][::s], 'p:navyd', zr=(9.6, 12.2))
-        K.poly([(a[0], gy - .04, a[2] + .07), (b[0], gy - .04, b[2] + .07), (b[0], gy + .1, b[2] + .07), (a[0], gy + .1, a[2] + .07)][::-s], 'p:navyd')
+        K.poly([(a[0], gy - .04, a[2] + .07), (b[0], gy - .04, b[2] + .07), (b[0], gy + .1, b[2] + .07), (a[0], gy + .1, a[2] + .07)][::-s], 'p:navyd'); K.poly([(a[0], gy - .04, a[2] - .075), (b[0], gy - .04, b[2] - .075), (b[0], gy - .02, b[2] - .075), (a[0], gy - .02, a[2] - .075)][::s], 'p:navyd')
     K.slab([(gy - .06, gz + gh - .02), (gy - .06, gz + gh + .12), (RID - 1.4, gz + gh + .12), (RID - 1.4, gz + gh - .02)][::-1], gx - .1, gx + .1, 'p:navyd')
     K.box(gx - 2.86, gy + .3, gz - .12, gx + 2.86, gy + .5, gz + .06, 'p:wood3', .02)
     with K.at(gx, gy + .42, gz + 1.0, 0, 90):
@@ -232,10 +232,10 @@ def flight(K, x0, x1, y, z, s):
     with K.at(xm, y, z, 0 if s > 0 else 180):
         w = (x1 - x0) / 2
         for i in range(10):
-            K.box(-w + .05, i * .28 - .03, (i + 1) * .16 - .045, w - .05, (i + 1) * .28, (i + 1) * .16 + (.008 if i == 9 else 0), 'p:wood1', .012, '' if i < 9 else 'n'); K.poly([(-w + .05, i * .28, i * .16), (w - .05, i * .28, i * .16), (w - .05, i * .28, (i + 1) * .16 - .045), (-w + .05, i * .28, (i + 1) * .16 - .045)], 'p:wood3', zr=(0, 1.6))
+            K.box(-w + .05, i * .28 - .03, (i + 1) * .16 - .045, w - .05, (i + 1) * .28 + (.012 if i == 9 else 0), (i + 1) * .16 + (.008 if i == 9 else 0), 'p:wood1', .012, '' if i < 9 else 'n'); K.poly([(-w + .05, i * .28, i * .16 - .02), (w - .05, i * .28, i * .16 - .02), (w - .05, i * .28, (i + 1) * .16 - .045), (-w + .05, i * .28, (i + 1) * .16 - .045)], 'p:wood3', zr=(0, 1.6))
         for q in (-w, w - .06):
             K.slab([(-.02, -.02), (.1, -.14), (2.82, 1.415), (2.82, 1.66), (2.7, 1.66), (-.02, .13)], q, q + .06, 'p:wood3')
-        K.poly([(-w + .06, 2.8, 1.44), (w - .06, 2.8, 1.44), (w - .06, .1, -.1), (-w + .06, .1, -.1)], 's:wdeck'); K.poly([(w - .06, 2.8, 1.44), (-w + .06, 2.8, 1.44), (-w + .06, 2.8, 1.502), (w - .06, 2.8, 1.502)], 'p:wood3')
+        K.poly([(-w + .06, 2.8, 1.44), (w - .06, 2.8, 1.44), (w - .06, .1, -.1), (-w + .06, .1, -.1)], 's:wdeck'); K.poly([(-w + .05, .1, -.1), (w - .05, .1, -.1), (w - .05, 0, -.02), (-w + .05, 0, -.02)], 's:wdeck'); K.poly([(w - .06, 2.8, 1.44), (-w + .06, 2.8, 1.44), (-w + .06, 2.8, 1.502), (w - .06, 2.8, 1.502)], 'p:wood3')
 
 
 def stairs(K, C, L):
@@ -253,7 +253,7 @@ def stairs(K, C, L):
             for i in range(12): t = (i + .5) / 12; q = lerp(a, b, t); K.bars((x, q[0] - .001), (x, q[0] + .001), 1, q[1] + .28, q[1] + .96, .015, 'p:wood2')
         with K.at(0, YE - .06, 0, 180): rail_wood(K, -3.86, -.06, m, 0, cross=True)
         with K.at(3.9, 0, 0, 90): rail_wood(K, YT + .1, YE - .14, m, 0, cross=False)
-        L.lamp(2., YT + .6, m + 2.2, range=5.5, kind='indoor'); K.cyl((2., YT + 1., m + 2.4), (2., YT + 1., m + 2.5), .15, .12, 8, 'M_lamp', '0'); K.beam((2., YT + 1., m + 2.5), (2., YT + 1., m + 2.9 if f == 0 else 11.8), .02, .02, 'p:iron', False)
+        L.lamp(2., YT + .6, m + 2.2, range=5.5, kind='indoor'); K.cyl((2., YT + 1., m + 2.4), (2., YT + 1., m + 2.5), .15, .12, 8, 'M_lamp', '01'); K.beam((2., YT + 1., m + 2.5), (2., YT + 1., m + 2.9 if f == 0 else 11.8), .02, .02, 'p:iron', False)
     for f in (0, 1, 2):
         z = FL[f]
         with K.at(3.9, 0, 0, 90): rail_wood(K, YP + .12, YS - .02, z, 0, cross=False)
@@ -269,11 +269,13 @@ def stairs(K, C, L):
         K.box(YP, -.05, 9.78, YE, .116, 9.95, 'p:wood3', .015); K.sign(27.9, 10.5, 28.9, 11.5, 'prop/crest', 0, .04, 'p:gold2')
     with K.at(3.98, 0, 0, -90):
         for t in fill([[(-YE, 9.9), (-YP, 9.9), (-YP, top[0][1]), (-RID, 12.6), (-YE, top[2][1])]]): K.poly([(p[0], -.1, p[1]) for p in t], 's:siding')
+    K.poly([(3.98, YE, 9.94), (3.88, YE, 9.94), (3.88, YE, top[2][1]), (3.98, YE, top[2][1])], 'p:wood3')
     # 楼梯底下的储物间
-    K.wall(.1, 1.95, FL[0], 2.86, 's:vboard', [(.5, 1.45, FL[0], FL[0] + 2.0)], 27.0, .05, 'p:wood3', vo=FL[0], door=[(.5, 1.45, FL[0], FL[0] + 2.0)]); K.box(.5, 27.03, FL[0], 1.45, 27.08, FL[0] + 2., 'p:wood2', .012, 'nb'); K.box(.52, 26.99, 1.45, .56, 27.03, 1.62, 'p:gold2', 0, 'n'); K.sign(.66, 1.95, 1.29, 2.13, 'prop/pl_store', 27.03, .015, 'p:woodd')
-    with K.at(1.95, 27.0, 0, 90): K.wall(0, 1.7, FL[0], 1.45, 's:vboard', vo=FL[0]); K.poly([(0, 0, 1.45), (1.7, 0, 1.45), (1.7, 0, 1.92), (0, 0, 2.86)], 's:vboard', vo=FL[0])
+    K.wall(.1, 1.95, FL[0], 2.86, 's:vboard', [(.5, 1.45, FL[0], FL[0] + 2.0)], 27.0, .05, 'p:wood3', vo=FL[0], door=[(.5, 1.45, FL[0], FL[0] + 2.0)]); K.box(.5, 27.03, FL[0], 1.45, 27.058, FL[0] + 2., 'p:wood2', .012, 'nb'); K.box(.52, 26.99, 1.45, .56, 27.03, 1.62, 'p:gold2', 0, 'n'); K.sign(.66, 1.95, 1.29, 2.13, 'prop/pl_store', 27.03, .015, 'p:woodd')
+    with K.at(1.95, 27.0, 0, 90): K.wall(0, 1.74, FL[0], 1.45, 's:vboard', vo=FL[0]); K.poly([(0, 0, 1.45), (1.74, 0, 1.45), (1.74, 0, 1.92), (.06, 0, 2.86), (0, 0, 2.86)], 's:vboard', vo=FL[0])
+    K.poly([(.1, 27., 2.86), (1.95, 27., 2.86), (1.95, 27.06, 2.86), (.1, 27.06, 2.86)], 'p:wood3')
     C.box(0, 26.95, 0, 2.05, YE, FL[0] + 1.35); C.box(2., YT, 0, 4., YE, FL[0] + 1.35)
-    with K.at(2., YT + .02, 0): K.wall(-.02, 1.9, FL[0], 1.9, 's:vboard', vo=FL[0])
+    with K.at(2., YT + .02, 0): K.wall(-.06, 1.9, FL[0], 1.9, 's:vboard', vo=FL[0])
     with K.at(3.92, YT, 0, 90): K.wall(0, YE - YT, FL[0], 1.9, 's:vboard', vo=FL[0])
     with K.at(4., YE - .02, 0, 180): K.wall(.08, 4., FL[0], 1.9, 's:vboard', vo=FL[0])
     K.wall(0, 3.92, FL[0], 1.9, 's:vboard', y=YE - .07, vo=FL[0]); K.poly([(1.95, 27.06, FL[0]), (.1, 27.06, FL[0]), (.1, 27.06, 2.86), (1.95, 27.06, 2.86)], 'p:wood3')

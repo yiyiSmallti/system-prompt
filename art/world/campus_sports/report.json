@@ -2,8 +2,8 @@
  "key": "campus_sports",
  "fbx": {
   "campus_sports": {
-   "bytes": 5724380,
-   "tris": 227254,
+   "bytes": 5725596,
+   "tris": 227283,
    "limit": 300000,
    "objects": {
     "A_canteen_door_l": 72,
@@ -18,8 +18,8 @@
     "V_0_1": 21391,
     "V_0_2": 27857,
     "V_1_0": 25621,
-    "V_1_1": 48845,
-    "V_1_2": 43302,
+    "V_1_1": 48849,
+    "V_1_2": 43327,
     "V_2_0": 19173,
     "V_2_1": 11302,
     "V_2_2": 11385
@@ -298,7 +298,7 @@
   "stations": 211,
   "outside": 60,
   "rays": 232100,
-  "back_faces": 3,
+  "back_faces": 2,
   "holes": 0,
   "back_samples": [
    [
@@ -307,14 +307,6 @@
      -53.31,
      -4.58,
      7.33
-    ]
-   ],
-   [
-    "node89",
-    [
-     2.56,
-     27.46,
-     4.5
     ]
    ],
    [
@@ -381,9 +373,9 @@
   ]
  },
  "texture_bytes": 4801486,
- "blend_bytes": 133,
+ "blend_bytes": 10114318,
  "sha256": {
-  "campus_sports.fbx": "56b890ffef201a70e6b7ed5ffa4ff646996e036a9148a57f0cb119858437d0ef",
+  "campus_sports.fbx": "58efb0d6e2f6f56b0095a34fef981cbdf5f5ec82b06c77df8ed964861f22604b",
   "campus_sports_col.fbx": "dc31790d3d31872a7d0f075071a8d9034123e86fddf6651a937b4f7cd4c053db",
   "campus_sports_far.fbx": "9a8b775195fb4185d0e022dedf53cf794ba85acf9aedcda1817dcf3386750195",
   "layout.json": "73e319c6cad0cb1d0011b62c4220c311fdcdd94de3e95ea3b5735bf7aec14477",
@@ -401,7 +393,7 @@
  },
  "failed": [],
  "passed": true,
- "mesh_sha256": "174cccca9653ddbecdfc5870d8c064048bf2ef4ef2c2752bf285db1c79327270",
+ "mesh_sha256": "48e4950a7bf4f7dc455a762a52a42e8b069c11fe50196c10f9d94db3296ea0e2",
  "rebuild": {
   "files": 15,
   "identical": true,
