@@ -1,0 +1,404 @@
+{
+ "key": "oldtown",
+ "fbx": {
+  "oldtown": {
+   "triangles": 296841,
+   "limit": 300000,
+   "objects": 20,
+   "max_slots": 12,
+   "bounds_blender": [
+    [
+     -73.16,
+     -73.261,
+     -1.53
+    ],
+    [
+     73.278,
+     73.278,
+     21.02
+    ]
+   ],
+   "degenerate": 0,
+   "bytes": 10754476,
+   "ao_range": [
+    0.502,
+    1.0
+   ],
+   "ao_mean": 0.809,
+   "wind_corners": 22531,
+   "alpha_min": 1.0,
+   "materials": [
+    "M_OT_Glass",
+    "M_OT_Ground",
+    "M_OT_Lamp",
+    "M_OT_Leaf",
+    "M_OT_Paint",
+    "M_OT_Print",
+    "M_OT_Roof",
+    "M_OT_Sign",
+    "M_OT_Wall",
+    "M_OT_Water",
+    "M_OT_Window",
+    "M_OT_Wood"
+   ]
+  },
+  "oldtown_col": {
+   "triangles": 5848,
+   "limit": 8000,
+   "objects": 3,
+   "max_slots": 0,
+   "bounds_blender": [
+    [
+     -73.3,
+     -73.3,
+     0.06
+    ],
+    [
+     73.3,
+     73.3,
+     13.504
+    ]
+   ],
+   "degenerate": 0,
+   "bytes": 129644
+  },
+  "oldtown_far": {
+   "triangles": 5960,
+   "limit": 6000,
+   "objects": 9,
+   "max_slots": 9,
+   "bounds_blender": [
+    [
+     -73.0,
+     -73.2,
+     -0.92
+    ],
+    [
+     73.33,
+     73.33,
+     21.02
+    ]
+   ],
+   "degenerate": 0,
+   "bytes": 278828,
+   "ao_range": [
+    0.702,
+    1.0
+   ],
+   "ao_mean": 0.946,
+   "wind_corners": 0,
+   "alpha_min": 1.0,
+   "materials": [
+    "M_OT_Lamp",
+    "M_OT_Paint",
+    "M_OT_Print",
+    "M_OT_Roof",
+    "M_OT_Sign",
+    "M_OT_Wall",
+    "M_OT_Water",
+    "M_OT_Window",
+    "M_OT_Wood"
+   ]
+  }
+ },
+ "blocks": {
+  "V_0_0": {
+   "triangles": 9947,
+   "slots": 10,
+   "size": [
+    53.9,
+    56.0,
+    14.2
+   ]
+  },
+  "V_0_1": {
+   "triangles": 21271,
+   "slots": 11,
+   "size": [
+    55.9,
+    54.3,
+    14.9
+   ]
+  },
+  "V_0_2": {
+   "triangles": 21724,
+   "slots": 12,
+   "size": [
+    61.5,
+    69.7,
+    13.3
+   ]
+  },
+  "V_1_0": {
+   "triangles": 24750,
+   "slots": 11,
+   "size": [
+    62.0,
+    53.0,
+    15.8
+   ]
+  },
+  "V_1_1": {
+   "triangles": 59565,
+   "slots": 12,
+   "size": [
+    59.6,
+    55.2,
+    13.7
+   ]
+  },
+  "V_1_2": {
+   "triangles": 51437,
+   "slots": 12,
+   "size": [
+    65.6,
+    53.2,
+    13.6
+   ]
+  },
+  "V_2_0": {
+   "triangles": 29834,
+   "slots": 12,
+   "size": [
+    53.8,
+    56.8,
+    22.5
+   ]
+  },
+  "V_2_1": {
+   "triangles": 50854,
+   "slots": 12,
+   "size": [
+    53.3,
+    55.7,
+    11.3
+   ]
+  },
+  "V_2_2": {
+   "triangles": 25672,
+   "slots": 12,
+   "size": [
+    52.0,
+    50.3,
+    11.8
+   ]
+  }
+ },
+ "moving": {
+  "A_barber_pole": {
+   "triangles": 144,
+   "pivot_unity": [
+    56.051,
+    1.47,
+    1.538
+   ]
+  },
+  "A_barrier_south": {
+   "triangles": 542,
+   "pivot_unity": [
+    0.1,
+    0.12,
+    -72.86
+   ]
+  },
+  "A_barrier_west": {
+   "triangles": 542,
+   "pivot_unity": [
+    -72.86,
+    0.12,
+    0.25
+   ]
+  },
+  "A_clock_hour": {
+   "triangles": 16,
+   "pivot_unity": [
+    0.754,
+    9.24,
+    29.26
+   ]
+  },
+  "A_clock_minute": {
+   "triangles": 16,
+   "pivot_unity": [
+    0.725,
+    9.24,
+    29.252
+   ]
+  },
+  "A_gear_big": {
+   "triangles": 148,
+   "pivot_unity": [
+    0.823,
+    4.17,
+    31.09
+   ]
+  },
+  "A_gear_small": {
+   "triangles": 100,
+   "pivot_unity": [
+    0.97,
+    4.54,
+    30.54
+   ]
+  },
+  "A_maneki_paw": {
+   "triangles": 72,
+   "pivot_unity": [
+    2.979,
+    1.129,
+    64.835
+   ]
+  },
+  "A_pinwheel": {
+   "triangles": 4,
+   "pivot_unity": [
+    36.954,
+    1.78,
+    -13.638
+   ]
+  },
+  "A_ramen_chopsticks": {
+   "triangles": 176,
+   "pivot_unity": [
+    -3.469,
+    3.816,
+    19.973
+   ]
+  },
+  "A_sugar_arrow": {
+   "triangles": 27,
+   "pivot_unity": [
+    -5.354,
+    1.07,
+    2.187
+   ]
+  }
+ },
+ "textures": {
+  "glass.png": [
+   256,
+   256,
+   7609
+  ],
+  "ground.png": [
+   2048,
+   2048,
+   1271902
+  ],
+  "lamp.png": [
+   1024,
+   1024,
+   126895
+  ],
+  "leaf.png": [
+   1024,
+   1024,
+   475689
+  ],
+  "paint.png": [
+   512,
+   512,
+   6254
+  ],
+  "print.png": [
+   2048,
+   2048,
+   1435446
+  ],
+  "roof.png": [
+   1024,
+   2048,
+   209869
+  ],
+  "sign.png": [
+   2048,
+   2048,
+   1615561
+  ],
+  "wall.png": [
+   2048,
+   2048,
+   955690
+  ],
+  "water.png": [
+   512,
+   512,
+   55261
+  ],
+  "window.png": [
+   1024,
+   1024,
+   86118
+  ],
+  "wood.png": [
+   2048,
+   2048,
+   776302
+  ]
+ },
+ "texture_bytes": 7022596,
+ "blend_bytes": 10556896,
+ "points": {
+  "spawns": 7,
+  "doors": 1,
+  "spots": 53,
+  "stands": 96,
+  "stalls": 18,
+  "wifi": 1,
+  "off_ground": [],
+  "inside_collision": [],
+  "touching_collision": []
+ },
+ "reach": {
+  "radius": 0.4,
+  "cells": 95901,
+  "area_m2": 5993.8,
+  "unreachable": {},
+  "leaks": [],
+  "leak_count": 0,
+  "mouth_clear_width": {
+   "east": 6.3,
+   "north": 6.24,
+   "west": 6.14,
+   "south": 6.1
+  }
+ },
+ "walk": {
+  "nodes": 178,
+  "edges": 194,
+  "connected": true,
+  "mouths": {
+   "east": true,
+   "north": true,
+   "west": true,
+   "south": true
+  },
+  "blocked": [],
+  "width": [
+   0.8,
+   5.6
+  ]
+ },
+ "wifi_clear_radius": 1.0,
+ "sha256": {
+  "layout.json": "53287756eadf004354166cb2be247ab3c8842f30b0627f5e5ed0f7fd10d3c8fc",
+  "materials.json": "d65d19456d125f992a3fc90f7bab9295d548b1198fa02292a30e3d2c9e99a0fa",
+  "oldtown.fbx": "00b2290a2b74f14523cc22bf9f96e7a3754984a4961020841b5acbd637e8f605",
+  "oldtown_col.fbx": "d90f505142047b8be0f430979cbaea8b764f0df35f5be9e24048d6b82165379f",
+  "oldtown_far.fbx": "87fcee0e01d308f809b48161053b2fa7b9351e67875d6489705d547ce690fbd0",
+  "tex/glass.png": "746375bbad18706f4a3ac22b0cd576f88235fb46f6c10ca4797f203bbbb1b4fb",
+  "tex/ground.png": "ec8b17ef706a1b3622ea0f4940d4a8907961f7a9d713eb3269e635f55704db4a",
+  "tex/lamp.png": "f7c7dc43a71978af29928d99bf6f82f53015ac7db6c7924104b412bb3dce4f30",
+  "tex/leaf.png": "8a5c7c4a821caa027fddd6b58330236b4deb7ffc4390836419920c704f631618",
+  "tex/paint.png": "b974033f653d547d28d82539ce8b07c82787018c77f4a62a4f651ea515db109c",
+  "tex/print.png": "4d6d484d93a0721ee5271544665eeb06abe3619f34d23403fd2f0281f8f16388",
+  "tex/roof.png": "3eee684d25b80a66a47172804ddf1181e5ed97fc191636e034492996d65d2b7c",
+  "tex/sign.png": "5f89e4f4cb06151cd6a44b8b1266a8b32493069bec240f56b27e3360c6ed0654",
+  "tex/wall.png": "001b0595efee302b0312ac30940d648970cbc87e225e40682772e2ee75d6b030",
+  "tex/water.png": "d03a4139e33da71d6c480ba70e2ec9a1ecf3ab206e791a2eefae723563b32d8d",
+  "tex/window.png": "305d431db7fc56952ae3a97492ae42f48b5ef6c5a63e2719e1f0fa7e192e28ef",
+  "tex/wood.png": "03b1a2672b7be24b0183dfb451423a0d6b1268d4832b709b8cb2850a284a109c"
+ },
+ "passed": true,
+ "failures": []
+}
