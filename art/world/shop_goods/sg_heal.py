@@ -505,8 +505,9 @@ def _(c):
     c.grad([(0, '#E67A5C'), (0.5, '#CF5A44'), (1, '#A8403A')])
     c.rect(0, 0, 256, 5, '#FFE7B0')
     c.rect(0, 9, 256, 11, '#FFD78A')
-    c.text(112, 32, '浓缩', 20, '#FFE7B0', 'cute')
-    c.text(112, 49, 'DOUBLE SHOT', 7.6, '#FFD78A', 'black', gap=0.5)
+    # 杯子下半截往里收，字都放在上半截
+    c.text(112, 16.5, 'DOUBLE SHOT', 6.4, '#FFD78A', 'black', gap=0.5)
+    c.text(112, 29.5, '浓缩', 17.5, '#FFE7B0', 'cute')
 
 
 flat('cup_terra_h', '#E67A5C', '#B34A3E')

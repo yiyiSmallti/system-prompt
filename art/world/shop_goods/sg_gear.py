@@ -331,12 +331,14 @@ def hand_fan():
         hub = lathe([(1.38, side * 1.35 - 0.2), (1.42, side * 1.35), (1.36, side * 1.35 + 0.2), (1.2, side * 1.35 + 0.30), (0, side * 1.35 + 0.34)] if side > 0 else
                     [(0, -1.69), (1.2, -1.65), (1.36, -1.55), (1.42, -1.35), (1.38, -1.15)], 18, 'fan_hub' if side > 0 else 'fan_white', 'Ware', 60, uv='top', box=1.42)
         out.append(up(hub))
-    # 扇叶
+    # 扇叶和轴心单独成一个节点，原点在转轴上，游戏里能直接转
+    spin = 'A_hand_fan_blade'
     for i in range(5):
         ol = catmull([(0.5, -0.35), (1.6, -1.15), (3.3, -1.55), (4.35, -0.75), (4.30, 0.55), (3.0, 1.05), (1.3, 0.55), (0.5, 0.35)], True, seg(3))
-        b = puff(ol, 0, lambda d, p: 0.10 + 0.28 * p[:, 1], lambda d, p: 0.02 - 0.28 * p[:, 1], 'fan_blade', 'Ware', 60, gloss=0.7)
+        b = puff(ol, 0, lambda d, p: 0.10 + 0.28 * p[:, 1], lambda d, p: 0.02 - 0.28 * p[:, 1], 'fan_blade', 'Ware', 60, gloss=0.7, node=spin)
         out.append(up(b.rot('z', i * 72 + 18)))
-    out.append(up(lathe([(0, -1.3), (1.0, -1.25), (1.0, 0.85), (0.7, 1.05), (0, 1.1)], 14, 'fan_mint', 'Ware', 50)))
+    out.append(up(lathe([(0, -1.3), (1.0, -1.25), (1.0, 0.85), (0.7, 1.05), (0, 1.1)], 14, 'fan_mint', 'Ware', 50, node=spin, pivot=1)))
+    out.append(up(lathe([(0, -1.77), (0.30, -1.75), (0.35, -1.66), (0.35, -1.0)], 10, 'steel', 'Metal', 50)))      # 转轴，铆在后盖上，伸进轴心
     # 颈和手柄
     out.append(lathe([(1.0, 8.6), (0.85, 9.3), (0.95, 10.3)], 14, 'fan_white', 'Ware', 60))
     out.append(lathe([(0, 0), (1.45, 0), (1.62, 0.2), (1.58, 2.2), (1.42, 5.0), (1.55, 7.6), (1.40, 8.5), (0.9, 8.85), (0, 8.9)], 22, 'fan_body', 'Ware', 50, vs=[0, 0, 0.02, 0.26, 0.56, 0.88, 0.96, 1, 1], grp='handle'))

@@ -161,17 +161,18 @@ def mat_entry(B, name):
 
 
 def arrays(id, lay):
-    """一件商品的网格数据（米）：身体和热气各一份。"""
+    """一件商品的网格数据（米）：身体一份，热气一份，会转的零件（fx 里写了 node）各一份、带转轴中心 pivot。"""
     import numpy as np
     B, M, P = kit()
     parts = solid_parts(B, id)
     ao = M.bake_ao(parts, rays=48)
     blue = round((int(hashlib.md5(id.encode()).hexdigest()[:6], 16) % 200 + 28) / 255, 4)
     out = {}
-    for name, pick in ((id + '_mesh', lambda p: p.mat != 'Steam'), (id + '_steam', lambda p: p.mat == 'Steam')):
+    node = lambda p: p.fx.get('node') or id + ('_steam' if p.mat == 'Steam' else '_mesh')
+    for name in sorted({node(p) for p in parts}, key=lambda n: (n[:2] == 'A_', n)):
         V, F, N, UV, C, S, slots, off = [], [], [], [], [], [], [], 0
         for p, a in zip(parts, ao):
-            if not pick(p):
+            if node(p) != name:
                 continue
             tri = p.v[p.f]
             ar = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
@@ -198,9 +199,9 @@ def arrays(id, lay):
             UV.append(q[ok])
             C.append(np.asarray(a)[ok])
             S.append(sl[ok])
-        if V:
-            out[name] = dict(v=np.concatenate(V), f=np.concatenate(F), n=np.concatenate(N), uv=np.concatenate(UV),
-                             ao=np.concatenate(C), slot=np.concatenate(S), slots=slots, blue=blue)
+        hub = [p.v[np.unique(p.f)] * 0.01 for p in parts if node(p) == name and p.fx.get('pivot')]
+        out[name] = dict(v=np.concatenate(V), f=np.concatenate(F), n=np.concatenate(N), uv=np.concatenate(UV),
+                         ao=np.concatenate(C), slot=np.concatenate(S), slots=slots, blue=blue, pivot=(hub[0].min(0) + hub[0].max(0)) / 2 if hub else np.zeros(3))
     return out
 
 
@@ -305,7 +306,7 @@ def step_models(o):
             me = bpy.data.meshes.new(name)
             T = len(a['f'])
             me.vertices.add(len(a['v']))
-            me.vertices.foreach_set('co', a['v'].astype(np.float32).ravel())
+            me.vertices.foreach_set('co', (a['v'] - a['pivot']).astype(np.float32).ravel())
             me.loops.add(3 * T)
             me.loops.foreach_set('vertex_index', a['f'].astype(np.int32).ravel())
             me.polygons.add(T)
@@ -325,6 +326,7 @@ def step_models(o):
             me.normals_split_custom_set(a['n'].reshape(-1, 3).astype(np.float32))
             ob = bpy.data.objects.new(name, me)
             c.objects.link(ob)
+            ob.location = a['pivot']
             ob.parent = root
             obs.append(ob)
         bpy.context.view_layer.update()
@@ -333,7 +335,7 @@ def step_models(o):
             ob.select_set(True)
         bpy.context.view_layer.objects.active = root
         bpy.ops.export_scene.fbx(filepath=str(o.game / f'{id}.fbx'), **SETTINGS)
-        v = data[id][id + '_mesh']['v']
+        v = np.vstack([a['v'] for n, a in data[id].items() if not n.endswith('_steam')])
         size = v.max(0) - v.min(0)
         lamps = []
         for l in it['lamps']:
@@ -373,7 +375,7 @@ def step_models(o):
     h = hashlib.sha256()
     for id in data:
         for a in data[id].values():
-            for k in ('v', 'f', 'n', 'uv', 'ao', 'slot'):
+            for k in ('v', 'f', 'n', 'uv', 'ao', 'slot', 'pivot'):
                 h.update(np.round(np.asarray(a[k], float), 6).tobytes())
     (o.tmp / 'mesh_hash.txt').write_text(h.hexdigest())
     print('模型', len(data), '件')

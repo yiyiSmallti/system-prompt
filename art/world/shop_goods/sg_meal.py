@@ -21,11 +21,11 @@ def _(c):
     c.rect(0, 0, 384, 23, '#FFF6E2')
     c.rect(0, 22, 384, 24.5, '#F0BE55')
     leiwen(c, 0, 384, 7, 10, '#DB3C38', 2.1)
-    c.text(192, 45, '满血拉面', 28, '#FFF6E2', 'brush', stroke=0.6, scol='#FFF6E2', sx=0.66)
-    # 血条
-    c.rect(162, 63, 222, 74, '#7E1B26', 5)
-    c.rect(164, 65, 220, 72, '#7DE07A', 3.5)
-    c.rect(164, 65, 220, 67.6, '#C8F7A8', 2)
+    c.text(192, 38, '满血拉面', 24, '#FFF6E2', 'brush', stroke=0.6, scol='#FFF6E2', sx=0.74)
+    # 血条：一格没掉
+    c.rect(156, 52, 228, 64, '#7E1B26', 5)
+    c.rect(158.5, 54.5, 225.5, 61.5, '#7DE07A', 3.5)
+    c.rect(158.5, 54.5, 225.5, 57.3, '#C8F7A8', 2)
     for X in (0, 384):
         c.oval(X, 54, 22, 22, '#FFF6E2')
         c.oval(X, 54, 19, 19, '#DB3C38')
@@ -135,7 +135,7 @@ def scallions(pts, seed, r=0.42, h=0.34):
 @item('ramen_bowl', '拉面', '小吃', yaw=0, pitch=31, collider='cylinder', fill=0.86)
 def ramen_bowl():
     R, H = 10.2, 7.6
-    out = bowl(R, H, 24, 'bowl_ramen', 'white', lip='red', foot=0.46, belly=0.68, th=0.45, m=3)
+    out = bowl(R, H, 24, 'bowl_ramen', 'white', lip='red', foot=0.46, belly=0.68, th=0.45, m=4)
     zs = 6.1
     out.append(liquid(9.35, zs, 24, 'broth', aomin=0.8, grp='soup', gloss=0.35, gp=50))
     # 面：中间一团，几根真的面条

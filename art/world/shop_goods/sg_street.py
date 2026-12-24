@@ -330,7 +330,11 @@ def crepe():
             return np.stack([r * np.cos(a), r * np.sin(a), np.broadcast_to(z0 + (z1 - z0) * v, a.shape)], -1)
         return fn
     n = 22
-    out.append(grid(n, 1, cone(0.75, 4.25, 0.9, 11.3), 'crepe_paper', 'Ware', 60, gloss=0.15, grp='paper'))
+    # 上下口差五倍多，按比例分七排；只分一排的话，字会在每块梯形的对角线上断开
+    k = 4.25 / 0.75
+    paper = grid(n, 7, lambda u, v: cone(0.75, 4.25, 0.9, 11.3)(u, (k ** v - 1) / (k - 1)), 'crepe_paper', 'Ware', 60, gloss=0.15, grp='paper')
+    paper.uv[..., 1] = (paper.v[paper.f][..., 2] - 0.9) / 10.4
+    out.append(paper)
     # 饼皮：比纸高一圈，边是波浪，前低后高
     def skin(k, off):
         def fn(u, v):

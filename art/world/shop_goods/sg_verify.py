@@ -134,7 +134,7 @@ def pokes(id):
     return out
 
 
-CHECKS = ['每件重新导入：一个根 Empty、网格直接挂在下面、节点变换为零、轴向 Y 朝上、单位 1 米、已三角化',
+CHECKS = ['每件重新导入：一个根 Empty、网格直接挂在下面、节点变换为零（会转的 A_* 只有位移，正好在转轴上）、轴向 Y 朝上、单位 1 米、已三角化',
           '顶点坐标、面数、材质名、UV、顶点色、法线和导出前逐项相同',
           '面数 300–3000，底面贴地，中心在原点，catalog.json 尺寸相符',
           '从外面射 900 条线看不到反面；没有悬空件；没有共面重叠',
@@ -160,24 +160,26 @@ def mirrored(args):
 
 
 def raw(path):
-    """直接读 FBX 里的原始数：单位、朝上轴、顶点。"""
+    """直接读 FBX 里的原始数：单位和朝上轴、每个网格的顶点、每个节点自带的位移旋转缩放。"""
     from io_scene_fbx import parse_fbx
-    root, ver = parse_fbx.parse(str(path))
-    el = {e.id: e for e in root.elems}
-    gs = {}
-    for p in el[b'GlobalSettings'].elems:
-        if p.id == b'Properties70':
-            for q in p.elems:
-                gs[q.props[0].decode()] = q.props[-1]
+    el = {e.id: e for e in parse_fbx.parse(str(path))[0].elems}
+    props = lambda e: {q.props[0].decode(): q.props[4:] for p in e.elems if p.id == b'Properties70' for q in p.elems}
     vs = [np.array(q.props[0]).reshape(-1, 3) for g in el[b'Objects'].elems if g.id == b'Geometry' for q in g.elems if q.id == b'Vertices']
-    lcl = 0.0          # 节点自带的位移、旋转、缩放离“零变换”有多远
+    lcl = {}
     for m in [e for e in el[b'Objects'].elems if e.id == b'Model']:
-        for p in [e for e in m.elems if e.id == b'Properties70']:
-            for q in p.elems:
-                k = q.props[0].decode()
-                if k in ('Lcl Translation', 'Lcl Rotation', 'Lcl Scaling'):
-                    lcl = max(lcl, max(abs(x - (k == 'Lcl Scaling')) for x in q.props[-3:]))
-    return gs, vs, lcl
+        p = props(m)
+        lcl[m.props[1].split(b'\0')[0].decode()] = np.array([p.get('Lcl ' + k, d) for k, d in (('Translation', (0,) * 3), ('Rotation', (0,) * 3), ('Scaling', (1,) * 3))], float)
+    return {k: v[-1] for k, v in props(el[b'GlobalSettings']).items() if v}, vs, lcl
+
+
+def merged(ds):
+    """身体和会转的零件并起来，按一件查。"""
+    out, kv, ks = {k: [] for k in ('v', 'f', 'n', 'uv', 'ao', 'mi')}, 0, 0
+    for d in ds:
+        for k in out:
+            out[k].append(d[k] + (kv if k == 'f' else ks if k == 'mi' else 0))
+        kv, ks = kv + len(d['v']), ks + len(d['sl'])
+    return dict({k: np.concatenate(v) for k, v in out.items()}, sl=[s for d in ds for s in d['sl']])
 
 
 def readme(o, items):
@@ -224,7 +226,11 @@ def run(o, settings):
         roots = [q for q in obs if q.parent is None]
         need(len(roots) == 1 and roots[0].type == 'EMPTY' and roots[0].name == id, id, '根 Empty 不对')
         gs, rv, lcl = raw(o.game / f'{id}.fbx')
-        need(lcl < 1e-6, id, f'节点带变换 {lcl}')
+        inu = lambda q: np.stack([q[..., 0], q[..., 2], -q[..., 1]], -1)          # 文件里存的是 (x, z, -y)，进 Unity 再把 x 反号
+        for n, q in lcl.items():
+            at = inu(want[n]['pivot']) if n in want else np.zeros(3)
+            need(np.abs(q - [at, (0,) * 3, (1,) * 3]).max() < 2e-6, id, f'节点 {n} 带变换 {q.tolist()}')
+            need(n[:2] == 'A_' or not at.any(), id, f'{n} 不会动，原点却不在根上')
         # Blender 导入时把 Y 朝上转回 Z 朝上，会给根补一个绕 X 的 90°，别的都不该有
         need(np.abs(np.array(roots[0].matrix_world) - AXIS).max() < 1e-5, id, '根不在原点或带变换')
         need(gs.get('UnitScaleFactor') == 100.0 and gs.get('UpAxis') == 1, id, f"单位/朝上轴 {gs.get('UnitScaleFactor')} {gs.get('UpAxis')}")
@@ -233,11 +239,13 @@ def run(o, settings):
         for ob in [q for q in obs if q.type == 'MESH']:
             a, me = want[ob.name], ob.data
             need(ob.parent is roots[0], id, '网格没有直接挂在根下')
-            need(np.abs(np.array(ob.matrix_local) - np.eye(4)).max() < 1e-5, id, '网格变换没应用')
+            loc = np.eye(4)
+            loc[:3, 3] = inu(a['pivot'])
+            need(np.abs(np.array(ob.matrix_local) - loc).max() < 1e-5, id, '网格变换没应用')
             rot = np.array(ob.matrix_world)[:3, :3]
             v = np.zeros(len(me.vertices) * 3, np.float32)
             me.vertices.foreach_get('co', v)
-            v = v.reshape(-1, 3) @ rot.T
+            v = v.reshape(-1, 3) @ rot.T + np.array(ob.matrix_world)[:3, 3]
             need(v.shape == a['v'].shape and np.abs(v - a['v']).max() < 2e-6, id, '顶点坐标跟源数据不一致')
             need(all(len(p.vertices) == 3 for p in me.polygons), id, '有没三角化的面')
             f = np.zeros(len(me.loops), np.int32)
@@ -267,11 +275,10 @@ def run(o, settings):
             nn = nn.reshape(-1, 3) @ rot.T
             dev = np.degrees(np.arccos(np.clip((nn * a['n'].reshape(-1, 3)).sum(1), -1, 1)))
             need(np.percentile(dev, 99.5) < 3, id, f'法线走样 {np.percentile(dev, 99.5):.1f}°')
-            # 进 Unity：x 反号、z 朝前；文件里存的是 (x, z, -y)
-            need(any(q.shape == v.shape and np.abs(q - np.stack([v[:, 0], v[:, 2], -v[:, 1]], 1)).max() < 2e-6 for q in rv), id, 'FBX 里的轴向不对')
+            need(any(q.shape == v.shape and np.abs(q - inu(v - a['pivot'])).max() < 2e-6 for q in rv), id, 'FBX 里的轴向不对')
             info[ob.name] = dict(v=v * 100, f=f, n=nn.reshape(-1, 3, 3), uv=uv, ao=c[:, 0].reshape(-1, 3), mi=mi, sl=sl)
         allv = np.vstack([q['v'] for q in info.values()])
-        body = info[id + '_mesh']
+        body = merged([q for n, q in info.items() if not n.endswith('_steam')])
         lo, hi = body['v'].min(0), body['v'].max(0)
         need(abs(allv[:, 2].min()) < 1e-3, id, f'没贴地 {allv[:, 2].min():.3f}cm')
         need(np.abs((lo + hi)[:2] / 2).max() < 0.15, id, '底面中心不在原点')

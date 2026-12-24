@@ -2,7 +2,7 @@
  "ok": true,
  "problems": [],
  "checks": [
-  "每件重新导入：一个根 Empty、网格直接挂在下面、节点变换为零、轴向 Y 朝上、单位 1 米、已三角化",
+  "每件重新导入：一个根 Empty、网格直接挂在下面、节点变换为零（会转的 A_* 只有位移，正好在转轴上）、轴向 Y 朝上、单位 1 米、已三角化",
   "顶点坐标、面数、材质名、UV、顶点色、法线和导出前逐项相同",
   "面数 300–3000，底面贴地，中心在原点，catalog.json 尺寸相符",
   "从外面射 900 条线看不到反面；没有悬空件；没有共面重叠",
@@ -11,14 +11,14 @@
   "图标 512×512 透明底、不碰边、占画面 72%–96%；贴图边长是 2 的幂、不超过 2048、合计不超过 12 MB"
  ],
  "count": 50,
- "tris_total": 100020,
+ "tris_total": 100430,
  "tex": {
   "sg_food.png": {
    "size": [
     2048,
     2048
    ],
-   "kb": 2261
+   "kb": 2259
   },
   "sg_pack.png": {
    "size": [
@@ -31,7 +31,7 @@
  "tex_mb": 3.82,
  "icons_mb": 5.77,
  "materials": 22,
- "mesh_hash": "11f19be37374a467fd0047aecfb128fecf9d1d0d594024394d5d620a85078440",
+ "mesh_hash": "0d9187f9c38b026c1d5b678da5a1791775deadd717ddc59c03d9b05229b544f3",
  "items": {
   "white_rice": {
    "name": "白米饭",
@@ -274,13 +274,13 @@
   "hand_fan": {
    "name": "手持小风扇",
    "cat": "投掷",
-   "tris": 2788,
+   "tris": 2838,
    "size": [
     0.108,
     0.208,
     0.063
    ],
-   "materials": 2,
+   "materials": 3,
    "backface": 0.0011,
    "icon_cover": 0.85,
    "icon_kb": 113
@@ -442,14 +442,14 @@
   "ramen_bowl": {
    "name": "拉面",
    "cat": "小吃",
-   "tris": 2562,
+   "tris": 2658,
    "size": [
     0.204,
     0.123,
     0.204
    ],
    "materials": 5,
-   "backface": 0.0022,
+   "backface": 0.0011,
    "icon_cover": 0.87,
    "icon_kb": 175
   },
@@ -638,14 +638,14 @@
   "crepe": {
    "name": "可丽饼",
    "cat": "小吃",
-   "tris": 1636,
+   "tris": 1900,
    "size": [
     0.108,
     0.192,
     0.1
    ],
    "materials": 4,
-   "backface": 0.0044,
+   "backface": 0.0078,
    "icon_cover": 0.89,
    "icon_kb": 97
   },
@@ -778,8 +778,8 @@
    "浮上来喘口气"
   ],
   "cup_terra": [
-   "浓缩",
-   "DOUBLE SHOT"
+   "DOUBLE SHOT",
+   "浓缩"
   ],
   "data_link": [
    "断线重连.exe"

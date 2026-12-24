@@ -36,8 +36,8 @@ class Raw:
 def imported(id):
     z, mats = CTX['npz'], CTX['mats']
     out = []
-    for n in (id + '_mesh', id + '_steam'):
-        if f'{n}|v' not in z:
+    for n in sorted({k.split('|')[0] for k in z}):
+        if n not in (id + '_mesh', id + '_steam') and not n.startswith(f'A_{id}_'):
             continue
         d = {k: z[f'{n}|{k}'] for k in ('v', 'f', 'n', 'uv', 'ao', 'mi', 'sl')}
         for i, m in enumerate(d['sl']):
