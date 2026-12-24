@@ -24,13 +24,35 @@ CUT_X, CUT_Y = (-24.0, 24.0), (44.0, 90.0)                       # 分块线
 T0 = time.time()
 def say(*a): print(f'[{time.time()-T0:6.1f}s]', *a, flush=True)
 
+def unstick(sc, step=.002, turns=10):
+    """两块朝向相同的面落在同一个平面上，在游戏里会闪。把小的那块往外垫 2 毫米；同一零件里跟它顶点重合的面一起动，不裂缝。活动件按开局姿势算。
+    一次不能垫得更多：判重叠的窗口是正负 1.1 毫米，垫 3 毫米会一步跨过贴在前面的字和标签，把它们盖住。"""
+    from audit import coplanar
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    ps = [*sc.st, *[m['part'] for m in sc.mv.values()]]; p = G.join(ps); v, f = p.v.copy(), p.f; n = len(f); fi = np.tile(np.arange(n), 3); prime = np.array([73856093, 19349663, 83492791, 2654435761])
+    h = (np.concatenate([np.repeat(np.arange(len(ps)), [len(q.v) for q in ps])[:, None], np.round(v/2e-4).astype(np.int64)], 1)*prime).sum(1); _, key = np.unique(h, return_inverse=True); key = key.ravel(); order = np.argsort(key, kind='stable'); start = np.searchsorted(key[order], np.arange(key.max()+2)); k = key[f]; e = np.concatenate([k[:, [0, 1]], k[:, [1, 2]], k[:, [2, 0]]]); K = int(key.max())+1; code, rev = e[:, 0]*K+e[:, 1], e[:, 1]*K+e[:, 0]; s = np.argsort(code, kind='stable'); at_ = np.searchsorted(code[s], rev).clip(0, len(s)-1); ok = code[s[at_]] == rev; i, j = fi[ok], fi[s[at_[ok]]]; near = None; left = 0.0; P0 = p.v[f]
+    for t in range(turns):
+        P = v[f]; N = np.cross(P[:, 1]-P[:, 0], P[:, 2]-P[:, 0]); l = np.linalg.norm(N, axis=1); N /= np.maximum(l, 1e-12)[:, None]; d = (P[:, 0]*N).sum(1); pl = lambda o=0: (np.concatenate([np.round(N*60), np.round(d/.02)[:, None]+o], 1).astype(np.int64)*prime).sum(1)
+        g = np.nonzero((l > 1e-9) & (True if near is None else np.isin(pl(), np.concatenate([pl(o)[near] for o in (-1, 0, 1)]))))[0]; c = coplanar(P[g], N[g], g); left = sum(q[0] for q in c)
+        same = ((N[i]*N[j]).sum(1) > .9995) & (np.abs(((P[j, 0]-P[i, 0])*N[i]).sum(1)) < 1e-3); lab = connected_components(coo_matrix((np.ones(int(same.sum()), np.int8), (i[same], j[same])), (n, n)), False)[1]; A = np.bincount(lab, l/2)      # 平面上连成一片的三角算一块
+        x, y = (np.array([q[o] for q in c], int) for o in (2, 3)); w = lab[x] != lab[y]; x, y = x[w], y[w]; a, b = lab[x], lab[y]; fr = ((P0[x, 0]-P0[y, 0])*N[x]).sum(1); small = np.where((fr > 5e-4) | (fr > -5e-4) & ((A[a] < A[b]) | (A[a] == A[b]) & (a > b)), a, b);      # 原来谁在前面就垫谁，本来齐平的垫小的
+        say('错开', t+1, '查', len(g), '面，重叠', round(left, 2), '平方米，垫', len(np.unique(small)), '块')
+        if not len(a) or t == turns-1: break
+        foe = {}; [foe.setdefault(int(x), set()).add(int(y)) for x, y in zip(small, a+b-small)]; vl = np.full(len(v), -1); vl[f.ravel()] = np.repeat(lab, 3); fo = np.argsort(lab, kind='stable'); fs = np.searchsorted(lab[fo], np.arange(lab.max()+2)); I, D = [], []
+        for x, ys in foe.items(): F_ = fo[fs[x]:fs[x+1]]; r = np.concatenate([order[start[q]:start[q+1]] for q in np.unique(k[F_])]); r = r[~np.isin(vl[r], list(ys))]; I.append(r); D.append(np.repeat(N[F_[0]][None], len(r), 0))
+        I, D = np.concatenate(I), np.concatenate(D); u = np.unique((np.concatenate([I[:, None], np.round(D*60).astype(np.int64)], 1)*prime).sum(1), return_index=True)[1]; np.add.at(v, I[u], D[u]*step); hit = np.zeros(len(v), bool); hit[I[u]] = True; near = hit[f].any(1)
+    o = 0; mv = np.linalg.norm(v-p.v, axis=1); say('错开：动了', int((mv > 1e-6).sum()), '个顶点，超过 5 毫米的', int((mv > .005).sum()), '最多', round(float(mv.max())*1000, 1), '毫米')
+    for q in ps: q.v = v[o:o+len(q.v)]; o += len(q.v)
+    return left
+
 def scene():
     """搭出整座迷宫，返回 Scene（还没变成 Blender 网格）。"""
     sc = LM.Scene(); LM.core(sc); say('墙芯', sum(p.tris for p in sc.st)); marks = [('墙芯', 0)]
     path = PL.explore()['path']
     for nm, fn in (('楼梯', LM.stairs), ('墙面', lambda s: LM.dress_all(s, G.Region(G.patches(0)))), ('运河', LM.canal), ('入口', LM.entry), ('广场', LM.plaza), ('分拣场', LM.yard), ('山谷', LM.valley), ('闸门', LM.gates), ('桥', LM.bridges), ('管线', LM.sewer), ('旧机', LM.graves), ('树', LM.tree), ('压缩仓', LM.boss), ('交互件', lambda s: LM.devices(s, LY.NOTES)), ('地标线', lambda s: LM.route_marks(s, path)), ('墙根', LM.clutter)):
         a, b = sum(p.tris for p in sc.st), sum(m['part'].tris for m in sc.mv.values()); fn(sc); say(nm, sum(p.tris for p in sc.st)-a, '+', sum(m['part'].tris for m in sc.mv.values())-b)
-    return sc
+    unstick(sc); return sc
 
 def compact(p, k):
     f = p.f[k]; u, inv = np.unique(f.ravel(), return_inverse=True); return G.Part(p.v[u], inv.reshape(-1, 3), p.uv[k], p.m[k], p.s[k], p.g[u], p.b[k])
@@ -76,21 +98,25 @@ def bake_ao(p, must, pad, cap, samples=40, dist=3.2):
         bpy.ops.object.select_all(action='DESELECT'); B.select_set(True); bpy.context.view_layer.objects.active = B; bpy.ops.object.bake(target='VERTEX_COLORS', **(kw or dict(type='AO'))); a = np.empty(n*12, np.float32); B.data.color_attributes['Col'].data.foreach_get('color', a); me = B.data; bpy.data.objects.remove(B); bpy.data.meshes.remove(me); return a.reshape(-1, 4)[:, 0].astype(float)
     edge = np.linalg.norm(P-np.roll(P, 1, 1), axis=2).max(1); ao = np.clip(bake(Q, len(p.f), samples), 0, 1); say('环境光遮蔽', len(p.f)); lit = ao.reshape(-1, 3).max(1) > .12; n = len(p.f); free = ~must
     k = np.nonzero(free & (~lit | (edge > 1.5)))[0]; j = np.nonzero(free & lit)[0]; q = P[k]; g = q.mean(1, keepdims=True); mid = (q+np.roll(q, -1, 1))/2; pull = lambda x: x+(g-x)*np.minimum(.03/np.maximum(1e-6, np.linalg.norm(g-x, axis=2, keepdims=True)), .3)
-    tr = lambda B: np.einsum('sk,tkc->tsc', np.array(B), q); W = np.nonzero(edge[k] > 1.5)[0]; rim = [pull(q*(1-t)+np.roll(q, -1, 1)*t)[W] for t in (.2, .4, .6, .8)]      # 大面沿边多取几点，免得只露一条边的漏掉
-    grp = [(j, Q[j])]+[(k, u+nn[k][:, None]*.004) for u in (pull(q), pull(mid), tr([[1/3, 1/3, 1/3], [.6, .2, .2], [.2, .55, .25]]))]+[(k[W], u+nn[k[W]][:, None]*.004) for u in rim]; S = np.concatenate([u for _, u in grp])
+    grp = [(j, Q[j])]+[(k, u+nn[k][:, None]*.004) for u in (pull(q), pull(mid), np.einsum('sk,tkc->tsc', np.array([[1/3, 1/3, 1/3], [.6, .2, .2], [.2, .55, .25]]), q))]; S = np.concatenate([u for _, u in grp])
     w.use_nodes = True; [setattr(q_.inputs['Strength'], 'default_value', 0.0) for q_ in w.node_tree.nodes if q_.type == 'BACKGROUND']; c.light_sampling_threshold = 0; ld = bpy.data.lights.new('Eye', 'POINT'); ld.energy = 4*math.pi**2; ld.shadow_soft_size = 0; lamps = []         # 标定过：正对着、隔一米，烘出来正好是 1
     for e in eyes(): o = bpy.data.objects.new('Eye', ld); o.location = e; s.collection.objects.link(o); lamps.append(o)
-    E = bake(S, len(S), 8, type='DIFFUSE', pass_filter={'DIRECT'}).reshape(-1, 3); id_ = np.concatenate([i for i, _ in grp]); mean = np.bincount(id_, E.mean(1), n)/np.maximum(1, np.bincount(id_, minlength=n)); top_ = np.zeros(n); np.maximum.at(top_, id_, E.max(1))
-    # 大面只露一小块时，上面那几个点会全落在暗处：没采到光的大面再铺一层细格子，隔二十多厘米采一处
-    k2 = np.nonzero(free & ~pad & (mean <= 0) & (ar > .12))[0]; m2 = np.clip(np.ceil(np.sqrt(ar[k2]/.05)), 2, 10).astype(int); U = []; ids = []
-    for m in np.unique(m2):
-        f = k2[m2 == m]; t = [((a, b), (a+1, b), (a, b+1)) for a in range(m) for b in range(m-a)]+[((a+1, b), (a+1, b+1), (a, b+1)) for a in range(m) for b in range(m-a-1)]
-        B = np.array([[[1-(a+b)/m, a/m, b/m] for a, b in q_] for q_ in t]); B = B*.8+B.mean(1, keepdims=True)*.2; U.append(np.einsum('tsk,fkc->ftsc', B, P[f]).reshape(-1, 3, 3)+np.repeat(nn[f], len(t), 0)[:, None]*.004); ids.append(np.repeat(f, len(t)))
-    U = np.concatenate(U); ids = np.concatenate(ids); E = bake(U, len(U), 8, type='DIFFUSE', pass_filter={'DIRECT'}).reshape(-1, 3); mean += np.bincount(ids, E.mean(1), n)/np.maximum(1, np.bincount(ids, minlength=n)); np.maximum.at(top_, ids, E.max(1)); say('大面补采', len(k2), '面', len(U), '处，补回', int((mean[k2] > 0).sum()))
+    E = bake(S, len(S), 6, type='DIFFUSE', pass_filter={'DIRECT'}).reshape(-1, 3); id_ = np.concatenate([i for i, _ in grp]); mean = np.bincount(id_, E.mean(1), n)/np.maximum(1, np.bincount(id_, minlength=n)); top_ = np.zeros(n); np.maximum.at(top_, id_, E.max(1))
+    # 上面每面只试了几处、每处抽几盏灯，估不准：大面只露一小块，或者小面凹在框里、只有正前方几双眼睛看得到。估值偏低的再来一遍，两次按抽样数合并：大面、长条铺细格子，小面每处多抽几盏
+    def dense(f, m2, spp):
+        U = []; ids = []
+        for m in np.unique(m2):
+            h = f[m2 == m]; t = [((a, b), (a+1, b), (a, b+1)) for a in range(m) for b in range(m-a)]+[((a+1, b), (a+1, b+1), (a, b+1)) for a in range(m) for b in range(m-a-1)]
+            B = np.array([[[1-(a+b)/m, a/m, b/m] for a, b in q_] for q_ in t]); B = B*.8+B.mean(1, keepdims=True)*.2; U.append(np.einsum('tsk,fkc->ftsc', B, P[h]).reshape(-1, 3, 3)+np.repeat(nn[h], len(t), 0)[:, None]*.004); ids.append(np.repeat(h, len(t)))
+        U = np.concatenate(U); ids = np.concatenate(ids); E = bake(U, len(U), spp, type='DIFFUSE', pass_filter={'DIRECT'}).reshape(-1, 3); add = np.bincount(ids, E.mean(1), n)/np.maximum(1, np.bincount(ids, minlength=n)); np.maximum.at(top_, ids, E.max(1)); say('补采', len(f), '面', len(U), '处，补回', int((add[f] > 0).sum())); return add
+    J1 = np.maximum(mean*ar, top_*np.minimum(ar, .01)); big = (ar > .12) | (edge > 1.2); f = np.nonzero(free & (J1 < .002) & (big | (ar > .002) & (ao.reshape(-1, 3).max(1) > .01)))[0]; w1 = np.bincount(id_, minlength=n)*6.0
+    m2 = np.where(big[f], np.clip(np.ceil(np.maximum(np.sqrt(ar[f]/.07), edge[f]/.9)), 2, 20), 2).astype(int)
+    for g_, spp in ((m2 > 3, 6), (m2 < 4, 14)): h = f[g_]; w2 = m2[g_]**2*float(spp); mean[h] = (mean[h]*w1[h]+dense(h, m2[g_], spp)[h]*w2)/(w1[h]+w2)
     for o in lamps: bpy.data.objects.remove(o)
     bpy.data.lights.remove(ld); I = np.maximum(mean*ar, top_*np.minimum(ar, .01))
     pair = (np.einsum('ij,ij->i', nn[:-1], nn[1:]) > .9998) & ((p.f[:-1][:, :, None] == p.f[1:][:, None, :]).any(2).sum(1) >= 2); J = I.copy(); J[:-1] = np.maximum(J[:-1], np.where(pair, I[1:], 0)); J[1:] = np.maximum(J[1:], np.where(pair, I[:-1], 0))      # 四边形的两半同进退
-    up = lit & (nn[:, 2] > .8) & (ar > .03) & ~pad; keep = must | up; r = np.nonzero(~keep & (J > 0))[0]; r = r[np.argsort(-J[r], kind='stable')]; e_ = np.nonzero(~keep & (J <= 0) & (ar > .15) & ~pad)[0]; e_ = e_[np.argsort(-ar[e_], kind='stable')]; nv = len(r); r = np.concatenate([r, e_]);      # 名额有富余，就把没采到光的大面也留下：大面只露一条缝时可能漏采
+    up = lit & (nn[:, 2] > .8) & (ar > .03) & ~pad; keep = must | up | (ar > 1) & (nn[:, 2] > -.8) & ~pad      # 一平米以上的大面常常只露一条窄缝，采不准，除了朝下的都留
+    r = np.nonzero(~keep & (J > 0))[0]; r = r[np.argsort(-J[r], kind='stable')]; e_ = np.nonzero(~keep & (J <= 0) & (ar > .15) & ~pad)[0]; e_ = e_[np.argsort(-ar[e_], kind='stable')]; nv = len(r); r = np.concatenate([r, e_]);      # 名额有富余，就把没采到光的大面也留下：大面只露一条缝时可能漏采
     m_ = max(0, cap-int(keep.sum())); keep[r[:m_]] = True
     say('眼睛', len(lamps), '看不见', int((free & (J <= 0)).sum()), '看得见但为面数剔掉', max(0, nv-m_), '剔到的视角（球面度，所有眼睛合计）', float('%.2g' % (J[r[m_]] if len(r) > m_ else 0)), '保底留下的大面', max(0, min(m_, len(r))-nv), '最小', round(float(ar[r[min(m_, len(r))-1]]), 2)); seen = keep
     me = A.data; bpy.data.objects.remove(A); bpy.data.meshes.remove(me)

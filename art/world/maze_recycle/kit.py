@@ -53,7 +53,7 @@ def sign(name, w, rnd, t=.14, side='teal1', legs=0.0, light=True):
     return join(q)
 
 def lamp_cage(col='glowO'):
-    return join([box(.36, .32, .12, P('teal1'), P('teal4'), b=.03, skip='k').at(0, -.12, .42), lathe([(.02, .02), (.14, .08), (.13, .42)], 6, G(col)).at(0, .09), *[box(.03, .03, .44, P('teal1'), b=0, skip='uk').at(x, -.08) for x in (-.13, .13)]])
+    return join([lathe([(.245, 0), (.245, .07), (.19, .12)], 4, [P('teal1'), P('teal4')], 45, 405, smooth=False).at(0, .05, .42), quad([(-.17, .22, .42), (.17, .22, .42), (.17, -.12, .42), (-.17, -.12, .42)], P('teal1')), quad([(-.13, -.08, .54), (.13, -.08, .54), (.13, .18, .54), (-.13, .18, .54)], P('teal4')), lathe([(.02, .02), (.14, .08), (.13, .42)], 6, G(col)).at(0, .09), *[box(.03, .03, .44, P('teal1'), b=0, skip='uk').at(x, -.08) for x in (-.13, .13)]])
 
 def post(h, s, body='teal2', edge='teal5', cap='rust2', base=True, wall=False):
     if wall: return join([box(s, s, h, P(body), P(edge), b=.05, skip='dku').at(0, -s/2), box(s+.16, s+.1, .22, P(cap), P('rust3'), b=.05, skip='k').at(0, -s/2-.08, h-.03), box(s+.24, s+.1, .5, T('hazard'), P('amber'), b=.04, skip='dk', top=P(cap)).at(0, -s/2-.12)])
@@ -89,13 +89,13 @@ def chain(a, b, drop, L=.95, W=.58, r=.085, skin=None, seg=5, end=False, n=4):
     return join(q)
 
 def wheel(r=.45, col='coral'):
-    p = [(r*math.cos(t), 0, r*math.sin(t)) for t in np.linspace(0, 2*math.pi, 12, endpoint=False)]
-    return join([tube(p, r*.13, 5, P(col), closed=True), tube([(0, .26, 0), (0, -.12, 0)], r*.2, 6, P('steel'), cap=True)]+[box(r*.14, r*.14, r*1.8, P(col), b=0, base=False, skip='ud').at(ry=q) for q in (0, 60, 120)])
+    p = [(r*math.cos(t), 0, r*math.sin(t)) for t in np.linspace(0, 2*math.pi, 10, endpoint=False)]
+    return join([tube(p, r*.13, 4, P(col), closed=True), tube([(0, .26, 0), (0, -.12, 0)], r*.2, 6, P('steel'), cap=True)]+[box(r*.14, r*.14, r*1.8, P(col), b=0, base=False, skip='ud').at(ry=q) for q in (0, 60, 120)])
 
 def coil(R_, r, col, strap='cream4', n=11):
     """一盘扎好的数据线：两圈粗环、两道扎带，平放在 xy 面。"""
     ring = lambda q, k: [(q*math.cos(t), q*math.sin(t), .05*q*math.sin(2*t)) for t in np.linspace(0, 2*math.pi, k, endpoint=False)]
-    return join([tube(ring(R_, n), r, 5, P(col), closed=True), tube(ring(R_-r*1.55, n-2), r*.72, 4, P(col), closed=True).at(0, 0, r*.35)]+[box(r*3.9, .16, r*2.5, P(strap), b=0, base=False, skip='').at(R_-r*.7, 0, 0).at(rz=a) for a in (35, 200)])
+    return join([tube(ring(R_, n), r, 4, P(col), closed=True), tube(ring(R_-r*1.55, n-2), r*.72, 3, P(col), closed=True).at(0, 0, r*.35)]+[box(r*3.9, .16, r*2.5, P(strap), b=0, base=False, skip='').at(R_-r*.7, 0, 0).at(rz=a) for a in (35, 200)])
 
 def rest(p, z=0.0, sink=.03):
     """把零件竖直放到 z 高度上，最低点略微陷进去。"""

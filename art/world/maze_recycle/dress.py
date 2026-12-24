@@ -93,7 +93,8 @@ def crest(r, L, H):
 
 # ───────────────────────── 二区 ─────────────────────────
 def culvert(r, R=.95, flow=True, h=1.5):
-    n = 14; q = [tube([(0, .34, 0), (0, -.10, 0)], R*1.2, n, P('teal4'), smooth=False), tube([(0, .30, 0), (0, -.10, 0)], R*.96, n, P('teal2'), smooth=False)]; q[1].f = q[1].f[:, ::-1]; q[1].uv = q[1].uv[:, ::-1]
+    n = 16                                                    # 要是 4 的倍数，圆环和筒身的分段才对得齐
+    q = [tube([(0, .34, 0), (0, -.10, 0)], R*1.2, n, P('teal4'), smooth=False), tube([(0, .30, 0), (0, -.10, 0)], R*.96, n, P('teal2'), smooth=False)]; q[1].f = q[1].f[:, ::-1]; q[1].uv = q[1].uv[:, ::-1]
     q += [disc(R*1.2, 0, n, P('teal5'), r0=R*.96).at(rx=90).at(0, -.10), disc(R*.97, 0, n, P('black')).at(rx=90).at(0, .28)]+[box(.16, .10, .16, P('rust2'), b=0, base=False, skip='k').at(0, -.12, R*1.08).at(ry=a) for a in range(22, 382, 45)]
     q += [box(.09, .09, 2*math.sqrt(max(.01, (R*.95)**2-x*x)), P('steel'), P('steelL'), b=0, base=False, skip='ud').at(x, .06, 0) for x in np.linspace(-R*.62, R*.62, 4)]; q = [join(q).at(0, 0, h)]
     if flow:
@@ -106,7 +107,7 @@ def ladder(H, w=.6): return join([box(.07, .07, H, P('rust1'), P('rust3'), b=0, 
 
 def fan(r, R=.92):
     """墙上的大排风扇，早就不转了。圆心在原点。"""
-    n = 14; q = [tube([(0, .34, 0), (0, -.06, 0)], R*1.18, n, P('teal3'), smooth=False), tube([(0, .34, 0), (0, -.06, 0)], R, n, P('teal1'), smooth=False), disc(R*1.18, 0, n, P('teal5'), r0=R).at(rx=90).at(0, -.06), disc(R*1.01, 0, n, P('black')).at(rx=90).at(0, .29), tube([(0, .30, 0), (0, .02, 0)], .2, 8, P('rust2'), cap=True, capskin=P('rust3'))]
+    n = 16; q = [tube([(0, .34, 0), (0, -.06, 0)], R*1.18, n, P('teal3'), smooth=False), tube([(0, .34, 0), (0, -.06, 0)], R, n, P('teal1'), smooth=False), disc(R*1.18, 0, n, P('teal5'), r0=R).at(rx=90).at(0, -.06), disc(R*1.01, 0, n, P('black')).at(rx=90).at(0, .29), tube([(0, .30, 0), (0, .02, 0)], .2, 8, P('rust2'), cap=True, capskin=P('rust3'))]
     q[1].f = q[1].f[:, ::-1]; q[1].uv = q[1].uv[:, ::-1]; ph = r.uniform(0, 72)
     q += [quad([(-.13, .10, .14), (.17, .24, .14), (.34, .26, R*.93), (-.20, .08, R*.93)], P('steel' if k else 'steelL')).at(ry=ph+72*k) for k in range(5)]
     q += [box(2*R+.1, .04, .055, P('teal5'), b=0, base=False, skip='klr').at(0, -.05, 0).at(ry=a) for a in (20, 80, 140)]; return join(q)
@@ -204,7 +205,7 @@ def crt_wall(r, L, H, tone=None, w0=1.25, w1=1.75):
 def cable_fall(r, H, n=6, w=1.4):
     q = []
     for i in range(n):
-        x = w*(i+.5)/n-w/2; c = r.choice(['cable0', 'cable1', 'grn1', 'rust1', 'teal2', 'coral', 'grn2']); q.append(cable([(x, .45, H-.05), (x+r.uniform(-.1, .1), .02, H-.35), (x+r.uniform(-.25, .25), .10, H*.55), (x+r.uniform(-.2, .2), .02, .8), (x+r.uniform(-.4, .4), -.08, .06)], r.uniform(.055, .095), c, 4, 7))
+        x = w*(i+.5)/n-w/2; c = r.choice(['cable0', 'cable1', 'grn1', 'rust1', 'teal2', 'coral', 'grn2']); q.append(cable([(x, .45, H-.05), (x+r.uniform(-.1, .1), .02, H-.35), (x+r.uniform(-.25, .25), .10, H*.55), (x+r.uniform(-.2, .2), .02, .8), (x+r.uniform(-.4, .4), -.08, .06)], r.uniform(.055, .095), c, 4, 6))
     return join(q+[box(w+.2, .16, .14, P('teal1'), P('teal4'), b=.03, skip='k').at(0, .02, H*.62)])
 
 def tape_shelf(r, w, H):
@@ -254,7 +255,7 @@ def upper(r, L, z0, H):
         if k == 'prog': q.append(sign(f'prog{r.randrange(3)}', min(av, 3.5), r.random()).at(x, -.14, zc+.9))
         elif k == 'warn': q.append(sign('s_press', min(av, 3.0), r.random()).at(x, -.14, zc+.7))
         elif k == 'port':
-            for e in ((-.95, .95) if av > 3 else (0,)): q += [tube([(0, .02, 0), (0, -.18, 0)], .72, 12, P('rust1'), smooth=False).at(x+e, 0, zc+1.3), disc(.72, 0, 12, P('rust3'), r0=.5).at(rx=90).at(x+e, -.18, zc+1.3), disc(.51, 0, 12, G('glowO')).at(rx=90).at(x+e, -.12, zc+1.3), box(1.02, .05, .07, P('rust1'), b=0, skip='klr').at(x+e, -.17, zc+1.27)]
+            for e in ((-.95, .95) if av > 3 else (0,)): q += [tube([(0, .02, 0), (0, -.18, 0)], .72, 12, P('rust1'), smooth=False).at(x+e, 0, zc+1.3), disc(.72, 0, 12, P('rust3'), r0=.5).at(rx=90).at(x+e, -.18, zc+1.3), disc(.62, 0, 12, G('glowO')).at(rx=90).at(x+e, -.12, zc+1.3), box(1.02, .05, .07, P('rust1'), b=0, skip='klr').at(x+e, -.17, zc+1.27)]
         elif k == 'vent': q.append(box(av*.82, .2, 2.0, P('teal2'), P('teal6'), b=.05, skip='k').at(x, -.18, zc+.3)); q += [box(av*.82-.24, .08, .10, P('teal0'), P('teal4'), b=0, skip='klr').at(x, -.24, zc+.5+.24*j) for j in range(7)]
         else: q += [ladder(H-z0-1.2, .7).at(x, -.22, z0+.9), lamp_cage('glowG').at(x+1.0, -.10, zc+1.0)]
     return join(q)
