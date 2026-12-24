@@ -713,12 +713,7 @@ def clock():
     return im.resize((S, S), Image.LANCZOS)
 
 
-def water():
-    S = 512; n = noise((S, S), 40, 21, 3); a, b = np.array(rgb('#BFDDF6'), float), np.array(rgb('#E3EBFB'), float); im = a * (1 - n[..., None]) + b * n[..., None]
-    v = noise((S, S), 22, 22, 2); im += (np.exp(-((v - .5) / .02) ** 2) * 26)[..., None]; return to_img(im)
-
-
-JOBS = dict(floor=floor, trim=trim, windows=windows, sky=sky, signs=signs, props=props, leaf=leaf, slips=slips, stele=stele, crack=crack, cloud=cloud, clock=clock, water=water)
+JOBS = dict(floor=floor, trim=trim, windows=windows, sky=sky, signs=signs, props=props, leaf=leaf, slips=slips, stele=stele, crack=crack, cloud=cloud, clock=clock)
 
 
 def save(name, im, out):

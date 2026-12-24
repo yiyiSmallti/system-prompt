@@ -23,14 +23,22 @@ VIEWS = dict(
 def look(name, eye=1.6): p, t = VIEWS[name]; return (p[0], p[1], p[2] + eye), t
 
 
+FINAL = ('spawn', 'lounge', 'calling', 'nave', 'island', 'mirror6', 'garden_w', 'boss')
+NIGHT = ('nave', 'boss')
+TOP = ((-34., -58., 104.), (2., 60., 0.))                                  # 俯瞰全图
+CLAY = 'calling'
+
+
 def main(a):
-    g = lambda k, d: a[a.index(k) + 1] if k in a else d
-    if '--list' in a: return print(' '.join(VIEWS))
-    t = time.time(); tex = build.textures(); w = build.assemble() if '--fresh' in a or not build.baked() else None
-    if w: build.to_scene(w, tex, None, 1. if '--night' in a else 0., '--clay' in a)
-    else: build.load_scene(tex, 1. if '--night' in a else 0., '--clay' in a)
-    toon.world(1. if '--night' in a else 0.); W, H_ = map(int, g('--size', '960x540').split('x')); toon.setup(W, H_, int(g('--samples', 8))); out = g('--out', '.'); os.makedirs(out, exist_ok=True); print('场景', round(time.time() - t, 1), flush=True)
-    for n in g('--views', 'spawn').split(','): t = time.time(); p, q = look(n); toon.camera(p, q); toon.render(os.path.join(out, n + '.jpg')); print(n, round(time.time() - t, 1), flush=True)
+    """终稿预览：白天 8 张、夜景 2 张、俯视 1 张、白模 1 张，1280×720，每像素 9 个采样，四个进程一起画。"""
+    import multiprocessing as mp
+    import look as lk
+    out = build.ART / 'preview'; out.mkdir(parents=True, exist_ok=True); t = time.time(); lk._t = lk.tracer(); q = (1280, 720, 3)
+    jobs = [('top', (TOP, *q, False, False)), ('clay', (CLAY, *q, False, True))] + [('day_%d_%s' % (i + 1, v), (v, *q, False, False)) for i, v in enumerate(FINAL)] + [('night_%d_%s' % (i + 1, v), (v, *q, True, False)) for i, v in enumerate(NIGHT)]
+    [p.unlink() for p in out.glob('*.jpg')]
+    with mp.get_context('fork').Pool(4) as p: r = p.map(lk._shot, [j for _, j in jobs], chunksize=1)
+    for (n, _), (_, im, _) in zip(jobs, r): im.save(out / (n + '.jpg'), quality=90)
+    print('预览 %d 张 %.1f 秒' % (len(r), time.time() - t))
 
 
 if __name__ == '__main__': main(sys.argv[1:])

@@ -11,7 +11,7 @@ from mathutils.geometry import tessellate_polygon
 
 U = 6.6                                  # 饰条图横向一幅 = 6.6 米
 MATS = ['M_Arch', 'M_Floor', 'M_Window', 'M_Sky', 'M_Sign', 'M_Prop', 'M_Cloth', 'M_Glass', 'M_Plaster', 'M_Paper',
-        'M_Leaf', 'M_Stele', 'M_Crack', 'M_Clock', 'M_Cloud', 'M_Water', 'M_Lamp']
+        'M_Leaf', 'M_Stele', 'M_Crack', 'M_Clock', 'M_Cloud', 'M_Lamp']
 MID = {m: i for i, m in enumerate(MATS)}
 RECT = {}; TRIM = {}                     # 由 build.py 填：图集位置、饰条位置
 

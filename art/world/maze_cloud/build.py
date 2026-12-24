@@ -1,9 +1,11 @@
-"""一条命令从零重建「云端回廊」：贴图 → 组装 → AO → 碰撞体 → FBX / JSON / .blend。
+"""一条命令从零重建「云端回廊」：贴图 → 组装 → 剔除 → AO → FBX / JSON / .blend / 平面图 → 预览 → 验收。
 
-    python build.py              全部重建，产物写进 game/Assets/SystemPrompt/Resources/World/maze_cloud/
-    python build.py --quick      只组装，不烘 AO、不导出（给 render.py 看构图用）
+    python build.py              全部从零重建（约三分钟）
+    python build.py --geo        只重做几何，写进 .cache，看图改图用
+    python build.py --export     几何照旧，只重新导出
+    MAZE_CLOUD_OUT=目录 python build.py --nocheck     写到别处（check.py 拿它核对「重跑一致」）
 
-随机种子全部固定；同一台机器上重跑，产物逐字节一致（见 check.py 的「重跑一致」）。
+随机种子全部固定；同一台机器上重跑，贴图、FBX、JSON 逐字节一致。
 """
 import os
 import sys
@@ -27,8 +29,10 @@ from geo import MATS, MID, Geo
 
 KEY = 'maze_cloud'
 REPO = BASE.parents[2]
-OUT = REPO / 'game/Assets/SystemPrompt/Resources/World' / KEY
-CACHE = BASE / '.cache'                                                   # 图集坐标等中间数据，不提交
+_o = os.environ.get('MAZE_CLOUD_OUT')
+ART = Path(_o) / 'art' if _o else BASE                                    # .blend、preview、report.json
+OUT = Path(_o) / 'game' if _o else REPO / 'game/Assets/SystemPrompt/Resources/World' / KEY
+CACHE = Path(_o) / 'cache' if _o else BASE / '.cache'                                                   # 图集坐标等中间数据，不提交
 
 
 def textures(force=False):
@@ -36,7 +40,7 @@ def textures(force=False):
     tex, meta = OUT / 'tex', CACHE / 'meta'
     names = [m['tex'] for m in toon.MATERIALS.values()]
     if force or not meta.exists() or any(not (tex / n).exists() for n in names):
-        tex.mkdir(parents=True, exist_ok=True); meta.mkdir(parents=True, exist_ok=True); paint.run(list(paint.JOBS), str(tex), str(meta))
+        tex.mkdir(parents=True, exist_ok=True); meta.mkdir(parents=True, exist_ok=True); paint.run(list(paint.JOBS), str(tex), str(meta)); [p.unlink() for p in tex.glob('*.png') if p.name not in names]
     R, T = paint.load_meta(str(meta)); geo.RECT.update(R); geo.TRIM.update(T); return tex
 
 
@@ -83,7 +87,7 @@ def to_scene(w, tex, ao=None, night=0., clay=False):
 
 def save_cache(w, ao=None):
     """把最终的数组存进 .cache/scene.pkl，看图、检查都从这里读，不用重新组装。"""
-    CACHE.mkdir(exist_ok=True); pickle.dump(dict(parts=w.parts, moving=w.moving, ao=ao), open(CACHE / 'scene.pkl', 'wb'))
+    CACHE.mkdir(parents=True, exist_ok=True); w.ch = w.mv = None; pickle.dump(dict(parts=w.parts, moving=w.moving, ao=ao, lay=w.lay, col=w.col, m=w.m), open(CACHE / 'scene.pkl', 'wb'))
 
 
 def load_cache(): return pickle.load(open(CACHE / 'scene.pkl', 'rb'))
@@ -119,5 +123,26 @@ def geometry(log=print):
     return w, ao
 
 
+class Cached:
+    """缓存里的场景，用起来和 World 一样。"""
+    def __init__(s): s.__dict__.update(load_cache())
+
+
+def export_all(w, ao, log=print):
+    import export
+    import plan
+    import render
+    t = time.time(); tex = textures(); ART.mkdir(parents=True, exist_ok=True); used = [MATS[i] for i in sorted(set(np.concatenate([np.unique(a[3]) for a in list(w.parts.values()) + [a for a, _ in w.moving.values()]]).tolist()))]
+    export.dump(OUT / 'layout.json', w.lay); export.materials(OUT / 'materials.json', used); plan.draw(w, ART / 'preview' / 'plan.png'); log('JSON、平面图 %.1f 秒' % (time.time() - t)); t = time.time()
+    export.visual(OUT / (KEY + '.fbx'), w, ao); log('视觉 FBX %.1f 秒' % (time.time() - t)); t = time.time(); export.collision(OUT / (KEY + '_col.fbx'), w); log('碰撞 FBX %.1f 秒' % (time.time() - t)); t = time.time()
+    export.blend(ART / (KEY + '.blend'), w, ao, tex, {n: render.look(n) for n in render.FINAL}); log('.blend %.1f 秒' % (time.time() - t))
+
+
 if __name__ == '__main__':
-    textures(); geometry()
+    if '--geo' in sys.argv: textures(); geometry()
+    elif '--export' in sys.argv: textures(); w = Cached(); export_all(w, w.ao)
+    else:
+        textures(True); w, ao = geometry(); export_all(w, ao)
+        if '--nocheck' not in sys.argv:
+            import subprocess
+            subprocess.run([sys.executable, str(BASE / 'render.py')], check=True); subprocess.run([sys.executable, str(BASE / 'check.py')], check=True)

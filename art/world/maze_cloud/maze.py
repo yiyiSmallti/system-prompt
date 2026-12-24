@@ -29,6 +29,9 @@ class Maze:
         self.extra_links = []           # (a, b, 宽, gate)
         self.gates = {}                 # gate 名 -> dict
         self.switches = []              # dict(id, kind, node, opens)
+        self.shift = {}                 # 节点不在格子正中的，写实际位置
+        self.beds = set()               # 被花坛占住的格子，路网不走
+        self.taken = set()              # 被座椅、填单台占住的格子边，路网不走
 
     # ---- 画格子 ----
     def cell(self, c, r, L, zone, room=None, kind='floor'):
@@ -219,6 +222,14 @@ def build():
     X('C14', 'D1', 5.0, 'A_Gate_West'); X('D1', 'D2', 5.0, 'A_Gate_East')
     X('D2', 'R0', 5.5)
     for i in range(12): X('R%d' % i, 'R%d' % ((i + 1) % 12), 6)
+    # 花园：四角是花坛，中间机器背后立着大手臂，从两边绕过去
+    for t, f in (('W', lambda c: c), ('E', lambda c: 19 - c)):
+        x = cx(f(2)); m.beds |= {(f(c), r, 1) for c in (1, 3) for r in (16, 18)} - {(16, 18, 1)}      # 东边这一角被裂缝吞了，正好是路
+        E['G%s1' % t] = (x - 3.5, H, 120.4); E['G%s2' % t] = (x + 3.5, H, 120.4)
+        m.shift[(f(2), 17, 1)] = (x, H, cz(17) - 1.6); m.shift[(f(2), 18, 1)] = (x, H, 123.9)
+        for i in '12': X((f(2), 17, 1), 'G%s%s' % (t, i), 3.0); X('G%s%s' % (t, i), (f(2), 18, 1), 2.4)
+    m.taken = {frozenset(q) for q in (((0, 4, 0), (1, 4, 0)), ((5, 4, 0), (5, 5, 0)), ((6, 4, 0), (6, 5, 0)), ((2, 17, 1), (2, 18, 1)), ((17, 17, 1), (17, 18, 1)))}
+    m.shift.update({(7, 10, 0): (-15.2, 0, 68.7), (0, 5, 0): (-62.6, 0, 36.3), (8, 5, 0): (-9.9, 0, 36.6), (13, 9, 0): (cx(13) - 1.9, 0, cz(9) + 3.0), (13, 9, 2): (cx(13) - 1.1, 2 * H, cz(9) + 2.55), (15, 15, 1): (37.4, H, cz(15)), (3, 5, 0): (cx(3), 0, 36.6), (4, 5, 0): (cx(4), 0, 36.6), (5, 5, 0): (cx(5), 0, 36.6), (6, 5, 0): (cx(6), 0, 36.6), (0, 3, 0): (-62.7, 0, cz(3)), (0, 4, 0): (-62.7, 0, cz(4)), (1, 4, 0): (-56.1, 0, cz(4))})
     # 格子里被特殊节点代替的中间格
     m.skip = {(9, r, 0) for r in range(0, 13)} | {(10, r, 0) for r in range(0, 13)} | {(9, 14, 1), (10, 14, 1)}
     return m
@@ -226,13 +237,14 @@ def build():
 
 def node_pos(m, k):
     if isinstance(k, str): return m.extra[k]
+    if k in m.shift: return m.shift[k]
     c, r, L = k
     return (cx(c), ly(L), cz(r))
 
 
 def graph(m):
     """路网：节点表与带门闸条件的边。"""
-    nodes = [k for k in m.cells if k not in m.skip] + list(m.extra)
+    nodes = [k for k in m.cells if k not in m.skip and k not in m.beds] + list(m.extra)
     adj = defaultdict(list); edges = []
     def add(a, b, w, g):
         pa, pb = node_pos(m, a), node_pos(m, b)
@@ -241,7 +253,7 @@ def graph(m):
         edges.append((a, b, w, g, d)); adj[a].append((b, d, g)); adj[b].append((a, d, g))
     for l, g in m.links.items():
         a, b = tuple(l)
-        if a in m.skip or b in m.skip: continue
+        if a in m.skip or b in m.skip or a in m.beds or b in m.beds or l in m.taken: continue
         if g and g.startswith('A_Pass') or g and g.startswith('A_Gate'): w = 5.0
         elif g: w = 5.4
         else: w = 5.6

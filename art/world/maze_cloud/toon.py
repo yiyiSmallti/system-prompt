@@ -105,6 +105,5 @@ MATERIALS = {
     'M_Crack': dict(kind='sign', color='#FFFFFF', shade='#EDE8FA', tex='crack.png', night=.9),
     'M_Clock': dict(kind='sign', color='#FFFFFF', shade='#D9D3F2', tex='clock.png', night=1.3),
     'M_Cloud': dict(kind='opaque', color='#FFFFFF', shade='#CFCBF0', tex='cloud.png', night=0),
-    'M_Water': dict(kind='water', color='#FFFFFF', shade='#C4C6EE', tex='water.png', night=.2),
     'M_Lamp': dict(kind='lamp', color='#FFF6DE', shade='#FFEFC8', tex='cloud.png', night=2.4),
 }

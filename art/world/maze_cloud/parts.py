@@ -590,6 +590,17 @@ def bay(pic, sign='help', lod=1, base=False):
     face(g, [(-a, z0), (a, z0), (a, H - .2), (-a, H - .2)], -t, uv_trim('white', -.6, H), holes=[p]); course(g, -a, a, t, H - .2, .20, .10); return g
 
 
+@part
+def niche(d=1.35):
+    """闸门旁的壁龛：灯塔嵌在里面，不占走道。宽 3.3、高一层，正面 -y。"""
+    g = Geo(); t = .30; a = A / 2; p = arch_path(1.80, 0, 2.05, .90, 10); q = [(-a, 0)] + p + [(a, 0), (a, H - .2), (-a, H - .2)]; face(g, q[::-1] if area2(q) < 0 else q, -t, uv_trim('white', -.6, H)); reveal(g, p, -t, d, 'pearl', smooth=True); face(g, p, d, uv_trim('lilac', 0, 3))
+    moulding(g, p, [(0, 0), (-.06, 0), (-.06, .09), (-.12, .11), (-.12, .22), (0, .26)], ['gold', 'gold', 'pearl', 'white', 'pearl'], y=-t); course(g, -a, a, t, H - .2, .20, .10)
+    for s in (-1, 1): x0, x1 = sorted((s * .90, s * a)); plinth(g, x0, x1, t)
+    quad(g, (-.9, -t, .012), (.9, -t, .012), (.9, d, .012), (-.9, d, .012), 'marble')
+    for i in range(9): b = math.pi * i / 8; tube(g, [(.42 * math.cos(b), d - .03, 1.98 + .42 * math.sin(b)), (.80 * math.cos(b), d - .03, 1.98 + .80 * math.sin(b))], .022, 4, 'gold')
+    ball(g, 0, -t - .13, 3.10, .12, 'gold', 8, 5); return g
+
+
 # ---------------------------------------------------------------- 组装时补的零件
 @part
 def ledge(t=.30, L=P):
@@ -614,9 +625,11 @@ def win_pier(h, w=.88, storey=H, crown=True):
 
 
 @part
-def newel(h=1.34):
-    """栏杆拐角的小柱。"""
-    g = Geo(); column(g, .16, .16, 0, h - .05, ch=.025); collar(g, .16, .16, [(-.03, h - .08), (.04, h - .06), (.04, h - .01), (.02, h), (None, 0)], ['pearl', 'gold', 'gold', 'gold']); ball(g, 0, 0, h + .12, .13, 'gold', 10, 6); return g
+def newel(h=1.34, top=True):
+    """栏杆拐角的小柱；紧挨着别的柱子时用平顶的。"""
+    g = Geo(); column(g, .16, .16, 0, h - .05, ch=.025); collar(g, .16, .16, [(-.03, h - .08), (.04, h - .06), (.04, h - .01), (.02, h), (None, 0)], ['pearl', 'gold', 'gold', 'gold'])
+    if top: ball(g, 0, 0, h + .12, .13, 'gold', 10, 6)
+    return g
 
 
 @part
