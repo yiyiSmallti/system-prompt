@@ -1,0 +1,93 @@
+{
+ "M_Avenue": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#C6BCE6",
+  "tex": "avenue.png",
+  "night": 0
+ },
+ "M_Pave": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#C6BCE6",
+  "tex": "pave.png",
+  "night": 0
+ },
+ "M_Grass": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#A3BCE0",
+  "tex": "grass.png",
+  "night": 0
+ },
+ "M_Wall": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BDB2E2",
+  "tex": "wall.png",
+  "night": 0
+ },
+ "M_Roof": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A9A3DA",
+  "tex": "roof.png",
+  "night": 0
+ },
+ "M_Paint": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B7ACE0",
+  "tex": "paint.png",
+  "night": 0
+ },
+ "M_Sign": {
+  "kind": "sign",
+  "color": "#FFFFFF",
+  "shade": "#C6BCE8",
+  "tex": "sign.png",
+  "night": 1.1
+ },
+ "M_Window": {
+  "kind": "window",
+  "color": "#FFFFFF",
+  "shade": "#A9AFE2",
+  "tex": "window.png",
+  "night": 1.4
+ },
+ "M_Glass": {
+  "kind": "glass",
+  "color": "#E3F2FC",
+  "shade": "#B9CCF2",
+  "alpha": 0.15,
+  "night": 0
+ },
+ "M_Lamp": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#E4CFE2",
+  "tex": "lamp.png",
+  "night": 2.4
+ },
+ "M_Leaf": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#AFA6E0",
+  "tex": "leaf.png",
+  "night": 0
+ },
+ "M_Blossom": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#E9C6E4",
+  "tex": "leaf.png",
+  "night": 0
+ },
+ "M_Water": {
+  "kind": "water",
+  "color": "#8FD0DE",
+  "shade": "#6C93C8",
+  "tex": "water.png",
+  "night": 0
+ }
+}
