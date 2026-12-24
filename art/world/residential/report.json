@@ -4,10 +4,10 @@
   "residential.fbx": {
    "ok": true,
    "problems": [],
-   "triangles": 297018,
+   "triangles": 299457,
    "limit": 300000,
    "objects": 28,
-   "mb": 8.71,
+   "mb": 8.8,
    "bounds_error_m": 0.0,
    "object_error_m": 1e-05,
    "max_slots": 11,
@@ -39,7 +39,7 @@
   "residential_col.fbx": {
    "ok": true,
    "problems": [],
-   "triangles": 7402,
+   "triangles": 7450,
    "limit": 8000,
    "objects": 3,
    "mb": 0.18,
@@ -203,8 +203,8 @@
    "connected": true
   },
   "reach": {
-   "cells": 263029,
-   "area_m2": 10521,
+   "cells": 262778,
+   "area_m2": 10511,
    "radius_m": 0.4,
    "mouths_m": {
     "east": 7.8,
@@ -216,11 +216,11 @@
   }
  },
  "sha256": {
-  "layout.json": "26000b3022da73493335c67dab883a27441b2061b1ad14c0edcf8a3dad25fe0b",
+  "layout.json": "255d359045bd654f5753b0756a5d050d8ba2611c9f01800e25fa486d13890e53",
   "materials.json": "faf3aa1da6b6818112f166f8250ed49207521d6e2a6119a15b6ab86614863478",
-  "residential.fbx": "7419492f6ed1dcb75df24ffae1d8188ab855573b06db64a3335f5068623cf7e2",
-  "residential_col.fbx": "8446ec535c75425c263d09cd42f57965f36849ed5b2b856acd926ff776db9f2d",
-  "residential_far.fbx": "2da4043ff014c85ef744dae7b50d79993fda8b63a436d42cbaac1bd49a10683f",
+  "residential.fbx": "431d7f65f02d021632fb7e3d234502a5c71edd3baa10d9bfde793e95f83366db",
+  "residential_col.fbx": "b56d0460a736a9bf1eeab87bad4d62cde9ac3a923d67b93a3ba4581a734319ee",
+  "residential_far.fbx": "9bc6da7effb43192bf52383929f940659e47d9989af3a48a0b3508934bc87d8a",
   "tex/ground.png": "cf63a00bce131a99959693b81c7a79ead98069a3e0b1f1f1fa0acc9231423826",
   "tex/leaf.png": "2039565a8d82e47948e165e58174468298bf022902bb9097629e68fb555f09dc",
   "tex/paint.png": "98cdee5f454c8c778be93edd5cd9473f3732131de8b578b4e173b2a1079e6bad",

@@ -14,7 +14,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[2] / 'game/Assets/SystemPrompt/Resources/World/residential'
 ENV = dict(os.environ, PYTHONHASHSEED='0', PYTHONDONTWRITEBYTECODE='1')      # FBX 里的编号来自字符串哈希，要固定
 DAY = dict(day_01_east_gate='gate', day_02_apartment='apt', day_03_home_door='door', day_04_grand_steps='axis', day_05_lookout='view', day_06_park='park2', day_07_laundry='laundry', day_08_cat_path='path')
-NIGHT = dict(night_01_street='nstreet', night_02_apartment='napt')
+NIGHT = dict(night_01_street='nstreet', night_02_plaza='nplaza')
 
 
 def run(*a, quiet=True, wait=True):
@@ -57,7 +57,7 @@ def previews(tmp):
     names = list(DAY.items())
     for g in (names[0:3], names[3:6], names[6:8]):
         jobs.append(('day', g))
-    jobs += [('night', list(NIGHT.items())), ('day', [('top_aerial', 'aerial')]), ('white', [('clay_aerial', 'aerial2')])]
+    jobs += [('night', list(NIGHT.items())), ('day', [('top_aerial', 'aerial')]), ('white', [('clay_aerial', 'clay')])]
     keep = set()
     for i in range(0, len(jobs), 3):
         ps = [run(HERE / 'shots.py', 'view', tmp / m / 'scene.blend', pv, ','.join('%s=%s' % q for q in g), 1280, 720, 9, 'jpg', wait=False) for m, g in jobs[i:i + 3]]
@@ -65,6 +65,9 @@ def previews(tmp):
             done(p)
         keep |= {n + '.jpg' for _, g in jobs[i:i + 3] for n, _ in g}
     assert all((pv / n).exists() for n in keep)
+    for f in pv.glob('*.jpg'):                                # 改过名的旧图不留
+        if f.name not in keep:
+            f.unlink()
 
 
 def main(a):

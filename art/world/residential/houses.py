@@ -120,6 +120,8 @@ class House:
 
     def base(h, b, hgt=.42, out=.04, tex='conc'):
         x0, y0, x1, y1 = b.r
+        i = h.B.index(b)                                      # 相接的房体各差一点，免得共面
+        hgt, out = hgt - .005 * i, out + .002 * i
         if h.k.R[tex]['kind'] == 'sw':
             h.k.box(h.F, x0 - out, y0 - out, -.1, x1 + out, y1 + out, hgt, tex, .015, skip='z')
         else:
@@ -220,12 +222,14 @@ class House:
                 k.gate(F, gx0, gx0 + gw, y, min(1.25, hgt), gate, gtex, col=closed)
         side = side or style
         back = back or side
+        hgt = max(hgt, 1.1) if side != 'low' else hgt         # 正面是矮台时，侧面围栏照样要够高
         if 'l' in sides:
             k.gwall(F, 0, D - .1 if 'b' in sides else D, 0, -.1, side, hgt)
         if 'r' in sides:
             k.gwall(F, W, -.1, W, D - .1 if 'b' in sides else D, side, hgt)
         if 'b' in sides:
-            k.gwall(F, W + .07, D, -.07, D, back, hgt)
+            y = D + .006 * (h.np % 3)                         # 相邻两家后墙首尾相搭，错开几毫米
+            k.gwall(F, W + .07, y, -.07, y, back, hgt)
 
     def bars(h, x0, x1, y, z0=1.35, hgt=1.8):
         """把房侧的窄缝封住（只有碰撞）。"""
@@ -381,6 +385,7 @@ def wafu_yard(h, gx=None, sides='rb', tree='pine', back=None):
     k.lamp(F.p(a + gw / 2, -.1, 2.0), rng=5, kind='lantern')
     G = F.at(a + gw / 2, -.3, 2.12)
     k.lathe(G, [(.05, -.2), (.1, -.14), (.1, -.04), (.05, 0)], 8, 'M_lamp', caps='z')
+    k.box(G, -.008, -.008, 0, .008, .008, .09, 'dark', skip='zZ')           # 吊杆
 
 
 # ================================================================ B 昭和灰泥
@@ -483,9 +488,9 @@ def cube(k, **s):
     h.band(u, z2 - .02, .16, .03, s.get('trim2', 'bronze'))
     k.flatroof(F, rc(*R), zt, .5, 'w_white', s.get('cap', 'offwhite'))
     q = h.R(x1, y0 + 1., x1 + .6, y1)
-    k.box(F, *q[:2], z2 - .02, *q[2:], z2 + .1, 'offwhite', .015, skip='z')
+    k.box(F, q[0] - .012, q[1] - .012, z2 - .03, q[2] + .012, q[3] + .012, z2 + .1, 'offwhite', .015, skip='')
     q = h.R(x0 + cw, y1 - .6, x1, y1)
-    k.box(F, *q[:2], z2 - .02, *q[2:], z2 + .1, 'offwhite', .015, skip='z')
+    k.box(F, q[0] - .012, q[1] - .012, z2 - .03, q[2] + .012, q[3] + .012, z2 + .1, 'offwhite', .015, skip='')
     # 车位外侧的清水墙和柱
     q = h.R(x0, y0 + 3.4, x0 + .18, y1 - .6)
     k.box(F, q[0], q[1], -.1, q[2], q[3], z2, 'w_conc', skip='zZ')
@@ -509,6 +514,9 @@ def cube(k, **s):
     for i in range(7):                                       # 木格栅
         t = h.uu(L, 2.75 + i * .13, .05)
         k.box(W, t, .05, .1, t + .05, z2 - .06, .19, 'wm', skip='yY')
+    for v in (.42, z2 - .5):                                 # 格栅后面的横档，连到墙上
+        t = h.uu(L, 2.72, .89)
+        k.box(W, t, v, 0, t + .89, v + .06, .1, 'wm', skip='zZ')
     h.win(a, 'f', 4.1, .75, 2.6, 1.6, 'pw_big', 'bronze', 'case', mull=(3, 1))
     # 二层正面：画框大窗、三条竖缝窗
     W, L = h.wf(u, 'f')
@@ -749,7 +757,7 @@ def narrow(k, **s):
         G = Fr(W.p(u0, 0, 0 if sg > 0 else -kk), tuple(-c * sg for c in W.z), W.y, tuple(c * sg for c in W.x))
         k.rect(G.o, G.x, G.y, kk, 2.3, w1, a=.85)
         k.box(W, u0 - (.0 if sg > 0 else .06), 0, -kk, u0 + (.06 if sg > 0 else 0.), 2.3, -kk + .05, 'alu', skip='yYz')
-    k.rect(W.p(t, 2.3, 0), W.x, tuple(-c for c in W.z), gw, kk, 'offwhite', a=.7)
+    k.rect(W.p(t, 2.3, -kk), W.x, W.z, gw, kk, 'offwhite', a=.7)
     k.box(W, t, 2.12, -kk, t + gw, 2.3, -kk + .16, 'alu', .01, skip='zY')
     k.box(W, t + gw / 2 - .12, .5, -kk, t + gw / 2 + .12, .55, -kk + .03, 'steel', skip='z')
     # 门
@@ -771,7 +779,7 @@ def narrow(k, **s):
     # 三层露台
     W, L = h.wf(c, 'f')
     q = h.R(x0, y0, x1, y0 + st)
-    k.box(F, q[0], q[1], z2 - .1, q[2], q[3] + .02, z2 + .02, 'offwhite', skip='zY', top='g_conc')
+    k.box(F, q[0] - .008, q[1] - .008, z2 - .1, q[2] + .008, q[3] + .02, z2 + .02, 'offwhite', skip='Y', top='g_conc')
     P = [F.p(q[0] + .06, q[3], z2 + .02), F.p(q[0] + .06, q[1] + .06, z2 + .02), F.p(q[2] - .06, q[1] + .06, z2 + .02), F.p(q[2] - .06, q[3], z2 + .02)]
     k.rail(P, 1.1, s.get('railt', 'white'), s.get('rails', 'panel'), far=False)
     k.box(F, q[0], q[1], z2, q[2], q[1] + .1, z2 + 1.1, 'skyl' if s.get('rails', 'panel') == 'panel' else 'white', sink=k.far, skip='z')
@@ -910,7 +918,7 @@ def hiraya(k, **s):
     a = h.body(x0, y0, x1, y1, 0, 1.15, w2, base=.38)
     b = h.body(x0, y0, x1, y1, 1.15, ze, w, col=False, solid=False)
     k.cprism(F, rc(*a.r), 1., ze)
-    h.band(a, 1.1, .09, .03, tr)
+    h.band(a, 1.1, .09, .022, tr)
     h.corners(b, tr)
     if s.get('hip', 0):
         zr = k.hip(F, *h.R(x0, y0, x1, y1), ze, .5, roof, .85, tr, 'wl', 'bronze', 0., (0, 3), 1.5, 'w_shikkui')
@@ -940,7 +948,7 @@ def hiraya(k, **s):
     W, L = h.wf(b, 'f')
     sp = (B - A - .24) / (m - 1)                             # 竹帘挂在两根檐柱之间、柱子里侧
     q, qw = A + .12 + sp * (1 if not h.m else m - 3) + .08 - a.r[0], sp - .16
-    for sg, zz in ((1, 0), (-1, .01)):
+    for sg, zz in ((1, .01), (-1, 0)):
         P = [W.p(q, 1.2, .74 + zz), W.p(q + qw, 1.2, .74 + zz), W.p(q + qw, 2.4, .78 + zz), W.p(q, 2.4, .78 + zz)]
         k.quad(*(P if sg > 0 else [P[1], P[0], P[3], P[2]]), 'sudare', g=(.3, .3, 0, 0))
     k.box(F, h.X((e0 + e1) / 2) - .55, y0 - 1.62, -.05, h.X((e0 + e1) / 2) + .55, y0 - 1.15, .19, 'conc', .04, skip='z')
@@ -1012,7 +1020,7 @@ def nisetai(k, **s):
     st = s.get('stair', 'steel')
     for i in range(n - 1):                                   # 从 y 大的一头起步，往街面方向上
         q = h.R(X, ye - (i + 1) * ty, X + sw, ye - i * ty + .03)
-        k.box(F, q[0] + .02, q[1], (i + 1) * rise - .04, q[2] - .02, q[3], (i + 1) * rise, st, skip='zxX')
+        k.box(F, q[0] + .02, q[1], (i + 1) * rise - .04, q[2] - .02, q[3], (i + 1) * rise, st, skip='xX')
     for e in (0., sw):
         p, q = h.P(X + e, ye + .1, -.02), h.P(X + e, ys, 3.08 - .06)
         k.beam(p, q, .05, .24, st, .008)

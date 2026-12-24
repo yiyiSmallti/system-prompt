@@ -73,11 +73,11 @@ def toon(name, d, texdir, night=False, white=False, haze=True):
     kind = d['kind']
     attr = n('ShaderNodeVertexColor', layer_name='Col')
     rgb = n('ShaderNodeSeparateColor', attr.outputs[0])
-    R = n.math('POWER', rgb.outputs[0], 1 / 2.2)
+    R = n.math('POWER', rgb.outputs[0], (1. if white else 1 / 2.2))      # 白模把遮蔽加深，看得清结构
     B = n.math('POWER', rgb.outputs[2], 1 / 2.2)
     col, sh = lin(d['color']), lin(d['shade'])
     if white:
-        col, sh = lin('#F4F2F0'), lin('#B9B6D2')
+        col, sh = (lin('#CFCBCA'), lin('#8784A8')) if kind == 'ground' else (lin('#DEDDE2'), lin('#9391B4')) if name.startswith('pv_') else (lin('#F5F2EE'), lin('#9A97BC'))
     if night:
         col = tuple(a * b for a, b in zip(col, NIGHT + (1.,)))
         sh = tuple(a * b * .66 for a, b in zip(sh, NIGHT + (1.,)))
@@ -97,7 +97,7 @@ def toon(name, d, texdir, night=False, white=False, haze=True):
         o = n.mix('MULTIPLY', 1., c, tex) if tex is not None else c
         return n.mix('MULTIPLY', 1., o, Rc)
     lit, shd = full(col), full(sh)
-    flag = 1. if kind != 'cutout' or name == 'pv_clip' else 4. if name.startswith('pv_') else 2.
+    flag = 5. if name.startswith('pv_sea') else 1. if kind != 'cutout' or name == 'pv_clip' else 4. if name.startswith('pv_') else 2.
     if night and kind in ('window', 'sign', 'lamp'):
         flag = 3.
         if kind == 'window':
@@ -271,7 +271,7 @@ class Pv(Kit):
 
 PAL = dict(bark=('#8C6A5C', '#5E4A62'), pk1=('#FAD9E3', '#D9A9CC'), pk2=('#F6C4D4', '#CE97BF'), gr1=('#9BCF6E', '#5F9A78'), gr2=('#7DBB62', '#4F8872'), pine=('#5F9E6C', '#3F6E6C'), gk=('#BFDB6B', '#7FA66E'),
            wh=('#F7F6F2', '#BDBAD8'), gy=('#C9CEDA', '#8F8FB5'), dg=('#6B7088', '#4A4B6E'), bl=('#6EA6E2', '#5272B5'), rd=('#E0695F', '#A4506F'), yl=('#F7CF5E', '#C49A72'), wd=('#C69A6B', '#8E6A74'), cr=('#F4E8CF', '#BFB0CC'), gn=('#5FBF86', '#3F8579'),
-           sk=('#CDE8F7', '#93AED8'), bk=('#4B4F68', '#363857'), lp=('#FFF1C9', '#EBD8CF'), tr=('#D98A66', '#A06078'), sea=('#7FC3E8', '#6FA9DA'), rf=('#5F77A3', '#46557F'), wf=('#F2ECE0', '#BDB2CF'), rl=('#B9BDCC', '#8285AC'))
+           sk=('#CDE8F7', '#93AED8'), bk=('#4B4F68', '#363857'), lp=('#FFF1C9', '#EBD8CF'), tr=('#D98A66', '#A06078'), sea=('#4FA9E0', '#4394D2'), sea2=('#7CCBEA', '#6DB4DC'), rf=('#5F77A3', '#46557F'), wf=('#F2ECE0', '#BDB2CF'), rl=('#B9BDCC', '#8285AC'))
 
 
 def tree(k, H, R, bark, cards, seed, trunk=.2, lay=3):
@@ -437,7 +437,11 @@ def standins(texdir):
     k = new('planter')
     k.box(F, -.6, -.225, 0, .6, .225, .36, 'cr', .03)
     for i in range(11):
-        k.ball(F.at(-.5 + i * .1, .08 * (-1) ** i, .42), .12, 7, 4, ('pk2', 'gr1', 'yl', 'gr2', 'wh')[i % 5], .9)
+        k.ball(F.at(-.5 + i * .1, .06 * (-1) ** i, .36), .13, 7, 4, 'gr1' if i % 2 else 'gr2', .8, 0.)
+    r = random.Random(9)
+    for i in range(34):
+        k.ball(F.at(-.52 + i * .0315, r.uniform(-.17, .17), .44 + r.uniform(0, .07)), r.uniform(.034, .052), 6, 3, ('pk2', 'yl', 'wh', 'pk1', 'rd')[i % 5], .7)
+    k.box(F, -.62, -.245, .3, .62, .245, .37, 'cr', .02, skip='')
     k = new('pots')
     for i, (x, y, r) in enumerate(((-.3, 0, .13), (0, .08, .15), (.3, -.03, .12), (-.12, -.16, .09))):
         k.lathe(F.at(x, y, 0), [(r * .7, 0), (r, r * 1.6), (0, r * 1.5)], 9, ('tr', 'wh', 'tr', 'bl')[i])
@@ -514,12 +518,18 @@ def standins(texdir):
                 Q = Fr(G.p(0, 0, s * (w - .05)), G.x if s > 0 else tuple(-q for q in G.x), G.y, tuple(q * s for q in G.z))
                 k.flat(Q, gl if s > 0 else [(-x, y) for x, y in gl[::-1]], 'bk', 0.)
             a0, a1 = G.p(-l + hood + .03, b + .05, 0), G.p(-l + hood + .57, H - .08, 0)
-            k.quad((w - .16, a0[1] - .02, a0[2]), (-w + .16, a0[1] - .02, a0[2]), (-w + .2, a1[1] - .02, a1[2]), (w - .2, a1[1] - .02, a1[2]), 'bk')
+            k.quad((-w + .16, a0[1] - .02, a0[2]), (w - .16, a0[1] - .02, a0[2]), (w - .2, a1[1] - .02, a1[2]), (-w + .2, a1[1] - .02, a1[2]), 'bk')
             a0, a1 = G.p(l - tail - .02, b + .06, 0), G.p(l - tail - .2, H - .1, 0)
-            k.quad((-w + .16, a0[1] + .02, a0[2]), (w - .16, a0[1] + .02, a0[2]), (w - .2, a1[1] + .02, a1[2]), (-w + .2, a1[1] + .02, a1[2]), 'bk')
+            k.quad((w - .16, a0[1] + .02, a0[2]), (-w + .16, a0[1] + .02, a0[2]), (-w + .2, a1[1] + .02, a1[2]), (w - .2, a1[1] + .02, a1[2]), 'bk')
+            for s in (-1, 1):
+                e = s * (w + .004)
+                for y in (-l + hood + .35, -l + hood + .35 + (L - hood - tail) * .42):           # 门缝和把手
+                    k.box(F, min(e, s * w), y, .36, max(e, s * w), y + .015, b + .02, 'bk')
+                    k.box(F, min(e, s * (w + .02)), y + .12, .7, max(e, s * (w + .02)), y + .26, .73, 'gy')
+                k.box(F, min(s * (w - .06), s * (w + .16)), -l + hood + .3, b + .06, max(s * (w - .06), s * (w + .16)), -l + hood + .38, b + .2, c, .02)
         else:
             k.box(F, -w + .03, -l + .02, b, w - .03, -l + 1.5, H, c, .08)
-            k.quad((w - .16, -l, b + .1), (-w + .16, -l, b + .1), (-w + .2, -l, H - .15), (w - .2, -l, H - .15), 'bk')
+            k.quad((-w + .16, -l - .004, b + .1), (w - .16, -l - .004, b + .1), (w - .2, -l - .004, H - .15), (-w + .2, -l - .004, H - .15), 'bk')
             k.box(F, -w, -l + 1.6, b, w, l, b + .35, 'bl')
         for x in (-w - .005, w - .175):
             for y in (-l + .72, l - .72):
@@ -530,7 +540,9 @@ def standins(texdir):
         for x in (-w + .12, w - .38):
             k.box(F, x, -l - .015, .55, x + .26, -l + .02, .7, 'lp', .01)
             k.box(F, x, l - .02, .55, x + .26, l + .015, .7, 'rd', .01)
-        k.box(F, -.2, -l - .02, .36, .2, -l, .48, 'wh')
+        k.box(F, -.2, -l - .055, .36, .2, -l, .48, 'wh')
+        for y0, y1 in ((-l - .05, -l + .12), (l - .12, l + .05)):
+            k.box(F, -w + .02, y0, .27, w - .02, y1, .46, 'gy', .03)
     k = new('cat')                                            # 动物别人做，这里只看比例
     k.ball(F.at(0, .05, .13), .12, 9, 6, 'cr', 1.25)
     k.ball(F.at(0, -.05, .32), .085, 9, 6, 'cr')
@@ -684,7 +696,7 @@ def camera(pos, look, lens=24.):
 LAMPS = []                                                   # 夜里的点光：(位置, 半径)
 
 
-def render(path, w=1280, h=720, samples=9, night=False, white=False):
+def render(path, w=1280, h=720, samples=9, night=False, white=False, haze=1.):
     """samples 取 1、4、9、16：每像素 n×n 个采样点，各自定亮暗后再平均。"""
     import OpenEXR
     ss = max(1, round(math.sqrt(samples)))
@@ -703,7 +715,7 @@ def render(path, w=1280, h=720, samples=9, night=False, white=False):
             a = vl.aovs.add()
             a.name, a.type = t, k
     vl.use_pass_diffuse_direct = vl.use_pass_z = True
-    vl.use_pass_position = vl.use_pass_normal = night
+    vl.use_pass_position = vl.use_pass_normal = night or white
     f = r.image_settings
     f.media_type = 'MULTI_LAYER_IMAGE'
     f.file_format, f.color_depth, f.exr_codec = 'OPEN_EXR_MULTILAYER', '32', 'NONE'
@@ -740,15 +752,25 @@ def render(path, w=1280, h=720, samples=9, night=False, white=False):
                 continue
             L = np.sqrt(q[m])
             nl = np.clip((d[m] * Nn[m]).sum(-1) / np.maximum(L, 1e-4) * .8 + .2, 0, 1)
-            E[m] += nl * (1 - L / rng) ** 1.3 * 1.5
+            E[m] += nl * (1 - L / rng) ** 1.3 * 2.7
         st = np.ceil(np.clip(E, 0, 1) * 4 - .15) / 4
         warm = lit / np.array(NIGHT, np.float32) * np.array((1., .85, .64), np.float32)
         warm = np.where(on[..., None], warm, shd / .66 / np.array(NIGHT, np.float32) * np.array((1., .85, .64), np.float32))
         out = out + (np.minimum(warm, 1) - out) * (np.clip(st, 0, 1) * .78)[..., None]
+    if white:                                                 # 白模按法线和深度的断口勾线，结构看得清
+        z, Nn = np.minimum(get('Depth', 'Z')[..., 0], 1e4), get('Normal', 'XYZ')
+        e = np.zeros(z.shape, bool)
+        for ax in (0, 1):
+            a, b = np.roll(z, 1, ax), np.roll(z, -1, ax)
+            e |= np.abs(a + b - 2 * z) > z * .012 + .02
+            e |= (Nn * np.roll(Nn, 1, ax)).sum(-1) < .78
+        for _ in range(max(0, ss - 2)):
+            e |= np.roll(e, 1, 0) | np.roll(e, 1, 1)
+        out = out * np.where(e & (aux[..., 2] > .5), .52, 1.)[..., None]
     if not white:
         z = get('Depth', 'Z')[..., 0]
-        hz = (np.clip((z - 45.) / 520., 0, 1) ** .8 * .72)[..., None]
-        hz = np.where(aux[..., 1:2] == 3, hz * .3, hz)
+        hz = (np.clip((z - 45.) / 520., 0, 1) ** .8 * .72 * haze)[..., None]
+        hz = np.where(aux[..., 1:2] == 3, hz * .3, np.where(aux[..., 1:2] == 5, hz * .34, hz))              # 海面少蒙雾，远处仍是蓝的
         out = out + (np.array(lin(HAZE if not night else '#2E3866')[:3], np.float32) - out) * hz
     bg = get('Combined', 'RGB')
     out = np.where(aux[..., 2:3] > .5, out, np.clip(bg, 0, 1) ** (1 / 2.2))

@@ -11,11 +11,11 @@ def post4(k, x, y, z0, z1, s=.1, tex='white', b=.01, col=False, F=F0):
         k.cbox(F, x - s / 2, y - s / 2, z0 - .05, x + s / 2, y + s / 2, z1)
 
 
-def sign(k, W, u, v, tex, d=.05, frame='white', B=.99, scale=1.):
+def sign(k, W, u, v, tex, d=.05, frame='white', B=.99, scale=1., back=False):
     """挂在墙面架上的招牌：带边框的薄盒子，(u,v) 是左下角。"""
     r = k.R[tex]
     w, h = r['w'] * scale, r['h'] * scale
-    k.box(W, u - .04, v - .04, 0, u + w + .04, v + h + .04, d, frame, .01, skip='z')
+    k.box(W, u - .04, v - .04, 0, u + w + .04, v + h + .04, d, frame, .01, skip='' if back else 'z')
     k.quad(W.p(u, v, d + .004), W.p(u + w, v, d + .004), W.p(u + w, v + h, d + .004), W.p(u, v + h, d + .004), tex, B=B)
     return w, h
 
@@ -37,7 +37,7 @@ def polesign(k, x, y, z, front, tex, top=2.3, tex2=None, pole='lgray'):
         if t:
             w, h = k.R[t]['w'], k.R[t]['h']
             v -= h
-            sign(k, W.at(-w / 2, 0, 0), 0, v, t, .02, pole)
+            sign(k, W.at(-w / 2, 0, 0), 0, v, t, .02, pole, back=True)
             v -= .12
     k.cbox(F, -.05, -.05, 0, .05, .05, 2.)
 
@@ -129,7 +129,7 @@ def apartment(k):
                 k.lathe(G, [(.13, 0), (.13, .03), (.1, .06)], 10, 'white')
                 k.disc(G, .1, 10, 'M_lamp', .061)
                 if f and ((i + f) % 2 == 0) and i in (1, 2, 3, 4):
-                    k.lamp(W.p(U + 1.5, 2.3, 1.1), rng=5, kind='indoor')
+                    k.lamp(W.p(U + 1.5, 2.3, 1.1), rng=7, kind='indoor')
         k.wallgrid(W, LL, 2.9, 'w_cream', holes, 0., AZ[f])
         k.quad(W.p(0, 0, 0), W.p(LL, 0, 0), W.p(LL, 2.9, 0), W.p(0, 2.9, 0), 'w_cream', sink=k.far)
     # 走廊里各家的东西
@@ -156,7 +156,7 @@ def apartment(k):
         k.box(F, cor - .22, y0, z - .42, cor + (.0 if f < 4 else .2), y1, z + (.05 if f < 4 else .22), 'offwhite', .015, skip='')
         k.box(F, x1, y1 - .001, z - .2, cor - .2, y1 + .12, z + (.05 if f < 4 else .22), 'offwhite', skip='yX')
         if f < 4:
-            k.box(F, x1, y0 - .02, z - .2, cor, y0 + .02, z - .02, 'offwhite', skip='Z')
+            k.box(F, x1, y0 - .02, z - .206, cor, y0 + .02, z - .02, 'offwhite', skip='Z')
             k.cbox(F, x1, y0, z - .2, cor, y1 + .12, z)
         else:
             k.rect((x1, y0 - 5.8, z + .2), (1, 0, 0), (0, 1, 0), cor + .2 - x1, LL + 5.9, 'g_conc')
@@ -217,7 +217,7 @@ def apartment(k):
             k.rect((bx, y1, z - .2), (1, 0, 0), (0, -1, 0), x0 - bx, LL, 'w_white', a=.8)
             k.box(F, bx - .04, y0 - .02, z - .24, bx + .14, y1 + .02, z + .1, 'offwhite', .015)
             for y in (y0, y1):
-                k.box(F, bx + .1, y - .06 if y == y1 else y - .02, z - .2, x0, y + .02 if y == y1 else y + .06, z + .1, 'offwhite', skip='xX')
+                k.box(F, bx + .1, y - .06 if y == y1 else y - .02, z - .208, x0, y + .02 if y == y1 else y + .06, z + .1, 'offwhite', skip='xX')
             for i in range(5):
                 k.rail([(bx + .05, y0 + 6 * i + .06, z + .1), (bx + .05, y0 + 6 * i + 5.94, z + .1)], 1.0, 'sky', 'bars', .126, 1.96, .07)
             for y in (y0 + .02, y1 - .02):
@@ -317,8 +317,8 @@ def apartment(k):
         z, zm, z2 = AZ[f], AZ[f] + 1.45, AZ[f + 1]
         flight(k, 19.55, 21.5, 12.2, 9.6, z, zm)
         flight(k, 21.7, 23.6, 9.6, 12.2, zm, z2)
-        k.box(F, tx0, ty0, zm - .2, tx1, 9.6, zm, 'offwhite', .012, top='g_conc')
-        k.box(F, tx0, 12.2, z2 - .2, tx1, ty1, z2, 'offwhite', .012, skip='Y', top='g_conc')
+        k.box(F, tx0 + .008, ty0 + .008, zm - .2, tx1 - .008, 9.594, zm, 'offwhite', .012, top='g_conc')
+        k.box(F, tx0 + .008, 12.206, z2 - .212, tx1 - .008, ty1, z2, 'offwhite', .012, skip='Y', top='g_conc')
         k.cbox(F, tx0, ty0, zm - .2, tx1, 9.6, zm)
         k.cbox(F, tx0, 12.2, z2 - .2, tx1, ty1, z2)
         # 栏杆
@@ -377,6 +377,11 @@ def apartment(k):
     k.quad(G2.p(0, Z0, 0), G2.p(2.08, Z0, 0), G2.p(2.08, 2.45, 0), G2.p(0, 2.45, 0), 'cream')
     G3 = F.wall(20.96, ty0 + .05, tx1, ty0 + .05, 0)[0]
     k.quad(G3.p(0, Z0, 0), G3.p(tx1 - 20.96, Z0, 0), G3.p(tx1 - 20.96, 1.54, 0), G3.p(0, 1.54, 0), 'cream')
+    k.box(G3, 0, 0, 0, tx1 - 20.96, .5, .045, 'w_tile_gray', skip='z', top='conc')
+    for u in (.42, 1.62):
+        k.box(G3, u, .78, 0, u + .66, 1.22, .03, 'offwhite', .008, skip='z', front=('Z', 'louver'))
+    for i, (u, c, t) in enumerate(((.3, 'fpink', 'terra'), (.72, 'fyellow', 'white'), (1.26, 'tuft', 'terra'), (1.9, 'fwhite', 'mint'), (2.34, 'fpink', 'terra'))):
+        k.pot(G3.p(u, Z0, .24 + .05 * (i % 2)), .15 - .02 * (i % 2), .24, t, 'l_' + c, .46, 40 * i)
     G4 = F.wall(19.45, 11.5, 19.45, ty0 + .2, 0)[0]
     k.poly(G4, [(0, Z0), (3.4, Z0), (3.4, 1.52), (1.9, 1.52), (0, .45)], 'w_cream', 0, 0)
     k.cbox(F, tx0, ty0, -.1, tx1, 9.6, 1.6)
@@ -390,9 +395,40 @@ def apartment(k):
     k.rect((x0 + .2, 19.5, zc), (1, 0, 0), (0, -1, 0), x1 - x0 - .2, 5.8, 'w_white', a=.86)
     for a, b, t in (((x0 + .2, 19.5), (x1, 19.5), 'w_white'), ((x1, y0 + .2), (x0 + .2, y0 + .2), 'w_white'), ((x0 + .2, y0 + .2), (x0 + .2, 19.5), 'w_tile_brick')):
         W, L = F.wall(*a, *b, zf)
-        hs = [(1.4, .85, 3.4, 1.3)] if t == 'w_tile_brick' else ()
-        k.wallgrid(W, L, zc - zf, t, hs, 0, 0)
+        hs = [(1.2, .85, 3.4, 1.3, .11)] if t == 'w_tile_brick' else ()
+        if hs:
+            k.wallgrid(W, L, zc - zf, t, hs, 0, 0)
+        else:                                                 # 两面长墙：下半截红砖墙裙，木压条
+            k.wallgrid(W, L, .92, 'w_tile_brick')
+            k.wallgrid(W.at(0, .92, 0), L, zc - zf - .92, t)
+            k.box(W, 0, .89, 0, L, .95, .022, 'wm', .006, skip='z')
+        if hs:
+            Q = W.at(1.2, .85, -.11)
+            k.quad(Q.p(0, 0, 0), Q.p(3.4, 0, 0), Q.p(3.4, 1.3, 0), Q.p(0, 1.3, 0), 'pw_big', B=.5)
+            k.ring(Q, -.02, -.02, 3.44, 1.34, .06, 0., .04, 'alu', out=False)
+            for a in (3.4 / 3, 6.8 / 3):
+                k.box(Q, a - .025, .03, 0, a + .025, 1.27, .035, 'alu', skip='zyY')
+            k.box(W, 1.12, .81, -.1, 4.68, .852, .1, 'wl', .01)
         k.box(W, 0, 0, 0, L, .12, .02, 'dgray', skip='z')
+    W = F.wall(x1 - .3, 19.5, x1 - .3, y0 + .2, zf)[0]           # 门洞里侧
+    for u, v, w, hh in ((0, 0, .4, zc - zf), (5.6, 0, .2, zc - zf), (.4, 2.45, 5.2, zc - zf - 2.45)):
+        k.rect(W.p(u, v, 0), W.x, W.y, w, hh, 'w_white')
+    W, L = F.wall(x1, y0 + .2, x0 + .2, y0 + .2, zf)          # 南墙：镶框的全景图、琴课和读书会海报、挂钟、伞架
+    w, h = k.R['pr_pano']['w'] * 1.5, k.R['pr_pano']['h'] * 1.5
+    k.box(W, 1.0, 1.22, 0, 1.0 + w + .12, 1.22 + h + .12, .04, 'wm', .01, skip='z')
+    k.quad(W.p(1.06, 1.28, .043), W.p(1.06 + w, 1.28, .043), W.p(1.06 + w, 1.28 + h, .043), W.p(1.06, 1.28 + h, .043), 'pr_pano')
+    for u, n in ((4.15, 'nt_piano'), (4.62, 'nt_kid')):
+        k.box(W, u - .02, 1.26, 0, u + .37, 1.75, .015, 'offwhite', skip='z')
+        k.quad(W.p(u + .01, 1.28, .018), W.p(u + .34, 1.28, .018), W.p(u + .34, 1.724, .018), W.p(u + .01, 1.724, .018), n)
+    C = W.at(5.75, 1.92, 0)
+    k.lathe(C, [(.17, 0), (.17, .04), (.15, .045), (0, .045)], 18, 'white', texs=['wm', 'wm', 'white'])
+    k.beam(C.p(0, 0, .05), C.p(.06, .07, .05), .012, .006, 'dark')
+    k.beam(C.p(0, 0, .05), C.p(-.02, .115, .05), .009, .006, 'dark')
+    k.box(W, 5.35, 0, .04, 6.15, .06, .3, 'dgray', .01, skip='z')
+    for z in (.05, .29):
+        k.tube([W.p(5.37, .04, z), W.p(5.37, .56, z), W.p(6.13, .56, z), W.p(6.13, .04, z)], .012, 5, 'steel', caps=False)
+    for u, c in ((5.5, 'sky'), (5.72, 'red'), (6.0, 'tgreen')):
+        k.umbrella(W.p(u, .06, .17), c, (.04, .03, 1.))
     k.cbox(F, x0, y0, -.1, x1, y0 + .2, zc)
     k.cbox(F, x0, y0, -.1, x0 + .2, 19.5, zc)
     k.cbox(F, x0, 19.5, -.1, x1, y1, H)
@@ -553,7 +589,7 @@ def park(k):
     for x in (.15, 1.55):
         k.box(G, x - .06, -.05, -.05, x + .06, .05, 1.75, 'wm', .012, skip='z')
     W = Fr(G.p(.1, -.055, 0), G.x, G.z, tuple(-c for c in G.y))
-    sign(k, W, 0, .85, 'pr_park', .04, 'wd')
+    sign(k, W, 0, .85, 'pr_park', .04, 'wd', back=True)
     k.box(G, -.05, -.14, 1.72, 1.75, .14, 1.8, 'wd', .015)
     k.cbox(F, 49.4, 5.1, 0, 51.1, 5.3, 1.8)
     for x in (53.7, 55.3):
@@ -616,7 +652,7 @@ def park(k):
         o = G.p(x, 0, 2.3)
         k.begin(nm, o)
         for s in (-.22, .22):
-            k.tube([G.p(x + s, 0, 2.3), G.p(x + s, 0, .52)], .011, 5, 'steel')
+            k.tube([G.p(x + s, 0, 2.3), G.p(x + s, 0, .49)], .011, 5, 'steel')
             k.box(G, x + s - .025, -.025, 2.27, x + s + .025, .025, 2.36, 'steel')
         k.box(G, x - .27, -.11, .47, x + .27, .11, .51, 'red' if i else 'sky', .012)
         k.end()
@@ -639,7 +675,7 @@ def park(k):
     for nm, x, y, yaw, body in (('w', 56.8, 12.2, 20, 'sky'), ('c', 58.9, 11., -25, 'lemon')):
         G = F.at(x, y, Z0, yaw)
         k.cyl(G, .2, 0, .05, 10, 'steel')
-        k.tube([G.p(.09 * math.cos(t * 1.3), .09 * math.sin(t * 1.3), .05 + t * .017) for t in range(20)], .018, 5, 'steel')
+        k.tube([G.p(.09 * math.cos(t * 1.5), .09 * math.sin(t * 1.5), .05 + t * .0202) for t in range(17)], .018, 4, 'steel')
         B = G.at(0, 0, .56)
         if nm == 'w':
             k.ball(Fr(B.o, B.x, B.d(0, 1.75, 0), B.z), .26, 12, 8, body, .9)
@@ -655,6 +691,7 @@ def park(k):
                 eye(k, B, (s * .075, -.525, .235), .034)
             k.tube([B.p(0, .34, .1), B.p(.08, .5, .3), B.p(.02, .52, .46)], [.04, .035, .025], 6, body)
         k.tube([B.p(-.24, -.1, .32), B.p(.24, -.1, .32)], .018, 6, 'red')
+        k.tube([B.p(0, -.1, .16), B.p(0, -.1, .32)], .022, 5, 'red', caps=False)
         k.box(B, -.13, .02, .2, .13, .26, .25, 'red', .015)
         k.cbox(G, -.25, -.5, 0, .25, .55, 1.)
     # 藤架：紫藤垂下来，下面两条长椅
@@ -700,7 +737,40 @@ def park(k):
         k.decal(F, x, y, 2., 2., 'l_petals', Z0 + .014, 80 * h01(y))
     P = [(41. + 1.4 * i, 43.6 + .8 * h01(i), Z0) for i in range(8)] + [(71.4, 12. + 3.1 * i, Z0) for i in range(10)] + [(58. + 1.7 * i, 44.4, Z0) for i in range(8)]
     k.tufts(P, 'l_tuft', .5, 3)
-    k.ball(F.at(47.2, 12.6, Z0 + .13), .13, 10, 7, 'ball')
+    k.ball(F.at(45.1, 14.3, Z0 + .13), .13, 10, 7, 'ball')
+    G = F.at(48.6, 12.6, Z0, 24)                              # 跷跷板
+    for y in (-.2, .2):
+        k.tube([G.p(-.3, y, -.03), G.p(0, y, .5), G.p(.3, y, -.03)], .035, 6, 'mint', caps=False)
+    k.tube([G.p(0, -.26, .5), G.p(0, .26, .5)], .04, 8, 'steel')
+    B = G.at(0, 0, .56).roll(-10)
+    k.box(B, -1.55, -.13, -.03, 1.55, .13, .03, 'orange', .012)
+    for s in (-1, 1):
+        k.box(B, s * 1.32 - .16, -.17, .03, s * 1.32 + .16, .17, .065, 'red' if s > 0 else 'sky', .012, skip='z')
+        k.tube([B.p(s * 1.02, -.1, .02), B.p(s * 1.02, -.1, .3), B.p(s * 1.02, .1, .3), B.p(s * 1.02, .1, .02)], .018, 6, 'steel', caps=False)
+        k.tube([G.p(s * 1.38, .16 * math.cos(t * .785), .16 * math.sin(t * .785)) for t in range(5)], .06, 6, 'dgray')
+    k.cbox(G, -1.6, -.2, 0, 1.6, .2, .9)
+    ring = [(56. + 3. * math.cos(TAU * i / 30), 20.7 + 3. * math.sin(TAU * i / 30), Z0) for i in range(31)]   # 石灰粉画的躲避球圈和跳房子
+    for i, (a, b) in enumerate(zip(ring, ring[1:])):
+        if i % 11 != 7:
+            strip(k, a, b, .07, 'g_white', .013)
+    k.decal(F, 54.3, 12.9, 1.1, 2.6, 'l_chalk', Z0 + .013, 62)
+    for i, (x, y, c) in enumerate(((61.6, 10.5, 'sky'), (62.9, 11.0, 'yellow'), (64.1, 11.8, 'red'))):      # 半埋的彩色轮胎
+        G = F.at(x, y, Z0, 24 + 8 * i)
+        k.tube([G.p(0, .36 * math.cos(TAU * t / 16), .06 + .36 * math.sin(TAU * t / 16)) for t in range(-1, 10)], .125, 8, c, caps=False)
+        k.cbox(G, -.13, -.48, 0, .13, .48, .55)
+    Q = [(43., 8.2), (62.5, 8.2), (66.5, 11.5), (66.8, 21.), (63., 25.6), (45., 25.6), (41.6, 22.5), (41.6, 10.)]          # 土地边上的草
+    P = []
+    for i in range(8):
+        a, b = Q[i], Q[(i + 1) % 8]
+        n = round(math.dist(a, b) / 1.05)
+        for j in range(n):
+            q = h01('rim', i, j)
+            x, y = a[0] + (b[0] - a[0]) * (j + q * .8) / n, a[1] + (b[1] - a[1]) * (j + q * .8) / n
+            if q > .16 and not (52.9 < x < 57.1 and y < 8.5) and not (53.2 < x < 56. and y > 25.3):
+                P.append((x + .5 * (q - .4), y + .5 * (h01(i, j, 'r') - .5), Z0))
+    k.tufts(P, 'l_tuft', .42, 17)
+    for x, y in ((46.2, 7.4), (50.4, 24.2), (67.6, 12.6), (64.6, 24.4), (42.6, 12.4), (58.2, 9.2), (55.4, 5.6), (54.8, 35.2), (45.6, 30.2)):
+        k.decal(F, x, y, 2., 2., 'l_petals', Z0 + .015, 65 * h01(x, y))
 
 
 # ================================================================ 泡泡自助洗衣
@@ -732,6 +802,9 @@ def laundry(k):
     W, L = F.wall(x0, y0, x1, y0, 0)
     dg = (3.9, 1.8)                                          # 门洞
     k.wallgrid(W, L, zt, 'w_white', [(.25, .45, 3.4, 2.1, .1), (dg[0], 0., dg[1], 2.4, .1), (5.95, .45, 3.7, 2.1, .1)], 0, 0)
+    Wi, Li = F.wall(ix1, y0 + .1, ix0, y0 + .1, 0)
+    o = x0 + L - ix1
+    k.wallgrid(Wi, Li, zc, 'w_white', [(L - o - u - w, v, w, hh) for u, v, w, hh in ((.25, .45, 3.4, 2.1), (dg[0], 0., dg[1], 2.4), (5.95, .45, 3.7, 2.1))], 0, 0)
     k.quad(W.p(0, 0, 0), W.p(L, 0, 0), W.p(L, zt, 0), W.p(0, zt, 0), 'w_white', sink=k.far)
     k.quad(W.p(.3, .45, .02), W.p(9.6, .45, .02), W.p(9.6, 2.5, .02), W.p(.3, 2.5, .02), 'pw_big', B=.95, sink=k.far)
     for u, w, n in ((.25, 3.4, 3), (5.95, 3.7, 3)):
@@ -747,7 +820,7 @@ def laundry(k):
             q = h01('bub', u, i)
             k.disc(W.at(u + .4 + i * (w - .8) / 4, .75 + q * .5, -.045), .1 + .07 * q, 12, ('skyl', 'white', 'sky')[i % 3])
     k.ring(W, dg[0] - .04, -.02, dg[1] + .08, 2.46, .07, -.1, .04, 'sky')
-    k.box(W, dg[0] - .6, 2.4, -.1, dg[0] + dg[1] + .6, 2.52, .02, 'alu', skip='')
+    k.box(W, dg[0] - .6, 2.392, -.12, dg[0] + dg[1] + .6, 2.52, .02, 'alu', skip='')
     # 两扇感应门，各带一个碰撞体
     for i, sg in enumerate((-1, 1)):
         nm = 'A_laundry_door_%d' % (i + 1)
@@ -757,7 +830,7 @@ def laundry(k):
         k.begin(nm, o)
         k.ring(W.at(0, 0, -.16), a, .03, w, 2.33, .05, -.02, .02, 'alu', nw=-.02)
         R_ = Fr(W.p(2 * a + w, 0, -.16), tuple(-c for c in W.x), W.y, tuple(-c for c in W.z))
-        k.ring(R_, a, .03, w, 2.33, .05, -.02, .02, 'alu', nw=-.02)
+        k.ring(R_, a, .03, w, 2.33, .05, -.02, .02, 'alu', out=False, inner=False)
         k.quad(*(W.p(u, v, -.158) for u, v in ((a + .04, .07), (a + w - .04, .07), (a + w - .04, 2.32), (a + .04, 2.32))), 'glass')
         k.quad(*(W.p(u, v, -.162) for u, v in ((a + w - .04, .07), (a + .04, .07), (a + .04, 2.32), (a + w - .04, 2.32))), 'glass')
         k.disc(W.at(a + w / 2, 1.35, -.15), .09, 12, 'sky')
@@ -936,7 +1009,7 @@ def clinic(k):
     b = h.body(13.2, 2.6, 20.4, 11.2, 0, 3.4, 'w_blue', open='l', base=.35, bt='w_tile_gray')
     k.flatroof(F, rc(*a.r), 6.5, .45, 'w_white', 'white')
     k.flatroof(F, rc(*b.r), 3.4, .35, 'w_white', 'white')
-    h.band(a, 3.3, .16, .05, 'mint', .012)
+    h.band(a, 3.3, .145, .05, 'mint', .012)
     # 门厅：雨棚、坡道、自动门样式的双扇玻璃门
     W, L = h.wf(b, 'f')
     k.canopy(W, 1.6, 5.8, 2.75, 1.7, 'white', .22, 'offwhite')
@@ -944,7 +1017,7 @@ def clinic(k):
         k.cyl(Fr(W.p(u, 0, 1.45)), .07, 0, 2.75, 10, 'white', caps='')
         k.cbox(Fr(W.p(u, 0, 1.45)), -.08, -.08, 0, .08, .08, 2.7)
     b.holes['f'] += [(2.6, .1, 2.2, 2.3), (.4, .9, 1.4, 1.5), (5.4, .9, 1.4, 1.5)]
-    k.ring(W, 2.57, .07, 2.26, 2.36, .07, -.1, .04, 'mint')
+    k.ring(W, 2.57, .07, 2.26, 2.36, .07, -.1, .05, 'mint')
     for i in range(2):
         k.win(W, 2.66 + i * 1.05, .13, 1.03, 2.2, 'pd_plant' if i else 'pd_room', 'white', 'fix', sill=False, far=False)
         k.box(W, 3.55 + i * .22, .9, 0, 3.59 + i * .22, 1.5, .05, 'steel', skip='z')
@@ -991,10 +1064,14 @@ def clinic(k):
     G = F.at(h.X(9.), 7., 6.05)                                # 屋顶设备
     k.box(G, 0, 0, .15, 1.6, 1.1, 1.35, 'offwhite', .03)
     k.box(G, 2.2, 0, .15, 3.4, .9, 1.15, 'offwhite', .03)
+    for x, d in ((.12, 1.1), (1.36, 1.1), (2.3, .9), (3.18, .9)):             # 设备底下的垫梁
+        k.box(G, x, .05, 0, x + .12, d - .05, .15, 'conc', skip='zZ')
     k.tube([G.p(.4, 1.1, .5), G.p(.4, 1.8, .5), G.p(.4, 1.8, .02), G.p(2.6, 1.8, .06), G.p(2.6, .9, .06)], .05, 6, 'alu')
     k.antenna(G.p(3.2, 3., 0), 10)
     k.service.append((k.bracket(h.wf(a, 'f')[0].p(.4, 6.0, 0), h.wf(a, 'f')[0]), F.d(0, -1, 0)))
     h.finish()
+    W, L = F.wall(13.2, 3.42, 13.2, 2.6, 0)                    # 候诊厅比主楼往前凸出的那一段侧墙
+    k.wallgrid(W, L, 3.4, 'w_blue')
     # 门诊时间牌、花坛、停车位
     polesign(k, *F.p(13.9, 1.5, 0), 'N', 'pr_hours', 1.75)
     pt = k.paint
@@ -1131,7 +1208,7 @@ def observatory(k):
     k.cprism(F, rc(x0, y0, x1, y1), z2, ze + 2.)
     tw = 2.1
     t = h.body(cx - tw, y0 - 2.2, cx + tw, y0 + 2., 0, 9.6, w, base=.55, bt='s_brick', corner='white')
-    for q, z, o in ((a, 3.35, .07), (t, 3.35, .07), (b, 6.45, .1), (t, 6.45, .1), (t, 9.3, .12)):
+    for q, z, o in ((a, 3.35, .07), (t, 3.355, .075), (b, 6.45, .1), (t, 6.455, .105), (t, 9.3, .12)):
         h.band(q, z, .18, o, 'white', .02)
     for q, z in ((b, 6.63), (t, 9.48)):                      # 檐下齿饰
         for f in 'frbl':
@@ -1176,7 +1253,7 @@ def observatory(k):
         k.box(Wd, L / 2 - .1 + i * .15, .95, -.12, L / 2 - .06 + i * .15, 1.2, -.06, 'brass', skip='z')
     py = y0 - 2.2
     for i in range(3):
-        k.box(F, cx - 1.7 + i * .1, py - 1.7 + i * .3, -.05, cx + 1.7 - i * .1, py + .02, .18 * (i + 1), 'conc', .02, skip='zY', top='g_step')
+        k.box(F, cx - 1.7 + i * .1, py - 1.7 + i * .3, -.05, cx + 1.7 - i * .1, py + .02, .178 * (i + 1), 'conc', .02, skip='zY', top='g_step')
     k.cquad(F.p(cx - 1.7, py - 2., 0), F.p(cx + 1.7, py - 2., 0), F.p(cx + 1.7, py - 1.1, .55), F.p(cx - 1.7, py - 1.1, .55))
     k.cbox(F, cx - 1.7, py - 1.1, -.1, cx + 1.7, py, .55)
     for s in (-1, 1):
@@ -1391,8 +1468,8 @@ def garden(k):
     beds = [(21., -70.6, 25.4, -69.), (21., -67.8, 25.4, -66.2), (21., -65., 25.4, -63.4), (27.2, -70.6, 32., -69.), (27.2, -67.8, 32., -66.2), (27.2, -65., 32., -63.4), (37.4, -70.6, 43., -69.), (37.4, -67.8, 43., -66.2)]
     for i, r in enumerate(beds):
         x0, y0, x1, y1 = r
-        k.box(F, x0, y0, -.05, x1, y1, Z0 + .22, 'wl', .02, skip='zZ')
-        k.box(F, x0 + .06, y0 + .06, Z0, x1 - .06, y1 - .06, Z0 + .19, 'soil', skip='zxXyY', top='g_soil')
+        k.box(F, x0, y0, -.05, x1, y1, Z0 + .2, 'wl', .02, skip='z')
+        k.box(F, x0 + .07, y0 + .07, Z0 + .19, x1 - .07, y1 - .07, Z0 + .225, 'soil', skip='z', top='g_soil')
         n = int((x1 - x0 - .4) / .52)
         for a in range(n):
             for b in range(3):
@@ -1455,4 +1532,4 @@ def garden(k):
     k.prop('sakura_a', (46.6, -68.8, Z0), (1, 0))
     k.prop('crates', (33.4, -64.4, Z0), (-1, 0))
     k.gwall(F, 18.7, -72.4, 49.7, -72.4, 'wood', 1.2)
-    k.hedge(F, 35.6, -59.1, 43.4, -59.1, 0.)
+    k.hedge(F, 35.6, -59.1, 43.4, -59.1, Z0)

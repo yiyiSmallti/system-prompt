@@ -47,7 +47,7 @@ SPOTS = [
     ('cat_house', 'cat', '猫屋前的三花', 40.7, -27.4, None, 240),
     ('cat_tyre', 'cat', '轮胎边的黑猫', 32.3, -31.4, None, 60),
     ('cat_steps', 'cat', '花坛边的白猫', -12.2, 1.75, None, 180),
-    ('wifi', 'wifi', '公园的信标位', 50., 13.6, None, 180),
+    ('wifi', 'wifi', '公园的信标位', 56., 20.7, None, 180),
     ('item_pipe', 'item', '水泥管后面', 35.2, -22.4, None, 90),
     ('item_grove', 'item', '坡顶小树林', -62.4, 67.4, None, 200),
     ('item_garden', 'item', '工具棚旁边', 43.6, -60.9, None, 180),

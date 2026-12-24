@@ -98,7 +98,7 @@ class Parts(Kit):
             bw = w * .54
             x0 = u + w + .05 if bo > 0 else u - .05 - bw
             k.box(W, x0, v - .05, 0, x0 + bw, v + h + .06, .115, fr, .012, skip='z', front=('Z', 'shut_gray'))
-            for y in (v - .06, v + h + .03):
+            for y in (v - .066, v + h + .03):
                 a, b = (u - .03, x0) if bo > 0 else (x0 + bw, u + w + .03)
                 k.box(W, a, y, .03, b, y + .03, .095, fr, skip='zxX')
         if shut:
@@ -126,7 +126,7 @@ class Parts(Kit):
 
     # ---------------------------------------------------------------- 门、门灯
     def door(k, W, u, w=.92, h=2.15, tex='d_oak', fr='bronze', rec=.07, side=None, handle='bar', lamp=None, plate=None, far=True, mat=None):
-        k.ring(W, u - .05, -.02, w + .1, h + .07, .055, -rec - .02, .04, fr)
+        k.ring(W, u - .05, -.02, w + .1, h + .07, .055, -rec - .02, .049, fr)
         k.quad(W.p(u, .02, -rec), W.p(u + w, .02, -rec), W.p(u + w, h, -rec), W.p(u, h, -rec), tex, ao=.95)
         k.box(W, u - .06, -.05, -rec, u + w + .06, .015, .1, 'steel', .008, skip='z')
         hx = u + w * (.13 if handle != 'barR' else .87)
@@ -307,6 +307,8 @@ class Parts(Kit):
             if r:                                             # 洞口侧壁
                 A = ((u, v), (u + w, v), (u + w, v + h), (u, v + h))
                 for i in range(4):
+                    if i == 0 and v < .01:                    # 门洞落地，不要门槛面
+                        continue
                     j = (i + 1) % 4
                     p, q = A[j], A[i]
                     d = W.d(q[0] - p[0], q[1] - p[1], 0)
@@ -696,7 +698,7 @@ class Parts(Kit):
         k.box(S, 0, -.025, -.06, w, 0, th * .7, trim, skip='xXY')
         for a, s in ((0, -1), (w, 1)):
             k.box(S, min(a, a + s * .026), -.03, -.1, max(a, a + s * .026), L, th + .05, trim, skip='Y')
-        k.box(W, u0 - side, v + .04, 0, u1 + side, v + .16, .035, rs, skip='z')
+        k.box(W, u0 - side, v + .04, 0, u1 + side, v + .16, .043, rs, skip='z')
         if gut:
             k.beam(W.p(u0 - side, v - d * p + .01, d + .06), W.p(u1 + side, v - d * p + .01, d + .06), .1, .08, gut, .01)
         for u, z in posts:
@@ -793,10 +795,10 @@ class Parts(Kit):
             gg = [.25] + [min(1., -z * 1.2) for x, z in H]
             for i in range(n):
                 j = (i + 1) % n
-                f = (0, 1 + i, 1 + j) if sd < 0 else (0, 1 + j, 1 + i)
+                f = (0, 1 + i, 1 + j) if sd > 0 else (0, 1 + j, 1 + i)
                 k.hi.F.append((R['mat'], True, tuple(b + t for t in f), tuple(UVs[t] for t in f), 0., tuple(gg[t] for t in f), 1.18))
-        k.beam(G.p(-.16 * s, 0, .0), G.p(0, 0, .09), .012, .012, 'blue', skip='xX')
-        k.beam(G.p(.16 * s, 0, .0), G.p(0, 0, .09), .012, .012, 'blue', skip='xX')
+        k.beam(G.p(-.16 * s, 0, .0), G.p(0, 0, .104), .012, .012, 'blue', skip='xX')
+        k.beam(G.p(.16 * s, 0, .0), G.p(0, 0, .104), .012, .012, 'blue', skip='xX')
 
     def towel(k, P, ax, w, h, tex, wave=.03):
         """搭在竿上的毛巾/床单，两面。"""
@@ -805,8 +807,8 @@ class Parts(Kit):
         for sd in (1, -1):
             def fn(u, v, sd=sd):
                 hh = h if sd > 0 else h * .82
-                return G.p((u - .5) * w, -sd * (.018 + v * .02) + math.sin(u * 7 + v * 2) * wave * v, .02 - v * hh)
-            k.surf(fn, 3, 2, tex, True, lambda u, v: v * .8, flip=sd > 0, a=1.15)
+                return G.p((u - .5) * w, -sd * (.018 + v * .032) + math.sin(u * 7 + v * 2) * wave * v, .02 - v * hh)
+            k.surf(fn, 3, 2, tex, True, lambda u, v: v * .8, flip=sd < 0, a=1.15)
 
     def futon(k, W, u, v, w, tex, front=.85, back=.45, t=.06):
         """晒在栏杆上的被子。W 架里 (u..u+w) 段，v 是扶手顶高，栏杆面在 z=0。"""
@@ -880,20 +882,21 @@ class Parts(Kit):
             for z in (1.62, 1.35):
                 k.beam(F.p(x, -.24, z), F.p(x, .24, z), .03, .03, 'alu')
         k.clothes(F.p(-.12, -.18, 1.66), F.p(L + .12, -.18, 1.66), kinds, seed=seed)
-        k.tube([F.p(-.12, .18, 1.39), F.p(L + .12, .18, 1.39)], .016, 6, 'alu')
+        k.tube([F.p(-.12, .18, 1.38), F.p(L + .12, .18, 1.38)], .016, 6, 'alu')
 
     # ---------------------------------------------------------------- 院墙
-    def gwall(k, F, x0, y0, x1, y1, style='cb', h=1.3, col=True, far=True, end=(1, 1)):
-        """从 (x0,y0) 到 (x1,y1) 的院墙。"""
+    def gwall(k, F, x0, y0, x1, y1, style='cb', h=1.3, col=True, far=True, under=False):
+        """从 (x0,y0) 到 (x1,y1) 的院墙。under：立在坎上、会从下面看到的墙，压顶底面也要有。"""
         W, L = F.wall(x0, y0, x1, y1, 0)
         if L < .06:
             return
+        sk = '' if under else 'y'
         t = .07
         if col and style != 'none':
             k.cbox(W, 0, -.1, -.1, L, max(h, 1.25), .1)
         if style == 'cb':
             k.box(W, 0, -.1, -t, L, h, t, 's_cb', skip='yY')
-            k.box(W, -.015, h, -t - .025, L + .015, h + .05, t + .025, 'conc', .012, skip='y')
+            k.box(W, -.015, h, -t - .025, L + .015, h + .05, t + .025, 'conc', .012, skip=sk)
             n = int(L / 1.6)
             for i in range(n):
                 u = L * (i + .5) / n
@@ -916,11 +919,11 @@ class Parts(Kit):
             k.box(W, -.02, h, -.13, L + .02, h + .06, .13, 'offwhite', .015, skip='')
         elif style == 'stone':
             k.box(W, 0, -.1, -.13, L, h, .13, 's_rubble', skip='yY')
-            k.box(W, -.02, h, -.16, L + .02, h + .08, .16, 's_cap', .02, skip='y')
+            k.box(W, -.02, h, -.16, L + .02, h + .08, .16, 's_cap', .02, skip=sk)
         elif style in ('rail', 'slat', 'mesh'):
             b = .4
             k.box(W, 0, -.1, -t, L, b, t, 's_cb' if style != 'slat' else 'w_white', skip='yY')
-            k.box(W, -.01, b, -t - .015, L + .01, b + .04, t + .015, 'conc', .01, skip='y')
+            k.box(W, -.01, b, -t - .015, L + .01, b + .04, t + .015, 'conc', .01, skip=sk)
             if style == 'rail':
                 k.rail([W.p(.04, b + .04, 0), W.p(L - .04, b + .04, 0)], h - b - .04, 'white', 'bars', .14, 1.96, .07, far=False)
             elif style == 'mesh':
@@ -935,7 +938,7 @@ class Parts(Kit):
                     y = b + .1 + j * (h - b - .1) / m
                     k.box(W, .0, y, .03, L, y + .1, .055, 'bronze', skip='xX')
         elif style == 'wood':
-            k.box(W, 0, .06, -.02, L, h, .02, 'w_wood_l', skip='yY')
+            k.box(W, 0, .06, -.02, L, h, .02, 'w_wood_l', skip=sk + 'Y')
             n = max(1, round(L / 1.8))
             for i in range(n + 1):
                 u = min(L - .05, max(.05, L * i / n))
@@ -943,7 +946,7 @@ class Parts(Kit):
             k.box(W, -.02, h - .02, -.05, L + .02, h + .04, .05, 'wm')
         elif style == 'low':                                  # 种绿篱的矮台
             k.box(W, 0, -.1, -.16, L, .28, .16, 's_brick', skip='yY')
-            k.box(W, -.01, .28, -.18, L + .01, .34, .18, 'offwhite', .012, skip='y')
+            k.box(W, -.01, .28, -.18, L + .01, .34, .18, 'offwhite', .012, skip=sk)
         if far:
             tx = dict(cb='s_cb', plaster='white', brick='s_brick', stone='s_rubble', wood='wm', low='s_brick', slat='bronze', rail='s_cb', mesh='s_cb').get(style, 'conc')
             hh = h if style in ('cb', 'plaster', 'brick', 'stone', 'wood', 'slat') else .4

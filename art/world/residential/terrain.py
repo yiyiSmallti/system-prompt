@@ -428,3 +428,12 @@ def handrail(k, G, y, n, tex='steel', h=.86, col=False, z0=0.):
     k.tube(q, .015, 6, tex, caps=False)
     if col:
         k.crail(G.p(-.3, y, .1), G.p((n - 1) * t, y, n * r), 1.0, .08)
+
+
+def strip(k, a, b, w, tex, lift=.01):
+    """a→b（世界点，可以带坡）铺一条宽 w 的带子。"""
+    d = sub(b, a)
+    U = unit(d)
+    h = math.hypot(d[0], d[1])
+    V = (-d[1] / h, d[0] / h, 0.)
+    k.rect(add(add(a, V, -w / 2), cross(U, V), lift), U, V, math.sqrt(dot(d, d)), w, tex)
