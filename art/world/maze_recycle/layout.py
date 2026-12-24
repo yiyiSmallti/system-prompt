@@ -101,6 +101,10 @@ def mover_collider(cols):
     return np.array(V, float), np.array(F, int)
 
 # ───────────────────────── layout.json ─────────────────────────
+ARM = .95       # 扳开关时站在机器正面多远
+def stand(s):
+    """开关的站位：机器正面（yaw 朝向）一臂远。"""
+    a = math.radians(s['yaw']); x, y = s['at']; return round(x+ARM*math.sin(a), 2), round(y+ARM*math.cos(a), 2)
 def layout(sc):
     P, W = PL.walk(); names = list(P); ix = {n: i for i, n in enumerate(names)}; edges = [[ix[a], ix[b], w] for a, b, w, _, _ in W]; gated = [dict(edge=[ix[a], ix[b]], needs=g, state=1 if v is None else v) for a, b, _, g, v in W if g]
     mv = []
@@ -111,7 +115,8 @@ def layout(sc):
         d = dict(object=n, kind=m['kind'], axis=[round(float(q), 5)+0.0 for q in u], amount=round(float(amt), 3), seconds=m['sec'], on=m['on'])
         if n in sc.col: d['collider'] = 'C_'+n
         d.update({k: v for k, v in m['ex'].items()}); mv.append(d)
-    sw = [dict(id=s['id'], kind=s['kind'], name=s['name'], pos=U(*s['at'], PL.N[s['node']][2]), yaw=s['yaw'], opens=s['opens']+([s['arm']] if s.get('arm') else []), mode=s['mode'], **(dict(keepOpen=s['sticky']) if s.get('sticky') else {})) for s in PL.SWITCH]
+    # pos 是玩家站的地方，model 是机器在的地方
+    sw = [dict(id=s['id'], kind=s['kind'], name=s['name'], pos=U(*stand(s), PL.N[s['node']][2]), model=U(*s['at'], PL.N[s['node']][2]), yaw=s['yaw'], opens=s['opens']+([s['arm']] if s.get('arm') else []), mode=s['mode'], **(dict(keepOpen=s['sticky']) if s.get('sticky') else {})) for s in PL.SWITCH]
     return {'key': PL.KEY, 'version': 1,
      'spawns': [dict(id='entry', pos=[0, 0, 2], yaw=0)]+[dict(id='sp_'+b[0], pos=U(PL.N[b[1]][0], PL.N[b[1]][1], PL.N[b[1]][2]), yaw=0) for b in PL.BEACONS],
      'doors': [dict(id='exit_station_zero', name='返回第零基站', pos=[0, 0, 0.6], yaw=180, width=4.4)],
