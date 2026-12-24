@@ -312,7 +312,7 @@ def item(args):
     r['icon'] = dict(size=list(ic.size), mode=ic.mode, fill=round(max(bw, bh) / 512, 3))
     need(ic.size == (512, 512) and ic.mode == 'RGBA', '图标规格')
     need(max(A[0].max(), A[-1].max(), A[:, 0].max(), A[:, -1].max()) <= 40, '图标碰到边')
-    need(.76 <= max(bw, bh) / 512 <= .95, f'图标占比 {max(bw, bh) / 512:.2f}')
+    need(.78 <= max(bw, bh) / 512 <= .84, f'图标占比 {max(bw, bh) / 512:.2f}')
     r['errors'] = e
     return iid, r
 

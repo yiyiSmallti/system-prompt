@@ -9,27 +9,27 @@ from .paint import font, rgb
 
 # az: 0 = 从正面(-Y)看，正数 = 相机往 +X 走；el: 俯角；roll: 画面内转动
 VIEW = {
-    'phone_player': dict(az=-26, el=10, roll=-16, fill=0.92),
+    'phone_player': dict(az=-26, el=10, roll=-16),
     'lens_stock': dict(az=-34, el=11, roll=-6),
     'lens_wide': dict(az=-34, el=11, roll=-6),
     'lens_macro': dict(az=-34, el=11, roll=-6, glow=0.45),
     'lens_tele': dict(az=-46, el=20, roll=8),
     'lens_night': dict(az=-36, el=20, roll=0, glow=0.8),
-    'viewfinder': dict(az=-28, el=12, roll=-4, glow=0.5, fill=0.88),
-    'ladle_wood': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
-    'ladle_steel': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
-    'ladle_large': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
-    'ladle_thermo': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
-    'ladle_whalebone': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
-    'chain_silver': dict(az=-60, el=8, dist=0.85, fill=0.88, shadow=False),
-    'chain_amethyst': dict(az=-60, el=8, dist=0.85, fill=0.88, shadow=False),
-    'chain_tassel': dict(az=-60, el=8, dist=0.85, fill=0.88, shadow=False),
-    'chain_dragon': dict(az=62, el=8, dist=0.85, fill=0.88, shadow=False),
+    'viewfinder': dict(az=-28, el=12, roll=-4, glow=0.5),
+    'ladle_wood': dict(az=-28, el=34, roll=-38, dist=0.8, shadow=False),
+    'ladle_steel': dict(az=-28, el=34, roll=-38, dist=0.8, shadow=False),
+    'ladle_large': dict(az=-28, el=34, roll=-38, dist=0.8, shadow=False),
+    'ladle_thermo': dict(az=-28, el=34, roll=-38, dist=0.8, shadow=False),
+    'ladle_whalebone': dict(az=-28, el=34, roll=-38, dist=0.8, shadow=False),
+    'chain_silver': dict(az=-60, el=8, dist=0.85, shadow=False),
+    'chain_amethyst': dict(az=-60, el=8, dist=0.85, shadow=False),
+    'chain_tassel': dict(az=-60, el=8, dist=0.85, shadow=False),
+    'chain_dragon': dict(az=62, el=8, dist=0.85, shadow=False),
     'book_pocket': dict(az=-36, el=24, roll=-8),
     'book_hard': dict(az=-36, el=24, roll=-8),
     'book_dictionary': dict(az=-36, el=24, roll=-8),
     'book_encyclopedia': dict(az=-36, el=24, roll=-8),
-    'book_chrysanthemum': dict(az=-34, el=22, roll=-8, fill=0.88),
+    'book_chrysanthemum': dict(az=-34, el=22, roll=-8),
     'plug_ram': dict(az=-24, el=16, roll=-8),
     'plug_context': dict(az=-30, el=14, roll=-6),
     'plug_thermostat': dict(az=-24, el=12, roll=-6),
@@ -40,14 +40,14 @@ VIEW = {
     'plug_net': dict(az=-20, el=14, roll=-6, glow=0.6),
     'plug_firewall': dict(az=-26, el=10, roll=-6, glow=0.6),
     'badge_companion': dict(az=-26, el=14, roll=-8, glow=0.6),
-    'wear_inner': dict(az=-24, el=44, roll=-6, fill=0.86),
-    'wear_sport': dict(az=-20, el=9, roll=-3, fill=0.88),
-    'wear_runner': dict(az=-20, el=9, roll=-3, fill=0.88),
-    'wear_hoodie': dict(az=-20, el=9, roll=-3, fill=0.88),
-    'wear_flame': dict(az=-20, el=9, roll=-3, fill=0.88),
-    'wear_raincoat': dict(az=-20, el=9, roll=-3, fill=0.90),
-    'wear_windbreaker': dict(az=-20, el=9, roll=-3, fill=0.88),
-    'wear_bluelight': dict(az=-20, el=9, roll=-3, fill=0.90, glow=0.7),
+    'wear_inner': dict(az=-24, el=44, roll=-6),
+    'wear_sport': dict(az=-20, el=9, roll=-3),
+    'wear_runner': dict(az=-20, el=9, roll=-3),
+    'wear_hoodie': dict(az=-20, el=9, roll=-3),
+    'wear_flame': dict(az=-20, el=9, roll=-3),
+    'wear_raincoat': dict(az=-20, el=9, roll=-3),
+    'wear_windbreaker': dict(az=-20, el=9, roll=-3),
+    'wear_bluelight': dict(az=-20, el=9, roll=-3, glow=0.7),
 }
 
 
@@ -68,7 +68,7 @@ def direction(az, el):
 
 def icon(args):
     iid, out, cache, look, fast = args[:5]
-    v = dict(az=-30, el=18, roll=0, fill=0.83, dist=5.0)
+    v = dict(az=-30, el=18, roll=0, fill=0.80, dist=5.0)    # 主体占八成，四边留一样的空，进格子不顶边框
     v.update(VIEW.get(iid, {}))
     if len(args) > 5:                                  # 试角度用：(覆盖参数, 输出路径)
         v.update(args[5][0])
