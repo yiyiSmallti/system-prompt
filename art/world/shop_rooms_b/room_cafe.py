@@ -379,6 +379,7 @@ def cane(c):
 
 
 def sack(c, k):
+    """左半是印字的正面，右半是光麻布。"""
     c.rect(0, 0, c.w, c.h, '#CDAE82')
     for i in range(0, c.w, 4):
         c.line([(i, 0), (i, c.h)], al('#A98758', .35), .8)
@@ -386,10 +387,11 @@ def sack(c, k):
         c.line([(0, i), (c.w, i)], al('#F0DCB4', .4), .8)
     t = (('埃塞俄比亚', '生豆 60 公斤'), ('云南保山', '生豆 30 公斤'), ('危地马拉', '生豆 60 公斤'))[k]
     col = ('#7A3E2C', '#2F5A48', '#33485F')[k]
-    c.ell(c.w / 2, c.h * .30, 19, 13, col)
-    c.arc(c.w / 2, c.h * .30, 13, 4, 200, 340, '#CDAE82', 2.4)
-    c.text(c.w / 2, c.h * .56, t[0], 'sansk', 17, col, maxw=c.w * .7)
-    c.text(c.w / 2, c.h * .72, t[1], 'sansb', 11, col, maxw=c.w * .7)
+    w = c.w / 2
+    c.ell(w / 2, c.h * .30, 19, 13, col)
+    c.arc(w / 2, c.h * .30, 13, 4, 200, 340, '#CDAE82', 2.4)
+    c.text(w / 2, c.h * .56, t[0], 'sansk', 17, col, maxw=w * .7)
+    c.text(w / 2, c.h * .72, t[1], 'sansb', 11, col, maxw=w * .7)
 
 
 def neon(c):
@@ -535,7 +537,7 @@ def pastry_case(K, x, y, z, w=.95, d=.42, h=.42):
         b.put(box(w - .03, .004, h - .065, 0, 'lrbt'), GLS, 0, -d / 2 + .008, .035)
         for s in (-1, 1):
             b.put(box(.004, d - .03, h - .065, 0, 'fkbt'), GLS, s * (w / 2 - .008), 0, .035)
-        b.put(box(w - .05, d - .08, .008, .002), sw('#EDE6D6'), 0, 0, .215)
+        b.put(box(w - .024, d - .024, .008, .002), sw('#EDE6D6'), 0, 0, .215)
         b.put(box(w - .06, .012, .012, 0, 't'), K.GLO, 0, -d / 2 + .03, h - .037)
         tray = sw('#FFFDF6')
         for i, f in enumerate((lambda: food.croissant(K, .95), lambda: food.cinnamon(K, 1), lambda: food.donut(K, 1, 'choco'))):
@@ -659,13 +661,13 @@ def bar_area(K, TIL, WAL, OAK):
     zt = 1.085
     with b.at(.10, 7.10, zt, face=180, name='收银'):
         b.put(box(.20, .20, .02, .006), sw('#3A3843'))
-        b.put(tube([(0, .02, .02), (0, .05, .14)], .012, 6, False), sw('#3A3843'))
+        b.put(tube([(0, -.050, .015), (0, .004, .182)], .012, 6, False), sw('#3A3843'))
         # 屏幕朝店员
         with b.at(0, .04, .11, face=0, rx=-20):
             b.put(box(.27, .018, .19, .006), {'f': K.glow('pos', 96, 72, pos_screen), '*': sw('#F6EBD4')})
         with b.at(.24, -.05, 0, face=170):
             b.put(box(.075, .13, .025, .006), sw('#3A3843'), 0, 0, 0)
-            b.put(card(.06, .05), K.glow('cardr', 48, 40, lambda c: [c.rect(0, 0, 48, 40, '#CFE9DA'), c.text(24, 14, '请刷卡', 'sansb', 11, GREEN), c.text(24, 29, '680', 'sansb', 12, '#E9785C')]), 0, .03, .0262, rx=-90)
+            b.put(card(.06, .05), K.glow('cardr', 48, 40, lambda c: [c.rect(0, 0, 48, 40, '#CFE9DA'), c.text(24, 14, '请刷卡', 'sansb', 11, GREEN), c.text(24, 29, '680', 'sansb', 12, '#E9785C')]), 0, -.002, .0262, rx=-90)
     with b.at(-.45, 7.02, zt, face=188, name='小费罐'):
         b.put(lathe([(.05, 0), (.056, .01), (.056, .13), (.045, .15), (.047, .16)], 12), GLS)
         b.put(cyl(.05, .05, 12, 0), brass, 0, 0, .006)
@@ -789,15 +791,15 @@ def roaster_nook(K):
     # 麻袋和木箱
     for i, (x, y, f, k) in enumerate(((7.60, 7.45, 262, .98), (5.82, 8.70, 170, 1.0), (5.70, 8.28, 150, .86))):
         with b.at(x, y, 0, face=f, k=k, name='麻袋'):
-            c = K.cell('sack%d' % i, 140, 150, lambda c, q=i: sack(c, q))
+            c = K.cell('sack%d' % i, 280, 150, lambda c, q=i: sack(c, q))
             rings = []
             for z, w, d in ((0, .24, .17), (.06, .275, .20), (.22, .285, .21), (.38, .26, .19), (.46, .20, .15), (.50, .12, .09)):
                 rings.append([(w * cos(t) * (1 + .04 * cos(3 * t)), d * sin(t), z + .012 * sin(4 * t)) for t in [tau * q / 14 - pi / 2 for q in range(14)]])
             g = loft(rings, crease=75)
-            g.c = [[(.5 + g.v[q][0] / .6, g.v[q][2] / .5, 0, 0) for q in f_] for f_ in g.f]
+            g.c = [[((0 if sum(g.v[q][1] for q in f_) < 0 else .5) + .25 + g.v[q][0] / 1.2, g.v[q][2] / .5, 0, 0) for q in f_] for f_ in g.f]
             b.put(g, {'side': c, '*': sw('#CDAE82')})
             if i != 1:
-                b.put(lathe([(.12, 0), (.15, .035), (.10, .05)], 12), sw('#BE9C6C'), z=.49, k=(1, .8, 1))
+                b.put(lathe([(.12, 0), (.15, .035), (.10, .05), (.07, .036), (0, .030)], 12), sw('#BE9C6C'), z=.49, k=(1, .8, 1))
             else:
                 b.put(disc(.12, 12, .002), BE.part(0, 0, .6, .6), z=.505, k=(1, .75, 1))
                 b.put(tube([(cos(tau * q / 12) * .125, sin(tau * q / 12) * .095, .505) for q in range(12)], .018, 6, closed=True), sw('#BE9C6C'))
@@ -914,7 +916,7 @@ def lounge(K):
     # 茶几
     with b.at(-2.42, 4.6, 0, face=90, name='茶几'):
         b.put(slab(rrect(1.05, .56, .12, 4), .035, .010, bottom=True), K.WAL, 0, 0, .40)
-        b.put(slab(rrect(.86, .40, .08, 3), .02, .006, bottom=True), K.WAL, 0, 0, .15)
+        b.put(slab(rrect(.93, .46, .05, 3), .02, .006, bottom=True), K.WAL, 0, 0, .15)
         for sx in (-1, 1):
             for sy in (-1, 1):
                 b.put(tube([(sx * .42, sy * .19, .40), (sx * .46, sy * .22, 0)], [.022, .013], 8), brass)
@@ -952,7 +954,7 @@ def lounge(K):
         with b.at(X0, 6.94 + i * .44, 1.86, face=90):
             pic(K, K.cell('sl%d' % (i + 1), 112, 112, lambda c, k=i + 1: sleeve(c, k)), .31, .31, '#2A2A30', f=.016, d=.02)
     # 单人椅
-    armchair(K, -2.30, 6.18, 218, '#4F8A70')
+    armchair(K, -2.72, 6.42, 160, '#4F8A70')
     # 落地灯
     with b.at(-3.62, 3.10, 0, name='落地灯'):
         b.put(cyl(.15, .025, 18, .008), brass)
@@ -1135,7 +1137,7 @@ def booth(K, x, y, face, sit):
     ve, vd = sw('#4B8A6C', hi='#8CC4A2'), sw('#35674F')
     with b.at(x, y, 0, face=face, name='卡座'):
         w = 1.16
-        b.put(box(w, .56, .30, .010, 'b'), K.WAL, 0, .02, 0)
+        b.put(box(w - .014, .524, .30, .010, 'bk'), K.WAL, 0, .002, 0)
         b.put(soft(w - .06, .50, .15, .04, 2, .015), ve, 0, -.03, .30)
         b.put(box(w, .06, 1.24, .012, 'b', n=(1, 1, 3)), K.WAL, 0, .29, 0)
         b.put(box(w - .06, .05, .74, .010, 'kb'), vd, 0, .245, .44)
@@ -1146,7 +1148,7 @@ def booth(K, x, y, face, sit):
             b.put(cyl(.012, .02, 8, 0), K.brass, s * (w / 2 - .04), .29, 1.27)
         r.col(w, .62, .44, 0, 0)
         r.col(w + .04, .16, 1.3, 0, .27)
-        r.spot(sit, 'sit', '绿绒卡座', -.02, -.06, 180, .455)
+        r.spot(sit, 'sit', '绿绒卡座', .14 if face == 0 else -.14, -.06, 180, .455)  # 靠走道坐
 
 
 def candle(K, x, y, z):
@@ -1178,7 +1180,7 @@ def tables(K):
     booth(K, 7.38, 5.52, 180, 'cafe_date2_b')
     with b.at(7.52, 4.60, 0, name='卡座桌'):
         b.put(slab(rrect(.90, .66, .07, 4), .035, .010, bottom=True), K.WAL, 0, 0, .705)
-        b.put(tube([(-.18, 0, .70), (-.18, 0, .03)], .032, 12, False), sw('#34333D'))
+        b.put(tube([(-.18, 0, .712), (-.18, 0, .022)], .032, 12, False), sw('#34333D'))
         b.put(slab(rrect(.42, .42, .1, 3), .03, .010), sw('#34333D'), -.18, 0, 0)
         r.col(.90, .66, .74)
         cup(K, -.20, -.17, .74, '#E9785C', .045, .06, saucer='#FFFDF6', drink=K.cell('latte1', 64, 64, lambda c: latte(c, 1)))
@@ -1272,7 +1274,7 @@ def sleeping_cat(K, x, y, z, face):
             for s in (-1, 1):
                 b.put(lathe([(.022, 0), (.0, .038)], 5), sw('#E8973F'), s * .033, .005, .038, ry=s * 14)
         b.put(ball(.028, .022, .016, 8, 5), sw('#FFF6E4'), -.10, -.115, .02)
-        r.spot('cafe_cat', 'cat', '店猫 拿铁', 0, -.75, 0)
+        r.spot('cafe_cat', 'cat', '店猫 拿铁', 0, -.75, 0, z=-z)
 
 
 def catface(c):
@@ -1295,16 +1297,19 @@ def entry(K):
     # 小窗下的矮柜、绿植、书报
     with b.at(-2.45, .1, 0, face=0, name='矮柜'):
         b.put(box(1.9, .34, .06, 0, 'bkt'), sw(INK), 0, -.16, 0)
-        b.put(box(1.9, .36, .62, .010, 'bk'), WAL, 0, -.18, .06)
-        for i in range(3):
-            x = -.62 + i * .62
-            b.put(box(.55, .02, .50, 0, 'kb'), sw('#4E3428'), x, -.36 - .002 + .012, .12)
+        hole = [[(x - .27, .08), (x - .27, .56), (x + .27, .56), (x + .27, .08)] for x in (-.62, 0, .62)]
+        b.put(prism([(-.95, 0), (.95, 0), (.95, .62), (-.95, .62)], .335, .008, holes=hole), WAL, 0, -.36, .06)
+        b.put(card(1.80, .54), sw('#4E3428'), 0, -.030, .10)
         b.put(box(1.96, .40, .035, .010, 'k', n=(6, 1, 1)), WAL, 0, -.20, .68)
         for i in range(3):
             x = -.62 + i * .62
-            with b.at(x, -.375, .13, face=180):
-                for q in range(4):
-                    b.put(box(.115, .008, .30 + .05 * ((q + i) % 3), 0, 'kb'), sw(['#E9785C', '#F2D08A', '#5B6FA8', '#F6EBD4', '#5C9A76', '#B9CBE0'][(q * 2 + i) % 6]), -.19 + q * .127, -.004, 0)
+            with b.at(x, -.19, .14, face=180):
+                xx, q = -.255, 0
+                while xx < .20:
+                    wd = (.052, .085, .040, .070, .060)[(q * 2 + i) % 5]
+                    b.put(box(wd - .004, .24, (.33, .38, .30, .35)[(q + i) % 4], .004, 'kb'), sw(['#E9785C', '#F2D08A', '#5B6FA8', '#F6EBD4', '#5C9A76', '#B9CBE0'][(q * 5 + i * 2) % 6]), xx + wd / 2, .012 * (q % 3), 0)
+                    xx += wd
+                    q += 1
         r.col(1.96, .42, .72, 0, -.20)
         plant(K, 'mons', .62, -.22, .715, .62, '#F4EFE6', 11, potr=.16, poth=.24, style='round')
         with b.at(-.55, -.2, .715):
@@ -1434,7 +1439,7 @@ def layout(K):
     r.stand(-1.35, 2.4, 300, 'chat', 'student')
     r.stand(-1.75, 1.85, 120, 'chat', 'student')
     r.stand(4.75, 5.4, 90, 'lean', 'adult')
-    N = [(0, 0), (0, 1.35), (0, 3.0), (0, 4.9), (.5, 6.1), (-1.3, 3.2), (-1.35, 5.6), (-1.55, 7.6), (3.4, 6.0), (5.2, 5.9), (4.9, 4.4), (4.9, 2.4), (2.6, 2.1), (1.0, 1.75)]
+    N = [(0, 0), (0, 1.35), (0, 3.0), (0, 4.9), (.5, 5.85), (-1.3, 3.2), (-1.42, 5.6), (-1.80, 7.75), (3.4, 5.78), (5.2, 5.65), (4.9, 4.4), (4.9, 2.4), (2.6, 2.1), (1.0, 1.75)]
     E = [(0, 1, 1.4), (1, 2, 1.6), (2, 3, 1.6), (3, 4, 1.4), (2, 5, 1.2), (5, 6, 1.2), (6, 7, 1.0), (3, 6, 1.2), (4, 8, 1.2), (8, 9, 1.2), (9, 10, 1.4), (10, 11, 1.4), (11, 12, 1.0), (12, 13, 1.0), (13, 1, 1.0)]
     r.walk(N, E)
     for x, y, z, rg in ((2.4, 3.9, 2.0, 4.2), (7.35, 4.6, 1.8, 3.6), (-2.35, 4.6, 2.1, 4.4), (.6, 7.3, 2.45, 4.0), (3.6, 7.3, 2.45, 4.0), (3.25, .8, 2.0, 3.6), (6.75, 1.55, 1.95, 3.4), (6.75, 7.6, 2.6, 3.8), (-2.6, 8.0, 2.3, 3.4)):

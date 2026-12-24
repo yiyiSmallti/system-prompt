@@ -66,6 +66,8 @@ _F = {}
 
 def fontpath(key):
     p = FONT_DIR / f'{key}.ttf'
+    if not p.exists():
+        p = FONT_DIR / f'{key}.otf'
     if FULL:
         if key in NOTO:
             n, i = NOTO[key]

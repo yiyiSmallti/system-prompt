@@ -91,7 +91,7 @@ L_FLOWER = LEAF.cell('flower', 96, 96, lambda c: [c.ell(48 + 25 * cos(tau * i / 
 def shared_mats():
     mat('M_Leaf', 'cutout', '#FFFFFF', '#AFB6DC', tex='leaf.png')
     mat('M_Sky', 'opaque', '#FFFFFF', '#FFFFFF', tex='sky.png')
-    mat('M_Glass', 'glass', '#D9F0F2', '#C3DCEC', alpha=.16)
+    mat('M_Glass', 'glass', '#E2F5F6', '#CFE4F0', alpha=.11)
     mat('M_Steam', 'glass', '#FFFFFF', '#F1ECFA', tex='steam.png', alpha=.55)
 
 
@@ -376,6 +376,22 @@ def cup(K, x, y, z, col, r=.042, h=.066, saucer=None, drink=None, hang=0, seg=10
             b.put(tube(smooth_path(hp, 2), r * .12, 5, False), p, z=dz)
 
 
+def wrap(r, z0, z1, seg, span=70, out=.0012):
+    """贴在瓶罐上的标签：折线对着瓶身的棱，不会被棱角戳穿。"""
+    seg = kit._sg(seg, r)
+    st = 360 / seg
+    A = [-span] + [st * i - 180 for i in range(seg + 1) if -span + 4 < st * i - 180 < span - 4] + [span]
+    g = G(70)
+    g.dim = (r * 2, r * 2, z1 - z0)
+    R = [r * cos(math.radians(st / 2)) / cos(math.radians((a + 180) % st - st / 2)) + out for a in A]
+    P = [(sin(math.radians(a)) * q, -cos(math.radians(a)) * q) for a, q in zip(A, R)]
+    for i in range(len(A) - 1):
+        u, v = (A[i] + span) / span / 2, (A[i + 1] + span) / span / 2
+        q = [(P[i], z0, u, 0), (P[i + 1], z0, v, 0), (P[i + 1], z1, v, 1), (P[i], z1, u, 1)]
+        g.face([g.p(p[0], p[1], z) for p, z, _, _ in q], [(a, c, a * 2 * r, c * (z1 - z0)) for _, _, a, c in q], 'side', 'cl')
+    return g
+
+
 def bottle(K, x, y, z, col, h=.28, r=.036, cap='#D8AE5E', label=None, glass=None, seg=10, shape='wine'):
     b = K.b
     if shape == 'wine':
@@ -389,7 +405,7 @@ def bottle(K, x, y, z, col, h=.28, r=.036, cap='#D8AE5E', label=None, glass=None
         k = pr[-1][0] * 1.18
         b.put(cyl(k, h * .07, 8, .003), K.sw(cap), z=h * .93)
         if label:
-            b.put(lathe([(r * 1.03, h * .16), (r * 1.03, h * .5)], seg, a0=-75, a1=75), label)
+            b.put(wrap(r, h * .16, h * .5, seg, 75), label)
 
 
 def jar(K, x, y, z, body, h=.17, r=.055, lid='#B98552', label=None, fill=None, seg=12, knob=True):
@@ -401,7 +417,7 @@ def jar(K, x, y, z, body, h=.17, r=.055, lid='#B98552', label=None, fill=None, s
         if knob:
             b.put(ball(.012, seg=6, rows=4), K.sw(lid), z=h * 1.01 + .008)
         if label:
-            b.put(lathe([(r * 1.03, h * .2), (r * 1.03, h * .66)], seg if seg > 9 else 4, a0=-70, a1=70), label)
+            b.put(wrap(r, h * .2, h * .66, seg, 70), label)
 
 
 def books(K, x, y, z, length, cols, seed=1, h=(.17, .25), d=.15, face=180, lean=True, cell=None):
@@ -422,7 +438,7 @@ def books(K, x, y, z, length, cols, seed=1, h=(.17, .25), d=.15, face=180, lean=
                 an = -7
             b.put(box(t - .002, dd, hh, 0, 'kb'), {'t': K.sw('#F3EAD8'), 'b': K.sw('#F3EAD8'), '*': K.sw(c)}, cx + t / 2, -dd / 2, 0, ry=an)
             if rg.random() < .6:
-                b.put(box(t - .001, .001, .012, 0, 'kbtlr'), K.sw('#F1D9A0'), cx + t / 2, -dd - .0004, hh * .78)
+                b.put(box(t - .001, .001, .012, 0, 'kbtlr'), K.sw('#F1D9A0'), cx + t / 2, -dd - .0012, hh * .78)
             cx += t + (.02 if an else 0)
 
 
@@ -471,11 +487,11 @@ def pendant(K, x, y, z, H, shade, inner, bulb, r=.17, h=.16, style='dome', cord=
             pr = [(r * .92, 0), (r, h * .1), (r, h * .7), (r * .5, h * .95), (.02, h)]
         if pr:
             b.put(lathe(pr, seg, crease=46), shade, z=z)
-            q = [(a * .955, c + .004) for a, c in pr[:4]][::-1]
+            q = [(0, pr[3][1] + .004)] + [(a * .955, c + .004) for a, c in pr[:4]][::-1]
             b.put(lathe(q, seg, crease=60), inner, z=z)
             b.put(lathe([(r * .955, .004), (r, 0)], seg), shade, z=z)
             b.put(ball(.036, seg=10, rows=6), bulb, z=z + h * .34)
-            b.put(cyl(.018, h * .34, 8, 0, top=False), cp, z=z + h * .5)
+            b.put(cyl(.018, h * .62, 8, 0, top=False), cp, z=z + h * .5)
         else:
             b.put(ball(r, seg=seg, rows=9), bulb, z=z + r)
             b.put(cyl(r * .3, .04, 10, .006), shade, z=z + 2 * r - .012)
@@ -486,11 +502,11 @@ def spot(K, x, y, H, body, lens, yaw=180, tilt=35):
     """轨道射灯。"""
     b = K.b
     with b.at(x, y, H, face=yaw, name='射灯'):
-        b.put(box(.035, .1, .025, .004, 't'), body, 0, 0, -.025)
-        b.put(tube([(0, 0, -.02), (0, 0, -.075)], .007, 5, False), body)
-        m = cyl(.036, .12, 10, .006, r2=.032, bottom=False)
+        b.put(box(.047, .11, .036, .004, 't'), body, 0, 0, -.036)  # 接头包住轨道
+        b.put(tube([(0, 0, -.03), (0, 0, -.085)], .007, 5, False), body)
+        m = lathe([(0, -.022), (.026, -.022), (.033, -.012), (.036, .105), (.031, .105), (.029, .090)], 10, crease=45)
         b.put(m, body, 0, 0, -.085, rx=90 + tilt)
-        b.put(disc(.030, 10, .002, up=False).turn(rz=180), lens, 0, 0, -.085, rx=90 + tilt)
+        b.put(disc(.030, 10, .092), lens, 0, 0, -.085, rx=90 + tilt)
 
 
 def track(K, x0, x1, y, H, body, along='x'):

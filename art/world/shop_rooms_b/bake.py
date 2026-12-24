@@ -3,6 +3,7 @@
 import datetime
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -17,7 +18,7 @@ import paint
 
 BASE = Path(__file__).resolve().parent
 REPO = BASE.parents[2]
-OUT = REPO / 'game/Assets/SystemPrompt/Resources/World/shop_rooms_b'
+OUT = Path(os.environ.get('SRB_OUT') or REPO / 'game/Assets/SystemPrompt/Resources/World/shop_rooms_b')
 TEX = OUT / 'tex'
 SUN = Vector((-.42, -.62, .72)).normalized()       # 预览用的主光方向（指向光源），从门窗一侧照进来
 

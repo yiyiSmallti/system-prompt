@@ -289,13 +289,13 @@ def sleeves(b, kind, p, R, lod, cuff=None, spread=1.0):
             b.put(tube([tuple(a[i] - d[i] / l * .004 for i in range(3)), e], [rr[-1] * 1.05, rr[-1] * 1.0], n, (False, True), up=(0, 1, 0), crease=70), cuff)
 
 
-def hanger(b, wood, metal, w=.17, clip=False):
-    """木衣架：两肩和金属钩。"""
+def hanger(b, wood, metal, w=.17, clip=0):
+    """木衣架：两肩和金属钩。clip 是裤夹的厚度，夹住腰头前后两面。"""
     b.put(tube([(0, 0, .0), (0, 0, HOOK - .020), (.018, 0, HOOK + .002), (-.006, 0, HOOK + .017)], .0036, 3, False, up=(0, 1, 0)), metal)
     if clip:
         b.put(box(w * 2, .012, .018, .003), wood, 0, 0, -.010)
         for s in (-1, 1):
-            b.put(box(.022, .030, .034, .003), metal, s * w * .72, 0, -.034)
+            b.put(box(.022, clip, .036, .003), metal, s * w * .72, 0, -.052)
     else:
         b.put(prism([(-w, -.075), (-w, -.088), (-.02, -.012), (.02, -.012), (w, -.088), (w, -.075), (.022, .010), (-.022, .010)], .016, 0), wood, 0, -.008, 0)
 
@@ -311,9 +311,9 @@ def garment(K, kind, col, alt=CREAM, motif='plain', mark=None, lod=True, hung=Tr
         R = [(-.56, .262, .082, 0, .10), (-.30, .206, .062, 0, .07), (-.075, .150, .036, 0, 0), (-.035, .146, .034, 0, 0)]
         g = body(R, (12 if lod == 2 else 16) if lod else 32, 10 if not lod else 5, .80)
         b.put(g, p)
-        b.put(inside(R[:2], 8, 0, .8), dk)
+        b.put(inside(R[:2], 8, 0, .8, .86), dk)
         if hung:
-            hanger(b, wood, metal, .16, True)
+            hanger(b, wood, metal, .16, .066)
         return .56
     if kind == 'jeans':
         R = [(-.30, .192, .058, 0, 0), (-.16, .186, .056, 0, 0), (-.035, .160, .042, 0, 0)]
@@ -323,14 +323,14 @@ def garment(K, kind, col, alt=CREAM, motif='plain', mark=None, lod=True, hung=Tr
             b.put(g, p.part(.10, .02, .24, .60), s * .098)
             b.put(tube([(s * .098 - .079, 0, -1.02), (s * .098 + .079, 0, -1.02)], [.034, .034], 6, True, up=(0, 1, 0)), sw(tone(col, .10)))
         if hung:
-            hanger(b, wood, metal, .15, True)
+            hanger(b, wood, metal, .15, .084)
         return 1.02
     R = RINGS[kind]
     g = body(R, n if kind != 'dress' else n + 6, 6 if kind == 'dress' else 4, .74 if kind != 'dress' else .82)
     b.put(g, p, sway=lambda x, y, z: min(1, max(0, -z - .3)) * .25)
     b.put(inside(R[-2:], 8 if lod else n, 0, .74), dk)
     if not lod:
-        b.put(inside([R[0], (R[0][0] + .05, *R[1][1:])], n, 0, .74), dk)
+        b.put(inside([R[0], (R[0][0] + .05, *R[1][1:])], n, 0, .74, .87 if kind == 'dress' else .94), dk)
     sp = {'tee': (.52, .2, .70, .80), 'shirt': (.52, .2, .70, .80), 'knit': (.52, .15, .72, .85), 'hoodie': (.52, .2, .70, .80), 'blazer': (.52, .3, .70, .80), 'coat': (.52, .3, .70, .70), 'dress': (.52, .66, .70, .90)}[kind]
     ps = p.part(*sp)
     if kind in ('knit', 'hoodie'):
@@ -394,7 +394,7 @@ def mannequin(K, x, y, z, yaw, outfit=(), col='#F1E4D2', base='round', h0=.93, s
         else:
             for i in range(3):
                 a = tau * i / 3 + .5
-                b.put(tube(smooth_path([(0, 0, .34), (sin(a) * .09, -cos(a) * .09, .22), (sin(a) * .20, -cos(a) * .20, .03)], 2), [.016, .015, .014, .013, .012], 7), wood)
+                b.put(tube(smooth_path([(0, 0, .34), (sin(a) * .09, -cos(a) * .09, .22), (sin(a) * .20, -cos(a) * .20, .013)], 2), [.016, .015, .014, .013, .012], 7), wood)
             b.put(tube([(0, 0, .30), (0, 0, h0 + .02)], .018, 9, False), wood)
         with b.at(0, 0, h0):
             p = K.cell('linen_' + col, 200, 130, lambda c: _linen(c, col))
@@ -423,7 +423,7 @@ def worn(K, kind, col, alt=CREAM, motif='plain', mark=None):
         L = -.42 if kind == 'skirt' else -.68
         R = [(L, .285, .240, 0, .07), (L * .45, .232, .186, 0, .045), (.10, .186, .138, 0, .01), (.215, .136, .106, 0, 0), (.262, .132, .102, 0, 0)]
         b.put(body(R, 24, 8, .96), p, sway=lambda x, y, z: min(1, max(0, .1 - z)) * .4)
-        b.put(inside([R[0], (R[0][0] + .16, .262, .216, 0, 0)], 20, 0, .96, .97), dk)
+        b.put(inside([R[0], (R[0][0] + .16, .262, .216, 0, 0)], 20, 0, .96, .89), dk)
         return
     if kind == 'dress':
         R = [(-.62, .310, .262, 0, .08), (-.24, .244, .196, 0, .055), (.08, .190, .142, 0, .02)] + F(1.0, .012, FORM[3:8]) + [(.545, .118, .070, .006, 0)]
@@ -432,16 +432,17 @@ def worn(K, kind, col, alt=CREAM, motif='plain', mark=None):
         R = [(-.44, .262, .214, 0, .03), (-.12, .226, .176, 0, .02), (.10, .200, .150, 0, 0)] + F(1.04, .024, FORM[3:8]) + [(.560, .118, .082, .008, 0)]
         n = 18
     elif kind == 'blazer':
-        R = [(-.055, .206, .160, 0, .01), (.10, .198, .150, 0, 0)] + F(1.03, .020, FORM[3:8]) + [(.556, .114, .078, .008, 0)]
+        R = [(-.055, .222, .173, 0, .01), (.10, .200, .152, 0, 0)] + F(1.03, .020, FORM[3:8]) + [(.556, .114, .078, .008, 0)]
         n = 17
     else:
         lo = {'tee': .05, 'shirt': -.02, 'knit': .02, 'hoodie': -.02}[kind]
         pad = {'tee': .010, 'shirt': .013, 'knit': .024, 'hoodie': .030}[kind]
-        R = [(lo, .186 + pad, .134 + pad, 0, .02), (.14, .176 + pad, .128 + pad, 0, .01)] + F(1.02, pad + .012, FORM[3:4]) + F(1.0, pad, FORM[4:8]) + [(.553, .104, .066, .008, 0)]
+        hm = (.205, .157) if kind in ('tee', 'shirt') else (.186, .134)  # 下摆要罩得住里面的裙褶
+        R = [(lo, hm[0] + pad, hm[1] + pad, 0, .02), (.14, .176 + pad, .128 + pad, 0, .01)] + F(1.02, pad + .012, FORM[3:4]) + F(1.0, pad, FORM[4:8]) + [(.553, .104, .066, .008, 0)]
         n = 17
     g = body(R, n, 9 if kind == 'dress' else 5, .90)
     b.put(g, p, sway=lambda x, y, z: min(1, max(0, -z)) * .3)
-    b.put(inside(R[:2], n, 0, .90, .96), dk)
+    b.put(inside(R[:2], n, 0, .90, .885 if kind == 'dress' else .94), dk)
     ps = p.part(.52, .3, .70, .80) if kind != 'dress' else p.part(.52, .66, .70, .90)
     sh = [(.505, .152 + (R[-2][1] - .152), .078, 0, 0)] + [(.55, .1, .06, 0, 0), (.56, .08, .05, 0, 0)]
     with b.at(0, .004, .0):
@@ -503,7 +504,7 @@ def hat(K, kind, col, band=CORAL, seg=12):
         b.put(ball(.018, .010, .012, 6, 4), sw(band), r * .72, -r * .74, .030, rz=45)
     elif kind == 'bucket':
         b.put(lathe([(.142, -.030), (.146, -.026), (.098, .024), (.090, .092), (.076, .104), (0, .106)], seg, crease=44), p)
-        b.put(lathe([(.0995, .022), (.0975, .036)], seg), sw(tone(col, -.10)))
+        b.put(lathe([(.1018, .020), (.1000, .040)], seg), sw(tone(col, -.10)))
         b.put(box(.030, .003, .018, 0, 'k'), sw(CREAM), 0, -.0975, .050)
     elif kind == 'beret':
         b.put(lathe([(.080, 0), (.084, .010), (.135, .034), (.132, .054), (.075, .078), (0, .082)], seg, crease=80), p, rx=8, ry=9)
@@ -545,15 +546,15 @@ def shoe(K, kind, col, s=1, sole='#FFFFFF', alt=None, lod=True):
     lift = {'pump': .058, 'sandal': .034}.get(kind, 0)
     up = lambda y: lift * max(0, min(1, (y + .055) / .15)) ** 1.1
     if kind == 'sneaker':
-        b.put(slab(out, .026, 0 if lod else .005), {'t': False, '*': sw(sole)})
+        b.put(slab(out, .026, 0 if lod else .005), sw(sole))
         base = .024
     elif kind == 'boot':
-        b.put(slab(out, .020, 0), {'t': False, '*': sw(tone(col, -.16))})
+        b.put(slab(out, .020, 0), sw(tone(col, -.16)))
         base = .018
     else:
         g = slab(out, .010, 0, bottom=lift > 0)
         g = g.warp(lambda x, y, z: (x, y, z + up(y)))
-        b.put(g, sw('#E3BE92') if kind == 'sandal' else {'t': False, '*': sw(tone(col, -.14))})
+        b.put(g, sw('#E3BE92') if kind == 'sandal' else sw(tone(col, -.14)))
         base = .009
         if kind == 'pump':
             b.put(cyl(.0085, .056, 8, 0, r2=.017), sw(tone(col, -.12)), 0, .098, 0)
@@ -575,7 +576,7 @@ def shoe(K, kind, col, s=1, sole='#FFFFFF', alt=None, lod=True):
         tops = [tops[i] for i in (0, 1, 2, 4, 5, 6)]
     for y, hw, h in tops:
         rings.append([(cos(pi * j / (m - 1)) * hw + (.004 * s if y < -.05 else 0), y, base + up(y) + sin(pi * j / (m - 1)) ** .8 * h) for j in range(m)])
-    g = loft(rings, caps=(True, False), crease=60, closed=False)
+    g = loft(rings, caps=(True, True), crease=60, closed=False)
     cell = K.cell(f'shoe_{kind}_{col}_{alt}', 96, 60, lambda c: shoeart(c, kind, col, alt))
     lo = -.131
     g.c = [[((g.v[i][1] - lo) / .25, min(1, max(0, (math.atan2(g.v[i][2] - base - up(g.v[i][1]), g.v[i][0] * s) / pi))), 0, 0) for i in f] for f in g.f]
@@ -640,6 +641,7 @@ def bag(K, kind, col, alt='#E3B870', k=1.0):
         else:                                        # 小方包：翻盖、金扣、链条
             b.put(soft(.21, .075, .145, .025, 1), p)
             b.put(prism(rrect(.216, .088, .03, 3), .012, .003), sw(tone(col, .03)), 0, -.046, .102)
+            b.put(box(.212, .078, .012, .004, 'b'), sw(tone(col, .03)), 0, -.007, .138)
             b.put(cyl(.014, .008, 9), hw, 0, -.046, .072, rx=90)
             wire = smooth_path([(-.095, 0, .13), (-.075, .01, .26), (0, .015, .315), (.075, .01, .26), (.095, 0, .13)], 2)
             b.put(tube(wire, .0052, 4, False), hw)

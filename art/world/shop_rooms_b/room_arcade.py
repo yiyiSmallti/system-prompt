@@ -209,11 +209,11 @@ def big_sign(K):
         P = [(x, -.098, z) for x, z in rrect(w - .17, h - .17, .10, 3, 0, h / 2)]
         b.put(tube(P, .010, 5, closed=True, up=(0, 1, 0)), K.N[CY])
         for s in (-1, 1):
-            with b.at(s * (w / 2 + .42), -.02, .30):
+            with b.at(s * (w / 2 + .42), 0, .30):
                 pixheart(K, .075, MG if s < 0 else CY)
 
 
-def pixheart(K, u, col, rows=X.HEART):
+def pixheart(K, u, col, rows=X.HEART, back=False):
     """立体像素块拼的小图案。"""
     b = K.b
     n, m = len(rows[0]), len(rows)
@@ -226,7 +226,7 @@ def pixheart(K, u, col, rows=X.HEART):
             e = i
             while e < n and row[e] == row[i]:
                 e += 1
-            b.put(box((e - i) * u - .006, .06, u - .006, .006, 'k'), K.N['#FFFFFF' if row[i] == 'b' else col], ((i + e) / 2 - n / 2) * u, -.03, (m - 1 - j) * u)
+            b.put(box((e - i) * u - .004, .06, u - .004, .006, '' if back else 'k'), K.N['#FFFFFF' if row[i] == 'b' else col], ((i + e) / 2 - n / 2) * u, -.03, (m - 1 - j) * u)
             i = e
 
 
@@ -269,7 +269,7 @@ def plush(K, kind, x, y, z, s=1.0, yaw=180, rx=0, seg=9):
                 b.put(ball(.04, .05, .034, 6, 3), sw(tone(c, -.03)), q * .06, -.07, .035)
                 b.put(ball(.032, .032, .05, 6, 3), sw(tone(c, -.03)), q * .105, -.02, .12, ry=q * -28)
         elif kind == 'star':
-            P = [((.17 if i % 2 == 0 else .085) * sin(-tau * i / 10), .15 + (.17 if i % 2 == 0 else .085) * cos(-tau * i / 10)) for i in range(10)]
+            P = [((.17 if i % 2 == 0 else .085) * sin(-tau * i / 10), .136 + (.17 if i % 2 == 0 else .085) * cos(-tau * i / 10)) for i in range(10)]
             b.put(prism(P, .10, .035, back=True), {'f': K.cell('pf_star', 90, 90, lambda c: [c.rect(0, 0, 90, 90, '#FFD968'), c.ell(35, 48, 4, 6, DK), c.ell(55, 48, 4, 6, DK), c.ell(27, 57, 5, 3.4, '#FF9C7A'), c.ell(63, 57, 5, 3.4, '#FF9C7A'), c.arc(45, 53, 5, 5, 20, 160, DK, 2)]), '*': sw('#FFC94A')}, 0, -.05, 0)
         else:
             b.put(lathe([(.13, 0), (.14, .02), (.10, .15), (.085, .165), (0, .17)], seg, crease=45), face('pudding', '#FFE08A'))
@@ -301,7 +301,7 @@ def claw(K, x, y, i, col, kinds):
         b.put(frame([(-.16, 0), (.16, 0), (.16, .27), (-.16, .27)], [(-.125, .035), (.125, .035), (.125, .235), (-.125, .235)], .05, .01), K.wh, -.24, -DD / 2 - .03, .13)
         b.put(card(.26, .21), sw('#0F0B20').flat(.3), -.24, -DD / 2 - .004, .16)
         # 操作台
-        b.put(extr([(-.60, .78), (-.62, .80), (-.62, .855), (-.44, .90)], W - .10, ['b', 'f', 't']), {'f': trimc, 't': K.cell('btn6', 96, 40, buttons6), 'b': K.dk})
+        b.put(extr([(-.60, .78), (-.62, .80), (-.62, .855), (-.44, .90)], W - .13, ['b', 'f', 't']), {'f': trimc, 't': K.cell('btn6', 96, 40, buttons6), 'b': K.dk})
         for s in (-1, 1):
             b.put(prism([(-.62, .80), (-.44, .80), (-.44, .90), (-.62, .855)], .02, .003, back=True), body, s * (W / 2 - .055) + .01, 0, 0, rz=90)
         b.put(tube([(-.20, -.535, .875), (-.20, -.545, .965)], .009, 6, False), K.ch)
@@ -322,8 +322,8 @@ def claw(K, x, y, i, col, kinds):
         # 顶
         b.put(box(W + .04, DD + .04, .30, .035), {'f': K.glow('clawtop%d' % (i % 2), 200, 62, lambda c, k=i % 2: clawtop(c, k)), '*': body}, 0, 0, z1)
         b.put(box(W - .10, .03, .02, 0, 't'), K.N['#FFFFFF'], 0, -DD / 2 + .07, z1 - .02)
-        for z in (z1 - .006, z1 + .306):
-            P = [(q[0], q[1], z) for q in rrect(W + .06, DD + .06, .05, 2)]
+        for z in (z1 + .004, z1 + .296):  # 灯带卡在上下倒角的棱上
+            P = [(q[0], q[1], z) for q in rrect(W, DD, .05, 2)]
             b.put(tube(P, .011, 4, closed=True, up=(0, 0, 1)), trimc)
         # 天车和爪子
         b.put(box(W - .10, .04, .035, .004), K.ch, 0, .06, z1 - .06)
@@ -395,10 +395,10 @@ def ringbeat(K, x, y, yaw, i):
             Q = [(cos(t) * .418, sin(t) * .418) for t in seg] + [(cos(t) * .356, sin(t) * .356) for t in seg[::-1]]
             b.put(prism(Q, .03, .006), K.N[(MG, YL, CY, VI)[q % 4]], 0, -.372, cz)
         # 顶屏
-        b.put(box(1.02, .34, .34, .03), {'f': K.glow('ringtop', 190, 64, lambda c: marquee(c, '音环', 'RING BEAT', VI, CY)), '*': K.wh}, 0, -.12, 1.79)
+        b.put(box(1.02, .34, .37, .03), {'f': K.glow('ringtop', 190, 64, lambda c: marquee(c, '音环', 'RING BEAT', VI, CY)), '*': K.wh}, 0, -.12, 1.76)
         for s in (-1, 1):
             b.put(box(.05, .05, 1.30, .012), K.N[(MG, CY)[s > 0]], s * .525, -.27, .42)
-            b.put(cyl(.085, .03, 14, .008), K.dk2, s * .36, -.302, 1.96, rx=90)
+            b.put(cyl(.085, .03, 14, .008), K.dk2, s * .36, -.284, 1.945, rx=90)
         r.col(W + .04, .90, 2.1, 0, -.02)
         r.spot(f'arcade_ring_{i}', 'look', '音环 RING BEAT（音游机）', 0, -1.05, 0)
 
@@ -407,8 +407,8 @@ def ringbody(c):
     w, h = c.w, c.h
     c.vgrad(0, 0, w, h, '#FBF9FF', '#D9D0F2')
     for i, col in enumerate((MG, YL, CY, VI)):
-        c.arc(w / 2, h * .48, 62 + i * 9, 62 + i * 9, 20, 160, al(col, .9), 5)
-        c.arc(w / 2, h * .48, 62 + i * 9, 62 + i * 9, 200, 340, al(col, .55), 5)
+        c.arc(w / 2, h * .48, 62 + i * 9, 62 + i * 9, 20, 160, mix(col, '#F2EDFC', .12), 5)
+        c.arc(w / 2, h * .48, 62 + i * 9, 62 + i * 9, 200, 340, mix(col, '#F2EDFC', .45), 5)
 
 
 def photobooth(K):
@@ -421,7 +421,7 @@ def photobooth(K):
         # 左半拍照间（布帘），右半机身
         b.put(box(.62, DD - .06, HH - .15, .03, 'b'), {'f': K.cell('boothface', 100, 330, boothface), '*': pk}, .52, 0, .15)
         b.put(box(.05, DD - .06, HH - .15, .012, 'b'), pk, -W / 2 + .025, 0, .15)
-        b.put(box(W - .60, .04, HH - .15, 0, 'b'), pd, -.30, DD / 2 - .05, .15)
+        b.put(box(W - .66, .04, HH - .15, 0, 'b'), pd, -.28, DD / 2 - .05, .15)
         b.put(box(W + .06, DD + .06, .30, .04), {'f': K.glow('boothtop', 230, 44, lambda c: marquee(c, '大头贴', 'PHOTO', '#FF6FB4', '#FFB14A')), '*': pk}, 0, 0, HH)
         P = [(q[0], q[1], HH - .01) for q in rrect(W + .08, DD + .08, .05, 2)]
         b.put(tube(P, .012, 4, closed=True, up=(0, 0, 1)), K.N['#FFFFFF'])
@@ -495,7 +495,7 @@ def prize(K):
         # 台面：票机、铃、立牌
         with b.at(-1.35, 0, 1.06, face=170, name='数票机'):
             b.put(box(.34, .28, .30, .025), {'f': K.glow('ticket', 90, 80, lambda c: [c.im.paste(_nearest(X.led('888', 45, 40, GR, '彩票', YL), c.im.size))], ss=1), '*': K.wh})
-            b.put(box(.20, .08, .006, 0, 'b'), sw('#FFD54A'), 0, -.17, .06, rx=22)
+            b.put(box(.20, .07, .006, 0, ''), sw('#FFD54A'), 0, -.165, .022, rx=18)
         with b.at(.10, -.08, 1.06, name='铃'):
             b.put(cyl(.05, .015, 12, .004), K.dk)
             b.put(ball(.045, .045, .04, 12, 4, z0=0), sw('#F2C14E', hi='#FFF3C0'), z=.015)
@@ -508,7 +508,7 @@ def prize(K):
     # 身后的架子
     with b.at(.05, D, 0, name='奖品架'):
         W = 4.3
-        b.put(box(W, .02, 1.95, 0, 'kb', n=(4, 1, 2)), sw('#30256A'), 0, -.01, .35)
+        b.put(box(W - .06, .02, 1.95, 0, 'kb', n=(4, 1, 2)), sw('#30256A'), 0, -.01, .35)
         for s in (-1, -.34, .34, 1):
             b.put(box(.04, .40, 2.26, .008, 'kb'), K.dk3, s * (W / 2 - .02), -.20, 0)
         for j, z in enumerate((.52, 1.06, 1.60)):
@@ -601,11 +601,11 @@ def dance(K):
             wire(b, [(xx - .36, .02, .17), (xx - .36, .02, .95), (xx - .30, .02, 1.08), (xx + .30, .02, 1.08), (xx + .36, .02, .95), (xx + .36, .02, .17)], .024, K.ch, n=3, seg=7)
         # 机身
         b.put(box(W, .50, .95, .03, 'b'), {'f': K.cell('dbody', 230, 116, stripes(MG, CY, '#4A2C9C')), '*': K.dk3}, 0, .40, 0)
-        b.put(box(1.16, .34, .80, .03), K.dk2, 0, .42, .93)
+        b.put(box(1.20, .34, .97, .03), K.dk2, 0, .42, .93)
         b.put(card(1.04, .624), px(K, 'dancescr', 2, X.dance()), 0, .245, 1.02)
         b.put(frame([(-.56, 0), (.56, 0), (.56, .70), (-.56, .70)], [(-.52, .038), (.52, .038), (.52, .662), (-.52, .662)], .02, .006), K.dk, 0, .235, .98)
         for s in (-1, 1):
-            b.put(box(.34, .40, 1.20, .03, 'b'), K.dk3, s * .76, .42, .93)
+            b.put(box(.34, .40, .97, .03, 'b'), K.dk3, s * .76, .42, .93)
             for z in (1.18, 1.62):
                 b.put(cyl(.135, .03, 18, .012), K.dk, s * .76, .235, z, rx=90)
                 b.put(lathe([(.10, .0), (.05, -.03), (0, -.02)][::-1], 14, crease=60), sw('#6A5CB0'), s * .76, .20, z, rx=90)
@@ -649,13 +649,16 @@ def race(K, x, y, i):
         # 座椅
         with b.at(0, -.52, .16):
             b.put(soft(.50, .48, .16, .05, 2, .012), sw('#3A2E70'))
-            g = soft(.50, .72, .13, .05, 2, .015, plan=.12)
-            b.put(g, {'t': K.cell('seat%d' % i, 80, 116, lambda c, k=col: seat(c, k)), '*': sw('#2A2050')}, 0, -.22, .44, rx=76)
+            # 靠背：背壳朝后（走近时先看到的就是它），软垫朝方向盘
+            H_ = [(-.23, 0), (.23, 0), (.265, .26), (.265, .48), (.20, .60), (.17, .78), (.10, .84), (-.10, .84), (-.17, .78), (-.20, .60), (-.265, .48), (-.265, .26)]
+            b.put(prism(H_, .05, .012, back=True), {'f': K.cell('seatback%d' % i, 106, 168, lambda c, k=col, n=i: seatback(c, k, n)), '*': sw('#2A2050')}, 0, -.26, 0, rx=14)
+            b.put(soft(.40, .54, .10, .04, 2, .012, plan=.07), {'t': K.cell('seat%d' % i, 80, 108, lambda c, k=col: seat(c, k)), '*': sw('#2A2050')}, 0, -.29, .313, rx=76, rz=180)
+            b.put(soft(.27, .18, .08, .03, 1, .010), body, 0, -.383, .701, rx=76, rz=180)
             for s in (-1, 1):
                 b.put(soft(.09, .42, .14, .04, 1), body, s * .26, -.01, .10)
-                b.put(soft(.08, .46, .12, .035, 1), body, s * .25, -.27, .46, rx=76)
+                b.put(soft(.08, .44, .16, .035, 1), body, s * .235, -.295, .332, rx=76, rz=180)
         # 仪表台、方向盘、屏幕
-        b.put(extr([(.06, .16), (.10, .74), (.16, .86), (.36, .94), (.42, .94)], W - .30, ['f', 'f', 't', 't']), {'f': dark, '*': sw('#3A2E70')})
+        b.put(extr([(.06, .16), (.10, .74), (.16, .86), (.36, .94), (.42, .94)], W - .36, ['f', 'f', 't', 't']), {'f': dark, '*': sw('#3A2E70')})
         for s in (-1, 1):
             b.put(prism([(.06, .16), (.42, .16), (.42, .94), (.36, .94), (.16, .86), (.10, .74)], .03, .006, back=True), body, s * (W / 2 - .165) + .015, 0, 0, rz=90)
         with b.at(0, .055, .80, rx=-28):
@@ -667,11 +670,11 @@ def race(K, x, y, i):
             b.put(cyl(.03, .12, 8, 0, top=False), dark, 0, .14, 0, rx=90)
         b.put(box(.16, .05, .10, .01), K.ch, .11, .02, .19, rx=-50)
         b.put(box(.10, .05, .08, .01), K.ch, -.08, .02, .19, rx=-50)
-        b.put(box(W - .06, .46, .98, .04, 'b'), dark, 0, .70, .90)
+        b.put(box(W - .06, .46, 1.46, .04, 'b'), dark, 0, .70, .42)  # 一直落到底盘上
         b.put(card(.90, .534), px(K, 'race%d' % i, 2, X.race(i - 1)), 0, .458, 1.143)
         b.put(frame([(-.49, 0), (.49, 0), (.49, .62), (-.49, .62)], [(-.45, .043), (.45, .043), (.45, .577), (-.45, .577)], .03, .008), sw('#3A2E70'), 0, .440, 1.10)
         b.put(box(W + .02, .50, .30, .05), {'f': K.glow('racetop', 210, 60, lambda c: marquee(c, '海岸线 90', 'COASTLINE', OR, MG)), '*': body}, 0, .68, 1.86)
-        b.put(tube([(q[0], q[1] + .68, 1.855) for q in rrect(W + .04, .52, .05, 2)], .010, 4, closed=True, up=(0, 0, 1)), K.N[(MG, CY)[i - 1]])
+        b.put(tube([(q[0], q[1] + .68, 1.855) for q in rrect(W - .03, .45, .05, 2)], .012, 4, closed=True, up=(0, 0, 1)), K.N[(MG, CY)[i - 1]])
         r.col(W, .50, 2.16, 0, .70)
         r.col(W, .55, .92, 0, .25)
         r.col(W, .98, .34, 0, -.49)
@@ -687,6 +690,17 @@ def carside(c, col):
     c.poly([(0, h * .78), (w, h * .46), (w, h * .50), (0, h * .82)], YL)
     c.ell(w * .30, h * .40, 15, None, '#FFFFFF')
     c.text(w * .30, h * .40, '90', 'pixel', 18, '#2A1450')
+
+
+def seatback(c, col, n):
+    """赛车座椅的背面：跑近时先看到它。"""
+    w, h = c.w, c.h
+    c.vgrad(0, 0, w, h, tone(col, .05), tone(col, -.10))
+    c.poly([(0, h * .70), (w, h * .56), (w, h * .64), (0, h * .78)], '#FFFFFF')
+    c.poly([(0, h * .80), (w, h * .66), (w, h * .70), (0, h * .84)], YL)
+    c.ell(w / 2, h * .40, 27, None, '#FFFFFF')
+    c.text(w / 2, h * .405, ('90', '07')[n - 1], 'pixel', 34, '#2A1450')
+    c.rect(w * .34, h * .10, w * .66, h * .15, tone(col, -.22), 3)
 
 
 def seat(c, col):
@@ -705,7 +719,7 @@ def hoop(K, x, y, i):
         side = sw(('#FF7A3C', '#8C5BFF')[i - 1])
         shadowbase(K, W - .08, 2 * L - .2)
         b.put(box(W, .60, .74, .03, 'b'), {'f': K.cell('hoopfront%d' % i, 130, 98, lambda c, k=i: hoopfront(c, k)), '*': side}, 0, -L + .30, .05)
-        b.put(extr([(-L + .60, .05), (-L + .60, .80), (.98, 1.28), (L, 1.28), (L, .05)], W, ['f', 't', 't', 'k']), {'t': K.cell('lane', 100, 180, lane), '*': K.dk2})
+        b.put(extr([(-L + .60, .05), (-L + .60, .80), (.98, 1.28), (L, 1.28), (L, .05)], W - .08, ['f', 't', 't', 'k']), {'t': K.cell('lane', 100, 180, lane), '*': K.dk2})
         for s in (-1, 1):
             b.put(prism([(-L + .60, .05), (L, .05), (L, 1.36), (.95, 1.36), (-L + .60, .90)], .04, .01, back=True), side, s * (W / 2 - .02) + .02, 0, 0, rz=90)
         # 接球槽和篮球
@@ -726,15 +740,15 @@ def hoop(K, x, y, i):
                 g.face(ids[::-1] if (s > 0) == bool(two) else ids, uvs[::-1] if (s > 0) == bool(two) else uvs, 'f', 'yz')
             net(b, g)
         # 篮板、篮筐
-        b.put(box(W - .10, .04, .62, .01), {'f': K.cell('backboard', 100, 66, backboard), '*': K.wh}, 0, L - .12, 1.62)
+        b.put(box(W - .05, .05, .62, .01), {'f': K.cell('backboard', 100, 66, backboard), '*': K.wh}, 0, L - .10, 1.62)
         with b.into(f'A_Hoop{i}', (-.12, L - .14, 1.72)):
             P = [(-.12 + cos(tau * q / 18) * .165, L - .36 + sin(tau * q / 18) * .165, 1.74) for q in range(18)]
             b.put(tube(P, .014, 6, closed=True, up=(0, 0, 1)), K.N[OR])
-            b.put(box(.10, .10, .05, .01), sw('#F0384C'), -.12, L - .16, 1.70)
+            b.put(box(.10, .10, .05, .01), sw('#F0384C'), -.12, L - .155, 1.70)
             g = lathe([(.095, 0), (.16, .20)], 12)
             net(b, g, -.12, L - .36, 1.535, .20)
         r.mover(f'A_Hoop{i}', 'slide', [0, 0, 1], .24, 2.2 + i * .6, 'loop')
-        b.put(box(W + .04, .34, .40, .03), {'f': K.glow('hoopled%d' % i, 160, 80, lambda c, k=i - 1: c.paste(X.hoops(k), 0, 0, c.w, c.h, True), ss=1).part(0, .06, 1, .94), '*': K.dk}, 0, L - .20, 2.36)
+        b.put(box(W + .04, .34, .40, .03), {'f': K.glow('hoopled%d' % i, 160, 80, lambda c, k=i - 1: c.paste(X.hoops(k), 0, 0, c.w, c.h, True), ss=1).part(0, .06, 1, .94), '*': K.dk}, 0, L - .20, 2.35)
         b.put(box(W + .04, .06, .26, .02), {'f': K.glow('hooptop', 200, 54, lambda c: marquee(c, '百发百中', 'HOOPS', OR, '#F0384C')), '*': side}, 0, -L + .70, 2.32)
         r.col(W, 2 * L, 2.5)
         r.spot(f'arcade_hoops_{i}', 'look', '百发百中 HOOPS（投篮机）', 0, -L - .52, 0)
@@ -841,7 +855,7 @@ def drum(K, x, y):
         P = [(q[0], q[1] + .26, 2.016) for q in rrect(W + .12, .54, .05, 2)]
         b.put(tube(P, .012, 4, closed=True, up=(0, 0, 1)), K.N[YL])
         # 大鼓
-        with b.at(0, -.17, .99, rx=-58):
+        with b.at(0, -.19, .97, rx=48):
             g = lathe([(.27, -.17), (.325, -.08), (.325, .08), (.27, .17)], 22, crease=70)
             b.put(g, red)
             for z in (-.165, .165):
@@ -850,8 +864,9 @@ def drum(K, x, y):
                 a = tau * i / 14
                 b.put(ball(.013, seg=5, rows=3), gold, cos(a) * .305, sin(a) * .305, .135)
             b.put(disc(.272, 22, .172), K.cell('drumskin', 130, 130, drumskin))
+            for s, q in ((-1, 0), (1, .016)):
+                b.put(tube([(s * .25, -.29, .206 + q), (s * -.02, .09, .187 + q)], [.014, .010], 6), sw('#E0B070'))
         for s in (-1, 1):
-            b.put(tube([(s * .30, -.36, 1.02), (s * .18, -.10, 1.10)], [.013, .010], 6), sw('#E0B070'), z=.07)
             wire(b, [(s * .36, .05, .78), (s * .34, -.06, .86), (s * .30, -.10, .90)], .028, gold, n=2, seg=6)
             # 小灯笼
             b.put(ball(.075, .075, .085, 9, 6), K.N[OR], s * .60, -.02, 1.86)
@@ -901,7 +916,7 @@ def hockey(K, x, y):
         b.put(rail.turn(rx=-90), K.wh, 0, 0, .815)
         b.put(tube([(a, c, .655) for a, c in rrect(W + .012, L + .012, .205, 4)], .012, 4, closed=True, up=(0, 0, 1)), K.N[MG])
         for s in (-1, 1):
-            b.put(box(.40, .10, .05, .008), K.dk, 0, s * (L / 2 - .05), .775)
+            b.put(box(.40, .088, .05, .008), K.dk, 0, s * (L / 2 - .05), .775)
         # 记分拱门
         for s in (-1, 1):
             b.put(tube(smooth_path([(s * (W / 2 + .02), 0, .60), (s * (W / 2 + .03), 0, 1.25), (s * (W / 2 - .10), 0, 1.62), (s * .22, 0, 1.70)], 3), .026, 7, False), K.ch)
@@ -949,12 +964,12 @@ def fight(K, x, y):
     with b.at(x, y, 0, face=180, name='格斗机'):
         for k, (f, col, n) in enumerate(((180, '#3C8CF0', CY), (0, '#F0508C', MG))):
             with b.at(0, -.37 if k == 0 else .37, 0, face=f):
-                shadowbase(K, .74, .60)
+                shadowbase(K, .782, .675)
                 fightcab(K, col, n, k)
                 stool(K, 0, -.98, ('#3C8CF0', '#F0508C')[k])
                 r.spot(f'arcade_fight_{k + 1}', 'look', f'算力斗士（格斗机 {k + 1}P 位）', .62, -1.05, 0)
         # 两台中间的对战灯牌
-        b.put(box(.10, .10, .78, .01), K.ch, 0, 0, 1.70)
+        b.put(box(.16, .16, .54, .012), K.dk2, 0, 0, 1.69)
         with b.at(0, 0, 2.20):
             b.put(box(.86, .12, .34, .03), {'f': K.glow('vs', 130, 52, lambda c: [c.vgrad(0, 0, 130, 52, '#1E3C9C', '#A81C6C', horiz=True), c.text(65, 27, 'VS', 'pixel', 38, '#FFFFFF', st=2, sf='#200A40'), c.text(22, 27, '1P', 'pixel', 17, CY), c.text(108, 27, '2P', 'pixel', 17, YL)]), 'k': K.glow('vs', 130, 52, None), '*': K.dk})
         r.col(.86, 1.44, 2.3)
@@ -967,7 +982,7 @@ def shooter(K, x, y, zh, en, key, col, neonc):
         P = [(-.34, .02), (-.34, .74), (-.44, .82), (-.45, .88), (-.17, .95), (-.13, .99), (.05, 1.55), (-.22, 1.60), (-.24, 1.86), (.28, 1.90), (.34, .02)]
         tags = ['front', 'under', 'lip', 'ctrl', 'sill', 'scr', 'soff', 'marq', 'top', 'back']
         side = K.cell('side_' + key, 100, 200, stripes(neonc, YL, col))
-        shadowbase(K, W - .1, .60)
+        shadowbase(K, W - .062, .675)
         cabinet(K, P, W, {'front': K.cell('coin', 90, 78, coindoor), 'ctrl': K.cell('btn6', 96, 40, buttons6), 'lip': K.N[neonc], 'scr': px(K, 'shootscr', 2, X.shooter()), 'marq': K.glow('shoottop', 180, 64, lambda c: marquee(c, zh, en, col, VI)), 'sill': K.dk, 'soff': K.dk, '*': K.dk2}, {'f': side, 'k': side, '*': sw(col)}, K.N[neonc], tags=tags, upto=9)
         b.put(tube([(-.13, -.31, .915), (-.13, -.32, 1.0)], .009, 5, False), K.ch)
         b.put(ball(.028, seg=8, rows=5), K.N[YL], -.13, -.322, 1.02)
@@ -1043,14 +1058,15 @@ def gacha(K):
             for j in range(3):
                 c = (('#F0384C', '#3CB8D8'), ('#FFB14A', '#8C6CF0'), ('#3CB8D8', '#FF6FB4'))[j][i]
                 with b.at(-.23 + i * .46, 0, j * .54):
-                    b.put(box(.44, .44, .24, .015), {'f': K.cell('gacha%d' % ((i + j) % 2), 84, 46, lambda c_, k=(i + j) % 2: gachafront(c_, k)), '*': sw(c)}, 0, 0, .02)
+                    b.put(box(.44, .44, .26, .015), {'f': K.cell('gacha%d' % ((i + j) % 2), 84, 46, lambda c_, k=(i + j) % 2: gachafront(c_, k)), '*': sw(c)}, 0, 0, 0)
                     b.put(cyl(.05, .035, 12, .008), K.wh, 0, -.222, .15, rx=90)
                     b.put(box(.07, .03, .018, .004), K.ch, 0, -.262, .141, ry=25)
                     b.put(box(.42, .42, .26, .01, 'b'), K.GLS, 0, 0, .26)
                     b.put(box(.44, .44, .025, .008), sw(c), 0, 0, .515)
                     rg = random.Random(i * 5 + j)
-                    for q in range(8):
-                        b.put(ball(.055, seg=7, rows=4), sw((MG, CY, YL, GR, '#FFFFFF')[(q + i + j) % 5]), -.12 + (q % 3) * .12 + rg.uniform(-.02, .02), -.10 + (q // 3) * .11, .32 + (.09 if q > 5 else 0))
+                    pile = [(-.135, -.13, 0), (-.01, -.14, 0), (.12, -.125, 0), (-.07, -.02, 0), (.06, -.03, 0), (.14, .06, 0), (-.13, .09, 0), (0, .09, 0), (-.06, -.085, .085), (.07, -.085, .088), (.0, .02, .092)]
+                    for q, (gx, gy, gz) in enumerate(pile):
+                        b.put(ball(.055, seg=7, rows=4), sw((MG, CY, YL, GR, '#FFFFFF')[(q * 2 + i + j) % 5]), gx + rg.uniform(-.008, .008), gy, .318 + gz, rx=rg.uniform(0, 90))
         r.col(.94, .48, 1.62)
         r.spot('arcade_gacha', 'look', '扭蛋机', 0, -.85, 0)
 
@@ -1092,7 +1108,7 @@ def lights(K):
         # 吊着的像素招牌：挂在门厅两侧，回头能看到
         for x, y, rows, c in ((-3.30, 1.95, X.STAR, YL), (3.10, 2.15, X.HEART, MG)):
             with b.at(x, y, 2.62, face=0, name='吊牌'):
-                pixheart(K, .075, c, rows)
+                pixheart(K, .075, c, rows, back=True)  # 吊在半空，背面也看得到
                 for s in (-.15, .15):
                     b.put(tube([(s, -.03, .40), (s, -.03, H - 2.62)], .004, 4, False), K.ch)
     wallplay(K)

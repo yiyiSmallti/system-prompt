@@ -1,0 +1,2934 @@
+{
+ "key": "shop_rooms_b",
+ "ok": false,
+ "shared": {
+  "materials_json": {
+   "ok": true,
+   "count": 46,
+   "bad": []
+  },
+  "textures": {
+   "ok": true,
+   "total_mb": 5.22,
+   "limit_mb": 12,
+   "bad_size": [],
+   "unused": [],
+   "files": {
+    "arcade_atlas.png": [
+     2048,
+     1024,
+     250812
+    ],
+    "arcade_glow.png": [
+     2048,
+     1024,
+     337346
+    ],
+    "bakery_atlas.png": [
+     2048,
+     2048,
+     608005
+    ],
+    "bakery_glow.png": [
+     512,
+     512,
+     35014
+    ],
+    "beam.png": [
+     128,
+     128,
+     3000
+    ],
+    "boutique_atlas.png": [
+     2048,
+     2048,
+     1074060
+    ],
+    "boutique_glow.png": [
+     512,
+     512,
+     19969
+    ],
+    "brick.png": [
+     1024,
+     1024,
+     24873
+    ],
+    "cafe_atlas.png": [
+     2048,
+     2048,
+     798013
+    ],
+    "cafe_glow.png": [
+     512,
+     512,
+     62119
+    ],
+    "carpet.png": [
+     1024,
+     1024,
+     319938
+    ],
+    "floor_herring.png": [
+     1024,
+     1024,
+     266369
+    ],
+    "floor_planks.png": [
+     1024,
+     1024,
+     265262
+    ],
+    "leaf.png": [
+     1024,
+     512,
+     151170
+    ],
+    "pixwall.png": [
+     512,
+     512,
+     13200
+    ],
+    "plaster.png": [
+     512,
+     512,
+     30016
+    ],
+    "ramen_atlas.png": [
+     2048,
+     2048,
+     531135
+    ],
+    "ramen_glow.png": [
+     512,
+     512,
+     75711
+    ],
+    "sky.png": [
+     1024,
+     512,
+     139370
+    ],
+    "steam.png": [
+     256,
+     256,
+     11127
+    ],
+    "terrazzo.png": [
+     1024,
+     1024,
+     231541
+    ],
+    "tile_kit.png": [
+     512,
+     512,
+     5961
+    ],
+    "tile_square.png": [
+     512,
+     512,
+     9001
+    ],
+    "wood.png": [
+     1024,
+     1024,
+     212178
+    ]
+   }
+  },
+  "files": {
+   "ok": true,
+   "missing": [],
+   "extra": []
+  },
+  "blend": {
+   "ok": true,
+   "mb": 7.33
+  },
+  "preview": {
+   "ok": true,
+   "count": {
+    "day": 15,
+    "clay": 5,
+    "night": 5,
+    "top": 5
+   },
+   "files": [
+    "arcade_dance.jpg",
+    "arcade_door.jpg",
+    "arcade_door_clay.jpg",
+    "arcade_door_night.jpg",
+    "arcade_race.jpg",
+    "arcade_top.jpg",
+    "bakery_cake.jpg",
+    "bakery_door.jpg",
+    "bakery_door_clay.jpg",
+    "bakery_door_night.jpg",
+    "bakery_top.jpg",
+    "bakery_wall.jpg",
+    "boutique_door.jpg",
+    "boutique_door_clay.jpg",
+    "boutique_door_night.jpg",
+    "boutique_left.jpg",
+    "boutique_mirror.jpg",
+    "boutique_top.jpg",
+    "cafe_date.jpg",
+    "cafe_door.jpg",
+    "cafe_door_clay.jpg",
+    "cafe_door_night.jpg",
+    "cafe_lounge.jpg",
+    "cafe_top.jpg",
+    "ramen_bar.jpg",
+    "ramen_door.jpg",
+    "ramen_door_clay.jpg",
+    "ramen_door_night.jpg",
+    "ramen_seat.jpg",
+    "ramen_top.jpg"
+   ]
+  },
+  "rebuild_identical": {
+   "ok": true,
+   "files": 40,
+   "different": [],
+   "sha256": {
+    "arcade.fbx": "21fe145eef6e9f6f",
+    "arcade.json": "757b337725bcb823",
+    "arcade_col.fbx": "fb860adc2bd243a7",
+    "bakery.fbx": "eb13e8deb57c2976",
+    "bakery.json": "5b4ad0487f7d914f",
+    "bakery_col.fbx": "e73f74b98bc4195a",
+    "boutique.fbx": "11f9b7e0af650f85",
+    "boutique.json": "b7f6bc2a2787c3d7",
+    "boutique_col.fbx": "f2aecd587f066338",
+    "cafe.fbx": "976182956c779f73",
+    "cafe.json": "3bd2965c5e53a1c3",
+    "cafe_col.fbx": "031f18611d6e66ff",
+    "materials.json": "2c73e4ec7feeb5f0",
+    "ramen.fbx": "ea9d78245d9922c2",
+    "ramen.json": "c724e31fe64074fb",
+    "ramen_col.fbx": "e5c0aa07aef26a75",
+    "tex/arcade_atlas.png": "a0d1db9191cd3de8",
+    "tex/arcade_glow.png": "1f7981547e518fb4",
+    "tex/bakery_atlas.png": "f504c813b6681678",
+    "tex/bakery_glow.png": "9014e6ce572b3455",
+    "tex/beam.png": "8cbd9294c8f8f700",
+    "tex/boutique_atlas.png": "50cd3b2fa66a6cfa",
+    "tex/boutique_glow.png": "bafb123d65732ffc",
+    "tex/brick.png": "ea29649ff5027f87",
+    "tex/cafe_atlas.png": "c5c8ac30fea3cb18",
+    "tex/cafe_glow.png": "1aac0e933ca69f04",
+    "tex/carpet.png": "91571622052827a2",
+    "tex/floor_herring.png": "36ec4cc5693f9b99",
+    "tex/floor_planks.png": "86a23b77aeb0c871",
+    "tex/leaf.png": "03ae63112f862ae1",
+    "tex/pixwall.png": "d68d951c51ad66ba",
+    "tex/plaster.png": "4375c2a0071a3a23",
+    "tex/ramen_atlas.png": "65875a4579523704",
+    "tex/ramen_glow.png": "29e8ad355abf269f",
+    "tex/sky.png": "1adc127c0c402173",
+    "tex/steam.png": "055d308d5225a7f9",
+    "tex/terrazzo.png": "d632632629096a15",
+    "tex/tile_kit.png": "ff2c23ee3200a508",
+    "tex/tile_square.png": "255fe0f7c1409b51",
+    "tex/wood.png": "7b8c2b379fdf5ba1"
+   }
+  },
+  "spot_ids_unique": {
+   "ok": true,
+   "count": 87
+  }
+ },
+ "rooms": {
+  "boutique": {
+   "name": "换季 WARDROBE",
+   "ok": false,
+   "checks": {
+    "fbx_structure": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR",
+      "Ceiling",
+      "V_0_0"
+     ],
+     "axes": [
+      1,
+      1,
+      2,
+      1,
+      0,
+      1
+     ],
+     "metres_per_unit": 1.0
+    },
+    "col_structure": {
+     "ok": true,
+     "objects": [
+      "C_DoorL",
+      "C_DoorR",
+      "C_static"
+     ]
+    },
+    "coordinates": {
+     "ok": true,
+     "max_error_m": 1e-06,
+     "pivot_error_m": 0.0,
+     "bounds": [
+      [
+       -7.7,
+       -0.05,
+       -4.7
+      ],
+      [
+       7.7,
+       4.4,
+       8.04
+      ]
+     ]
+    },
+    "pivots": {
+     "ok": true,
+     "pivot_to_bounds_m": {
+      "A_DoorL": 0.012,
+      "A_DoorR": 0.012
+     }
+    },
+    "triangles": {
+     "ok": true,
+     "total": 59847,
+     "limit": 60000,
+     "per_object": {
+      "A_DoorL": 288,
+      "A_DoorR": 288,
+      "Ceiling": 5456,
+      "V_0_0": 53815
+     }
+    },
+    "collider_triangles": {
+     "ok": true,
+     "total": 540,
+     "limit": 8000,
+     "boxes": 45
+    },
+    "materials": {
+     "ok": true,
+     "slots": {
+      "A_DoorL": 2,
+      "A_DoorR": 2,
+      "Ceiling": 3,
+      "V_0_0": 11
+     },
+     "missing": [],
+     "used": [
+      "M_Boutique_Blush",
+      "M_Boutique_Coral",
+      "M_Boutique_Floor",
+      "M_Boutique_Lamp",
+      "M_Boutique_Oak",
+      "M_Boutique_Plaster",
+      "M_Boutique_Props",
+      "M_Boutique_Sign",
+      "M_Glass",
+      "M_Leaf",
+      "M_Sky"
+     ]
+    },
+    "uv": {
+     "ok": true
+    },
+    "vertex_color": {
+     "ok": true,
+     "R_min_R_max_Gmax_Amin": {
+      "A_DoorL": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_DoorR": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "Ceiling": [
+       0.58,
+       1.0,
+       0.8,
+       1.0
+      ],
+      "V_0_0": [
+       0.58,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "sway_faces": {
+      "M_Boutique_Props": 4580,
+      "M_Leaf": 960
+     }
+    },
+    "sealed": {
+     "ok": true,
+     "inner_volume_m3": 214.6
+    },
+    "floor_level": {
+     "ok": true,
+     "top_y": [
+      0.0
+     ]
+    },
+    "layout_schema": {
+     "ok": true,
+     "missing": [],
+     "bad": [],
+     "count": {
+      "spawns": 1,
+      "doors": 1,
+      "spots": 15,
+      "stands": 9,
+      "lamps": 9,
+      "sounds": 1,
+      "movers": 2,
+      "areas": 5
+     }
+    },
+    "shopkeeper": {
+     "ok": true,
+     "shop_spots": [
+      "boutique_counter"
+     ],
+     "staff": 2,
+     "kinds": {
+      "look": 10,
+      "shop": 1,
+      "sit": 3,
+      "photo": 1
+     }
+    },
+    "movers": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR"
+     ]
+    },
+    "lamps_inside": {
+     "ok": true,
+     "count": 9
+    },
+    "points_clear": {
+     "ok": true,
+     "checked": 46,
+     "problems": []
+    },
+    "reachable": {
+     "ok": true,
+     "radius": 0.4,
+     "area_m2": 34.1,
+     "unreachable": []
+    },
+    "walk_graph": {
+     "ok": true,
+     "nodes": 20,
+     "edges": 22,
+     "connected": true,
+     "door_gap_m": 0.0,
+     "too_narrow": []
+    },
+    "camera_space": {
+     "ok": true,
+     "clear_circle_m": 7.64,
+     "clear_width_x_m": 9.7,
+     "clear_depth_z_m": 9.05,
+     "ceiling_m": 3.4
+    },
+    "degenerate_faces": {
+     "ok": true,
+     "count": 0,
+     "where": []
+    },
+    "coplanar_overlap": {
+     "ok": false,
+     "area_cm2": 142.7,
+     "pairs": [
+      [
+       "包",
+       "包",
+       92.0,
+       [
+        5.259,
+        1.118,
+        5.913
+       ]
+      ],
+      [
+       "圆桌",
+       "圆桌",
+       23.0,
+       [
+        0.691,
+        0.598,
+        3.529
+       ]
+      ],
+      [
+       "挂衣墙",
+       "挂衣墙",
+       23.0,
+       [
+        -5.239,
+        2.292,
+        3.7
+       ]
+      ],
+      [
+       "花瓣吊饰",
+       "花瓣吊饰",
+       4.7,
+       [
+        -0.897,
+        2.429,
+        3.823
+       ]
+      ]
+     ]
+    },
+    "floating_parts": {
+     "ok": false,
+     "count": 3,
+     "items": [
+      [
+       "成衣",
+       7,
+       [
+        2.49,
+        1.0,
+        2.79
+       ],
+       [
+        0.37,
+        1.03,
+        0.18
+       ],
+       0.0282
+      ],
+      [
+       "人台",
+       17,
+       [
+        -4.15,
+        1.07,
+        0.56
+       ],
+       [
+        0.53,
+        1.62,
+        0.44
+       ],
+       0.008
+      ],
+      [
+       "人台",
+       13,
+       [
+        4.18,
+        1.07,
+        0.56
+       ],
+       [
+        0.58,
+        1.62,
+        0.49
+       ],
+       0.008
+      ]
+     ]
+    },
+    "backfaces_seen": {
+     "ok": false,
+     "allowed": "不超过万分之二的视线（门扇和灯罩端头的细缝）",
+     "rays": 114400,
+     "hits": 94,
+     "where": [
+      [
+       "成衣/M_Boutique_Props",
+       40,
+       [
+        -2.74,
+        1.54,
+        3.19
+       ]
+      ],
+      [
+       "帽子/M_Boutique_Props",
+       16,
+       [
+        5.36,
+        1.58,
+        2.53
+       ]
+      ],
+      [
+       "room/M_Boutique_Props",
+       15,
+       [
+        1.27,
+        -0.01,
+        -1.57
+       ]
+      ],
+      [
+       "人台/M_Boutique_Props",
+       8,
+       [
+        2.79,
+        1.77,
+        0.6
+       ]
+      ],
+      [
+       "圆桌/M_Boutique_Props",
+       6,
+       [
+        -0.36,
+        0.61,
+        3.2
+       ]
+      ],
+      [
+       "花瓣吊饰/M_Boutique_Props",
+       4,
+       [
+        0.9,
+        2.73,
+        3.81
+       ]
+      ],
+      [
+       "标志墙/M_Boutique_Props",
+       2,
+       [
+        0.13,
+        1.28,
+        7.86
+       ]
+      ],
+      [
+       "回收箱/M_Boutique_Props",
+       1,
+       [
+        -5.4,
+        0.88,
+        1.09
+       ]
+      ],
+      [
+       "包/M_Boutique_Props",
+       1,
+       [
+        5.39,
+        1.14,
+        5.54
+       ]
+      ],
+      [
+       "门/M_Boutique_Props",
+       1,
+       [
+        -0.05,
+        1.68,
+        -0.02
+       ]
+      ]
+     ]
+    },
+    "texture_stretch": {
+     "ok": false,
+     "area_m2": 25.168,
+     "where": [
+      [
+       "room/M_Boutique_Props",
+       22.33
+      ],
+      [
+       "成衣/M_Boutique_Props",
+       1.474
+      ],
+      [
+       "room/M_Boutique_Oak",
+       0.945
+      ],
+      [
+       "人台/M_Boutique_Props",
+       0.388
+      ],
+      [
+       "试衣间/M_Boutique_Props",
+       0.024
+      ],
+      [
+       "灯槽/M_Boutique_Lamp",
+       0.006
+      ]
+     ]
+    },
+    "brief": {
+     "ok": true,
+     "rails": [
+      "试衣间",
+      "挂衣墙",
+      "成衣",
+      "落地衣架"
+     ],
+     "mannequins": true,
+     "fitting": true,
+     "mirror": true
+    }
+   }
+  },
+  "cafe": {
+   "name": "三点咖啡 3AM COFFEE",
+   "ok": false,
+   "checks": {
+    "fbx_structure": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR",
+      "A_Fan",
+      "A_Record",
+      "A_RoasterArm",
+      "Ceiling",
+      "V_0_0"
+     ],
+     "axes": [
+      1,
+      1,
+      2,
+      1,
+      0,
+      1
+     ],
+     "metres_per_unit": 1.0
+    },
+    "col_structure": {
+     "ok": true,
+     "objects": [
+      "C_DoorL",
+      "C_DoorR",
+      "C_static"
+     ]
+    },
+    "coordinates": {
+     "ok": true,
+     "max_error_m": 1e-06,
+     "pivot_error_m": 0.0,
+     "bounds": [
+      [
+       -6.2,
+       -0.05,
+       -4.7
+      ],
+      [
+       10.2,
+       4.5,
+       9.25
+      ]
+     ]
+    },
+    "pivots": {
+     "ok": true,
+     "pivot_to_bounds_m": {
+      "A_DoorL": 0.012,
+      "A_DoorR": 0.012,
+      "A_Fan": 0.0,
+      "A_Record": 0.0,
+      "A_RoasterArm": 0.0
+     }
+    },
+    "triangles": {
+     "ok": true,
+     "total": 58791,
+     "limit": 60000,
+     "per_object": {
+      "A_DoorL": 264,
+      "A_DoorR": 264,
+      "A_Fan": 696,
+      "A_Record": 116,
+      "A_RoasterArm": 288,
+      "Ceiling": 4808,
+      "V_0_0": 52355
+     }
+    },
+    "collider_triangles": {
+     "ok": true,
+     "total": 768,
+     "limit": 8000,
+     "boxes": 64
+    },
+    "materials": {
+     "ok": true,
+     "slots": {
+      "A_DoorL": 2,
+      "A_DoorR": 2,
+      "A_Fan": 3,
+      "A_Record": 1,
+      "A_RoasterArm": 1,
+      "Ceiling": 4,
+      "V_0_0": 12
+     },
+     "missing": [],
+     "used": [
+      "M_Cafe_Floor",
+      "M_Cafe_Green",
+      "M_Cafe_Lamp",
+      "M_Cafe_Oak",
+      "M_Cafe_Plaster",
+      "M_Cafe_Props",
+      "M_Cafe_Sign",
+      "M_Cafe_Tile",
+      "M_Cafe_Walnut",
+      "M_Glass",
+      "M_Leaf",
+      "M_Sky",
+      "M_Steam"
+     ]
+    },
+    "uv": {
+     "ok": true
+    },
+    "vertex_color": {
+     "ok": true,
+     "R_min_R_max_Gmax_Amin": {
+      "A_DoorL": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_DoorR": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_Fan": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_Record": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_RoasterArm": [
+       0.58,
+       0.99,
+       0.0,
+       1.0
+      ],
+      "Ceiling": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "V_0_0": [
+       0.58,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "sway_faces": {
+      "M_Cafe_Props": 1272,
+      "M_Leaf": 3520,
+      "M_Steam": 80
+     }
+    },
+    "sealed": {
+     "ok": true,
+     "inner_volume_m3": 312.6
+    },
+    "floor_level": {
+     "ok": true,
+     "top_y": [
+      0.0
+     ]
+    },
+    "layout_schema": {
+     "ok": true,
+     "missing": [],
+     "bad": [],
+     "count": {
+      "spawns": 1,
+      "doors": 1,
+      "spots": 22,
+      "stands": 10,
+      "lamps": 9,
+      "sounds": 1,
+      "movers": 5,
+      "areas": 5
+     }
+    },
+    "shopkeeper": {
+     "ok": true,
+     "shop_spots": [
+      "cafe_order"
+     ],
+     "staff": 3,
+     "kinds": {
+      "sit": 13,
+      "look": 3,
+      "cat": 1,
+      "item": 1,
+      "shop": 1,
+      "board": 1,
+      "photo": 1,
+      "talk": 1
+     }
+    },
+    "movers": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR",
+      "A_Fan",
+      "A_RoasterArm",
+      "A_Record"
+     ]
+    },
+    "lamps_inside": {
+     "ok": true,
+     "count": 9
+    },
+    "points_clear": {
+     "ok": true,
+     "checked": 48,
+     "problems": []
+    },
+    "reachable": {
+     "ok": true,
+     "radius": 0.4,
+     "area_m2": 46.8,
+     "unreachable": []
+    },
+    "walk_graph": {
+     "ok": true,
+     "nodes": 14,
+     "edges": 15,
+     "connected": true,
+     "door_gap_m": 0.0,
+     "too_narrow": []
+    },
+    "camera_space": {
+     "ok": true,
+     "clear_circle_m": 9.0,
+     "clear_width_x_m": 11.8,
+     "clear_depth_z_m": 10.5,
+     "ceiling_m": 3.5
+    },
+    "degenerate_faces": {
+     "ok": true,
+     "count": 0,
+     "where": []
+    },
+    "coplanar_overlap": {
+     "ok": false,
+     "area_cm2": 184.8,
+     "pairs": [
+      [
+       "咖啡机",
+       "咖啡机",
+       177.2,
+       [
+        2.813,
+        1.357,
+        8.933
+       ]
+      ],
+      [
+       "room",
+       "书",
+       4.7,
+       [
+        1.968,
+        1.92,
+        9.041
+       ]
+      ],
+      [
+       "钟",
+       "钟",
+       2.9,
+       [
+        -3.96,
+        2.407,
+        2.846
+       ]
+      ]
+     ]
+    },
+    "floating_parts": {
+     "ok": true,
+     "count": 0,
+     "items": []
+    },
+    "backfaces_seen": {
+     "ok": false,
+     "allowed": "不超过万分之二的视线（门扇和灯罩端头的细缝）",
+     "rays": 83200,
+     "hits": 77,
+     "where": [
+      [
+       "扶手椅/M_Cafe_Props",
+       50,
+       [
+        3.13,
+        0.67,
+        3.58
+       ]
+      ],
+      [
+       "点心柜/M_Cafe_Props",
+       12,
+       [
+        0.92,
+        1.13,
+        7.11
+       ]
+      ],
+      [
+       "门/M_Cafe_Props",
+       4,
+       [
+        -0.4,
+        2.22,
+        -0.02
+       ]
+      ],
+      [
+       "room/M_Cafe_Props",
+       4,
+       [
+        -0.86,
+        -0.01,
+        -1.57
+       ]
+      ],
+      [
+       "唱机/M_Cafe_Props",
+       3,
+       [
+        -3.78,
+        1.37,
+        7.38
+       ]
+      ],
+      [
+       "烘豆机/M_Cafe_Props",
+       3,
+       [
+        7.12,
+        0.97,
+        8.11
+       ]
+      ],
+      [
+       "吊灯/M_Cafe_Props",
+       1,
+       [
+        2.43,
+        2.07,
+        3.81
+       ]
+      ]
+     ]
+    },
+    "texture_stretch": {
+     "ok": false,
+     "area_m2": 25.795,
+     "where": [
+      [
+       "room/M_Cafe_Props",
+       23.78
+      ],
+      [
+       "room/M_Cafe_Walnut",
+       1.586
+      ],
+      [
+       "麻袋/M_Cafe_Props",
+       0.185
+      ],
+      [
+       "唱机柜/M_Cafe_Walnut",
+       0.16
+      ],
+      [
+       "花槽/M_Leaf",
+       0.076
+      ],
+      [
+       "猫/M_Cafe_Props",
+       0.008
+      ]
+     ]
+    },
+    "brief": {
+     "ok": true,
+     "date_pairs": [
+      [
+       "cafe_date1",
+       1.52
+      ],
+      [
+       "cafe_date2",
+       1.72
+      ],
+      [
+       "cafe_date3",
+       1.68
+      ]
+     ]
+    }
+   }
+  },
+  "arcade": {
+   "name": "像素乐园 PIXEL LAND",
+   "ok": false,
+   "checks": {
+    "fbx_structure": {
+     "ok": true,
+     "objects": [
+      "A_Claw1",
+      "A_Claw2",
+      "A_Claw3",
+      "A_Claw4",
+      "A_DoorL",
+      "A_DoorR",
+      "A_Hoop1",
+      "A_Hoop2",
+      "A_Mirrorball",
+      "A_Mole1",
+      "A_Mole2",
+      "A_Mole3",
+      "Ceiling",
+      "V_0_0"
+     ],
+     "axes": [
+      1,
+      1,
+      2,
+      1,
+      0,
+      1
+     ],
+     "metres_per_unit": 1.0
+    },
+    "col_structure": {
+     "ok": true,
+     "objects": [
+      "C_DoorL",
+      "C_DoorR",
+      "C_static"
+     ]
+    },
+    "coordinates": {
+     "ok": true,
+     "max_error_m": 1e-06,
+     "pivot_error_m": 0.0,
+     "bounds": [
+      [
+       -9.2,
+       -0.05,
+       -4.7
+      ],
+      [
+       9.2,
+       4.8,
+       10.1
+      ]
+     ]
+    },
+    "pivots": {
+     "ok": true,
+     "pivot_to_bounds_m": {
+      "A_Claw1": 0.0,
+      "A_Claw2": 0.0,
+      "A_Claw3": 0.0,
+      "A_Claw4": 0.0,
+      "A_DoorL": 0.012,
+      "A_DoorR": 0.012,
+      "A_Hoop1": 0.0,
+      "A_Hoop2": 0.0,
+      "A_Mirrorball": 0.0,
+      "A_Mole1": 0.0,
+      "A_Mole2": 0.0,
+      "A_Mole3": 0.0
+     }
+    },
+    "triangles": {
+     "ok": true,
+     "total": 52738,
+     "limit": 60000,
+     "per_object": {
+      "A_Claw1": 218,
+      "A_Claw2": 218,
+      "A_Claw3": 218,
+      "A_Claw4": 218,
+      "A_DoorL": 124,
+      "A_DoorR": 124,
+      "A_Hoop1": 308,
+      "A_Hoop2": 308,
+      "A_Mirrorball": 408,
+      "A_Mole1": 158,
+      "A_Mole2": 158,
+      "A_Mole3": 158,
+      "Ceiling": 2678,
+      "V_0_0": 47442
+     }
+    },
+    "collider_triangles": {
+     "ok": true,
+     "total": 588,
+     "limit": 8000,
+     "boxes": 49
+    },
+    "materials": {
+     "ok": true,
+     "slots": {
+      "A_Claw1": 1,
+      "A_Claw2": 1,
+      "A_Claw3": 1,
+      "A_Claw4": 1,
+      "A_DoorL": 2,
+      "A_DoorR": 2,
+      "A_Hoop1": 3,
+      "A_Hoop2": 3,
+      "A_Mirrorball": 2,
+      "A_Mole1": 1,
+      "A_Mole2": 1,
+      "A_Mole3": 1,
+      "Ceiling": 4,
+      "V_0_0": 7
+     },
+     "missing": [],
+     "used": [
+      "M_Arcade_Ceil",
+      "M_Arcade_Floor",
+      "M_Arcade_Glass",
+      "M_Arcade_Lamp",
+      "M_Arcade_Props",
+      "M_Arcade_Sign",
+      "M_Arcade_Wall",
+      "M_Leaf",
+      "M_Sky"
+     ]
+    },
+    "uv": {
+     "ok": true
+    },
+    "vertex_color": {
+     "ok": true,
+     "R_min_R_max_Gmax_Amin": {
+      "A_Claw1": [
+       0.58,
+       0.96,
+       0.0,
+       1.0
+      ],
+      "A_Claw2": [
+       0.58,
+       0.92,
+       0.0,
+       1.0
+      ],
+      "A_Claw3": [
+       0.58,
+       0.91,
+       0.0,
+       1.0
+      ],
+      "A_Claw4": [
+       0.58,
+       0.92,
+       0.0,
+       1.0
+      ],
+      "A_DoorL": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_DoorR": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_Hoop1": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_Hoop2": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_Mirrorball": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_Mole1": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_Mole2": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_Mole3": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "Ceiling": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "V_0_0": [
+       0.58,
+       1.0,
+       0.8,
+       1.0
+      ]
+     },
+     "sway_faces": {
+      "M_Arcade_Props": 512
+     }
+    },
+    "sealed": {
+     "ok": true,
+     "inner_volume_m3": 405.3
+    },
+    "floor_level": {
+     "ok": true,
+     "top_y": [
+      0.0
+     ]
+    },
+    "layout_schema": {
+     "ok": true,
+     "missing": [],
+     "bad": [],
+     "count": {
+      "spawns": 1,
+      "doors": 1,
+      "spots": 22,
+      "stands": 12,
+      "lamps": 10,
+      "sounds": 1,
+      "movers": 12,
+      "areas": 6
+     }
+    },
+    "shopkeeper": {
+     "ok": true,
+     "shop_spots": [
+      "arcade_prize"
+     ],
+     "staff": 2,
+     "kinds": {
+      "look": 18,
+      "photo": 1,
+      "shop": 1,
+      "sit": 2
+     }
+    },
+    "movers": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR",
+      "A_Claw1",
+      "A_Claw2",
+      "A_Claw3",
+      "A_Claw4",
+      "A_Hoop1",
+      "A_Hoop2",
+      "A_Mole1",
+      "A_Mole2",
+      "A_Mole3",
+      "A_Mirrorball"
+     ]
+    },
+    "lamps_inside": {
+     "ok": true,
+     "count": 10
+    },
+    "points_clear": {
+     "ok": true,
+     "checked": 52,
+     "problems": []
+    },
+    "reachable": {
+     "ok": true,
+     "radius": 0.4,
+     "area_m2": 66.4,
+     "unreachable": []
+    },
+    "walk_graph": {
+     "ok": true,
+     "nodes": 16,
+     "edges": 17,
+     "connected": true,
+     "door_gap_m": 0.0,
+     "too_narrow": []
+    },
+    "camera_space": {
+     "ok": true,
+     "clear_circle_m": 7.86,
+     "clear_width_x_m": 7.8,
+     "clear_depth_z_m": 9.3,
+     "ceiling_m": 3.8
+    },
+    "degenerate_faces": {
+     "ok": true,
+     "count": 0,
+     "where": []
+    },
+    "coplanar_overlap": {
+     "ok": true,
+     "area_cm2": 0.0,
+     "pairs": []
+    },
+    "floating_parts": {
+     "ok": false,
+     "count": 1,
+     "items": [
+      [
+       "吊牌",
+       15,
+       [
+        -3.3,
+        2.84,
+        1.98
+       ],
+       [
+        0.52,
+        0.45,
+        0.06
+       ],
+       0.0553
+      ]
+     ]
+    },
+    "backfaces_seen": {
+     "ok": true,
+     "allowed": "不超过万分之二的视线（门扇和灯罩端头的细缝）",
+     "rays": 93600,
+     "hits": 13,
+     "where": [
+      [
+       "打鼓机/M_Arcade_Props",
+       6,
+       [
+        3.83,
+        1.13,
+        0.99
+       ]
+      ],
+      [
+       "跳舞机/M_Arcade_Props",
+       3,
+       [
+        4.63,
+        1.09,
+        8.93
+       ]
+      ],
+      [
+       "room/M_Arcade_Props",
+       2,
+       [
+        2.09,
+        -0.01,
+        -1.57
+       ]
+      ],
+      [
+       "门/M_Arcade_Props",
+       2,
+       [
+        0.92,
+        0.78,
+        -0.04
+       ]
+      ]
+     ]
+    },
+    "texture_stretch": {
+     "ok": false,
+     "area_m2": 27.196,
+     "where": [
+      [
+       "room/M_Arcade_Props",
+       26.68
+      ],
+      [
+       "投篮机/M_Arcade_Props",
+       0.258
+      ],
+      [
+       "投篮机/M_Leaf",
+       0.247
+      ],
+      [
+       "冰球桌/M_Arcade_Sign",
+       0.011
+      ]
+     ]
+    },
+    "brief": {
+     "ok": true,
+     "machines": [
+      "claw",
+      "dance",
+      "drum",
+      "fight",
+      "gacha",
+      "hockey",
+      "hoops",
+      "race",
+      "ring",
+      "shooter",
+      "whack"
+     ]
+    }
+   }
+  },
+  "ramen": {
+   "name": "深夜拉面 鲸",
+   "ok": false,
+   "checks": {
+    "fbx_structure": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR",
+      "Ceiling",
+      "V_0_0"
+     ],
+     "axes": [
+      1,
+      1,
+      2,
+      1,
+      0,
+      1
+     ],
+     "metres_per_unit": 1.0
+    },
+    "col_structure": {
+     "ok": true,
+     "objects": [
+      "C_DoorL",
+      "C_DoorR",
+      "C_static"
+     ]
+    },
+    "coordinates": {
+     "ok": true,
+     "max_error_m": 1e-06,
+     "pivot_error_m": 0.0,
+     "bounds": [
+      [
+       -5.1,
+       -0.05,
+       -4.7
+      ],
+      [
+       7.3,
+       4.2,
+       7.01
+      ]
+     ]
+    },
+    "pivots": {
+     "ok": true,
+     "pivot_to_bounds_m": {
+      "A_DoorL": 0.012,
+      "A_DoorR": 0.012
+     }
+    },
+    "triangles": {
+     "ok": true,
+     "total": 42371,
+     "limit": 60000,
+     "per_object": {
+      "A_DoorL": 292,
+      "A_DoorR": 292,
+      "Ceiling": 4908,
+      "V_0_0": 36879
+     }
+    },
+    "collider_triangles": {
+     "ok": true,
+     "total": 396,
+     "limit": 8000,
+     "boxes": 33
+    },
+    "materials": {
+     "ok": true,
+     "slots": {
+      "A_DoorL": 4,
+      "A_DoorR": 4,
+      "Ceiling": 4,
+      "V_0_0": 12
+     },
+     "missing": [],
+     "used": [
+      "M_Glass",
+      "M_Ramen_Beam",
+      "M_Ramen_Floor",
+      "M_Ramen_Lamp",
+      "M_Ramen_Navy",
+      "M_Ramen_Plaster",
+      "M_Ramen_Props",
+      "M_Ramen_Sign",
+      "M_Ramen_Tile",
+      "M_Ramen_WoodD",
+      "M_Ramen_WoodL",
+      "M_Sky",
+      "M_Steam"
+     ]
+    },
+    "uv": {
+     "ok": true
+    },
+    "vertex_color": {
+     "ok": true,
+     "R_min_R_max_Gmax_Amin": {
+      "A_DoorL": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_DoorR": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "Ceiling": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "V_0_0": [
+       0.58,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "sway_faces": {
+      "M_Ramen_Props": 800,
+      "M_Steam": 640
+     }
+    },
+    "sealed": {
+     "ok": true,
+     "inner_volume_m3": 140.3
+    },
+    "floor_level": {
+     "ok": true,
+     "top_y": [
+      0.0
+     ]
+    },
+    "layout_schema": {
+     "ok": true,
+     "missing": [],
+     "bad": [],
+     "count": {
+      "spawns": 1,
+      "doors": 1,
+      "spots": 15,
+      "stands": 7,
+      "lamps": 9,
+      "sounds": 1,
+      "movers": 2,
+      "areas": 4
+     }
+    },
+    "shopkeeper": {
+     "ok": true,
+     "shop_spots": [
+      "ramen_order"
+     ],
+     "staff": 2,
+     "kinds": {
+      "sit": 8,
+      "look": 4,
+      "item": 1,
+      "shop": 1,
+      "board": 1
+     }
+    },
+    "movers": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR"
+     ]
+    },
+    "lamps_inside": {
+     "ok": true,
+     "count": 9
+    },
+    "points_clear": {
+     "ok": true,
+     "checked": 33,
+     "problems": []
+    },
+    "reachable": {
+     "ok": false,
+     "radius": 0.4,
+     "area_m2": 15.5,
+     "unreachable": [
+      [
+       "look ramen_radio",
+       1.27
+      ],
+      [
+       "node 8",
+       0.87
+      ]
+     ]
+    },
+    "walk_graph": {
+     "ok": false,
+     "nodes": 9,
+     "edges": 8,
+     "connected": true,
+     "door_gap_m": 0.0,
+     "too_narrow": [
+      [
+       7,
+       8,
+       0.8,
+       0.72
+      ]
+     ]
+    },
+    "camera_space": {
+     "ok": true,
+     "clear_circle_m": 6.9,
+     "clear_width_x_m": 7.8,
+     "clear_depth_z_m": 8.35,
+     "ceiling_m": 3.2
+    },
+    "degenerate_faces": {
+     "ok": true,
+     "count": 0,
+     "where": []
+    },
+    "coplanar_overlap": {
+     "ok": true,
+     "area_cm2": 0.0,
+     "pairs": []
+    },
+    "floating_parts": {
+     "ok": true,
+     "count": 0,
+     "items": []
+    },
+    "backfaces_seen": {
+     "ok": false,
+     "allowed": "不超过万分之二的视线（门扇和灯罩端头的细缝）",
+     "rays": 57200,
+     "hits": 18,
+     "where": [
+      [
+       "room/M_Ramen_WoodD",
+       8,
+       [
+        3.15,
+        1.11,
+        3.52
+       ]
+      ],
+      [
+       "吧台/M_Ramen_Navy",
+       3,
+       [
+        1.36,
+        0.83,
+        3.18
+       ]
+      ],
+      [
+       "门/M_Ramen_WoodL",
+       2,
+       [
+        -0.34,
+        1.16,
+        -0.01
+       ]
+      ],
+      [
+       "room/M_Ramen_Props",
+       2,
+       [
+        0.17,
+        -0.0,
+        -1.57
+       ]
+      ],
+      [
+       "吊灯/M_Ramen_Props",
+       2,
+       [
+        2.83,
+        2.06,
+        3.07
+       ]
+      ],
+      [
+       "room/M_Ramen_WoodL",
+       1,
+       [
+        -0.4,
+        1.04,
+        -0.01
+       ]
+      ]
+     ]
+    },
+    "texture_stretch": {
+     "ok": false,
+     "area_m2": 18.084,
+     "where": [
+      [
+       "room/M_Ramen_Props",
+       17.98
+      ],
+      [
+       "煮面炉/M_Ramen_Props",
+       0.08
+      ],
+      [
+       "围裙/M_Ramen_WoodD",
+       0.025
+      ]
+     ]
+    },
+    "brief": {
+     "ok": true,
+     "stools": 8
+    }
+   }
+  },
+  "bakery": {
+   "name": "麦田面包房",
+   "ok": false,
+   "checks": {
+    "fbx_structure": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR",
+      "Ceiling",
+      "V_0_0"
+     ],
+     "axes": [
+      1,
+      1,
+      2,
+      1,
+      0,
+      1
+     ],
+     "metres_per_unit": 1.0
+    },
+    "col_structure": {
+     "ok": true,
+     "objects": [
+      "C_DoorL",
+      "C_DoorR",
+      "C_static"
+     ]
+    },
+    "coordinates": {
+     "ok": true,
+     "max_error_m": 1e-06,
+     "pivot_error_m": 0.0,
+     "bounds": [
+      [
+       -6.7,
+       -0.05,
+       -4.7
+      ],
+      [
+       6.7,
+       4.3,
+       8.15
+      ]
+     ]
+    },
+    "pivots": {
+     "ok": true,
+     "pivot_to_bounds_m": {
+      "A_DoorL": 0.012,
+      "A_DoorR": 0.012
+     }
+    },
+    "triangles": {
+     "ok": true,
+     "total": 58726,
+     "limit": 60000,
+     "per_object": {
+      "A_DoorL": 320,
+      "A_DoorR": 320,
+      "Ceiling": 4060,
+      "V_0_0": 54026
+     }
+    },
+    "collider_triangles": {
+     "ok": true,
+     "total": 408,
+     "limit": 8000,
+     "boxes": 34
+    },
+    "materials": {
+     "ok": true,
+     "slots": {
+      "A_DoorL": 2,
+      "A_DoorR": 2,
+      "Ceiling": 5,
+      "V_0_0": 11
+     },
+     "missing": [],
+     "used": [
+      "M_Bakery_Brick",
+      "M_Bakery_Floor",
+      "M_Bakery_Lamp",
+      "M_Bakery_Plaster",
+      "M_Bakery_Props",
+      "M_Bakery_Sign",
+      "M_Bakery_Terra",
+      "M_Bakery_Wood",
+      "M_Glass",
+      "M_Leaf",
+      "M_Sky",
+      "M_Steam"
+     ]
+    },
+    "uv": {
+     "ok": true
+    },
+    "vertex_color": {
+     "ok": true,
+     "R_min_R_max_Gmax_Amin": {
+      "A_DoorL": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "A_DoorR": [
+       0.58,
+       1.0,
+       0.0,
+       1.0
+      ],
+      "Ceiling": [
+       0.58,
+       1.0,
+       0.54,
+       1.0
+      ],
+      "V_0_0": [
+       0.58,
+       1.0,
+       1.0,
+       1.0
+      ]
+     },
+     "sway_faces": {
+      "M_Bakery_Props": 600,
+      "M_Leaf": 1288,
+      "M_Steam": 160
+     }
+    },
+    "sealed": {
+     "ok": true,
+     "inner_volume_m3": 150.7
+    },
+    "floor_level": {
+     "ok": true,
+     "top_y": [
+      0.0
+     ]
+    },
+    "layout_schema": {
+     "ok": true,
+     "missing": [],
+     "bad": [],
+     "count": {
+      "spawns": 1,
+      "doors": 1,
+      "spots": 13,
+      "stands": 11,
+      "lamps": 8,
+      "sounds": 1,
+      "movers": 2,
+      "areas": 5
+     }
+    },
+    "shopkeeper": {
+     "ok": true,
+     "shop_spots": [
+      "bakery_cashier"
+     ],
+     "staff": 3,
+     "kinds": {
+      "look": 5,
+      "item": 2,
+      "board": 1,
+      "sit": 4,
+      "shop": 1
+     }
+    },
+    "movers": {
+     "ok": true,
+     "objects": [
+      "A_DoorL",
+      "A_DoorR"
+     ]
+    },
+    "lamps_inside": {
+     "ok": true,
+     "count": 8
+    },
+    "points_clear": {
+     "ok": true,
+     "checked": 38,
+     "problems": []
+    },
+    "reachable": {
+     "ok": true,
+     "radius": 0.4,
+     "area_m2": 21.5,
+     "unreachable": []
+    },
+    "walk_graph": {
+     "ok": false,
+     "nodes": 12,
+     "edges": 13,
+     "connected": true,
+     "door_gap_m": 0.0,
+     "too_narrow": [
+      [
+       8,
+       9,
+       1.2,
+       1.09
+      ]
+     ]
+    },
+    "camera_space": {
+     "ok": true,
+     "clear_circle_m": 6.34,
+     "clear_width_x_m": 8.25,
+     "clear_depth_z_m": 7.7,
+     "ceiling_m": 3.3
+    },
+    "degenerate_faces": {
+     "ok": true,
+     "count": 0,
+     "where": []
+    },
+    "coplanar_overlap": {
+     "ok": false,
+     "area_cm2": 47746.2,
+     "pairs": [
+      [
+       "砖炉",
+       "砖炉",
+       23445.6,
+       [
+        0.367,
+        2.02,
+        6.837
+       ]
+      ],
+      [
+       "room",
+       "面包墙",
+       17142.9,
+       [
+        -4.484,
+        0.614,
+        1.731
+       ]
+      ],
+      [
+       "店标",
+       "店标",
+       2099.3,
+       [
+        -0.04,
+        0.353,
+        4.976
+       ]
+      ],
+      [
+       "room",
+       "果酱架",
+       2004.1,
+       [
+        4.49,
+        0.9,
+        3.932
+       ]
+      ],
+      [
+       "揉面台",
+       "揉面台",
+       1186.2,
+       [
+        2.018,
+        0.882,
+        6.632
+       ]
+      ],
+      [
+       "面包墙",
+       "面包墙",
+       1058.6,
+       [
+        -4.49,
+        0.651,
+        1.72
+       ]
+      ],
+      [
+       "蛋糕",
+       "蛋糕",
+       396.5,
+       [
+        -1.382,
+        0.635,
+        5.343
+       ]
+      ],
+      [
+       "烤炉窗口",
+       "烤炉窗口",
+       192.0,
+       [
+        1.603,
+        2.26,
+        6.96
+       ]
+      ],
+      [
+       "收银机",
+       "收银机",
+       97.1,
+       [
+        0.291,
+        1.105,
+        5.513
+       ]
+      ],
+      [
+       "room",
+       "蛋糕柜",
+       86.0,
+       [
+        -4.475,
+        0.9,
+        5.079
+       ]
+      ],
+      [
+       "切片机",
+       "面包",
+       20.6,
+       [
+        2.476,
+        1.025,
+        5.332
+       ]
+      ],
+      [
+       "托盘台",
+       "托盘台",
+       17.1,
+       [
+        4.451,
+        1.207,
+        2.271
+       ]
+      ]
+     ]
+    },
+    "floating_parts": {
+     "ok": false,
+     "count": 39,
+     "items": [
+      [
+       "彩旗",
+       10,
+       [
+        2.7,
+        2.82,
+        1.54
+       ],
+       [
+        3.4,
+        0.46,
+        0.02
+       ],
+       0.0751
+      ],
+      [
+       "烤炉窗口",
+       1,
+       [
+        2.82,
+        2.21,
+        6.89
+       ],
+       [
+        1.1,
+        0.17,
+        0.01
+       ],
+       0.0408
+      ],
+      [
+       "面包熊",
+       1,
+       [
+        2.67,
+        0.79,
+        0.6
+       ],
+       [
+        0.1,
+        0.04,
+        0.07
+       ],
+       0.0371
+      ],
+      [
+       "干麦束",
+       7,
+       [
+        -3.6,
+        2.89,
+        3.35
+       ],
+       [
+        0.26,
+        0.41,
+        0.25
+       ],
+       0.03
+      ],
+      [
+       "干麦束",
+       7,
+       [
+        -2.2,
+        2.89,
+        3.35
+       ],
+       [
+        0.26,
+        0.41,
+        0.25
+       ],
+       0.03
+      ],
+      [
+       "干麦束",
+       7,
+       [
+        1.7,
+        2.89,
+        3.35
+       ],
+       [
+        0.26,
+        0.41,
+        0.25
+       ],
+       0.03
+      ],
+      [
+       "干麦束",
+       7,
+       [
+        2.7,
+        2.89,
+        3.35
+       ],
+       [
+        0.26,
+        0.41,
+        0.25
+       ],
+       0.03
+      ],
+      [
+       "干麦束",
+       7,
+       [
+        3.9,
+        2.89,
+        3.35
+       ],
+       [
+        0.26,
+        0.41,
+        0.25
+       ],
+       0.03
+      ],
+      [
+       "面包",
+       1,
+       [
+        0.53,
+        1.47,
+        3.47
+       ],
+       [
+        0.18,
+        0.13,
+        0.04
+       ],
+       0.0226
+      ],
+      [
+       "面包",
+       1,
+       [
+        0.53,
+        1.47,
+        3.65
+       ],
+       [
+        0.18,
+        0.13,
+        0.04
+       ],
+       0.0226
+      ],
+      [
+       "面包",
+       1,
+       [
+        0.44,
+        1.32,
+        3.56
+       ],
+       [
+        0.04,
+        0.13,
+        0.18
+       ],
+       0.0226
+      ],
+      [
+       "面包",
+       1,
+       [
+        0.62,
+        1.32,
+        3.56
+       ],
+       [
+        0.04,
+        0.13,
+        0.18
+       ],
+       0.0226
+      ],
+      [
+       "砖炉",
+       1,
+       [
+        -0.62,
+        1.23,
+        6.26
+       ],
+       [
+        0.02,
+        0.12,
+        0.02
+       ],
+       0.0213
+      ],
+      [
+       "店招",
+       6,
+       [
+        0.0,
+        2.82,
+        6.33
+       ],
+       [
+        2.16,
+        0.92,
+        0.13
+       ],
+       0.0188
+      ],
+      [
+       "麦穗圈",
+       17,
+       [
+        -3.86,
+        2.42,
+        6.94
+       ],
+       [
+        0.59,
+        0.58,
+        0.09
+       ],
+       0.015
+      ],
+      [
+       "马卡龙塔",
+       3,
+       [
+        -2.03,
+        0.91,
+        5.32
+       ],
+       [
+        0.05,
+        0.04,
+        0.05
+       ],
+       0.01
+      ],
+      [
+       "员工门",
+       2,
+       [
+        1.4,
+        0.58,
+        5.36
+       ],
+       [
+        0.64,
+        0.73,
+        0.05
+       ],
+       0.01
+      ],
+      [
+       "托盘台",
+       1,
+       [
+        4.24,
+        0.87,
+        2.15
+       ],
+       [
+        0.31,
+        0.01,
+        0.42
+       ],
+       0.01
+      ],
+      [
+       "托盘台",
+       1,
+       [
+        4.24,
+        0.89,
+        2.15
+       ],
+       [
+        0.32,
+        0.01,
+        0.43
+       ],
+       0.01
+      ],
+      [
+       "托盘台",
+       1,
+       [
+        4.24,
+        0.91,
+        2.15
+       ],
+       [
+        0.32,
+        0.01,
+        0.43
+       ],
+       0.01
+      ],
+      [
+       "托盘台",
+       1,
+       [
+        4.24,
+        0.93,
+        2.15
+       ],
+       [
+        0.31,
+        0.01,
+        0.42
+       ],
+       0.01
+      ],
+      [
+       "托盘台",
+       1,
+       [
+        4.24,
+        0.87,
+        1.66
+       ],
+       [
+        0.31,
+        0.01,
+        0.42
+       ],
+       0.01
+      ],
+      [
+       "托盘台",
+       1,
+       [
+        4.24,
+        0.89,
+        1.66
+       ],
+       [
+        0.32,
+        0.01,
+        0.43
+       ],
+       0.01
+      ],
+      [
+       "托盘台",
+       3,
+       [
+        4.24,
+        0.91,
+        1.66
+       ],
+       [
+        0.32,
+        0.02,
+        0.43
+       ],
+       0.0098
+      ],
+      [
+       "面包墙",
+       21,
+       [
+        -4.18,
+        2.48,
+        3.34
+       ],
+       [
+        0.62,
+        0.48,
+        3.46
+       ],
+       0.0097
+      ],
+      [
+       "托盘台",
+       3,
+       [
+        4.24,
+        0.96,
+        2.15
+       ],
+       [
+        0.32,
+        0.02,
+        0.43
+       ],
+       0.0094
+      ],
+      [
+       "面包墙",
+       1,
+       [
+        -4.15,
+        1.81,
+        2.26
+       ],
+       [
+        0.02,
+        0.02,
+        0.97
+       ],
+       0.0087
+      ],
+      [
+       "面包墙",
+       1,
+       [
+        -4.15,
+        1.81,
+        3.34
+       ],
+       [
+        0.02,
+        0.02,
+        0.97
+       ],
+       0.0087
+      ],
+      [
+       "面包墙",
+       1,
+       [
+        -4.15,
+        1.81,
+        4.42
+       ],
+       [
+        0.02,
+        0.02,
+        0.97
+       ],
+       0.0087
+      ],
+      [
+       "店标",
+       2,
+       [
+        0.0,
+        0.52,
+        4.99
+       ],
+       [
+        0.4,
+        0.4,
+        0.02
+       ],
+       0.008
+      ],
+      [
+       "马卡龙塔",
+       3,
+       [
+        -2.01,
+        0.91,
+        5.43
+       ],
+       [
+        0.05,
+        0.04,
+        0.05
+       ],
+       0.0073
+      ],
+      [
+       "马卡龙塔",
+       3,
+       [
+        -1.94,
+        0.91,
+        5.39
+       ],
+       [
+        0.05,
+        0.04,
+        0.05
+       ],
+       0.0068
+      ],
+      [
+       "马卡龙塔",
+       3,
+       [
+        -1.96,
+        0.91,
+        5.32
+       ],
+       [
+        0.05,
+        0.04,
+        0.05
+       ],
+       0.0068
+      ],
+      [
+       "马卡龙塔",
+       3,
+       [
+        -1.98,
+        0.94,
+        5.39
+       ],
+       [
+        0.05,
+        0.04,
+        0.05
+       ],
+       0.0061
+      ],
+      [
+       "马卡龙塔",
+       3,
+       [
+        -2.0,
+        0.98,
+        5.37
+       ],
+       [
+        0.05,
+        0.04,
+        0.05
+       ],
+       0.0061
+      ],
+      [
+       "岛台",
+       1,
+       [
+        -0.62,
+        0.69,
+        2.76
+       ],
+       [
+        0.66,
+        0.17,
+        0.01
+       ],
+       0.006
+      ],
+      [
+       "岛台",
+       1,
+       [
+        -0.62,
+        0.69,
+        3.96
+       ],
+       [
+        0.66,
+        0.17,
+        0.01
+       ],
+       0.006
+      ],
+      [
+       "马卡龙塔",
+       3,
+       [
+        -2.06,
+        0.91,
+        5.38
+       ],
+       [
+        0.05,
+        0.04,
+        0.05
+       ],
+       0.006
+      ],
+      [
+       "马卡龙塔",
+       6,
+       [
+        -2.01,
+        0.94,
+        5.36
+       ],
+       [
+        0.09,
+        0.04,
+        0.09
+       ],
+       0.006
+      ]
+     ]
+    },
+    "backfaces_seen": {
+     "ok": false,
+     "allowed": "不超过万分之二的视线（门扇和灯罩端头的细缝）",
+     "rays": 72800,
+     "hits": 564,
+     "where": [
+      [
+       "面包墙/M_Bakery_Props",
+       412,
+       [
+        -4.14,
+        1.99,
+        3.87
+       ]
+      ],
+      [
+       "果酱架/M_Bakery_Wood",
+       75,
+       [
+        4.15,
+        0.47,
+        2.69
+       ]
+      ],
+      [
+       "面包/M_Bakery_Props",
+       23,
+       [
+        -4.28,
+        1.92,
+        1.89
+       ]
+      ],
+      [
+       "蛋糕/M_Bakery_Props",
+       10,
+       [
+        -2.3,
+        0.86,
+        5.49
+       ]
+      ],
+      [
+       "蛋糕柜/M_Bakery_Props",
+       7,
+       [
+        -1.12,
+        0.86,
+        5.62
+       ]
+      ],
+      [
+       "藤灯/M_Bakery_Lamp",
+       7,
+       [
+        1.83,
+        2.17,
+        5.31
+       ]
+      ],
+      [
+       "藤灯/M_Bakery_Props",
+       7,
+       [
+        -2.62,
+        1.98,
+        1.53
+       ]
+      ],
+      [
+       "托盘台/M_Bakery_Props",
+       7,
+       [
+        4.3,
+        0.95,
+        1.94
+       ]
+      ],
+      [
+       "room/M_Bakery_Props",
+       4,
+       [
+        -0.03,
+        -0.0,
+        -1.57
+       ]
+      ],
+      [
+       "面包熊/M_Bakery_Props",
+       4,
+       [
+        2.67,
+        0.8,
+        0.63
+       ]
+      ]
+     ]
+    },
+    "texture_stretch": {
+     "ok": false,
+     "area_m2": 28.252,
+     "where": [
+      [
+       "room/M_Bakery_Props",
+       19.43
+      ],
+      [
+       "烤炉间/M_Bakery_Sign",
+       5.06
+      ],
+      [
+       "藤篮/M_Bakery_Props",
+       1.775
+      ],
+      [
+       "面包/M_Bakery_Props",
+       0.791
+      ],
+      [
+       "岛台/M_Bakery_Props",
+       0.45
+      ],
+      [
+       "面包墙/M_Bakery_Props",
+       0.317
+      ],
+      [
+       "麦穗圈/M_Bakery_Props",
+       0.269
+      ],
+      [
+       "椅子/M_Bakery_Props",
+       0.105
+      ]
+     ]
+    },
+    "brief": {
+     "ok": true,
+     "breads": 20
+    }
+   }
+  }
+ }
+}

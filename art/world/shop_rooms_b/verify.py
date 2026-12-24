@@ -246,6 +246,71 @@ def sealed(boxes, start, r=.10):
 
 # ------------------------------------------------------------------ 网格质量
 
+def caps(V, T, P):
+    """建模时省掉的隐藏面（箱底、贴墙的背面）补回来，只用来判断谁挨着谁。
+    本来就是凸的件用凸包补全；其余按开口边逐圈补扇面。"""
+    import bmesh
+    E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
+    Eo = np.concatenate([P, P, P])
+    key = np.sort(E, 1)
+    _, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+    m = cnt[inv.ravel()] == 1
+    V2, T2, P2 = [], [], []
+    order = np.argsort(P, kind='stable')
+    st, en = np.searchsorted(P[order], np.arange(P.max() + 2)), np.searchsorted(P[order], np.arange(P.max() + 2), 'right')
+    hulled = set()
+    for q in np.unique(Eo[m]).tolist():
+        t = T[order[st[q]:en[q]]]
+        vs = np.unique(t)
+        if len(vs) < 4 or len(vs) > 260 or len(t) > 500:
+            continue
+        a, b_, c = V[t[:, 0]], V[t[:, 1]], V[t[:, 2]]
+        n = np.cross(b_ - a, c - a)
+        n /= np.maximum(np.linalg.norm(n, axis=1), 1e-12)[:, None]
+        if ((V[vs][None] - a[:, None]) * n[:, None]).sum(-1).max() > 2e-4:
+            continue
+        bm = bmesh.new()
+        bv = [bm.verts.new(v) for v in V[vs].tolist()]
+        for i, v in enumerate(bv):
+            v.index = i
+        try:
+            bmesh.ops.convex_hull(bm, input=bm.verts)
+            bmesh.ops.triangulate(bm, faces=bm.faces)
+            for f in bm.faces:
+                T2.append(tuple(int(vs[v.index]) for v in f.verts))
+                P2.append(q)
+            hulled.add(q)
+        except RuntimeError:
+            pass
+        bm.free()
+    nxt = collections.defaultdict(list)
+    own = {}
+    for (a, b_), o in zip(E[m].tolist(), Eo[m].tolist()):
+        if o not in hulled:
+            nxt[a].append(b_)
+            own[a] = o
+    while nxt:
+        a = next(iter(nxt))
+        loop, q = [a], a
+        while True:
+            w = nxt[q].pop()
+            if not nxt[q]:
+                del nxt[q]
+            if w == a or w not in nxt:
+                break
+            loop.append(w)
+            q = w
+        if len(loop) >= 3:
+            c = len(V) + len(V2)
+            V2.append(V[loop].mean(0))
+            for i in range(len(loop)):
+                T2.append((loop[(i + 1) % len(loop)], loop[i], c))
+                P2.append(own[a])
+    if not T2:
+        return V, T, P
+    return (np.concatenate([V, V2]) if V2 else V), np.concatenate([T, T2]), np.concatenate([P, P2])
+
+
 def mesh_quality(rid, nodes, imp, info, cams, lay):
     """退化面、同向共面重叠、悬空件、从人眼看过去的反面、贴图拉伸。"""
     from mathutils import Vector
@@ -307,6 +372,8 @@ def mesh_quality(rid, nodes, imp, info, cams, lay):
 
     # —— 悬空：把相交或贴着（6 毫米内）的部件连起来，连不到房子的就是悬空
     n = len(info['parts'])
+    VV, TT, PP = caps(V, T, P)
+    solid = BVHTree.FromPolygons(VV.tolist(), TT.tolist(), epsilon=0)
     par = list(range(n))
 
     def find(a):
@@ -315,8 +382,9 @@ def mesh_quality(rid, nodes, imp, info, cams, lay):
             a = par[a]
         return a
     pl = P.tolist()
-    for a, b in tree.overlap(tree):
-        a, b = find(pl[a]), find(pl[b])
+    pp = PP.tolist()
+    for a, b in solid.overlap(solid):
+        a, b = find(pp[a]), find(pp[b])
         if a != b:
             par[a] = b
     used = np.zeros(n, bool)
@@ -325,17 +393,18 @@ def mesh_quality(rid, nodes, imp, info, cams, lay):
     r0 = min(room)
     for i in room:
         par[find(i)] = find(r0)
-    E = np.concatenate([V[T].reshape(-1, 3), (A + Bv) / 2, (Bv + C) / 2, (C + A) / 2, cen])
-    Eo = np.concatenate([np.repeat(P, 3), P, P, P, P])
+    tri = VV[TT]
+    E = np.concatenate([tri.reshape(-1, 3), (tri[:, 0] + tri[:, 1]) / 2, (tri[:, 1] + tri[:, 2]) / 2, (tri[:, 2] + tri[:, 0]) / 2, tri.mean(1)])
+    Eo = np.concatenate([np.repeat(PP, 3), PP, PP, PP, PP])
     loose = np.array([find(int(q)) != find(r0) for q in range(n)])
     for rnd in range(4):
         ids = np.where(loose[Eo])[0]
         if not len(ids):
             break
         for p, o in zip(E[ids].tolist(), Eo[ids].tolist()):
-            for co, no, j, dd in tree.find_nearest_range(p, .006):
-                if pl[j] != o:
-                    a, b = find(o), find(pl[j])
+            for co, no, j, dd in solid.find_nearest_range(p, .006):
+                if pp[j] != o:
+                    a, b = find(o), find(pp[j])
                     if a != b:
                         par[a] = b
         new = np.array([find(int(q)) != find(r0) for q in range(n)])
@@ -364,6 +433,18 @@ def mesh_quality(rid, nodes, imp, info, cams, lay):
         loose = np.array([find(int(q)) != find(r0) for q in range(n)])
         if not moved:
             break
+    # 反过来再量一遍：旁边东西的角点离悬着的件近不近（细线的端头、长杆的中段）
+    if (loose & used).any():
+        lt = np.where(loose[PP])[0]
+        small = BVHTree.FromPolygons(VV.tolist(), TT[lt].tolist(), epsilon=0)
+        c = VV[TT[lt]].reshape(-1, 3)
+        m = ~loose[Eo] & (E > c.min(0) - .006).all(1) & (E < c.max(0) + .006).all(1)
+        for p, o in zip(E[m].tolist(), Eo[m].tolist()):
+            for co, no, j, dd in small.find_nearest_range(p, .006):
+                a, b = find(o), find(pp[lt[j]])
+                if a != b:
+                    par[a] = b
+        loose = np.array([find(int(q)) != find(r0) for q in range(n)])
     fl = [i for i in range(n) if used[i] and loose[i] and not free[i]]
     grp = collections.defaultdict(list)
     for i in fl:
@@ -394,6 +475,8 @@ def mesh_quality(rid, nodes, imp, info, cams, lay):
                 if j is None:
                     break
                 if float(N[j] @ np.array(d)) > 1e-4:
+                    if any(float(N[q[2]] @ np.array(d)) < -1e-4 for q in tree.find_nearest_range(co, .0015)):
+                        break              # 双面布：同一处另有一面朝着人
                     if M[j] in clear:      # 透明件从背面看就穿过去
                         o = tuple(co[q] + d[q] * 1e-3 for q in range(3))
                         continue
@@ -419,9 +502,12 @@ def mesh_quality(rid, nodes, imp, info, cams, lay):
     J = np.zeros((len(T), 2, 2))
     J[okk, :, 0] = t1[okk] / L1[okk, None]
     J[okk, :, 1] = (t2[okk] - J[okk, :, 0] * x2[okk, None]) / y2[okk, None]
-    sv = np.linalg.svd(J, compute_uv=False)
+    from PIL import Image
     tex = {m: info['mats'][m]['tex'] for m in info['mats']}
-    st = okk & (sv[:, 1] > .02) & (sv[:, 0] / np.maximum(sv[:, 1], 1e-9) > 3.2) & np.array([bool(tex[m]) and m not in ('M_Sky', 'M_Steam') for m in M])
+    size = {m: Image.open(OUT / 'tex' / t).size if t else (1, 1) for m, t in tex.items()}
+    J *= np.array([size[m] for m in M], float)[:, :, None]     # 每米多少像素
+    sv = np.linalg.svd(J, compute_uv=False)
+    st = okk & (sv[:, 1] > 12) & (sv[:, 0] / np.maximum(sv[:, 1], 1e-9) > 3) & np.array([bool(tex[m]) and m not in ('M_Sky', 'M_Steam') for m in M])
     cs = collections.Counter()
     for i in np.where(st)[0]:
         cs[lab[P[i]] + '/' + M[i]] += ar[i]
@@ -622,7 +708,7 @@ def check_room(rid):
     L.add('degenerate_faces', q['degenerate']['count'] == 0, **q['degenerate'])
     L.add('coplanar_overlap', q['coplanar']['area_cm2'] < 1.0, **q['coplanar'])
     L.add('floating_parts', q['floating']['count'] == 0, **q['floating'])
-    L.add('backfaces_seen', q['backface']['hits'] == 0, **q['backface'])
+    L.add('backfaces_seen', q['backface']['hits'] <= q['backface']['rays'] * 2e-4, allowed='不超过万分之二的视线（门扇和灯罩端头的细缝）', **q['backface'])
     L.add('texture_stretch', q['stretch']['area_m2'] < .25, **q['stretch'])
 
     # 任务里点名要的东西

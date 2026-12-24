@@ -1,0 +1,64 @@
+{
+ "key": "bakery",
+ "version": 1,
+ "spawns": [
+  {"id": "main", "pos": [0.0, 0.0, 1.35], "yaw": 0.0}
+ ],
+ "doors": [
+  {"id": "bakery", "name": "出门", "pos": [0.0, 0.0, 0.0], "yaw": 180.0, "width": 1.75}
+ ],
+ "spots": [
+  {"id": "bakery_breadwall", "kind": "look", "name": "面包墙", "pos": [-3.25, 0.0, 3.34], "yaw": 270.0},
+  {"id": "bakery_island", "kind": "look", "name": "中央岛台", "pos": [0.0, 0.0, 2.34], "yaw": 0.0},
+  {"id": "bakery_cakes", "kind": "look", "name": "蛋糕冷柜", "pos": [-2.62, 0.0, 4.45], "yaw": 0.0},
+  {"id": "bakery_tray", "kind": "item", "name": "托盘和夹子", "pos": [3.52, 0.0, 1.86], "yaw": 90.0},
+  {"id": "bakery_jam", "kind": "item", "name": "果酱架", "pos": [3.52, 0.0, 3.66], "yaw": 90.0},
+  {"id": "bakery_times", "kind": "board", "name": "出炉时间表", "pos": [2.75, 0.0, 4.55], "yaw": 60.0},
+  {"id": "bakery_seat_1a", "kind": "sit", "name": "窗边长凳", "pos": [-3.52, 0.49, 0.4], "yaw": 0.0},
+  {"id": "bakery_seat_2a", "kind": "sit", "name": "窗边长凳", "pos": [-2.08, 0.49, 0.4], "yaw": 0.0},
+  {"id": "bakery_seat_1b", "kind": "sit", "name": "窗边小椅", "pos": [-3.52, 0.475, 1.56], "yaw": 180.0},
+  {"id": "bakery_seat_2b", "kind": "sit", "name": "窗边小椅", "pos": [-2.08, 0.475, 1.56], "yaw": 180.0},
+  {"id": "bakery_window", "kind": "look", "name": "橱窗", "pos": [2.8, 0.0, 1.28], "yaw": 180.0},
+  {"id": "bakery_cashier", "kind": "shop", "name": "收银台", "pos": [0.0, 0.0, 4.55], "yaw": 0.0},
+  {"id": "bakery_oven", "kind": "look", "name": "砖炉", "pos": [0.75, 0.0, 4.55], "yaw": 345.0}
+ ],
+ "stands": [
+  {"pos": [0.2, 0.0, 5.96], "yaw": 180.0, "pose": "work", "who": "staff"},
+  {"pos": [-2.3, 0.0, 6.02], "yaw": 180.0, "pose": "work", "who": "staff"},
+  {"pos": [2.4, 0.0, 6.02], "yaw": 0.0, "pose": "work", "who": "staff"},
+  {"pos": [-3.2, 0.0, 2.55], "yaw": 270.0, "pose": "stand", "who": "student"},
+  {"pos": [-3.1, 0.0, 4.1], "yaw": 285.0, "pose": "stand", "who": "adult"},
+  {"pos": [-0.1, 0.0, 4.36], "yaw": 0.0, "pose": "queue", "who": "elder"},
+  {"pos": [1.75, 0.0, 3.75], "yaw": 285.0, "pose": "stand", "who": "student"},
+  {"pos": [1.85, 0.0, 3.05], "yaw": 250.0, "pose": "chat", "who": "student"},
+  {"pos": [3.1, 0.0, 1.3], "yaw": 180.0, "pose": "stand", "who": "child"},
+  {"pos": [3.1, 0.0, 4.55], "yaw": 0.0, "pose": "phone", "who": "adult"},
+  {"pos": [-1.55, 0.0, 2.3], "yaw": 60.0, "pose": "stand", "who": "any"}
+ ],
+ "walk": {"nodes": [[0, 0.0, 0], [0, 0.0, 1.35], [-1.6, 0.0, 2.35], [-2.7, 0.0, 2.55], [-2.7, 0.0, 3.5], [-2.65, 0.0, 4.36], [-1.5, 0.0, 4.42], [0, 0.0, 4.45], [1.65, 0.0, 4.45], [2.6, 0.0, 3.7], [2.6, 0.0, 2.4], [1.6, 0.0, 1.75]], "edges": [[0, 1, 1.4], [1, 2, 1.2], [2, 3, 1.2], [3, 4, 1.4], [4, 5, 1.2], [5, 6, 0.9], [6, 7, 0.9], [7, 8, 0.9], [8, 9, 1.2], [9, 10, 1.2], [10, 11, 1.2], [11, 1, 1.2], [2, 11, 0.9]]},
+ "props": [],
+ "lamps": [
+  {"pos": [-0.98, 2.05, 3.36], "color": "#FFD592", "range": 3.6, "kind": "indoor"},
+  {"pos": [0.98, 2.05, 3.36], "color": "#FFD592", "range": 3.6, "kind": "indoor"},
+  {"pos": [-2.5, 2.1, 5.0], "color": "#FFD592", "range": 3.4, "kind": "indoor"},
+  {"pos": [2.5, 2.1, 5.0], "color": "#FFD592", "range": 3.4, "kind": "indoor"},
+  {"pos": [-2.8, 1.95, 1.5], "color": "#FFD592", "range": 3.4, "kind": "indoor"},
+  {"pos": [3.4, 2.15, 2.7], "color": "#FFD592", "range": 3.4, "kind": "indoor"},
+  {"pos": [2.8, 1.7, 6.7], "color": "#FFD592", "range": 2.6, "kind": "indoor"},
+  {"pos": [0.0, 1.25, 6.1], "color": "#FF9A48", "range": 2.8, "kind": "indoor"}
+ ],
+ "sounds": [
+  {"kind": "indoor", "pos": [0.0, 1.5, 4.0], "radius": 8}
+ ],
+ "movers": [
+  {"object": "A_DoorL", "kind": "turn", "axis": [0, 1, 0], "amount": 95, "seconds": 0.9, "on": "near"},
+  {"object": "A_DoorR", "kind": "turn", "axis": [0, 1, 0], "amount": -95, "seconds": 0.9, "on": "near"}
+ ],
+ "areas": [
+  {"name": "面包墙", "center": [-3.6, 3.3], "size": [1.8, 3.6]},
+  {"name": "岛台", "center": [0, 3.36], "size": [3.6, 2.6]},
+  {"name": "收银和蛋糕柜", "center": [-1.4, 4.7], "size": [5.2, 1.2]},
+  {"name": "窗边小桌", "center": [-2.8, 1.0], "size": [2.8, 1.8]},
+  {"name": "烤炉", "center": [1.2, 6.2], "size": [5.6, 1.4]}
+ ]
+}

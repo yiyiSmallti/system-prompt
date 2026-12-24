@@ -98,6 +98,12 @@ class G:
         s.t = [name] * len(s.t)
         return s
 
+    def inv(s):
+        """翻面，法线朝里：柜格、壁龛的内壁。"""
+        s.f = [tuple(reversed(f)) for f in s.f]
+        s.c = [list(reversed(c)) for c in s.c]
+        return s
+
     def warp(s, fn):
         s.v = [tuple(fn(*v)) for v in s.v]
         return s
@@ -514,6 +520,7 @@ def prism(poly, depth, bev=0.0, back=False, side=True, crease=40, holes=None):
     w, h = max(x1 - x0, 1e-6), max(z1 - z0, 1e-6)
     g.dim = (w, depth, h)
     cor = lambda p: ((p[0] - x0) / w, (p[1] - z0) / h, p[0], p[1])
+    cok = lambda p: ((x1 - p[0]) / w, (p[1] - z0) / h, -p[0], p[1])  # 背面左右翻过来，字从背后看是正的
     rings = [poly] + list(holes or [])
     fr = [_inset(r, bev) if bev > 0 else r for r in rings]
 
@@ -534,7 +541,7 @@ def prism(poly, depth, bev=0.0, back=False, side=True, crease=40, holes=None):
                 q.reverse()
             if rev:
                 q.reverse()
-            g.face([g.p(p[0], y, p[1]) for p in q], [cor(p) for p in q], tag, 'xz')
+            g.face([g.p(p[0], y, p[1]) for p in q], [(cok if rev else cor)(p) for p in q], tag, 'xz')
 
     if len(poly) <= 4 and not holes:
         q = fr[0]
@@ -683,6 +690,7 @@ def smooth_path(pts, n=6):
 # ------------------------------------------------------------------ 立体字
 
 _FT = {}
+T3 = {}                                          # 字体文件 → 立体字用到的字
 
 
 def text3d(s, fontfile, size, depth, bev=0.0, num=0, steps=3, gap=0.0, crease=40, tol=.010):
@@ -692,6 +700,7 @@ def text3d(s, fontfile, size, depth, bev=0.0, num=0, steps=3, gap=0.0, crease=40
     key = (str(fontfile), num)
     if key not in _FT:
         _FT[key] = TTFont(fontfile, fontNumber=num)
+    T3.setdefault(key[0], set()).update(set(s) - {' '})
     ft = _FT[key]
     gs = ft.getGlyphSet()
     cm = ft.getBestCmap()
@@ -976,7 +985,8 @@ class Builder:
         else:
             o.sw += [float(sway)] * len(W)
         part = len(s.parts)
-        s.parts.append((o.name, s.label, s.free))
+        f = s.m.to_3x3() @ Vector((0, -1, 0))
+        s.parts.append((o.name, s.label, s.free, round(math.degrees(math.atan2(f.x, f.y)))))
         r = s.rng.random() if rnd is None else rnd
         jit = (s.rng.random(), s.rng.random())
         for i, f in enumerate(g.f):

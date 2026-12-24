@@ -67,7 +67,7 @@ def house(K):
     for n, s in (('A_DoorL', -1), ('A_DoorR', 1)):
         with b.into(n):
             c = arcpts(0, 0, .085, 0, 360, 16)[:-1]
-            b.put(prism(c, .018, 0, back=True), {'f': sk, 'k': sk.flip(), '*': K.cr}, s * .47, -.009, 1.50)
+            b.put(prism(c, .018, 0, back=True), {'f': sk, 'k': sk, '*': K.cr}, s * .47, -.009, 1.50)
     r.door('boutique', '出门', 0, 0, 180, 1.8)
     for q in (w1, w2):
         window(K, *q, K.brass, K.GLS, cols=3, t=.045)
@@ -124,7 +124,7 @@ def fitting(K):
         cl = K.cell('curtain', 150, 190, curtainart)
         for s in (-1, 1):
             b.put(tube([(s * .04, dp + .10, 2.46), (s * 1.36, dp + .10, 2.46)], .013, 6, False), K.brass)
-        curtain(K, 1.20, 2.40, cl, 9, .036, -.72, dp + .10, .04, rows=4, gather=.8, seg=4, two=False)
+        curtain(K, 1.20, 2.415, cl, 9, .036, -.72, dp + .10, .04, rows=4, gather=.8, seg=4, two=False)
         # 右间：帘子收到一边，用黄铜钩拦住
         with b.at(.20, dp + .10, .05):
             def f(u, v):
@@ -299,7 +299,7 @@ def counter(K):
         b.put(prism(archpoly(Wa, Ha, 20), .05, .010), K.CL, 0, -.05, 0)
         P = [(-Wa / 2 - .035, -.012, .12)] + [(x, -.012, z) for x, z in arcpts(0, Ha - Wa / 2, Wa / 2 + .035, 180, 0, 20)] + [(Wa / 2 + .035, -.012, .12)]
         b.put(tube(P, .012, 5, False, up=(0, 1, 0)), K.brass)
-        b.put(text3d('换季', fp[0], .62, .055, num=fp[1], steps=2, gap=.06, tol=.014), {'f': K.S.sw('#FFFBF2', k=.02), '*': K.brass}, 0, -.115, 2.14)
+        b.put(text3d('换季', fp[0], .62, .055, num=fp[1], steps=2, gap=.06, tol=.014), {'f': K.S.sw('#FFFBF2', k=.02), '*': K.brass}, 0, -.103, 2.14)
         b.put(text3d('WARDROBE', fs[0], .135, .025, num=fs[1], steps=2, gap=.10, tol=.03), {'f': K.S.sw('#FFFBF2', k=.02), '*': K.brass}, 0, -.080, 1.94)
         for j, z in enumerate((1.12, 1.56)):
             b.put(box(2.9, .26, .032, .008, 'k', n=(4, 1, 1)), WO, 0, -.18, z)
@@ -664,7 +664,7 @@ def centre(K):
         r.col(.8, .8, .9)
     r.spot('boutique_table', 'look', '叠好的针织', 0, 2.42, 0)
     # 人台
-    for x, y, yaw, fit in ((-1.95, 5.00, 158, [('longskirt', '#FBE3C8', CO, 'plain'), ('knit', CO, CR, 'knit')]), (2.35, 4.98, 204, [('skirt', DN, WH, 'plaid'), ('shirt', WH, SK, 'pin')])):
+    for x, y, yaw, fit in ((-2.02, 4.88, 158, [('longskirt', '#FBE3C8', CO, 'plain'), ('knit', CO, CR, 'knit')]), (2.42, 4.85, 204, [('skirt', DN, WH, 'plaid'), ('shirt', WH, SK, 'pin')])):
         with b.at(x, y, 0, name='人台'):
             b.put(cyl(.34, .10, 28, .012), {'t': WO, '*': K.cr})
             b.put(lathe([(.341, .012), (.348, .020), (.341, .030)], 28), K.brass)
@@ -713,16 +713,16 @@ def rack(K, x, y, face, items, gface, sign, seed):
     b, r, sw, WO = K.b, K.r, K.sw, K.WO
     with b.at(x, y, 0, face=face, name='落地衣架'):
         W, Hr = 1.56, 1.62
-        P = [(px, 0, pz) for px, pz in rrect(W, Hr - .10, .12, 4, 0, (Hr + .10) / 2)]
+        P = [(px, 0, pz) for px, pz in rrect(W, Hr - .074, .12, 4, 0, (Hr + .074) / 2)]
         b.put(tube(P, .0135, 6, closed=True, up=(0, 1, 0)), K.brass)
         for s in (-1, 1):
             b.put(tube([(s * (W / 2 - .14), -.25, .055), (s * (W / 2 - .14), .25, .055)], .0135, 6), K.brass)
             for t in (-1, 1):
                 b.put(ball(.028, seg=7, rows=4), K.co, s * (W / 2 - .14), t * .235, .028)
-        b.put(box(W - .34, .36, .024, .006, n=(2, 1, 1)), WO, 0, 0, .115)
+        b.put(box(W - .34, .36, .024, .006, n=(2, 1, 1)), WO, 0, 0, .086)
         hangrow(K, items, -W / 2 + .13, W / 2 - .13, 0, Hr, gface, seed=seed, tw=(-8, 8), zoom=1.3)
-        shoebox(K, -.34, .0, .139, BLUSH, 8)
-        C.pair(K, 'sneaker' if seed % 2 else 'loafer', (WH, CO)[seed % 2], .20, 0, .139, 180 + 12, alt=CORAL)
+        shoebox(K, -.34, .0, .110, BLUSH, 8)
+        C.pair(K, 'sneaker' if seed % 2 else 'loafer', (WH, CO)[seed % 2], .20, 0, .110, 180 + 12, alt=CORAL)
         k, t, s = sign
         with b.at(0, 0, Hr + .015):
             q = K.cell(k, 150, 62, lambda c: racksign(c, t, s))
@@ -741,7 +741,7 @@ def racksign(c, t, s):
 def racks(K):
     r = K.r
     rack(K, -2.72, 3.10, 68, RACK_L, 270, ('racka', '春装上新', '买两件送一只纸鹤'), 7)
-    rack(K, 2.62, 2.72, 292, RACK_R, 90, ('rackb', '冬衣减价', '两件八八折'), 8)
+    rack(K, 2.54, 2.90, 292, RACK_R, 90, ('rackb', '冬衣减价', '两件八八折'), 8)
     r.spot('boutique_rack_new', 'look', '春装上新', -1.75, 2.55, 290)
     r.spot('boutique_rack_sale', 'look', '冬衣减价', 1.62, 2.30, 75)
 
@@ -768,7 +768,7 @@ def corner(K):
             b.put(cyl(.035, .025, 10, .004), K.brass, 0, -.115, .018)
     with b.at(4.78, 6.98, 0, name='绒凳'):
         b.put(lathe([(.30, 0), (.33, .03), (.345, .12), (.335, .34), (.29, .40), (0, .415)], 24, crease=80), K.co)
-        b.put(lathe([(.335, .035), (.350, .045), (.343, .060)], 24), K.brass)
+        b.put(lathe([(.328, .032), (.347, .038), (.347, .054), (.332, .062)], 24, crease=45), K.brass)
         roundcol(r, .33, .41)
         r.spot('boutique_pouf', 'sit', '绒凳', 0, 0, 262, z=.42)
     plant(K, 'olive', 5.02, 7.62, 0, 1.02, CREAM, seed=5, potr=.19, poth=.36, band=CORAL)
@@ -852,8 +852,16 @@ def strings(K, pts, z1, seed, zmin, n=(2, 3), scale=1.0):
             z = z1 - L * (1 - i / m * .72)
             s = rg.uniform(.052, .075) * scale
             col = sw(SEASON[k][rg.randrange(3)], hi='#FFFFFF').flat(rg.uniform(.35, .8))
-            g = prism(petalpoly(k, s), .0024, 0, back=True, side=False)
-            g = g.warp(lambda X, Y, Z: (X, Y + 3.0 * X * X / max(s, .01) * .30, Z))
+            P, fo = petalpoly(k, s), rg.uniform(.22, .55)
+            i0, i1 = [i for i, p in enumerate(P) if abs(p[0]) < 1e-6]
+            if P[i0][1] > P[i1][1]:
+                i0, i1 = i1, i0
+            n_ = len(P)
+            g = G(10)
+            for a, c in ((i0, i1), (i1, i0)):
+                half = [P[(a + j) % n_] for j in range((c - a) % n_ + 1)]
+                g.join(prism(half, .0016, 0, back=True, side=False))
+            g = g.warp(lambda X, Y, Z: (X, Y - fo * abs(X), Z))
             b.put(g, col, x, y, z, rx=rg.uniform(-28, 28), ry=rg.uniform(-40, 40), rz=rg.uniform(0, 360), sway=.8)
     b.label = old
 
@@ -899,7 +907,7 @@ def fronts(K):
         b.put(box(.56, .50, .82, .020, 'b'), {'f': K.cell('recycle', 180, 264, recycle), '*': sw('#CFE0D0')}, 0, 0, .05)
         b.put(soft(.60, .54, .07, .03, 3, plan=.04), K.cr, 0, 0, .87)
         b.put(box(.32, .02, .030, .004, 'k'), K.ink, 0, -.252, .80)
-        b.put(sheet(lambda u, v: (-.09 + u * .16, -.268 - .018 * sin(v * 3), .62 + v * .19), 2, 3, two=True), K.co, sway=.2)
+        b.put(sheet(lambda u, v: (-.09 + u * .16, -.264 - .012 * sin(v * 3) + .022 * v ** 6, .62 + v * .19), 2, 3, two=True), K.co, sway=.2)
         r.col(.58, .52, .94)
     r.spot('boutique_recycle', 'look', '旧衣回收箱', -4.40, 1.42, 240)
     plant(K, 'ficus', 5.14, 1.12, 0, .92, CORAL, seed=9, potr=.18, poth=.34)
@@ -929,7 +937,7 @@ def above(K):
             trim(b, p, q, H - .09, .075, .09, K.cr, .020, 'kt')
         # 圆形灯槽和黄铜圈
         with b.at(0, 3.62, 0, name='灯槽'):
-            b.put(lathe([(1.42, H - .001), (1.40, H - .10), (1.30, H - .115), (1.20, H - .10), (1.19, H - .012)], 40, crease=50), K.cr)
+            b.put(lathe([(1.19, H - .012), (1.20, H - .10), (1.30, H - .115), (1.40, H - .10), (1.42, H - .001)], 40, crease=50), K.cr)
             b.put(disc(1.195, 40, H - .014, up=False), K.S.cell('halo', 128, 128, halo).on('M_Boutique_Lamp'))
             Pts = [(sin(tau * i / 32) * .92, -cos(tau * i / 32) * .92, 3.10) for i in range(32)]
             b.put(tube(Pts, .013, 6, closed=True, up=(0, 0, 1)), K.brass)
@@ -984,8 +992,8 @@ def layout(K):
     r.stand(1.35, 3.35, 270, 'chat', 'student')
     r.stand(1.25, 4.25, 235, 'chat', 'adult')
     r.stand(-3.95, 1.75, 330, 'stand', 'any')
-    N = [(0, 0), (0, 1.45), (-1.55, 1.85), (-3.75, 1.95), (-4.05, 3.75), (-3.80, 5.55), (-2.55, 5.90), (-.95, 5.40), (.30, 5.40), (1.55, 5.50), (3.05, 5.75), (4.15, 5.30), (4.30, 3.05), (3.95, 1.80), (1.55, 1.70), (-1.40, 4.10), (1.40, 4.10)]
-    E = [(0, 1, 1.6), (1, 2, 1.2), (2, 3, 1.0), (3, 4, 1.2), (4, 5, 1.2), (5, 6, 1.0), (6, 7, 1.0), (7, 8, 1.0), (8, 9, 1.0), (9, 10, 1.0), (10, 11, .9), (11, 12, .9), (12, 13, .9), (13, 14, 1.0), (14, 1, 1.2), (2, 15, .9), (15, 7, .9), (14, 16, .9), (16, 9, .9)]
+    N = [(0, 0), (0, 1.45), (-1.50, 1.65), (-3.70, 1.64), (-4.05, 3.75), (-3.80, 5.55), (-2.55, 5.85), (-.95, 5.32), (.30, 5.34), (1.48, 5.30), (3.05, 5.75), (4.30, 5.30), (4.25, 3.05), (3.95, 1.70), (1.50, 1.62), (-1.40, 4.10), (1.40, 4.10), (2.56, 1.50), (-1.47, 5.53), (1.96, 5.52)]
+    E = [(0, 1, 1.6), (1, 2, 1.2), (2, 3, 1.0), (3, 4, 1.2), (4, 5, 1.2), (5, 6, 1.0), (6, 18, .9), (18, 7, .9), (7, 8, 1.0), (8, 9, 1.0), (9, 19, .85), (19, 10, .85), (10, 11, .9), (11, 12, .9), (12, 13, .9), (13, 17, 1.0), (17, 14, 1.0), (14, 1, 1.2), (2, 15, .9), (15, 7, .9), (14, 16, .9), (16, 9, .9)]
     r.walk(N, E)
     for x, y, z, g in ((0, 3.62, 3.0, 5.2), (-3.6, 3.4, 2.9, 4.2), (3.6, 3.4, 2.9, 4.2), (-3.2, .8, 2.7, 3.0), (3.2, .8, 2.7, 3.0)):
         r.lamp(x, y, z, '#FFF0DC', g, 'indoor')

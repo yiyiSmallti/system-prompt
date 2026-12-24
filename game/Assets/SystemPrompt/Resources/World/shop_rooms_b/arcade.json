@@ -1,0 +1,87 @@
+{
+ "key": "arcade",
+ "version": 1,
+ "spawns": [
+  {"id": "main", "pos": [0.0, 0.0, 1.35], "yaw": 0.0}
+ ],
+ "doors": [
+  {"id": "arcade", "name": "出门", "pos": [0.0, 0.0, 0.0], "yaw": 180.0, "width": 1.9}
+ ],
+ "spots": [
+  {"id": "arcade_claw_1", "kind": "look", "name": "鲸喜抓抓（抓娃娃机）", "pos": [-5.44, 0.0, 2.05], "yaw": 270.0},
+  {"id": "arcade_claw_2", "kind": "look", "name": "鲸喜抓抓（抓娃娃机）", "pos": [-5.44, 0.0, 3.18], "yaw": 270.0},
+  {"id": "arcade_claw_3", "kind": "look", "name": "鲸喜抓抓（抓娃娃机）", "pos": [-5.44, 0.0, 4.31], "yaw": 270.0},
+  {"id": "arcade_claw_4", "kind": "look", "name": "鲸喜抓抓（抓娃娃机）", "pos": [-5.44, 0.0, 5.44], "yaw": 270.0},
+  {"id": "arcade_ring_1", "kind": "look", "name": "音环 RING BEAT（音游机）", "pos": [-4.3, 0.0, 8.23], "yaw": 0.0},
+  {"id": "arcade_ring_2", "kind": "look", "name": "音环 RING BEAT（音游机）", "pos": [-3.02, 0.0, 8.23], "yaw": 0.0},
+  {"id": "arcade_photo", "kind": "photo", "name": "大头贴机", "pos": [-5.167, 0.0, 7.907], "yaw": 315.0},
+  {"id": "arcade_prize", "kind": "shop", "name": "兑奖处", "pos": [0.05, 0.0, 7.23], "yaw": 0.0},
+  {"id": "arcade_dance", "kind": "look", "name": "节拍方阵 STEP UP（跳舞机）", "pos": [4.675, 0.0, 7.187], "yaw": 25.0},
+  {"id": "arcade_race_1", "kind": "look", "name": "海岸线 90（赛车机）", "pos": [4.57, 0.0, 1.95], "yaw": 90.0},
+  {"id": "arcade_race_1_seat", "kind": "sit", "name": "赛车座椅", "pos": [5.45, 0.345, 1.95], "yaw": 90.0},
+  {"id": "arcade_race_2", "kind": "look", "name": "海岸线 90（赛车机）", "pos": [4.57, 0.0, 3.35], "yaw": 90.0},
+  {"id": "arcade_race_2_seat", "kind": "sit", "name": "赛车座椅", "pos": [5.45, 0.345, 3.35], "yaw": 90.0},
+  {"id": "arcade_hoops_1", "kind": "look", "name": "百发百中 HOOPS（投篮机）", "pos": [4.08, 0.0, 4.92], "yaw": 90.0},
+  {"id": "arcade_hoops_2", "kind": "look", "name": "百发百中 HOOPS（投篮机）", "pos": [4.08, 0.0, 6.06], "yaw": 90.0},
+  {"id": "arcade_drum", "kind": "look", "name": "咚锵鼓王（打鼓机）", "pos": [3.55, 0.0, 1.72], "yaw": 180.0},
+  {"id": "arcade_hockey", "kind": "look", "name": "冰上弹弹（空气冰球）", "pos": [-2.75, 0.0, 2.65], "yaw": 0.0},
+  {"id": "arcade_fight_1", "kind": "look", "name": "算力斗士（格斗机 1P 位）", "pos": [3.17, 0.0, 3.73], "yaw": 0.0},
+  {"id": "arcade_fight_2", "kind": "look", "name": "算力斗士（格斗机 2P 位）", "pos": [1.93, 0.0, 6.57], "yaw": 180.0},
+  {"id": "arcade_shooter", "kind": "look", "name": "星际快递（射击机）", "pos": [-2.3, 0.0, 1.5], "yaw": 180.0},
+  {"id": "arcade_whack", "kind": "look", "name": "敲敲乱码（打地鼠）", "pos": [-3.72, 0.0, 1.62], "yaw": 180.0},
+  {"id": "arcade_gacha", "kind": "look", "name": "扭蛋机", "pos": [3.05, 0.0, 8.85], "yaw": 0.0}
+ ],
+ "stands": [
+  {"pos": [0.05, 0.0, 8.95], "yaw": 180.0, "pose": "work", "who": "staff"},
+  {"pos": [-1.65, 0.0, 6.95], "yaw": 20.0, "pose": "stand", "who": "staff"},
+  {"pos": [-5.35, 0.0, 3.18], "yaw": 270.0, "pose": "stand", "who": "student"},
+  {"pos": [-5.35, 0.0, 5.44], "yaw": 270.0, "pose": "lean", "who": "child"},
+  {"pos": [-2.75, 0.0, 6.1], "yaw": 180.0, "pose": "stand", "who": "student"},
+  {"pos": [-4.3, 0.0, 8.15], "yaw": 0.0, "pose": "stand", "who": "student"},
+  {"pos": [4.85, 0.0, 7.1], "yaw": 25.0, "pose": "stand", "who": "student"},
+  {"pos": [1.55, 0.0, 3.65], "yaw": 60.0, "pose": "chat", "who": "student"},
+  {"pos": [1.75, 0.0, 2.95], "yaw": 330.0, "pose": "chat", "who": "student"},
+  {"pos": [0.9, 0.0, 7.1], "yaw": 0.0, "pose": "queue", "who": "child"},
+  {"pos": [3.95, 0.0, 4.92], "yaw": 90.0, "pose": "phone", "who": "adult"},
+  {"pos": [-4.9, 0.0, 1.65], "yaw": 200.0, "pose": "phone", "who": "student"}
+ ],
+ "walk": {"nodes": [[0, 0.0, 0], [0, 0.0, 1.35], [0, 0.0, 3.0], [0, 0.0, 4.9], [0, 0.0, 6.7], [-1.1, 0.0, 7.2], [-3.4, 0.0, 7.0], [-4.75, 0.0, 6.4], [-4.85, 0.0, 4.2], [-4.6, 0.0, 2.3], [-2.4, 0.0, 2.0], [1.6, 0.0, 7.2], [3.9, 0.0, 7.35], [4.15, 0.0, 5.6], [4.2, 0.0, 3.0], [2.3, 0.0, 2.2]], "edges": [[0, 1, 1.6], [1, 2, 1.8], [2, 3, 1.8], [3, 4, 1.8], [4, 5, 1.2], [5, 6, 1.2], [6, 7, 1.2], [7, 8, 1.2], [8, 9, 1.2], [9, 10, 1.2], [10, 1, 1.2], [4, 11, 1.2], [11, 12, 1.0], [12, 13, 0.8], [13, 14, 0.8], [14, 15, 1.2], [15, 1, 1.2]]},
+ "props": [],
+ "lamps": [
+  {"pos": [-5.6, 2.6, 3.2], "color": "#FF7AC0", "range": 4.2, "kind": "neon"},
+  {"pos": [-5.4, 2.8, 7.6], "color": "#FF9CD0", "range": 3.8, "kind": "neon"},
+  {"pos": [0.0, 2.8, 8.7], "color": "#FF6FB8", "range": 4.6, "kind": "neon"},
+  {"pos": [0.0, 3.2, 4.2], "color": "#8C8CFF", "range": 5.0, "kind": "neon"},
+  {"pos": [-2.75, 3.2, 4.35], "color": "#5CE0F4", "range": 4.4, "kind": "neon"},
+  {"pos": [2.55, 3.2, 5.15], "color": "#5CE0F4", "range": 4.4, "kind": "neon"},
+  {"pos": [5.6, 2.8, 3.0], "color": "#FF8A6A", "range": 4.2, "kind": "neon"},
+  {"pos": [5.2, 2.9, 7.8], "color": "#C08CFF", "range": 4.4, "kind": "neon"},
+  {"pos": [0.0, 3.2, 1.0], "color": "#8CB4FF", "range": 4.2, "kind": "neon"},
+  {"pos": [3.6, 2.8, 1.2], "color": "#FFB06A", "range": 3.4, "kind": "neon"}
+ ],
+ "sounds": [
+  {"kind": "indoor", "pos": [0.0, 1.5, 5.0], "radius": 11}
+ ],
+ "movers": [
+  {"object": "A_DoorL", "kind": "slide", "axis": [-1, 0, 0], "amount": 0.86, "seconds": 0.8, "on": "near"},
+  {"object": "A_DoorR", "kind": "slide", "axis": [1, 0, 0], "amount": 0.86, "seconds": 0.8, "on": "near"},
+  {"object": "A_Claw1", "kind": "slide", "axis": [0, 0, 1], "amount": 0.5, "seconds": 3.2, "on": "loop"},
+  {"object": "A_Claw2", "kind": "slide", "axis": [0, 0, 1], "amount": 0.5, "seconds": 3.9000000000000004, "on": "loop"},
+  {"object": "A_Claw3", "kind": "slide", "axis": [0, 0, 1], "amount": 0.5, "seconds": 4.6, "on": "loop"},
+  {"object": "A_Claw4", "kind": "slide", "axis": [0, 0, 1], "amount": 0.5, "seconds": 5.3, "on": "loop"},
+  {"object": "A_Hoop1", "kind": "slide", "axis": [0, 0, 1], "amount": 0.24, "seconds": 2.8000000000000003, "on": "loop"},
+  {"object": "A_Hoop2", "kind": "slide", "axis": [0, 0, 1], "amount": 0.24, "seconds": 3.4000000000000004, "on": "loop"},
+  {"object": "A_Mole1", "kind": "slide", "axis": [0, -1, 0], "amount": 0.13, "seconds": 0.9, "on": "loop"},
+  {"object": "A_Mole2", "kind": "slide", "axis": [0, -1, 0], "amount": 0.13, "seconds": 1.34, "on": "loop"},
+  {"object": "A_Mole3", "kind": "slide", "axis": [0, -1, 0], "amount": 0.13, "seconds": 1.78, "on": "loop"},
+  {"object": "A_Mirrorball", "kind": "turn", "axis": [0, 1, 0], "amount": 360, "seconds": 9, "on": "loop"}
+ ],
+ "areas": [
+  {"name": "抓娃娃机", "center": [-5.9, 3.7], "size": [2.2, 5.2]},
+  {"name": "兑奖处", "center": [0, 8.6], "size": [4.6, 2.8]},
+  {"name": "跳舞机", "center": [5.2, 8.3], "size": [2.6, 2.8]},
+  {"name": "赛车和投篮", "center": [5.6, 4.0], "size": [2.8, 5.2]},
+  {"name": "对战区", "center": [2.55, 5.15], "size": [2.6, 3.8]},
+  {"name": "门口", "center": [0, 1.2], "size": [4.0, 2.2]}
+ ]
+}

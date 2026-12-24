@@ -145,7 +145,7 @@ def counter(K):
             b.put(tube([(xx, -dd / 2 - .15, .22), (xx, -dd / 2 + .04, .22)], .013, 6, False), K.brass)
     b.put(box(.52, 2.12, .055, .014, '', n=(2, 6, 1)), WL, -.98, 4.592, .96)
     b.put(box(.30, 1.90, .045, .012, '', n=(1, 5, 1)), WL, -.61, 4.742, 1.20)
-    b.put(box(.035, 2.13, .19, 0, 'rbt', n=(1, 4, 1)), WD, -.715, 4.605, 1.013)
+    b.put(box(.035, 2.13, .19, 0, 'bt', n=(1, 4, 1)), WD, -.715, 4.605, 1.013)
     r.col(.80, 2.14, 1.24, -.86, 4.60)
     # 半高的员工门
     with b.at(-.86, 5.66, 0, face=270, name='员工门'):
@@ -159,7 +159,7 @@ def counter(K):
     xs = (.02, .78, 1.54, 2.86, 3.62, 4.38)
     for i, x in enumerate(xs):
         stool(K, x, 2.66, 0, f'ramen_seat_{i + 1}', (0, 12, -20, 8, 0, 30)[i])
-    for i, y in enumerate((4.20, 5.00)):
+    for i, y in enumerate((4.14, 4.88)):
         stool(K, -1.66, y, 90, f'ramen_seat_{i + 7}', (0, 16)[i])
     # 台上：调料、水壶、碗面
     for x in (.40, 2.20, 4.02):
@@ -183,7 +183,7 @@ def counter(K):
         rice(K)
     for i in range(3):
         for q in range(3):
-            glass(K, 4.55 + i * .10, 3.60 + (q % 2) * .10, 1.245 + (0 if q < 2 else .10), empty=True)
+            glass(K, 4.55 + i * .10, 3.60 + (q % 2) * .10, 1.245 + (0 if q < 2 else .0905), empty=True)
     with b.at(3.02, 3.66, 1.245, face=180, name='招财鲸'):
         luckywhale(K)
 
@@ -239,7 +239,7 @@ def glass(K, x, y, z, empty=False):
     b = K.b
     with b.at(x, y, z, name='水杯'):
         b.put(lathe([(.026, 0), (.033, .09)], 9), K.GLS)
-        b.put(lathe([(.0335, .084), (.034, .09), (.031, .091)], 9), K.sw('#E6F2F8'))
+        b.put(lathe([(.0335, .084), (.034, .090), (.0315, .090), (.031, .084)], 9), K.sw('#E6F2F8'))
         if not empty:
             b.put(disc(.029, 9, .066), K.sw('#BFE0EE').flat(.8))
         b.put(disc(.026, 9, .004), K.sw('#D6E6F0').flat(.7))
@@ -283,10 +283,10 @@ def luckywhale(K):
 def bowltower(K, x, y, z, n, r=.095, cols=('#2C4470', '#F4EEDF'), seg=12):
     b, sw = K.b, K.sw
     with b.at(x, y, z, name='碗塔'):
-        b.put(lathe([(r * .42, 0), (r * .8, r * .34), (r, r * .62)], seg, crease=70), sw(cols[0]))
+        b.put(lathe([(0, 0), (r * .42, 0), (r * .8, r * .34), (r, r * .62)], seg, crease=70), sw(cols[0]))
         for i in range(1, n):
             z1 = i * r * .24
-            b.put(lathe([(r * .90, r * .42 + z1), (r, r * .62 + z1)], seg), sw(cols[i % len(cols)]))
+            b.put(lathe([(r * .86, r * .35 + z1), (r, r * .62 + z1)], seg), sw(cols[i % len(cols)]))
         zt = (n - 1) * r * .24 + r * .62
         b.put(lathe([(r, zt), (r * .93, zt), (r * .5, zt - r * .40), (0, zt - r * .46)], seg, crease=60), sw('#F4EEDF' if cols[(n - 1) % len(cols)] != '#F4EEDF' else '#E2DCE4'))
 
@@ -297,7 +297,7 @@ def pot_big(K, x, y, z, rr, h, broth, ladle=0):
         b.put(lathe([(rr * .97, 0), (rr, .02), (rr, h * .70), (rr * 1.03, h * .71), (rr * 1.03, h * .76), (rr, h * .77), (rr, h), (rr * 1.05, h + .008), (rr * 1.05, h + .022), (rr * .95, h + .02), (rr * .94, h - .05)], 24, crease=40), K.st)
         b.put(disc(rr * .95, 24, h - .05), K.cell('broth' + broth, 130, 130, lambda c, k=broth: soup(c, k)))
         for s in (-1, 1):
-            wire(b, [(s * rr, -.07, h * .82), (s * (rr + .06), -.07, h * .84), (s * (rr + .06), .07, h * .84), (s * rr, .07, h * .82)], .012, K.ink, n=2)
+            wire(b, [(s * rr * .94, -.07, h * .82), (s * (rr + .06), -.07, h * .84), (s * (rr + .06), .07, h * .84), (s * rr * .94, .07, h * .82)], .012, K.ink, n=2)
         if ladle:
             wire(b, [(rr * .3, -.02, h - .06), (rr * .55, .02, h + .10), (rr * .95, .08, h + .30)], .009, K.sd, n=2)
 
@@ -375,7 +375,7 @@ def kitchen(K):
     with b.at(3.62, D, 0, name='抽风罩'):
         W = 2.75
         P = [(-.86, 2.04), (-.86, 2.16), (-.42, 2.56), (0, 2.56), (0, 2.04)]
-        b.put(extr(P, W, ['lip', 'face', 'top', 'k'], nx=4), {'k': False, 'lip': K.sd, '*': K.st})
+        b.put(extr(P, W - .024, ['lip', 'face', 'top', 'k'], nx=4), {'k': False, 'lip': K.sd, '*': K.st})
         for s in (-1, 1):
             b.put(prism(P[::-1], .012, 0, back=True), K.st, s * (W / 2 - .006) + .006, 0, 0, rz=90)
         b.put(box(W - .04, .80, .03, 0, 'kt'), K.ink, 0, -.42, 2.045)
@@ -447,6 +447,7 @@ def kitchen(K):
     # 内侧操作台（吧台背面）
     with b.at(2.3, 4.06, 0, face=0, name='操作台'):
         W = 4.6
+        b.put(box(W - .06, .35, .05, 0, 'bt', n=(4, 1, 1)), K.ink)
         b.put(box(W, .40, .80, .010, 'bkt', n=(6, 1, 1)), K.sd, 0, 0, .04)
         b.put(box(W + .02, .46, .035, .008, '', n=(8, 1, 1)), K.st, 0, 0, .84)
         r.col(W + .02, .48, .88)
@@ -472,14 +473,15 @@ def kitchen(K):
                     b.put(box(.62, .016, .085, .003, 'b'), {'f': K.cell('nbox', 200, 28, lambda c: [c.rect(0, 0, 200, 28, '#E2AF6C'), c.text(100, 14, '鲸 · 手打面', 'brush', 20, '#7A4326')]), '*': K.WL}, 0, s * .212, .035)
                     b.put(box(.016, .41, .085, .003, 'bfk'), K.WL, s * .302, 0, .035)
         for i in range(8):
-            b.put(ball(.062, .05, .035, 9, 4, z0=-.4), K.cell('ndl', 60, 60, noodles), -.20 + (i % 4) * .135, -.10 + (i // 4) * .19, .10 + 5 * .125 + .06)
+            b.put(ball(.062, .05, .035, 9, 4, z0=-.4), K.cell('ndl', 60, 60, noodles), -.20 + (i % 4) * .135, -.10 + (i // 4) * .19, .10 + 5 * .125 + .047)
         b.put(box(.54, .36, .10, .008, 'b'), K.ink)
         r.col(.64, .46, .92)
     with b.at(X1, 5.90, 0, face=270, name='围裙'):
         b.put(box(.60, .02, .07, .006, 'k'), K.WD, 0, -.01, 1.78)
         for i in (-1, 1):
             b.put(ball(.014, seg=6, rows=4), K.brass, i * .16, -.035, 1.80)
-        b.put(sheet(lambda u, v: ((u - .5) * (.40 + .10 * (1 - v)), -.045 - .02 * sin(u * 11) * (1 - v * .6), 1.02 + v * .76), 8, 4, two=True), K.cell('apron', 90, 140, apron), -.16, 0, 0, sway=lambda a, q, c: (1.78 - c) * .5)
+        b.put(tube([(-.27, -.040, 1.775), (-.172, -.040, 1.813), (-.148, -.040, 1.813), (-.05, -.040, 1.775)], .006, 4, False), sw('#2C4470'))
+        b.put(sheet(lambda u, v: ((u - .5) * (.40 + .10 * (1 - v)), -.037 - .02 * sin(u * 11) * (1 - v * .6), 1.02 + v * .76), 8, 4, two=True), K.cell('apron', 90, 140, apron), -.16, 0, 0, sway=lambda a, q, c: (1.78 - c) * .5)
     # 防滑垫
     with b.at(2.1, 5.35, 0, name='防滑垫'):
         b.put(box(3.6, .80, .014, .004, 'b', n=(6, 2, 1)), {'t': K.cell('drain', 200, 46, drain), '*': K.ink})
@@ -576,7 +578,7 @@ def left_wall(K):
             for i in range(3):
                 b.put(tube([(0, 0, .12), (-.05 + i * .05, -.02, .30 + .03 * (i % 2))], .003, 4), sw('#7A5A40'))
                 for q in range(3):
-                    b.put(ball(.013, seg=6, rows=4), sw('#F6BFCB'), -.05 + i * .05 + (q - 1) * .02, -.02, .30 + .03 * (i % 2) - q * .035)
+                    b.put(ball(.013, seg=6, rows=4), sw('#F6BFCB'), (-.05 + i * .05) * (1 - q * .19) + (q - 1) * .010, -.02 + q * .004, .30 + .03 * (i % 2) - q * .035)
     r.spot('ramen_radio', 'look', '收音机', -1.95, 6.38, 270)
     # 通往后间的门洞和暖帘
     with b.at(-1.90, D, 0, name='后间门'):
@@ -584,16 +586,16 @@ def left_wall(K):
         for s in (-1, 1):
             b.put(box(.09, .06, 2.12, .010, 'kb'), K.WD, s * .52, -.03, 0)
         b.put(box(1.22, .07, .10, .010, 'k'), K.WD, 0, -.035, 2.04)
-        b.put(tube([(-.54, -.09, 1.98), (.54, -.09, 1.98)], .014, 7), K.WL)
+        b.put(tube([(-.54, -.07, 1.98), (.54, -.07, 1.98)], .014, 7), K.WL)
         for i in range(3):
-            noren(K, -.325 + i * .325, -.09, 1.18, .315, .80, K.cell('noren%d' % i, 96, 240, lambda c, k=i: norenart(c, k, ('后', None, '厨'))), i)
+            noren(K, -.325 + i * .325, -.07, 1.18, .315, .80, K.cell('noren%d' % i, 96, 240, lambda c, k=i: norenart(c, k, ('后', None, '厨'))), i)
     # 冰柜旁的啤酒箱换成汽水箱
     for i in range(3):
-        with b.at(-2.55, 5.60 - .02 * i, i * .27, face=90 + i * 3, name='汽水箱'):
+        with b.at(-2.70, 5.74 - .02 * i, i * .25, face=90 + i * 3, name='汽水箱'):
             crate(K, .42, .32, .25, sw(('#D9483B', '#2C4470', '#D9A955')[i]), slats=2)
             for q in range(6):
                 b.put(cyl(.032, .18, 8, .01), sw(('#8FD0C0', '#F2C66C', '#B8DCF0')[(i + q) % 3]), -.12 + (q % 3) * .12, -.07 + (q // 3) * .14, .02)
-    r.col(.36, .46, .85, -2.55, 5.58)
+    r.col(.36, .46, .82, -2.70, 5.72)
 
 
 def noren(K, x, y, z, w, h, cell, k):
@@ -696,7 +698,7 @@ def front(K):
         b.put(box(W, dd, .30, .02, 'b'), {'f': K.cell('coolerfoot', 110, 46, lambda c: [c.vgrad(0, 0, 110, 46, NAVY, NAVY_D), c.text(55, 23, '冰的在这里', 'kuaile', 17, '#F8EACB')]), '*': K.nv})
         for s in (-1, 1):
             b.put(box(.035, dd, HH - .30, .008, 'bt'), K.nv, s * (W / 2 - .0175), 0, .30)
-        b.put(box(W, .03, HH - .30, 0, 'bt'), K.nv, 0, dd / 2 - .015, .30)
+        b.put(box(W - .07, .03, HH - .30, 0, 'bt'), K.nv, 0, dd / 2 - .015, .30)
         b.put(card(W - .08, HH - .34), K.glow('coolback', 60, 120, lambda c: c.vgrad(0, 0, 60, 120, '#F2FBFF', '#CFE8F6')), 0, dd / 2 - .034, .31)
         b.put(box(W, dd, .22, .02), {'f': K.glow('cooltop', 150, 46, lambda c: [c.vgrad(0, 0, 150, 46, '#5CA8E8', '#2C62B0'), c.text(75, 23, '冰汽水', 'kuaile', 26, '#FFFFFF')]), '*': K.nv}, 0, 0, HH)
         b.put(card(W - .07, HH - .32), K.GLS, 0, -dd / 2 + .012, .31)
@@ -859,7 +861,7 @@ def above(K):
             x = -W / 2 + .36 + i * (W - .72) / (n - 1)
             if any(abs(x - (-W / 2 + .06 + q * (W - .12) / 4)) < .13 for q in range(5)):
                 x += .16 if i < n / 2 else -.16
-            b.put(box(.185, .006, .58, 0, 'k'), {'f': K.cell('slip%d' % i, 46, 148, lambda c, k=i: slip(c, k)), '*': sw(PAPER)}, x, -.056, 2.475, ry=rg.uniform(-1.6, 1.6))
+            b.put(box(.185, .006, .58, 0, ''), {'f': K.cell('slip%d' % i, 46, 148, lambda c, k=i: slip(c, k)), '*': sw(PAPER)}, x, -.056, 2.475, ry=rg.uniform(-1.6, 1.6))
 
 
 def lantern(c):
