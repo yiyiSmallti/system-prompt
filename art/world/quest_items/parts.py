@@ -177,7 +177,7 @@ def screw(r, h=.0006, c='steel'):
 def disc_sheet(R, nu, nv, th, f):
     """圆片，f 接收平面 (x,y) 返回三维坐标；中心在原点。"""
     def g(u, v):
-        y = (v - .5) * 2 * R * .9999
+        y = -np.cos(v * PI) * R * .9999          # 按角度均分，边缘才圆
         x = (u - .5) * 2 * np.sqrt(np.maximum(R * R - y * y, (R * .02) ** 2))
         return f(x, y)
     p = sheet(g, nu, nv, th)

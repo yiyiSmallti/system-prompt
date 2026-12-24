@@ -11,16 +11,16 @@ def _():
     inn = [(0, zc + r2 * k)] + [(r2 * math.cos(a), zc + r2 * k * math.sin(a)) for a in A[::-1]]
     out = [(R * math.cos(a), zc + R * k * math.sin(a)) for a in A] + [(0, zc + R * k)]
     sw = lambda V: np.clip((.30 - V[:, 2]) / .30, 0, 1) * .8
-    g += lathe(inn + out, 24, 180).col('M_Qi_Glass').sway(sw)
+    g += lathe(inn + out, 32, 180).col('M_Qi_Glass').sway(sw)
     rr, zr = (R - .0011) * math.cos(A[0]), zc + R * k * math.sin(A[0])
-    t = np.arange(24) / 24 * TAU
+    t = np.arange(32) / 32 * TAU
     g += tube(np.stack([rr * np.cos(t), rr * np.sin(t), 0 * t + zr], 1), .0019, 5, True).col(C('azure!', .3, 1)).sway(sw)
 
     def sh(u, v):
         a, b = u * TAU - PI / 2 - PI, rad(-36) + v * rad(92)
         q = R + .0008
         return q * np.cos(b) * np.cos(a), q * np.cos(b) * np.sin(a), zc + q * k * np.sin(b)
-    g += sheet(sh, 22, 4, .0006, ang=180).col(X('chime_paint')).sway(sw)
+    g += sheet(sh, 30, 4, .0006, ang=180).col(X('chime_paint')).sway(sw)
     # 顶上的结和挂环
     zt = zc + R * k
     g += lathe(fillet([(0, zt - .0020, 0, 'bot'), (.0068, zt - .0014, 0), (.0072, zt + .0020, .0015), (.0030, zt + .0052, .001), (0, zt + .0056)], 1), 12, 60).col(C('azure!', .3, 1)).sway(sw)
@@ -137,7 +137,7 @@ def _():
 @item('paper_lantern', '莲花河灯', yaw=14, pitch=27, collider='cylinder', lamps=[((0, 0, .075), '#FFC98A', 2.5)])
 def _():
     g = Grp()
-    n = 24
+    n = 40
     p = lathe([(0, 0, 'bot'), (.098, 0, 'side'), (.1170, .0062), (.1185, .0092, 'side'), (.0990, .0052, 'top'), (.050, .0060, 'top'), (0, .0062)], n, 50).col(C('forest', .3, .9), top=X('lotus_leaf'), bot=C('forest'))
 
     def wav(V):

@@ -5,12 +5,12 @@ from parts import *
 @item('coin_mirror', '镜原纪念币', yaw=24, pitch=14, lamps=[((0, -.08, .19), '#FFDf8A'.upper(), 2)], glow=.8)
 def _():
     g = Grp()
-    n = 44
+    n = 60
     prof = [(0, .0050, 'bot'), (.1500, .0050, 'side'), (.1555, .0010), (.1740, 0), (.1795, .0040, 'edge'), (.1795, .0110, 'g'), (.1795, .0210, 'edge'), (.1795, .0280, 'side'), (.1740, .0320), (.1555, .0310), (.1500, .0270, 'top'), (0, .0270)]
     p = lathe(prof, n, 50).col(M('gold'), top=X('coin_f'), bot=X('coin_b'), edge=C('gold', .35, .9, by='n'), g=C('g_gold', .6, by='k'))
     g += p.mv(0, 0, -.016).rx(90).mv(0, 0, .1870)
     # 贴着币缘的光圈
-    t = np.arange(44) / 44 * TAU
+    t = np.arange(60) / 60 * TAU
     g += tube(np.stack([.1828 * np.cos(t), 0 * t, .1870 + .1828 * np.sin(t)], 1), .0042, 6, True).col(C('g_gold', .5, 1))
     return ground(center(g))
 
@@ -110,27 +110,28 @@ def _():
 @item('petal_glass', '玻璃樱花瓣', yaw=-20, pitch=12, frac=.82, lamps=[((0, 0, .18), '#FFBFD6', 2.5)], glow=.9)
 def _():
     g = Grp()
-    H = .325
+    from scipy.interpolate import PchipInterpolator
+    H, WID = .325, PchipInterpolator([0, .06, .18, .36, .56, .74, .88, 1], [.030, .070, .205, .345, .420, .410, .335, .190])      # 轮廓用平滑插值
 
     def surf(s, v, off=0.):
-        w = np.interp(v, [0, .06, .18, .36, .56, .74, .88, 1], [.030, .070, .205, .345, .420, .410, .335, .190]) * .66
+        w = WID(v) * .66
         x = s * w * (1 + .0 * v)
         n = np.clip(1 - np.abs(s) * 2.1, 0, 1) ** 1.2          # 瓣尖的缺口
         z = v * H - n * .050 * np.clip((v - .55) / .45, 0, 1) ** 1.6 + (np.abs(s) ** 2) * .020 * v
         y = -.060 * np.sin(v * PI * .92) + .30 * (x ** 2) * 2.2 + off + .018 * v ** 3
         return x, y, z
-    g += sheet(lambda u, v: surf(u - .5, v), 12, 12, .0130, ang=60).col('M_Qi_GlassPink', edge=C('g_pink', .55, .95, by='k'))
+    g += sheet(lambda u, v: surf(u - .5, v), 14, 18, .0130, ang=60).col('M_Qi_GlassPink', edge=C('g_pink', .55, .95, by='k'))
     # 瓣脉在玻璃里发光
     for s0, v1, r in ((0, .80, .0036), (-.17, .86, .0028), (.17, .86, .0028), (-.33, .76, .0022), (.33, .76, .0022)):
         v = np.linspace(.03, v1, 9)
         s = s0 * np.clip(v / .5, 0, 1) ** .7
         g += tube(np.stack(surf(s, v), 1), r, 4, scale=np.linspace(1.2, .45, 9)).col(C('g_white', .4, .9, by='k'))
     # 边框一圈亮边
-    v = np.linspace(0, 1, 13)
-    u = np.linspace(-.5, .5, 13)
-    L = np.stack(surf(np.full(13, -.5), v), 1)
-    T = np.stack(surf(u, np.ones(13)), 1)[1:-1]
-    R = np.stack(surf(np.full(13, .5), v), 1)[::-1]
+    v = np.linspace(0, 1, 23)
+    u = np.linspace(-.5, .5, 15)
+    L = np.stack(surf(np.full(23, -.5), v), 1)
+    T = np.stack(surf(u, np.ones(15)), 1)[1:-1]
+    R = np.stack(surf(np.full(23, .5), v), 1)[::-1]
     B = np.vstack([L, T, R])
     g += tube(B, .0082, 6, True).col(C('g_pink', .35, 1))
     # 折射的小星光

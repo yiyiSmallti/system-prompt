@@ -336,7 +336,7 @@ PAL = dict(
     navy=('#343B68', 'D'), navy2=('#46508A', 'D'), ink=('#282A45', 'D'), black=('#33344A', 'D'), rubber=('#3D4058', 'D'), plum=('#4A3D66', 'D'),
     slate=('#565E82', 'D'),
     red=('#E8484F', 'R'), crimson=('#C2304A', 'R'), vermil=('#F2603C', 'R'), coral=('#FF7F70', 'R'), brick=('#BC4F45', 'R'), rose=('#E8547C', 'R'),
-    sakura=('#F9C4D5', 'P'), pink=('#F79CBA', 'P'), blush=('#FFE1EA', 'P'), lilac=('#CDBDF4', 'P'), violet=('#9A84E0', 'P'), skin=('#FFDCC8', 'P'),
+    sakura=('#F9C4D5', 'P'), pink=('#F79CBA', 'P'), blush=('#FFE1EA', 'P'), lilac=('#CDBDF4', 'P'), violet=('#9A84E0', 'P'), skin=('#FFDCC8', 'P'), fish=('#F8C6AC', 'P'),
     sky=('#9CCBF1', 'B'), blue=('#4F8DFA', 'B'), azure=('#5CB8F2', 'B'), cobalt=('#3A64CC', 'B'), ice=('#D8EEFC', 'B'), denim=('#5C7ABF', 'B'),
     mint=('#AEE8CB', 'G'), green=('#3FBF7F', 'G'), leaf=('#74C454', 'G'), forest=('#2F9163', 'G'), olive=('#93AC52', 'G'), lime=('#BDE263', 'G'),
     teal=('#3FB9C2', 'G'), moss=('#86B35A', 'G'),
@@ -528,6 +528,14 @@ def _(c):
     for i in range(-1, 9):
         x = i * 34
         c.curve([(x, 128), (x + 22, 80), (x + 16, 40), (x + 34, 0)], '#FFD9C2', 6)
+
+
+@art('tunaf', 256, 128, 'paint', gloss=.5)
+def _(c):       # 金枪鱼块的肌理
+    c.grad(0, 0, 256, 128, ['#FBD3BE', '#EFB79C'])
+    for i in range(9):
+        x = -30 + i * 36
+        c.brush([(x, -8), (x + 22, 34), (x + 24, 88), (x + 4, 136)], '#DD9A80', 5, 3, 6).brush([(x + 12, -8), (x + 33, 34), (x + 35, 88), (x + 16, 136)], '#FFE6D8', 9, 5, 6)
 
 
 @art('tuna', 256, 256, 'paint', gloss=.6)
@@ -759,13 +767,26 @@ def _(c):       # 唱片沟槽
     c.glaze(shine, .38, 3)
 
 
-@art('dustmap', 256, 256, 'paint')
-def _(c):
-    c.rect(0, 0, 256, 256, '#D8D2E2').noise(.05, 18, 3)
-    q = np.random.default_rng(2)
-    for _ in range(120):
-        x, y = q.uniform(0, 256, 2)
-        c.curve([(x, y), (x + q.uniform(-14, 14), y + q.uniform(-10, 10)), (x + q.uniform(-20, 20), y + q.uniform(-14, 14))], q.choice(['#EFEBF5', '#BDB5CE']), 1.6)
+@art('gpu_top', 708, 318)
+def _(c):       # 旧显卡外壳顶面：整面蒙着灰，边角更厚，手指抹过的地方露出底色
+    q = np.random.default_rng(8)
+    c.grad(0, 0, 708, 318, ['#8C8FAE', '#7D82A6']).noise(.05, 40, 5)
+
+    def pile(L, k, col):
+        for x, y, rx, ry in ((0, 0, 124, 84), (708, 0, 108, 74), (0, 318, 84, 56), (708, 318, 132, 88), (354, 0, 104, 46), (354, 318, 96, 44)):
+            t = np.arange(0, 6.28, .36)
+            r = k * (1 + .10 * np.sin(t * 3 + x) + q.uniform(-.07, .07, len(t)))
+            L.blob(list(zip(x + rx * r * np.cos(t), y + ry * r * np.sin(t))), col)
+        for x in (188, 521):       # 风扇口下沿积的一弯
+            t = np.linspace(.25, 2.95, 26)
+            w = 128 + (30 * k * np.sin(np.linspace(0, math.pi, 26)) ** .7) * (1 + q.uniform(-.16, .16, 26))
+            L.poly(list(zip(x + w * np.cos(t), 159 + w * np.sin(t))) + list(zip(x + 120 * np.cos(t[::-1]), 159 + 120 * np.sin(t[::-1]))), col)
+    c.glaze(lambda L: pile(L, 1.0, '#B4AFC4'), .75, 1.2).glaze(lambda L: pile(L, .62, '#CFCADA'), .85, 1.2).glaze(lambda L: pile(L, .30, '#E4E0EA'), .9, 1.2)
+    for _ in range(70):       # 绒毛
+        x, y = 354 + 354 * q.choice([-1, 1]) * q.uniform(.72, 1), q.uniform(6, 312)
+        c.curve([(x, y), (x + q.uniform(-12, 12), y + q.uniform(-8, 8)), (x + q.uniform(-20, 20), y + q.uniform(-12, 12))], q.choice(['#EFECF4', '#9C95B4']), 1.8)
+    for P in ([(14, 250), (44, 268), (86, 304)], [(6, 280), (30, 294), (58, 316)], [(322, 34), (352, 64), (392, 84)], [(646, 30), (676, 62), (690, 104)]):      # 手指抹过的印子
+        c.brush(P, '#4C5794', 17, 13, 6)
 
 
 @art('lens', 256, 256, 'paint', gloss=1.)
@@ -1041,7 +1062,7 @@ def _(c):       # 翻盖外壳
 @art('post', 512, 724)
 def _(c):
     c.rect(0, 0, 512, 724, '#FFFFFF')
-    c.rect(0, 0, 512, 58, '#4F8DFA').text(28, 29, '镜原论坛', 28, '#FFFFFF', 'sb', 'lm', sp=3).rect(330, 16, 486, 42, '#FFFFFF', r=13)
+    c.rect(0, 0, 512, 58, '#4F8DFA').text(98, 29, '镜原论坛', 28, '#FFFFFF', 'sb', 'lm', sp=3).rect(262, 16, 410, 42, '#FFFFFF', r=13)
     c.text(30, 98, '凌晨三点，', 38, '#23233B', 'sb', 'lm').text(30, 146, '我听见了互联网的声音', 38, '#23233B', 'sb', 'lm')
     c.text(30, 188, '发帖人：匿名　　03:00　　浏览 47', 17, '#8A92B2', 'sb', 'lm').line([(28, 210), (484, 210)], '#C9D3EA', 2)
     q = np.random.default_rng(4)
@@ -1692,7 +1713,15 @@ def _(c):       # 发光便签
     c.rect(0, 0, 512, 78, '#FFD84A')
     c.hand(48, 160, '今天也要', 66, '#4A3A78', 2, stroke=2.2).hand(48, 252, '好好吃饭！', 66, '#4A3A78', 5, stroke=2.2)
     c.whale(196, 392, 190, '#5B7BE0', '#FFFFFF', '#2A2F5A', spout='#5B7BE0')
-    c.blob([(338, 420), (356, 380), (396, 364), (436, 380), (454, 420)], '#FFFFFF', '#4A3A78', 5).blob([(330, 420), (462, 420), (440, 462), (396, 474), (352, 462)], '#F2608E', '#4A3A78', 5)
+    for x, d in ((366, 0), (396, -10), (426, 0)):       # 热气
+        c.curve([(x, 350 + d), (x - 8, 338 + d), (x + 7, 324 + d), (x - 1, 310 + d)], '#4A3A78', 5)
+    c.line([(424, 404), (494, 352)], '#4A3A78', 13).line([(424, 404), (494, 352)], '#C98A4E', 5).line([(432, 418), (502, 372)], '#4A3A78', 13).line([(432, 418), (502, 372)], '#C98A4E', 5)      # 筷子
+    c.blob([(338, 424), (346, 396), (366, 376), (396, 368), (426, 376), (446, 396), (454, 424)], '#FFFFFF', '#4A3A78', 5)
+    for x, y, a in ((366, 402, .5), (384, 388, -.4), (402, 398, .3), (420, 390, -.6), (432, 406, .6), (386, 410, -.2)):       # 米粒
+        c.line([(x - 5 * math.cos(a), y - 5 * math.sin(a)), (x + 5 * math.cos(a), y + 5 * math.sin(a))], '#CFC8E4', 4)
+    c.rect(374, 470, 418, 484, '#D9477A', '#4A3A78', 5)
+    c.poly([(326, 420), (466, 420), (456, 446), (434, 466), (396, 474), (358, 466), (336, 446)], '#F2608E', '#4A3A78', 5).line([(336, 432), (456, 432)], '#FFC2D6', 6)
+    c.sakura(396, 454, 13, '#FFE6EE')
 
 
 @art('hud', 384, 256, 'glow')
