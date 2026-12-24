@@ -31,7 +31,7 @@ def build():
     parts_b.club(K, C, L, A_); parts_b.plaza(K, C, L)
     parts_c.stands(K, C, L); parts_c.scoreboard(K, C, L, A_); parts_c.hut(K, C, L); parts_c.bibs(K, C, L); parts_c.field(K, C, L, A_)
     parts_d.pool(K, C, L, A_); parts_d.tennis(K, C, L); parts_d.basketball(K, C, L); parts_d.garden(K, C, L, A_); parts_d.forecourt(K, C, L); parts_d.bikeshed(K, C, L); parts_d.playground(K, C, L); parts_d.grove(K, C, L)
-    parts_e.build(w); farmod.build(w.F, w.G)
+    parts_e.build(w); w.F.win = K.win; farmod.build(w.F, w.G)
     settle(w); w.layout = tidy(L)
     return w
 

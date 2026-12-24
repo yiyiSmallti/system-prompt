@@ -48,9 +48,6 @@ def pool(K, C, L, A_):
         y = py0 + lane * (i + .5)
         with K.at(px1 + .62, y, zd, 90): K.box(-.26, -.34, 0, .26, .3, .34, 'p:cloth', .02, 'b'); K.slab([(-.36, .34), (.3, .34), (.3, .5), (-.36, .4)], -.27, .27, 'p:sky2'); K.poly([(-.18, .305, .06), (.18, .305, .06), (.18, .305, .3), (-.18, .305, .3)][::-1], 'p:navy')
         C.cbox(px1 + .62, y, 0, .7, .6, zd + .5)
-        for loops, dx in glyphs(str(i + 1)):
-            for t in fill([[(p[0] * .22, p[1] * .22) for p in l] for l in loops]):
-                with K.at(px1 + .965, y, zd + .2, 90): None
     for x, y, a in ((px0 + 3., py0, 0), (px1 - 3., py0, 0), (px0 + 3., py1, 180), (px1 - 3., py1, 180)):      # 扶梯
         with K.at(x, y, zd, a):
             for s in (-.25, .25): K.tube([(s, -.45, .06), (s, -.45, .62), (s, -.3, .78), (s, -.05, .78), (s, .1, .62), (s, .1, -.9)], .024, 7, 'p:silver', caps=False)
@@ -116,7 +113,7 @@ def changing(K, C, L, zd):
     x0, x1, y0, y1 = -66., -46., 67., 70.9; zt = zd + 2.85
     with K.at(x0, y0, 0):
         W = x1 - x0; doors = [(4.2, 5.2), (14.8, 15.8)]; hs = [(a, a + 1.5, zd + 1.9, zd + 2.45) for a in (.8, 2.5, 6., 7.8, 10.7, 12.6, 16.5, 18.2)]
-        K.wall(0, W, zd, zt, 's:plaster', [(a, b, zd, zd + 2.12) for a, b in doors] + hs, 0, .16, 'p:white', (5.2, 10.), (zd + 1.2,), door=[(a, b, zd, zd + 2.12) for a, b in doors])
+        K.wall(0, W, zd, zt, 's:plaster', [(a, b, zd, zd + 2.12) for a, b in doors] + hs, 0, .16, 'p:white', (2.4, 7.65, 10., 12.4, 14.4, 18.1), (zd + .5, zd + 1.3, zd + 1.72, zd + 2.58), door=[(a, b, zd, zd + 2.12) for a, b in doors])
         for a, b in ((0, 4.2), (5.2, 14.8), (15.8, W)): K.box(a, -.02, zd, b, 0, zd + .5, 's:tile', 0, 'nb', vo='min'); K.box(a, -.03, zd + 1.3, b, 0, zd + 1.46, 'p:sky2', 0, 'n'); K.box(a, -.03, zd + 1.5, b, 0, zd + 1.54, 'p:pink2', 0, 'n')
         for h in hs: K.window(h[0], h[2], h[1], h[3], 'frost', 3, 1, .1, .05, .05, .03)
         for (a, b), c, sg in zip(doors, ('p:sky2', 'p:pink2'), ('changing_m', 'changing_f')):
@@ -342,6 +339,9 @@ def forecourt(K, C, L):
     with K.at(-6.2, -13.2, G0, 62), C.at(-6.2, -13.2, G0, 62):
         for s in (-1, 1): K.cbox(s * 1.28, .06, -.02, .13, .13, 2.55, 'p:wood3', .015, 'b'); K.cbox(s * 1.28, .06, -.02, .3, .3, .22, 's:stone_s', .02, 'b')
         K.sign(-1.18, .82, 1.18, 2.42, 'prop/bracket', 0, .05, 'p:wood3', back=True); K.slab([(-.32, 2.5), (.44, 2.5), (.06, 2.82)], -1.6, 1.6, 's:tileroof', cap='p:wood3')
+        for z in (.95, 2.26): K.box(-1.17, 0, z - .05, 1.17, .045, z + .05, 'p:wood2', .012, 's')      # 背面：两道横档，中间贴海报
+        with K.at(0, 0, 0, 180):
+            for u, z, c in ((-.92, 1.2, 'a'), (-.28, 1.24, 'b'), (.36, 1.18, 'f')): K.sign(u, z, u + .54, z + .77, 'prop/ps_' + c, 0, .012)
         for i, (u, z, c) in enumerate(((-1.0, .98, 'p:pink'), (1.04, 2.2, 'p:yellow'), (.98, 1.0, 'p:mint'))): K.box(u - .07, -.062, z - .07, u + .07, -.05, z + .07, c, 0, 'n')
         C.box(-1.45, -.1, 0, 1.45, .25, 2.6)
 
@@ -399,7 +399,6 @@ def playground(K, C, L):
         x = 33. + i * .85; c = ['p:red', 'p:yellow', 'p:sky2', 'p:term', 'p:pink2', 'p:orange', 'p:lav'][i]
         with K.at(x, -67.2, G0 + .02, 0, 90): ring(K, [(.27, -.09), (.4, -.1), (.42, -.06), (.42, .06), (.4, .1), (.27, .09), (.27, -.09)], 16, (c, c))
         C.cbox(x, -67.2, 0, .8, .26, .5)
-    with K.at(46.4, -66.4, G0): None
 
 
 def grove(K, C, L):

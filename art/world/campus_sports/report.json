@@ -2,8 +2,8 @@
  "key": "campus_sports",
  "fbx": {
   "campus_sports": {
-   "bytes": 5639148,
-   "tris": 221998,
+   "bytes": 5723612,
+   "tris": 227206,
    "limit": 300000,
    "objects": {
     "A_canteen_door_l": 72,
@@ -14,15 +14,15 @@
     "A_vane": 158,
     "A_vent_1": 146,
     "A_vent_2": 146,
-    "V_0_0": 16755,
-    "V_0_1": 21159,
-    "V_0_2": 26986,
-    "V_1_0": 25183,
-    "V_1_1": 48703,
-    "V_1_2": 42776,
-    "V_2_0": 18348,
-    "V_2_1": 11007,
-    "V_2_2": 10385
+    "V_0_0": 17682,
+    "V_0_1": 21383,
+    "V_0_2": 27857,
+    "V_1_0": 25621,
+    "V_1_1": 48805,
+    "V_1_2": 43302,
+    "V_2_0": 19173,
+    "V_2_1": 11302,
+    "V_2_2": 11385
    },
    "root": [
     [
@@ -65,7 +65,7 @@
    "max_coord_error_m": 1e-05
   },
   "campus_sports_col": {
-   "bytes": 62940,
+   "bytes": 62812,
    "tris": 3616,
    "limit": 8000,
    "objects": {
@@ -84,7 +84,7 @@
    "max_coord_error_m": 1e-05
   },
   "campus_sports_far": {
-   "bytes": 162380,
+   "bytes": 162748,
    "tris": 5958,
    "limit": 6000,
    "objects": {
@@ -117,14 +117,14 @@
    "max_slots": 12,
    "color": {
     "R": [
-     0.58,
-     0.861,
+     0.486,
+     0.86,
      1.0
     ],
     "G_max": 0.0,
     "B": [
      0.0,
-     0.992
+     0.984
     ],
     "A_min": 1.0
    },
@@ -144,7 +144,7 @@
  ],
  "bounds": [
   [
-   -73.16,
+   -73.12,
    -73.07,
    -1.06
   ],
@@ -181,7 +181,7 @@
    "西北口": 6.0,
    "南侧门": 7.2
   },
-  "reachable_cells": 422579,
+  "reachable_cells": 422574,
   "reachable_m2": 16903,
   "top_reached": 6.97,
   "walk": {
@@ -200,16 +200,25 @@
   "talk": 14,
   "student_stands": 64
  },
- "overlap_faces": 9,
- "overlap_leaf_cards": 20,
+ "overlap_faces": 10,
+ "overlap_leaf_cards": 16,
  "overlap_samples": [
   [
-   "M_prop",
-   "M_cut",
+   "M_build",
+   "M_build",
    [
-    13.22,
-    -71.17,
-    1.33
+    72.51,
+    -72.71,
+    0.86
+   ]
+  ],
+  [
+   "M_build",
+   "M_build",
+   [
+    72.37,
+    -72.59,
+    0.86
    ]
   ],
   [
@@ -286,9 +295,10 @@
   ]
  ],
  "see_through": {
-  "stations": 137,
-  "rays": 150700,
-  "back_faces": 3,
+  "stations": 197,
+  "outside": 60,
+  "rays": 216700,
+  "back_faces": 4,
   "holes": 0,
   "back_samples": [
    [
@@ -297,6 +307,14 @@
      -53.31,
      -4.58,
      7.33
+    ]
+   ],
+   [
+    "node40",
+    [
+     -7.19,
+     23.91,
+     9.76
     ]
    ],
    [
@@ -347,7 +365,7 @@
   "prop.png": [
    2048,
    2048,
-   1824685
+   1823970
   ],
   "sign.png": [
    1024,
@@ -370,20 +388,20 @@
    157461
   ]
  },
- "texture_bytes": 4802201,
- "blend_bytes": 10006166,
+ "texture_bytes": 4801486,
+ "blend_bytes": 10110237,
  "sha256": {
-  "campus_sports.fbx": "f85e971a27f67146e7bc3cb3a36dfa0fa451757918cc0db7994ee571ef955e67",
-  "campus_sports_col.fbx": "e811d0e93d1741ca767f8a20b387557d2411320d919be4886fab5a2059fd2982",
-  "campus_sports_far.fbx": "856c8c9b74496db4ee35a554f08a9d5b11c51338f5d86ae672d93734dce3248e",
-  "layout.json": "50abdc47c39439aa20f58009aed37b71fb8118f0b89096d948d48f0d60c732e1",
+  "campus_sports.fbx": "529ff17be58c13a2a399e599cc7f468af97510980d449e9b8304ea18cb18fdce",
+  "campus_sports_col.fbx": "dc31790d3d31872a7d0f075071a8d9034123e86fddf6651a937b4f7cd4c053db",
+  "campus_sports_far.fbx": "a5dce1c1084d92876f600c305b9c39fd406f43c170633bd13dad82d2d958117c",
+  "layout.json": "3882f876062ea8854768f69f9607dd035364777e323aa8a83c2bb1c324b5c10b",
   "materials.json": "13a85f28a14b5e654ceea35eae32a79cb204c4dd50e28a8c294978fc7be47911",
   "tex/build.png": "5840d20729b12dfaa28de6454fa605c74d3cc0e82a8f43f0c79815181d1014bf",
   "tex/court.png": "3d71b7d2d8aa201a6d1e06ff8d5ce9c1d9da569b8ebbfeaf69b2c9d4f14c4a24",
   "tex/cut.png": "46cde28410227331f58f28673890bd17bcf09e29e4644d94011de22718317367",
   "tex/grass.png": "171ccf5724b45a858e64afc623a6cbeb05e6dc29c0ddd287706085dc9cc05a78",
   "tex/pave.png": "87f8ad2aa2ef4881d5c90ec39bba044a136cbe102caa5c9690be3f004392128a",
-  "tex/prop.png": "9b4f5fadeb3ee52a290b022a234ee0c70569bd67ee099c09b63ae44f5805fbc4",
+  "tex/prop.png": "986b35a3c305edd27b3df8e6a0fb9eb2b15280d24178d75547cd99cedf03a954",
   "tex/sign.png": "79a5a96229f8ddf4614d51c121301c911b45708d464451d4b1dc6ce1e2914fbf",
   "tex/track.png": "38681c80f00c8be0cd8bbb8fd8b575d8b96ac5820db3b9ecd51c2b4a88cd3c3d",
   "tex/water.png": "0a73d5ad6d3bacb3b61d54c2143ab99cd1957a9182c265a58ba07553bd08f495",
@@ -391,7 +409,7 @@
  },
  "failed": [],
  "passed": true,
- "mesh_sha256": "1fcf1dd51ecf8f7ec8a49ffcf9d53bf001a6f65ff7725a4663ded31cba78f68f",
+ "mesh_sha256": "16217fca05282aad2254ed03ef7dcea88b45d51393923ce87693270fd8b06a91",
  "rebuild": {
   "files": 15,
   "identical": true,

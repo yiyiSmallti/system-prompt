@@ -150,7 +150,7 @@ class Kit:
         s.co, s.uv, s.sw = [], [], []
         s.fn, s.fm, s.fs, s.fb, s.fr = [], [], [], [], []
         s.M, s._sg, s.mul = ID, 0, 1.
-        s.rnd = random.Random(1)
+        s.rnd = random.Random(1); s.win = []                         # win 记下每扇窗的位置和随机数，远景照抄，夜里亮的是同一批
 
     # ----- 状态 -----
     @contextmanager
@@ -472,7 +472,7 @@ class Kit:
 
     def window(s, x0, z0, x1, z1, cell, nx=2, ny=2, y=.14, fr=.07, fd=.07, mu=.045, skin='p:white', sill='p:white', b=None, xs=None, zs=None, glass=None, over=.06):
         """窗：外框、窗棂、玻璃、窗台。洞口由 wall() 开，y 是窗框正面的内缩量。"""
-        b = s.rnd.random() if b is None else b
+        b = s.rnd.random() if b is None else b; s.win.append((*s.w(((x0 + x1) / 2, y, (z0 + z1) / 2)), b))
         zr = (z0, z1)
         s.bar(x0, z0, x0 + fr, z1, y, fd, skin, zr); s.bar(x1 - fr, z0, x1, z1, y, fd, skin, zr)
         s.bar(x0 + fr, z0, x1 - fr, z0 + fr, y, fd, skin, zr); s.bar(x0 + fr, z1 - fr, x1 - fr, z1, y, fd, skin, zr)

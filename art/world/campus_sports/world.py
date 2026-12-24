@@ -51,9 +51,10 @@ class Layout:
 
 # ===================== 地面：画家算法叠层，一次三角化，不留重叠面 =====================
 TAG = dict(lawn=('M_grass', GL), turf=('M_grass', G0), turf2=('M_grass', G0), pave=('M_pave', G0), track=('M_track', G0),
-           line=('g:white', G0), sand=('c:court/sand', G0 - .05), soil=('c:court/soil', G0 + .03), dirt=('c:court/dirt', G0), none=None)
+           line=('g:white', G0), apron=('M_pave', G0), sand=('c:court/sand', G0 - .05), soil=('c:court/soil', G0 + .03), dirt=('c:court/dirt', G0), none=None)
 for _n in ('tblue', 'tgreen', 'bbase', 'bkey', 'bring', 'rubber', 'conc', 'band', 'navy', 'pink', 'cream', 'gravel', 'yellow', 'brick', 'sky', 'trackd', 'pooldeck', 'poolline'):
     TAG[_n] = ('g:' + _n, G0)
+HARD = set(TAG) - {'lawn', 'apron', 'none'}                          # 草坪挨着这些才砌路缘石、长草丛
 
 
 class Ground:
@@ -226,5 +227,5 @@ def simple(G, tags, tol, other=None):
     H = Ground()
     for t, ls in G.L:
         if t in tags: H.add(t, *[thin(l, tol) for l in ls])
-        elif other and t in ('pave', 'conc', 'track', 'turf', 'tgreen', 'bbase', 'gravel', 'none', 'sand'): H.add(other, *[thin(l, tol) for l in ls])
+        elif other and t in ('pave', 'conc', 'track', 'turf', 'tgreen', 'bbase', 'gravel', 'none', 'sand', 'apron'): H.add(other, *[thin(l, tol) for l in ls])
     return H.solve()

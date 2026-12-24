@@ -148,31 +148,36 @@ def overlaps(P, mat, procs=4):
 # ===================== 反面和漏缝 =====================
 def _look(rng):
     from mathutils import Vector
-    B, D = _G['bvh'], [Vector(d) for d in _G['D']]; back, hole = [], []
+    B, D = _G['bvh'], [Vector(d) for d in _G['D']]; back, hole = [], []; fr = lambda v: v - math.floor(v)
     for i in rng:
-        name, p = _G['eyes'][i]; e = Vector(p)
-        for d in D:
-            loc, n, k, t = B.ray_cast(e, d, 400)
+        name, p = _G['eyes'][i]; e = Vector(p); high = p[2] > 20
+        for d in D if not high else [(Vector((146 * fr(q * .75488) - 73, 146 * fr(q * .56984) - 73, 9 * fr(q * .41421))) - e).normalized() for q in range(1, len(D) + 1)]:
+            far = 400
+            if d.z < 0:                                              # 场外的地面归隔壁街区，视线到那里为止
+                g = e + d * ((.12 - e.z) / d.z)
+                if max(abs(g.x), abs(g.y)) > 73: far = (g - e).length
+            loc, n, k, t = B.ray_cast(e, d, far)
             if k is not None:
                 if n.dot(d) > .02: back.append((name, [round(q, 2) for q in loc]))
             elif d.z < -.03:                                         # 朝下看却什么都没打到：地面或墙根有缝
                 q = e + d * ((.1 - e.z) / d.z)
-                if max(abs(q.x), abs(q.y)) < 72.7 and (q - e).length < 60: hole.append((name, [round(q.x, 2), round(q.y, 2)]))
+                if max(abs(q.x), abs(q.y)) < 72.7 and (high or (q - e).length < 60): hole.append((name, [round(q.x, 2), round(q.y, 2)]))
     return back, hole
 
 
 def see_through(P, L, rays=1100, procs=4):
-    """站在路网节点和各点位上，从人眼高度往四周打射线：第一个碰到的面必须正对着人，往下看必须有东西。玻璃和镂空的面不算。"""
+    """站在路网节点、各点位、围墙外 3 米，再加四周 30 米高处往场里打射线：第一个碰到的面必须正对着人，往下看必须有东西。玻璃和镂空的面不算。"""
     pts = [('node%d' % i, q) for i, q in enumerate(L['walk']['nodes'])] + [(q['id'], q['pos']) for k in ('spots', 'spawns') for q in L[k]]; eyes = []
     for n, p in pts:
         if all((p[0] - q[0]) ** 2 + (p[2] - q[1]) ** 2 + 4 * (p[1] + 1.55 - q[2]) ** 2 > 2.2 ** 2 for _, q in eyes): eyes.append((n, (p[0], p[2], p[1] + 1.55)))
+    inside_ = len(eyes); eyes += [('墙外', e) for t in range(-66, 67, 12) for e in ((t, -76., 1.67), (t, 76., 1.67), (-76., t, 1.67), (76., t, 1.67))]; eyes += [('高处', (110 * math.cos(a), 110 * math.sin(a), 32.)) for a in [k * math.pi / 6 for k in range(12)]]
     D = []
     for i in range(rays):                                            # 俯角 60° 到仰角 50°，等面积撒点
         z = -.866 + (.866 + .766) * (i + .5) / rays; a = i * 2.399963; r = math.sqrt(1 - z * z); D.append((r * math.cos(a), r * math.sin(a), z))
     _G.update(bvh=tri_bvh(P), eyes=eyes, D=D)
     with get_context('fork').Pool(procs) as p: R = p.map(_look, [range(i, min(len(eyes), i + 4)) for i in range(0, len(eyes), 4)], 1)
     _G.clear(); back, hole = [b for r in R for b in r[0]], [h for r in R for h in r[1]]
-    return dict(stations=len(eyes), rays=len(eyes) * rays, back_faces=len(back), holes=len(hole), back_samples=back[:12], hole_samples=hole[:12])
+    return dict(stations=len(eyes), outside=len(eyes) - inside_, rays=len(eyes) * rays, back_faces=len(back), holes=len(hole), back_samples=back[:12], hole_samples=hole[:12])
 
 
 # ===================== 总检查 =====================

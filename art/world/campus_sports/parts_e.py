@@ -58,7 +58,6 @@ def props(K, C, L):
     for x, y in ((25.6, 57.0), (57.2, 58.6), (14.6, -34.8), (14.6, -41.4)): P('cone', x, y, 0)
     for x, y, yaw in ((-25.9, 19.5, 200), (-5.7, 22.1, 170), (-24.9, 5.2, 10), (-9.9, 5.4, 350), (15.5, 61.4, 270), (16.3, 28.8, 270), (6.55, -3.32, 270), (13.5, 59.0, 270)): P('flag', x, y, yaw)
     P('a_board', -31.0, 5.1, 180); P('crates', 6.6, -29.0, 90); P('boxes', 6.6, -27.6 + .1, 80); P('fountain_drink', -34.6, -35.0, 180); P('fountain_drink', 29.2, -60.4, 90)
-    for x, y, yaw in ((-10.6, 35.9, 0),): None
 
 
 NOGRASS = [(-26.6, 44.6, 3.2, 71), (-70.7, 45.8, -31.8, 71.2), (5.4, -31, 14.6, -18), (57, 54.8, 67.6, 59.2)]
@@ -67,7 +66,7 @@ NOGRASS = [(-26.6, 44.6, 3.2, 71), (-70.7, 45.8, -31.8, 71.2), (5.4, -31, 14.6, 
 def tufts(K, G):
     """草丛：沿着草坪边石、墙根和树脚长，中间留白。"""
     r = K.rnd; pts = []
-    for P, closed in G.border({'lawn'}, None):
+    for P, closed in G.border({'lawn'}, HARD):
         Q = P + [P[0]] if closed else P
         for a, b in zip(Q, Q[1:]):
             l = hypot(b[0] - a[0], b[1] - a[1])
@@ -94,7 +93,7 @@ def spots(L):
     S('talk_soccer', 'talk', '足球部还差两个人', -21.0, 7.7, 10); S('talk_run', 'talk', '田径部招新', -18.6, 7.6, 350); S('talk_garden', 'talk', '园艺部的草莓摊', -8.9, 7.7, 15); S('talk_music', 'talk', '轻音部缺鼓手', -.4, 7.9, 350)
     S('talk_coach', 'talk', '田径队的训练', 24.6, 6.0, 250); S('talk_tennis', 'talk', '网球部捡球员', -43.6, -41.2, 300); S('talk_basket', 'talk', '篮球三对三', 19.6, -60.6, 200); S('talk_pool', 'talk', '锁着的泳池', -40.6, 44.5, 150); S('talk_goal', 'talk', '守门员', 40.4, -30.6, 0); S('talk_ticket', 'talk', '食堂阿姨', -47.3, 13.4, 200, hint=2.)
     # 商店、公告、看看
-    S('shop_vending', 'shop', '自动贩卖机', 5.7, 5.2, 90); S('board_menu', 'board', '今日菜单', -43.4, 11.6, 0, hint=2.); S('board_match', 'board', '班级对抗赛', -7.5, -13.9, 62); S('board_notice', 'board', '社团招新须知', -28.5, 14.8, 270); S('board_pool', 'board', '泳池告示', -38.5, 44.7, 0)
+    S('shop_vending', 'shop', '自动贩卖机', 5.7, 5.2, 90); S('board_menu', 'board', '今日菜单', -43.0, 9.9, 14, hint=2.); S('board_match', 'board', '班级对抗赛', -7.5, -13.9, 62); S('board_notice', 'board', '社团招新须知', -28.5, 14.8, 270); S('board_pool', 'board', '泳池告示', -38.5, 44.7, 0)
     S('look_trophy', 'look', '奖杯橱窗', -23.3, -18.7, 270, hint=2.); S('look_score', 'look', '记分牌', 65.2, 1.6, 90); S('look_green', 'look', '温室', -21., 60.9, 0); S('look_scope', 'look', '天文部的望远镜', -2.4, 24.2 + .5, 180, z=FLZ[2]); S('look_vests', 'look', '晾着的号码背心', 9.5, -20.6, 180)
     S('item_glove', 'item', '左手手套', 9.6, 11.8, 90, z=1.47); S('item_ball', 'item', '滚远的网球', -33.6, -49.4, 0); S('item_seed', 'item', '一包番茄种子', -13.9, 57.0, 90)
     S('photo_finish', 'photo', '百米终点', 20.4, -36.6, 0); S('photo_sakura', 'photo', '灯串樱花树', -13., 9.9, 0); S('photo_top', 'photo', '三楼外廊', -13.5, 24.7, 180, z=FLZ[2]); S('cat_grove', 'cat', '小树林的猫', -60.4, -63.6, 200); S('cat_house', 'cat', '温室门口的猫', -19.4, 61.0, 180)
@@ -122,7 +121,7 @@ def people(L):
     S = L.stand
     for x, y, yaw, p, w in ((-22.6, 21.2, 180, 'work', 'student'), (-19.0, 21.2, 180, 'work', 'student'), (-8.8, 21.4, 180, 'work', 'student'), (-3.8, 21.4, 180, 'phone', 'student'), (-22.9, 5.4, 0, 'work', 'student'), (-17.0, 5.3, 0, 'work', 'student'), (-7.2, 5.4, 0, 'work', 'student'), (-1.8, 5.3, 0, 'work', 'student'),
                             (-23.0, 17.9, 0, 'stand', 'student'), (-22.2, 17.7, 340, 'chat', 'student'), (-7.6, 17.8, 10, 'queue', 'student'), (-7.5, 16.8, 0, 'queue', 'student'), (-11.0, 9.4, 200, 'chat', 'student'), (-11.8, 8.7, 50, 'chat', 'student'), (-16.6, 16.6, 120, 'phone', 'student'), (-3.4, 12.6, 260, 'chat', 'student'), (-4.4, 12.2, 80, 'chat', 'student'),
-                            (-26.6, 12.4, 90, 'stand', 'staff'), (-46.9, 11.4, 15, 'queue', 'student'), (-46.4, 10.4, 10, 'queue', 'student'), (-46.7, 9.4, 5, 'queue', 'student'), (-52.6, 10.6, 120, 'chat', 'student'), (-51.8, 10.1, 300, 'chat', 'student'), (-36.4 + .6, 7.0, 90, 'stand', 'adult'), (-22.6, -17.4, 90, 'lean', 'student'), (-22.2, -12.9, 100, 'chat', 'student'), (-21.4, -12.6, 260, 'chat', 'student'),
+                            (-26.6, 12.4, 90, 'stand', 'staff'), (-46.9, 11.4, 15, 'queue', 'student'), (-46.4, 10.4, 10, 'queue', 'student'), (-46.7, 9.4, 5, 'queue', 'student'), (-52.6, 10.6, 120, 'chat', 'student'), (-51.8, 10.1, 300, 'chat', 'student'), (-36.4 + .6, 7.0, 90, 'stand', 'adult'), (-22.5, -16.3, 60, 'lean', 'student'), (-22.2, -12.9, 100, 'chat', 'student'), (-21.4, -12.6, 260, 'chat', 'student'),
                             (-15.5, -7.1, 180, 'work', 'student'), (-13.1, -9.7, 0, 'work', 'student'), (-16.4, -11.4, 30, 'phone', 'student'), (-6.9, -15.4, 45, 'stand', 'student'), (9.6, 4.0, 90, 'lean', 'student'), (9.4, -13.8, 90, 'stand', 'student'), (9.4, -12.9, 100, 'chat', 'student'),
                             (20.6, 63.6, 180, 'stand', 'student'), (18.2, 63.5, 180, 'stand', 'student'), (25.6, 60.6, 200, 'stand', 'staff'), (25.0, -39.6, 0, 'stand', 'student'), (44.0, 6.5, 230, 'stand', 'student'), (36.0, -2.6, 60, 'stand', 'student'), (47.6, -12.6, 330, 'stand', 'student'), (33.0, 14.6, 180, 'stand', 'student'), (40.2, 31.4, 180, 'stand', 'student'), (50.4, -32.6, 140, 'stand', 'student'),
                             (56.0, 58.6, 180, 'chat', 'student'), (55.2, 58.5, 90, 'chat', 'student'), (-58.6, -45.0, 90, 'stand', 'student'), (-46.2, -47.4, 270, 'stand', 'student'), (-51.6, -36.2, 180, 'chat', 'student'), (-50.8, -36.0, 250, 'chat', 'student'), (15.4, -63.2, 190, 'stand', 'student'), (13.8, -66.0, 150, 'stand', 'student'), (17.2, -59.2, 180, 'stand', 'student'),

@@ -591,9 +591,9 @@ def board(kind, w, h):
         a.line([(114, 128), (114, 104)], '#D9F5E5', 5); a.ell(114, 98, 9, f='#F6C6D6', o=INK, w=3)
         a.rect(74, 238, 154, 262, '#B9E6CD', INK, 4, r=6); a.line([(48, 180), (22, 206), (34, 226)], '#D9F5E5', 7); a.line([(180, 180), (204, 158), (208, 134)], '#D9F5E5', 7)
         a.hand(cx, 56, '电脑部', 56, '#5FE39F', '#13203A', 5)
-        a.text(26, 288, '> 招新中 _', 24, '#5FE39F', 'lm')
-        a.text(26, 320, '> 不会写代码', 21, '#D9F5E5', 'lm'); a.text(26, 346, '  也可以来', 21, '#D9F5E5', 'lm')
-        a.text(26, 372, '> 会重启就行', 19, '#F6C6D6', 'lm')
+        a.text(28, 282, '> 招新中 _', 23, '#5FE39F', 'lm')
+        a.text(28, 309, '> 不会写代码', 20, '#D9F5E5', 'lm'); a.text(28, 332, '  也可以来', 20, '#D9F5E5', 'lm')
+        a.text(28, 358, '> 会重启就行', 19, '#F6C6D6', 'lm')
     elif kind == 'astro':
         a.grad('#1F2B5E', '#6A5FA8')
         for _ in range(70):
@@ -713,8 +713,9 @@ def banner(kind, w, h):
     t = NAMES[kind]
     a.hand(w / 2, h * .47, t, 62 if len(t) < 4 else 50, fg, sh, 5, gap=1.12)
     a.rect(0, h - 13, w, h, sh); a.rect(0, 0, w, 7, sh)
-    for x in (34, w - 34):
-        a.flower(x, h * .46, 19, '#FFFFFF' if kind != 'soccer' else '#F6C6D6', rot=.3)
+    m, s = (34, 19) if len(t) < 5 else (22, 13)
+    for x in (m, w - m):
+        a.flower(x, h * .46, s, '#FFFFFF' if kind != 'soccer' else '#F6C6D6', rot=.3)
     return a.done()
 
 
@@ -798,7 +799,7 @@ def mural(kind, w, h):
     elif kind == 'hoop':
         runner(a, 104, 120, 156, fg, 1); ball(a, 150, 26, 22, 'basket'); a.rect(236, 30, 244, 110, fg); a.ell(214, 98, 24, 6, None, fg, 5)
     elif kind == 'racket':
-        runner(a, 128, 106, 158, fg, 2); a.ell(222, 26, 24, 30, None, fg, 7); a.line([(206, 50), (194, 44)], fg, 7); ball(a, 270, 70, 11, 'tennis')
+        runner(a, 118, 122, 136, fg, 2); a.line([(173, 70), (194, 58)], fg, 7); a.ell(214, 46, 25, 19, None, fg, 6); [a.line([(214 + d, 32), (214 + d, 60)], fg, 1.4) for d in (-10, 0, 10)]; [a.line([(196, 46 + d), (232, 46 + d)], fg, 1.4) for d in (-7, 2)]; ball(a, 268, 84, 11, 'tennis')
     else:
         for k in range(3):
             y = 128 + k * 30
@@ -820,10 +821,10 @@ def poster(k, w, h):
         a.hand(w / 2, 34, '新米上市', 31, '#D9484F'); a.text(w / 2, 170, '食堂', 24, INK); a.text(w / 2, 194, '一粒都不要剩', 14, INK)
     elif k == 'd':
         a.rect(0, 0, w, h, '#FFFFFF', '#6FAFE2', 6); a.hand(w / 2, 32, '失物招领', 28, '#2F6FB4')
-        a.rect(48, 62, 102, 128, '#F9D350', INK, 3, r=6); a.arc(75, 62, 14, 180, 360, INK, 4)
+        a.rect(49, 74, 103, 134, '#F9D350', INK, 3, r=6); a.arc(76, 74, 13, 180, 360, INK, 4)
         a.text(w / 2, 152, '一把黄色的伞', 16, INK); a.text(w / 2, 174, '两只左手手套', 16, INK); a.text(w / 2, 196, '→ 学生会室', 14, '#D9484F')
     elif k == 'e':
-        a.grad('#30477A', '#8E7CC0'); a.star(40, 62, 9, '#FFE48A', 4, .3); a.star(110, 80, 7, '#FFE48A', 4, .3); a.ell(76, 100, 26, f='#FFE9B8'); a.ell(88, 92, 24, f='#4E5595')
+        a.grad('#30477A', '#8E7CC0'); a.star(40, 62, 9, '#FFE48A', 4, .3); a.star(110, 80, 7, '#FFE48A', 4, .3); t0 = -33.7; a.poly([(76 + 26 * math.cos(math.radians(q)), 100 + 26 * math.sin(math.radians(q))) for q in np.linspace(t0 + 65.8, t0 + 294.2, 40)] + [(88 + 24 * math.cos(math.radians(q)), 92 + 24 * math.sin(math.radians(q))) for q in np.linspace(t0 + 261, t0 + 99, 28)], '#FFE9B8')      # 月牙
         a.hand(w / 2, 32, '共生计划', 29, '#FFFFFF'); a.text(w / 2, 158, '欢迎 AI 同学', 19, '#FFFFFF'); a.text(w / 2, 184, '一起上体育课', 17, '#F6C6D6')
     else:
         a.rect(0, 0, w, h, '#BFE8CF'); ball(a, 76, 106, 36, 'basket'); a.hand(w / 2, 34, '3 对 3', 36, '#2F6E52', '#FFFFFF', 3); a.text(w / 2, 166, '每周五 放学后', 17, '#2F6E52'); a.text(w / 2, 190, '缺人就喊一声', 15, '#2F6E52')

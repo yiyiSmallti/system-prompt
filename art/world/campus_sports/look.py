@@ -4,6 +4,7 @@ import math
 import os
 import bpy
 from kit import *
+from world import G0
 
 # 名字: (kind, color, shade, 贴图, night, 其它)
 SPEC = dict(
@@ -187,10 +188,14 @@ def backdrop(K):
     """街区外面的远景替身：马路、河、远山、教学区和住宅的大形。颜色已经带空气透视。"""
     far = 420
     with K.at(0, 0, 0):
-        for a in (rect(-far, -far, far, -73), rect(-far, 73, far, far), rect(-far, -73, -73, 73), rect(73, -73, 85, 73)): K.poly([(p[0], p[1], -.02) for p in a], 'p:stone')
-        K.poly([(p[0], p[1], -3) for p in rect(85, -far, 150, far)], 'p:sky'); K.poly([(p[0], p[1], .3) for p in rect(150, -far, far, far)], 'p:mint'); K.poly([(85, -far, -3), (85, far, -3), (85, far, 0), (85, -far, 0)][::-1], 'p:grey1')
-        K.poly([(p[0], p[1], .0) for p in rect(-far, -84, far, -76)], 'p:grey3')
-        K.poly([(p[0], p[1], .02) for p in rect(-247, -73, -73, 73)], 'p:mint')
+        flat = lambda z, skin, *q: K.poly([(p[0], p[1], z) for p in rect(*q)], skin)
+        flat(G0, 'p:stone', -far, 73, far, far); flat(G0, 'p:stone', 73, -73, 85, 73); flat(G0, 'p:mint', -247, -73, -73, 73); flat(G0, 'p:stone', -far, -73, -247, 73)
+        # 南边的马路：两侧人行道、车道、正对侧门的斑马线
+        flat(G0, 'M_pave', -far, -76, far, -73); flat(0, 'p:grey3', -far, -84, far, -76); flat(G0, 'M_pave', -far, -87, far, -84); flat(G0, 'p:stone', -far, -far, far, -87)
+        K.poly([(-far, -76, 0), (far, -76, 0), (far, -76, G0), (-far, -76, G0)], 'p:offwhite'); K.poly([(far, -84, 0), (-far, -84, 0), (-far, -84, G0), (far, -84, G0)], 'p:offwhite')
+        for i in range(8): flat(.006, 'p:cloth', -2.6, -83.55 + i * .95, 2.6, -83.1 + i * .95)
+        for i in range(-10, 11): abs(i) > 1 and flat(.006, 'p:cloth', i * 6 - 1.4, -80.06, i * 6 + 1.4, -79.94)
+        flat(-3, 'p:sky', 85, -far, 150, far); flat(.3, 'p:mint', 150, -far, far, far); K.poly([(85, -far, -3), (85, far, -3), (85, far, G0), (85, -far, G0)], 'p:grey1')
         r = random.Random(5)
         for x, y, w, d, h in ((-108, 0, 26, 60, 13), (-120, 52, 50, 16, 11), (-118, -48, 40, 16, 12)):
             K.cbox(x, y, 0, w, d, h, 'p:cream', .1, 'b'); K.box(x - w / 2 - .5, y - d / 2 - .5, h, x + w / 2 + .5, y + d / 2 + .5, h + .5, 'p:navy2'); K.slab([(y - d / 2 - .5, h + .5), (y + d / 2 + .5, h + .5), (y, h + 5.5)], x - w / 2 - .5, x + w / 2 + .5, 'p:navy2')

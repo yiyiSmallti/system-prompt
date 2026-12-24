@@ -12,7 +12,10 @@ def gable(K, x0, x1, y0, y1, z, rise, skin, wall='p:cream'):
     K.poly([(x1, y0, z), (x1, y1, z), (x1, m, z + rise)], wall); K.poly([(x0, y1, z), (x0, y0, z), (x0, m, z + rise)], wall)
 
 
-def quad(K, x0, z0, x1, z1, skin, y=0., b=.5): K.poly([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], skin, b=b, **({} if skin[0] != 'c' else dict(uvm=[(0, 0), (1, 0), (1, 1), (0, 1)])))
+def quad(K, x0, z0, x1, z1, skin, y=0., b=None):
+    """墙面上的一块贴片。窗户没给 b 时，取主模里最近那扇窗的。"""
+    if b is None: c = K.w(((x0 + x1) / 2, y, (z0 + z1) / 2)); b = min(K.win, key=lambda q: sum((q[i] - c[i]) ** 2 for i in range(3)))[3] if skin.startswith('c:window') else .5
+    K.poly([(x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1)], skin, b=b, **({} if skin[0] != 'c' else dict(uvm=[(0, 0), (1, 0), (1, 1), (0, 1)])))
 
 
 def build(K, G):
@@ -34,12 +37,12 @@ def gym(K):
     for side, (ox, oy, yaw) in enumerate(((x0, y0, 0), (x1, y1, 180))):
         with K.at(ox, oy, 0, yaw):
             K.wall(0, 36, 0, 1.25, 's:stone', y=-.1); K.wall(0, 36, 1.25, 8.3, 's:plaster'); quad(K, 0, 2.42, 36, 2.74, 'p:navy', -.03)
-            for i in range(8): quad(K, i * 4.5 + .72, 3.3, i * 4.5 + 3.78, 7.05, 'c:window/gym', -.04, K.rnd.random())
+            for i in range(8): quad(K, i * 4.5 + .72, 3.3, i * 4.5 + 3.78, 7.05, 'c:window/gym', -.04)
             for i in range(9): u = min(35.7, max(.3, i * 4.5)); K.slab([(0, 0), (-.78, 0), (-.66, 4.1), (0, 7.7)], u - .3, u + .3, 's:stone', skip=(0, 3))
     for ox, yaw in ((x0, -90), (x1, 90)):
         with K.at(ox, y1 if yaw < 0 else y0, 0, yaw):
             P = [(0, 0), (19, 0)] + [(9.5 - t, zz(t)) for t in np.linspace(-9.5, 9.5, 9)]; K.poly([(p[0], 0, p[1]) for p in P], 's:plaster'); quad(K, 0, 0, 19, 1.25, 's:stone', -.05)
-            W = [(9.5 + 4.3, 4.75), *arc(9.5, 5.5, 4.3, 0, 180, 10), (5.2, 4.75)]; K.poly([(p[0], -.06, p[1]) for p in W], 'c:window/arch', uvm=[((p[0] - 5.2) / 8.6, (p[1] - 4.75) / 5.05) for p in W], b=.6)
+            W = [(9.5 + 4.3, 4.75), *arc(9.5, 5.5, 4.3, 0, 180, 10), (5.2, 4.75)]; K.poly([(p[0], -.06, p[1]) for p in W], 'c:window/arch', uvm=[((p[0] - 5.2) / 8.6, (p[1] - 4.75) / 5.05) for p in W], b=.76)
     for t0, t1 in zip(T, T[1:]):
         K.poly([(x0 - .74, yc + t0, zz(t0) + .05), (x1 + .74, yc + t0, zz(t0) + .05), (x1 + .74, yc + t1, zz(t1) + .05), (x0 - .74, yc + t1, zz(t1) + .05)], 's:metal', 91)
         for x, f in ((x0 - .74, 1), (x1 + .74, -1)): K.poly([(x, yc + t1, zz(t1) - .32), (x, yc + t0, zz(t0) - .32), (x, yc + t0, zz(t0) + .06), (x, yc + t1, zz(t1) + .06)][::f], 'p:white')
@@ -54,7 +57,7 @@ def canteen(K):
     X0, X1, Y0, Y1 = -66., -38., 14.6, 28.; z = lambda y: 4.4 - (y - Y0) * .07
     K.box(X0, 5.5, 0, X1, Y0, .46, 'p:wood3', 0, 'b', top='s:wdeck'); K.box(X0, Y0 + .1, 0, X1, Y1, 3.4, 's:plaster', 0, 'bt')
     with K.at(X0, Y0, 0): quad(K, .4, .5, 27.6, 4.35, 'p:sky', .05); [K.bar(.46 + i * 3., .46, .54 + i * 3., 4.35, -.02, .1, 'p:white') for i in range(0, 10, 3)]; K.bar(0, 2.75, 28, 2.9, -.03, .1, 'p:navy'); K.sign(18.6, 2.98, 21.4, 3.73, 'sign/canteen', -.08, .1, 'p:white', b=.9)
-    with K.at(X1, Y1, 0, 180): quad(K, 0, 0, 28, 1., 's:stone', -.04); [quad(K, u, 1.7, u + 2.2, 2.6, 'c:window/kitchen', -.03, .5) for u in (2.2, 6.2, 10.2, 21.)]
+    with K.at(X1, Y1, 0, 180): quad(K, 0, 0, 28, 1., 's:stone', -.04); [quad(K, u, 1.7, u + 2.2, 2.6, 'c:window/kitchen', -.03) for u in (2.2, 6.2, 10.2, 21.)]
     P = [(X0 - 1.2, Y0 - 3.), (X1 + 1.2, Y0 - 3.), (X1 + 1.2, Y1 + 1.), (X0 - 1.2, Y1 + 1.)]; K.poly([(*p, z(p[1]) + .4) for p in P], 's:metal'); K.poly([(*p, z(p[1])) for p in P[::-1]], 's:wdeck')
     for a, b in zip(P, P[1:] + P[:1]): K.poly([(*a, z(a[1])), (*b, z(b[1])), (*b, z(b[1]) + .4), (*a, z(a[1]) + .4)], 'p:white')
     for i in range(7): x = X0 + 1.2 + i * 4.27; K.cyl((x, Y0 - 2.4, .46), (x, Y0 - 2.4, 4.6), .08, n=3, skin='p:white', caps='')
@@ -70,9 +73,9 @@ def tent(K, x, y, z, r, h0, h1, c, n=6):
 
 def club(K):
     X0, X1 = -27., 0.; FL = (.57, 3.77, 6.97)
-    K.box(X0, 23.7, 0, 4., 33., FL[0], 's:stone', 0, 'b', top='s:wdeck'); K.box(X0, 26., FL[0], X1, 33., 10.2, 's:siding', 0, 'bt')
-    with K.at(X0, 26., 0): [(quad(K, i * 5.4 + .4, z + .9, i * 5.4 + 3.2, z + 2.5, 'c:window/club_' + 'eabcd'[(i + int(z)) % 5], -.03, K.rnd.random()), quad(K, i * 5.4 + 3.4, z, i * 5.4 + 5., z + 2.1, 'c:window/door', -.03, .4)) for i in range(5) for z in FL]
-    with K.at(X1, 33., 0, 180): [quad(K, i * 5.4 + q, z + .95, i * 5.4 + q + 1.6, z + 2.2, 'c:window/club_' + 'cade'[(i + int(z) + int(q)) % 4], -.03, K.rnd.random()) for i in range(5) for z in FL for q in (.7, 3.1)]
+    K.box(X0, 23.7, 0, 4., 33., FL[0], 's:stone', 0, 'b', top='s:wdeck'); K.mul = .84; K.box(X0, 26., FL[0], X1, 33., 10.2, 's:siding', 0, 'bt'); K.mul = 1.
+    with K.at(X0, 26., 0): [(quad(K, i * 5.4 + .4, z + .9, i * 5.4 + 3.2, z + 2.5, 'c:window/club_' + 'eabcd'[(i + int(z)) % 5], -.03), quad(K, i * 5.4 + 3.4, z, i * 5.4 + 5., z + 2.1, 'c:window/door', -.03)) for i in range(5) for z in FL]
+    with K.at(X1, 33., 0, 180): [quad(K, i * 5.4 + q, z + .95, i * 5.4 + q + 1.6, z + 2.2, 'c:window/club_' + 'cade'[(i + int(z) + int(q)) % 4], -.03) for i in range(5) for z in FL for q in (.7, 3.1)]
     for z in FL[1:]: K.box(X0, 23.7, z - .3, 4., 26., z, 'p:wood3', 0, 'n', top='s:wdeck')
     for z in FL[1:]: K.beam((X0, 23.85, z + 1.), (4., 23.85, z + 1.), .08, .08, 'p:wood3', False); K.poly([(X0, 23.86, z + .1), (4., 23.86, z + .1), (4., 23.86, z + .5), (X0, 23.86, z + .5)], 'p:wood2')
     for x in (-27., -21.6, -16.2, -10.8, -5.4, 0., 3.9): K.cbox(x, 23.85, .57, .18, .18, ZT(23.85) - .8, 'p:wood3', 0, 'bt')
@@ -120,7 +123,7 @@ def rest(K):
     for y in (-24.9, -22.6):                                          # 背心晾绳：远看是几块颜色
         for i in range(6): x = 6.4 + i * 1.08; K.sheet([(x, y, 1.25), (x + .62, y, 1.25), (x + .62, y, 1.85), (x, y, 1.85)], ('p:biby', 'p:bibb', 'p:bibp')[i % 3], .02, rim=())
     # 泳池
-    zd = G0 + .32; K.box(-70.6, 45.9, 0, -31.9, 71.1, zd, 's:tile', 0, 'b', top='g:pooldeck'); K.poly([(-64.5, 50.5, zd + .02), (-39.5, 50.5, zd + .02), (-39.5, 63., zd + .02), (-64.5, 63., zd + .02)], 'M_water')
+    zd = G0 + .32; K.box(-70.6, 45.9, 0, -31.9, 71.1, zd, 's:tile', 0, 'bt'); K.mul = 1.7; K.poly([(-70.6, 45.9, zd), (-31.9, 45.9, zd), (-31.9, 71.1, zd), (-70.6, 71.1, zd)], 'g:pooldeck'); K.mul = 1.; K.poly([(-64.5, 50.5, zd + .02), (-39.5, 50.5, zd + .02), (-39.5, 63., zd + .02), (-64.5, 63., zd + .02)], 'M_water')
     K.box(-66., 67., zd, -46., 70.9, 3.29, 's:plaster', 0, 'bt'); K.box(-66.5, 66.4, 3.29, -45.5, 71., 3.65, 'p:navy', 0, 'b', top='p:navy2'); K.box(-67.9, 56.05, zd, -66.2, 57.45, 3.4, 's:conc', 0, 'b'); K.box(-68.2, 55.8, 3.4, -63.5, 57.7, 3.55, 'p:sky2'); K.cyl((-62.6, 69.3, 3.65), (-62.6, 69.3, 5.5), .8, n=8, skin='p:aqua', caps='1')
     with K.at(-66., 67., 0): [quad(K, a, zd + 1.9, a + 3.2, zd + 2.45, 'c:window/frost', -.03, .4) for a in (.8, 6., 10.7, 16.)]; quad(K, 4.2, zd, 5.2, zd + 2.1, 'p:sky2', -.03); quad(K, 14.8, zd, 15.8, zd + 2.1, 'p:pink2', -.03)
     def net(P, h, z=G0, c='p:teal'):

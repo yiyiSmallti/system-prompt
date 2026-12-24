@@ -6,7 +6,7 @@ from world import *
 # ===================== 地面 =====================
 def ground(G):
     T = TR; cx, h = T['cx'], T['h']
-    G.add('lawn', rect(-73, -73, 73, 73))
+    G.add('lawn', rect(-73, -73, 73, 73)); G.add('apron', rect(-73, -73, 73, 73), rect(-72.5, -72.65, 72.65, 72.43))      # 围墙中线以外铺石板，和外面的人行道平
     p = lambda *a: G.add('pave', rect(*a))
     # 道路和广场
     p(-73, -3.5, 7.4, 3.5); p(-4, -73, 4, -3.5); p(-73, -33, -4, -27); p(-73, 37, 12.5, 43); p(-35.6, 3.5, -30.4, 37)
@@ -106,7 +106,10 @@ TREEPITS = [(-13, 13, 1.5), (-20.5, -8.2, 1.3), (-8.2, -8.2, 1.3), (-26.6, 8, 1.
 
 
 def curbs(G, K, C):
-    for P, closed in G.border({'lawn'}, None): K.sweep(CURB, [(x, y, G0) for x, y in P], 's:stone_s', closed, caps=False)
+    own = {(int(t[i]), int(t[(i + 1) % 3])) for t in G.T for i in range(3)}
+    for i, j in sorted(own):                                         # 四周边线往下垂一圈裙边，和隔壁街区拼缝时不透光
+        if (j, i) not in own: (ax, ay), (bx, by) = G.P[i], G.P[j]; K.poly([(ax, ay, G0 - .3), (bx, by, G0 - .3), (bx, by, G0), (ax, ay, G0)], 's:stone_s', vo='min')
+    for P, closed in G.border({'lawn'}, HARD): K.sweep(CURB, [(x, y, G0) for x, y in P], 's:stone_s', closed, caps=False)
     for P, closed in G.border({'sand'}, None): K.sweep([(.0, -.08), (.0, .02), (-.02, .03), (-.12, .03), (-.12, -.08)][::1], [(x, y, G0) for x, y in P], 'p:white', closed, caps=False)
     C.box(-73, -73, -.6, 73, 73, G0, True)                           # 碰撞：一整块底板，抬高的草坪另铺
 
@@ -123,14 +126,15 @@ def pier(K, x, y, h=2.35, w=.62, ball=False):
 def fence(K, C, p0, p1, seg=7.2, ends=(True, True), dens=.165):
     """石基座加铁艺栅栏，每段两头石墩。"""
     L_ = hypot(p1[0] - p0[0], p1[1] - p0[1]); n = max(1, round(L_ / seg)); d = ((p1[0] - p0[0]) / L_, (p1[1] - p0[1]) / L_)
-    K.sweep([(.17, -.06), (.17, .6)], [(*p0, G0), (*p1, G0)], 's:stone'); K.sweep([(-.17, .6), (-.17, -.06)], [(*p0, G0), (*p1, G0)], 's:stone')
-    K.sweep([(.17, .58), (.23, .62), (.23, .7), (.19, .74), (-.19, .74), (-.23, .7), (-.23, .62), (-.17, .58)], [(*p0, G0), (*p1, G0)], 's:stone_s', caps=False)
+    path = [(p0[0] + d[0] * t, p0[1] + d[1] * t, G0) for t in sorted({0, L_, *[L_ * i / n + q for i in range(n) for q in (.42, 1.1, L_ / n - 1.1, L_ / n - .42)]})]      # 石墩两侧加线，暗角只留在墩子边上
+    K.sweep([(.17, -.06), (.17, .1), (.17, .6)], path, 's:stone'); K.sweep([(-.17, .6), (-.17, .1), (-.17, -.06)], path, 's:stone')
+    K.sweep([(.17, .58), (.23, .62), (.23, .7), (.19, .74), (-.19, .74), (-.23, .7), (-.23, .62), (-.17, .58)], [path[0]] + [q for i, q in enumerate(path[1:-1]) if i % 4 in (0, 3)] + [path[-1]], 's:stone_s', caps=False)
     for i in range(n + 1):
         if (i == 0 and not ends[0]) or (i == n and not ends[1]): continue
         t = i / n; pier(K, p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t)
     at = lambda t, z: (p0[0] + d[0] * t, p0[1] + d[1] * t, z)
     for i in range(n):
-        a, b = L_ * i / n + .3, L_ * (i + 1) / n - .3
+        a, b = L_ * i / n + (.3 if i or ends[0] else 0), L_ * (i + 1) / n - (.3 if i < n - 1 or ends[1] else 0)      # 没有石墩的那头直接插进门柱
         for z, h in ((.98, .05), (1.98, .05), (2.1, .035)): K.beam(at(a, G0 + z), at(b, G0 + z), .035, h, 'p:iron', caps=False)
         m = 3
         for j in range(1, m):
@@ -176,31 +180,32 @@ def boundary(K, C, L):
         lantern(K, L, x, y, G0 + 3.32, 1.15); C.cbox(x, y, -.2, 1.5, 1.5, 4.5)
         with K.at(3.72 * s, -71.7, G0, 90 + 5 * -s): gate_leaf(K)
         with C.at(3.72 * s, -71.7, G0, 90 + 5 * -s): C.box(0, -.06, 0, 3.55, .06, 3.)
-    with K.at(4.35, -72.2, 0): None
-    fence(K, C, (-72.7, -72.65), (-5.25, -72.65), ends=(True, False)); fence(K, C, (5.25, -72.65), (72.65, -72.65), ends=(False, True))
+    fence(K, C, (-72.7, -72.65), (-4.9, -72.65), ends=(True, False)); fence(K, C, (4.9, -72.65), (72.65, -72.65), ends=(False, True))
     fence(K, C, (72.65, -72.65), (72.65, 72.5), ends=(False, True))
     # 北边：白墙、石基座、藏青瓦顶、壁柱
     with K.at(-73, 72.35, 0, 0):
         W = 145.3; H = 2.35
         cuts = [i * W / 24 for i in range(25)]
-        K.wall(0, W, G0 - .05, .72, 's:stone', y=-.08, cuts=cuts, vo=G0 - .05); K.poly([(0, -.08, .72), (W, -.08, .72), (W, 0, .78), (0, 0, .78)], 's:stone_s', vo='min'); K.wall(0, W, .78, H, 's:plaster', cuts=cuts)
-        prof = [(-.32, H - .02), (-.32, H + .08), (0, H + .36), (.12, H + .36), (.42, H + .1), (.42, H - .02)]
-        K.poly([(0, -.32, H - .02), (0, 0.42, H - .02), (W, .42, H - .02), (W, -.32, H - .02)], 'p:white'); K.poly([(0, -.32, H - .02), (W, -.32, H - .02), (W, -.32, H + .07), (0, -.32, H + .07)], 'p:navyd')
+        for y, yaw in ((0, 0), (.16, 180)):                          # 里外两面一样
+            with K.at(W if yaw else 0, y, 0, yaw):
+                K.wall(.05, W - .05, G0 - .05, .72, 's:stone', y=-.08, cuts=cuts, vo=G0 - .05); K.poly([(.05, -.08, .72), (W - .05, -.08, .72), (W - .05, 0, .78), (.05, 0, .78)], 's:stone_s', vo='min'); K.wall(.05, W - .05, .78, H, 's:plaster', cuts=cuts)
+                for i in range(25):
+                    x = min(W - .2, max(.2, i * W / 24)); K.box(x - .19, -.17, G0 - .05, x + .19, 0, H, 's:stone_s', .02, 'nbt', vo=0)
+        K.poly([(0, -.32, H - .02), (0, 0.42, H - .02), (W, .42, H - .02), (W, -.32, H - .02)], 'p:white'); K.poly([(0, -.32, H - .02), (W, -.32, H - .02), (W, -.32, H + .07), (0, -.32, H + .07)], 'p:navyd'); K.poly([(W, .42, H - .02), (0, .42, H - .02), (0, .42, H + .07), (W, .42, H + .07)], 'p:navyd')
         K.poly([(0, -.32, H + .07), (W, -.32, H + .07), (W, .02, H + .36), (0, .02, H + .36)], 's:tileroof', vo='min'); K.poly([(W, .42, H + .07), (0, .42, H + .07), (0, .06, H + .36), (W, .06, H + .36)], 's:tileroof', vo='min')
-        K.slab([(-.05, H + .33), (.13, H + .33), (.13, H + .42), (.04, H + .47), (-.05, H + .42)], 0, W, 'p:navyd', caps=False)
-        for i in range(25):
-            x = min(W - .2, max(.2, i * W / 24)); K.box(x - .19, -.17, G0 - .05, x + .19, 0, H, 's:stone_s', .02, 'nbt', vo=0)
+        K.slab([(-.05, H + .33), (.13, H + .33), (.13, H + .42), (.04, H + .47), (-.05, H + .42)], 0, W, 'p:navyd')
+        K.slab([(-.32, H - .02), (.42, H - .02), (.42, H + .07), (.06, H + .36), (.02, H + .36), (-.32, H + .07)], 0, W, 'p:white', skip=range(6)); K.slab([(0, G0 - .05), (.16, G0 - .05), (.16, H), (0, H)], .01, W - .01, 's:stone_s', skip=range(4))      # 两端封头
     C.box(-73, 72.2, -.3, 73, 73, 4.)
     # 西边：矮石墙加树篱，三个口子
     segs = [(-72.6, -33.4), (-26.6, -3.4), (3.4, 36.6), (43.4, 72.3)]
     for a, b in segs:
-        K.sweep([(.2, -.06), (.2, .5), (.26, .54), (.26, .62), (-.26, .62), (-.26, .54), (-.2, .5), (-.2, -.06)], [(-72.5, a, G0), (-72.5, b, G0)], 's:stone', caps=False)
+        m = round((b - a) / 7); path = [(-72.5, t, G0) for t in (a, a + .5, a + 1.2, *[a + (b - a) * i / m for i in range(1, m)], b - 1.2, b - .5, b)]
+        K.sweep([(.2, -.06), (.2, .1), (.2, .5), (.26, .54), (.26, .62), (-.26, .62), (-.26, .54), (-.2, .5), (-.2, .1), (-.2, -.06)], path, 's:stone', caps=False)
         hedge_run(K, (-72.5, a + .3), (-72.5, b - .3), G0 + .6, .62, .74); C.box(-72.85, a, -.3, -72.1, b, 4.)
     for y in (-33.35, -26.65, -3.35, 3.35, 36.65, 43.35):
         x = -72.5; pier(K, x, y, 1.9, .66, True); C.cbox(x, y, -.3, .8, .7, 4.)
     for y in (-26.65, 3.35, 43.35):
         with K.at(-72.5 + .33, y, 0, 90): K.sign(-.42, G0 + 1.0, .42, G0 + 1.27, 'prop/arrow_w', 0, .03, 'p:white', back=True)
-        with K.at(-72.5 - .33, y, 0, -90): None
 
 
 def hedge_run(K, p0, p1, z, w, h, sw=.12, step=4.):
@@ -280,7 +285,7 @@ def gym(K, C, L, A_):
                                   [(acx + g + .42, 4.05), *arc(acx, acz, g + .42, 0, 180, 18), (acx - g - .42, 4.05), (acx + g + .42, 4.05)], [(9.5 - t, zz(t) - 1.25) for t in np.linspace(-8.9, 8.9, 21)]]      # 贴着石券、檐口各加两圈线，暗角只留在线条底下
             for t in fill(loops, trim + [[(-1, z), (20, z)] for z in (1.42, 2.4, 2.76, 4, 6, 8, 10)] + [[(x, 0), (x, 13)] for x in (.72, 1.9, 3.6, 5.6, 7.4, 9.5, 11.6, 13.4, 15.4, 17.1, 18.28)]): K.poly([(p[0], 0, p[1]) for p in t], 's:plaster')
             # 扇形大窗
-            for t in fill([win]): K.poly([(p[0], .16, p[1]) for p in t], 'c:window/arch', uvm=[((p[0] - acx + ar) / (2 * ar), (p[1] - 4.75) / (ar + .75)) for p in t], b=.6 - side * .3)
+            for t in fill([win]): K.poly([(p[0], .16, p[1]) for p in t], 'c:window/arch', uvm=[((p[0] - acx + ar) / (2 * ar), (p[1] - 4.75) / (ar + .75)) for p in t], b=.74 + side * .04)      # 夜里和门厅一起亮，「体育馆」三个字才有剪影
             W2 = win + [win[0]]
             for p, q in zip(W2, W2[1:]): K.poly([(q[0], 0, q[1]), (p[0], 0, p[1]), (p[0], .16, p[1]), (q[0], .16, q[1])][::-1], 'p:offwhite')
             for r0, r1, y_, sk in ((ar - .12, ar, .05, 'p:white'), (2.3, 2.38, .07, 'p:white')):
@@ -493,7 +498,7 @@ def canteen(K, C, L, A_):
             K.poly([(a + .04, .03, F + .14), (b, .03, F + .14), (b, .03, 2.7), (a + .04, .03, 2.7)], 'M_glass'); K.bar(a, F, b, F + .14, -.02, .1, 'p:navy'); K.bar((b - .05 if a == D0 else a), F, (b if a == D0 else a + .05), 2.7, -.03, .1, 'p:navy')
         K.sign(18.6, 2.98, 21.4, 3.73, 'sign/canteen', -.08, .12, 'p:white', b=.9, back=True); L.lamp(X0 + 20, Y0 - 1., 3.2, '#FFE6B8', 8, 'neon')
         # 今日菜单黑板
-        with K.at(22.75, -1.75, F, 8):
+        with K.at(23.3, -3.5, F, -14):                                # 立在廊柱外侧，从台阶上来一眼看见
             for s in (0, 180):
                 with K.at(0, 0, 0, s, -9):
                     K.sign(-.46, .16, .46, 1.375, 'prop/menu' if not s else 'prop/chalkside', -.222, .03, 'p:wood3', back=True)
@@ -551,6 +556,6 @@ def canteen(K, C, L, A_):
     with C.at(X1 + 2.7, 8.8 + .0, 0, 90): C.ramp(-.8, .8, 0, 2.7, G0, F)
     for q in ((X0, 5.5, X0 + 13.9, 5.7), (X0 + 24.1, 5.5, X1, 5.7), (X1 - .2, 5.5, X1, 7.95), (X1 - .2, 9.7, X1, Y0)): C.box(q[0], q[1], 0, q[2], q[3], F + .95)
     for i in range(7): C.cbox(X0 + 1.2 + i * 4.27, Y0 - 2.4, F, .2, .2, 4.)
-    C.cbox(X0 + 22.75, Y0 - 1.75, F, .95, .6, 1.4); C.box(-51.9 + .0, 28, 0, -49.8, 28.75, 1.); C.box(X1 - 25.7, 28, 0, X1 - 23.8, 28.6, 1.5)
+    C.cbox(X0 + 23.3, Y0 - 3.5, F, .95, .7, 1.4); C.box(-51.9 + .0, 28, 0, -49.8, 28.75, 1.); C.box(X1 - 25.7, 28, 0, X1 - 23.8, 28.6, 1.5)
     C.box(X0 - 1.2, Y0 - 3., 4.3, X1 + 1.2, Y1 + 1., 4.8, True)
     L.door('canteen', '潜川食堂', X0 + 20., Y0, F, 180, 2.0)
