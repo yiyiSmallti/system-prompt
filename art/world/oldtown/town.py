@@ -43,6 +43,7 @@ def frees(U):
 def style(id, w, d, k):
     base = id[:-1] if id[-1] in 'ab' and id[:-1] and id[0] in 'efgzbdxa' and len(id) > 2 else id; r = np.random.default_rng(zlib.crc32(('st' + id).encode())); q = 0 if base in Q0 else 1
     if id == 'p3': return {**SHOPS[id], 'gap': (1.62, 2.66)}
+    if id == 'c1': return {**SHOPS[id], 'mural': ('mural', -.9, 3.62, 4.7)}
     if id in SHOPS: return SHOPS[id]
     if id == 'ramen': return RAMEN
     if id == 'tea': return TEA

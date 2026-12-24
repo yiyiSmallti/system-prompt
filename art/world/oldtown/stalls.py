@@ -21,6 +21,9 @@ def canopy(g, x0, x1, y0, y1, z0, z1, tex, val=.24, sag=.06, side=True):
         if val: valance(g, a, b, y0 - .004, z0, tex, val)
 
 
+_board = sign_board
+def sign_board(*a, **k): return _board(*a, **{'back': True, **k})      # 摊位招牌都是立着的，带背面
+
 def post(g, x, y, z0, z1, S=None, r=.035): g.boxes([[x - r, y - r, z0, x + r, y + r, z1]], S or D('beam_w'), 'xXyY')
 
 
@@ -46,9 +49,14 @@ def topsign(g, x, z, w, name, y, S, post=None, r=.96, tilt=0., px=.38):
 def dome(g, x, y, z, r, S, n=5, k=.8): g.lathe([(r, 0), (r * .72, r * .62 * k), (.001, r * k)], n, S, True, x, y, z)
 
 
-def wheel(g, x, y, r=.30, w=.06, col='black', hub='steel', n=12, axis='x'):
+def wheel(g, x, y, r=.30, w=.06, col='black', hub='steel', n=12, axis='x', sp=0):
     with g.at(x, y, r, ry=math.pi / 2 if axis == 'x' else 0, rx=math.pi / 2 if axis == 'y' else 0):
-        g.lathe([(r * .80, -w / 2), (r, -w / 2 + .01), (r, w / 2 - .01), (r * .80, w / 2)], n, P(col), True); g.disc(0, 0, w * .3, r * .82, n, P(hub)); g.disc(0, 0, -w * .3, r * .82, n, P(hub), up=False)
+        g.lathe([(r * .80, -w / 2), (r, -w / 2 + .01), (r, w / 2 - .01), (r * .80, w / 2)], n, P(col), True)
+        if sp:                                              # 辐条轮：轮圈、花鼓、辐条
+            g.lathe([(r * .81, w * .40), (r * .71, w * .40), (r * .71, -w * .40), (r * .81, -w * .40)], n, P(hub), False); g.cyl(0, 0, -w * .75, r * .17, w * 1.5, 8, P('steel'), cap='tb')
+            for k in range(sp // 2):
+                with g.at(rz=math.pi * k / (sp // 2) + .2): g.boxes([[-r * .74, -r * .04, -w * .2, r * .74, r * .04, w * .2]], P(hub), 'yYzZ')
+        else: g.disc(0, 0, w * .3, r * .82, n, P(hub)); g.disc(0, 0, -w * .3, r * .82, n, P(hub), up=False)
 
 
 def stack(g, x, y, z, r=.045, h=.22, col='white'): g.lathe([(r * .8, 0), (r, h), (r * .8, h)], 7, P(col), True, x, y, z); g.lathe([(r * 1.01, h * .3), (r * 1.01, h * .55)], 7, P('red2'), True, x, y, z)
@@ -100,14 +108,14 @@ def st_tako(g, L_):
     [g.tube([(.42 + .05 * k, .28, 1.0), (.44 + .06 * k, .20, 1.30)], .007, 3, P('wood2')) for k in range(3)]; g.cyl(.48, .28, .98, .06, .14, 8, P('white')); [bottle(g, .66 + .1 * k, .40, .98, .24, c, c2) for k, (c, c2) in enumerate((('sauce', 'red'), ('offwhite', 'red'), ('matcha', 'white')))]
     for k, (x, y) in enumerate(((.72, .06), (1.02, .10), (1.28, .04))): g.boxes([[x - .11, y - .08, .98, x + .11, y + .08, 1.01]], P('tan'), 'xXyYZ'); [dome(g, x - .06 + .06 * j, y + (.03 if j % 2 else -.03), 1.01, .038, P('amber'), 5) for j in range(3)]
     noren(g, -1.40, 1.40, 2.42, .42, 'cl_wave', 5, y=.0); menu(g, -1.02, .24, 'm_tako', .66, y=-.03); [tag(g, x, -.18, .98, n, .15) for x, n in ((.72, 'tag12'), (1.02, 'tag15'), (1.28, 'tag18'))]
-    g.quad((-1.42, 1.80, .92), (1.42, 1.80, .92), (1.42, 1.80, 2.42), (-1.42, 1.80, 2.42), P('red2'), ao=.8); bucket(g, 1.2, 1.3, .92, .14, .2, 'white', 'noodle'); flag(g, 1.92, .2, 0, 'fl_tako', rz=-.3); [lantern(g, s * 1.50, -.24, 2.40, .15, .36, 'ln_yel', 9) for s in (-1, 1)]
+    g.quad((-1.42, 1.80, .30), (1.42, 1.80, .30), (1.42, 1.80, 2.42), (-1.42, 1.80, 2.42), P('red2'), ao=.8); g.quad((1.42, 1.889, .92), (-1.42, 1.889, .92), (-1.42, 1.889, 2.42), (1.42, 1.889, 2.42), P('red2'), ao=.9); m = g.at(0, 1.889, 0, rz=math.pi); m.__enter__(); poster(g, -.80, 1.66, 'po_noodle', .50, y=-.012); poster(g, -.18, 1.60, 'po_lamp', .54, y=-.012); poster(g, .62, 1.68, 'po_ai', .62, y=-.012); m.__exit__(None, None, None); g.quad((-1.46, .0, .30), (1.46, .0, .30), (1.46, 1.80, .30), (-1.46, 1.80, .30), S, ao=.7); [g.quad(*(q if s > 0 else q[::-1]), S, ao=.7) for s in (-1, 1) for q in [[(-1.46 * s, .02, .30), (-1.46 * s, .02, .92), (-1.46 * s, 1.82, .92), (-1.46 * s, 1.82, .30)][::-1]]]; g.quad((1.46, .60, .30), (-1.46, .60, .30), (-1.46, .60, .92), (1.46, .60, .92), S, ao=.7); bucket(g, 1.2, 1.3, .92, .14, .2, 'white', 'noodle'); flag(g, 1.92, .2, 0, 'fl_tako', rz=-.3); [lantern(g, s * 1.50, -.24, 2.40, .15, .36, 'ln_yel', 9) for s in (-1, 1)]
     g.boxes([[-1.4, .3, 2.36, 1.4, .36, 2.41]], L('warm'), 'yYz', rnd=.95); wheel(g, -1.56, .5, .24, n=10); wheel(g, 1.56, .5, .24, n=10); g.cbox(-1.6, -.1, 0, 1.6, 1.9, 2.5); front(g, L_, 'stall_tako', '八爪章鱼烧', .3, (-.35, 1.15)); L_.lamp(g, (0, -.1, 2.0), '#FFC27A', 6, 'lantern'); L_.solid
 
 
 # ---------------------------------------------------------------- 3 铁板面：三轮餐车
 def st_iron(g, L_):
     """改装三轮餐车：车头在左，侧板掀起来当雨棚，铁板朝外。"""
-    b, c = P('teal'), P('cream'); g.bx(-1.05, .10, .42, 1.85, 1.65, 1.02, b, bev=.05, skip='z'); g.boxes([[-1.05, 1.58, 1.02, 1.85, 1.65, 2.18], [1.78, .10, 1.02, 1.85, 1.65, 2.18], [-1.05, .10, 1.02, -.98, 1.65, 2.18]], c, 'xXyY'); g.bx(-1.12, .04, 2.18, 1.92, 1.72, 2.30, b, bev=.05); g.quad((-.98, 1.57, 1.02), (1.78, 1.57, 1.02), (1.78, 1.57, 2.18), (-.98, 1.57, 2.18), P('steel'), ao=.8)
+    b, c = P('teal'), P('cream'); g.bx(-1.05, .10, .42, 1.85, 1.65, 1.02, b, bev=.05, skip='z'); g.boxes([[-1.05, 1.58, 1.02, 1.85, 1.65, 2.18], [1.78, .10, 1.02, 1.85, 1.58, 2.18], [-1.05, .10, 1.02, -.98, 1.58, 2.18]], c, 'xXyY'); g.bx(-1.12, .04, 2.18, 1.92, 1.72, 2.30, b, bev=.05); g.quad((-.98, 1.57, 1.02), (1.78, 1.57, 1.02), (1.78, 1.57, 2.18), (-.98, 1.57, 2.18), P('steel'), ao=.8)
     pr = [(-1.12, .42), (-1.12, 2.02), (-1.42, 2.02), (-1.86, 1.42), (-2.06, 1.18), (-2.10, .42)]                       # 车头侧影
     with g.at(0, .22, 0): g.plate(pr, 0, 1.30, b, back=True); g.quad((-1.40, -.008, 1.28), (-1.20, -.008, 1.28), (-1.20, -.008, 1.90), (-1.42, -.008, 1.90), P('sky')); g.quad((-1.76, -.008, 1.28), (-1.46, -.008, 1.28), (-1.46, -.008, 1.90), (-1.50, -.008, 1.84), P('sky'))
     n = np.array([-(2.02 - 1.42), 0, -(-1.42 + 1.86)]); k = .012; q = [(-1.86 - k, 1.44, 1.44), (-1.86 - k, .30, 1.44), (-1.44 - k, .30, 2.0), (-1.44 - k, 1.44, 2.0)]; g.quad(*q, P('sky')); [ball(g, -2.10, y, .78, .085, L('lcream'), 8) for y in (.42, 1.30)]; g.boxes([[-2.18, .22, .36, -2.02, 1.52, .50]], P('steel'), 'xyYZz')
@@ -127,7 +135,8 @@ def st_chick(g, L_):
     for i in range(n - 1):
         (x0, y0), (x1, y1) = Pf[i], Pf[i + 1]; S = Y if i % 2 else P('red'); g.quad((x0, y0, .08), (x1, y1, .08), (x1, y1, .92), (x0, y0, .92), S); k = 1.09; q = [(x * k, 1.05 + (y - 1.05) * k) for x, y in (Pf[i], Pf[i + 1])]; g.quad((*q[0], .92), (*q[1], .92), (*q[1], .98), (*q[0], .98), W_); g.quad((*q[0], .98), (*q[1], .98), (x1 * .62, 1.05 + (y1 - 1.05) * .62, .98), (x0 * .62, 1.05 + (y0 - 1.05) * .62, .98), W_)
         k = 1.14; q = [(x * k, 1.05 + (y - 1.05) * k) for x, y in (Pf[i], Pf[i + 1])]; g.quad((*q[0], 2.36), (*q[1], 2.36), (*q[1], 2.60), (*q[0], 2.60), S); g.add([(*q[0], 2.60), (*q[1], 2.60), (0, 1.05, 3.02)], [[0, 1, 2]], [[(P('coral').u, P('coral').v0)] * 3], 'M_OT_Paint'); g.quad((*q[1], 2.352), (*q[0], 2.352), (0, 1.05, 2.352), (0, 1.05, 2.352), W_, ao=.8)
-    x0, y0 = Pf[0]; x1, y1 = Pf[-1]; g.boxes([[x0, y0 - .03, .08, x0 + .06, 2.1, 2.36], [x1 - .06, y0 - .03, .08, x1, 2.1, 2.36]], Y, 'xXyY'); g.quad((x0, 2.05, .08), (x1, 2.05, .08), (x1, 2.05, 2.36), (x0, 2.05, 2.36), P('cream'), ao=.8); g.add([(x0 * 1.14, y0, 2.6), (x0 * 1.14, 2.1, 2.6), (0, 1.05, 3.02), (x1 * 1.14, 2.1, 2.6), (x1 * 1.14, y0, 2.6)], [[1, 0, 2], [3, 1, 2], [4, 3, 2]], [[(P('coral').u, P('coral').v0)] * 3] * 3, 'M_OT_Paint'); g.boxes([[x0 * 1.14, y0, 2.36, x1 * 1.14, 2.1, 2.6]], Y, 'xXYz')
+    x0, y0 = Pf[0]; x1, y1 = Pf[-1]; g.boxes([[x0, y0 - .03, .08, x0 + .06, 2.1, 2.36], [x1 - .06, y0 - .03, .08, x1, 2.1, 2.36]], Y, 'xXyY'); g.quad((x0, 2.05, .08), (x1, 2.05, .08), (x1, 2.05, 2.36), (x0, 2.05, 2.36), P('cream'), ao=.8); g.quad((x1, 2.075, .08), (x0, 2.075, .08), (x0, 2.075, 2.36), (x1, 2.075, 2.36), Y, ao=.92)
+    with g.at((x0 + x1) / 2, 2.075, 0, rz=math.pi): poster(g, -.62, 1.30, 'po_soda', .56, y=-.012); poster(g, .06, 1.36, 'po_3am', .46, y=-.012); poster(g, .66, 1.24, 'po_cat', .50, y=-.012); g.boxes([[-(x1 - x0) / 2, -.03, .62, (x1 - x0) / 2, 0, .74]], P('red2'), 'yzZxX'); g.add([(x0 * 1.14, y0, 2.6), (x0 * 1.14, 2.1, 2.6), (0, 1.05, 3.02), (x1 * 1.14, 2.1, 2.6), (x1 * 1.14, y0, 2.6)], [[1, 0, 2], [3, 1, 2], [4, 3, 2]], [[(P('coral').u, P('coral').v0)] * 3] * 3, 'M_OT_Paint'); g.boxes([[x0 * 1.14, y0, 2.36, x1 * 1.14, 2.1, 2.6]], Y, 'xXYz')
     for i in range(1, n - 1, 2): x, y = Pf[i]; post(g, x * .98, 1.05 + (y - 1.05) * .98, .98, 2.36, W_, .025)
     with g.at(0, .95, 2.92):                                # 鸡头
         g.lathe([(.36, 0), (.46, .20), (.44, .46), (.28, .68), (.001, .76)], 12, W_, True); [ball(g, 0, -.12 + .15 * k, .68 + .05 * (k == 1), .115 - .015 * abs(k - 1), P('red'), 7, 1.3) for k in range(3)]; g.lathe([(.12, 0), (.085, .12), (.001, .24)], 6, P('orange'), True, 0, 0, 0) if False else None
@@ -151,7 +160,7 @@ def st_syrup(g, L_):
     [bowl(g, 1.0 + .20 * (k % 2), .12 + .18 * (k // 2), .90 + .0, .085, 'white', ['berry', 'mango', 'offwhite', 'matcha'][k]) for k in range(4)]; g.lathe([(.09, 0), (.10, .16), (.09, .16)], 8, P('white'), True, 1.12, .50, .90)
     for k in range(7):                                      # 木牌
         x = -1.2 + .4 * k; h = .34 + .06 * (k % 2); g.boxes([[x - .06, -.10, 2.20 - h, x + .06, -.085, 2.20]], D('beam_l'), 'yYxXz'); g.boxes([[x - .02, -.103, 2.16 - .075 * j - .045, x + .02, -.10, 2.16 - .075 * j] for j in range(int(h / .09))], P('dkwood'), 'y')
-    sign_board(g, 0, 2.62, 1.9, 's_syrup', y=-.40, S=D('beam_d'), r=.96); g.quad((1.4, 1.62, 0), (-1.4, 1.62, 0), (-1.4, 1.62, 2.3), (1.4, 1.62, 2.3), D('bamboo'), ao=.85); g.quad((-1.4, 1.60, 0), (1.4, 1.60, 0), (1.4, 1.60, 2.3), (-1.4, 1.60, 2.3), D('bamboo'), ao=.8); g.boxes([[-1.35, 1.36, 1.30, 1.35, 1.6, 1.34]], S, 'yzZ'); [jar(g, x, 1.48, 1.34, .10, c, None, 'white') for x, c in ((-1.1, 'clay'), (-.7, 'jade'), (.3, 'navy'), (.75, 'clay'), (1.15, 'jade'))]
+    sign_board(g, 0, 2.62, 1.9, 's_syrup', y=-.40, S=D('beam_d'), r=.96); g.quad((1.4, 1.628, 0), (-1.4, 1.628, 0), (-1.4, 1.628, 2.3), (1.4, 1.628, 2.3), D('bamboo'), ao=.85); g.quad((-1.4, 1.606, 0), (1.4, 1.606, 0), (1.4, 1.606, 2.3), (-1.4, 1.606, 2.3), D('bamboo'), ao=.8); g.boxes([[-1.35, 1.36, 1.30, 1.35, 1.6, 1.34]], S, 'yzZ'); [jar(g, x, 1.48, 1.34, .10, c, None, 'white') for x, c in ((-1.1, 'clay'), (-.7, 'jade'), (.3, 'navy'), (.75, 'clay'), (1.15, 'jade'))]
     menu(g, -.62, .22, 'm_syrup', .70, y=-.05); [lantern(g, s * 1.62, -.30, 2.20, .15, .36, 'ln_green', 9, tassel=True) for s in (-1, 1)]; [tag(g, x, .06, .90, n, .14) for x, n in ((-.9, 'tag6'), (.02, 'tag8'), (.48, 'tag10'))]; cone_lamp(g, 0, .7, 1.86, .16, 'dkgreen', 2.3)
     g.cbox(-1.5, 0, 0, 1.5, 1.7, 2.4); front(g, L_, 'stall_syrup', '三分糖水铺', .3, (-.1, 1.05), cust=[(-.75, -.85, math.pi, 'stand', 'student')]); L_.lamp(g, (0, .3, 1.8), '#FFD08A', 5.5, 'lantern')
 
@@ -159,7 +168,7 @@ def st_syrup(g, L_):
 # ---------------------------------------------------------------- 6 水果冰
 def st_ice(g, L_):
     """两轮推车撑一把西瓜大伞，手摇刨冰机，水果堆成塔。"""
-    g.bx(-1.15, .05, .52, 1.15, .85, .92, P('white'), bev=.03, skip='z'); g.boxes([[-1.15 + .23 * k, .038, .52, -1.15 + .23 * k + .115, .05, .92] for k in range(10)], P('mint'), 'yz'); g.bx(-1.24, -.08, .92, 1.24, .92, .97, P('ice'), bev=.012); wheel(g, -.72, .02, .36, .07, 'dark', 'red', 14, 'y'); wheel(g, .72, .02, .36, .07, 'dark', 'red', 14, 'y'); g.tube([(1.15, .15, .80), (1.72, .15, .92), (1.72, .75, .92), (1.15, .75, .80)], .022, 5, P('steel2')); g.boxes([[-1.0, .3, 0, -.94, .6, .52]], P('steel2'), 'xXyY')
+    g.bx(-1.15, .05, .52, 1.15, .85, .92, P('white'), bev=.03, skip='z'); g.boxes([[-1.15 + .23 * k, .038, .52, -1.15 + .23 * k + .115, .05, .92] for k in range(10)], P('mint'), 'yz'); g.bx(-1.24, -.08, .92, 1.24, .92, .97, P('ice'), bev=.012); wheel(g, -.72, .02, .36, .07, 'dark', 'red', 14, 'y', 10); wheel(g, .72, .02, .36, .07, 'dark', 'red', 14, 'y', 10); g.tube([(1.15, .15, .80), (1.72, .15, .92), (1.72, .75, .92), (1.15, .75, .80)], .022, 5, P('steel2')); g.boxes([[-1.0, .3, 0, -.94, .6, .52]], P('steel2'), 'xXyY')
     g.tube([(.05, .95, 0), (.05, .95, 2.95)], .03, 6, P('white')); with_ = g.at(.05, .95, 0); with_.__enter__(); n = 10; a = np.arange(n) * TAU / n; r = 1.72; V = [[0, 0, 2.98]] + [[r * .6 * math.cos(t), r * .6 * math.sin(t), 2.72] for t in a] + [[r * math.cos(t), r * math.sin(t), 2.32] for t in a]
     for k in range(n):                                      # 西瓜伞：外圈绿皮，里面红瓤
         j = (k + 1) % n; f = np.array([[1 + k, 1 + n + k, 1 + n + j], [1 + k, 1 + n + j, 1 + j]]); t = np.array([[0, 1 + k, 1 + j]]); G1 = P('green' if k % 2 else 'dkgreen'); R1 = P('melon'); c = lambda S, m: [[(S.u, (S.v0 + S.v1) / 2)] * 3] * m
@@ -195,7 +204,7 @@ def st_tofu(g, L_):
 def st_fish(g, L_):
     """一大池浅水，金鱼一片红，头顶吊着装鱼的小水袋。"""
     frame4(g, -1.62, 1.62, .10, 1.72, 2.42, 2.42, P('white'), .035); canopy(g, -1.8, 1.8, -.30, .90, 2.42, 2.78, 'st_blue', .20); canopy(g, 1.8, -1.8, 2.1, .90, 2.42, 2.78, 'st_blue', 0)
-    w, h = 1.45, .40; g.boxes([[-w, .10, 0, w, .16, h], [-w, 1.24, 0, w, 1.30, h], [-w, .10, 0, -w + .06, 1.30, h], [w - .06, .10, 0, w, 1.30, h]], P('blue'), 'xXyYZ'); g.boxes([[-w - .02, .085, h, w + .02, .175, h + .035], [-w - .02, 1.225, h, w + .02, 1.315, h + .035], [-w - .02, .1, h, -w + .075, 1.3, h + .035], [w - .075, .1, h, w + .02, 1.3, h + .035]], P('white'), 'xXyYZ'); g.quad((-w, .097, .06), (w, .097, .06), (w, .097, .34), (-w, .097, .34), I('cl_wave'))
+    w, h = 1.45, .40; g.boxes([[-w, .10, 0, w, .16, h], [-w, 1.24, 0, w, 1.30, h], [-w, .16, 0, -w + .06, 1.24, h], [w - .06, .16, 0, w, 1.24, h]], P('blue'), 'xXyYZ'); g.boxes([[-w - .02, .085, h, w + .02, .175, h + .035], [-w - .02, 1.225, h, w + .02, 1.315, h + .035], [-w - .02, .175, h, -w + .075, 1.225, h + .035], [w - .075, .175, h, w + .02, 1.225, h + .035]], P('white'), 'xXyYZ'); g.quad((-w, .097, .06), (w, .097, .06), (w, .097, .34), (-w, .097, .34), I('cl_wave'))
     g.add([(-w + .06, .16, .30), (w - .06, .16, .30), (w - .06, 1.24, .30), (-w + .06, 1.24, .30)], [[0, 1, 2, 3]], [[(0, 0), (.55, 0), (.55, .22), (0, .22)]], 'M_OT_Water')
     for k in range(17):                                     # 金鱼
         x, y = g.rng.uniform(-1.25, 1.25), g.rng.uniform(.28, 1.12); s = .10 + .05 * g.rng.random(); a = g.rng.random() * TAU; c, q = math.cos(a) * s, math.sin(a) * s; S = F(f'gold{1 + k % 3}'); u0, v0, u1, v1 = S.r; z = .306 + .0015 * k; g.add([(x - c + q * .6, y - q - c * .6, z), (x + c + q * .6, y + q - c * .6, z), (x + c - q * .6, y + q + c * .6, z), (x - c - q * .6, y - q + c * .6, z)], [[0, 1, 2, 3]], [[(u0, v0), (u1, v0), (u1, v1), (u0, v1)]], S.mat)
@@ -235,7 +244,7 @@ def st_mask(g, L_):
     """木格架子上挂满面具，每张脸底下一盏小灯。"""
     S = D('beam_d'); w, h = 2.7, 2.62
     for x in (-w / 2, w / 2): post(g, x, .55, 0, h, S, .05); g.tube([(x, .58, 1.9), (x, 1.45, 0)], .03, 4, S)
-    g.boxes([[-w / 2 - .12, .50, h, w / 2 + .12, .60, h + .09]] + [[-w / 2, .52, .58 + .60 * k, w / 2, .58, .62 + .60 * k] for k in range(4)], S, 'yYzZxX'); bars(g, [[-w / 2 + w * k / 9 - .016, .545, .6, -w / 2 + w * k / 9 + .016, .575, h] for k in range(1, 9)], S, back=True); g.quad((w / 2, .60, .60), (-w / 2, .60, .60), (-w / 2, .60, h), (w / 2, .60, h), P('indigo')); g.quad((-w / 2, .598, .60), (w / 2, .598, .60), (w / 2, .598, h), (-w / 2, .598, h), P('indigo'), ao=.8)
+    g.boxes([[-w / 2 - .12, .50, h, w / 2 + .12, .60, h + .09]] + [[-w / 2, .52, .58 + .60 * k, w / 2, .58, .62 + .60 * k] for k in range(4)], S, 'yYzZxX'); bars(g, [[-w / 2 + w * k / 9 - .016, .545, .6, -w / 2 + w * k / 9 + .016, .575, h] for k in range(1, 9)], S, back=True); g.quad((w / 2, .607, .60), (-w / 2, .607, .60), (-w / 2, .607, h), (w / 2, .607, h), P('indigo')); g.quad((-w / 2, .598, .60), (w / 2, .598, .60), (w / 2, .598, h), (-w / 2, .598, h), P('indigo'), ao=.8)
     N = ['mk_fox', 'mk_cat', 'mk_robot', 'mk_oni', 'mk_whale', 'mk_panda', 'mk_girl', 'mk_moon', 'mk_blank', 'mk_cat', 'mk_fox', 'mk_robot', 'mk_whale', 'mk_oni', 'mk_moon']; T_ = {}
     for k in range(15):                                     # 微微鼓起的脸
         i, j = k % 5, k // 5; x, z = -1.06 + .53 * i, 2.30 - .58 * j; n = N[(k * 4 + j) % 15]; Sx = I(n); hh = .22; ww = hh * aspect(n, 'print'); r = Sx.r; V, UV_ = [(x, .40, z)], [((r[0] + r[2]) / 2, (r[1] + r[3]) / 2)]
@@ -265,7 +274,8 @@ def st_wheel(g, L_):
     for y in (.5, 1.0): g.tube([(a, y, c) for a, _, c in Q], .032, 5, B)
     [g.tube([(Q[k][0], .5, Q[k][2]), (Q[k][0], 1.0, Q[k][2])], .018, 4, B) for k in range(1, len(Q) - 1, 2)]; [g.tube([(-1.35 * s, .5, z), (1.35 * s, .5, z)], .018, 4, B) for z, s in ((1.0, 1.0), (1.62, .90), (2.10, .62))]
     S = F('pinwheel'); u0, v0, u1, v1 = S.r
-    def pin(x, y, z, r, back=True): V = [(x - r, y, z - r), (x + r, y, z - r), (x + r, y, z + r), (x - r, y, z + r)]; t_ = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]; g.add(V, [[0, 1, 2, 3]], [t_], S.mat); back and g.add([(a, b + .008, c) for a, b, c in V], [[3, 2, 1, 0]], [t_[::-1]], S.mat, ao=.9); g.lathe([(.018, 0), (.001, .02)], 5, P('red'), True, x, y - .02, z) if False else None
+    pc = [0]
+    def pin(x, y, z, r, back=True): pc[0] += 1; y -= .0025 * (pc[0] % 5); V = [(x - r, y, z - r), (x + r, y, z - r), (x + r, y, z + r), (x - r, y, z + r)]; t_ = [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]; g.add(V, [[0, 1, 2, 3]], [t_], S.mat); back and g.add([(a, b + .008, c) for a, b, c in V], [[3, 2, 1, 0]], [t_[::-1]], S.mat, ao=.9); g.lathe([(.018, 0), (.001, .02)], 5, P('red'), True, x, y - .02, z) if False else None
     for k in range(1, len(Q) - 1): a = (k - 1) / 12 * math.pi; pin(1.58 * math.cos(a), .46, .9 + 1.78 * math.sin(a), .19 + .03 * (k % 2)); g.tube([(1.35 * math.cos(a), .5, .9 + 1.55 * math.sin(a)), (1.58 * math.cos(a), .48, .9 + 1.78 * math.sin(a))], .008, 3, P('white'))
     for z, xs in ((1.02, (-1.05, -.63, -.21, .21, .63, 1.05)), (1.64, (-1.0, 1.0)), (2.12, (-.42, .42))): [pin(x, .46, z + .08, .17) for x in xs]
     with g.anim('A_pinwheel', (0, .44, 1.66)): pin(0, .44, 1.66, .42)
@@ -384,7 +394,7 @@ def st_oden(g, L_):
         with g.at(s * 1.26, .82, .46): [g.tube([(0, .39 * math.cos(t), .39 * math.sin(t)), (0, -.39 * math.cos(t), -.39 * math.sin(t))], .02, 4, B) for t in (.3, 1.35, 2.4)]
     for sg in (-1, 1):                                      # 木板人字顶
         y0, y1 = (.60, -.42) if sg < 0 else (.60, 1.62); q = [(-1.5, y1, 2.14), (1.5, y1, 2.14), (1.5, .60, 2.62), (-1.5, .60, 2.62)]; q = q if sg < 0 else q[::-1]; g.quad(*q, D('plank')); u = [(p[0], p[1], p[2] - .05) for p in q][::-1]; g.quad(*u, D('soffit'), ao=.8); e = [(-1.5, y1, 2.09), (1.5, y1, 2.09), (1.5, y1, 2.14), (-1.5, y1, 2.14)]; g.quad(*(e if sg < 0 else [(-p[0], *p[1:]) for p in e]), B)
-    g.boxes([[-1.54, .54, 2.58, 1.54, .66, 2.68]], B, 'xXyYzZ'); [g.quad(*(p if s > 0 else p[::-1]), D('plank'), ao=.95) for s in (-1, 1) for p in [[(s * 1.14, .10, 2.10), (s * 1.14, 1.10, 2.10), (s * 1.14, .60, 2.56), (s * 1.14, .60, 2.56)]]]
+    g.boxes([[-1.54, .54, 2.58, 1.54, .66, 2.68]], B, 'xXyYzZ'); [g.quad(*(p if s > 0 else p[::-1]), D('plank'), ao=.95) for s in (-1, 1) for p in [[(x, .10, 2.10), (x, 1.10, 2.10), (x, .60, 2.56), (x, .60, 2.56)] for x in (s * 1.14,)]]; [g.quad(*(p if s < 0 else p[::-1]), D('plank'), ao=.8) for s in (-1, 1) for p in [[(x, .10, 2.10), (x, 1.10, 2.10), (x, .60, 2.56), (x, .60, 2.56)] for x in (s * 1.137,)]]
     noren(g, -1.08, 1.08, 2.08, .46, 'noren_izaka', 4, y=.08); g.boxes([[-.95, .22, .92, .55, .80, 1.02]], P('steel'), 'xXyYZ'); W_ = [(-.92, 'broth'), (-.42, 'broth2'), (.08, 'broth')]
     for x, f in W_: g.quad((x, .25, 1.025), (x + .46, .25, 1.025), (x + .46, .77, 1.025), (x, .77, 1.025), P(f)); [g.boxes([[x + .06 + .13 * i, .30 + .15 * j, 1.02, x + .15 + .13 * i, .40 + .15 * j, 1.05]], P(['tofu', 'egg', 'tan', 'nori', 'meat', 'shrimp'][int(g.rng.integers(6))]), 'xXyYZ') for i in range(3) for j in range(3) if g.rng.random() < .8]
     [g.tube([(x + .2, .35, 1.03), (x + .24, .12, 1.22)], .006, 3, P('straw')) for x, _ in W_]; [bottle(g, .70 + .12 * k, .60, .92, .30, c, 'offwhite') for k, c in enumerate(('green', 'amber', 'green', 'sky'))]; [cup(g, .72 + .13 * k, .30, .92, .035, .08) for k in range(3)]; [bowl(g, x, .0, .92, .085, 'dkwood', 'broth') for x in (-.75, .15)]; stack(g, .95, .10, .92, .05, .16, 'offwhite')
@@ -407,11 +417,11 @@ def st_lamp(g, L_):
 # ---------------------------------------------------------------- 旧书摊
 def st_book(g, L_):
     """旧书摊：靠墙一座木书亭，板门翻下来就是台面，书从地上一直码到檐口。"""
-    S, B = D('dark'), D('beam_w'); w, d, h = 3.6, 1.15, 2.35; g.boxes([[-w / 2, d - .06, 0, w / 2, d, h], [-w / 2, 0, 0, -w / 2 + .07, d, h], [w / 2 - .07, 0, 0, w / 2, d, h]], S, 'xXyY'); gable(g, -w / 2 - .02, w / 2 + .02, -.05, d + .05, h, 26, ov=.34, os_=.20, col='grey', wood=B, q=1, vent=False); [g.quad(*(p if s > 0 else p[::-1]), S) for s in (-1, 1) for p in [[(s * w / 2, 0, h), (s * w / 2, d, h), (s * w / 2, d / 2, h + .36), (s * w / 2, d / 2, h + .36)]]]
-    g.boxes([[-w / 2 + .07, .55, z, w / 2 - .07, d - .06, z + .035] for z in (.70, 1.10, 1.50, 1.90)] + [[x - .02, .55, .70, x + .02, d - .06, h] for x in (-.60, .60)], B, 'yzZxX'); xs = [-w / 2 + .09, -.62, .62, w / 2 - .09]
+    S, B = D('dark'), D('beam_w'); w, d, h = 3.6, 1.15, 2.35; g.boxes([[-w / 2 + .07, d - .06, 0, w / 2 - .07, d, h], [-w / 2, 0, 0, -w / 2 + .07, d, h], [w / 2 - .07, 0, 0, w / 2, d, h]], S, 'xXyY'); gable(g, -w / 2 - .02, w / 2 + .02, -.05, d + .05, h, 26, ov=.34, os_=.20, col='grey', wood=B, q=1, vent=False); [g.quad(*(p if s > 0 else p[::-1]), S) for s in (-1, 1) for p in [[(s * w / 2, 0, h), (s * w / 2, d, h), (s * w / 2, d / 2, h + .36), (s * w / 2, d / 2, h + .36)]]]
+    g.boxes([[-w / 2 + .07, .55, z, w / 2 - .07, d - .06, z + .035] for z in (.70, 1.10, 1.50, 1.90)] + [[x - .02, .562, .712, x + .02, d - .06, h] for x in (-.60, .60)], B, 'yzZxX'); xs = [-w / 2 + .09, -.62, .62, w / 2 - .09]
     for i, z in enumerate((.735, 1.135, 1.535, 1.935)):
         for j in range(3): a, b = xs[j] + (.0 if j == 0 else .01), xs[j + 1] - (.02 if j < 2 else 0); f = g.rng.uniform(.72, 1.); books(g, a + .02, a + .02 + (b - a - .04) * f, .60, z, .27 + .03 * g.rng.random()); f < .86 and bookpile(g, b - .13, .75, z, 3, .17, .22)
-    g.bx(-w / 2, -.62, .62, w / 2, .52, .68, D('plank'), bev=.012); [post(g, x, -.55, 0, .62, B, .03) for x in (-w / 2 + .06, 0, w / 2 - .06)]
+    g.bx(-w / 2 + .073, -.62, .62, w / 2 - .073, .52, .68, D('plank'), bev=.012); [post(g, x, -.55, 0, .62, B, .03) for x in (-w / 2 + .13, 0, w / 2 - .13)]
     for k in range(9): x = -1.55 + .388 * k; y = -.36 + .32 * (k % 2); n = f'bk{k % 6}'; ww = .20; hh = ww / aspect(n, 'print'); pz = .68 + bookpile(g, x, y, .68, 1 + int(g.rng.integers(5)), .21, .27, .08); rz = g.rng.uniform(-.15, .15); m = g.at(x, y, pz + .004, rz=rz, rx=-math.pi / 2); m.__enter__(); g.quad((-ww / 2, 0, -hh / 2), (ww / 2, 0, -hh / 2), (ww / 2, 0, hh / 2), (-ww / 2, 0, hh / 2), I(n)); m.__exit__(None, None, None)
     for x, y, q in ((-1.5, -.85, 9), (-1.2, -.92, 5), (1.35, -.88, 11)): bookpile(g, x, y, 0, q, .24, .30, .2)
     crate(g, .75, -.92, 0, .56, .40, .30); books(g, .52, .98, -.98, .10, .28); sign_board(g, 0, h + .22, 1.9, 'book_h', y=-.44, S=B, r=.95); flag(g, 2.08, -.35, 0, 'fl_book', rz=-.2); [cone_lamp(g, x, -.12, 2.02, .15, 'dkgreen', 2.3) for x in (-.9, .9)]; board(g, 0, -.63, .16, .50, 'po_story', B, t=.02) if False else None; [tag(g, x, -.60, .68, n, .15) for x, n in ((-1.2, 'tag2'), (.3, 'tag5'), (1.3, 'tag10'))]; stool(g, 2.15, .55, 0, .42, .16, 'wood3', 'wood2')

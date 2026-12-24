@@ -164,7 +164,7 @@ class Geo:
         uv = S.uv(np.array([[0, A, A, 0]]), np.array([[0, 0, B, B]]), np.array([[A]]), np.array([[B]]), self.rng)
         if two:
             n = np.cross(P[1] - P[0], P[3] - P[0]); n = n / (np.linalg.norm(n) + 1e-12) * two / 2
-            self.add(P + n, [[0, 1, 2, 3]], uv, S.mat, smooth, ao, wind, rnd); self.add(P - n, [[3, 2, 1, 0]], uv[:, ::-1], S.mat, smooth, ao, wind, rnd)
+            self.add(P + n, [[0, 1, 2, 3]], uv, S.mat, smooth, ao, wind, rnd); self.add(P - n, [[0, 3, 2, 1]], uv[:, [0, 3, 2, 1]], S.mat, smooth, ao, wind, rnd)
         else: self.add(P, [[0, 1, 2, 3]], uv, S.mat, smooth, ao, wind, rnd)
 
     def quads(self, P, S, ao=1., wind=0., rnd=None):
@@ -390,7 +390,7 @@ class Geo:
         uv = S.uv(U.ravel()[None] * W, V_.ravel()[None] * H, np.array([[W]]), np.array([[H]]), self.rng, off=self.rng.random())[0]
         du = np.gradient(P, axis=1); dv = np.gradient(P, axis=0); n = np.cross(du, dv); n /= np.linalg.norm(n, axis=2)[..., None] + 1e-12
         P0 = (P + n * two / 2).reshape(-1, 3); self.add(P0, F, uv, S.mat, smooth, ao, w, rnd)
-        if two: self.add((P - n * two / 2).reshape(-1, 3), F[:, ::-1], uv, S.mat, smooth, ao, w, rnd)
+        if two: self.add((P - n * two / 2).reshape(-1, 3), F[:, [0, 3, 2, 1]], uv, S.mat, smooth, ao, w, rnd)      # 两层用同一条对角线，扭曲的布面才不会互相穿出
 
     # -- 复制已有零件：rec 记录，stamp 批量盖章
     @contextmanager

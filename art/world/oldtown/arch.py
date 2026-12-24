@@ -95,7 +95,7 @@ def window(g, x0, x1, z0, z1, style='plain', S=None, t=.14, cell=None, q=2, lit=
         n = max(2, int(round(w / (.32 if q > 1 else .42)))); m = max(2, int(round(h / (.34 if q > 1 else .55)))); bars(g, [[x0 + w * k / n - .019, y0, z0, x0 + w * k / n + .019, y1 - .05, z1] for k in range(1, n)], S); bars(g, [[x0, y0 + .01, z0 + h * k / m - .019, x1, y1 - .05, z0 + h * k / m + .019] for k in range(1, m)], S, True)
     elif style == 'step':                                   # 步步锦：两圈方框加短棂
         B = []
-        for k in (.16, .32): a, b, c, d = x0 + w * k, x1 - w * k, z0 + h * k * .9, z1 - h * k * .9; B += [[a, y0, c, a + .03, y1 - .05, d], [b - .03, y0, c, b, y1 - .05, d], [a, y0, c, b, y1 - .05, c + .03], [a, y0, d - .03, b, y1 - .05, d]]
+        for k in (.16, .32): a, b, c, d = x0 + w * k, x1 - w * k, z0 + h * k * .9, z1 - h * k * .9; B += [[a, y0, c, a + .03, y1 - .05, d], [b - .03, y0, c, b, y1 - .05, d], [a + .03, y0, c, b - .03, y1 - .05, c + .03], [a + .03, y0, d - .03, b - .03, y1 - .05, d]]
         for u in (.33, .67): B += [[x0 + w * u - .013, y0, z0, x0 + w * u + .013, y1 - .05, z0 + h * .144], [x0 + w * u - .013, y0, z1 - h * .144, x0 + w * u + .013, y1 - .05, z1]]
         for u in (.33, .67): B += [[x0, y0, z0 + h * u - .013, x0 + w * .16, y1 - .05, z0 + h * u + .013], [x1 - w * .16, y0, z0 + h * u - .013, x1, y1 - .05, z0 + h * u + .013]]
         g.boxes(B, S, 'yxXzZ')
@@ -105,14 +105,14 @@ def window(g, x0, x1, z0, z1, style='plain', S=None, t=.14, cell=None, q=2, lit=
             hx = x0 - .07 if s < 0 else x1 + .07; sw = w / 2 * .98
             with g.at(hx, -.05, 0, rz=(-.30 if s < 0 else .30) * (1 + .5 * g.rng.random())):
                 a, b = (-sw, 0) if s < 0 else (0, sw); g.boxes([[a, -.035, z0, b, 0, z1]], S, 'yYxXZz'); n = 7 if q > 1 else 4; g.boxes([[a + .05, -.052, z0 + .08 + (h - .16) * k / n, b - .05, -.03, z0 + .08 + (h - .16) * (k + .55) / n] for k in range(n)], S, 'yzZ')
-    if sill: g.bx(x0 - .12, -.12, z0 - .085, x1 + .12, .0, z0 - .005, S, bev=.012 if q > 1 else 0, skip='Y' if q > 1 else 'Yz')
+    if sill: g.bx(x0 - .12, -.12, z0 - .085, x1 + .12, .0, z0 - .005, S, bev=.012 if q > 1 else 0, skip='Y' if q > 1 or z0 > 2.4 else 'Yz')
 
 
 def cage(g, x0, x1, z0, z1, d=.42, col='mosq', pots=True, step=.17):
     """防盗窗花架：细铁条笼子，底板放花盆。"""
     S = P(col); n = max(4, int((x1 - x0) / step)); X = np.linspace(x0, x1, n + 1); r = .009 if step < .2 else .012
     B = [[x - r, -d, z0, x + r, -d + 2 * r, z1] for x in X]; B += [[x0, -d, z, x1, -d + .02, z + .022] for z in (z0, (z0 + z1) / 2, z1 - .02)]
-    bars(g, [[b[0] - .002, b[1] - .004, b[2], b[3] + .002, b[4], b[5]] for b in B[:n + 1]], S); bars(g, B[n + 1:], S, True); g.boxes([[x - r, -d, z, x + r, 0, z + .02] for x in (x0, x1) for z in (z0, (z0 + z1) / 2, z1 - .02)], S, 'xX'); g.bx(x0, -d, z0 - .03, x1, 0, z0, S, skip='Y')
+    bars(g, [[b[0] - .002, b[1] - .004, b[2], b[3] + .002, b[4], b[5]] for b in B[:n + 1]], S); bars(g, B[n + 1:], S, True); g.boxes([[x - r, -d, z, x + r, 0, z + .02] for x in (x0, x1) for z in (z0, (z0 + z1) / 2, z1 - .02)], S, 'xX'); g.bx(x0, -d, z0 - .034, x1, 0, z0 - .008, S, skip='Y')
     if pots:
         k = int((x1 - x0) / .34)
         for i in range(k):
@@ -142,7 +142,7 @@ def pot(g, x, y, z, r=.13, kind=None, col=None, q=2, h=None):
 
 
 def planter(g, x0, x1, y0, y1, z, kind='azalea', S=None, h=.26):
-    S = S or D('beam_w'); g.bx(x0, y0, z, x1, y1, z + h, S, bev=.012, skip='zZ'); g.quad((x0 + .02, y0 + .02, z + h * .82), (x1 - .02, y0 + .02, z + h * .82), (x1 - .02, y1 - .02, z + h * .82), (x0 + .02, y1 - .02, z + h * .82), P('wood3'), ao=.7)
+    S = S or D('beam_w'); g.bx(x0, y0, z, x1, y1, z + h, S, bev=.012, skip='zZ' if z < 1.2 else 'Z'); g.quad((x0 + .02, y0 + .02, z + h * .82), (x1 - .02, y0 + .02, z + h * .82), (x1 - .02, y1 - .02, z + h * .82), (x0 + .02, y1 - .02, z + h * .82), P('wood3'), ao=.7)
     n = max(1, int((x1 - x0) / .42))
     for i in range(n): cards(g, x0 + (i + .5) * (x1 - x0) / n, (y0 + y1) / 2, z + h * .75, .55, .42, kind, 2)
 
@@ -208,7 +208,9 @@ def gable(g, x0, x1, y0, y1, ze, pitch, ov=.6, os_=.32, col='grey', wallS=None, 
         else: tiles(g, fn, xs, .02, Lr, col, m, cap=not back, tri=back, rw=.078 if sp < .45 else .09)
         ey = ym + sg * Lr * c; ez = zr - Lr * s; wy = ym + sg * (ym - y0); wz = ze + .10 - .13          # 檐板与檐底
         a, b = (X0, X1) if sg < 0 else (X1, X0)
-        g.quad((a, ey - sg * .03, ez - .20), (b, ey - sg * .03, ez - .20), (b, ey - sg * .03, ez - .02), (a, ey - sg * .03, ez - .02), wood); g.quad((a, wy, wz), (b, wy, wz), (b, ey - sg * .03, ez - .20), (a, ey - sg * .03, ez - .20), D('soffit'), ao=.72)
+        g.quad((a, ey - sg * .012, ez - .20), (b, ey - sg * .012, ez - .20), (b, ey - sg * .012, ez - .008), (a, ey - sg * .012, ez - .008), wood); g.quad((a, wy, wz), (b, wy, wz), (b, ey - sg * .012, ez - .20), (a, ey - sg * .012, ez - .20), D('soffit'), ao=.72)
+        for a, b in ([(X0, X1)] if not wallS else [(X0, x0)] * (not hideL and oL > .08) + [(x1, X1)] * (not hideR and oR > .08)):     # 屋面底
+            p = [(a, wy, wz), (b, wy, wz), (b, ym, zr - .10), (a, ym, zr - .10)]; g.quad(*(p[::-1] if sg < 0 else p), D('soffit'), ao=.74)
     ridge(g, (X0 - .02, ym, zr - .02), (X1 + .02, ym, zr - .02), col, ends=q > 1)
     for on, x, X, sx in ((not hideL, x0, X0, -1), (not hideR, x1, X1, 1)):
         if not on: continue
@@ -218,11 +220,11 @@ def gable(g, x0, x1, y0, y1, ze, pitch, ov=.6, os_=.32, col='grey', wallS=None, 
         if vent and q > 0 and H_ok(zr - ze):                # 山花通风窗
             with g.at(x, ym, ze + (zr - ze) * .30, rz=math.pi / 2 if sx > 0 else -math.pi / 2): g.boxes([[-.24, -.05, 0, .24, .0, .34]], wood, 'yxXZz' if q > 1 else 'yZ'); g.boxes([[-.19, -.065, .05 + k * .09, .19, -.05, .09 + k * .09] for k in range(3)], D('beam_l'), 'yzZ' if q > 1 else 'y')
         for sg in (-1, 1):                                  # 博风板
-            Lb = Lr + .02; p0 = V3(X + sx * (.005 if sg > 0 else 0), ym, zr + .03); d = V3(0, sg * c, -s); n = V3(0, sg * s, c); o = V3(sx * .035, 0, 0); a = p0 - n * .02; b = a + d * Lb; e, f = a - n * .20, b - n * .17
+            Lb = Lr + .02; p0 = V3(X + sx * (.005 if sg > 0 else 0), ym, zr + .038); d = V3(0, sg * c, -s); n = V3(0, sg * s, c); o = V3(sx * .035, 0, 0); a = p0 - n * .02; b = a + d * Lb; e, f = a - n * .20, b - n * .17
             q4 = [e + o, f + o, b + o, a + o]; q5 = [f - o, e - o, a - o, b - o]
             if sx * sg < 0: q4 = [f + o, e + o, a + o, b + o]; q5 = [e - o, f - o, b - o, a - o]
-            g.quad(*q4, wood); g.quad(*q5, wood, ao=.8); u = [f - o, f + o, e + o, e - o]; g.quad(*(u if sx * sg < 0 else [e - o, e + o, f + o, f - o]), wood, ao=.8)
-            top = [a - o, b - o, b + o, a + o]; g.quad(*(top if sx * sg > 0 else top[::-1]), R(col + '_rib')); g.quad(*( [f - o, f + o, b + o, b - o] if sg < 0 else [f + o, f - o, b - o, b + o]), wood)
+            g.quad(*q4, wood); g.quad(*q5, wood, ao=.8); u = [f - o, f + o, e + o, e - o]; g.quad(*(u if sx * sg > 0 else u[::-1]), wood, ao=.8)
+            top = [a - o, b - o, b + o, a + o]; g.quad(*(top if sx * sg < 0 else top[::-1]), R(col + '_rib')); g.quad(*([f - o, f + o, b + o, b - o] if sx * sg < 0 else [f + o, f - o, b - o, b + o]), wood)
     return zr
 
 
@@ -239,7 +241,7 @@ def shed_roof(g, x0, x1, y0, y1, z0, z1, kind='tin_b', th=.05, wood=None, step=.
     if z1 < z0 and y1 < y0: f = [q[::-1] for q in f]; uv = [q[::-1] for q in uv]
     g.add(v, f, uv, S.mat); wd = wood or D('beam_d')
     g.quad((x0, y1, z1 - th), (x1, y1, z1 - th), (x1, y0, z0 - th), (x0, y0, z0 - th), D('soffit'), ao=.7)
-    for a, b, za, zb in (((x0, y0), (x1, y0), z0, z0), ((x1, y0), (x1, y1), z0, z1), ((x1, y1), (x0, y1), z1, z1), ((x0, y1), (x0, y0), z1, z0)): g.quad((*a, za - th), (*b, zb - th), (*b, zb + .012), (*a, za + .012), wd)
+    for a, b, za, zb, e in (((x0, y0), (x1, y0), z0, z0, .032), ((x1, y0), (x1, y1), z0, z1, .012), ((x1, y1), (x0, y1), z1, z1, .032), ((x0, y1), (x0, y0), z1, z0, .012)): g.quad((*a, za - th), (*b, zb - th), (*b, zb + e), (*a, za + e), wd)
 
 
 def pent(g, x0, x1, z, depth=.95, drop=.38, col='grey', wood=None, sp=.34, q=2, brackets=True):
@@ -247,9 +249,9 @@ def pent(g, x0, x1, z, depth=.95, drop=.38, col='grey', wood=None, sp=.34, q=2, 
     wood = wood or D('beam_d'); L_ = math.hypot(depth, drop); c, s = depth / L_, drop / L_; fn = lambda x, t: np.stack([x, -t * c, z - t * s], -1)
     if q > 1: tiles(g, fn, eave_xs(x0, x1, sp), .0, L_, col)
     else: flatslope(g, fn, x0, x1, L_, col, caps=q > 0)
-    ey, ez = -depth, z - drop; g.quad((x0, ey + .03, ez - .16), (x1, ey + .03, ez - .16), (x1, ey + .03, ez - .02), (x0, ey + .03, ez - .02), wood); g.quad((x0, 0, z - .20), (x1, 0, z - .20), (x1, ey + .03, ez - .16), (x0, ey + .03, ez - .16), D('soffit'), ao=.68)
+    ey, ez = -depth, z - drop; g.quad((x0, ey + .012, ez - .16), (x1, ey + .012, ez - .16), (x1, ey + .012, ez - .008), (x0, ey + .012, ez - .008), wood); g.quad((x0, 0, z - .20), (x1, 0, z - .20), (x1, ey + .012, ez - .16), (x0, ey + .012, ez - .16), D('soffit'), ao=.68)
     for x, sg in ((x0, -1), (x1, 1)):                       # 端头封板
-        p = [(x, 0, z - .2), (x, ey + .03, ez - .16), (x, ey + .01, ez), (x, 0, z)]; g.quad(*(p if sg < 0 else [p[1], p[0], p[3], p[2]]), wood)
+        p = [(x, 0, z - .2), (x, ey + .012, ez - .16), (x, ey + .006, ez), (x, 0, z)]; g.quad(*(p if sg < 0 else [p[1], p[0], p[3], p[2]]), wood)
     g.bx(x0, -.10, z - .02, x1, .0, z + .11, R(col + '_ridge'), skip='zY')
     if brackets and q > 0:
         n = max(2, int(round((x1 - x0) / (1.9 if q > 1 else 3.2))) + 1)
@@ -275,15 +277,15 @@ def cloth_awning(g, x0, x1, z, depth=1.1, drop=.42, tex='st_red', val=.26, q=2):
             v += [(p[0], y, p[1]) for p in pts]; f += [[m, m + i, m + i + 1] for i in range(1, K)]; uv += [[(u0 if v[j][0] < (xa + xb) / 2 else u1, vv) for j in (m, m + i, m + i + 1)] for i in range(1, K)]
         wd = np.array([max(0, (zt - p[2]) / val) * .5 for p in v]); g.add(v, f, uv, S.mat, False, .95, wd); g.add([(p[0], p[1] + .014, p[2]) for p in v], [q_[::-1] for q_ in f], [q_[::-1] for q_ in uv], S.mat, False, .8, wd)
     for x in (x0 + .03, x1 - .03): g.tube([(x, -depth, z - drop - .02), (x, 0, z - drop - .16)], .014, 4, P('steel2'))
-    g.tube([(x0, -depth, z - drop), (x1, -depth, z - drop)], .016, 4, P('steel2')); g.bx(x0, -.12, z - .06, x1, 0, z + .08, P('steel2'), skip='Y')
+    g.tube([(x0, -depth, z - drop), (x1, -depth, z - drop)], .016, 4, P('steel2')); g.bx(x0, -.136, z - .06, x1, 0, z + .084, P('steel2'), skip='Y')
 
 
 # ---------------------------------------------------------------- 招牌、暖帘、灯
-def sign_board(g, x, z, w, name, y=-.10, th=.07, S=None, h=None, tilt=0., r=None):
+def sign_board(g, x, z, w, name, y=-.10, th=.07, S=None, h=None, tilt=0., r=None, back=False):
     """横招牌：木框或金属框包着图面，按图块比例定高。"""
     h = h or w / aspect(name); S = S or D('beam_d'); r = .85 + .14 * g.rng.random() if r is None else r
     with g.at(x, y, z, rx=tilt):
-        g.boxes([[-w / 2 - .03, 0, -h / 2 - .03, w / 2 + .03, th, h / 2 + .03]], S, 'xXzZ'); g.quad((-w / 2 - .03, 0, -h / 2 - .03), (w / 2 + .03, 0, -h / 2 - .03), (w / 2 + .03, 0, h / 2 + .03), (-w / 2 - .03, 0, h / 2 + .03), S)
+        g.boxes([[-w / 2 - .03, 0, -h / 2 - .03, w / 2 + .03, th, h / 2 + .03]], S, 'xXzZ'); g.quad((-w / 2 - .03, 0, -h / 2 - .03), (w / 2 + .03, 0, -h / 2 - .03), (w / 2 + .03, 0, h / 2 + .03), (-w / 2 - .03, 0, h / 2 + .03), S); back and g.quad((w / 2 + .03, th, -h / 2 - .03), (-w / 2 - .03, th, -h / 2 - .03), (-w / 2 - .03, th, h / 2 + .03), (w / 2 + .03, th, h / 2 + .03), S, ao=.85)
         g.quad((-w / 2, -.012, -h / 2), (w / 2, -.012, -h / 2), (w / 2, -.012, h / 2), (-w / 2, -.012, h / 2), SG(name), rnd=r)
     return h
 
@@ -311,7 +313,7 @@ def noren(g, x0, x1, z, h, name, panels=3, y=-.03, rod=True, wind=.5):
 def lantern(g, x, y, z, r=.17, h=.42, name='ln_fu', n=10, cap='black', tassel=False, rnd=.95):
     """纸灯笼：z 为顶端吊点。"""
     S = L(name); p = [(r * .52, 0), (r * .86, h * .13), (r, h * .34), (r, h * .66), (r * .86, h * .87), (r * .52, h)] if n > 10 else [(r * .55, 0), (r * .92, h * .19), (r, h * .5), (r * .92, h * .81), (r * .55, h)] if n > 8 else [(r * .55, 0), (r * .96, h * .24), (r * .96, h * .76), (r * .55, h)]
-    g.lathe(p, n, S, True, x, y, z - h - .05, rnd=rnd, a0=g.rng.random() * .4); c = P(cap); m = 8 if n > 8 else 6
+    g.lathe(p, n, S, True, x, y, z - h - .05, rnd=rnd, a0=g.rng.random() * .4); c = P(cap); m = 8 if r > .2 else 6
     g.cyl(x, y, z - h - .085, r * .57, .04, m, c, cap='b') if n > 6 else g.disc(x, y, z - h - .052, r * .55, m, c, up=False); g.cyl(x, y, z - .055, r * .57, .045, m, c, cap='t'); g.tube([(x, y, z - .01), (x, y, z + .06)], .006, 3, P('iron'))
     if tassel: g.cyl(x, y, z - h - .30, .022, .21, 4, P('gold'), r2=.012, cap='')
 
@@ -336,7 +338,7 @@ def door(g, x, w, h, kind='wood', S=None, y=.10, z=0., step=True, handle='r', hi
     if step: g.bx(a - .16, -.34, z - .02, b + .16, .02, z + .055, W('ashlar'), skip='zY')
 
 
-def latticed(g, x0, x1, z0, z1, S, y=.10, leaf=.86, q=2, open_=None, lit=.9):
+def latticed(g, x0, x1, z0, z1, S, y=.10, leaf=.86, q=2, open_=None, lit=.9, sill=True):
     """木格推拉门一排。"""
     n = max(2, int(round((x1 - x0) / leaf))); w = (x1 - x0) / n; rim(g, x0 - .06, x1 + .06, z0, z1 + .06, .07, -.04, y + .05, S, bottom=False)
     for i in range(n):
@@ -346,7 +348,7 @@ def latticed(g, x0, x1, z0, z1, S, y=.10, leaf=.86, q=2, open_=None, lit=.9):
         g.boxes([[a + .05, yy - .02, zb, b - .05, yy + .01, zb + .06]], S, 'yZz'); pane(g, a + .05, b - .05, zb + .06, z1 - .05, yy + .008, 2 if (i + n) % 3 else 12, lit)
         if q > 1: m = 3; bars(g, [[a + .05 + (w - .1) * k / (m + 1) - .012, yy - .016, zb + .06, a + .05 + (w - .1) * k / (m + 1) + .012, yy + .006, z1 - .05] for k in range(1, m + 1)], S); bars(g, [[a + .05, yy - .014, zb + .06 + (z1 - zb - .11) * k / 5 - .012, b - .05, yy + .006, zb + .06 + (z1 - zb - .11) * k / 5 + .012] for k in range(1, 5)], S, True)
         g.boxes([[(b - .10) if i % 2 == 0 else (a + .07), yy - .03, z0 + .92, (b - .07) if i % 2 == 0 else (a + .10), yy - .02, z0 + 1.10]], P('brass'), 'yxXZz')
-    g.bx(x0 - .10, -.22, z0 - .02, x1 + .10, .03, z0 + .05, W('ashlar'), bev=.012, skip='zY')
+    sill and g.bx(x0 - .10, -.22, z0 - .02, x1 + .10, .03, z0 + .05, W('ashlar'), bev=.012, skip='zY')
 
 
 def glassfront(g, x0, x1, z0, z1, S, base='brick', shelf_='sh_jar', depth=.75, goods=None, y=.06, q=2, lampc='warm'):
@@ -387,7 +389,7 @@ def crate(g, x, y, z, w=.55, d=.4, h=.3, rz=0., label=None, col='crate', q=1, fi
     """木条箱：四壁板条、角柱、底；fill 为 (色, 数量) 装一层圆果。"""
     S = D(col) if col in ('crate', 'warm', 'dark') else P(col)
     with g.at(x, y, z, rz=rz):
-        t = .025; g.boxes([[-w / 2, -d / 2, 0, w / 2, -d / 2 + t, h], [-w / 2, d / 2 - t, 0, w / 2, d / 2, h], [-w / 2, -d / 2, 0, -w / 2 + t, d / 2, h], [w / 2 - t, -d / 2, 0, w / 2, d / 2, h]], S, 'xXyYZ', grain='x' if col in ('crate',) else None)
+        t = .025; gr = 'x' if col in ('crate',) else None; g.boxes([[-w / 2, -d / 2, 0, w / 2, -d / 2 + t, h], [-w / 2, d / 2 - t, 0, w / 2, d / 2, h]], S, 'xXyYZ', grain=gr); g.boxes([[-w / 2, -d / 2 + t, 0, -w / 2 + t, d / 2 - t, h], [w / 2 - t, -d / 2 + t, 0, w / 2, d / 2 - t, h]], S, 'xXZ', grain=gr)
         g.quad((-w / 2 + t, -d / 2 + t, h * (.72 if fill else .15)), (w / 2 - t, -d / 2 + t, h * (.72 if fill else .15)), (w / 2 - t, d / 2 - t, h * (.72 if fill else .15)), (-w / 2 + t, d / 2 - t, h * (.72 if fill else .15)), P('wood3'), ao=.6)
         if label: g.quad((-w * .32, -d / 2 - .006, h * .2), (w * .32, -d / 2 - .006, h * .2), (w * .32, -d / 2 - .006, h * .85), (-w * .32, -d / 2 - .006, h * .85), I(label))
         if fill: balls(g, -w / 2 + .06, w / 2 - .06, -d / 2 + .06, d / 2 - .06, h * .72, *fill)
@@ -416,12 +418,12 @@ def downpipe(g, x, z0, z1, y=-.07, col='steel2', kick=True, r=.04, q=1):
 
 
 def gutter(g, x0, x1, y, z, col='steel2'):
-    g.sweep([(.0, .07), (.0, 0), (.055, -.045), (.11, 0), (.11, .07)][::-1], [(x0, y, z), (x1, y, z)], P(col))
+    g.sweep([(.0, .07), (.0, 0), (.055, -.045), (.11, 0), (.11, .07)], [(x0, y, z), (x1, y, z)], P(col)); g.quad((x0, y - .11, z + .035), (x1, y - .11, z + .035), (x1, y, z + .035), (x0, y, z + .035), P(col), ao=.6)
 
 
 def ac_bracket(g, x, z, w=.8, q=1):
     """空调外机架子和铜管套。"""
-    g.boxes([[x + s * w * .32 - .015, -.42, z - .035, x + s * w * .32 + .015, 0, z] for s in (-1, 1)], P('iron'), 'xXy')
+    g.boxes([[x + s * w * .32 - .015, -.42, z - .035, x + s * w * .32 + .015, 0, z] for s in (-1, 1)], P('iron'), 'xXyz')
     if q > 1: [g.tube([(x + s * w * .32, -.36, z - .02), (x + s * w * .32, 0, z - .30)], .01, 3, P('iron')) for s in (-1, 1)]
     g.tube([(x + w * .46, -.14, z + .14), (x + w * .60, -.05, z + .20), (x + w * .60, .0, z + .60)], .024, 4, P('offwhite'))
 
@@ -475,10 +477,10 @@ def balcony(g, x0, x1, z, d=.95, kind='wood', S=None, q=2, lau=True, pots=2):
     h = .95
     if kind == 'iron':
         SS_ = P('iron'); n = int((x1 - x0) / (.13 if q > 1 else .23)); bars(g, [[x - .011, -d + .016, z, x + .011, -d + .036, z + h] for x in np.linspace(x0 + .02, x1 - .02, n + 1)], SS_, back=True); g.boxes([[x0, -d + .005, z + h, x1, -d + .05, z + h + .035], [x0, -d + .012, z + .08, x1, -d + .04, z + .10]], SS_, 'yYzZxX' if q > 1 else 'yZz')
-        for x in (x0, x1 - .03): g.boxes([[x, -d + .02, z + h, x + .03, 0, z + h + .035]], SS_, 'xXzZ'); m = max(3, int(d / (.16 if q > 1 else .3))); g.boxes([[x + .008, y, z, x + .022, y + .014, z + h] for y in np.linspace(-d + .1, -.1, m)], SS_, 'xXyY')
+        for x in (x0, x1 - .03): g.boxes([[x, -d + .05, z + h, x + .03, 0, z + h + .035]], SS_, 'xXzZ'); m = max(3, int(d / (.16 if q > 1 else .3))); g.boxes([[x + .008, y, z, x + .022, y + .014, z + h] for y in np.linspace(-d + .1, -.1, m)], SS_, 'xXyY')
     else:
-        g.boxes([[x0, -d, z + h, x1, -d + .07, z + h + .06], [x0, -d + .01, z + .10, x1, -d + .05, z + .15]], S, 'yYzZxX'); [g.boxes([[x, -d, z + h, x + .07, 0, z + h + .06]], S, 'xXzZ') for x in (x0, x1 - .07)]
-        n = max(3, int((x1 - x0) / (.16 if q > 1 else .34))); bars(g, [[x - .024, -d + .005, z, x + .024, -d + .045, z + h] for x in np.linspace(x0 + .1, x1 - .1, n)], S, back=True); g.boxes([[x, -d, z, x + .08, -d + .08, z + h + .12] for x in (x0, x1 - .08)], S, 'xXyYZ')
+        g.boxes([[x0, -d, z + h, x1, -d + .07, z + h + .06], [x0, -d + .01, z + .10, x1, -d + .05, z + .15]], S, 'yYzZxX'); [g.boxes([[x, -d + .07, z + h, x + .07, 0, z + h + .06]], S, 'xXzZ') for x in (x0, x1 - .07)]
+        n = max(3, int((x1 - x0) / (.16 if q > 1 else .34))); bars(g, [[x - .024, -d + .005, z, x + .024, -d + .045, z + h] for x in np.linspace(x0 + .1, x1 - .1, n)], S, back=True); g.boxes([[x - .008, -d - .008, z, x + .088, -d + .088, z + h + .12] for x in (x0, x1 - .08)], S, 'xXyYZ')
         for x in (x0 + .02, x1 - .05): g.boxes([[x, y, z, x + .03, y + .03, z + h] for y in np.linspace(-d + .16, -.12, max(2, int(d / .22)))], S, 'xXyY')
     if lau:
         yy = -d - .18 if g.rng.random() < .5 else -d + .3; zz = z + 2.0; [g.boxes([[x - .015, yy - .02, zz - .02, x + .015, 0, zz + .02]], P('iron'), 'xXzZy') for x in (x0 + .2, x1 - .2)]; laundry(g, x0 + .1, x1 - .1, yy, zz, dens=.8 if q > 1 else .5)

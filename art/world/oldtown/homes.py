@@ -50,7 +50,7 @@ def x_row(g, L_, w, d, ab, H, zr):
     elif k == 1: [pot(g, x - .45 * i, -.36, 0, .17, q=1) for i in range(3)]
     elif k == 2: board(g, x - .1, -.55, .12, .5, pick(r, ['po_soda', 'po_noodle', 'po_fix', 'po_rent', 'po_3am', 'po_ai']), tilt=-.18, legs=.12)
     elif k == 3: stool(g, x, -.5, 0, .42, .17, pick(r, ['red', 'sky', 'mint'])); sack(g, x - .55, -.36, 0, .2, .4)
-    poster(g, -w / 2 + .42, 1.45, pick(r, ['po_lamp', 'po_story', 'po_ai', 'po_rent', 'nt1', 'po_fix']), .30, y=-.03); meter(g, w / 2 - .5, 1.6, 2)
+    poster(g, -w / 2 + .42, 1.45, pick(r, ['po_lamp', 'po_story', 'po_ai', 'po_rent', 'nt1', 'po_fix']), .30, y=-.037); meter(g, w / 2 - .5, 1.6, 2)
 
 
 def auto_row(n, w, r, q=1, plain=False):
@@ -87,7 +87,7 @@ def x_ramen(g, L_, w, d, ab, H, zr):
     noren(g, cx - 1.16, cx + 1.16, 2.66, 2.32 / 2.4, 'noren_ramen', 4, y=-.34); [g.boxes([[x - .02, -.34, 2.64, x + .02, 0, 2.68]], D('beam_w'), 'xXzZ') for x in (cx - 1.12, cx + 1.12)]
     sw = 5.3; h = sw / aspect('ramen_h'); sign_board(g, -.55, f1 + .10 + h / 2, sw, 'ramen_h', y=-.74, th=.12, S=D('beam_d'), tilt=.10, r=.99); [g.tube([(x, -.62, f1 + .5), (x, -.02, f1 + .85)], .02, 4, P('iron')) for x in (-2.6, -.6, 1.5)]
     [cone_lamp(g, x, -1.12, f1 + .10 + h + .22, .12, 'black') or g.tube([(x, -1.12, f1 + h + .43), (x, -.95, f1 + h + .52), (x, -.05, f1 + h + .40)], .014, 4, P('iron')) for x in (-2.2, -.55, 1.1)]
-    whale3d(g, 0, 4.62, 2.5, y=-.20, th=.12); blade(g, -w / 2 + .20, 3.75, 'ramen_v', .66, y0=-.20, S=P('navy'), r=.98)
+    whale3d(g, .1, 5.02, 2.5, y=-.20, th=.12); blade(g, -w / 2 + .20, 3.75, 'ramen_v', .66, y0=-.20, S=P('navy'), r=.98)
     ramenbowl(g, w / 2 - .85, -.60, f1 - .06, .60, 'A_ramen_chopsticks', L_); g.bx(w / 2 - 1.25, -.95, f1 - .16, w / 2 - .45, -.1, f1 - .04, D('beam_d'), bev=.02)
     for x in (-w / 2 + .5, a1 - .35, b1 + .35, w / 2 - .5): lantern(g, x, -.80, f1 - .32, .19, .46, 'ln_ramen', 12, tassel=True)
     bench(g, (a2 + b2) / 2 + .05, -.62, 0, 2.1, .34, .44, S=D('beam_w')); board(g, a2 - .22, -.03, 1.25, .62, 'm_ramen', D('beam_d')); poster(g, b2 + .24, 1.35, 'po_noodle', .34, y=-.02); g.bx(b0 + .06, -.42, 0, b0 + .42, -.02, 1.42, P('red'), bev=.02, skip='z'); g.quad((b0 + .10, -.424, .95), (b0 + .38, -.424, .95), (b0 + .38, -.424, 1.165), (b0 + .10, -.424, 1.165), I('crt1'), rnd=.9); g.boxes([[b0 + .10 + .075 * i, -.432, .60 + .08 * j, b0 + .16 + .075 * i, -.42, .66 + .08 * j] for i in range(4) for j in range(4)], P('cream'), 'yzZxX'); g.boxes([[b0 + .14, -.428, .20, b0 + .34, -.42, .34]], P('black'), 'y')
@@ -95,7 +95,7 @@ def x_ramen(g, L_, w, d, ab, H, zr):
         g.bx(-.32, -.42, 2.2, .32, 0, 2.8, P('steel'), bev=.03, skip='Y'); g.tube([(0, -.26, 2.8), (0, -.26, H + 1.6), (0, -.55, H + 1.9)], .15, 9, P('steel2')); [g.lathe([(.165, z), (.165, z + .05)], 9, P('steel'), True, 0, -.26, 0) for z in (3.4, 4.8, 6.0)]
         for k in range(2): gas(g, -1.2 + .4 * k, -.28, 0, ['steel2', 'grey1'][k])
     for x, rg in ((cx, 7.5), (-2.9, 6.), (2.9, 6.)): L_.lamp(g, (x, -1.15, 2.45), '#FFC080', rg, 'lantern')
-    L_.lamp(g, (0, -1.1, 5.2), '#8FE6FF', 6., 'neon')
+    L_.lamp(g, (.1, -1.1, 5.4), '#8FE6FF', 6., 'neon')
     L_.door(g, 'ramen', '深夜拉面 鲸', (cx, 0, 0), 1.6); L_.spot(g, 'ramen_whale', 'photo', '白鲸暖帘', (cx - 1.3, -3.4, 0), math.pi); L_.spot(g, 'ramen_queue', 'sit', '拉面店的排队长凳', ((a2 + b2) / 2 + .5, -.62, .44), 0); L_.stand(g, ((a0 + b0) / 2, .85, .05), 0, 'work', 'staff')
     m = (a2 + b2) / 2; L_.stand(g, (m - .55, -.62, .44), 0, 'sit', 'student'); L_.stand(g, (m - .02, -.62, .44), 0, 'sit', 'adult'); L_.stand(g, (cx + .75, -1.35, 0), math.pi, 'queue', 'student'); L_.stand(g, (cx + 1.5, -1.6, 0), math.pi * .85, 'queue', 'adult'); L_.stand(g, (cx + 2.3, -1.7, 0), math.pi * .75, 'phone', 'student')
 
@@ -134,7 +134,7 @@ def bath(g, L_, w, d):
     # 门廊
     pw = 2.75; py = -2.5; f = karahafu(g, -pw - .35, pw + .35, py - .45, .35, 3.15, .95, 'navy', wood)
     for x in (-pw + .1, pw - .1): g.bx(x - .13, py + .02, .24, x + .13, py + .28, 3.2, wood, bev=.02, skip='zZ'); g.bx(x - .20, py - .05, 0, x + .20, py + .35, .24, W('ashlar'), bev=.03, skip='z')
-    g.bx(-pw - .15, py + .02, 2.78, pw + .15, py + .24, 3.02, D('beam_w'), bev=.02); [g.bx(x - .10, py + .2, 2.80, x + .10, 0, 3.0, D('beam_w'), skip='yY') for x in (-pw + .1, pw - .1)]; g.plate([(x, 3.02) for x in np.linspace(-pw + .1, pw - .1, 2)] + [(x, 3.15 + float(f(np.array(x))) - .30) for x in np.linspace(pw - .1, -pw + .1, 12)], py + .06, py + .16, W('white'), back=True)
+    g.bx(-pw - .15, py + .006, 2.78, pw + .15, py + .25, 3.02, D('beam_w'), bev=.02); [g.bx(x - .10, py + .2, 2.80, x + .10, 0, 3.0, D('beam_w'), skip='yY') for x in (-pw + .1, pw - .1)]; g.plate([(x, 3.02) for x in np.linspace(-pw + .1, pw - .1, 2)] + [(x, 3.15 + float(f(np.array(x))) - .30) for x in np.linspace(pw - .1, -pw + .1, 12)], py + .06, py + .16, W('white'), back=True)
     sw = 2.9; sign_board(g, 0, 3.02 + .42, sw * .82, 'bath_h', y=py - .02, th=.08, S=wood, r=.98); g.bx(-2.45, -.60, 0, 2.45, .02, .17, W('ashlar'), bev=.02, skip='zY')
     for x, n, nr in ((-1.35, 'noren_men', 0), (1.35, 'noren_women', 1)): latticed(g, x - .85, x + .85, .17, 2.3, wood, y=.10, leaf=.85); noren(g, x - .82, x + .82, 2.42, 1.64 / 1.82, n, 3, y=-.16)
     # 鞋柜与木牌

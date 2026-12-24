@@ -145,6 +145,7 @@ def prints():
     for i, t in enumerate(('灯芯巷', '水边路', '南门巷', '西门巷', '澡堂巷', '长屋坡', '老街主街', '半山道', '弯弯巷')): a = Art(152, 46, '#3E5C9C'); a.rect(3, 3, 149, 43, None, 4, '#FFFDF6', 2); a.fit(14, 8, 138, 38, t, 'hei', '#FFFDF6', .16); put(f'rd{i}', a)
     a = Art(152, 46, '#F8D45E'); a.poly(P(CAT, 6, 5, 36), '#4A3A48'); a.fit(46, 6, 146, 26, '猫道', 'cute', '#4A3A48', .2); a.fit(48, 28, 146, 41, '人也能走 慢点', 'hei', '#4A3A48'); put('rd_cat', a)
     a = Art(152, 46, '#7E5644'); a.fit(10, 6, 142, 26, '土地庙', 'brush', '#FFE9B0', .2); a.fit(10, 28, 142, 41, '上石阶三十二级', 'hei', '#FFF6E0'); put('rd_god', a)
+    a = Art(152, 46, '#8E2F2A'); a.rect(3, 3, 149, 43, None, 0, '#E8C46A', 2); a.fit(14, 9, 138, 37, '有求必应', 'brush', '#FFE3A0', .12); put('sh_god', a)
     for i, (l, r) in enumerate((('提示写清楚', '福气自来敲'), ('夜长灯不灭', '客远面犹温'), ('春风吹旧巷', '好雨润新芽'))):
         for k, t in enumerate((l, r)): a = Art(40, 250, '#D0382F'); a.rect(2.5, 2.5, 37.5, 247.5, None, 0, '#F4CE72', 1.6); a.vfit(5, 8, 35, 242, t, 'brush', '#3A2A2E'); put(f'cp{i}{"lr"[k]}', a)
     a = Art(72, 72, '#F8E7CC'); a.poly([(36, 0), (72, 36), (36, 72), (0, 36)], '#D0382F'); a.fit(18, 18, 54, 54, '福', 'brush', '#F9DC92'); put('fu', a)

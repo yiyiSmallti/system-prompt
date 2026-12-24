@@ -121,7 +121,7 @@ def x_cake(g, L_, w, d, ab, H, zr):
 
 def x_video(g, L_, w, d, ab, H, zr):
     xs = [ab[0][1] + .02, ab[1][1] + .06]; ns = ['po_lamp', 'po_cat', 'po_soda', 'po_chip', 'po_noodle']
-    for k, (x, z) in enumerate([(-w / 2 + .32, 1.55), (w / 2 - .34, 1.62), (w / 2 - .34, .85)]): poster(g, x, z, ns[k], .40, y=-.02)
+    for k, (x, z) in enumerate([(-w / 2 + .32, 1.55), (w / 2 - .34, 1.62), (w / 2 - .34, .85)]): poster(g, x, z, ns[k], .40, y=-.034)
     for k in range(7): x = -w * .33 + w * .66 * k / 6; bulb(g, x, -.46, 2.62, .045, ['bulb', 'pink', 'cyan'][k % 3])
     g.bx(-w * .36, -.50, 2.70, w * .36, 0, 2.80, P('purple'), bev=.02, skip='Y'); L_.lamp(g, (0, -1.1, 2.3), '#C9A0FF', 5.5, 'neon')
 
@@ -145,7 +145,7 @@ def x_record(g, L_, w, d, ab, H, zr):
 FLW = ['bush', 'azalea', 'flowers']
 def x_flower(g, L_, w, d, ab, H, zr):
     a, b = ab[0]; bs_ = [(0, -.95, 0), (1, -.95, 0), (2, -.95, 0), (3, -.95, 0), (0, -.55, .30), (1, -.55, .30), (2, -.55, .30), (3, -.55, .30), (0, -.18, .58), (1, -.18, .58), (2, -.18, .58), (3, -.18, .58)]; W_ = (b - a + .5) / 4
-    g.boxes([[a - .1, -.75, .24, b + .4, -.36, .30], [a - .1, -.36, .52, b + .4, 0, .58], [a - .1, -.74, 0, a - .05, 0, .52], [b + .35, -.74, 0, b + .40, 0, .52]], D('beam_l'), 'xXyZ')
+    g.boxes([[a - .1, -.75, .24, b + .4, -.36, .30], [a - .1, -.36, .52, b + .4, 0, .58], [a - .094, -.74, 0, a - .05, 0, .52], [b + .35, -.74, 0, b + .394, 0, .52]], D('beam_l'), 'xXyZ')
     for k, (i, y, z) in enumerate(bs_): x = a + .12 + W_ * i; bucket(g, x, y, z, .13, .24, ['steel', 'sky', 'offwhite', 'mint'][(k * 3) % 4]); cards(g, x, y, z + .20, .46, .40, ['flowers', 'azalea', 'flowers', 'bush2'][(k + i) % 4], 2)
     for x in (-w / 2 + .5, 0, w / 2 - .5): g.tube([(x, -.78, 2.75), (x, -.78, 2.42)], .007, 3, P('dkwood')); g.lathe([(.05, 0), (.13, .09), (.14, .13)], 8, P('straw'), True, x, -.78, 2.30); cards(g, x, -.78, 2.34, .52, .36, 'azalea', 2); cards(g, x, -.78, 1.98, .34, .42, 'ivy', 2)
     L_.stand(g, (b + .5, -1.3, 0), math.pi * 1.1, 'work', 'staff')

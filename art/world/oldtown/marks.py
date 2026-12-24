@@ -3,6 +3,9 @@ from terrain import *
 from homes import chimney
 
 
+_board = sign_board
+def sign_board(*a, **k): return _board(*a, **{'back': True, **k})      # 立在半空的招牌都带背面
+
 def deckz(s, S_=4.2, rise=1.12): return H0 + rise * .5 * (1 + math.cos(math.pi * min(abs(s), S_) / S_))
 
 
@@ -24,7 +27,7 @@ def bridge(g, L_):
             for i in range(10):                             # 券石一块块凸出来
                 (s0, s1), z0, z1 = sa[i:i + 2], arch(sa[i]), arch(sa[i + 1]); f = lambda s, zz, k: (s * (1 + k), (zz + .74) * (1 + k * 1.05) - .74); a0, a1, b0, b1 = f(s0, z0, 0), f(s1, z1, 0), f(s0, z0, .20), f(s1, z1, .20); Y = X + sg * .06; p = [(Y, *a0), (Y, *a1), (Y, *b1), (Y, *b0)]
                 g.quad(*(p if sg > 0 else p[::-1]), A, ao=.93 + .07 * (i % 2)); p = [(X, *b1), (X, *b0), (Y, *b0), (Y, *b1)]; g.quad(*(p if sg > 0 else p[::-1]), A)
-            for i in range(n): p = [(sg * x, ss[i], z[i]), (sg * x, ss[i + 1], z[i + 1]), (sg * x, ss[i + 1], z[i + 1] + .16), (sg * x, ss[i], z[i] + .16)]; g.quad(*(p[::-1] if sg > 0 else p), A, ao=.9); p = [(sg * x, ss[i], z[i] + .16), (sg * x, ss[i + 1], z[i + 1] + .16), (X, ss[i + 1], z[i + 1] + .16), (X, ss[i], z[i] + .16)]; g.quad(*(p[::-1] if sg > 0 else p), A); p = [(X, ss[i], z[i] - .02), (X, ss[i + 1], z[i + 1] - .02), (X, ss[i + 1], z[i + 1] + .16), (X, ss[i], z[i] + .16)]; g.quad(*(p if sg > 0 else p[::-1]), A)
+            for i in range(n): p = [(sg * x, ss[i], z[i]), (sg * x, ss[i + 1], z[i + 1]), (sg * x, ss[i + 1], z[i + 1] + .16), (sg * x, ss[i], z[i] + .16)]; g.quad(*(p[::-1] if sg > 0 else p), A, ao=.9); p = [(sg * x, ss[i], z[i] + .16), (sg * x, ss[i + 1], z[i + 1] + .16), (X, ss[i + 1], z[i + 1] + .16), (X, ss[i], z[i] + .16)]; g.quad(*(p[::-1] if sg > 0 else p), A); p = [(X, ss[i], z[i]), (X, ss[i + 1], z[i + 1]), (X, ss[i + 1], z[i + 1] + .16), (X, ss[i], z[i] + .16)]; g.quad(*(p if sg > 0 else p[::-1]), A)
             xp = sg * (W2 - .14); ps = np.linspace(-S_ + .12, S_ - .12, 7)
             for i, s in enumerate(ps):                      # 望柱
                 zz = deckz(s); g.boxes([[xp - .10, s - .10, zz + .1, xp + .10, s + .10, zz + 1.02]], A, 'xXyY'); g.lathe([(.145, 1.0), (.145, 1.06), (.09, 1.10), (.125, 1.19), (.07, 1.30), (.001, 1.34)], 6, A, True, xp, s, zz)
@@ -64,6 +67,7 @@ def hiproof(g, hw, z0, z1, col='navy', curl=.22, rows=3, soffit=True):
                     if np.linalg.norm(np.subtract(q[0], q[3])) + np.linalg.norm(np.subtract(q[1], q[2])) > 1e-4: P_.append(q); UV_.append(u)
             P_ = np.array(P_); g.add(P_.reshape(-1, 3), np.arange(len(P_) * 4).reshape(-1, 4), UV_, S.mat); e = [(x, -hw - .01, zf(1, (abs(x) / hw) ** 4)) for x in xs]
             for a, b in zip(e[:-1], e[1:]): g.quad((a[0], a[1], a[2] - .15), (b[0], b[1], b[2] - .15), b, a, D('beam_r')); soffit and g.quad((b[0], b[1], b[2] - .15), (a[0], a[1], a[2] - .15), (a[0] * .3, -hw * .3, z0 - .05), (b[0] * .3, -hw * .3, z0 - .05), D('soffit'), ao=.75)
+        if soffit and not k: u = hw * .3; g.quad((u, -u, z0 - .05), (-u, -u, z0 - .05), (-u, u, z0 - .05), (u, u, z0 - .05), D('soffit'), ao=.7)      # 正中的天花
         t = np.linspace(.04, 1.04, 6); c = k * math.pi / 2 + math.pi / 4; g.tube([(-hw * v * math.sqrt(2) * math.sin(c) * 1, -hw * v * math.sqrt(2) * math.cos(c), zf(min(v, 1), min(v, 1) ** 7) + .05 + (.10 if v > 1 else 0)) for v in t], [.085, .085, .085, .085, .085, .05], 5, R(col + '_ridge'), cap=True)
 
 
@@ -76,7 +80,7 @@ def tower(g, L_, x, y, yaw=20):
             for sy in (-1, 1): X, Y = sx * 1.3, sy * 1.3; g.lathe([(.24, .30), (.26, .36), (.20, .48)], 9, W('ashlar'), True, X, Y, 0); g.cyl(X, Y, .46, .115, 4.9, 9, P('lacquer'), cap=''); g.lathe([(.125, 4.55), (.125, 4.75)], 9, P('gold'), True, X, Y, 0); g.cbox(X - .18, Y - .18, 0, X + .18, Y + .18, 3)
         for k in range(4):
             with g.at(rz=k * math.pi / 2):                  # 额枋、雀替、檐灯
-                g.boxes([[-1.75, -1.37, 4.95, 1.75, -1.23, 5.22], [-1.6, -1.35, 4.42, 1.6, -1.25, 4.58]], red, 'yYzZxX'); g.quad((-1.15, -1.31, 4.58), (1.15, -1.31, 4.58), (1.15, -1.31, 4.95), (-1.15, -1.31, 4.95), I('st_navy')); g.quad((1.15, -1.29, 4.58), (-1.15, -1.29, 4.58), (-1.15, -1.29, 4.95), (1.15, -1.29, 4.95), I('st_navy'))
+                e = .014 * (k % 2); g.boxes([[-1.75, -1.37, 4.95 + e, 1.75, -1.23, 5.22 + e], [-1.6, -1.35, 4.42 + e, 1.6, -1.25, 4.58 + e]], red, 'yYzZxX'); g.quad((-1.15, -1.31, 4.58), (1.15, -1.31, 4.58), (1.15, -1.31, 4.95), (-1.15, -1.31, 4.95), I('st_navy')); g.quad((1.15, -1.29, 4.58), (-1.15, -1.29, 4.58), (-1.15, -1.29, 4.95), (1.15, -1.29, 4.95), I('st_navy'))
                 for s in (-1, 1): g.plate([(s * 1.2, 4.42), (s * .72, 4.42), (s * .85, 4.32), (s * 1.02, 4.24), (s * 1.2, 4.02)], -1.33, -1.27, red, back=True)
                 for i in range(4): lantern(g, -1.62 + 1.08 * i, -1.98, 5.20, .17, .40, ['ln_plain', 'ln_yel', 'ln_market', 'ln_fu'][(i + k) % 4], 8, tassel=True)
         g.boxes([[-1.3, -.05, 4.98, 1.3, .05, 5.12], [-.05, -1.3, 4.99, .05, 1.3, 5.11]], red, 'yYxXz')
@@ -116,7 +120,7 @@ def gate_e(g, L_):
         g.boxes([[x - .07, -.34, 5.62, x + .07, .34, 5.76] for x in np.linspace(-3.0, 3.0, 9)] + [[x - .05, -.48, 5.76, x + .05, .48, 5.88] for x in np.linspace(-3.0, 3.0, 9)], D('beam_b') if 'beam_b' in __import__('mat').UV['wood'] else D('beam_g'), 'yYxXz')
         gable(g, -3.75, 3.75, -.52, .52, 5.86, 34, ov=.34, os_=.12, col='navy', wood=D('beam_r'), q=1, vent=False)
         for s in (-1, 1): lantern(g, s * 1.75, 0, 4.12, .30, .70, 'ln_market', 12, tassel=True); L_.lamp(g, (s * 1.75, -.2, 3.7), '#FF9E5A', 7, 'lantern')
-        L_.spot(g, 'gate_east', 'look', '镜原老街牌坊', (0, -.2, 0), math.pi)
+        L_.lamp(g, (0, -1.2, 4.75), '#FFDDA6', 6, 'neon'); L_.spot(g, 'gate_east', 'look', '镜原老街牌坊', (0, -.2, 0), math.pi)
 
 
 def gate_n(g, L_):
@@ -168,7 +172,7 @@ def gates_ws(g, L_):
             X = s * 3.25; g.bx(X - .2, -.2, 0, X + .2, .2, .3, W('concrete'), bev=.02, skip='z'); m = 6
             for j in range(m): g.cyl(X, 0, .3 + .5 * j, .055, .5, 8, P('yellow' if j % 2 else 'black'), cap='t' if j == m - 1 else '')
             for t in (-.6, .6):
-                with g.at(X, -.07, 2.85, ry=t): g.boxes([[-.55, -.02, -.055, .55, .02, .055]], P('yellow'), 'yYzZxX'); g.boxes([[-.55 + .22 * j, -.024, -.055, -.55 + .22 * j + .11, .024, .055] for j in range(5)], P('black'), 'yY')
+                with g.at(X, -.07 - .006 * (t > 0), 2.85, ry=t): g.boxes([[-.55, -.02, -.055, .55, .02, .055]], P('yellow'), 'yYzZxX'); g.boxes([[-.55 + .22 * j, -.024, -.055, -.55 + .22 * j + .11, .024, .055] for j in range(5)], P('black'), 'yY')
             for t in (-1, 1): g.cyl(X + t * .24, .0, 2.28, .10, .02, 8, P('black')); g.bx(X + t * .24 - .12, -.08, 2.20, X + t * .24 + .12, .02, 2.44, P('black'), bev=.02); g.quad((X + t * .24 - .08, -.086, 2.24), (X + t * .24 + .08, -.086, 2.24), (X + t * .24 + .08, -.086, 2.40), (X + t * .24 - .08, -.086, 2.40), L('red'), rnd=.9)
             g.cbox(X - .2, -.2, 0, X + .2, .2, 3)
         L_.lamp(g, (3.1, -.3, 2.3), '#FF6A5A', 5, 'neon')
@@ -181,8 +185,8 @@ def shrine(g, L_):
     with g.yaw(c[0], c[1], H2, yaw), g.tagged('shrine'):
         A, br, red = W('ashlar'), W('brick'), P('lacquer'); g.bx(-1.75, -1.15, 0, 1.75, 1.75, .18, A, bev=.02, skip='z'); g.bx(-1.30, -.35, .18, 1.30, 1.45, .50, A, bev=.02, skip='z'); w = .95
         for s in (-1, 1): g.boxes([[min(s * w, s * (w - .2)), 0, .5, max(s * w, s * (w - .2)), 1.25, 1.95]], br, 'xXyY'); g.quad((s * (w - .2) + (-.10 if s > 0 else .02), -.02, .62), (s * (w - .2) + (.16 if s > 0 else .28) - (0 if s > 0 else 0), -.02, .62), (s * (w - .2) + (.16 if s > 0 else .28), -.02, .62 + .9), (s * (w - .2) + (-.10 if s > 0 else .02), -.02, .62 + .9), P('crimson')) if False else None
-        g.boxes([[-w, 1.05, .5, w, 1.25, 1.95]], br, 'yY'); g.quad((-w + .2, 1.04, .5), (w - .2, 1.04, .5), (w - .2, 1.04, 1.9), (-w + .2, 1.04, 1.9), P('crimson'), ao=.8); g.quad((-w + .2, 0, .505), (w - .2, 0, .505), (w - .2, 1.05, .505), (-w + .2, 1.05, .505), P('stone3'), ao=.8)
-        g.boxes([[-w - .06, -.10, 1.62, w + .06, .02, 1.98]], D('beam_r'), 'yzZxX'); board(g, 0, -.13, 1.66, 1.0, 'rd_god', D('beam_l'), t=.03) if aspect('rd_god', 'print') > 3 else None
+        g.boxes([[-w + .2, 1.05, .5, w - .2, 1.24, 1.95]], br, 'yY'); g.quad((-w + .2, 1.04, .5), (w - .2, 1.04, .5), (w - .2, 1.04, 1.9), (-w + .2, 1.04, 1.9), P('crimson'), ao=.8); g.quad((-w + .2, 0, .505), (w - .2, 0, .505), (w - .2, 1.05, .505), (-w + .2, 1.05, .505), P('stone3'), ao=.8)
+        g.boxes([[-w - .06, -.10, 1.62, w + .06, .02, 1.98]], D('beam_r'), 'yzZxX'); board(g, 0, -.13, 1.66, 1.0, 'sh_god', D('beam_l'), t=.03)
         [g.quad((s * .85 - .09, -.012, .56), (s * .85 + .09, -.012, .56), (s * .85 + .09, -.012, 1.56), (s * .85 - .09, -.012, 1.56), I('cp0l' if s < 0 else 'cp0r')) for s in (-1, 1)]
         gable(g, -w - .05, w + .05, -.12, 1.30, 1.98, 34, ov=.38, os_=.28, col='green', wallS=br, wood=D('beam_r'), q=2, vent=False, paint=True)
         # 土地公公：红袍、白须、金元宝

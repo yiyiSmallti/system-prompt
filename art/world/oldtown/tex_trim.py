@@ -81,7 +81,7 @@ def wall_sheet():
         if n in col: a = plaster(W, h, col[n], 11 + i * 7, wash='#A8B4A0' if n != 'peach' else '#BE9E98')
         elif n == 'brick': a = bricks(W, h, 16, 32, '#C4705A', '#DB9678', '#E6CDB8', 31)
         elif n == 'gbrick': a = bricks(W, h, 16, 32, '#8F98AC', '#B3BAC8', '#D3D4DA', 37)
-        elif n == 'rubble': a = stones(W, h, 50, '#C6BBAE', 41, 3.2, 1.4, '#8A8092', .85)
+        elif n == 'rubble': a = stones(W, h, 50, '#D2C8BD', 41, 3.0, 1.4, '#9A90A8', .85)
         elif n == 'ashlar':
             a = bricks(W, h, 3, 128, '#CDC4B8', '#DED6CA', '#8E8496', 43)
         elif n == 'tile':

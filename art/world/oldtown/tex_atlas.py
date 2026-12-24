@@ -86,6 +86,12 @@ def signs():
     for k in range(12): a.arc(32 + k * 64, 126, 26, 180, 360, '#5E7DB8', 2.2)
     whale(a, 34, 22, 128, '#FFFDF6', '#33487E'); a.fit(190, 16, 560, 112, '深夜拉面', 'brush', '#FFF6E0', .05); a.circ(652, 64, 50, '#D9493E'); a.fit(618, 28, 686, 100, '鲸', 'brush', '#FFFDF6'); A.put('ramen_h', a)
     a = Art(110, 330, '#FFFBF0'); a.rect(0, 0, 110, 14, '#33487E'); a.rect(0, 316, 110, 330, '#33487E'); whale(a, 14, 24, 84, '#33487E', '#FFFBF0'); a.vfit(18, 88, 92, 306, '拉面', 'brush', '#CC3F36'); A.put('ramen_v', a)
+    a = Art(600, 330, '#4F6EB2'); a.grad(.58, 1.04); a.poly([(0, 236), (60, 214), (120, 236), (150, 224), (214, 200), (280, 226), (330, 212), (400, 236), (470, 206), (548, 232), (600, 216), (600, 330), (0, 330)], '#27305F')      # 东口的手绘墙
+    a.circ(506, 84, 44, '#FFE9A8'); a.circ(506, 84, 56, None, '#FFE9A8', 2)
+    for q in range(3): [a.arc(4 + 44 * k + 22 * (q % 2), 276 + 22 * q, 24, 180, 360, ['#8FBDEA', '#77A5DA', '#5F8DC6'][q], 3.4) for k in range(15)]
+    whale(a, 322, 104, 226, '#FFFDF6', '#2B3468'); a.fit(30, 62, 318, 166, '老街夜市', 'brush', '#FFF3D6', .06); a.fit(36, 180, 300, 208, '天黑亮灯，往里走一百步', 'hei', '#FFD98A'); a.poly([(466, 276), (524, 276), (524, 258), (572, 288), (524, 318), (524, 300), (466, 300)], '#F28C5E', '#FFF3D6', 2.5)
+    for k in range(9): x = 36 + 66 * k; a.line([(x, 0), (x, 12)], '#F4CE72', 2); a.circ(x, 27, 13, '#E4543C', ry=14); a.rect(x - 6, 11, x + 6, 15, '#F4CE72'); a.rect(x - 6, 39, x + 6, 43, '#F4CE72')
+    a.rect(4, 4, 596, 326, None, 8, '#FFF3D6', 4); A.put('mural', a)
     H('clock_h', 3.4, .62, '滴答钟表修理', 'green', 'song', 'clock'); V('clock_v', .56, 1.9, '修表', 'cream', 'song', 'clock')
     H('book_h', 3.0, .56, '旧书摊 缓存', 'wood', 'brush', 'book'); H('bath_h', 3.6, .86, '镜汤', 'wood', 'brush', 'steam', ic='#FFF3D6'); V('bath_v', .72, 2.5, '镜汤', 'sky', 'brush', 'steam', ic='#D9493E')
     # 沿街铺面
@@ -198,7 +204,11 @@ def leafs():
     a = Art(128, 512)                                      # 爬山虎
     for lay in range(3):
         for _ in range(70): y = rng.random() ** .8 * 500; w = 58 * (1 - y / 560) + 6; x = 64 + rng.uniform(-w, w); s = rng.uniform(13, 22); c = G[lay + (rng.random() > .7 if lay < 3 else 0)]; a.poly([(x, y), (x + s * .7, y + s * .2), (x + s * .5, y + s * .8), (x, y + s * 1.25), (x - s * .5, y + s * .8), (x - s * .7, y + s * .2)], c)
-    A.put('ivy', a)
+    A.put('ivy', a); a = Art(128, 128); rp = np.random.default_rng(77)      # 落花
+    for k in range(46):
+        d = 58 * math.sqrt(rp.random()); t = rp.uniform(0, math.tau); x, y = 64 + d * math.cos(t), 64 + d * math.sin(t); l, w, t = rp.uniform(6.5, 10), rp.uniform(4, 6), rp.uniform(0, math.tau); u, n = np.array([math.cos(t), math.sin(t)]), np.array([-math.sin(t), math.cos(t)]); p = np.array([x, y])
+        a.poly([tuple(p + u * l * s + n * w * q) for s, q in ((-.5, 0), (-.1, .5), (.35, .42), (.5, .12), (.40, 0), (.5, -.12), (.35, -.42), (-.1, -.5))], ['#F7BFD3', '#F3A6C2', '#FCDCE7', '#F9CBDB'][k % 4])
+    A.put('petals', a)
     a = Art(256, 128)
     for lay in range(3):
         for _ in range(36): x = rng.uniform(14, 242); l = rng.uniform(56, 118) * (1 - abs(x - 128) / 330); d = rng.uniform(-26, 26); a.poly([(x - 5, 128), (x + 5, 128), (x + d * .6 + 2, 128 - l * .6), (x + d, 128 - l)], G[lay + 1])

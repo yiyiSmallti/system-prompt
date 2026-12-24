@@ -59,7 +59,7 @@ def upfloor(g, L_, w, z0, z1, st, spec, q, wood, Sw):
     wall(g, -w / 2, w / 2, z0, z1, Sw, hs, fit=(z0, max(z1, z0 + 2.4)), rows=q > 1, t=0)
     for (k, a, b, o), h in zip(todo, hs):
         if k in ('balc', 'balci'):
-            latticed(g, h[0], h[1], h[2], h[3], wood, q=max(q - 1, 0), lit=float(g.rng.random()), leaf=.8); balcony(g, a, b, z0 + .05, o.get('d', .85), 'iron' if k == 'balci' else 'wood', wood if k == 'balc' else D('beam_n'), q=q, lau=o.get('lau', True), pots=o.get('pots', 2)); continue
+            latticed(g, h[0], h[1], h[2], h[3], wood, q=max(q - 1, 0), lit=float(g.rng.random()), leaf=.8, sill=False); balcony(g, a, b, z0 + .05, o.get('d', .85), 'iron' if k == 'balci' else 'wood', wood if k == 'balc' else D('beam_n'), q=q, lau=o.get('lau', True), pots=o.get('pots', 2)); continue
         sty = 'plain' if k == 'cage' else k; window(g, h[0], h[1], h[2], h[3], sty, wood, q=q, cell=o.get('cell'), lit=o.get('lit'))
         if k == 'cage': cage(g, h[0] - .1, h[1] + .1, h[2] - .1, h[3] + .12, .36, step=.17 if q > 1 else .27)
         elif o.get('box'): planter(g, h[0] - .02, h[1] + .02, -.36, -.12, h[2] - .24, o['box'], h=.2)
@@ -69,16 +69,16 @@ def swin(g, x, z, w, h, sty, S, r=None, sill=True, y=0.):
     """贴墙小窗：侧面和背面用。"""
     a, b = x - w / 2, x + w / 2; pane(g, a, b, z, z + h, y - .008, CELLS[int(g.rng.integers(len(CELLS)))], g.rng.random() if r is None else r); rim(g, a - .06, b + .06, z - .05, z + h + .06, .065, y - .055, y - .008, S, out=y, thick=False)
     B = [[x - .018, y - .04, z, x + .018, y - .008, z + h]] if sty == 'plain' else [[a + w * k / 4 - .014, y - .045, z, a + w * k / 4 + .014, y - .012, z + h] for k in (1, 2, 3)]; bars(g, B, S)
-    if sill: g.boxes([[a - .1, y - .13, z - .10, b + .1, y, z - .05]], S, 'yxXZ')
+    if sill: g.boxes([[a - .1, y - .13, z - .10, b + .1, y, z - .05]], S, 'yxXZ' if z < 2.4 else 'yxXzZ')
 
 
-def sidewall(g, L_, ln, H, st, q, Sw, alley=2, zmin=0.):
+def sidewall(g, L_, ln, H, st, q, Sw, alley=2, zmin=0., mural=None):
     """山墙或后墙：墙面、勒脚、小窗、管线。立面坐标系，宽 ln，中点为原点。alley: 2 行人看得到，1 只在远处看得到，0 被邻居挡住。"""
     r = g.rng; wood = D(st['wood']); f1 = st['f1']
     if Sw.wrap: wall(g, -ln / 2, ln / 2, zmin, H, Sw, rows=alley > 1)
     else:
         z = zmin
-        for zz in [f1] + [f1 + 2.7 * (k + 1) for k in range(st['f'] - 1)]:
+        for zz in [f1] + [f1 + 2.7 * (k + 1) for k in range(st['f'] - 1)] + [H]:
             zz = min(zz, H) if zz < H - .6 else H
             if zz > z + .05: wall(g, -ln / 2, ln / 2, z, zz, Sw, rows=alley > 1, fit=(z, z + max(2.7, zz - z)))
             z = zz
@@ -94,7 +94,7 @@ def sidewall(g, L_, ln, H, st, q, Sw, alley=2, zmin=0.):
                 z = zf + 1.05; w = .95; pane(g, x - w / 2, x + w / 2, z, z + 1., -.02, CELLS[int(r.integers(len(CELLS)))], r.random()); g.boxes([[x - w / 2 - .06, -.05, z - .07, x + w / 2 + .06, 0, z], [x - w / 2 - .06, -.05, z + 1., x + w / 2 + .06, 0, z + 1.06]], wood, 'yzZ')
         if st['trim'] == 'post': g.boxes([[-ln / 2, -.04, f1 - .08, ln / 2, 0, f1 + .08]], wood, 'yZz')
         return
-    g.boxes([[-ln / 2, -.07, zmin, ln / 2, 0, zmin + .42]], W(st['base']), 'yZ')
+    g.boxes([[-ln / 2 + .004, -.07, zmin, ln / 2 - .004, 0, zmin + .42]], W(st['base']), 'yxXZ')
     if st['trim'] == 'post': g.boxes([[-ln / 2, -.045, f1 - .09, ln / 2, 0, f1 + .09]], wood, 'yzZ'); g.boxes([[s * (ln / 2 - .08) - .08, -.055, .42, s * (ln / 2 - .08) + .08, 0, H] for s in (-1, 1)] + ([[-.06, -.05, .42, .06, 0, H]] if ln > 6.5 else []), wood, 'yxX')
     else: g.boxes([[-ln / 2, -.05, f1 - .06, ln / 2, 0, f1 + .06]], W('ashlar'), 'yzZ')
     busy = []
@@ -104,7 +104,9 @@ def sidewall(g, L_, ln, H, st, q, Sw, alley=2, zmin=0.):
             u = r.random(); x = x if abs(x) > .75 or ln <= 6.5 else (.75 if x > 0 else -.75)
             if fl == 0 and u < .34: busy.append(x); continue
             if zf + 2.4 > H + .2: continue
-            w = float(r.choice([.7, .9, 1.1])); swin(g, x, zf + 1.05, w, 1.0, 'plain' if r.random() < .5 else 'lat', wood)
+            w = float(r.choice([.7, .9, 1.1]))
+            if mural and abs(x - mural[1]) < mural[3] / 2 + .8 and zf > 0: continue
+            swin(g, x, zf + 1.05, w, 1.0, 'plain' if r.random() < .5 else 'lat', wood)
             if fl == 0 and r.random() < .35: cage(g, x - w / 2 - .06, x + w / 2 + .06, zf + 1.0, zf + 2.1, .26, 'iron', False) if q > 1 else None
             if fl > 0 and u > .55: X = x + (1.05 if x < 0 else -1.05); abs(X) < ln / 2 - .5 and (ac_bracket(g, X, zf + .55, .8, q), L_ and L_.prop(g, 'ac_unit', (X, -.22, zf + .55)))
     X = ln / 2 - .30 if r.random() < .5 else -ln / 2 + .30; downpipe(g, X, zmin, H - .15, kick=False, q=q)
@@ -116,7 +118,11 @@ def sidewall(g, L_, ln, H, st, q, Sw, alley=2, zmin=0.):
         else: crate(g, x, -.32, zmin, .5, .36, .28); crate(g, x + .05, -.32, zmin + .28, .46, .34, .26, rz=.2)
     if r.random() < .6: vent_hood(g, xs[0] + (.8 if xs[0] < 0 else -.8), 2.35)
     if r.random() < .5: gaspipe(g, -X * .82, zmin, 2.4, -X * .82 + (.4 if X > 0 else -.4))
-    if r.random() < .55: cables(g, -ln / 2 + .1, ln / 2 - .1, f1 + .22, 2, q=q)
+    if r.random() < .55 and not mural: cables(g, -ln / 2 + .1, ln / 2 - .1, f1 + .22, 2, q=q)
+    if mural:                                               # 大幅手绘广告，上面三盏射灯
+        n, mx, mz, mw = mural; h = sign_board(g, mx, mz, mw, n, y=-.15, th=.09, S=D('beam_d'), r=.97)
+        for k in (-1, 0, 1): X = mx + k * mw * .32; cone_lamp(g, X, -.62, mz + h / 2 + .24, .12, 'dkgreen'); g.tube([(X, -.62, mz + h / 2 + .44), (X, -.40, mz + h / 2 + .54), (X, -.02, mz + h / 2 + .46)], .014, 4, P('iron'))
+        L_.lamp(g, (mx, -1.1, mz + .4), '#FFE2B0', 7., 'neon')
 
 
 def flatroof(g, L_, w, d, H, st, q, Sw, stuff=('tank', 'line'), front=True, gap=None):
@@ -147,13 +153,13 @@ def house(g, L_, id, w, d, st, free=(True, True, True), nb=(0, 0)):
     for (k, _, o), (a, b) in zip(bays, ab): bay(g, L_, k, a, b, o, wood, q)
     ed = [-w / 2] + [v for (k, _, o), (a, b) in zip(bays, ab) if HZ[k][0] < .5 for v in (a - .08, b + .08)] + [w / 2]
     for a, b in zip(ed[::2], ed[1::2]):                     # 勒脚
-        if b - a > .10: g.bx(a, -.075, 0, b, .0, .40, W(st['base']), bev=.02 if q > 1 else 0, skip='zY')
+        if b - a > .10: g.bx(a + .0085, -.075, 0, b - .0085, .0, .40, W(st['base']), bev=.02 if q > 1 else 0, skip='zY')
     if not masonry:
         px = [-w / 2 + .09, w / 2 - .09] + ([(ab[i][1] + ab[i + 1][0]) / 2 for i in range(len(ab) - 1)] if q > 0 else [])
         for i, x in enumerate(px): t = .09 if i < 2 else .06; g.boxes([[x - t, -.09, 0, x + t, 0, H if i < 2 else f1]], wood, 'yxX')
-        g.bx(-w / 2, -.12, f1 - .13, w / 2, 0, f1 + .11, wood, bev=.012 if q > 1 else 0, skip='YxX'); g.boxes([[-w / 2, -.075, H - .17, w / 2, 0, H]], wood, 'yz')
+        g.bx(-w / 2 - .006, -.12, f1 - .13, w / 2 + .006, 0, f1 + .11, wood, bev=.012 if q > 1 else 0, skip='Y'); g.boxes([[-w / 2, -.075, H - .17, w / 2, 0, H]], wood, 'yz')
     else:
-        T_ = W('ashlar') if st['wall'] in ('brick', 'gbrick') else P('offwhite'); g.bx(-w / 2, -.10, f1 - .08, w / 2, 0, f1 + .10, T_, bev=.02 if q > 1 else 0, skip='YxX'); g.bx(-w / 2, -.12, H - .20, w / 2, 0, H, T_, bev=.02 if q > 1 else 0, skip='YxX')
+        T_ = W('ashlar') if st['wall'] in ('brick', 'gbrick') else P('offwhite'); g.bx(-w / 2 - .006, -.10, f1 - .08, w / 2 + .006, 0, f1 + .10, T_, bev=.02 if q > 1 else 0, skip='Y'); g.bx(-w / 2 - .006, -.12, H - .20, w / 2 + .006, 0, H, T_, bev=.02 if q > 1 else 0, skip='Y')
         if q > 1:                                           # 转角隅石
             n = int(H / .84)
             for s in (-1, 1): g.boxes([[s * w / 2 - s * .22, -.03, .40, s * w / 2, 0, H - .2]], T_, 'yxX'); g.boxes([[s * w / 2 - s * .34, -.055, .84 * k + .06, s * w / 2, -.03, .84 * k + .46] for k in range(1, n + 1) if not (f1 - .55 < .84 * k < f1 + .12) and .84 * k + .46 < H - .2], T_, 'yxXZ')
@@ -161,7 +167,7 @@ def house(g, L_, id, w, d, st, free=(True, True, True), nb=(0, 0)):
     for k in range(f - 1): upfloor(g, L_, w, f1 + 2.7 * k, f1 + 2.7 * (k + 1) if k < f - 2 else H, st, st['up'][min(k, len(st['up']) - 1)], q, wood, Sw)
     # —— 侧墙、后墙
     for on, (x, y, rz, ln) in zip(free, ((-w / 2, d / 2, -math.pi / 2, d), (w / 2, d / 2, math.pi / 2, d), (0, d, math.pi, w))):
-        with g.at(x, y, 0, rz=rz): sidewall(g, L_, ln, H, st, q, Sw, alley=int(on))
+        with g.at(x, y, 0, rz=rz): sidewall(g, L_, ln, H, st, q, Sw, alley=int(on), mural=st['mural'] if 'mural' in st and x < 0 else None)
     # —— 屋顶
     ro = st['roof']; osl, osr = (.30 if free[0] else .05), (.30 if free[1] else .05); sp = .34 if q > 1 else .40
     if ro == 'gable': zr = gable(g, -w / 2, w / 2, 0, d, H, st['pitch'], ov=.52, os_=(osl, osr), col=st['rc'], wallS=Sw, wood=wood, q=q, sp=sp)
@@ -183,7 +189,7 @@ def house(g, L_, id, w, d, st, free=(True, True, True), nb=(0, 0)):
     if st['sign']:
         n = st['sign']; asp = aspect(n); sw = min(w * .62, .62 * asp); h = sw / asp
         if aw == 'pent' and st['sr'] == 'pent':             # 立在披檐上，微微前倾
-            z = f1 + .06 + h / 2; sign_board(g, 0, z + .02, sw, n, y=-.66, th=.07, S=wood, tilt=.10); [g.tube([(x, -.60, z + h * .3), (x, -.02, z + h * .55)], .014, 4, P('iron')) for x in (-sw * .35, sw * .35)]
+            z = f1 + .06 + h / 2; sign_board(g, 0, z + .02, sw, n, y=-.66, th=.07, S=wood, tilt=.10, back=True); [g.tube([(x, -.60, z + h * .3), (x, -.02, z + h * .55)], .014, 4, P('iron')) for x in (-sw * .35, sw * .35)]
         elif aw and aw != 'pent': sign_board(g, 0, f1 + .24 + h / 2, sw, n, y=-.15, S=wood, th=.08)
         else: sign_board(g, 0, f1 - .02, sw, n, y=-.17, S=wood, th=.08)
     if st['blade']:

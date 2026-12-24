@@ -1,14 +1,14 @@
 {
-  "M_OT_Ground": {"kind": "ground", "color": "#FFFFFF", "shade": "#A9A0CC", "tex": "ground.png", "night": 0},
-  "M_OT_Wall": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B4A8D0", "tex": "wall.png", "night": 0},
-  "M_OT_Wood": {"kind": "opaque", "color": "#FFFFFF", "shade": "#A294C0", "tex": "wood.png", "night": 0},
-  "M_OT_Roof": {"kind": "opaque", "color": "#FFFFFF", "shade": "#9C98C8", "tex": "roof.png", "night": 0},
-  "M_OT_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#AEA2CC", "tex": "paint.png", "night": 0},
-  "M_OT_Print": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B4AAD0", "tex": "print.png", "night": 0},
-  "M_OT_Sign": {"kind": "sign", "color": "#FFFFFF", "shade": "#BDB2D6", "tex": "sign.png", "night": 1.0},
-  "M_OT_Window": {"kind": "window", "color": "#FFFFFF", "shade": "#A6A8D2", "tex": "window.png", "night": 1.2},
+  "M_OT_Ground": {"kind": "ground", "color": "#FFFFFF", "shade": "#BDB3E2", "tex": "ground.png", "night": 0},
+  "M_OT_Wall": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C8BEF0", "tex": "wall.png", "night": 0},
+  "M_OT_Wood": {"kind": "opaque", "color": "#FFFFFF", "shade": "#BBADE0", "tex": "wood.png", "night": 0},
+  "M_OT_Roof": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B2ADDF", "tex": "roof.png", "night": 0},
+  "M_OT_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C2B6E2", "tex": "paint.png", "night": 0},
+  "M_OT_Print": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C6BCE4", "tex": "print.png", "night": 0},
+  "M_OT_Sign": {"kind": "sign", "color": "#FFFFFF", "shade": "#CCC2E8", "tex": "sign.png", "night": 1.0},
+  "M_OT_Window": {"kind": "window", "color": "#FFFFFF", "shade": "#B4B6E0", "tex": "window.png", "night": 1.2},
   "M_OT_Lamp": {"kind": "lamp", "color": "#FFFFFF", "shade": "#E4CFCB", "tex": "lamp.png", "night": 1.8},
-  "M_OT_Leaf": {"kind": "cutout", "color": "#FFFFFF", "shade": "#8FA6B8", "tex": "leaf.png", "night": 0},
+  "M_OT_Leaf": {"kind": "cutout", "color": "#FFFFFF", "shade": "#9FB6CC", "tex": "leaf.png", "night": 0},
   "M_OT_Water": {"kind": "water", "color": "#FFFFFF", "shade": "#8FA6D2", "tex": "water.png", "night": 0},
   "M_OT_Glass": {"kind": "glass", "color": "#FFFFFF", "shade": "#B8C0E0", "tex": "glass.png", "night": 0, "alpha": 0.34}
 }

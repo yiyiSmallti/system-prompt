@@ -16,15 +16,17 @@ USED = {k: set() for k in FONTS}
 _cache = {}
 
 
+def source(name):
+    """完整字体的位置和序号。"""
+    p, i = FONTS[name]; return (p if p.startswith('/') else str(_SRC / p / 'package/files' / f'{p}-chinese-simplified-400-normal.woff2')), i
+
+
 def font(name, size):
     size = max(4, int(round(size))); k = (name, size)
     if k not in _cache:
         sub = BASE / 'fonts' / f'{name}.ttf'
-        if sub.exists(): _cache[k] = ImageFont.truetype(str(sub), size)
-        else:
-            p, i = FONTS[name]
-            if not p.startswith('/'): p = str(_SRC / p / 'package/files' / f'{p}-chinese-simplified-400-normal.woff2')
-            _cache[k] = ImageFont.truetype(p, size, index=i)
+        if sub.exists() and not os.environ.get('OLDTOWN_FULL_FONTS'): _cache[k] = ImageFont.truetype(str(sub), size)
+        else: p, i = source(name); _cache[k] = ImageFont.truetype(p, size, index=i)
     return _cache[k]
 
 

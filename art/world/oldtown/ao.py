@@ -29,6 +29,7 @@ def bake(V, F, SM, occ, do, dist=1.5, n=56, workers=4):
     for v in un / 24.: v = v / np.linalg.norm(v); w = S @ v; j = np.nonzero(w > .10)[0]; dirs.append(([(Sv[t], float(w[t])) for t in j], float(w[j].sum())))
     o = np.lexsort((Q[:, 2], np.floor(Q[:, 1] / 6), np.floor(Q[:, 0] / 6))); _G.update(P=Q[o].tolist(), K=u[o, 3].tolist(), dirs=dirs, D=dist, bvh=BVHTree.FromPolygons(V.tolist(), F[occ].tolist(), all_triangles=True)); jobs = [(a, min(a + 6000, m)) for a in range(0, m, 6000)]
     with mp.get_context('fork').Pool(workers) as pool: r = np.concatenate(pool.map(_work, jobs, chunksize=1))
-    A = np.empty(m); A[o] = r; A = A[i].reshape(-1, 3); s = SM[do]
+    A = np.empty(m); A[o] = r; A *= np.clip(.9 / np.maximum(np.bincount(i, L.ravel(), m) / np.maximum(np.bincount(i, minlength=m), 1), .01), .35, 1.)      # 大面只有角上几个点，遮蔽要减弱，不然整面都暗
+    A = A[i].reshape(-1, 3); s = SM[do]
     if s.any(): t = np.zeros(len(V)); c = np.zeros(len(V)); np.add.at(t, f[s], A[s]); np.add.at(c, f[s], 1); A[s] = (t / np.maximum(c, 1))[f[s]]
     out = np.zeros((len(F), 3)); out[do] = A; return out

@@ -36,6 +36,50 @@ def _work(ij):
     return out
 
 
+def _shoot(j):
+    """从一处往四面八方看。只认正面；穿过背面后隔了 12 厘米以上才见到东西，就是露空。"""
+    G = _G; o = Vector(G['E'][j]); cast = G['cast']; an = .37 * j; c, s = math.cos(an), math.sin(an); out = []; nb = 0
+    for x, y, z in G['S']:
+        d = Vector((c * x - s * y, s * x + c * y, z)); h = cast(o, d, 75)
+        if h[0] is None: continue
+        k = h[1].dot(d)
+        if k < 1e-4: continue
+        nb += 1; f, t = h[2], h[3]
+        if k < .10 or t < .35: continue
+        q = h[0] + d * .002; e = 99.
+        for _ in range(12):
+            u = cast(q, d, 75)
+            if u[0] is None: break
+            if u[1].dot(d) < 0: e = (u[0] - o).length - t; break
+            q = u[0] + d * .002
+        if e > .12: out.append((f, k / (t * t)))
+    return [] if nb > .08 * len(G['S']) else out          # 这个点在实体里面
+
+
+def leaks(a, keep, E, skip=(), n=900, K=2600, workers=4):
+    """找出会从背后看到的单面。游戏里背面不画，不补就是洞。返回要补背面的面号、露空射线数、逐面次数。"""
+    ix = np.nonzero(keep & ~np.isin(a['MI'], skip))[0]; F = a['F'][ix]; V = a['V']; k = np.arange(K) + .5; ph = np.arccos(1 - 2 * k / K); th = math.pi * (1 + 5 ** .5) * k; E = E[np.sort(np.random.default_rng(5).permutation(len(E) - 114)[:n])]
+    P = V[F]; N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); A = np.linalg.norm(N, axis=1) / 2; N /= np.maximum(2 * A, 1e-12)[:, None]; r = np.round(P * 1000).astype(np.int64); r = np.take_along_axis(r, np.lexsort((r[..., 2], r[..., 1], r[..., 0]), axis=1)[..., None], 1).reshape(len(F), 9)
+    _, inv, cnt = np.unique(r, axis=0, return_inverse=True, return_counts=True); pair = cnt[inv.ravel()] > 1      # 正反两片叠在一处的双面片
+    _G.update(E=E.tolist(), S=np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1).tolist(), cast=BVHTree.FromPolygons(V.tolist(), F.tolist(), all_triangles=True).ray_cast)
+    with mp.get_context('fork').Pool(workers) as p: hit = [h for r in p.map(_shoot, range(len(E)), chunksize=4) for h in r]
+    if not hit: return ix[:0], 0, ix[:0]
+    f, w = np.array([h[0] for h in hit]), np.array([h[1] for h in hit]); o = ~pair[f]; f, w = f[o], w[o]; c = np.bincount(f, minlength=len(F)); big = np.zeros(len(F)); np.maximum.at(big, f, w); big *= A; leaf = a['MI'][ix] == _G['leaf']
+    ok = (c > 0) & np.where(leaf, c > 3, (c > 1) | (big > 3e-4)); ed = {}                      # 同一块平面的另一半三角一起补
+    for q in range(len(F)):
+        for i in range(3): ed.setdefault((min(F[q, i], F[q, i - 1]), max(F[q, i], F[q, i - 1])), []).append(q)
+    sel = np.nonzero(ok)[0]; more = {g for q in sel for i in range(3) for g in ed[(min(F[q, i], F[q, i - 1]), max(F[q, i], F[q, i - 1]))] if N[q] @ N[g] > .9995 and not pair[g]}; sel = np.array(sorted(more | set(sel.tolist()))); return ix[sel], len(f), c[sel]
+
+
+def twin(a, ix):
+    """给这些面各加一个反向的，往背后挪 2 毫米。"""
+    F = a['F'][ix]; V = a['V']; P = V[F]; N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]; n, k = len(V), len(ix); b = dict(a); v = F.ravel()
+    b['V'] = np.concatenate([V, (P - N[:, None] * .002).reshape(-1, 3)]); b['F'] = np.concatenate([a['F'], (np.arange(3 * k).reshape(-1, 3) + n)[:, ::-1]]); b['UV'] = np.concatenate([a['UV'], a['UV'][ix][:, ::-1]])
+    for c, m in (('AO', .86), ('WD', 1.)): b[c] = np.concatenate([a[c], a[c][v] * m])
+    for c in ('MI', 'SM', 'RN', 'OB', 'TG'): b[c] = np.concatenate([a[c], a[c][ix]])
+    b['SM'][len(a['F']):] = False; return b
+
+
 def sight(a, E, opaque, K=70, far=220, workers=4):
     """a 为 geo.arrays()；返回每个面最近从多远处看得到（米），-1 为哪儿都看不见。opaque 之外的材质（叶子、玻璃、水）不挡视线，也不参加，记 0。"""
     from scipy.spatial import cKDTree

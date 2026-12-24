@@ -137,7 +137,7 @@ def railing(g, P_, h=.95, kind='stone', step=2.4, col=True, lan=0, cold=1.2):
     for i, p in enumerate(X):
         t = X[min(i + 1, n)] - X[max(i - 1, 0)]
         with g.at(*p, rz=math.atan2(t[1], t[0])):
-            if kind == 'stone': g.boxes([[-.09, -.09, 0, .09, .09, h]], W('ashlar'), 'xXyY'); g.lathe([(.15, h - .01), (.13, h + .07), (.015, h + .15)], 4, W('ashlar'), False, a0=math.pi / 4)
+            if kind == 'stone': g.boxes([[-.09, -.09, 0, .09, .09, h]], W('ashlar'), 'xXyY'); g.lathe([(.127, h - .035), (.152, h), (.015, h + .13)], 4, W('ashlar'), False, a0=math.pi / 4)
             else: g.boxes([[-.045, -.045, 0, .045, .045, h + .06]], P('iron') if kind == 'iron' else D('beam_d'), 'xXyYZ')
             if lan and i % lan == 0: lamps.append(g.world((0, 0, h)))
     S = P('iron') if kind != 'wood' else D('beam_d'); Q = np.asarray(P_); keep = [0]
@@ -164,7 +164,8 @@ def rwall(g, P_, zb, zt, par='stone', ivy=.35, pil=5.5, belt=True, weep=True, se
             Q.append([(*X[i], a0), (*X[i + 1], a1), (*X[i + 1], b1), (*X[i], b0)]); k = lambda z: S.v0 + (S.v1 - S.v0) * (z - z0) / 2.5; UV_.append([(L[i] / 16 + o, k(a0)), (L[i + 1] / 16 + o, k(a1)), (L[i + 1] / 16 + o, k(b1)), (L[i] / 16 + o, k(b0))])
     if Q: Q = np.array(Q); g.add(Q.reshape(-1, 3), np.arange(len(Q) * 4).reshape(-1, 4), UV_, S.mat); col and g.col.append(('C_static', Q.reshape(-1, 3), np.concatenate([np.arange(len(Q))[:, None] * 4 + [0, 1, 2], np.arange(len(Q))[:, None] * 4 + [0, 2, 3]])))
     P3 = np.column_stack([P_, zt]); A = W('ashlar')
-    if cope: g.sweep([(.07, -.05), (.07, .13), (-.40, .13), (-.40, -.05)], P3, A, cap=True)
+    e = g.__dict__['nwall'] = (g.__dict__.get('nwall', 0) + 3) % 7; e *= .004      # 压顶逐段错几毫米，拐角相接处不打架
+    if cope: g.sweep([(-.01, -.05), (.07 + e, -.05), (.07 + e, .13 + e), (-.40, .13 + e), (-.40, -.05)], P3, A, cap=True)
     if belt and (T_ - B).max() > 3.4: g.sweep([(0, -.10), (.055, -.07), (.055, .07), (0, .10)], np.column_stack([P_, zt - 2.5]), A)
     for i in range(n0 - 1):                                 # 壁柱、泄水管、爬藤
         d = P_[i + 1] - P_[i]; ln = np.linalg.norm(d); u = d / ln; m = int(ln / pil)
@@ -174,8 +175,8 @@ def rwall(g, P_, zb, zt, par='stone', ivy=.35, pil=5.5, belt=True, weep=True, se
             with g.at(m=frame(p, u, 0)):
                 if ln > 2.4 and pil < 90: g.boxes([[-.24, -.10, za, .24, 0, zz - .05]], A, 'yxX')
                 if weep: [g.tube([(x, .0, za + .75), (x, -.14, za + .72)], .055, 5, P('clay')) for x in (1.3,)]
-                if r.random() < ivy: w = 1.5 + r.random() * 1.2; h = min(zz - za - .3, w * (.8 + .5 * r.random())); x = r.uniform(-1.4, 1.4); leafcard(g, x, -.13, zz + .16 - h, w, h, 'ivy', flip=True)
-    if par == 'solid': g.sweep([(-.02, .10), (-.02, .92), (-.28, .92), (-.28, .10)], P3, W('cream')); g.sweep([(.05, .90), (.05, 1.02), (-.35, 1.02), (-.35, .90)], P3, A, cap=True)
+                if r.random() < ivy: w = 1.5 + r.random() * 1.2; h = min(zz - za - .3, w * (.8 + .5 * r.random())); x = r.uniform(-1.4, 1.4); zl = min(zt[i], zt[i + 1], zz) if abs(zt[i + 1] - zt[i]) > .3 else zz; leafcard(g, x, -.13 - .007 * ((i + k) % 3), zl + .16 - h, w, h, 'ivy', flip=True)
+    if par == 'solid': g.sweep([(-.02, .10), (-.02, .92), (-.28, .92), (-.28, .10)], P3, W('cream'), cap=True); g.sweep([(.05, .90), (.05, 1.02), (-.35, 1.02), (-.35, .90)], P3, A, cap=True)
     elif par:
         u = np.diff(P_, axis=0); u = u / np.linalg.norm(u, axis=1)[:, None]; pr = np.vstack([u[:1], u]); nx = np.vstack([u, u[-1:]]); m = pr + nx; m = m / np.linalg.norm(m, axis=1)[:, None]; o_ = np.stack([m[:, 1], -m[:, 0]], 1) / np.clip((m * nx).sum(1), .4, 1)[:, None]; railing(g, np.column_stack([P_ - o_ * .17, zt + .13]), .86, par, col=False)
     if col: g.cwall(np.column_stack([P_, zt]), 1.25)
@@ -198,9 +199,9 @@ def stair(g, name, rails=(1, 1), cheek=(1, 1), lamps=False, L_=None, rk='iron'):
             x = s * (h + .125)
             if ch:                                          # 斜帮：两头方石收口
                 P3 = np.array([(x, -.10, z0 + .10), (x, ln + .10, z1 + .26 + .10 * k)]); B = .125
-                for xx, sg in ((x + B + (.014 if s > 0 else 0), 1), (x - B - (.014 if s < 0 else 0), -1)):
+                for xx, sg in ((x + B + (.014 if s > 0 else .012), 1), (x - B - (.014 if s < 0 else .012), -1)):
                     q = [(xx, -.12, z0 - .03), (xx, ln + .12, z0 - .03 if ch > 1 else z1 - .5), (xx, ln + .12, z1 + .30), (xx, -.12, z0 + .30)]; g.quad(*(q if sg > 0 else q[::-1]), A, ao=.95)
-                l_, r_ = x - B - (.014 if s < 0 else 0), x + B + (.014 if s > 0 else 0); t = [(l_, -.12, z0 + .30), (r_, -.12, z0 + .30), (r_, ln + .12, z1 + .30), (l_, ln + .12, z1 + .30)]; g.quad(*t, A)
+                l_, r_ = x - B - (.014 if s < 0 else .012), x + B + (.014 if s > 0 else .012); t = [(l_, -.12, z0 + .30), (r_, -.12, z0 + .30), (r_, ln + .12, z1 + .30), (l_, ln + .12, z1 + .30)]; g.quad(*t, A)
                 for yy, zz in ((-.24, z0), (ln + .24, z1)): g.bx(x - .19, yy - .19, zz - .03, x + .19, yy + .19, zz + .78, A, bev=.03, skip='z'); g.lathe([(.30, .78), (.30, .84), (.02, 1.02)], 4, A, False, x, yy, zz, a0=math.pi / 4)
                 if lamps and L_: pass
             if on:
@@ -229,15 +230,15 @@ def gapwall(g, p, q, h, n, kind=None, tall=None):
         elif k == 'tin':
             H = 2.1; S = D('tin_b' if r.random() < .5 else 'tin_g'); g.quad((-a, .05, .05), (a, .05, .05), (a, .05, H), (-a, .05, H), S); g.quad((a, .08, .05), (-a, .08, .05), (-a, .08, H), (a, .08, H), S, ao=.8); g.boxes([[-a, .02, H - .02, a, .11, H + .05]], P('steel2'), 'yYzZ'); g.boxes([[-a, .01, 0, a, .12, .12]], W('concrete'), 'yYZ')
         elif k == 'door':                                   # 小院门
-            w = min(1.0, L - .30); H = 2.62; S = W('cream' if r.random() < .5 else 'white'); wall(g, -a, a, 0, H, S, [(-w / 2, w / 2, 0, 2.12)], t=.1, fit=(0, 3.0), rows=False); g.quad((a, .2, 0), (-a, .2, 0), (-a, .2, H), (a, .2, H), S, ao=.8); door(g, 0, w - .012, 2.10, ['wood', 'green', 'red', 'plank', 'blue'][int(r.integers(5))], D('beam_d'))
-            g.sweep([(.30, 0), (.0, .20), (-.30, 0)], [(-a, .1, H - .02), (a, .1, H - .02)], R('grey_ridge')); r.random() < .6 and pot(g, w / 2 + .3, -.22, 0, .15, q=1)
+            w = min(1.0, L - .30); H = 2.62; S = W('cream' if r.random() < .5 else 'white'); wall(g, -a, a, 0, H, S, [(-w / 2, w / 2, 0, 2.12)], t=.1, fit=(0, 3.0), rows=False); g.quad((a, .2, 0), (-a, .2, 0), (-a, .2, H), (a, .2, H), S, ao=.8); g.boxes([[-a, 0, 0, a, .2, H - .022]], S, 'xX'); door(g, 0, w - .012, 2.10, ['wood', 'green', 'red', 'plank', 'blue'][int(r.integers(5))], D('beam_d'))
+            g.sweep([(.30, 0), (.0, .20), (-.30, 0)], [(-a, .1, H - .02), (a, .1, H - .02)], R('grey_ridge'), cap=True, prof_closed=True); r.random() < .6 and pot(g, w / 2 + .3, -.22, 0, .15, q=1)
         else:
-            H = 2.25 if k == 'plaster' else 2.1; S = W('cream') if k == 'plaster' else W('brick'); wall(g, -a, a, 0, H, S, rows=False, fit=(0, 2.6)); g.quad((a, .18, 0), (-a, .18, 0), (-a, .18, H), (a, .18, H), S, ao=.8)
+            H = 2.25 if k == 'plaster' else 2.1; S = W('cream') if k == 'plaster' else W('brick'); wall(g, -a, a, 0, H, S, rows=False, fit=(0, 2.6)); g.quad((a, .18, 0), (-a, .18, 0), (-a, .18, H), (a, .18, H), S, ao=.8); g.boxes([[-a, 0, 0, a, .18, H - .022]], S, 'xX')
             if k == 'plaster':
-                g.boxes([[-a, -.06, 0, a, 0, .40]], W('rubble'), 'yZ'); g.sweep([(.24, 0), (.0, .20), (-.24, 0)], [(-a, .09, H - .02), (a, .09, H - .02)], R('grey_ridge'), cap=True)
+                g.boxes([[-a, -.06, 0, a, 0, .40]], W('rubble'), 'yZ'); g.sweep([(.24, 0), (.0, .20), (-.24, 0)], [(-a, .09, H - .02), (a, .09, H - .02)], R('grey_ridge'), cap=True, prof_closed=True)
                 for x in ([0] if 2.6 < L < 5.5 else [-L / 4, L / 4] if L >= 5.5 else []): rim(g, x - .45, x + .45, 1.05, 1.80, .06, -.03, .03, W('ashlar')); g.quad((x - .4, -.008, 1.10), (x + .4, -.008, 1.10), (x + .4, -.008, 1.75), (x - .4, -.008, 1.75), P('dkwood'), ao=.55); bars(g, [[x - .39 + .13 * j - .02, -.03, 1.1, x - .39 + .13 * j + .02, .0, 1.75] for j in range(1, 6)], W('ashlar')); bars(g, [[x - .4, -.028, zz - .02, x + .4, .0, zz + .02] for zz in (1.32, 1.54)], W('ashlar'), True)
-            else: g.sweep([(.06, 0), (.06, .10), (-.24, .10), (-.24, 0)], [(-a, 0, H - .02), (a, 0, H - .02)], W('ashlar'), cap=True); L > 1.6 and r.random() < .7 and poster(g, r.uniform(-.4, .4) * L * .5, 1.0, ['po_lamp', 'po_cat', 'po_story', 'po_3am', 'po_soda'][int(r.integers(5))], .5, y=-.014)
-        if L > 1.4 and r.random() < .5: w = 1.0 + r.random() * .6; leafcard(g, r.uniform(-.3, .3) * L, -.03 if k != 'bamboo' else -.04, 2.2 - w * .8, w, w * .8, 'ivy', True)
+            else: g.sweep([(.06, 0), (.06, .10), (-.24, .10), (-.24, 0)], [(-a, 0, H - .02), (a, 0, H - .02)], W('ashlar'), cap=True, prof_closed=True); L > 1.6 and r.random() < .7 and poster(g, r.uniform(-.4, .4) * L * .5, 1.0, ['po_lamp', 'po_cat', 'po_story', 'po_3am', 'po_soda'][int(r.integers(5))], .5, y=-.014)
+        if L > 1.4 and r.random() < .5: w = 1.0 + r.random() * .6; leafcard(g, r.uniform(-.3, .3) * L, -.068, H - .03 - w * .8, w, w * .8, 'ivy', True)
 
 
 # ---------------------------------------------------------------- 水道
@@ -248,7 +249,7 @@ def canal(g, L_):
     zm = WATER + .34; k = lambda z: S.v0 + (S.v1 - S.v0) * (z - BED) / 2.5
     for sg in (1, -1):
         r = slice(None) if sg > 0 else slice(None, None, -1); ribbon(off(1.5 * sg, BED)[r], off(1.5 * sg, zm)[r], S, (k(BED), k(zm)), .62); ribbon(off(1.5 * sg, zm)[r], off(1.5 * sg, H0)[r], S, (k(zm), k(H0)), .82)
-        g.sweep([(.275, -.10), (.275, .13), (-.275, .13), (-.275, -.10)] if sg < 0 else [(.275, -.10), (.275, .13), (-.275, .13), (-.275, -.10)], np.column_stack([c + N * 1.775 * sg, np.full(n + 1, H0)]), A)
+        g.sweep([(.275, -.10), (.275, .13), (-.315, .13), (-.315, -.10)] if sg < 0 else [(.315, -.10), (.315, .13), (-.275, .13), (-.275, -.10)], np.column_stack([c + N * 1.775 * sg, np.full(n + 1, H0)]), A)
     i = np.arange(n); a, b = off(1.5, BED), off(-1.5, BED); S2 = P('soil'); g.add(np.vstack([a, b]), np.stack([i + n + 1, i + n + 2, i + 1, i], 1), S2.uv(np.zeros((n, 4)), np.full((n, 4), .3), 1., 1., g.rng), S2.mat, False, .6)
     a, b = off(1.5, WATER), off(-1.5, WATER); sv = s / 5.0; g.add(np.vstack([a, b]), np.stack([i + n + 1, i + n + 2, i + 1, i], 1), np.stack([np.broadcast_to([0, 0, .6, .6], (n, 4)), np.stack([sv[:-1], sv[1:], sv[1:], sv[:-1]], 1)], -1), 'M_OT_Water')
     # 两头：涵洞口
@@ -259,7 +260,7 @@ def canal(g, L_):
         with g.at(m=frame(c[e], ax * -1 if False else (-N[e] if sg > 0 else N[e]) * -1, 0)):
             wall(g, -2.05, 2.05, BED, H0 + .02, W('rubble'), rows=False, t=0, fit=(BED, BED + 2.5)); arch = [(1.05 * math.cos(q), max(WATER - .3, WATER + .05) + .80 * math.sin(q)) for q in np.linspace(0, math.pi, 9)]; g.polyf([(x, -.02, z) for x, z in [(1.05, BED), *arch, (-1.05, BED)]], P('night'), ao=.6)
             V = [(x, -.05, z) for x, z in arch] + [(x * 1.24, -.05, (z - WATER) * 1.22 + WATER) for x, z in arch]; m = len(arch); g.add(V, [[j + m, j + m + 1, j + 1, j] for j in range(m - 1)], A.uv(np.array([[j * .4, j * .4 + .4, j * .4 + .4, j * .4] for j in range(m - 1)]), np.array([[.25, .25, 0, 0]] * (m - 1)), np.full((m - 1, 1), 4.), np.full((m - 1, 1), .3), g.rng, off=.2), A.mat)
-            bars(g, [[x - .02, -.045, WATER - .2, x + .02, -.02, WATER + .72 * math.sqrt(max(.05, 1 - (x / 1.05) ** 2)) + .05] for x in np.linspace(-.75, .75, 5)], P('iron')); g.boxes([[-2.05, -.10, H0 - .02, 2.05, .40, H0 + .13]], A, 'yYzZxX'); railing(g, [(-2.0, .10, H0 + .13), (2.0, .10, H0 + .13)], .86, 'stone', 1.33)
+            bars(g, [[x - .02, -.045, WATER - .2, x + .02, -.02, WATER + .72 * math.sqrt(max(.05, 1 - (x / 1.05) ** 2)) + .05] for x in np.linspace(-.75, .75, 5)], P('iron')); g.boxes([[-2.05, -.10, H0 - .02, 2.05, .40, H0 + .137]], A, 'yYzZxX'); railing(g, [(-2.0, .10, H0 + .13), (2.0, .10, H0 + .13)], .86, 'stone', 1.33)
     # 栏杆：桥口留空
     sb = C.near(PL.B0); sl = C.near((PL.SLAB[0] + PL.SLAB[1]) / 2); lamps = []
     def rl(d, a, b, lan=0):
@@ -292,8 +293,8 @@ def hill(g, L_):
     # 主石阶西侧（半山一侧）与西石阶两侧
     rwall(g, [bs(11.2, -2.35), bs(5.6, -2.35), bs(5.3, -2.35)], [H1 - .1, H0, H0], H1, 'stone', ivy=.2, pil=99, weep=False)
     for x, up in ((a, 1), (b, 0)):
-        P_ = [(x, -8.8), (x, -3.2), (x, y1(x))] ; zv = [H1 - .1, H0, H0]; rwall(g, P_[::-1] if up else P_, zv[::-1] if up else zv, H1, 'stone', ivy=0, pil=99, weep=False)
-        P_ = [(x, -17.2), (x, yt(x))]; rwall(g, P_[::-1] if up else P_, H2 - .5, H2, 'wood', ivy=0, pil=99, weep=False)
+        P_ = [(x, -8.8), (x, -3.2), (x, y1(x))] ; zv = [H1 - .1, H0, H0]; rwall(g, P_ if up else P_[::-1], zv if up else zv[::-1], H1, 'stone', ivy=0, pil=99, weep=False)
+        P_ = [(x, -17.2), (x, yt(x))]; rwall(g, P_ if up else P_[::-1], H2 - .5, H2, 'wood', ivy=0, pil=99, weep=False)
     # 街区外缘：南面临海、西面临郊
     rwall(g, [(-72.6, -72.6), (-24.4, -72.6), (ex(-72.6), -72.6)], H0, H2, 'solid', ivy=.3, seg=6); rwall(g, [(-72.6, -17.0), (-72.6, -72.6)], H0, H2, 'solid', ivy=.3, seg=6); rwall(g, [(-72.6, -3.0), (-72.6, -17.0)], H0, H1, 'solid', ivy=.3, seg=6)
     stair(g, 'grand1', rk='iron'); stair(g, 'grand2'); stair(g, 'west1'); stair(g, 'west2', cheek=(2, 2)); stair(g, 'east', rails=(1, 0), cheek=(1, 0))
@@ -303,7 +304,7 @@ def hill(g, L_):
 def border(g):
     """西北段外墙：封住西边界。"""
     P_ = [(-72.6, 72.3), (-72.6, 3.6)]; r = g.rng
-    with g.at(m=frame((-72.6, 37.95), (0, -1), H0)): a = 34.35; wall(g, -a, a, 0, 2.6, W('brick'), rows=False); wall_b = [(a, .2, 0), (-a, .2, 0), (-a, .2, 2.6), (a, .2, 2.6)]; g.quad(*wall_b, W('gbrick'), ao=.9); g.sweep([(.08, 0), (.08, .12), (-.28, .12), (-.28, 0)], [(-a, 0, 2.58), (a, 0, 2.58)], W('ashlar')); g.boxes([[x - .22, -.10, 0, x + .22, 0, 2.6] for x in np.linspace(-a + .3, a - .3, 13)], W('ashlar'), 'yxX'); g.cbox(-a, 0, 0, a, .2, 4.0)
+    with g.at(m=frame((-72.6, 37.95), (0, -1), H0)): a = 34.35; wall(g, -a, a, 0, 2.6, W('brick'), rows=False); wall_b = [(a, .2, 0), (-a, .2, 0), (-a, .2, 2.6), (a, .2, 2.6)]; g.quad(*wall_b, W('gbrick'), ao=.9); g.sweep([(.08, 0), (.08, .12), (-.28, .12), (-.28, 0)], [(-a, 0, 2.58), (a, 0, 2.58)], W('ashlar'), cap=True, prof_closed=True); g.boxes([[x - .22, -.10, 0, x + .22, 0, 2.6] for x in np.linspace(-a + .3, a - .3, 13)], W('ashlar'), 'yxX'); g.cbox(-a, 0, 0, a, .2, 4.0)
 
 
 def build(g, L_, U, foots=()):

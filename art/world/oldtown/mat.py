@@ -6,16 +6,16 @@ import numpy as np
 from geo import Strip, Pal, Rect, Surf
 
 MATS = {
-    'M_OT_Ground': dict(kind='ground', color='#FFFFFF', shade='#A9A0CC', tex='ground.png', night=0),
-    'M_OT_Wall':   dict(kind='opaque', color='#FFFFFF', shade='#B4A8D0', tex='wall.png', night=0),
-    'M_OT_Wood':   dict(kind='opaque', color='#FFFFFF', shade='#A294C0', tex='wood.png', night=0),
-    'M_OT_Roof':   dict(kind='opaque', color='#FFFFFF', shade='#9C98C8', tex='roof.png', night=0),
-    'M_OT_Paint':  dict(kind='opaque', color='#FFFFFF', shade='#AEA2CC', tex='paint.png', night=0),
-    'M_OT_Print':  dict(kind='opaque', color='#FFFFFF', shade='#B4AAD0', tex='print.png', night=0),
-    'M_OT_Sign':   dict(kind='sign', color='#FFFFFF', shade='#BDB2D6', tex='sign.png', night=1.0),
-    'M_OT_Window': dict(kind='window', color='#FFFFFF', shade='#A6A8D2', tex='window.png', night=1.2),
+    'M_OT_Ground': dict(kind='ground', color='#FFFFFF', shade='#BDB3E2', tex='ground.png', night=0),
+    'M_OT_Wall':   dict(kind='opaque', color='#FFFFFF', shade='#C8BEF0', tex='wall.png', night=0),
+    'M_OT_Wood':   dict(kind='opaque', color='#FFFFFF', shade='#BBADE0', tex='wood.png', night=0),
+    'M_OT_Roof':   dict(kind='opaque', color='#FFFFFF', shade='#B2ADDF', tex='roof.png', night=0),
+    'M_OT_Paint':  dict(kind='opaque', color='#FFFFFF', shade='#C2B6E2', tex='paint.png', night=0),
+    'M_OT_Print':  dict(kind='opaque', color='#FFFFFF', shade='#C6BCE4', tex='print.png', night=0),
+    'M_OT_Sign':   dict(kind='sign', color='#FFFFFF', shade='#CCC2E8', tex='sign.png', night=1.0),
+    'M_OT_Window': dict(kind='window', color='#FFFFFF', shade='#B4B6E0', tex='window.png', night=1.2),
     'M_OT_Lamp':   dict(kind='lamp', color='#FFFFFF', shade='#E4CFCB', tex='lamp.png', night=1.8),
-    'M_OT_Leaf':   dict(kind='cutout', color='#FFFFFF', shade='#8FA6B8', tex='leaf.png', night=0),
+    'M_OT_Leaf':   dict(kind='cutout', color='#FFFFFF', shade='#9FB6CC', tex='leaf.png', night=0),
     'M_OT_Water':  dict(kind='water', color='#FFFFFF', shade='#8FA6D2', tex='water.png', night=0),
     'M_OT_Glass':  dict(kind='glass', color='#FFFFFF', shade='#B8C0E0', tex='glass.png', night=0, alpha=.34),
 }
@@ -46,7 +46,11 @@ def build(tex_dir, cache):
         for n, r, u in e.map(_job, [(k, str(tex_dir)) for k in ('ground', 'wood', 'wall', 'sign', 'print', 'leaf', 'water', 'roof', 'lamp', 'window', 'paint', 'glass')]):
             UV[n] = r
             for k, v in u.items(): used[k] = ''.join(sorted(set(used.get(k, '')) | set(v)))
-    Path(cache).write_text(json.dumps(dict(uv=UV, used=used), ensure_ascii=False)); return used
+    Path(cache).write_text(json.dumps(dict(uv=UV, used=used), ensure_ascii=False)); c = Path(__file__).parent / 'fonts/chars.json'
+    if c.exists() and not os.environ.get('OLDTOWN_FULL_FONTS'):
+        have = json.loads(c.read_text()); miss = {k: ''.join(sorted(set(v) - set(have.get(k, '')))) for k, v in used.items()}; miss = {k: v for k, v in miss.items() if v}
+        if miss: raise SystemExit(f'fonts/ 里的子集缺字 {miss}：先装 fonttools、brotli 和原字体，跑一次 python fonts/subset.py')
+    return used
 
 
 def load(cache): UV.update(json.loads(Path(cache).read_text())['uv'])

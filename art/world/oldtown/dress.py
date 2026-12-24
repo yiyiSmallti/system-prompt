@@ -75,12 +75,12 @@ def light_pair(L_, a, b):
     a, b = np.asarray(a, float), np.asarray(b, float); m = (a + b) / 2; d = (b - a)[:2]; L = np.linalg.norm(d); y = yaw_of(d / L) + 90; [L_.prop(None, 'string_lights', m, yaw=y + k, scale=round(L / 8, 3)) for k in (0, 180)]
 
 
-def across(g, L_, I, c, t, kind, skew, i):
+def across(g, L_, I, c, t, kind, skew, i, lim=7.2):
     """横在街上的一道。"""
     n = np.array([-t[1], t[0]]); A = []
     for s in (1, -1):
         p = c + t * skew * s; r, w = hitwall(I, p, n * s)
-        if w is None or r > 7.2: return False
+        if w is None or r > lim: return False
         A.append((p + n * s * r, r, w))
     z = H0 + 4.75 + .12 * (i % 3); a, b = (np.array([*q[0], z]) for q in A); L = np.linalg.norm(b - a); u = (b - a) / L; [hook(g, q[0].tolist() + [z], -n * s) for q, s in zip(A, (1, -1))]
     if kind == 'S': m = (a + b) / 2 - [0, 0, .30]; cable(g, a, m, .05, 4); cable(g, m, b, .05, 4); light_pair(L_, a - [0, 0, .32], b - [0, 0, .32]); return True
@@ -101,21 +101,21 @@ RADIAL = [('wall', 8, 'L'), ('wall', 58, 'L'), ('wall', 98, 'B'), ('wall', 134, 
 def lantern_pole(g, L_, p, d, i):
     """广场边上的竹灯杆：石座、竹竿、横担上挂两只大灯笼。"""
     with g.at(p[0], p[1], H0, rz=math.atan2(d[0], -d[1])):
-        g.prism([(.30 * math.cos(t), .30 * math.sin(t)) for t in np.arange(6) * TAU / 6], 0, .34, W('ashlar')); g.lathe([(.10, .30), (.13, .36), (.075, .46)], 7, P('stone2'), True); g.cyl(0, 0, .34, .065, 5.4, 7, P('straw'), r2=.045); g.lathe([(.075, 2.0), (.085, 2.05), (.07, 2.10)], 7, P('tan'), True); g.lathe([(.07, 3.7), (.08, 3.75), (.065, 3.80)], 7, P('tan'), True)
+        g.prism([(.30 * math.cos(t), .30 * math.sin(t)) for t in np.arange(6) * TAU / 6], 0, .34, W('ashlar'), top=W('ashlar')); g.lathe([(.10, .30), (.13, .36), (.075, .46)], 7, P('stone2'), True); g.cyl(0, 0, .34, .065, 5.4, 7, P('straw'), r2=.045); g.lathe([(.075, 2.0), (.085, 2.05), (.07, 2.10)], 7, P('tan'), True); g.lathe([(.07, 3.7), (.08, 3.75), (.065, 3.80)], 7, P('tan'), True)
         g.tube([(-.72, 0, 4.72), (.72, 0, 4.72)], .035, 5, P('straw'), cap=True); g.tube([(-.62, 0, 4.72), (0, 0, 5.2), (.62, 0, 4.72)], .010, 3, P('rust')); [lantern(g, s * .56, 0, 4.66, .21, .52, ('ln_market', 'ln_fu', 'ln_plain')[(i + (s > 0)) % 3], 10, tassel=True) for s in (-1, 1)]
         g.cbox(-.28, -.28, 0, .28, .28, 3); g.quad((-.14, -.075, 1.25), (.14, -.075, 1.25), (.14, -.075, 1.55), (-.14, -.075, 1.55), I('fu')) if i % 2 else None; L_.lamp(g, (0, 0, 4.0), '#FFA45C', 6.5, 'lantern')
 
 
 def strings(g, L_, I, top):
     """横街的灯串，和从灯亭屋檐撒出去的八方灯。"""
-    M = PL.MAIN; k = 0; seq = 'LSLBLSLB'
+    M = PL.MAIN; k = 0; seq = 'LSLSLBLSLLSL'
     for s in list(np.arange(8.0, 55, 6.4)) + list(np.arange(92.0, 137, 6.4)):
         c, t = M.at(s)
-        for ds in (0, .9, -.9, 1.8, -1.8):
+        for sk, ds in [(sk, ds) for sk in (.55, -.55, 1.5, -1.5, 2.4, -2.4) for ds in (0, .9, -.9, 1.8, -1.8, 2.6, -2.6)]:      # 正对着没有墙就斜着找
             c, t = M.at(s + ds)
-            if across(g, L_, I, c, t, seq[k % 8], .55 * (-1) ** k, k): k += 1; break
+            if across(g, L_, I, c, t, seq[k % 12], sk * (-1) ** k, k, 8.4): k += 1; break
     for n, S in (('west', (30, 42)), ('south', (14, 30)), ('lamp', (9, 16)), ('nw', (12, 26)), ('bath', (14, 34)), ('inner', (30, 52, 70))):
-        for j, s in enumerate(S): c, t = PL.LANES[n].at(s); across(g, L_, I, c, t, 'LBS'[j % 3], .3, j + 1)
+        for j, s in enumerate(S): any(across(g, L_, I, *PL.LANES[n].at(s + ds), 'LBS'[j % 3], sk, j + 1) for sk in (.3, -.3, 1.2, -1.2) for ds in (0, 1., -1., 2., -2.))
     C0 = np.array(top[:2]); done = 0
     for i, (kind, a, lit) in enumerate(RADIAL):
         if kind == 'pole': e = np.array(a, float); r = np.linalg.norm(e - C0); d = (e - C0) / r; z = 5.35; lantern_pole(g, L_, e, d, i)
@@ -195,10 +195,17 @@ def furniture(g, L_, I, G):
     def bank(ds, back):
         c, t = PL.CANAL.at(sb + ds); n = np.array([-t[1], t[0]]); return (*(c + n * (1.9 + back)), H0, yaw_of(-n))
     for ds in (16.4, 19.6, -14.2): put_free(L_, G, 'bench_wood', [bank(ds + e, .75) for e in (0, .6, -.6, 1.2, -1.2)], log)
-    for ds in (2.9, 14.9, 22.5, -2.9, -12.4, -20): put_free(L_, G, 'lamp_retro', [bank(ds + e, .35) for e in (0, .4, -.4, .8, -.8)], log)
+    for ds in (4.5, 14.9, 22.5, -4.7, -12.4, -20): put_free(L_, G, 'lamp_retro', [bank(ds + e, .35) for e in (0, .4, -.4, .8, -.8)], log)
     # —— 巷子里的灯
     for n, S in dict(west=(8, 22, 38), south=(8, 22, 36), bankN=(20, 33), bankE=(12, 26, 40), nw=(34, 52, 70, 88), bath=(24, 42), inner=(12, 38, 62), hillW=(8, 22, 38), hillS=(14, 32), half=(20, 40, 54)).items():
         for j, s in enumerate(S): put_free(L_, G, 'lamp_retro', [lane_pt(n, s + e, sg, .28) for e in (0, .5, -.5, 1., -1., 1.6, -1.6, 2.2, -2.2) for sg in ((1, -1) if j % 2 else (-1, 1))], log)
+    # —— 南小场和石板桥东头：灯杆、矮灯
+    for i, P_ in enumerate((((7.2, -35.4), (7.8, -34.6), (6.4, -36.4), (8.6, -35.8)), ((26.0, -19.8), (25.4, -20.8), (26.8, -18.6), (19.0, -16.4)))):
+        for p in P_:
+            f = np.array(p) + .42 * np.array([(-1, -1), (1, -1), (1, 1), (-1, 1)])
+            if G.hit(f, H0) == 0: lantern_pole(g, L_, np.array(p, float), np.array([math.cos(.6 + 2 * i), math.sin(.6 + 2 * i)]), i); G.poly(f, H0); break
+        else: log.append(f'灯杆{i}')
+    for P_ in ([(-1.9, -31.6), (-2.4, -30.4), (-1.6, -33.0)], [(9.6, -38.4), (8.6, -39.0), (10.4, -37.4)], [(12.6, -34.4), (12.2, -33.4), (12.9, -35.4)]): put_free(L_, G, 'lamp_retro', [(*p, H0, 45) for p in P_], log)
     # —— 广场与街口
     for id, P_ in (('notice_board', [(20.9, 5.0, H0, 262), (20.6, 3.6, H0, 262), (19.9, -5.6, H0, 318)]), ('phone_booth', [(49.4, -9.9, H0, 8), (49.8, -10.4, H0, 8), (48.9, -10.6, H0, 8), (34.7, -12.8, H0, 6)]), ('cafe_set', [(17.0, -10.6, H0, 20), (17.2, -11.2, H0, 20)]), ('parasol_set', [(12.6, -4.9, H0, 0), (13.2, -5.4, H0, 0)]), ('parasol_set', [(-3.6, 11.6, H0, 0), (-4.4, 11.0, H0, 0), (-4.0, 12.6, H0, 0)]), ('cafe_set', [(-6.0, 13.6, H0, 40), (-5.4, 14.2, H0, 40)]),
                    ('bike_rack', [(66.6, 4.0, H0, 180), (62.0, 4.2, H0, 180), (57.5, 4.0, H0, 190)]), ('gacha', [(17.6, 15.9, H0, 216), (13.2, 19.2, H0, 216)]), ('road_mirror', [(17.5, 11.9, H0, 230), (18.6, 12.4, H0, 230), (19.6, 12.6, H0, 230)]), ('cone', [(-70.2, 1.5, H0, 90)]), ('cone', [(-70.2, -1.5, H0, 90)]), ('cone', [(1.3, -70.4, H0, 0)]), ('cone', [(-1.3, -70.4, H0, 0)]), ('bins', [(1.6, 18.6, H0, 300), (2.4, 19.4, H0, 300)]), ('boxes', [(5.2, -33.6, H0, 40), (4.4, -34.6, H0, 40)])): put_free(L_, G, id, P_, log)
@@ -215,7 +222,7 @@ def furniture(g, L_, I, G):
 
 def trees(L_, I, G):
     """樱花镇住几个角，院子里的树从屋顶后面冒出来。"""
-    log = []; n0 = len(L_.props); A = [('sakura_b', [(*bs(9.6, 14.6), H2, 30), (*bs(10.2, 14.0), H2, 30)], 1.), ('sakura_a', [(*bs(11.0, 5.0), H2, 120), (*bs(11.6, 5.6), H2, 120)], .95), ('sakura_c', [(-9.2, 13.6, H0, 0), (-8.6, 13.0, H0, 0), (-8.0, 14.4, H0, 0)], .9), ('sakura_a', [(14.8, -13.4, H0, 60), (15.4, -12.8, H0, 60), (13.8, -13.8, H0, 60)], .9), ('ginkgo', [(2.2, -34.6, H0, 0), (7.0, -33.8, H0, 0), (5.8, -36.0, H0, 0)], 1.), ('sakura_c', [(*bs(24.4, -7.4), H2, 0), (*bs(25.4, -7.8), H2, 0)], 1.), ('sakura_young', [(47.6, -2.6, H0, 0), (48.4, -2.2, H0, 0)], .9), ('sakura_b', [(-46.0, 6.6, H0, 0), (-45.0, 7.4, H0, 0), (-48.0, 7.6, H0, 0)], .95), ('pine', [(-59.6, -21.6, H2, 0), (-57.4, -21.2, H2, 0)], .9), ('sakura_a', [(-22.0, -66.6, H2, 0), (-24.4, -67.4, H2, 0)], 1.)]
+    log = []; n0 = len(L_.props); A = [('sakura_b', [(*bs(9.6, 14.6), H2, 30), (*bs(10.2, 14.0), H2, 30)], 1.), ('sakura_a', [(*bs(11.0, 5.0), H2, 120), (*bs(11.6, 5.6), H2, 120)], .95), ('sakura_c', [(-9.2, 13.6, H0, 0), (-8.6, 13.0, H0, 0), (-8.0, 14.4, H0, 0)], .9), ('ginkgo', [(2.2, -34.6, H0, 0), (7.0, -33.8, H0, 0), (5.8, -36.0, H0, 0)], 1.), ('sakura_c', [(*bs(24.4, -7.4), H2, 0), (*bs(25.4, -7.8), H2, 0)], 1.), ('sakura_young', [(47.6, -2.6, H0, 0), (48.4, -2.2, H0, 0)], .9), ('sakura_b', [(-46.0, 6.6, H0, 0), (-45.0, 7.4, H0, 0), (-48.0, 7.6, H0, 0)], .95), ('pine', [(-59.6, -21.6, H2, 0), (-57.4, -21.2, H2, 0)], .9), ('sakura_a', [(-22.0, -66.6, H2, 0), (-24.4, -67.4, H2, 0)], 1.)]
     [put_free(L_, G, k, P_, log, scale=s) for k, P_, s in A]
     from scipy import ndimage as nd
     fl = np.kron(nd.binary_dilation(I['flood'], iterations=5), np.ones((2, 2), bool)); D = G.dist(H0); D = np.where(fl, 0, D); r = np.random.default_rng(17); sp = ['tree_green_a', 'sakura_b', 'ginkgo', 'tree_green_b', 'pine', 'sakura_a', 'tree_green_a', 'bamboo', 'tree_green_b', 'sakura_c']; got = []; ys, xs = np.nonzero(D > 1.5); o = np.argsort(-(D[ys, xs] + r.random(len(ys)) * .8))
@@ -254,6 +261,55 @@ def decals(g):
         for s in S:
             L = PL.MAIN if n == 'main' else PL.LANES[n]; c, t = L.at(s); a = math.atan2(t[1], t[0]) + .2; r = .34
             with g.at(*c, H0 + .012, rz=a): g.quad((-r, -r, 0), (r, -r, 0), (r, r, 0), (-r, r, 0), I('manhole'))
+
+
+def well(g, L_, G, c, yaw):
+    """老井：石井圈、小瓦顶、辘轳，旁边是洗衣盆、晾衣绳和长凳。"""
+    ring = lambda r, n=8: [(r * math.cos(t), r * math.sin(t)) for t in np.arange(n) * TAU / n + TAU / (2 * n)]
+    with g.yaw(*c, H0, yaw), g.tagged('well'):
+        A, wd = W('ashlar'), D('beam_w'); g.prism(ring(1.5), -.02, .08, A, top=P('stone1')); g.lathe([(.76, .08), (.74, .64)], 12, W('rubble'), False); g.lathe([(.82, .62), (.82, .78), (.48, .78), (.48, .16)], 12, A, False); g.disc(0, 0, .34, .48, 12, P('navy'), ao=.75)
+        for x in (-.94, .94): g.bx(x - .06, -.06, .08, x + .06, .06, 2.1, wd, bev=.012, skip='zZ'); g.boxes([[x - .045, -.60, 2.02, x + .045, .60, 2.11]], wd, 'xXyYz')
+        gable(g, -1.12, 1.12, -.60, .60, 2.12, 32, ov=.16, os_=.10, col='grey', wood=wd, q=1, vent=False); g.tube([(-1.0, 0, 1.70), (1.0, 0, 1.70)], .055, 8, D('beam_l'), cap=True); g.tube([(1.0, 0, 1.70), (1.14, 0, 1.70), (1.14, 0, 1.46), (1.27, 0, 1.46)], .018, 5, P('iron'))
+        g.tube([(.04, 0, 1.70), (.04, 0, 1.12)], .012, 4, P('straw')); bucket(g, .04, 0, .86, .14, .22, 'wood2', 'sky'); [g.lathe([(.062, 0), (.075, .02), (.075, .07), (.062, .09)], 8, P('straw'), True, 0, 0, 0) for _ in ()]
+        lantern(g, 0, -.62, 1.98, .15, .36, 'ln_plain', 9, tassel=True); L_.lamp(g, (0, -1.0, 1.75), '#FFBE78', 7., 'lantern')
+        tub(g, -1.42, -1.35, 0, .42, .24, fill=P('sky')); bucket(g, -.80, -1.52, 0, .15, .28, 'steel', 'sky'); stool(g, -1.95, -.90, 0, .26, .17, 'wood2', 'wood2')
+        with g.at(-1.36, -1.28, .10, rx=-.45): g.boxes([[-.15, -.012, 0, .15, .012, .52]], D('beam_l'), 'xXyYZ'); g.boxes([[-.12, -.022, .08 + .05 * k, .12, -.012, .10 + .05 * k] for k in range(7)], D('beam_l'), 'yZ')
+        for x in (-1.75, 1.75): g.cyl(x, 1.62, 0, .04, 2.05, 6, wd); g.cbox(x - .08, 1.54, 0, x + .08, 1.70, 2)
+        laundry(g, -1.70, 1.70, 1.62, 1.96, dens=.85); bench(g, 1.72, -1.30, 0, 1.3, .34, .43, rz=.55); [pot(g, x, y, 0, r, k, q=2) for x, y, r, k in ((1.35, .85, .19, 'azalea'), (1.72, .55, .14, 'flowers'), (-1.55, .70, .17, 'bush2'))]
+        g.cprism(ring(.82), 0, .8); g.cprism([(-1.42 + x, -1.35 + y) for x, y in ring(.44)], 0, .3)
+        with g.at(1.72, -1.30, 0, rz=.55): g.cbox(-.65, -.17, 0, .65, .17, .43); L_.stand(g, (-.25, 0, .43), 0, 'sit', 'elder')
+        L_.spot(g, 'old_well', 'look', '老井', (.35, -1.95, 0), math.pi); L_.stand(g, (-1.42, -2.10, 0), math.pi, 'work', 'elder')
+    G.disc(c, 2.35, H0)
+
+
+def ringtree(g, L_, G, c):
+    """石板桥东头的大樱花树，树下一圈木凳。"""
+    with g.at(*c, H0), g.tagged('ringtree'):
+        n = 12; ang = np.arange(n) * TAU / n + TAU / (2 * n); S = D('plank')
+        for r0, r1 in ((.66, .83), (.86, 1.03), (1.06, 1.23)): g.lathe([(r1, .385), (r1, .43), (r0, .43), (r0, .385)], n, S, False, a0=ang[0])
+        for t in ang[::2]:
+            with g.at(rz=t): g.boxes([[.70, -.035, 0, .76, .035, .385], [1.12, -.035, 0, 1.18, .035, .385], [.76, -.03, .32, 1.12, .03, .385]], D('beam_d'), 'yYz')
+        g.lathe([(.60, 0), (.60, .10), (.50, .12), (.46, .05)], n, W('ashlar'), False, a0=ang[0]); g.cprism([(1.23 * math.cos(t), 1.23 * math.sin(t)) for t in ang], 0, .43)
+        for t, w in ((3.6, 'student'), (4.15, 'student'), (1.9, 'elder')): L_.stand(g, (.98 * math.cos(t), .98 * math.sin(t), .43), t + math.pi / 2, 'sit', w)
+        L_.spot(g, 'sakura_ring', 'sit', '樱花树下的圈凳', (.98 * math.cos(2.9), .98 * math.sin(2.9), .43), 2.9 + math.pi / 2)
+    L_.prop(None, 'sakura_a', (*c, H0), yaw=60., scale=1.05); G.disc(c, 1.7, H0)
+
+
+def petals(g, L_, G):
+    """樱花树下落了一地，靠水的漂在水道上。"""
+    r = np.random.default_rng(23); S = F('petals'); u0, v0, u1, v1 = S.r; C = PL.CANAL; n = 0
+    def patch(q, z, w):
+        with g.at(*q, z, rz=r.random() * TAU): g.add([(-w, -w, 0), (w, -w, 0), (w, w, 0), (-w, w, 0)], [[0, 1, 2, 3]], [[(u0, v0), (u1, v0), (u1, v1), (u0, v1)]], S.mat)
+    for p in L_.props:
+        if p['id'][:6] != 'sakura': continue
+        c = p['p']; R = (3.1 if p['id'] != 'sakura_young' else 1.7) * p['scale']
+        for k in range(8):
+            a, w = 2.4 * k + .8 * r.random(), .55 + .3 * r.random(); q = c[:2] + R * (.42 + .75 * r.random()) * np.array([math.cos(a), math.sin(a)]); f = q + np.array([(-w, -w), (w, -w), (w, w), (-w, w)])
+            if abs(q).max() < 72 and G.hit(f, min((H0, H1, H2), key=lambda t: abs(t - c[2]))) == 0: patch(q, c[2] + .006 + .002 * (n % 7), w); n += 1
+        s, d = (float(v[0]) for v in C.project(c[None, :2]))
+        if abs(d) < 6.5 and c[2] < 1:
+            for e in (-4.2, -1.9, -.2, 1.6, 3.9, 6.8): m, t = C.at(min(max(s + e + r.random(), 1), C.len - 1)); patch(m + np.array([-t[1], t[0]]) * r.uniform(-.75, .75), PL.WATER + .012 + .0025 * (n % 9), .55 + .15 * r.random()); n += 1
+    return n
 
 
 def people(L_):
@@ -299,5 +355,7 @@ def build(g, L_, I):
     G.disc(bs(12.6, 10.0), 1.35, H2); G.disc(bs(6.35, 8.5), .8, H2); G.disc(bs(6.4, 11.9), .5, H2)
     for p in ((17.8, -3.0), (69.4, 0), (0, 69.4)): G.disc(p, .8, H0)
     with g.tagged('dress'):
-        rep['strings'] = strings(g, L_, I, I['top']); rep['poles'] = poles(g, L_, I, G); rep['furniture'] = furniture(g, L_, I, G); rep['trees'] = trees(L_, I, G); decals(g)
+        well(g, L_, G, (-29.4, 40.4), 330); ringtree(g, L_, G, (22.8, -17.6))
+        with g.yaw(*bs(4.55, -3.05), H0, yaw_of(-AA)): board(g, 0, 0, 1.02, 1.0, 'rd_god', D('beam_d'), legs=1.02); g.cbox(-.5, -.05, 0, .5, .05, 1.4)
+        rep['strings'] = strings(g, L_, I, I['top']); rep['poles'] = poles(g, L_, I, G); rep['furniture'] = furniture(g, L_, I, G); rep['trees'] = trees(L_, I, G); decals(g); rep['petals'] = petals(g, L_, G)
     rep['mouths'] = mouths(L_); people(L_); rep['lamps'] = merge_lamps(L_); I['grid'] = G; rep['props'] = dict(collections.Counter(p['id'] for p in L_.props)); return rep
