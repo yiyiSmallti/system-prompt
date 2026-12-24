@@ -316,7 +316,7 @@ def trim_png(rng):
         cv.rrect(xx + 2, a + 3, xx + w - 2, b - 3, 5, c); cv.rrect(xx + 4, a + 4, xx + w - 4, a + 13, 3, lite(c, 0.35)); cv.rect(xx + 5, b - 12, xx + w - 5, b - 4, dark(c, 0.14)); xx += w
     a, b = Y('bark'); bk = h('#6B4A38'); cv.rect(0, a, W, b, bk)
     for i in range(9):
-        y0 = a + 8 + i * 16; ph = rng.uniform(0, 6.28); k = rng.choice([1, 2, 3])
+        y0 = a + 16 + i * 14; ph = rng.uniform(0, 6.28); k = rng.choice([1, 2, 3])
         for off, c, w in ((0, dark(bk, 0.38), 6), (-4, lite(bk, 0.20), 3)):
             cv.line([(W * t / 60, min(b - 2, max(a + 2, y0 + off + 6 * math.sin(ph + 2 * math.pi * k * t / 60) + 2.5 * math.sin(ph * 2 + 2 * math.pi * 5 * t / 60)))) for t in range(61)], w, c)
     grain(cv, a, b, bk, rng, 34, 4, 0.16)
@@ -596,7 +596,7 @@ def glow_png(rng):
         for k in range(5): cv.rect(x0 + 10, y0 + 36 + k * 26, x0 + 118, y0 + 37.4 + k * 26, h('#EBCB98'))
         for k, s in enumerate(t):
             cv.text(x0 + 64, y0 + 26 + k * 40, s, min(25, 108 / max(1, len(s))), h('#8A4B2D'))
-            if k < 2 and (k == 0 or i % 2): w = min(25, 108 / len(s)) * len(s) / 2; cv.line([(x0 + 64 - w, y0 + 29 + k * 40), (x0 + 64, y0 + 24 + k * 40), (x0 + 64 + w, y0 + 28 + k * 40)], 3, h('#C4622D'))
+            if (k == 2 if i == 6 else k < 2 and (k == 0 or i % 2)): w = min(25, 108 / len(s)) * len(s) / 2; cv.line([(x0 + 64 - w, y0 + 29 + k * 40), (x0 + 64, y0 + 24 + k * 40), (x0 + 64 + w, y0 + 28 + k * 40)], 3, h('#C4622D'))
         reg(f'note{i}', x0, y0, x0 + 128, y0 + 160)
     x0, y0 = 512, 0                                                   # 绿玻璃灯罩（纵向：上缘→下缘）
     cv.vgrad(x0, y0, x0 + 128, y0 + 128, h('#2F8A63'), h('#7FE0A6')); cv.rect(x0, y0 + 26, x0 + 128, y0 + 36, h('#A8F0C4')); cv.rect(x0, y0 + 114, x0 + 128, y0 + 128, h('#E9FFD8')); reg('green', x0, y0, x0 + 128, y0 + 128)

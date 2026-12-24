@@ -122,7 +122,8 @@ def NAVY(g): v0, v1, _ = g.st['cover']; return ((2 * 128 + 20) / 2048, v0 + .72 
 def star(g, p, n, r, rng):
     """四角星：两片细长的发光菱形交叉。"""
     up = np.array([0, 0, 1.0]) if abs(n[2]) < .9 else np.array([1.0, 0, 0]); x = np.cross(up, n); x /= np.linalg.norm(x); y = np.cross(n, x); u = g.uvr('glow', 'bulb')
-    for a, b in ((x, y), (y, -x)): wq(g, [p - a * r, p - b * r * .2, p + a * r, p + b * r * .2], (u[0], u[1], u[2], u[3]), 'M_Glow', 1, np.repeat(n[None], 4, 0)[None], b=rng.random())
+    for a, b in ((x, y), (y, -x)):
+        p = p + n * .004; wq(g, [p - a * r, p - b * r * .2, p + a * r, p + b * r * .2], (u[0], u[1], u[2], u[3]), 'M_Glow', 1, np.repeat(n[None], 4, 0)[None], b=rng.random())
 
 # ==================================================================== 高处
 def moon_upper(g, F, LN, y0, y1, rng, ivy=True, dim=1.0):
@@ -148,8 +149,8 @@ def upper(w, F, y0, y1, style, rng, LN=7.0, fade=(.96, .5), cap=True):
         else: g.box(F, -LN / 2, LN / 2, y0, y1, 0, .55, 'wood', 'ft', (.8, 1), rng)
     elif style == 'cards': K.tall_cards(g, F, LN, y0, y1, rng, fade, tier=2.75, posts=3, pulls=.35)
     else: K.tall_rows(g, F, LN, y0, y1, rng, ('warm', 'warm', 'pale'), fade, posts=3)
-    for sg in (-1, 1): x = sg * LN / 2; q = [(x, y0, .5), (x, y0, 0), (x, y1, 0), (x, y1, .5)]; g.quad(F, *(q if sg > 0 else [q[1], q[0], q[3], q[2]]), g.suv('wood_d', .5, y1 - y0, rng), ao=.75 * fade[1] + .2)
-    if cap: g.quad(F, (-LN / 2, y1, .5), (LN / 2, y1, .5), (LN / 2, y1, 0), (-LN / 2, y1, 0), g.suv('wood_d', LN, .5, rng), ao=fade[1])
+    for sg in (-1, 1): x = sg * (LN / 2 - .006); q = [(x, y0, .5), (x, y0, 0), (x, y1, 0), (x, y1, .5)]; g.quad(F, *(q if sg > 0 else [q[1], q[0], q[3], q[2]]), g.suv('wood_d', .5, y1 - y0, rng), ao=.75 * fade[1] + .2)
+    if cap: g.quad(F, (-LN / 2, y1 - .005, .5), (LN / 2, y1 - .005, .5), (LN / 2, y1 - .005, 0), (-LN / 2, y1 - .005, 0), g.suv('wood_d', LN, .5, rng), ao=fade[1])
 
 # ==================================================================== 走廊
 def corridors(w):
@@ -212,7 +213,7 @@ def piers(w):
                 rng = R('pier', i, j, z0); zs = {zone(c) for c in cs.values()}; F = facing(x, y, z0, 180); w.pierat[(i, j, z0)] = seg
                 if z0 == 8:
                     dirs = [a for a, q in ((45, 'NE'), (135, 'SE'), (225, 'SW'), (315, 'NW')) if q in cs and not (j == 14 and cs[q] in L.COURT)]; rng.shuffle(dirs); straight = (seg.get('n') and seg.get('s') and not seg.get('e') and not seg.get('w')) or (seg.get('e') and seg.get('w') and not seg.get('n') and not seg.get('s'))
-                    if straight and (i + j) % 2 and (i, j) not in KEEP_TREE: K.bark_post(g, F, H, rng, 'rl' if seg.get('n') else 'fb')
+                    if straight and (i + j) % 2 and (i, j) not in KEEP_TREE: K.bark_post(g, F, H, rng, ''.join(q for q in ('rl' if seg.get('n') else 'fb') if not any(cs.get(c) in L.TREEC for c in {'r': ('NE', 'SE'), 'l': ('NW', 'SW'), 'f': ('SW', 'SE'), 'b': ('NW', 'NE')}[q])))
                     else: K.tree_pier(g, F, H, rng, dirs[:3 if len(dirs) > 2 else len(dirs)], collar=True); w.ccyl(x, y, .84, z0, z0 + H, 6, False)
                     continue
                 hide = {'f': 's', 'b': 'n', 'r': 'e', 'l': 'w'}; sides = ''.join(q for q, d in hide.items() if not seg.get(d)); k += 1; K.pier(g, F, H, 'cards' if zs == {2} else 'warm', rng, sides, plate=([{'f': 0, 'r': 1, 'b': 2, 'l': 3}[q] for q in sides[:2]], k) if rng.random() < .75 else None)
@@ -323,7 +324,7 @@ def dress(w):
         if cell[0] == 9 and 7 <= cell[1] <= 9 or cell in w.busy: continue
         rng = R('dress', cell); zn = zone(cell); faces = [d for d in 'NESW' if (cell, d) in w.wallface and (cell, d) not in w.niche and (cell, d) not in w.plain]
         if not faces: continue
-        main = cell in w.mainset; rng.shuffle(faces); d = faces[0]; F = w.frame(cell, d); sg = rng.choice((-1, 1)); z = L.floor_z(cell)
+        main = cell in w.mainset or cell in ((5, 1), (3, 4), (2, 13)); rng.shuffle(faces); d = faces[0]; F = w.frame(cell, d); sg = rng.choice((-1, 1)); z = L.floor_z(cell)
         if zn == 3: garden_edge(w, cell, faces, rng, main); continue
         if rng.random() < (.10 if len(faces) > 1 else .2): continue
         kinds = ['ladder', 'cart', 'desk', 'mums', 'stacks', 'ladder', 'stacks', 'stool'] + ([] if main else ['spill', 'arm', 'globe', 'spill']); k = kinds[(order * 5 + rng.randrange(3)) % len(kinds)]; order += 1; x = sg * rng.uniform(.9, 1.7)
@@ -412,7 +413,7 @@ def tall_wall(w, F, LN, y0, y1, rng, style='warm', fade=(.95, .45)): upper(w, F,
 
 def lobby(w):
     g = w.g; rng = R('lobby'); ao = lambda x, y: .5 + .5 * min(1, min(10.5 - abs(x), y, 14 - y) / 1.7); ground(g, -10.5, 10.5, 0, 14, 0, 'M_FloorWood', ao, 9, 6); medallion(g, 0, 7.2, .016, 3.4)
-    runner(g, (0, .9), (0, 3.95), .012); runner(g, (-3.55, 3.6), (-10.0, 3.6), .012); runner(g, (0, 10.6), (0, 13.3), .012)
+    runner(g, (0, .9), (0, 3.95), .012); runner(g, (-3.55, 3.6), (-10.0, 3.6), .006); runner(g, (0, 10.6), (0, 13.3), .012)
     # 南墙：大门、菊花大花窗
     for x in (-7.875, 7.875): F = facing(x, 0, 0, 0); K.wall_face(g, F, 5.25, H, 'warm', R('lob', x), top=False); tall_wall(w, F, 5.25, H, 19.5, R('lobu', x))
     F = facing(0, 0, 0, 0); g.quad(F, (-5.25, 0, .42), (5.25, 0, .42), (5.25, 19.5, .42), (-5.25, 19.5, .42), g.suv('wine', 10.5, 19.5, rng), ao=(.62, .62, .6, .6))
@@ -429,7 +430,7 @@ def lobby(w):
     for i in range(0, n, 2): P = [2 * math.pi * (i + k) / n for k in range(3)]; g.quad(C, (0, 0, 0), *[(r * math.cos(t), r * math.sin(t), 0) for t in P], ((mx, my), *[(mx + hx * math.cos(t), my + hy * math.sin(t)) for t in P]), 'M_Glow', 1, 0, .5)
     D = Frame(C.o, C.x, C.z, C.y * -1); g.lathe(D, [(r - .06, 0), (r - .02, .24), (r + .22, .36), (r + .46, .28), (r + .50, .0)][::-1], 32, 'brass', ao=(.8, 1)); 
     for i in range(12): a = 2 * math.pi * i / 12; g.tube([C.p(.62 * math.cos(a), .62 * math.sin(a), .06), C.p(r * math.cos(a), r * math.sin(a), .06)], .045, 4, 'brass')
-    g.lathe(D, [(.62, .10), (.50, .10), (.50, .0)][::-1] if False else [(.66, 0), (.66, .12), (.52, .12)], 16, 'brass'); g.sign(F.at(0, 6.35, .60), 4.0, 1.25, 'lib'); w.lamp((0, 1.6, 10.0), 14, '#FFD0A0'); w.lamp((0, 1.4, 3.6), 6)
+    g.lathe(D, [(.66, 0), (.66, .12), (.52, .12)], 16, 'brass'); g.sign(F.at(0, 6.35, .60), 4.0, 1.25, 'lib'); w.lamp((0, 1.6, 10.0), 14, '#FFD0A0'); w.lamp((0, 1.4, 3.6), 6)
     # 东西两侧、北墙
     for cell, d, ni in (((8, 1), 'W', 'board'), ((10, 0), 'E', None), ((10, 1), 'E', None), ((8, 1), 'N', 'clock'), ((10, 1), 'N', 'fire')):
         if ni: w.niche[(cell, d)] = ni
@@ -514,11 +515,11 @@ def stair_steps(w, x0, x1, y0, y1, z0, z1, n, rng, axis='y', carpet=None, strip=
             if cp: va, vb, vc = s / 6.4, (s + abs(dz)) / 6.4, (s + ln) / 6.4; f = lambda P, vv: [((u0 if (p[0] == a) == (dy > 0) else u1), v) for p, v in zip(P, vv)]; wq(g, R_, f(R_, (va, va, vb, vb)), 'M_Carpet', (.72, .72, .95, .95)); wq(g, T_, f(T_, (vb, vb, vc, vc) if dy > 0 else (vc, vc, vb, vb)), 'M_Carpet', 1.0)
             else: wq(g, R_, g.suv(riser, abs(b - a), dz, rng) if riser != 'panel' else g.suv('wood', abs(b - a), dz, rng), 'M_Trim', (.7, .7, .9, .9)); wq(g, T_, g.suv(strip, abs(b - a), abs(dy), rng), 'M_Trim', (1, 1, .82, .82) if dy > 0 else (.82, .82, 1, 1))
         s += ln
-        if carpet: g.box(facing((x0 + x1) / 2, ya + (.02 if dy > 0 else -.02), za, 180 if dy > 0 else 0), -1.28, 1.28, .02, .05, -.01, .02, 'brass', 'ft', 1, rng)
+        if carpet: g.box(facing((x0 + x1) / 2, ya + (.02 if dy > 0 else -.02), za, 180 if dy > 0 else 0), -1.28, 1.28, .02, .05, -.01, .032, 'brass', 'ftlr', 1, rng)
 
 def grand_stairs(w):
     g = w.g; rng = R('stairs'); x = 2.92
-    ground(g, -3.5, 3.5, 49, 51, 0, 'M_FloorWood', lambda a, b: .55 if abs(a) > 3 else 1, 3, 1); stair_steps(w, -x, x, 51.0, 58.5, 0, 4, 25, rng, carpet='warm'); stair_steps(w, -x, x, 61.5, 69.0, 4, 8, 25, rng, carpet='warm'); ground(g, -3.5, 3.5, 58.5, 61.5, 4, 'M_FloorWood', lambda a, b: .6 if abs(a) > 3 else 1, 3, 1); runner(g, (0, 58.5), (0, 61.5), 4.012, tassel=(0, 0)); ground(g, -3.5, 3.5, 69.0, 70.6, 8, 'M_FloorWood', None, 3, 1); runner(g, (0, 49.0), (0, 51.0), .02, tassel=(1, 0))
+    ground(g, -3.5, 3.5, 49, 51, 0, 'M_FloorWood', lambda a, b: .55 if abs(a) > 3 else 1, 3, 1); stair_steps(w, -x, x, 51.0, 58.5, 0, 4, 25, rng, carpet='warm'); stair_steps(w, -x, x, 61.5, 69.0, 4, 8, 25, rng, carpet='warm'); ground(g, -3.5, 3.5, 58.5, 61.5, 4, 'M_FloorWood', lambda a, b: .6 if abs(a) > 3 else 1, 3, 1); runner(g, (0, 58.5), (0, 61.5), 4.012, tassel=(0, 0)); ground(g, -3.5, 3.5, 69.0, 70.6, 7.994, 'M_FloorWood', None, 3, 1); runner(g, (0, 49.0), (0, 51.0), .02, tassel=(1, 0))
     for sg in (-1, 1):
         for r in (7, 8):                                                                     # 台阶两侧还是书架
             F = facing(sg * 3.5, L.cy(r), 0, 270 if sg > 0 else 90); K.wall_face(g, F, 5.9, H, 'warm', R('stw', sg, r), top=True, rich=.6)
@@ -543,4 +544,4 @@ def grand_stairs(w):
     w.cq([(-3, 51, 0), (3, 51, 0), (3, 58.5, 4), (-3, 58.5, 4)]); w.cq([(-3, 58.5, 4), (3, 58.5, 4), (3, 61.5, 4), (-3, 61.5, 4)]); w.cq([(-3, 61.5, 4), (3, 61.5, 4), (3, 69, 8), (-3, 69, 8)]); w.cq([(-3, 69, 8), (3, 69, 8), (3, 70.1, 8), (-3, 70.1, 8)]); w.lamp((0, 60, 7.0), 9)
     for r in (7, 8):                                                                          # 台阶上空两道拱
         A, B = (-3.5, 7.0 * r, 6.06), (3.5, 7.0 * r, 6.06); Q = K.cross_arch(g, A, B, .3, 2.3 if r == 7 else 4.4, rng, 'wood', n=8); K.hang_lantern(g, Q, 1.1, 1.15, rng); w.lamp(Q.p(0, -.9, 0), 8, kind='lantern')
-        for P in (A, B): g.cbox(facing(*P, 180), -.26, .26, 0, .55, -.26, .26, .03, 'wood', ao=(.8, 1), rng=rng, edge='brass')
+        for P in (A, B): g.cbox(facing(*P, 180), -.28, .28, 0, .57, -.28, .28, .03, 'wood', ao=(.8, 1), rng=rng, edge='brass')

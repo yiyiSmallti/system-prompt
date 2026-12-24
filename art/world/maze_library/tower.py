@@ -27,10 +27,10 @@ def zout(a):
     """筒外在这个方向上从多高开始看得见。"""
     a %= 360; return 5.6 if 112 <= a < 180 else 0.0 if 180 <= a < 292 else -8.0
 
-def skirt(g, pts, rng, h=.40, t=.09, flip=False, strip='wood'):
+def skirt(g, pts, rng, h=.40, t=.09, strip='wood', back=.08):
     """沿折线的踢脚：盖住坡面和墙的交线。pts 自左向右（从走道一侧看墙）。"""
     for p, q in zip(pts, pts[1:]):
-        p, q = np.asarray(p, float), np.asarray(q, float); d = q - p; n = np.array([d[1], -d[0], 0]); n /= np.linalg.norm(n); a, b = p + n * t, q + n * t; ln = float(np.hypot(d[0], d[1])); wq(g, [a - [0, 0, .06], b - [0, 0, .06], b + [0, 0, h], a + [0, 0, h]], g.suv(strip, ln, h, rng), 'M_Trim', (.62, .62, .96, .96)); wq(g, [a + [0, 0, h], b + [0, 0, h], q + [0, 0, h + .05] - n * .08, p + [0, 0, h + .05] - n * .08], g.suv('edge', ln, .12, rng), 'M_Trim', (1, 1, .85, .85))
+        p, q = np.asarray(p, float), np.asarray(q, float); d = q - p; n = np.array([d[1], -d[0], 0]); n /= np.linalg.norm(n); a, b = p + n * t, q + n * t; ln = float(np.hypot(d[0], d[1])); wq(g, [a - [0, 0, .06], b - [0, 0, .06], b + [0, 0, h], a + [0, 0, h]], g.suv(strip, ln, h, rng), 'M_Trim', (.62, .62, .96, .96)); wq(g, [a + [0, 0, h], b + [0, 0, h], q + [0, 0, h + .05] - n * back, p + [0, 0, h + .05] - n * back], g.suv('edge', ln, back + .04, rng), 'M_Trim', (1, 1, .85, .85))
 
 def drum(w):
     """卡片柜圆筒：内壁八层抽屉，西、南两侧上半开拱廊，外壁是蓝调书架。"""
@@ -42,11 +42,11 @@ def drum(w):
         if hi - zo > .5: K.tall_rows(g, G, LO, zo, hi, rng, ('cool', 'cool', 'warm'), (.96, .8), pitch=.5, posts=3, strip='blue', tier=4.4 if hi - zo > 7 else 6, crown=False)
         if kind == 'arc':                                                                  # 拱廊：从外面也望得见天球仪
             for Q, ln in ((F.at(0, 5.75, 0), LN), (G.at(0, 5.75, 0), LO)):
-                K.arch_frame(g, Q.at(0, .35, 0), 3.3, 5.55, -.22, .50, 'brass', 8, rng, t=.17); K.spandrel(g, Q.at(0, .35, 0), 3.3, 5.55, ln + .08, 6.65, .46, 'blue', rng, 8, .17); g.box(Q, -ln / 2, ln / 2, 0, .35, -.22, .62, 'wood_l', 'ft', (.8, 1), rng)
+                K.arch_frame(g, Q.at(0, .35, 0), 3.3, 5.55, -.20, .50, 'brass', 8, rng, t=.17); K.spandrel(g, Q.at(0, .35, 0), 3.3, 5.55, ln + .08, 6.65, .46, 'blue', rng, 8, .17); g.box(Q, -ln / 2, ln / 2, 0, .35, -.20, .62, 'wood_l', 'ft', (.8, 1), rng)
             if i % 3 == 1: K.pot_mums(g, F.at(rng.uniform(-.8, .8), 6.1, .1), rng, .9)
             elif i % 3 == 2: K.hang_lantern(g, F.at(0, 11.5, .0), 1.6, 1.0, rng); w.lamp(F.p(0, 10.1, .3), 7, COOL, 'lantern')
         if kind != 'N':                                                                    # 檐部
-            for Q, ln in ((F, LN), (G, LO)): s_ = ln + .16; g.quad(Q, (-s_ / 2, 12.75, .50), (s_ / 2, 12.75, .50), (s_ / 2, 13.4, .50), (-s_ / 2, 13.4, .50), g.suv('frieze', s_, .65, rng), ao=.95); g.quad(Q, (-s_ / 2, 13.4, .50), (s_ / 2, 13.4, .50), (s_ / 2, 13.85, .80), (-s_ / 2, 13.85, .80), g.suv('crown', s_, .5, rng), ao=(.8, .8, 1, 1)); g.quad(Q, (-s_ / 2, 13.85, .80), (s_ / 2, 13.85, .80), (s_ / 2, 14.0, .80), (-s_ / 2, 14.0, .80), g.suv('brass', s_, .15, rng)); g.quad(Q, (-s_ / 2, 14.0, .80), (s_ / 2, 14.0, .80), (s_ / 2, 14.0, -.22), (-s_ / 2, 14.0, -.22), g.suv('wood', s_, 1.0, rng), ao=.95)
+            for Q, ln in ((F, LN), (G, LO)): s_ = ln + .16; g.quad(Q, (-s_ / 2, 12.75, .50), (s_ / 2, 12.75, .50), (s_ / 2, 13.4, .50), (-s_ / 2, 13.4, .50), g.suv('frieze', s_, .65, rng), ao=.95); g.quad(Q, (-s_ / 2, 13.4, .50), (s_ / 2, 13.4, .50), (s_ / 2, 13.85, .80), (-s_ / 2, 13.85, .80), g.suv('crown', s_, .5, rng), ao=(.8, .8, 1, 1)); g.quad(Q, (-s_ / 2, 13.85, .80), (s_ / 2, 13.85, .80), (s_ / 2, 14.0, .80), (-s_ / 2, 14.0, .80), g.suv('brass', s_, .15, rng)); g.quad(Q, (-s_ / 2, 14.0, .80), (s_ / 2, 14.0, .80), (s_ / 2, 14.0, -.20), (-s_ / 2, 14.0, -.20), g.suv('wood', s_, 1.0, rng), ao=.95)
         # 每个折角一根通高的立柱
         zz = {'S': 0.0}.get(kind, ramp(a0) if a0 >= 465 else -8.0); g.lathe(facing(*P2(a0, 17.62), 0, 0), [(.24, zz), (.20, zz + .5), (.17, zz + .7), (.17, 12.6), (.26, 12.8)], 6, 'wood_l', ao=(.7, 1, 1), vert=True); g.lathe(facing(*P2(a0, 18.86), 0, 0), [(.26, max(zo, zout(a0))), (.17, max(zo, zout(a0)) + .8), (.17, 12.6), (.28, 12.8)], 6, 'blue', ao=(.7, 1, 1), vert=True)
         if i % 2 == 0 and kind != 'N': K.post_lantern(g, facing(*P2(a0, 18.2), 14.0, 0), rng, 1.7)
@@ -75,7 +75,7 @@ def ramps(w):
     for a0, a1, n in ((285, 435, 30), (465, 615, 30)):
         zf = ramp if a0 == 285 else (lambda a: L.DEEP * (615 - a) / 150)
         for r0, r1, ao in ((12.0, 12.6, (.82, .97)), (12.6, 13.8, (.97, 1)), (16.2, 16.9, (1, .9)), (16.9, 17.8, (.9, .5))): band(g, a0, a1, r0, r1, zf, n, uw, 'M_FloorWood', ao)
-        band(g, a0 - (0 if a0 == 285 else .0), a1, 13.8, 16.2, zf, n, uc, 'M_Carpet', off=.012); band(g, a0, a1, 13.8, 16.2, zf, 1, uw, 'M_FloorWood') if False else None
+        band(g, a0, a1, 13.8, 16.2, zf, n, uc, 'M_Carpet', off=.012)
     for a0, a1, z, nn in ((255, 285, 0.0, 6), (435, 465, 8.0, 6)):                              # 两处平台
         ud = lambda a, r: (P2(a, r)[0] / 3.5, P2(a, r)[1] / 3.5)
         for r0, r1, ao in ((12.0, 13.0, (.82, 1)), (13.0, 16.5, (1, 1)), (16.5, 17.8, (1, .72))): band(g, a0, a1, r0, r1, lambda a: z, nn, ud, 'M_FloorDeep', ao)
@@ -102,7 +102,7 @@ def ramps(w):
     skirt(g, [P(a, 12.06, -8.0) for a in np.linspace(645, 480, 34)], rng, .35, .12, strip='wood_d')
     F = facing(*P2(285, 14.8), -8, -285); K.tall_cards(g, F.at(0, 0, -.45), 5.8, 0, 7.4, rng, (.8, .95), tier=2.47, posts=2, pulls=1)   # 南平台东端的端墙
     # 坡道外缘踢脚
-    A = [a for a in np.linspace(285, 435, 26)]; skirt(g, [P(a, 17.55, ramp(a)) for a in A[::-1]], rng); A = np.linspace(465, 615, 26); skirt(g, [P(a, 17.55, L.DEEP * (615 - a) / 150) for a in A[::-1]], rng)
+    A = [a for a in np.linspace(285, 435, 26)]; skirt(g, [P(a, 17.42, ramp(a)) for a in A[::-1]], rng, back=.28); A = np.linspace(465, 615, 26); skirt(g, [P(a, 17.42, L.DEEP * (615 - a) / 150) for a in A[::-1]], rng, back=.28)
     # 栏杆
     rail = [(255, 285, 4), (285, 435, 20), (435, 465, 4), (465, 563, 13), (578, 615, 5)]
     for a0, a1, n in rail:
@@ -117,7 +117,7 @@ def ramps(w):
         for p, q in zip(A, A[1:]): w.cq([P(p, 11.9, zf(p)), P(p, 18.3, zf(p)), P(q, 18.3, zf(q)), P(q, 11.9, zf(q))])
     A = np.linspace(465, 645, 25)
     for p, q in zip(A, A[1:]): zp, zq = [(L.DEEP * (615 - a) / 150 if a < 615 else 0.0) for a in (p, q)]; w.cq([(*P2(q, 11.95), -8.1), (*P2(p, 11.95), -8.1), (*P2(p, 11.95), zp), (*P2(q, 11.95), zq)])
-    a, b = P2(285.3, 11.9), P2(285.3, 18.0); w.cq([(*b, -8), (*a, -8), (*a, 0), (*b, 0)]) if False else w.cq([(*a, -8), (*b, -8), (*b, 0), (*a, 0)])
+    a, b = P2(285.3, 11.9), P2(285.3, 18.0); w.cq([(*a, -8), (*b, -8), (*b, 0), (*a, 0)])
 
 def columns(w):
     """环井八根通高柱、柱头圈和收向中央的八根肋：天球仪就吊在肋心。"""
@@ -129,7 +129,7 @@ def columns(w):
         w.ccyl(x, y, .42, -8, 13, 6, False); A_ = facing(*P2(a, 14.9), 13.45, 90 - a); g.box(A_, -.16, .16, 0, .45, -2.8, 2.8, 'wood', 'lrtd', (.85, 1), rng)
         T = [P(a, 12.0 * math.cos(t * math.pi / 2) + 1.2 * (1 - math.cos(t * math.pi / 2)), 14.0 + 5.4 * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, 8)]; g.tube(T, [.20, .18, .16, .15, .14, .13, .12, .12], 5, 'brass')
         if a not in (285, 240): K.sconce(g, facing(x, y, 0, (90 - a) % 360).at(0, 0, 0), {0: 0}.get(k, (ramp(aa) if aa < 465 else L.DEEP * (615 - aa) / 150)) + 2.9, .27); w.lamp(P(a, 13, (ramp(aa) if aa < 465 else L.DEEP * (615 - aa) / 150) + 2.9), 6.5, COOL)
-    C_ = facing(CX, CY, 0, 0); g.lathe(C_, [(11.62, 14.1), (11.62, 13.3)], 32, 'frieze', ao=(1, .85)); g.lathe(C_, [(11.62, 13.3), (12.36, 13.3)], 32, 'wood_d', ao=.7 if False else (.7, .7)); g.lathe(C_, [(12.36, 13.3), (12.36, 14.1)], 32, 'frieze', ao=(.85, 1)); g.lathe(C_, [(12.36, 14.1), (11.62, 14.1)], 32, 'brass')
+    C_ = facing(CX, CY, 0, 0); g.lathe(C_, [(11.62, 14.1), (11.62, 13.3)], 32, 'frieze', ao=(1, .85)); g.lathe(C_, [(11.62, 13.3), (12.36, 13.3)], 32, 'wood_d', ao=(.7, .7)); g.lathe(C_, [(12.36, 13.3), (12.36, 14.1)], 32, 'frieze', ao=(.85, 1)); g.lathe(C_, [(12.36, 14.1), (11.62, 14.1)], 32, 'brass')
     zt = 14.0 + 5.4; g.lathe(C_, [(0, zt - .25), (1.35, zt - .15), (1.45, zt + .05), (1.2, zt + .30), (.4, zt + .5), (.3, zt + 1.2), (.0, zt + 1.7)], 12, 'brass'); g.band(C_.at(0, 17.9, 0), 7.1, .16, .16, 32); g.tube([(CX, CY, zt - .2), (CX, CY, 12.0)], .07, 6, 'brass')
 
 def well_floor(w):
@@ -155,7 +155,7 @@ def bridge(w):
     g = w.g; rng = R('bridge'); S = (47.5, 38.2); n = 34; dz = (ZB + 8) / n; da = 540 / n; Q = lambda a, r, z: (S[0] + r * math.cos(math.radians(a)), S[1] + r * math.sin(math.radians(a)), z); r0, r1 = .20, 2.25
     g.lathe(facing(*S, -8, 0), [(.42, 0), (.40, .10), (.17, .22), (.16, 7.0), (.24, 7.1), (0, 7.5)], 8, 'brass')
     for i in range(n):
-        a, b = -90 + da * i, -90 + da * (i + 1); z = -8 + dz * (i + 1); wq(g, [Q(a, r0, z), Q(a, r1, z), Q(b, r1, z), Q(b, r0, z)], g.suv('wood_l', 2.0, .6, rng), 'M_Trim', (.85, 1, 1, .85)); wq(g, [Q(a, r1, z - dz), Q(a, r0, z - dz), Q(a, r0, z), Q(a, r1, z)][::-1] if False else [Q(a, r0, z - dz - .05), Q(a, r1, z - dz - .05), Q(a, r1, z), Q(a, r0, z)], g.suv('wood', 2.0, .2, rng), 'M_Trim', .8)
+        a, b = -90 + da * i, -90 + da * (i + 1); z = -8 + dz * (i + 1); wq(g, [Q(a, r0, z), Q(a, r1, z), Q(b, r1, z), Q(b, r0, z)], g.suv('wood_l', 2.0, .6, rng), 'M_Trim', (.85, 1, 1, .85)); wq(g, [Q(a, r0, z - dz - .05), Q(a, r1, z - dz - .05), Q(a, r1, z), Q(a, r0, z)], g.suv('wood', 2.0, .2, rng), 'M_Trim', .8)
         wq(g, [Q(a, r1, z - .34), Q(b, r1, z - .20), Q(b, r1, z + .03), Q(a, r1, z + .03)], g.suv('brass', .6, .3, rng), 'M_Trim'); wq(g, [Q(a, r0, z - .16), Q(b, r0, z - .06), Q(b, r1, z - .06), Q(a, r1, z - .16)], g.suv('wood_d', 2.0, .6, rng), 'M_Trim', .7)
         g.tube([Q(a + da / 2, r1 - .05, z), Q(a + da / 2, r1 - .05, z + 1.0)], .016, 3, 'brass')
     g.tube([Q(a, r1 - .05, -8 + (a + 90) / 540 * (ZB + 8) + 1.05) for a in np.linspace(-90, 450, 38)], .04, 5, 'brass')
@@ -172,11 +172,11 @@ def bridge(w):
     m = 26; T = np.linspace(0, 1, m + 1)
     for i in range(m):
         for y0, y1 in ((ya, (ya + yb) / 2), ((ya + yb) / 2, yb)):
-            p = [pt(T[i], y0), pt(T[i + 1], y0), pt(T[i + 1], y1), pt(T[i], y1)]; wq(g, [p[3], p[2], p[1], p[0]], g.suv('wood_l' if i % 2 else 'wood', 1.24, .6, rng) if False else [(rng.random(), g.st['wood_l'][0])] * 4 if False else [(i * .37 % 1, g.st['wood_l' if i % 3 else 'wood'][0] + .001), (i * .37 % 1, g.st['wood_l' if i % 3 else 'wood'][1] - .001), (i * .37 % 1 + .31, g.st['wood_l' if i % 3 else 'wood'][1] - .001), (i * .37 % 1 + .31, g.st['wood_l' if i % 3 else 'wood'][0] + .001)], 'M_Trim', 1.0 if i % 2 else .94)
+            p = [pt(T[i], y0), pt(T[i + 1], y0), pt(T[i + 1], y1), pt(T[i], y1)]; wq(g, [p[3], p[2], p[1], p[0]], ([(i * .37 % 1, g.st['wood_l' if i % 3 else 'wood'][0] + .001), (i * .37 % 1, g.st['wood_l' if i % 3 else 'wood'][1] - .001), (i * .37 % 1 + .31, g.st['wood_l' if i % 3 else 'wood'][1] - .001), (i * .37 % 1 + .31, g.st['wood_l' if i % 3 else 'wood'][0] + .001)]), 'M_Trim', 1.0 if i % 2 else .94)
     for i in range(m):
         a, b = pt(T[i], (ya + yb) / 2), pt(T[i + 1], (ya + yb) / 2); wq(g, [(b[0], ya, b[2] - .12), (b[0], yb, b[2] - .12), (a[0], yb, a[2] - .12), (a[0], ya, a[2] - .12)], g.suv('wood_d', 2.4, .6, rng), 'M_Trim', .65)
     for y, sg in ((ya, -1), (yb, 1)):
-        for i in range(0, m, 2): a, b = pt(T[i], y), pt(T[min(m, i + 2)], y); a, b = (a, b) if sg > 0 else (b, a); vw(g, (a[0], a[1] + sg * .04), (b[0], b[1] + sg * .04), a[2] - .42, a[2] + .03, 'wood', rng, (.8, .8, 1, 1), z0b=b[2] - .42, z1b=b[2] + .03) if False else vw(g, (b[0], b[1] + sg * .04), (a[0], a[1] + sg * .04), b[2] - .42, b[2] + .03, 'wood', rng, (.8, .8, 1, 1), z0b=a[2] - .42, z1b=a[2] + .03)
+        for i in range(0, m, 2): a, b = pt(T[i], y), pt(T[min(m, i + 2)], y); a, b = (a, b) if sg > 0 else (b, a); vw(g, (b[0], b[1] + sg * .04), (a[0], a[1] + sg * .04), b[2] - .42, b[2] + .03, 'wood', rng, (.8, .8, 1, 1), z0b=a[2] - .42, z1b=a[2] + .03)
         K_ = [0.02, .28, .54, .80, .97]
         for i, (s, t) in enumerate(zip(K_, K_[1:])): K.balustrade(g, pt(s, y - sg * .08) + [0, 0, .02], pt(t, y - sg * .08) + [0, 0, .02], rng, gap=.5, style='wood', ends=(True, i == 3))
         g.tube([pt(t, y) + [0, -sg * .35, -.35 - 1.7 * math.sin(math.pi * min(1, t / .97))] for t in np.linspace(0, .97, 11)], .11, 5, 'wood', ao=(.8, .8))
@@ -194,7 +194,7 @@ def lift(w):
     """升降书梯：满载书的黄铜笼子，沿两根导轨慢慢上下。"""
     g = w.g; rng = R('lift'); x, y = P2(47, 10.4); F = facing(x, y, 0, 270 - 47); 
     for sg in (-1, 1): g.box(F, sg * .92 - .06, sg * .92 + .06, -8, 15.2, -.08, .08, 'brass', 'fblr', 1, rng)
-    g.lathe(facing(x, y, -8, 0), [(1.55, 0), (1.55, .32), (1.42, .42), (0, .42)], 14, 'stone', ao=(.65, 1)); K.band = None if False else K; g.band(facing(x, y, -6.95, 0), 1.46, .08, .06, 14); [g.tube([(x + 1.43 * math.cos(t), y + 1.43 * math.sin(t), -7.6), (x + 1.43 * math.cos(t), y + 1.43 * math.sin(t), -6.95)], .03, 4, 'brass') for t in np.arange(0, 6.2, .7854)]; w.ccyl(x, y, 1.55, -8, 15, 10)
+    g.lathe(facing(x, y, -8, 0), [(1.55, 0), (1.55, .32), (1.42, .42), (0, .42)], 14, 'stone', ao=(.65, 1)); g.band(facing(x, y, -6.95, 0), 1.46, .08, .06, 14); [g.tube([(x + 1.43 * math.cos(t), y + 1.43 * math.sin(t), -7.6), (x + 1.43 * math.cos(t), y + 1.43 * math.sin(t), -6.95)], .03, 4, 'brass') for t in np.arange(0, 6.2, .7854)]; w.ccyl(x, y, 1.55, -8, 15, 10)
     g.box(F, -1.1, 1.1, 15.1, 15.5, -.22, .22, 'wood', 'fblrtd', (.85, 1), rng); T = P(60, 11.9, 14.0); g.tube([F.p(0, 15.3, 0), P(47, 11.9, 14.05)], .13, 5, 'wood')
     with g.on('A_BookLift', (x, y, -7.5)):
         G = F.at(0, -7.5, 0); g.cbox(G, -.80, .80, 0, .14, -.70, .70, .03, 'wood_l', bottom=True, rng=rng, edge='brass'); g.cbox(G, -.86, .86, 2.30, 2.46, -.76, .76, .03, 'wood', bottom=True, rng=rng, edge='brass'); g.lathe(G, [(.62, 2.46), (.40, 2.78), (.10, 2.92), (.08, 3.1), (0, 3.2)], 8, 'brass')
@@ -256,9 +256,9 @@ def streets(w):
     for a in (238, 208, 190, 283, 300): t = math.radians(a); F = facing(*P2(a, 18.9), 0, math.degrees(math.atan2(math.cos(t), math.sin(t)))); g.tube([F.p(0, 5.2, 0), F.p(0, 5.5, .8), F.p(0, 5.35, 1.3)], .06, 5, 'brass'); K.hang_lantern(g, F.at(0, 5.38, 1.3), 1.1, 1.1, rng); w.lamp(F.p(0, 4.2, 1.4), 8, COOL, 'lantern')
     # 阳台
     pts = [(51.0, 28.75), (51.0, 27.55), (55.2, 27.55), (59.42, 27.55), (59.42, 24.4), (59.42, 21.55)]
-    for i, (p, q) in enumerate(zip(pts, pts[1:])): K.balustrade(g, (*p, 0), (*q, 0), rng, gap=.42, style='wood', ends=(True, i == 4)); a, b = np.array(p), np.array(q); d = (b - a) / np.linalg.norm(b - a); s = np.array([d[1], -d[0]]); [w.cq([(*(b + s * o), -8 if o < 0 else 0), (*(a + s * o), -8 if o < 0 else 0), (*(a + s * o), 1.25), (*(b + s * o), 1.25)] if o > 0 else [(*(a + s * o), -8), (*(b + s * o), -8), (*(b + s * o), 1.25), (*(a + s * o), 1.25)]) for o in ((.10, -.10) if False else (-.10, .10))]
+    for i, (p, q) in enumerate(zip(pts, pts[1:])): K.balustrade(g, (*p, 0), (*q, 0), rng, gap=.42, style='wood', ends=(True, i == 4)); a, b = np.array(p), np.array(q); d = (b - a) / np.linalg.norm(b - a); s = np.array([d[1], -d[0]]); [w.cq([(*(b + s * o), -8 if o < 0 else 0), (*(a + s * o), -8 if o < 0 else 0), (*(a + s * o), 1.25), (*(b + s * o), 1.25)] if o > 0 else [(*(a + s * o), -8), (*(b + s * o), -8), (*(b + s * o), 1.25), (*(a + s * o), 1.25)]) for o in ((-.10, .10))]
     F = facing(59.5, 24.3, 0, 90).at(0, 0, -.56); K.tall_cards(g, F, 6.7, -8, -.25, rng, (.85, 1), tier=2.6, posts=2, pulls=1); F = facing(55.25, 27.6, 0, 0).at(0, 0, -.56); [K.tall_cards(g, F.at(x, 0, 0), 4.25, -8, -.25, R('bal', x), (.85, 1), tier=2.6, posts=2, pulls=1) for x in (-2.125, 2.125)]; F = facing(51.0, 28.3, 0, 90).at(0, 0, -.56); K.tall_cards(g, F, 1.5, -8, -.25, rng, (.85, 1), tier=2.6, posts=2)
-    for p, q in zip(pts, pts[1:]): a, b = np.array(p), np.array(q); d = (b - a) / np.linalg.norm(b - a); s = np.array([d[1], -d[0]]) * -1; A_, B_ = b + s * .16 + d * .1, a + s * .16 - d * .1; vw(g, tuple(A_), tuple(B_), -.28, .04, 'edge', rng, 1); wq(g, [(*A_, .04), (*B_, .04), (*(a - s * .12), .04), (*(b - s * .12), .04)], g.suv('wood_l', math.dist(p, q), .28, rng), 'M_Trim')
+    for i, (p, q) in enumerate(zip(pts, pts[1:])): a, b = np.array(p), np.array(q); d = (b - a) / np.linalg.norm(b - a); s = np.array([d[1], -d[0]]) * -1; A_, B_ = b + s * .16 + d * .1, a + s * .16 - d * .1; h = .04 + i % 2 * .005; vw(g, tuple(A_), tuple(B_), -.28, h, 'edge', rng, 1); wq(g, [(*A_, h), (*B_, h), (*(a - s * .12), h), (*(b - s * .12), h)], g.suv('wood_l', math.dist(p, q), .28, rng), 'M_Trim')
     K.table(g, facing(56.9, 22.4, 0, 0), 1.6, .7, rng=rng); K.banker(g, facing(56.4, 22.4, .784, 0), rng, 1.2); w.cbox(56.0, 57.8, 21.9, 22.85, 0, .95); w.lamp((56.4, 22.8, 1.4), 5.5, '#E9FFD8')
     # 西侧石阶：0 → -8
     W.stair_steps(w, 18.05, 23.1, 45.0, 60.0, 0, -8, 50, rng, carpet='cool'); st = lambda y: 0 if y < 45 else -8 * (y - 45) / 15 if y < 60 else -8; ground(g, 17.5, 23.3, 60.0, 62.9, -8, 'M_FloorDeep', lambda x, y: .6 if x < 18 or x > 23 else 1, 3, 1); w.cq([(17.4, 45, 0), (23.6, 45, 0), (23.6, 60, -8), (17.4, 60, -8)]); w.cq([(17.4, 60, -8), (23.6, 60, -8), (23.6, 70.5, -8), (17.4, 70.5, -8)])
@@ -267,7 +267,7 @@ def streets(w):
     for y0, y1 in ((45.9, 51.7), (51.7, 57.5), (57.5, 63.3)): K.tall_cards(g, facing(23.6, (y0 + y1) / 2, 0, 270), 5.8, -8, 6, R('nw', y0), (.95, .9), tier=2.8, posts=2)
     for x0, x1 in ((23.5, 29.6), (29.6, 35.7)): K.tall_cards(g, facing((x0 + x1) / 2, 62.85, 0, 0), 6.1, -8, 6, R('nn', x0), (.95, .9), tier=2.8, posts=2)
     g.cbox(facing(23.35, 63.05, -8, 0), -.42, .42, 0, 14.15, -.42, .42, .04, 'blue', ao=(.7, 1), rng=rng, edge='brass'); K.post_lantern(g, facing(23.35, 63.05, 6.15, 0), rng, 1.6); w.lamp((22.5, 64, 7), 7, COOL, 'lantern')
-    pr = [(y, L.stair_z(0) + st(y)) for y in (44.6, 45.0, 60.0, 62.3)]; skirt(g, [(18.0, y, z) for y, z in pr][::-1] if False else [(18.0, y, z) for y, z in pr], rng, .42, .06) if False else None
+    pr = [(y, L.stair_z(0) + st(y)) for y in (44.6, 45.0, 60.0, 62.3)]
     for x, sg in ((17.98, 1), (23.16, -1)): q = [(x, y, z) for y, z in pr]; skirt(g, q[::-1] if sg > 0 else q, rng, .42, .07); g.tube([(x + sg * .16, y, z + 1.0) for y, z in pr[1:]], .04, 6, 'brass'); [g.tube([(x + sg * .16, y, st(y) + 1.0), (x + sg * .08, y, st(y) + .4)], .02, 3, 'brass') for y in np.arange(46, 60, 2.0)]
     w.cbox(16.88, 18.12, 27.38, 35.62, 0, 8); w.cbox(16.9, 18.12, 41.4, 63.4, -8, 8); w.cbox(16.9, 18.12, 63.3, 70.6, -8, 14); w.cbox(23.0, 35.6, 45.6, 63.32, -8, 6.0, 'wn')
     X2 = lambda y: CX - math.sqrt(max(0, 18.8 ** 2 - (y - CY) ** 2)); Y = np.linspace(45.6, 63.3, 8)                    # 实心书块的顶

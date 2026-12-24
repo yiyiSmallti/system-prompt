@@ -27,6 +27,11 @@ def _clear(T, o, p):
         if left <= 0: return True
     return False
 
+def dedupe(w, name='V'):
+    """两件东西各画了一遍的同一块面（四角相同、朝向相同）只留先画的那块，不然会闪。返回删掉的四边形数。"""
+    b = w.g.bufs[name]; n = b.n; P = b.P[:n]; d = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]); d /= np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-12); q = np.round(P * 2000).astype(np.int64); o = np.lexsort((q[..., 2], q[..., 1], q[..., 0]), axis=1); q = np.take_along_axis(q, o[..., None], 1).reshape(n, 12)
+    _, first = np.unique(np.c_[q, np.round(d * 20).astype(np.int64)], axis=0, return_index=True); keep = np.zeros(n, bool); keep[first] = True; b.keep(keep); return int(n - keep.sum())
+
 def _shoot(seed):
     """随机相机、随机方向，记下第一眼看到的面。"""
     T, stand = _d[4], _d[5]; rg = np.random.default_rng(7000 + seed); hit = set(); E = stand[rg.integers(len(stand), size=BATCH // 50)] + np.c_[np.zeros((BATCH // 50, 2)), rg.uniform(.5, 4.6, BATCH // 50)]
@@ -78,5 +83,4 @@ def run(w, procs=4):
     with mp.get_context('fork').Pool(procs) as pool: R = pool.map(_see, parts, chunksize=1)
     keep = np.ones(n, bool)
     for i, o in R: keep[i[~o]] = False
-    for f in ('P', 'UV', 'N', 'C', 'S', 'M'): getattr(b, f)[:keep.sum()] = getattr(b, f)[:n][keep]
-    b.n = int(keep.sum()); _d = None; return n - b.n
+    b.keep(keep); _d = None; return n - b.n

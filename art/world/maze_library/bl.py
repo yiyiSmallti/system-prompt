@@ -32,7 +32,9 @@ def finish(buf, origin=(0, 0, 0)):
     V = pick(P).reshape(-1, 3); key = np.round(V * 1e4).astype(np.int64); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1)
     order = np.argsort(first, kind='stable'); rank = np.empty(len(order), np.int64); rank[order] = np.arange(len(order))
     T = rank[inv].reshape(-1, 3); good = (T[:, 0] != T[:, 1]) & (T[:, 1] != T[:, 2]) & (T[:, 0] != T[:, 2])
-    return dict(v=V[first[order]], t=T[good], uv=pick(buf.UV[:n])[good], c=pick(buf.C[:n])[good], n=pick(N)[good], m=buf.M[:n][q][good])
+    v, T = V[first[order]], T[good]; _, f1 = np.unique(np.sort(T, 1), axis=0, return_index=True); twin = np.ones(len(T), bool); twin[f1] = False      # 正反两片不能共用同样的三个顶点，导入时会被当成重复面丢掉
+    if twin.any(): k = int(twin.sum()); v = np.concatenate([v, v[T[twin].ravel()]]); T = T.copy(); T[twin] = np.arange(k * 3).reshape(-1, 3) + len(v) - k * 3
+    return dict(v=v, t=T, uv=pick(buf.UV[:n])[good], c=pick(buf.C[:n])[good], n=pick(N)[good], m=buf.M[:n][q][good])
 
 def slots(m): return [i for i in range(len(MATS)) if (m == i).any()]
 
@@ -77,11 +79,11 @@ def lamp_group():
         else: ad = node(g, 'ShaderNodeVectorMath', 'ADD'); wire(g, acc.outputs[0], ad.inputs[0]); wire(g, sc.outputs[0], ad.inputs[1]); acc = ad
     wire(g, acc.outputs[0], out.inputs[0]); return g
 
-def preview_materials(texdir, mode='day', clay=False):
+def preview_materials(texdir, mode='day', clay=False, normal='PN'):
     """mode: day / night；clay=True 出白模。背面剔除按 Unity 的单面规则，镂空和玻璃两面可见。"""
     out = {}; pool = lamp_group() if mode == 'night' else None; amb = (.30, .31, .52)
     for name, m in MATERIALS.items():
-        mat = bpy.data.materials.new(name); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear(); kind = m['kind']; at = node(nt, 'ShaderNodeAttribute', attribute_name='PN'); dot = node(nt, 'ShaderNodeVectorMath', 'DOT_PRODUCT'); dot.inputs[1].default_value = LIGHT; wire(nt, at.outputs['Vector'], dot.inputs[0]); st = node(nt, 'ShaderNodeMapRange'); st.inputs[1].default_value = .10; st.inputs[2].default_value = .14; wire(nt, dot.outputs['Value'], st.inputs[0])
+        mat = bpy.data.materials.new(name); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear(); kind = m['kind']; src = node(nt, 'ShaderNodeAttribute', attribute_name='PN').outputs['Vector'] if normal == 'PN' else node(nt, 'ShaderNodeNewGeometry').outputs['Normal']; dot = node(nt, 'ShaderNodeVectorMath', 'DOT_PRODUCT'); dot.inputs[1].default_value = LIGHT; wire(nt, src, dot.inputs[0]); st = node(nt, 'ShaderNodeMapRange'); st.inputs[1].default_value = .10; st.inputs[2].default_value = .14; wire(nt, dot.outputs['Value'], st.inputs[0])
         lit = node(nt, 'ShaderNodeMix', data_type='VECTOR'); lit.inputs[4].default_value = hexrgb(m['shade'] if not clay else '#B9ACCB'); lit.inputs[5].default_value = hexrgb(m['color'] if not clay else '#F3EEE6'); wire(nt, st.outputs[0], lit.inputs[0]); cur = lit.outputs[1]; alpha = None
         if m['tex']:
             im = bpy.data.images.load(str(texdir / m['tex']), check_existing=True); im.colorspace_settings.name = 'Non-Color'; im.alpha_mode = 'CHANNEL_PACKED'; tx = node(nt, 'ShaderNodeTexImage', image=im); alpha = tx.outputs['Alpha']

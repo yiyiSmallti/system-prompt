@@ -173,7 +173,7 @@ def facade(w):
         else: K.pot_mums(g, F.at(-1.2, 0, 1.0), rng, 1.2, .72); K.pot_mums(g, F.at(1.2, 0, 1.0), rng, 1.2, .72); w.fbox(F, -1.6, 1.6, 0, 1.3, .6, 1.35, 'flrt')
     F = facing(0, y, U, 180)
     for sg in (-1, 1):
-        for x in (3.62, 10.5, 17.02): g.cbox(F, sg * x - .46, sg * x + .46, 0, 1.1, .0, .92, .04, 'wood', ao=(.6, .95), rng=rng, back=False, edge='edge'); g.cbox(F, sg * x - .36, sg * x + .36, 1.1, TOP - .5, .0, .80, .05, 'pilaster', ao=(.95, 1), rng=rng, back=False); g.cbox(F, sg * x - .46, sg * x + .46, TOP - .5, TOP, .0, .92, .04, 'frieze', ao=(.9, 1), rng=rng, back=False, edge='brass')
+        for x in (3.62, 10.5, 17.02): g.cbox(F, sg * x - .46, sg * x + .46, 0, 1.1, .0, .92, .04, 'wood', ao=(.6, .95), rng=rng, back=False, edge='edge'); g.cbox(F, sg * x - .37, sg * x + .37, 1.1, TOP - .5, .0, .80, .05, 'pilaster', ao=(.95, 1), rng=rng, back=False); g.cbox(F, sg * x - .46, sg * x + .46, TOP - .5, TOP, .0, .92, .04, 'frieze', ao=(.9, 1), rng=rng, back=False, edge='brass')
         a, b = sorted((sg * 7.1, sg * 17.5)); K.cornice(g, F, a, b, TOP + .8, rng, z=.72); O = lambda *v: v if sg > 0 else v[::-1]; [g.quad(F, *O((sg * 17.5, y0, z1), (sg * 17.5, y0, 0), (sg * 17.5, y1, 0), (sg * 17.5, y1, z2)), g.suv('wood', .8, .4, rng), ao=.85) for y0, y1, z1, z2 in ((TOP + .18, TOP + .54, .75, .75), (TOP + .54, TOP + .8, .75, .92))]; xs = [7.1, 9.2, 11.3, 13.4, 17.5]; yb = [min(y + 7.5, L.BOSS[1] - math.sqrt(16.95 ** 2 - x * x)) if x < 16.9 else y + 7.5 for x in xs]
         for (p, u), (q, v) in zip(zip(xs, yb), zip(xs[1:], yb[1:])): V = [(sg * p, y, U + TOP + .8), (sg * q, y, U + TOP + .8), (sg * q, v, U + TOP + .8), (sg * p, u, U + TOP + .8)]; wq(g, V if sg > 0 else V[::-1], g.suv('wood_d', q - p, 6.5, rng), 'M_Trim', .8)
         for x in (9.0, 13.0, 17.0): K.post_lantern(g, F.at(sg * x, TOP + .8, .3), rng, 1.5)
@@ -192,8 +192,8 @@ def facade(w):
     portal(w, F, 'warm', lights=False, key='gate3', col=False); envelope_gate(w, F)
     for sg in (-1, 1): w.fbox(F, *sorted((sg * 2.55, sg * 17.5)), 0, 9, -.62, .62, 'fblr')
     # 门后的短过道
-    for sg in (-1, 1): a, b = (sg * 2.98, y + 3.2), (sg * 2.98, y + .45); a, b = (a, b) if sg > 0 else (b, a); vw(g, a, b, U, U + 7.7, 'panel', rng, (.6, .6, .8, .8)); vw(g, a, b, U, U + .5, 'wood_d', rng, .6); w.cbox(*sorted((sg * 2.62, sg * 4.6)), y + .4, y + 3.35, U, U + 9, 'we')
-    wq(g, [(-2.98, y + 3.2, U + 7.7), (2.98, y + 3.2, U + 7.7), (2.98, y + .45, U + 7.7), (-2.98, y + .45, U + 7.7)], g.suv('wood_d', 5.96, 2.75, rng), 'M_Trim', .55); ground(g, -2.98, 2.98, y, y + 3.4, U, 'M_FloorWood', lambda x, y: .62 if abs(x) > 2.9 else .9, 3, 2); runner(g, (0, y - .3), (0, y + 5.6), U + .02)
+    for sg in (-1, 1): a, b = (sg * 2.98, y + 3.2), (sg * 2.98, y + .45); a, b = (a, b) if sg > 0 else (b, a); vw(g, a, b, U, U + 7.7, 'panel', rng, (.6, .6, .8, .8)); vw(g, (a[0] - sg * .02, a[1]), (b[0] - sg * .02, b[1]), U, U + .5, 'wood_d', rng, .6); w.cbox(*sorted((sg * 2.62, sg * 4.6)), y + .4, y + 3.35, U, U + 9, 'we')
+    wq(g, [(-2.98, y + 3.2, U + 7.7), (2.98, y + 3.2, U + 7.7), (2.98, y + .45, U + 7.7), (-2.98, y + .45, U + 7.7)], g.suv('wood_d', 5.96, 2.75, rng), 'M_Trim', .55); ground(g, -2.98, 2.98, y, y + 3.4, U - .006, 'M_FloorWood', lambda x, y: .62 if abs(x) > 2.9 else .9, 3, 2); runner(g, (0, y - .3), (0, y + 5.6), U + .02)
 
 def envelope_gate(w, F):
     """三号闸门：两扇门合起来是一只巨大的信封，蜡封就在门缝上。"""
@@ -271,8 +271,8 @@ def boss_desk(w):
     """正中的圆台：一张亮着灯的写字台，揉皱的纸，写了一半的信。"""
     g = w.g; rng = R('desk'); C = L.BOSS; F = facing(*C, U, 180); f = lambda x, z: ((C[0] + x) / 2.8, (C[1] - z) / 2.8)
     for r0, r1, ao in ((0, 9, (1, 1)), (9, 13, (1, .92)), (13, 14.5, (.92, .56)), (14.5, 15.9, (.56, .45))): g.disc(F, r1, 0, 32, 'M_FloorWood', uvfn=f, r0=r0, ao=ao)
-    medallion(g, *C, U + .014, 7.2, 24, 3); g.lathe(F, [(9.6, .004), (9.6, .016), (9.42, .016)], 32, 'brass')
-    arc_box(g, C, 0, 360, 2.9, 3.45, U, U + .15, 28, 'edge', 'wood', rng, ends=False); arc_box(g, C, 0, 360, 2.55, 2.95, U + .15, U + .30, 28, 'edge', 'wood', rng, ends=False); medallion(g, *C, U + .302, 2.62, 18); n = 14; Q = [PT(C, 360 * i / n, 1, 0) - [*C, 0] for i in range(n)]
+    medallion(g, *C, U + .014, 7.2, 24, 3); g.lathe(F, [(9.6, .002), (9.6, .010), (9.42, .010)], 32, 'brass')
+    arc_box(g, C, 0, 360, 2.9, 3.45, U, U + .15, 28, 'edge', 'wood', rng, ends=False); arc_box(g, C, 0, 360, 2.55, 2.95, U + .15, U + .30, 28, 'edge', 'wood', rng, ends=False); medallion(g, *C, U + .312, 2.62, 18); n = 14; Q = [PT(C, 360 * i / n, 1, 0) - [*C, 0] for i in range(n)]
     for a, b in zip(Q, Q[1:] + Q[:1]): c = np.array([*C, 0]); w.cq([c + a * 3.75 + [0, 0, U], c + b * 3.75 + [0, 0, U], c + b * 2.95 + [0, 0, U + .3], c + a * 2.95 + [0, 0, U + .3]]); w.cq([c + a * 2.95 + [0, 0, U + .3], c + b * 2.95 + [0, 0, U + .3], c + [0, 0, U + .3]])
     D = facing(C[0], C[1] + 1.35, U + .30, 180); y = .80                                       # 写字台：两座抽屉柜、皮面、书立
     for sg in (-1, 1): g.cbox(D, *sorted((sg * .55, sg * 1.15)), 0, .70, -.38, .38, .02, 'panel', ao=(.6, .95), rng=rng, over={'l': 'wood', 'r': 'wood'}, edge='edge')
@@ -285,7 +285,7 @@ def boss_desk(w):
     for i in range(70): a, q = rng.uniform(0, 360), 3.7 + 9.6 * rng.random() ** .8; p = PT(C, a, q, U + .018 + .004 * (i % 4)); letter(g, facing(*p, rng.uniform(0, 360)).at(pitch=90), rng.uniform(.26, .36), None, rng, b=rng.random()) if i % 3 else K.sheet(g, facing(*p, rng.uniform(0, 360)), .24, .31, rng)
     for a, r, hh in ((235, 1.5, .85), (302, 1.25, .7), (330, 1.6, .95), (12, 1.2, .6), (58, 1.5, .9), (128, 1.45, .8), (170, 1.25, .65), (205, 1.55, .9)): p = PT(C, a, 13.55, U); heap(g, facing(*p, 270 - a), r, hh, 78, rng); w.ccyl(p[0], p[1], r * .72, U, U + hh * .8, 8)
     for a in (258.75 + 11.25 * 4, 45, 146.25, 191.25): G, _ = panel(C, a - DA / 2, a + DA / 2, 15.13, U); K.rail(g, G, -1.3, 1.3, y=3.78, z=.60, rng=rng); K.ladder(g, G.at(.35, 0, 0), rng, 3.78); w.fbox(G, .0, .7, 0, 2.2, .5, 1.36, 'flrt')
-    w.lamp((C[0] - .72, C[1] + 1.2, U + 1.5), 13, '#FFE2A8', 'lantern'); w.lamp((C[0], C[1], U + 6), 14, '#FFE9C8'); page_ring(w, 'A_Letters_1', C, 3.4, 7.6, U + 2.6, U + 15.5, 56, 48, 1, 'letter', (.26, .36)); page_ring(w, 'A_Letters_2', C, 7.0, 11.0, U + 4.2, U + 14.5, 60, 75, -1, 'letter', (.26, .36)); w.spot('look_desk', 'look', '亮着灯的写字台', PT(C, 90, 3.0, U + .3) - [1.5, 0, 0], 150)
+    w.lamp((C[0] - .72, C[1] + 1.2, U + 1.5), 13, '#FFE2A8', 'lantern'); w.lamp((C[0], C[1], U + 6), 14, '#FFE9C8'); page_ring(w, 'A_Letters_1', C, 3.4, 7.6, U + 2.6, U + 15.5, 56, 48, 1, 'letter', (.26, .36)); page_ring(w, 'A_Letters_2', C, 7.0, 11.0, U + 4.2, U + 14.5, 60, 75, -1, 'letter', (.26, .36)); w.spot('look_desk', 'look', '亮着灯的写字台', PT(C, 90, 2.35, U + .3) - [1.35, 0, 0], 126)
 
 def boss_shell(w):
     """头目厅外壳：书墙圆筒、酒红圆顶、黄铜肋。"""

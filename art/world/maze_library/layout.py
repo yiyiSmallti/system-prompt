@@ -32,7 +32,7 @@ def guides(w):
         P = []
         if goal is None: P = [(L.WELL[0] + 14.9 * math.cos(math.radians(a)), L.WELL[1] + 14.9 * math.sin(math.radians(a)), 0.0) for a in (272.6, 276.6, 280.6)]
         else:
-            at = next(s['at'] for s in L.SWITCHES if s['id'] == tid); _, pv = L.dijkstra(w.adj, at, {'short1', 'short2', 'shelf1', 'gate1'} & set() | ({'shelf3', 'short3'} if tid == 'term3' else set())); N = [np.array(L.pos(n)) for n in L.track(pv, at, goal)]
+            at = next(s['at'] for s in L.SWITCHES if s['id'] == tid); _, pv = L.dijkstra(w.adj, at, {'shelf3', 'short3'} if tid == 'term3' else set()); N = [np.array(L.pos(n)) for n in L.track(pv, at, goal)]
             for a, b in zip(N, N[1:]):
                 d = b - a; l = np.linalg.norm(d); r = np.array([d[1], -d[0], 0]) / l
                 for t in (.25, .75) if l > 5 else (.5,): P.append(tuple(a + d * t + r * 1.62))
