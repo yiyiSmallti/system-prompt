@@ -91,7 +91,7 @@ def boardwalk(W):
             plank(P, a + d * (i + .5) * L / n, u, hw, L / n / 2 - .005, ZD)
     for v in B[1:-1]: ring = arc(1.66, PI / 8, TAU + PI / 8, 8, v)[:-1]; deck_poly(P, ring, ZD + .014, .205); P.sweep(np.c_[ring, np.full(8, ZD - .13)], [(-.06, 0), (.04, 0), (.04, .15), (-.06, .15)], 'wood.dark', closed=True)
     _, m = miter(B, False)
-    for s in (-1, 1): e = B + m * s * hw; P.sweep(np.c_[e, np.full(len(e), ZD - .16)][::1], [(-.05, 0), (.05, 0), (.05, .15), (-.05, .15)], 'wood.dark')
+    for s in (-1, 1): e = B + m * s * hw; P.sweep(np.c_[e, np.full(len(e), ZD - .16)], [(-.05, 0), (.05, 0), (.05, .15), (-.05, .15)], 'wood.dark')
     for s in np.arange(.8, length(B), 2.05):
         c = along(B, s); d = norm(along(B, min(s + .1, length(B))) - along(B, max(s - .1, 0))); u = A([-d[1], d[0]])
         for q in (-1, 1): p = c + u * q * .98; P.cyl((p[0], p[1], -1.15), .085, 1.31, 'wood.dark', 7, bev=0, cap='')
@@ -108,7 +108,7 @@ def boardwalk(W):
 def pavilion(W):
     """六角水亭：蓝瓦顶、木柱、三面坐凳，西面接栈桥。"""
     P = Part(); cx, cy = pl.PAVILION; hx = lambda r, z, c=(0, 0): np.c_[arc(r, PI / 6, TAU + PI / 6, 6, c)[:-1], np.full(6, z)]
-    ring = hx(2.8, 0)[:, :2]; deck_poly(P, ring, ZD + .028, .21); P.sweep(np.c_[ring, np.full(6, ZD - .16)], [(-.07, 0), (.05, 0), (.05, .18), (-.07, .18)], 'wood.dark', closed=True)
+    ring = hx(2.8, 0)[:, :2]; deck_poly(P, ring, ZD + .028, .21); P.sweep(np.c_[ring, np.full(6, ZD - .168)], [(-.07, 0), (.05, 0), (.05, .20), (-.07, .20)], 'wood.dark', closed=True)
     for q in hx(2.3, 0): P.cyl((q[0], q[1], -1.2), .13, 1.25, 'stone.plain', 8, bev=0, cap=''); P.lathe([(.17, ZD + .02), (.17, ZD + .14), (.12, ZD + .18), (.08, ZD + .185)], 'stone.cope', 10, (q[0], q[1], 0), ang=30); P.cyl((q[0], q[1], ZD + .16), .09, 2.42, 'wood.dark', 10, bev=0, cap='')
     P.sweep(hx(2.3, 2.52), [(-.07, 0), (.07, 0), (.07, .2), (-.07, .2)], 'wood.dark', closed=True); P.sweep(hx(2.3, 2.12), [(-.03, 0), (.03, 0), (.03, .07), (-.03, .07)], 'wood.honey', closed=True)
     for a, b in zip(hx(2.3, 0), np.roll(hx(2.3, 0), -1, 0)):
@@ -182,11 +182,11 @@ def theatre(W):
     T = pl.THEATRE; cx, cy = T['c']; h = T['half']; r0, rise = T['r0'], T['rise']; P = Part(); G0 = pl.G0; AI = [rad(-50), 0., rad(50)]
     for k in range(T['rows']):
         r = r0 + k; z0 = G0 + k * rise; z1 = z0 + rise; n = 26 + 2 * k; L = lambda prof, m, a0=-h, a1=h, nn=n, **q: P.lathe(prof, m, nn, (cx, cy, 0), a0=a0, a1=a1, ang=20, **q)
-        L([(r + 1.0, z1 - .035), (r + .50, z1 - .035)], 'grass', r=-1.) if k < 5 else L([(r + 1.06, z1 - .012), (r + .485, z1)], 'stone.slab', r=1.); L([(r + .50, z1 - .035), (r + .485, z1)], 'stone.edge') if k < 5 else None; L([(r + .485, z1), (r - .005, z1)], 'stone.slab', r=1.); L([(r - .005, z1), (r - .03, z1 - .025)], 'stone.edge', r=1.); L([(r - .03, z1 - .025), (r - .03, z1 - .10), (r, z1 - .10)], 'stone.cope'); L([(r, z1 - .10), (r, z0 - .04)], 'stone.plain')
+        L([(r + 1.0, z1 - .035), (r + .50, z1 - .035)], 'grass', r=-1.) if k < 5 else L([(r + 1.09, z1 - .03), (r + 1.09, z1 + .006), (r + .485, z1)], 'stone.slab', r=1.); L([(r + .50, z1 - .035), (r + .485, z1)], 'stone.edge') if k < 5 else None; L([(r + .485, z1), (r - .005, z1)], 'stone.slab', r=1.); L([(r - .005, z1), (r - .03, z1 - .025)], 'stone.edge', r=1.); L([(r - .03, z1 - .025), (r - .03, z1 - .10), (r, z1 - .10)], 'stone.cope'); L([(r, z1 - .10), (r, z0 - .04)], 'stone.plain')
         # 木坐面
         for a0, a1 in ((-h + .10, AI[0] - .13), (AI[0] + .14, -.14), (.14, AI[2] - .14), (AI[2] + .13, h - .10)):
             if (k + (a0 > -.5) + (a0 > .5)) % 2: continue
-            for j in range(3): b = r + .05 + j * .135; P.lathe([(b + .122, z1), (b + .122, z1 + .035), (b, z1 + .035), (b, z1)], 'wood.honey', 7, (cx, cy, 0), a0=a0, a1=a1, ang=20)
+            for j in range(3): b = r + .05 + j * .135; P.lathe([(b + .122, z1), (b + .122, z1 + .035), (b, z1 + .035), (b, z1)], 'wood.honey', 7, (cx, cy, 0), a0=a0, a1=a1, ang=20); [P.quads('wood.honey', [[(cx + v * math.cos(a), cy + v * math.sin(a), z) for v, z in ((b, z1), (b + .122, z1), (b + .122, z1 + .035), (b, z1 + .035))][::o]]) for a, o in ((a0, 1), (a1, -1))]
         # 过道小台阶
         for a in AI:
             d = A([math.cos(a), math.sin(a)]); M = rz(a)

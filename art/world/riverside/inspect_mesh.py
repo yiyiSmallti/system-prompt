@@ -42,6 +42,8 @@ def _look(job):
         for e in eyes:
             d = (e[0] - c[0], e[1] - c[1], e[2] - c[2]); L = (d[0] ** 2 + d[1] ** 2 + d[2] ** 2) ** .5; d = (d[0] / L, d[1] / L, d[2] / L); o = (c[0] - n[0] * .002 + d[0] * .002, c[1] - n[1] * .002 + d[1] * .002, c[2] - n[2] * .002 + d[2] * .002)
             if rc(o, d, L)[0] is None:
+                a = (n[1], -n[0], 0.) if abs(n[2]) < .9 else (0., n[2], -n[1]); m = (a[0] ** 2 + a[1] ** 2 + a[2] ** 2) ** .5; b = (n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]); q = [tuple(o[i] + (a[i] * u + b[i] * v) / m * .003 for i in range(3)) for u, v in ((1, 0), (-.5, .87), (-.5, -.87))]
+                if sum(rc(p, d, L)[0] is None for p in q) < 2: continue        # 只有一条线擦着棱穿过去，是数值误差
                 if not any(q[1][0] * n[0] + q[1][1] * n[1] + q[1][2] * n[2] < -.5 for q in near(c, .0025)): out.append((t, L, *e, *c))      # 贴着一张反向的（双面薄片）不算
                 break
     return out
@@ -56,7 +58,7 @@ def eyepoints(nav, P, n=700, seed=3, S=.25, X0=-74., Y0=-74.):
 def backfaces(P, M, mats, eyes, two_sided=('leaf',), k=36, reach=30.):
     """每个面都查一遍：从背面朝附近的眼点看过去，中间没东西挡着就是露了背面（游戏里会剔除成窟窿）。返回 [(位置, 面数, 材质, 面积, '从', 眼点, 三角形号)]。"""
     global _b
-    two = np.array([any(m.endswith('_' + q) for q in two_sided) for m in mats])[M]; _b = _tree(P); N = fnormal(P); ar = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) / 2; e = P - np.roll(P, 1, 1); alt = 2 * ar / np.maximum(np.linalg.norm(e, axis=2).max(1), 1e-9); ix = np.where(~two & (ar > 2e-5) & (alt > .012))[0]       # 细到一厘米的线绳不算; C = P[ix].mean(1); E = np.asarray(eyes)
+    two = np.array([any(m.endswith('_' + q) for q in two_sided) for m in mats])[M]; _b = _tree(P); N = fnormal(P); ar = np.linalg.norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]), axis=1) / 2; e = P - np.roll(P, 1, 1); alt = 2 * ar / np.maximum(np.linalg.norm(e, axis=2).max(1), 1e-9); ix = np.where(~two & (ar > 2e-5) & (alt > .012))[0]; C = P[ix].mean(1); E = np.asarray(eyes)       # 细到一厘米的线绳不算
     dist, near = cKDTree(E).query(C, k=k); d = E[near] - C[:, None]; back = ((d * N[ix][:, None]).sum(-1) < -.03 * dist) & (dist < reach) & (dist > .15); g = np.random.default_rng(6); jobs = []
     for a in np.where(back.any(1))[0]:
         s = np.where(back[a])[0]; s = np.r_[s[:5], g.choice(s[5:], min(5, len(s) - 5), replace=False)] if len(s) > 5 else s; jobs.append((int(ix[a]), C[a].tolist(), N[ix[a]].tolist(), E[near[a][s]].tolist()))
@@ -102,7 +104,7 @@ def _fight(job):
 
 
 def fighting(P, M, mats, skip=('leaf', 'water', 'glass'), dens=9.):
-    """同向、相距 3 毫米以内的两层面。返回 [(中心, 面对数, 材质 A, 材质 B, 面积)]。"""
+    """同向、相距 3 毫米以内的两层面。返回 [(中心, 取样点数, 材质 A, 材质 B, 重叠面积, 一对三角形的号)]。"""
     global _b
     k = ~np.array([any(m.endswith('_' + q) for q in skip) for m in mats])[M]; ix = np.where(k)[0]; Q = P[ix]; N = fnormal(Q); ar = np.linalg.norm(np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]), axis=1) / 2; g = np.random.default_rng(4)
     m = np.minimum(np.maximum(1, (ar * dens).astype(int)), 60); m[ar < 1.5e-4] = 0; t = np.repeat(np.arange(len(Q)), m); u = np.sqrt(g.random(len(t))); v = g.random(len(t)); u = .06 + .88 * u; p = Q[t, 0] * (1 - u)[:, None] + Q[t, 1] * (u * (1 - v))[:, None] + Q[t, 2] * (u * v)[:, None]; _b = _tree(Q)
@@ -112,5 +114,5 @@ def fighting(P, M, mats, skip=('leaf', 'water', 'glass'), dens=9.):
     r = np.array(r); V, F = weld(P[ix], 3); cen = Q.mean(1); share = np.array([len(set(F[a]) & set(F[b])) for a, b in r]); r = r[share < 1]
     if not len(r): return len(t), []
     key = np.concatenate([np.floor(cen[r[:, 0]] / 1.).astype(int), M[ix[r[:, 0]]][:, None], M[ix[r[:, 1]]][:, None]], 1); K, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True); inv = inv.ravel(); res = []
-    for q in range(len(K)): s = np.where(inv == q)[0]; res.append((np.round(cen[r[s, 0]].mean(0), 2).tolist(), int(cnt[q]), mats[K[q, 3]], mats[K[q, 4]], round(float(ar[np.unique(r[s, 0])].sum()), 3)))
+    for q in range(len(K)): s = np.where(inv == q)[0]; res.append((np.round(cen[r[s, 0]].mean(0), 2).tolist(), int(cnt[q]), mats[K[q, 3]], mats[K[q, 4]], round(float((ar / np.maximum(m, 1))[r[s, 0]].sum()), 3), int(ix[r[s[0], 0]]), int(ix[r[s[0], 1]])))
     return len(t), sorted(res, key=lambda v: -v[1])

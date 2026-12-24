@@ -1,0 +1,338 @@
+{
+ "key": "riverside",
+ "passed": true,
+ "checks": [
+  {
+   "item": "riverside.fbx 面数",
+   "ok": true,
+   "detail": "247156 / 300000"
+  },
+  {
+   "item": "riverside.fbx 一个根节点、变换已应用",
+   "ok": true,
+   "detail": "根 ['riverside']，25 个网格，轴 {'UpAxis': 1, 'UpAxisSign': 1, 'FrontAxis': 2, 'FrontAxisSign': 1, 'CoordAxis': 0, 'UnitScaleFactor': 100.0}"
+  },
+  {
+   "item": "riverside.fbx 已三角化",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "item": "riverside.fbx 材质都在 materials.json",
+   "ok": true,
+   "detail": "16 种"
+  },
+  {
+   "item": "riverside.fbx UV 和顶点色 Col 齐全",
+   "ok": true,
+   "detail": "R 0.57–1.00（平均 0.87），G 最大 0.95，B 0.00–0.99"
+  },
+  {
+   "item": "riverside.fbx 法线朝向和面一致",
+   "ok": true,
+   "detail": "6 面相反（叶片和花瓣的法线故意朝上，不算）"
+  },
+  {
+   "item": "对象名",
+   "ok": true,
+   "detail": "13 块、12 个活动件"
+  },
+  {
+   "item": "每块材质槽",
+   "ok": true,
+   "detail": "最多 12"
+  },
+  {
+   "item": "活动件和 movers 对得上",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "item": "范围",
+   "ok": true,
+   "detail": "东西 -73.00…155.70（桥伸到对岸），南北 -73.00…73.00，高 -5.50…17.99"
+  },
+  {
+   "item": "灯塔位置和高度",
+   "ok": true,
+   "detail": "(28.6, 0.0) 处最高 17.99，比堤顶高 13.99 米"
+  },
+  {
+   "item": "灯头转轴在塔心",
+   "ok": true,
+   "detail": "[28.6, 15.52, -0.0]"
+  },
+  {
+   "item": "随风摆动只在植物和布料上",
+   "ok": true,
+   "detail": "叶片上最大 0.80；叶片以外带摆动的 9038 面（荷花、风向袋、风车、伞边）"
+  },
+  {
+   "item": "riverside_col.fbx 面数",
+   "ok": true,
+   "detail": "7706 / 8000"
+  },
+  {
+   "item": "riverside_col.fbx 一个根节点、变换已应用",
+   "ok": true,
+   "detail": "根 ['riverside_col']，1 个网格，轴 {'UpAxis': 1, 'UpAxisSign': 1, 'FrontAxis': 2, 'FrontAxisSign': 1, 'CoordAxis': 0, 'UnitScaleFactor': 100.0}"
+  },
+  {
+   "item": "riverside_col.fbx 已三角化",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "item": "碰撞体只有 C_static",
+   "ok": true,
+   "detail": "没有会挡路的活动件"
+  },
+  {
+   "item": "riverside_far.fbx 面数",
+   "ok": true,
+   "detail": "5756 / 6000"
+  },
+  {
+   "item": "riverside_far.fbx 一个根节点、变换已应用",
+   "ok": true,
+   "detail": "根 ['riverside_far']，1 个网格，轴 {'UpAxis': 1, 'UpAxisSign': 1, 'FrontAxis': 2, 'FrontAxisSign': 1, 'CoordAxis': 0, 'UnitScaleFactor': 100.0}"
+  },
+  {
+   "item": "riverside_far.fbx 已三角化",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "item": "riverside_far.fbx 材质都在 materials.json",
+   "ok": true,
+   "detail": "3 种"
+  },
+  {
+   "item": "riverside_far.fbx UV 和顶点色 Col 齐全",
+   "ok": true,
+   "detail": "R 0.57–1.00（平均 0.96），G 最大 0.00，B 0.00–0.00"
+  },
+  {
+   "item": "riverside_far.fbx 法线朝向和面一致",
+   "ok": true,
+   "detail": "0 面相反（叶片和花瓣的法线故意朝上，不算）"
+  },
+  {
+   "item": "layout 字段",
+   "ok": true,
+   "detail": {
+    "spawns": 5,
+    "doors": 0,
+    "spots": 34,
+    "stands": 86,
+    "props": 387,
+    "lamps": 45,
+    "sounds": 13,
+    "movers": 12,
+    "areas": 17
+   }
+  },
+  {
+   "item": "站位 ≥25、互动点 ≥12、wifi 一个",
+   "ok": true,
+   "detail": "86 / 34"
+  },
+  {
+   "item": "取值都在规格表里",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "item": "出生点、互动点、站位都贴地、不在碰撞体里、走得到",
+   "ok": true,
+   "detail": "125 个点"
+  },
+  {
+   "item": "路网连通",
+   "ok": true,
+   "detail": "168 个节点、183 条边"
+  },
+  {
+   "item": "路网接到每个口子的边界中点",
+   "ok": true,
+   "detail": "{'西': [-73.0, 0.0, 0.12], '北': [0.0, 73.0, 0.12], '南': [0.0, -73.0, 0.12], '东': [73.0, 0.0, -2.4]}"
+  },
+  {
+   "item": "每条路都走得通",
+   "ok": true,
+   "detail": "每 25 厘米量一次"
+  },
+  {
+   "item": "公共道具贴地、不卡墙、不挡路、不重叠",
+   "ok": true,
+   "detail": "387 件"
+  },
+  {
+   "item": "wifi 信标位直径 2 米内空着",
+   "ok": true,
+   "detail": "四周 5.40 米内没有墙，离最近的道具 4.05 米，地面起伏 0.000 米"
+  },
+  {
+   "item": "四个口子走得到、净宽 ≥6 米",
+   "ok": true,
+   "detail": "{'西': 18.1, '北': 9.6, '南': 9.6, '东': 21.1}"
+  },
+  {
+   "item": "封得住：走到边上不会掉出去，也不会落进出不来的缝",
+   "ok": true,
+   "detail": "走得到的面积约 20216 平方米"
+  },
+  {
+   "item": "坡度 ≤35°",
+   "ok": true,
+   "detail": "最陡 29.7°"
+  },
+  {
+   "item": "贴图尺寸",
+   "ok": true,
+   "detail": "{'bike.png': [512, 512], 'brick.png': [1024, 1024], 'far.png': [1024, 1024], 'grass.png': [1024, 1024], 'leaf.png': [2048, 2048], 'palette.png': [1024, 1024], 'pave.png': [1024, 1024], 'sand.png': [512, 512], 'sign.png': [2048, 2048], 'stone.png': [2048, 2048], 'water.png': [512, 512], 'window.png': [256, 256], 'wood.png': [1024, 1024]}"
+  },
+  {
+   "item": "贴图合计 ≤12 MB",
+   "ok": true,
+   "detail": "3.79 MB"
+  },
+  {
+   "item": "贴图都有人用、材质引用的都在",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "item": "materials.json 取值",
+   "ok": true,
+   "detail": "17 种材质"
+  },
+  {
+   "item": "blend ≤20 MB",
+   "ok": true,
+   "detail": "7.8 MB"
+  },
+  {
+   "item": "从走得到的地方看不见反面",
+   "ok": true,
+   "detail": "4490 个眼点；露出反面合计 0.19 平方米（80 处，大于 2 平方分米的 0 处）"
+  },
+  {
+   "item": "没有悬空件",
+   "ok": true,
+   "detail": "13240 个零件，只有 33 片藤叶草叶离着几厘米"
+  },
+  {
+   "item": "没有会闪的共面重叠",
+   "ok": true,
+   "detail": "取样 434367 点；重叠合计 1.65 平方米，大于 0.13 平方米的 0 处"
+  },
+  {
+   "item": "build.py 从零重跑，产物逐字节一致",
+   "ok": true,
+   "detail": "18 个文件"
+  }
+ ],
+ "chunks": {
+  "A_boat_1": {
+   "tris": 1704,
+   "slots": 4
+  },
+  "A_boat_2": {
+   "tris": 1704,
+   "slots": 4
+  },
+  "A_ducks": {
+   "tris": 2072,
+   "slots": 1
+  },
+  "A_lighthouse_lamp": {
+   "tris": 1248,
+   "slots": 2
+  },
+  "A_pinwheel_1": {
+   "tris": 64,
+   "slots": 1
+  },
+  "A_pinwheel_2": {
+   "tris": 64,
+   "slots": 1
+  },
+  "A_pinwheel_3": {
+   "tris": 64,
+   "slots": 1
+  },
+  "A_pinwheel_4": {
+   "tris": 64,
+   "slots": 1
+  },
+  "A_pinwheel_5": {
+   "tris": 64,
+   "slots": 1
+  },
+  "A_pinwheel_6": {
+   "tris": 64,
+   "slots": 1
+  },
+  "A_pinwheel_7": {
+   "tris": 64,
+   "slots": 1
+  },
+  "A_pinwheel_8": {
+   "tris": 64,
+   "slots": 1
+  },
+  "V_0_0": {
+   "tris": 13767,
+   "slots": 9
+  },
+  "V_0_1": {
+   "tris": 23499,
+   "slots": 12
+  },
+  "V_0_2": {
+   "tris": 14733,
+   "slots": 9
+  },
+  "V_1_0": {
+   "tris": 14729,
+   "slots": 12
+  },
+  "V_1_1": {
+   "tris": 22898,
+   "slots": 12
+  },
+  "V_1_2": {
+   "tris": 14235,
+   "slots": 10
+  },
+  "V_2_0": {
+   "tris": 11837,
+   "slots": 11
+  },
+  "V_2_1": {
+   "tris": 44627,
+   "slots": 12
+  },
+  "V_2_2": {
+   "tris": 5327,
+   "slots": 11
+  },
+  "V_3_0": {
+   "tris": 17159,
+   "slots": 11
+  },
+  "V_3_1": {
+   "tris": 21760,
+   "slots": 11
+  },
+  "V_3_2": {
+   "tris": 29410,
+   "slots": 11
+  },
+  "V_4_2": {
+   "tris": 5935,
+   "slots": 4
+  }
+ }
+}

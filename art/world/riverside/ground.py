@@ -132,7 +132,7 @@ def railing(P, pts, h=1.05, post=2., style='plain', mat='paint.white', top='wood
         d = along(p, min(u[i] + .05, L)) - along(p, max(u[i] - .05, 0)); a = math.atan2(d[1], d[0])
         from kit import rz
         P.box(c, (.064, .064, h - .008), mat, .012, R=rz(a), skip='b' if not cap else 'bt')
-        P.box(c, (.13, .13, .03), mat, 0, R=rz(a), skip='b')
+        P.box(c, (.13, .13, .042), mat, 0, R=rz(a), skip='b')
     lift = lambda z: p + up * z
     P.tube(lift(h), .034, top, seg, caps=True)
     if style == 'plain':
@@ -337,8 +337,13 @@ def build(W):
         kl += [(A(q), False) for q in runs if len(q) > 1 and length(q) > .35]
     for P, closed in kl:
         P = P[np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > .02]]
+        for _ in range(20):          # 掐掉原路折回的尖刺
+            d = norm(np.diff(P[:, :2], axis=0)); s = np.where((d[1:] * d[:-1]).sum(1) < -.4)[0]
+            if not len(s) or len(P) < 4: break
+            P = np.delete(P, s[0] + 1, 0); P = P[np.r_[True, np.linalg.norm(np.diff(P, axis=0), axis=1) > .02]]
+        P[:, 1] = np.clip(P[:, 1], -72.92, 72.92)
         if len(P) < (4 if closed else 2): continue
-        lp = pl.play(P[:, 0], P[:, 1]).mean() < .3; f = [(-.06, -.04), (.07, -.04), (.07, .035), (.05, .05), (-.06, .05)]
+        lp = pl.play(P[:, 0], P[:, 1]).mean() < .3; f = [(-.06, -.04), (.07, -.04), (.07, .029), (.05, .044), (-.06, .044)]
         k.sweep(P + A([0, 0, .0]), [(-b, a) for b, a in f[::-1]], 'paint.white' if lp else 'stone.edge', closed=closed, mats=['paint.coral', 'paint.coral!', 'paint.coral', None, 'paint.coral'] if lp else ['stone.edge', 'stone.edge', 'stone.cope', None, 'stone.cope'])
     W.add(k, tag='路缘石', soft=True)
     W.kerbs = kl; return V3, F, mat
@@ -448,6 +453,6 @@ def collision(W):
         if not bad.any(): break
         U = np.concatenate([U, c[bad]])
     xs = np.arange(68, 85.2, .25); ys = np.arange(-55, -18, .25); X, Y = np.meshgrid(xs, ys); st = lambda x, y: (np.abs(y - pl.STONES_Y) < .95) & (x < 78.5)      # 芦苇塘和小滩的水边：跳桥两头留口
-    fence(W, np.minimum(pl.lagoon(X, Y), 84.9 - X), xs, ys, .12, st, -1.1, -2.7, .14); fence(W, pl.islet(X, Y), xs, ys, .30, st, -1.4, -3.3, .12)
+    fence(W, np.minimum(pl.lagoon(X, Y), 84.9 - X), xs, ys, .12, st, -1.1, -2.7, .14); fence(W, pl.islet(X, Y), xs, ys, -.12, st, -1.4, -3.3, .12)
     F = F[ok]; V3 = np.c_[V, pl.height(V[:, 0], V[:, 1])]; P = V3[F]; W.col.emit('paint.white', P, norm(np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])))
     return len(F)

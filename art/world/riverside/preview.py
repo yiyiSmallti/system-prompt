@@ -3,7 +3,8 @@
 亮 = color×贴图，暗 = shade×贴图，再乘顶点色 R，全部在 Gamma 空间里算，和游戏一致。
 公共道具和树是同尺寸的占位（这里做成简单形体，方便看构图），河面、对岸、街对面的楼也只是预览背景，都不导出。
 
-用法：python preview.py [--views a,b] [--out 目录] [--scale 1] [--samples 12] [--sheet 联系表.jpg]
+用法：python preview.py [--views a,b] [--out 目录] [--scale 1] [--samples 12] [--white] [--sheet 联系表.jpg]
+不带 --views 就出终稿那一套（FINAL），写到 preview/。
 """
 import json
 import math
@@ -148,6 +149,8 @@ def toon(m, spec, mode, tex, white=False):
         if kind == 'glass': mx.inputs[0].default_value = spec.get('alpha', .35)
         else: g.link(g.math('GREATER_THAN', alpha, .5), mx.inputs[0])
         g.link(tr.outputs[0], mx.inputs[1]); g.link(sf, mx.inputs[2]); sf = mx.outputs[0]
+    if kind != 'cutout':       # 和游戏一样剔除背面，哪里开口、哪里面朝反了一眼就能看见
+        tr = g.n('ShaderNodeBsdfTransparent'); mx = g.n('ShaderNodeMixShader'); g.link(back, mx.inputs[0]); g.link(sf, mx.inputs[1]); g.link(tr.outputs[0], mx.inputs[2]); sf = mx.outputs[0]
     g.link(sf, out.inputs['Surface'])
 
 
@@ -251,8 +254,8 @@ def backdrop(coll, layout):
         if it['kind'] == 'wifi': px['w'] = instance('PX_wifi', D['wifi_beacon'], coll); px['w'].location = (it['pos'][0], it['pos'][2], it['pos'][1])
 
 
-def raw_attr(lamps):
-    """给每个网格写原始数值的顶点色（着色器直接用），夜里再加灯光落点。"""
+def raw_attr():
+    """给每个网格写原始数值的顶点色，着色器直接用。"""
     done = set()
     for o in bpy.data.objects:
         if o.type != 'MESH' or o.data.name in done or not o.data.color_attributes: continue
@@ -261,15 +264,6 @@ def raw_attr(lamps):
             c = np.zeros(n * 4, np.float32); me.color_attributes['Col'].data.foreach_get('color_srgb', c); a = me.attributes.new('Raw', 'FLOAT_VECTOR', 'CORNER'); a.data.foreach_set('vector', c.reshape(-1, 4)[:, :3].ravel())
         if 'Leaf' not in me.attributes:
             mi = np.zeros(len(me.polygons), np.int32); me.polygons.foreach_get('material_index', mi); lf = np.array([m is not None and m.name.endswith('_leaf') for m in me.materials] or [False], np.float32); me.attributes.new('Leaf', 'FLOAT', 'FACE').data.foreach_set('value', lf[np.minimum(mi, len(lf) - 1)])
-        if lamps is None: continue
-        v = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', v); v = v.reshape(-1, 3); M = np.array(o.matrix_world); v = v @ M[:3, :3].T + M[:3, 3]
-        li = np.zeros(n, np.int32); me.loops.foreach_get('vertex_index', li); N = np.zeros(n * 3, np.float32); me.corner_normals.foreach_get('vector', N); N = N.reshape(-1, 3) @ M[:3, :3].T; p = v[li]; L = np.zeros((n, 3), np.float32)
-        if o.name == 'px' or o.name.startswith('PX_'): L += .10
-        for q, col, r in lamps:
-            d = A(q) - p; k = np.linalg.norm(d, axis=1); m = k < r
-            if not m.any(): continue
-            w = np.clip(1 - k[m] / r, 0, 1) ** 1.3 * np.where(np.einsum('ij,ij->i', d[m], N[m]) / np.maximum(k[m], 1e-3) > -.05, 1, .25); L[m] += w[:, None] * A(col, np.float32) * .85
-        a = me.attributes.get('Lamp') or me.attributes.new('Lamp', 'FLOAT_VECTOR', 'CORNER'); a.data.foreach_set('vector', np.minimum(L, 1.1).astype(np.float32).ravel())
 
 
 def setup(blend=None, layout=None, mats=None, tex=None):
@@ -288,7 +282,7 @@ def render(names, out, layout, mats, tex, scale=1., samples=12, white=False, tag
     for nm in sorted(names, key=lambda n: VIEWS[n][3]):
         cam, to, fov, mode, _ = VIEWS[nm]
         if state != mode:
-            raw_attr(None)
+            raw_attr()
             if mode == 'night': nightmap(lamps)
             for n, h in CROWN.items():
                 if 'PX_' + n in bpy.data.materials: toon(bpy.data.materials['PX_' + n], dict(mats['M_rv_paint'], shade=h), mode, tex, white)
@@ -315,3 +309,34 @@ def sheet(files, path, cols=3, w=640):
     for k, im in enumerate(ims):
         x, y = k % cols * w, sum(rows[:k // cols]); S.paste(im.resize((w, hs[k]), Image.LANCZOS), (x, y)); d.rectangle([x, y, x + 12 * len(files[k].stem) + 12, y + 24], (30, 30, 40)); d.text((x + 6, y + 2), files[k].stem, (255, 255, 255), font(16))
     S.save(path, quality=88)
+
+
+# ---------------------------------------------------------------- 视角
+E, P_ = 1.65, -.78          # 眼睛的标高：公园里、亲水平台上（堤顶是 5.6）
+for k, v in dict(
+    gate=((-77, -1, 1.7), (-60, .5, 3.2), 66), avenue=((-46, 1.4, E), (-20, -.4, 3.), 62), plaza=((-9.6, -4.4, 1.7), (20, 3, 4.2), 68), truck=((-17.2, -8.2, E), (-10.4, -14.6, 1.75), 66), picnic=((-3.6, 6, 1.7), (-13, 11.4, .2), 62),
+    pond=((-22, 25.4, 1.75), (-36, 36, .7), 66), wist=((-60.8, 12.8, 1.7), (-44, 13.4, 1.9), 64), play=((-26.4, -17.6, 1.7), (-42, -28, 1.4), 68), net=((-34.6, -19, 1.7), (-31, -23.6, 2.3), 66), tow=((-42.4, -19.8, 1.7), (-46.4, -25.2, 2.4), 60),
+    theatre=((1.6, -31.8, 1.7), (15, -39, 2.2), 70), toilet=((-3, -50.4, 1.7), (-14, -56, 1.9), 62), fit=((-43.2, -61.6, 1.7), (-54, -54.5, .9), 66), bastion=((8, -6.6, E), (27, 1.4, 6.2), 72),
+    crest=((41, -24, 5.6), (36.5, 2, 7.4), 66), crestn=((41.6, 27, 5.55), (44.5, 60, 3.8), 66), rail=((40.4, 6.6, 5.6), (74, 24, -2.2), 66), sunset=((35.9, 14.6, 5.6), (0, 13, 1), 66), bridge=((42.6, 38.6, 5.6), (58, 42, 5.2), 62), rampa=((44.6, -13.2, 5.65), (47.6, -23, 3.4), 70), stepstop=((43.4, -7.6, 5.7), (50.4, 1.8, 3.2), 70),
+    steps=((74.4, -3.2, P_), (52, 1, 4.2), 68), stepsz=((66.6, 0, P_), (54, 0, 1.6), 62), platform=((67.4, -11.4, P_), (84, 14, -1.8), 70), basin=((69.6, 20.8, P_), (84, 30.4, -1.9), 70), lampr=((66.4, 24.8, .2), (76.4, 26.6, -2.4), 62), kayak=((72.6, 40, P_), (77.6, 37.4, -1.5), 58),
+    fish=((81.6, 9.2, P_), (86.2, 15.8, -2.2), 62), stones=((69.4, -34.8, P_), (80.6, -37.2, -2.5), 60), heron=((80.6, -20.6, -.9), (75.6, -31, -2.6), 56), levee=((80.8, 58, P_), (60, 30, .8), 68), ramp=((52.8, -29.8, 4.6), (72, -40, -2.6), 66),
+    top=((7.5, 0, 140), (7.5, .01, 0), -166), dusk=((74, -2.4, P_), (40, .6, 6.4), 58, 'dusk'), night1=((8, -6.6, E), (27, 1.4, 6), 72, 'night'), night2=((67.6, 12.4, P_), (84, 27, -1.2), 70, 'night'), night3=((-17.2, -8.2, E), (-10.4, -14.6, 1.75), 66, 'night')).items(): view(k, *v)
+FINAL = dict(day1_gate='gate', day2_pond='pond', day3_truck='truck', day4_play='play', day5_theatre='theatre', day6_lighthouse='bastion', day7_steps='steps', day8_pier='basin', dusk_lighthouse='dusk', night1_plaza='night1', night2_pier='night2', top='top', white='bastion')
+
+
+def main():
+    import argparse
+    import shutil
+    import tempfile
+    a = argparse.ArgumentParser(); a.add_argument('--views'); a.add_argument('--out', type=Path, default=BASE / 'preview'); a.add_argument('--scale', type=float, default=1.); a.add_argument('--samples', type=int, default=12); a.add_argument('--sheet', type=Path); a.add_argument('--white', action='store_true'); k = a.parse_args()
+    L, M = (json.load(open(GAME / f)) for f in ('layout.json', 'materials.json')); setup(blend=BASE / 'riverside.blend', layout=L); t = Path(tempfile.mkdtemp()); k.out.mkdir(parents=True, exist_ok=True)
+    jobs = {n: FINAL.get(n, n) for n in k.views.split(',')} if k.views else FINAL; made = {}
+    for w in (False, True):
+        q = {n: v for n, v in jobs.items() if (n == 'white' or k.white) == w}
+        if q: r = dict(zip(sorted(q.values(), key=lambda n: VIEWS[n][3]), render(list(q.values()), t / str(w), L, M, GAME / 'tex', k.scale, k.samples, white=w))); made |= {n: r[v] for n, v in q.items()}
+    for n, f in made.items(): Image.open(f).convert('RGB').save(k.out / f'{n}.jpg', quality=90); print(k.out / f'{n}.jpg')
+    if k.sheet: sheet([k.out / f'{n}.jpg' for n in jobs], k.sheet)
+    shutil.rmtree(t)
+
+
+if __name__ == '__main__': main()

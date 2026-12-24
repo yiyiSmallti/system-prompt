@@ -141,6 +141,7 @@ def windsock(L, r, top='paint.blue', belly='paint.white', fin='paint.navy', whal
         P.ball((.2 * L, s * r * .94, .12 * r), r * .13, 'paint.white', 8, 4, (1, .5, 1)); P.ball((.195 * L, s * r * 1.0, .13 * r), r * .075, 'paint.ink', 8, 4, (1, .5, 1))
         q = A([(.34 * L, s * r * .92, -.25 * r), (.52 * L, s * r * .88, -.25 * r), (.60 * L, s * r * 1.75, -.75 * r)]); q = q if s < 0 else q[::-1]; nn = norm(np.cross(q[1] - q[0], q[2] - q[0])); P.emit(fin, [q], [nn], g=.5); P.emit(fin, [q[::-1]], [-nn], g=.5)
         e = A([(L * .97, y[-1], z[-1] + .02), (L * 1.10, y[-1] + s * .16 * L, z[-1] + .10 * L), (L * 1.24, y[-1] + s * .22 * L, z[-1] + .05 * L), (L * 1.10, y[-1], z[-1] - .0)]); e = e if s < 0 else e[::-1]; P.quads(fin, [e], g=.95); P.quads(fin, [e[[2, 1, 0, 3]]], g=.95)
+    a = np.arange(12) / 12 * TAU; P.fan(np.stack([np.full(12, L), y[-1] + rr[-1] * np.cos(a), z[-1] + rr[-1] * .92 * np.sin(a)], 1), fin, g=.9)       # 收住尾巴
     for s in (-1, 1): P.tube([(0, s * rr[0], 0), (-.32 * L * .5, 0, .10)], .006, 'paint.white', 3)
     return P
 

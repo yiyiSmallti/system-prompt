@@ -38,7 +38,6 @@ def portal():
     at = lambda q, y: np.c_[q[:, 0], np.full(len(q), y), q[:, 1]]
     P.grid(np.stack([at(o, yf), at(i, yf)], 1), 'stone.plain', ang=20); P.grid(np.stack([at(o, yb), at(o, yf)], 1), 'paint.white', ang=40); P.grid(np.stack([at(i, yf), at(i, yd + .05)], 1), 'stone.plain', ang=40)
     t = np.linspace(-.06, PI + .06, 17); P.sweep(np.c_[.98 * np.cos(t), np.full(17, yb), 2.02 + .98 * np.sin(t)], [(-.012, 0), (.10, 0), (.10, 1.52), (.08, 1.54), (-.012, 1.54)], 'paint.blue', up=(0, -1, 0), ang=30)
-    bits.loop_frame(P, i[::1], .07, .05, 'stone.cope', y=yf + .012, c=.012) if False else None
     for k in range(5): P.box((-.432 + k * .216, yd + .02, .10), (.212, .05, 2.12), 'paint.blue', .012, skip='kb')
     for z in (.42, 1.02): P.box((0, yd - .012, z), (1.06, .03, .11), 'paint.navy', .006, skip='k')
     for z in (.475, 1.075): P.box((-.30, yd - .03, z - .02), (.46, .014, .04), 'paint.brass', .004, skip='k')
@@ -85,7 +84,7 @@ def lighthouse(W):
     stick(P, bits.ringbuoy(.33, .06), -52, 1.92); stick(P, Part().box((0, -.05, 0), (.05, .12, .05), 'paint.navy', .01), -52, 2.24)
     # 挑台
     for i in range(16):
-        c = Part().prism([(-1.0, 0), (0, 0), (0, .10), (-1.0, .10)], .1, 'paint.white') if False else Part().prism([(-.94, .46), (-.94, .36), (-.84, .33), (-.10, -.06), (0, -.06), (0, .46)], .13, 'paint.white', .012, M=A([[0, 0, 1.], [1, 0, 0], [0, 1, 0]]), t=(-.065, 0, 0)); a = i * TAU / 16 + .05; P.add(c.tf(rz(a + PI / 2), (1.62 * math.cos(a), 1.62 * math.sin(a), 9.48)))
+        c = Part().prism([(-.94, .46), (-.94, .36), (-.84, .33), (-.10, -.06), (0, -.06), (0, .46)], .13, 'paint.white', .012, M=A([[0, 0, 1.], [1, 0, 0], [0, 1, 0]]), t=(-.065, 0, 0)); a = i * TAU / 16 + .05; P.add(c.tf(rz(a + PI / 2), (1.62 * math.cos(a), 1.62 * math.sin(a), 9.48)))
     P.lathe([(1.60, 9.60), (1.60, 9.95)], 'paint.white', S); P.lathe([(1.58, 9.42), (1.70, 9.44), (1.70, 9.54), (1.60, 9.58)], 'paint.blue', S, ang=30); P.lathe([(1.5, 9.93), (2.60, 9.93), (2.68, 9.96), (2.68, 10.08), (2.64, 10.12), (1.3, 10.12)], 'stone.cope', S, ang=30)
     t = np.linspace(0, TAU, 45)[:-1]; ring = lambda r, z: np.stack([r * np.cos(t), r * np.sin(t), np.full(44, z)], 1)
     for i in range(22): a = i * TAU / 22; P.box((2.54 * math.cos(a), 2.54 * math.sin(a), 10.12), (.045, .045, 1.0), 'paint.white', .006, R=rz(a), skip='b')
@@ -106,7 +105,7 @@ def lighthouse(W):
     # 会转的灯头
     q = Part(); q.lathe([(.001, -.42), (.30, -.42), (.30, -.36), (.001, -.36)], 'paint.brass', 16, ang=20); q.lathe([(.001, .40), (.30, .40), (.30, .46), (.10, .52), (.001, .52)], 'paint.brass', 16, ang=20); q.cyl((0, 0, -.36), .15, .76, 'lamp.lwarm', 12, bev=0, cap='')
     for s in (0, PI):
-        L = Part(); L.lathe([(.44, .10), (.44, .20), (.40, .22), (.37, .20)], 'paint.brass', 22, R=rx(PI / 2), ang=30); L.lathe([(.40, .12), (.36, .20), (.27, .235), (.27, .215), (.18, .25), (.18, .235), (.08, .27), (.001, .28)], 'lamp.lwarm', 22, R=rx(PI / 2), ang=18); L.lathe([(.001, .11), (.42, .11)], 'paint.dbrass', 16, R=rx(-PI / 2) @ rz(0)) if False else L.fan(np.stack([.42 * np.cos(np.arange(16) / 16 * TAU), np.full(16, -.11), .42 * np.sin(np.arange(16) / 16 * TAU)], 1), 'paint.dbrass', flip=True); q.add(L.tf(rz(s)))
+        L = Part(); L.lathe([(.44, .10), (.44, .20), (.40, .22), (.37, .20)], 'paint.brass', 22, R=rx(PI / 2), ang=30); L.lathe([(.40, .12), (.36, .20), (.27, .235), (.27, .215), (.18, .25), (.18, .235), (.08, .27), (.001, .28)], 'lamp.lwarm', 22, R=rx(PI / 2), ang=18); L.fan(np.stack([.42 * np.cos(np.arange(16) / 16 * TAU), np.full(16, -.11), .42 * np.sin(np.arange(16) / 16 * TAU)], 1), 'paint.dbrass', flip=True); q.add(L.tf(rz(s)))
     for s in (-1, 1): q.box((s * .30, 0, -.38), (.035, .10, .80), 'paint.brass', .008)
     W.move('A_lighthouse_lamp', q, LX, LY, ZT + 11.52)
     # 碰撞
@@ -124,18 +123,18 @@ def bastion(W):
     wall(P, c3(8.62, 0), 4.52, 3.98, .32, 'stone.plain', cope=.05, ch=.09, ds=1e9, ends='')
     railing(P, c3(8.62, 4.60, 24), .52, 1.42, mat='paint.white', top='wood.honey', low=(.17, .34), cap=False)
     for a in (105, 135, 165, 195, 225, 255):
-        q = Part(); q.box((0, 0, 0), (.62, .46, 4.70), 'stone.plain', .02, skip='b'); q.box((0, -.03, 0), (.78, .56, .62), 'stone.cope', .025, skip='bk'); q.box((0, -.02, 3.46), (.72, .54, .10), 'stone.cope', .015); q.box((0, 0, 4.70), (.76, .60, .12), 'stone.cope', .025); bits.globe(q, (0, 0, 4.82), .15)
+        q = Part(); q.box((0, 0, 0), (.62, .46, 4.70), 'stone.plain', .02, skip='bk'); q.box((0, -.03, 0), (.78, .56, .62), 'stone.cope', .025, skip='bk'); q.box((0, -.02, 3.46), (.72, .54, .10), 'stone.cope', .015); q.box((0, 0, 4.70), (.76, .60, .12), 'stone.cope', .025); bits.globe(q, (0, 0, 4.82), .15)
         q.box((0, -.236, 1.0), (.34, .02, 2.2), 'paint.sky', .006, skip='k'); r = 8.98; P.add(q.tf(rz(rad(a) + PI / 2), (BC[0] + r * math.cos(rad(a)), BC[1] + r * math.sin(rad(a)), .06)))
     # 正中拱形壁画、石凳；两旁花架和爬藤
     M = lambda a, r: (rz(rad(a) + PI / 2), (BC[0] + r * math.cos(rad(a)), BC[1] + r * math.sin(rad(a)), 0))
-    q = Part(); w, h = 2.86, 2.62; ring = arch(w, h, 18) if False else np.vstack([A([(-w / 2, 0), (w / 2, 0)]), arc(w / 2, 0, PI, 18) * A([1, .70]) + A([0, h - w / 2 * .70])]); bits.loop_frame(q, ring, .20, .30, 'stone.cope', y=.12, c=.03); bits.decal(q, 'print.mural', ring, y=-.05, box=(-w / 2 - .30, -.0, w / 2 + .30, h)); q.box((0, -.20, -.13), (w + .62, .30, .155), 'stone.cope', .02); m, t = M(180, 8.9); P.add(q.tf(m, (t[0], t[1], .88)))
+    q = Part(); w, h = 2.86, 2.62; ring = np.vstack([A([(-w / 2, 0), (w / 2, 0)]), arc(w / 2, 0, PI, 18) * A([1, .70]) + A([0, h - w / 2 * .70])]); bits.loop_frame(q, ring, .20, .30, 'stone.cope', y=.12, c=.03); bits.decal(q, 'print.mural', ring, y=-.05, box=(-w / 2 - .30, -.0, w / 2 + .30, h)); q.box((0, -.20, -.13), (w + .62, .30, .155), 'stone.cope', .02); m, t = M(180, 8.9); P.add(q.tf(m, (t[0], t[1], .88)))
     q = Part().box((0, -.36, .34), (3.0, .50, .11), 'wood.honey', .02)
     for x in (-1.2, 0, 1.2): q.box((x, -.33, 0), (.24, .40, .34), 'stone.plain', .015, skip='b')
     P.add(q.tf(m, (t[0], t[1], .12)))
     g = np.random.default_rng(5)
     for a in (120, 150, 210, 240):
         q = Part(); w, h = 2.3, 2.55; ring = np.vstack([A([(-w / 2, 0), (w / 2, 0)]), arc(w / 2, 0, PI, 14) + A([0, h - w / 2])]); bits.loop_frame(q, ring, .13, .26, 'stone.cope', y=.12, c=.02); from mathutils import geometry
-        f = A(geometry.tessellate_polygon([[(p[0], p[1], 0) for p in ring]])); X = ring[f]; ar = np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]) if False else (X[:, 1, 0] - X[:, 0, 0]) * (X[:, 2, 1] - X[:, 0, 1]) - (X[:, 1, 1] - X[:, 0, 1]) * (X[:, 2, 0] - X[:, 0, 0]); f[ar < 0] = f[ar < 0][:, ::-1]; X = ring[f]; q.emit('paint.pale', np.stack([X[..., 0], np.full(X.shape[:2], -.03), X[..., 1]], -1), np.broadcast_to(A([0, -1., 0]), X.shape + (3,) if False else (len(X), 3, 3)))
+        f = A(geometry.tessellate_polygon([[(p[0], p[1], 0) for p in ring]])); X = ring[f]; ar = (X[:, 1, 0] - X[:, 0, 0]) * (X[:, 2, 1] - X[:, 0, 1]) - (X[:, 1, 1] - X[:, 0, 1]) * (X[:, 2, 0] - X[:, 0, 0]); f[ar < 0] = f[ar < 0][:, ::-1]; X = ring[f]; q.emit('paint.pale', np.stack([X[..., 0], np.full(X.shape[:2], -.03), X[..., 1]], -1), np.broadcast_to(A([0, -1., 0]), (len(X), 3, 3)))
         for x in np.linspace(-.92, .92, 5): z1 = h - w / 2 + math.sqrt((w / 2) ** 2 - x * x); q.box((x, -.075, .0), (.035, .03, z1), 'paint.white', .004, skip='bt')
         for z in np.linspace(.30, 2.1, 5): x1 = w / 2 if z < h - w / 2 else math.sqrt((w / 2) ** 2 - (z - h + w / 2) ** 2); q.box((0, -.10, z), (2 * x1, .03, .035), 'paint.white', .004, skip='lr')
         for i in range(7): x = -1.15 + 2.3 * i / 6 + g.uniform(-.08, .08); bits.hang(q, 'vine', (x, -.16 - .03 * (i % 2), 2.95 + g.uniform(-.05, .18)), .62, g.uniform(1.1, 2.1), out=(0, -1, 0), sway=.22, rows=2)
@@ -161,7 +160,7 @@ def west_stairs(W):
         y = s * 11.65; stairs(P, W, (S['x0'], y, .12), (1, 0), 3.96, [8, 8, 8], r, .38, 1.86, 4, .30, cw=4.0)
         wall(P, [(14.2, s * 13.83), (17, s * 13.83), (29, s * 13.83), (34, s * 13.83)][::s], A([.62, .95, 4.5, 4.5])[::s], -.25, .32, 'stone.ashlar', cope=.05, ch=.10, dz=.9, zref=0); W.cwall([(14.2, s * 13.83), (17, s * 13.83), (29, s * 13.83), (34, s * 13.83)][::s], A([1.2, 1.7, 5.2, 5.2])[::s], -.3, .34)
         wall(P, [(16.6, s * 9.52), (17, s * 9.52), (29.2, s * 9.52)][::s], A([.86, .95, 4.56])[::s], -.2, .32, 'stone.ashlar', cope=.05, ch=.10, dz=.9, zref=0); W.cwall([(16.6, s * 9.52), (17, s * 9.52), (29.2, s * 9.52)][::s], A([1.5, 1.6, 5.2])[::s], -.3, .34)
-        wall(P, [(29.0, s * 9.36), (29.0, s * 8.45)][::s], 4.535, -.2, .4, 'stone.ashlar', cope=.05, ch=.10, dz=.9, zref=0); W.cwall([(29.0, s * 9.4), (29.0, s * 8.4)][::s], 5.2, -.3, .4)
+        wall(P, [(29.0, s * 9.36), (29.0, s * 8.51)][::s], 4.535, -.2, .4, 'stone.ashlar', cope=.05, ch=.10, dz=.9, zref=0); W.cwall([(29.0, s * 9.4), (29.0, s * 8.4)][::s], 5.2, -.3, .4)
         for x, z, h in ((14.2, .62, .5), (16.6, .86, .74)):
             yy = s * (13.83 if x < 15 else 9.52); P.box((x - .02, yy, .08), (.56, .56, z + .22), 'stone.plain', .025, skip='b'); P.box((x - .02, yy, z + .30), (.68, .68, .10), 'stone.cope', .02); bits.globe(P, (x - .02, yy, z + .40), .15); W.cbox((x - .02, yy, 0), (.62, .62, 1.5))
         # 扶手：中间一道，两边靠墙各一道
@@ -180,7 +179,7 @@ def ramp_side(off=1.55, a=.6, b=6.4, step=1.5):
 def telescope():
     P = Part(); P.cyl((0, 0, 0), .24, .05, 'paint.navy', 14); P.lathe([(.09, .05), (.06, .25), (.05, .98), (.09, 1.02)], 'paint.steel', 12, ang=40); P.box((0, .02, .30), (.17, .17, .26), 'paint.sky', .02); P.rect('print.scope', [(-.07, -.0665, .40), (.07, -.0665, .40), (.07, -.0665, .465), (-.07, -.0665, .465)])
     P.box((0, 0, 1.02), (.24, .16, .06), 'paint.navy', .015); q = Part()
-    for s in (-1, 1): q.lathe([(.055, -.30), (.062, -.28), (.062, -.08), (.05, -.04), (.05, .16), (.038, .20), (.038, .26)], 'paint.steel', 12, (s * .085, 0, 0), R=rx(PI / 2), ang=35); q.fan(np.stack([s * .085 + .055 * np.cos(np.arange(12) / 12 * TAU), np.full(12, .285), .055 * np.sin(np.arange(12) / 12 * TAU)], 1), 'glass', flip=True); q.fan(np.stack([s * .085 + .036 * np.cos(np.arange(8) / 8 * TAU), np.full(8, -.25), .036 * np.sin(np.arange(8) / 8 * TAU)], 1), 'paint.ink')
+    for s in (-1, 1): q.lathe([(.055, -.30), (.062, -.28), (.062, -.08), (.05, -.04), (.05, .16), (.038, .20), (.038, .26)], 'paint.steel', 12, (s * .085, 0, 0), R=rx(PI / 2), ang=35); q.fan(np.stack([s * .085 + .055 * np.cos(np.arange(12) / 12 * TAU), np.full(12, .285), .055 * np.sin(np.arange(12) / 12 * TAU)], 1), 'paint.aqua', flip=True); q.fan(np.stack([s * .085 + .036 * np.cos(np.arange(8) / 8 * TAU), np.full(8, -.25), .036 * np.sin(np.arange(8) / 8 * TAU)], 1), 'paint.ink')
     q.box((0, .02, -.12), (.13, .28, .15), 'paint.sky', .02); return P.add(q.tf(rx(-.10), (0, 0, 1.18)))
 
 

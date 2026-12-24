@@ -11,7 +11,7 @@ import paint as tx
 import plan as pl
 from kit import norm
 
-SCENE_ROTATION = Matrix.Rotation(math.pi, 4, 'Z')
+HALF = Matrix.Diagonal((-1., -1., 1., 1.))         # 绕 Z 转 180°
 SETTINGS = dict(axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_UNITS',
                 bake_space_transform=True, mesh_smooth_type='FACE', object_types={'MESH', 'EMPTY'},
                 use_selection=True, add_leaf_bones=False, bake_anim=False, use_mesh_modifiers=True,
@@ -72,7 +72,7 @@ def occlusion(d, extra=None, dist=2.3, rays=26):
 def cull(d):
     """去掉贴在地上的底面。"""
     P, N = d['P'], d['N']; c = P.mean(1); g = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); down = norm(g)[:, 2] < -.96
-    k = np.zeros(len(P), bool); i = np.where(down & (c[:, 0] < 88))[0]; h = pl.height(c[i, 0], c[i, 1]); k[i] = np.abs(c[i, 2] - h) < .05
+    k = np.zeros(len(P), bool); i = np.where(down & (c[:, 0] < 88))[0]; h = pl.height(*P[i].reshape(-1, 3)[:, :2].T).reshape(-1, 3); k[i] = (np.abs(P[i][..., 2] - h) < .06).all(1)       # 三个角都贴着地才算埋住，跨在坎边上的留着
     for q in ('P', 'N', 'UV', 'R', 'G', 'B', 'M', 'S'): d[q] = d[q][~k]
     return int(k.sum())
 
@@ -90,6 +90,10 @@ def mesh(name, d, sel, coll, origin=(0, 0, 0)):
     P = d['P'][sel] - np.asarray(origin, float); T = len(P); used, mi = np.unique(d['M'][sel], return_inverse=True)
     V, inv = np.unique(np.round(P.reshape(-1, 3), 4), axis=0, return_inverse=True); inv = inv.ravel(); F = inv.reshape(-1, 3)
     ok = (F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2]); idx = np.where(sel)[0][ok] if sel.dtype == bool else np.asarray(sel)[ok]; F = F[ok]; mi = mi[ok]; T = len(F)
+    for _ in range(3):             # 双面薄片正反两层共用同三个点，有的导入器会当重复面删掉：给第二层另配一套顶点
+        first, k = np.unique(np.sort(F, 1), axis=0, return_index=True, return_inverse=True)[1:]; dup = first[k.ravel()] != np.arange(T)
+        if not dup.any(): break
+        u, w = np.unique(F[dup], return_inverse=True); F[dup] = len(V) + w.reshape(-1, 3); V = np.concatenate([V, V[u]])
     me = bpy.data.meshes.new(name); me.vertices.add(len(V)); me.vertices.foreach_set('co', V.astype(np.float32).ravel())
     me.loops.add(3 * T); me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel()); me.polygons.add(T); me.polygons.foreach_set('loop_start', np.arange(T, dtype=np.int32) * 3)
     for m in used: me.materials.append(material(d['mats'][m]))
@@ -130,15 +134,16 @@ class _Now(datetime.datetime):
     def now(cls, tz=None): return cls(2026, 4, 7, 8, 0, 0)
 
 
-def export(path, rt, objs, scene=True):
+def export(path, rt, objs):
+    """场景件：整体绕 Z 转 180° 再导出（和 export_fbx.py 的 scene=True 结果一样）。转角直接乘进网格，物体自己没有旋转，活动件的轴就是 Unity 的轴。"""
     from io_scene_fbx import export_fbx_bin
     export_fbx_bin.datetime = type('d', (), dict(datetime=_Now, timezone=datetime.timezone, timedelta=datetime.timedelta))
-    keep = [(o, o.parent, o.matrix_world.copy()) for o in objs]; rot = SCENE_ROTATION if scene else Matrix.Identity(4)
-    try:
-        for o, _, m in keep: o.parent = rt; o.matrix_world = rot @ m
-        bpy.context.view_layer.update(); bpy.ops.object.select_all(action='DESELECT')
-        for o in [rt] + objs: o.hide_set(False); o.select_set(True)
-        bpy.context.view_layer.objects.active = rt; bpy.ops.export_scene.fbx(filepath=str(path), **SETTINGS)
-    finally:
-        for o, p, m in keep: o.parent = rt; o.matrix_world = m
+
+    def half():
+        for o in objs: o.data.transform(HALF); o.location = (-o.location.x, -o.location.y, o.location.z)
         bpy.context.view_layer.update()
+    for o in objs: o.parent = rt
+    half(); bpy.ops.object.select_all(action='DESELECT')
+    for o in [rt] + objs: o.hide_set(False); o.select_set(True)
+    try: bpy.context.view_layer.objects.active = rt; bpy.ops.export_scene.fbx(filepath=str(path), **SETTINGS)
+    finally: half()

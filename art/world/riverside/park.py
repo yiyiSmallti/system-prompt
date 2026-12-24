@@ -36,10 +36,10 @@ def tower_slide(W, x, y):
     # 八角小屋顶
     L = Part(); L.lathe([(1.62, 3.02), (1.62, 3.10), (1.05, 3.62), (.62, 3.86), (.34, 3.93)], 'paint.blue', 8, ang=5); L.lathe([(1.62, 3.02), (.001, 3.36)], 'paint.pale', 8, ang=5, flip=True); L.lathe([(.36, 3.80), (.36, 4.22)], 'paint.white', 8, ang=5); L.lathe([(.365, 3.92), (.365, 4.12)], 'lamp.lwarm', 8, ang=5); L.lathe([(.30, 4.20), (.50, 4.20), (.50, 4.26), (.05, 4.62), (.001, 4.62)], 'paint.coral', 8, ang=5); P.add(L.tf(rz(PI / 8))); P.ball((0, 0, 4.68), .08, 'paint.yellow', 8, 5)
     # 护板：北面圆洞窗，西面攀爬墙，南面滑梯，东面爬梯
-    o = rrect(1.68, .86, .10, 3); hole = arc(.26, 0, TAU, 16)[:-1]; P.prism(o, .06, 'paint.lemon', .012, M=FLAT, t=(0, s + .03, zp + .47), holes=[hole]); P.lathe([(.26, -.04), (.31, -.04), (.31, .04), (.26, .04), (.26, -.04)], 'paint.coral', 16, (0, s, zp + .47), R=rx(PI / 2), ang=30)
+    o = rrect(1.68, .86, .10, 3); hole = arc(.275, 0, TAU, 16)[:-1]; P.prism(o, .06, 'paint.lemon', .012, M=FLAT, t=(0, s + .03, zp + .47), holes=[hole]); P.lathe([(.26, -.04), (.31, -.04), (.31, .04), (.26, .04), (.26, -.04)], 'paint.coral', 16, (0, s, zp + .47), R=rx(PI / 2), ang=30)
     P.prism(rrect(1.70, 1.60, .08, 2), .07, 'paint.mint', .014, M=YZ @ np.diag([1, 1, 1]), t=(-s - .07, 0, zp - .82)); g = np.random.default_rng(3)
     for i in range(13): P.ball((-s - .10, -.62 + .41 * (i % 4) + .12 * (i // 4 % 2) + g.uniform(-.04, .04), .24 + .38 * (i // 4) + g.uniform(-.05, .05)), .07, ('paint.coral', 'paint.sky', 'paint.yellow', 'paint.violet')[i * 3 % 4], 7, 4, (.6, 1.1, .9))
-    P.prism(rrect(1.68, .80, .10, 3), .06, 'paint.sky', .012, M=YZ, t=(-s - .03, 0, zp + .44)) if True else None
+    P.prism(rrect(1.68, .80, .10, 3), .06, 'paint.sky', .012, M=YZ, t=(-s - .03, 0, zp + .44))
     for b in (-1, 1): P.prism(rrect(.50, .80, .10, 3), .06, 'paint.pink', .012, M=YZ, t=(s - .03, b * .60, zp + .44)); P.prism(rrect(.48, .80, .10, 3), .06, 'paint.mint', .012, M=FLAT, t=(b * .60, -s + .03, zp + .44))
     # 爬梯（东）
     for b in (-1, 1): P.tube([(s + .08, b * .31, zp + .9), (s + .14, b * .31, zp + .75), (s + .18, b * .31, zp), (s + .92, b * .31, .0)], .026, 'paint.coral', 7)
@@ -47,7 +47,6 @@ def tower_slide(W, x, y):
     W.cquad((x + s + 1.0, y - .36, G0), (x + s + 1.0, y + .36, G0), (x + s + .1, y + .36, G0 + zp), (x + s + .1, y - .36, G0 + zp))
     # 滑梯（南）
     t = np.linspace(0, 1, 12); yy = -s - .02 - 3.0 * t; zz = np.interp(t, [0, .10, .80, .92, 1], [zp, zp - .06, .34, .24, .22]); c = np.stack([np.zeros(12), yy, zz], 1); w = .29
-    P.sweep(c, [(-w, 0), (w, 0), (w + .02, .20), (w + .055, .20), (w + .05, -.045), (-w - .05, -.045), (-w - .055, .20), (-w - .02, .20)][::1], 'paint.yellow', mats=['paint.yellow!', 'paint.yellow', 'paint.coral', 'paint.yellow', 'paint.yellow', 'paint.yellow', 'paint.coral', 'paint.yellow'], caps=False) if False else None
     prof = [(w + .06, -.05), (w + .06, .21), (w + .02, .21), (w, .0), (-w, .0), (-w - .02, .21), (-w - .06, .21), (-w - .06, -.05)]; P.sweep(c, prof, 'paint.yellow', mats=['paint.yellow', 'paint.coral', 'paint.yellow', 'paint.yellow!', 'paint.yellow', 'paint.coral', 'paint.yellow', 'paint.yellow'], caps=True)
     for yy_ in (-2.3,): P.tube([(-.25, yy_, .0), (-.25, yy_, .66)], .03, 'paint.white', 6); P.tube([(.25, yy_, .0), (.25, yy_, .66)], .03, 'paint.white', 6)
     P.tube([(-.42, -s, zp + .81), (.42, -s, zp + .81)], .028, 'paint.coral', 7); W.cquad((x - .32, y - s - 3.0, G0 + .2), (x + .32, y - s - 3.0, G0 + .2), (x + .32, y - s, G0 + zp), (x - .32, y - s, G0 + zp)); [W.cwall([(x + b * .36, y - s), (x + b * .36, y - s - 3.0)][::b], [G0 + zp + .3, G0 + .45][::b], G0 - .1, .06) for b in (-1, 1)]
@@ -68,7 +67,7 @@ def riders(W, x, y):
             from landmark import whale_outline
             o = whale_outline(1.38) + A([0, .66]); P.prism(o, .30, 'paint.blue', .035, M=FLAT, t=(0, .15, 0)); b = A([(-.12, .51), (.10, .428), (.39, .462), (.545, .60), (.36, .60), (.10, .57)]); P.prism(b, .325, 'paint.white', .012, M=FLAT, t=(0, .1625, 0))
         else:            # 饭团
-            o = np.vstack([arc(.13, rad(-150), rad(-90), 3, (-.30, .57)), arc(.13, rad(-90), rad(-30), 3, (.30, .57)), arc(.13, rad(-30), rad(90), 5, (.02 + .0, .98)) if False else arc(.14, rad(-10), rad(190), 7, (0, .98))]); P.prism(o, .30, 'paint.white', .04, M=FLAT, t=(0, .15, 0)); P.prism([(-.17, .42), (.17, .42), (.17, .66), (-.17, .66)], .325, 'paint.ink', .01, M=FLAT, t=(0, .1625, 0))
+            o = np.vstack([arc(.13, rad(-150), rad(-90), 3, (-.30, .57)), arc(.13, rad(-90), rad(-30), 3, (.30, .57)), arc(.14, rad(-10), rad(190), 7, (0, .98))]); P.prism(o, .30, 'paint.white', .04, M=FLAT, t=(0, .15, 0)); P.prism([(-.17, .42), (.17, .42), (.17, .66), (-.17, .66)], .325, 'paint.ink', .01, M=FLAT, t=(0, .1625, 0))
         zs = (.76, .782, 1.12)[i]; xs = (-.12, -.18, 0)[i]
         if i < 2: P.box((xs, 0, zs), (.26, .27, .05), 'wood.honey', .02)
         hx, hz = ((.20, .92), (.26, .86), (.0, .86))[i]; P.tube([(hx, -.26, hz), (hx, .26, hz)], .017, 'paint.yellow', 6); P.tube([((.10, .02, 0)[i], -.25, .52), ((.10, .02, 0)[i], .25, .52)], .017, 'paint.yellow', 6)
@@ -79,7 +78,7 @@ def riders(W, x, y):
 def swings(W, x, y):
     P = Part(); h = 2.35; L = 1.95
     for s in (-1, 1):
-        for b in (-1, 1): P.tube([(s * (L + .18), b * .82, 0), (s * L, 0, h)], .042, 'paint.teal', 8); P.lathe([(.09, 0), (.09, .04), (.036, .075)], 'paint.navy', 8, (s * (L + .18), b * .82, 0), ang=30)
+        for b in (-1, 1): P.tube([(s * (L + .18), b * .82, 0), (s * L, 0, h)], .042, 'paint.teal', 8); P.lathe([(.09, 0), (.09, .04), (.036, .075), (.001, .078)], 'paint.navy', 8, (s * (L + .18), b * .82, 0), ang=30)
         P.tube([(s * (L + .09), -.42, h * .48), (s * (L + .09), .42, h * .48)], .024, 'paint.teal', 6, caps=False); W.cbox((x + s * (L + .1), y, G0), (.22, 1.7, 1.2))
     P.tube([(-L - .1, 0, h), (L + .1, 0, h)], .05, 'paint.lemon', 9)
     for i, (c, a) in enumerate(((-.95, .20), (.95, -.10))):
@@ -134,7 +133,7 @@ def truck(W):
         return x + sg * steps[-1][0]
     e1 = end(X[3], 1, ((.09, .035), (.14, .10))); e0 = end(X[0], -1, ((.05, .03), (.08, .08)))
     # 车头：风挡、灯、保险杠
-    M = lambda q: q.tf(rz(PI / 2)); F = Part(); w = rrect(1.30, .66, .12, 4, (0, 1.68)); bits.loop_frame(F, w, .045, .04, 'paint.char', y=.01, c=.01); bits.decal(F, 'print.wtile', w, y=-.012) if False else None
+    M = lambda q: q.tf(rz(PI / 2)); F = Part(); w = rrect(1.30, .66, .12, 4, (0, 1.68)); bits.loop_frame(F, w, .045, .04, 'paint.char', y=.01, c=.01)
     from mathutils import geometry
     f = A(geometry.tessellate_polygon([[(p[0], p[1], 0) for p in w]])); q = w[f]; ar = (q[:, 1, 0] - q[:, 0, 0]) * (q[:, 2, 1] - q[:, 0, 1]) - (q[:, 1, 1] - q[:, 0, 1]) * (q[:, 2, 0] - q[:, 0, 0]); f[ar < 0] = f[ar < 0][:, ::-1]; q = w[f]; F.emit('window', np.stack([q[..., 0], np.full(q.shape[:2], -.006), q[..., 1]], -1), np.broadcast_to(A([0, -1., 0]), (len(q), 3, 3)), np.stack([q[..., 0] / 1.3 + .5, (q[..., 1] - 1.35) / .66], -1), b=0.)
     for s in (-1, 1): F.lathe([(.125, 0), (.13, .03), (.10, .05)], 'paint.lgray', 14, (s * .56, 0, .84), R=rx(PI / 2), ang=30); F.lathe([(.103, .046), (.06, .066), (.001, .070)], 'lamp.lwarm', 14, (s * .56, 0, .84), R=rx(PI / 2), ang=50); F.box((s * .56, -.03, .62), (.16, .03, .06), 'lamp.lamber', .008); F.tube([(s * .80, .05, 1.52), (s * .95, -.06, 1.58), (s * .95, -.06, 1.70)], .010, 'paint.char', 4); F.box((s * .96, -.07, 1.62), (.13, .04, .20), 'paint.char', .015)
@@ -146,23 +145,22 @@ def truck(W):
             R = rx(PI / 2 * -s) ; q = Part().lathe([(.001, -.085), (.18, -.09), (.29, -.09), (.31, -.06), (.31, .06), (.29, .09), (.20, .09), (.195, .075)], 'paint.rubber', 18, ang=30); q.lathe([(.20, .085), (.17, .06), (.08, .06), (.07, .10), (.001, .105)], 'paint.lgray', 14, ang=30); P.add(q.tf(rx(PI / 2) if s < 0 else rx(-PI / 2), (x, s * .80, .31))); a = np.linspace(rad(8), rad(172), 11); P.tube([(x + .37 * math.cos(t), s * .882, .36 + .37 * math.sin(t)) for t in a], .024, 'paint.char', 5); d = np.stack([x + .36 * np.cos(a), np.full(11, s * .879), .36 + .36 * np.sin(a)], 1); P.poly(d if s < 0 else d[::-1], 'paint.ink')
     # 车内
     a, b, y0, y1, z0, z1 = X[1] + .02, X[2] - .02, -.82, .80, .60, 2.26; q = lambda *v: [v]
-    P.quads('paint.pale', [[(b, y1, z0), (a, y1, z0), (a, y1, z1), (b, y1, z1)][::-1]][:0] + [[(a, y1, z0), (b, y1, z0), (b, y1, z1), (a, y1, z1)]]); yw = -.873; P.quads('paint.cream', [[(a, yw, z0), (a, y1, z0), (a, y1, z1), (a, yw, z1)], [(b, y1, z0), (b, yw, z0), (b, yw, z1), (b, y1, z1)]]); P.quads('wood.honey', [[(a, y0, z0), (b, y0, z0), (b, y1, z0), (a, y1, z0)]]); P.quads('paint.white', [[(a, y1, z1), (b, y1, z1), (b, y0, z1), (a, y0, z1)]])
+    P.quads('paint.pale', [[(a, y1, z0), (b, y1, z0), (b, y1, z1), (a, y1, z1)]]); yw = -.873; P.quads('paint.cream', [[(a, yw, z0), (a, y1, z0), (a, y1, z1), (a, yw, z1)], [(b, y1, z0), (b, yw, z0), (b, yw, z1), (b, y1, z1)]]); P.quads('wood.honey', [[(a, y0, z0), (b, y0, z0), (b, y1, z0), (a, y1, z0)]]); P.quads('paint.white', [[(a, y1, z1), (b, y1, z1), (b, y0, z1), (a, y0, z1)]])
     c = (a + b) / 2; P.box((c, .56, z0), (1.76, .44, .86), 'wood.dark', .015, skip='bk', top='paint.white'); P.box((c, -.66, z0), (1.76, .28, .49), 'wood.dark', .01, skip='bf')
     m = Part().box((0, 0, 0), (.62, .34, .10), 'paint.dgray', .015); m.box((0, .05, .10), (.62, .24, .22), 'paint.lgray', .015); m.box((0, 0, .32), (.64, .36, .10), 'paint.coral', .02); [m.cyl((s * .16, -.10, .22), .035, .10, 'paint.char', 8) for s in (-1, 1)]; [m.tube([(s * .16, -.13, .235), (s * .16, -.25, .225)], .013, 'paint.char', 5) for s in (-1, 1)]; [m.cyl((s * .16, -.10, .102), .032, .06, 'paint.white', 8) for s in (-1, 1)]; [m.cyl((-.24 + i * .12, .02, .42), .034, .06, 'paint.white', 8) for i in range(5)]; m.tube([(.29, -.12, .30), (.32, -.16, .22), (.32, -.15, .12)], .008, 'paint.lgray', 4); P.add(m.tf(None, (c + .34, .54, z0 + .86)))
     m = Part().box((0, 0, 0), (.18, .22, .26), 'paint.char', .02); m.lathe([(.05, .26), (.10, .44), (.10, .46), (.001, .47)], 'paint.brown', 10, ang=30); P.add(m.tf(None, (c - .16, .56, z0 + .86)))
     P.box((c, .69, 1.86), (1.60, .20, .03), 'wood.honey', .006); [P.lathe([(.035, 1.89), (.042, 1.98), (.036, 1.98)], ('paint.white', 'paint.pink', 'paint.sky')[i % 3], 8, (c - .72 + i * .115, .69, 0), ang=30) if i < 7 else P.box((c - .72 + i * .115 + .06, .69, 1.89), (.10, .09, .17), ('paint.tan', 'paint.coral', 'paint.teal')[i % 3], .012) for i in range(12)]
-    P.add(bits.panel(.54, .54 * 465 / 320 * .62, 'print.logo', 'wood.honey', .02, .03).tf(None, (c - .44, .775, 1.50))) if False else None
     for s in (-1, 1): P.tube([(c + s * .46, -.30, 2.26), (c + s * .46, -.30, 2.10)], .006, 'paint.char', 4, caps=False); P.lathe([(.09, 1.99), (.02, 2.11)], 'paint.char', 10, (c + s * .46, -.30, 0), ang=20); P.ball((c + s * .46, -.30, 1.985), .05, 'lamp.lwarm', 8, 5)
     # 窗框、台面、台面上的东西
     fr = [(a - .02, -.875, 1.12), (b + .02, -.875, 1.12), (b + .02, -.875, 2.02), (a - .02, -.875, 2.02)]; P.sweep(fr, [(-.02, -.05), (.045, -.05), (.045, .02), (-.02, .02)], 'paint.white', closed=True, up=(0, -1, 0)); P.box((c, -1.055, 1.070), (1.98, .39, .050), 'wood.honey', .012); [P.tube([(c + s * .80, -.88, .90), (c + s * .80, -1.18, 1.07)], .014, 'paint.char', 5) for s in (-1, 1)]
-    P.lathe([(.13, 1.12), (.13, 1.135), (.001, 1.14)], 'wood.edge' if False else 'paint.white', 14, (c - .55, -1.05, 0), ang=20); [P.ball((c - .55 + dx, -1.05 + dy, 1.155), .045, m_, 8, 4, (1.2, .8, .7)) for dx, dy, m_ in ((-.05, .02, 'paint.tan'), (.05, .03, 'paint.brown'), (0, -.05, 'paint.tan'))]; P.ball((c - .55, -1.05, 1.14), .135, 'glass', 14, 6, (1, 1, 1.05), z0=0.)
+    P.lathe([(.13, 1.12), (.13, 1.135), (.001, 1.14)], 'paint.white', 14, (c - .55, -1.05, 0), ang=20); [P.ball((c - .55 + dx, -1.05 + dy, 1.155), .045, m_, 8, 4, (1.2, .8, .7)) for dx, dy, m_ in ((-.05, .02, 'paint.tan'), (.05, .03, 'paint.brown'), (0, -.05, 'paint.tan'))]; P.ball((c - .55, -1.05, 1.14), .135, 'glass', 14, 6, (1, 1, 1.05), z0=0.)
     [P.lathe([(.034, 1.12), (.045, 1.23), (.047, 1.235), (.001, 1.245)], 'paint.white', 9, (c + dx, -1.07 + dy, 0), ang=30) for dx, dy in ((.10, 0), (.24, .05))]; P.lathe([(.047, 1.16), (.049, 1.20)], 'paint.tan', 9, (c + .10, -1.07, 0)); P.lathe([(.05, 1.12), (.055, 1.24)], 'glass', 9, (c + .56, -1.02, 0)); P.cyl((c + .56, -1.02, 1.12), .042, .05, 'paint.brass', 8); bits.pot(P, (c + .80, -1.06, 1.12), .065, .09, 'paint.brick', ('clover', 'clover'))
     # 条纹雨棚
     n = 11; Xs = np.linspace(a - .16, b + .16, n + 1); ya, za, yb, zb = -.88, 2.13, -1.72, 1.90
     for i in range(n):
         m = 'paint.coral' if i % 2 == 0 else 'paint.white'; p, r = Xs[i], Xs[i + 1]; v = [(p, yb, zb), (r, yb, zb), (r, ya, za), (p, ya, za)]; P.quads(m, [v], g=.0); P.quads(m, [v[::-1]]); xm = (p + r) / 2; w2 = (r - p) / 2
         k = [(p, yb, zb), (p, yb, zb - .09)] + [(xm - w2 * math.cos(t), yb, zb - .09 - .07 * math.sin(t)) for t in (.6, PI / 2, PI - .6)] + [(r, yb, zb - .09), (r, yb, zb)]; P.poly(k, m, g=.22); P.poly(k[::-1], m, g=.22)
-    for s in (a - .15, b + .15): P.quads('paint.coral', [[(s, yb, zb - .09), (s, ya, za - .3), (s, ya, za), (s, yb, zb)]][:0]); P.tube([(s, -.89, 1.86), (s, yb + .03, zb - .015)], .012, 'paint.char', 5); P.tube([(s, ya, za), (s, yb, zb)], .014, 'paint.char', 5)
+    for s in (a - .15, b + .15): P.tube([(s, -.89, 1.86), (s, yb + .03, zb - .015)], .012, 'paint.char', 5); P.tube([(s, ya, za), (s, yb, zb)], .014, 'paint.char', 5)
     P.tube([(a - .16, yb, zb), (b + .16, yb, zb)], .014, 'paint.char', 5)
     # 招牌、车顶大咖啡杯、菜单
     P.add(bits.panel(1.62, .54, 'sign.logo', 'wood.dark', .04, .07, 'wood.dark').tf(rx(-.08), (c, -.50, 2.72))); [P.tube([(c + s * .6, -.42, 2.36), (c + s * .6, -.46, 2.62)], .018, 'paint.char', 5) for s in (-1, 1)]
@@ -176,7 +174,7 @@ def truck(W):
 
 # ---------------------------------------------------------------- 公厕小屋
 def toilet(W):
-    P = Part(); w, d, h = 3.2, 2.0, 2.80; b = .15; P.box((0, -.35, -.05), (2 * w + .7, 2 * d + 1.3, b + .05), 'stone.plain', .02, skip='b', top='stone.slab'); P.prism([(-3.10, 0), (-2.30, 0), (-2.30, b), (-2.32, b)], 1.6, 'stone.slab', 0, M=YZ, t=(-.8, -.0, 0)) if False else None
+    P = Part(); w, d, h = 3.2, 2.0, 2.80; b = .15; P.box((0, -.35, -.05), (2 * w + .7, 2 * d + 1.3, b + .05), 'stone.plain', .02, skip='b', top='stone.slab')
     P.quads('stone.slab', [[(-.8, -4.0, -.0), (.8, -4.0, 0), (.8, -2.98, b), (-.8, -2.98, b)]]); [P.emit('stone.plain', [[(s * .8, -4.0, 0), (s * .8, -2.98, 0), (s * .8, -2.98, b)][::s]], [(s, 0, 0)]) for s in (-1, 1)]
     D = [(-2.75, -1.75, 2.12, 'paint.blue'), (-.62, .62, 2.12, 'paint.teal'), (1.75, 2.75, 2.12, 'paint.rose')]
     ring = [(-w, 0)]
@@ -188,7 +186,7 @@ def toilet(W):
     P.box((0, d + .03, b), (2 * w, .08, 1.05), 'stone.plain', .015, skip='bf'); P.box((0, d + .045, b + 1.05), (2 * w + .1, .11, .06), 'stone.cope', .012); P.box((0, -d - .03, b + 2.30), (2 * w + .10, .08, .09), 'wood.honey', .012, skip='k'); [P.box((s * (w - .04), -d - .035, b + 1.11), (.20, .09, h - 1.2), 'wood.honey', .015, skip='b') for s in (-1, 1)]
     # 门
     for i, (x0, x1, z, m) in enumerate(D):
-        xm, ww = (x0 + x1) / 2, x1 - x0; P.quads('paint.white', [[(x0, -d, b), (x0, -d + .22, b), (x0, -d + .22, b + z), (x0, -d, b + z)], [(x1, -d + .22, b), (x1, -d, b), (x1, -d, b + z), (x1, -d + .22, b + z)], [(x0, -d + .22, b + z), (x1, -d + .22, b + z), (x1, -d, b + z), (x0, -d, b + z)][::1]]); P.box((xm, -d + .17, b), (ww, .06, z), m, .008, skip='bk'); P.sweep([(x0, -d, b), (x0, -d, b + z), (x1, -d, b + z), (x1, -d, b)], [(-.07, -.02), (.004, -.02), (.004, .035), (-.07, .035)], 'paint.white', up=(0, -1, 0))
+        xm, ww = (x0 + x1) / 2, x1 - x0; P.quads('paint.white', [[(x0, -d, b), (x0, -d + .22, b), (x0, -d + .22, b + z), (x0, -d, b + z)], [(x1, -d + .22, b), (x1, -d, b), (x1, -d, b + z), (x1, -d + .22, b + z)], [(x0, -d + .22, b + z), (x1, -d + .22, b + z), (x1, -d, b + z), (x0, -d, b + z)]]); P.box((xm, -d + .17, b), (ww, .06, z), m, .008, skip='bk'); P.sweep([(x0, -d, b), (x0, -d, b + z), (x1, -d, b + z), (x1, -d, b)], [(-.07, -.02), (.004, -.02), (.004, .035), (-.07, .035)], 'paint.white', up=(0, -1, 0))
         P.box((xm, -d + .125, b + .16), (ww - .24, .03, .70), m + '!', .012, skip='k'); P.box((xm, -d + .125, b + 1.02), (ww - .24, .03, .80), m + '!', .012, skip='k'); hx = x1 - .13 if i != 2 else x0 + .13; P.tube([(hx, -d + .12, b + .86), (hx, -d + .05, b + .89), (hx, -d + .05, b + 1.14), (hx, -d + .12, b + 1.17)], .013, 'paint.lgray', 6); P.box((xm, -d + .03, b), (ww + .02, .30, .025), 'stone.cope', .006)
         P.add(bits.panel(.32, .4114, 'sign.' + ('men', 'access', 'women')[i], 'paint.navy', .02, .04).tf(None, (xm, -d + .085, b + 1.50)))
     # 屋顶
@@ -209,7 +207,7 @@ def toilet(W):
     for x in (-2.2, 0, 2.2): P.add(bits.window(1.0, .46, (1, 0), 'paint.white', 'paint.white', top=False, fr=.06, t=.12).tf(rz(PI), (x, d, b + 1.72)))
     P.box((-1.1, d + .28, b), (.82, .34, .60), 'paint.white', .03); P.lathe([(.22, 0), (.24, .015), (.20, .02), (.19, .0)], 'paint.lgray', 14, (-1.2, d + .45, b + .30), R=rx(-PI / 2), ang=30); P.tube([(-.75, d + .2, b + .5), (-.62, d + .08, b + .7), (-.62, d + .08, b + 2.5)], .025, 'paint.white', 5); P.box((1.2, d + .09, b + 1.2), (.42, .17, .56), 'paint.lgray', .015); P.tube([(1.2, d + .07, b + 1.76), (1.2, d + .07, b + 2.7)], .022, 'paint.lgray', 5); P.box((1.2, d + .18, b + 1.32), (.30, .02, .28), 'paint.pale', .006)
     # 洗手台和镜子、花箱
-    q = Part().box((0, -.18, .70), (.78, .42, .14), 'paint.white', .035); q.box((0, -.18, .842), (.50, .26, .004), 'paint.pale', 0, skip='b'); q.box((0, -.10, 0), (.16, .16, .70), 'stone.plain', .015, skip='b'); q.tube([(0, -.04, .84), (0, -.04, 1.02), (0, -.14, 1.05), (0, -.17, .99)], .014, 'paint.lgray', 6); q.add(bits.panel(.50, .0001 + .60, 'print.wtile', 'paint.white', .03, .03).tf(None, (0, .055, 1.45))) if False else q.box((0, .06, 1.12), (.58, .03, .66), 'paint.white', .012); q.box((0, .044, 1.16), (.50, .012, .58), 'glass', 0, skip='kb'); q.box((0, .047, 1.16), (.50, .010, .58), 'paint.aqua', 0, skip='k') if False else None; P.add(q.tf(None, (-1.18, -d - .16, b)))
+    q = Part().box((0, -.18, .70), (.78, .42, .14), 'paint.white', .035); q.box((0, -.18, .842), (.50, .26, .004), 'paint.pale', 0, skip='b'); q.box((0, -.10, 0), (.16, .16, .70), 'stone.plain', .015, skip='b'); q.tube([(0, -.04, .84), (0, -.04, 1.02), (0, -.14, 1.05), (0, -.17, .99)], .014, 'paint.lgray', 6); q.box((0, .06, 1.12), (.58, .03, .66), 'paint.white', .012); q.box((0, .044, 1.16), (.50, .012, .58), 'glass', 0, skip='kb'); P.add(q.tf(None, (-1.18, -d - .16, b)))
     for x in (-2.25, 2.25):
         P.box((x, yf + .24, b), (.95, .30, .32), 'wood.honey', .015); [P.card('leaf.' + ('bloom', 'daisy', 'tuft2')[i % 3], (x - .32 + i * .16, yf + .24, b + .30), .40, .30, yaw=.4 * i, cross=2, sway=.25) for i in range(5)]
     X, Y, yaw = pl.TOILET; W.add(P, X, Y, G0, yaw, tag='公厕'); a = rad(90 - yaw); c, s = math.cos(a), math.sin(a); L = lambda lx, ly: (X + c * -ly + s * lx, Y + s * -ly - c * lx)
@@ -234,14 +232,14 @@ def fitness(W):
     # 双杠
     x, y = -47.4, -53.4; [post(x + a * .95, y + b * .30, 1.34) for a in (-1, 1) for b in (-1, 1)]; [P.tube([(x - 1.25, y + b * .30, z + 1.30), (x + 1.25, y + b * .30, z + 1.30)], .028, Yc, 8) for b in (-1, 1)]; W.cbox((x, y, 0), (2.4, .8, 1.4))
     # 太极轮
-    x, y = -57.0, -58.0; post(x, y, 1.5, .06, B); P.tube([(x, y, z + 1.38), (x + .0, y, z + 1.38)], .02, B, 5) if False else None
+    x, y = -57.0, -58.0; post(x, y, 1.5, .06, B)
     for s in (-1, 1):
-        c = A([x, y + s * .30, z + 1.12]); M = rx(-s * PI / 2 + s * .30); P.tube([(x, y, z + 1.12), c], .03, B, 6); q = Part().lathe([(.30, 0), (.34, .012), (.34, .03), (.30, .04), (.001, .045)], C if s > 0 else Yc, 20, ang=30); q.lathe([(.001, -.005), (.30, 0)], N, 20, flip=False) if False else q.fan(arc(.30, 0, TAU, 20, z=-.0)[:-1], N, flip=True); [q.ball((.22 * math.cos(a), .22 * math.sin(a), .075), .045, 'paint.white', 8, 5) for a in (0, PI)]; P.add(q.tf(M, c))
+        c = A([x, y + s * .30, z + 1.12]); M = rx(-s * PI / 2 + s * .30); P.tube([(x, y, z + 1.12), c], .03, B, 6); q = Part().lathe([(.30, 0), (.34, .012), (.34, .03), (.30, .04), (.001, .045)], C if s > 0 else Yc, 20, ang=30); q.fan(arc(.30, 0, TAU, 20, z=-.0)[:-1], N, flip=True); [q.ball((.22 * math.cos(a), .22 * math.sin(a), .075), .045, 'paint.white', 8, 5) for a in (0, PI)]; P.add(q.tf(M, c))
     W.cbox((x, y, 0), (.8, .9, 1.5))
     # 仰卧板
     x, y = -52.4, -58.2; P.box((x, y, z + .44), (1.35, .44, .06), 'paint.teal', .02, R=ry(.14), mid=True); [P.tube([(x - .55, y + s * .18, z), (x - .55, y + s * .18, z + .50)], .028, B, 6) for s in (-1, 1)]; [P.tube([(x + .55, y + s * .18, z), (x + .55, y + s * .18, z + .34)], .028, B, 6) for s in (-1, 1)]; P.tube([(x - .72, y - .26, z + .74), (x - .72, y + .26, z + .74)], .04, C, 8); P.tube([(x - .60, y, z + .50), (x - .72, y, z + .74)], .024, B, 6); W.cbox((x, y, 0), (1.7, .6, .7))
     # 单杠
-    x, y = -47.2, -58.0; post(x - 1.0, y, 2.30, .05, C); post(x, y, 2.05, .05, C); post(x + 1.0, y, 1.75, .05, C); P.tube([(x - 1.0, y, z + 2.24), (x, y, z + 2.24)][:0] + [(x - 1., y, z + 2.18), (x, y, z + 1.98)][:0] + [(x - 1.0, y, z + 1.98), (x, y, z + 1.98)], .022, 'paint.lgray', 7); P.tube([(x, y, z + 1.66), (x + 1.0, y, z + 1.66)], .022, 'paint.lgray', 7); [W.ccyl((x + d, y, 0), .10, 2., 6) for d in (-1, 0, 1)]
+    x, y = -47.2, -58.0; post(x - 1.0, y, 2.30, .05, C); post(x, y, 2.05, .05, C); post(x + 1.0, y, 1.75, .05, C); P.tube([(x - 1.0, y, z + 1.98), (x, y, z + 1.98)], .022, 'paint.lgray', 7); P.tube([(x, y, z + 1.66), (x + 1.0, y, z + 1.66)], .022, 'paint.lgray', 7); [W.ccyl((x + d, y, 0), .10, 2., 6) for d in (-1, 0, 1)]
     P.add(bits.boardstand('fit', .60, .77, .62).at(-44.6, -51.0, H(-44.6, -51.0), 200)); W.cbox((-44.6, -51.0, 0), (.9, .2, 1.7), 200); W.add(P, tag='健身区')
 
 
@@ -297,7 +295,6 @@ def gates(W):
     # 南北口：两根矮柱
     for s in (-1, 1):
         for a in (-1, 1): xx, y = a * 4.4, s * 71.2; P.box((xx, y, 0), (.62, .62, 1.5), 'stone.plain', .03, skip='b'); P.box((xx, y, 1.5), (.76, .76, .11), 'stone.cope', .02); bits.globe(P, (xx, y, 1.61), .18); W.cbox((xx, y, 0), (.66, .66, 1.8))
-        P.add(bits.panel(1.30, .2844, 'print.parkname', 'paint.blue', .03, .05).at(4.4 if False else -4.4, s * 71.2 + s * .345, 1.05, 0 if s > 0 else 180, .42)) if False else None
     # 围墙（东到坡脚为止）和压顶
     for q in ([(-72.55, 8.9), (-72.55, 72.55), (-4.75, 72.55)], [(4.75, 72.55), (33.8, 72.55)], [(-4.75, -72.55), (-72.55, -72.55), (-72.55, -8.9)], [(33.8, -72.55), (4.75, -72.55)]):
         z = [H(*p) for p in q]; wall(P, q, .58, -.1, .26, 'stone.plain', cope=.05, ch=.08, dz=1., ds=6., zref=0); W.cwall(q, 1.15, -.1, .3)
@@ -309,7 +306,7 @@ def gates(W):
     for x, y, arms in ((7.9, -8.1, [('dir_light', 90, 2.20), ('dir_stage', 170, 1.96), ('dir_wc', 200, 1.72), ('dir_play', 252, 1.48)]), (-7.4, -8.3, [('dir_play', 246, 2.20), ('dir_pond', 318, 1.96), ('dir_light', 90, 1.72)]), (-26.4, 4.3, [('dir_pond', 10, 2.20), ('dir_light', 90, 1.96)]), (71.2, 11.6, [('dir_pier', 20, 2.2), ('dir_light', 270, 1.96), ('dir_bridge', 340, 1.72)])):
         P.add(bits.signpost(arms).at(x, y, H(x, y))); W.ccyl((x, y, H(x, y) - .1), .12, 2.6, 6)
     # 寻猫启事贴在路牌柱上；林荫道上的小包地标，一路指向灯塔
-    P.add(bits.panel(.30, .3818, 'print.cat', 'paint.white', .008, .012).at(-7.4, -8.24, 1.35, 20)); [P.rect('print.packet', [(x0 + .10, .17, .135), (x0 + .10, -.17, .135), (x0 + .44, -.17, .135), (x0 + .44, .17, .135)][::1], N=(0, 0, 1), r=1.) for x0 in gr.CROSS]
+    P.add(bits.panel(.30, .3818, 'print.cat', 'paint.white', .008, .012).at(-7.4, -8.24, 1.35, 20)); [P.rect('print.packet', [(x0 + .10, .17, .135), (x0 + .10, -.17, .135), (x0 + .44, -.17, .135), (x0 + .44, .17, .135)], N=(0, 0, 1), r=1.) for x0 in gr.CROSS]
     # 灯塔打卡章台
     q = Part().box((0, 0, 0), (.44, .36, .92), 'wood.honey', .02, skip='b'); q.box((0, 0, .92), (.54, .46, .05), 'paint.blue', .015); q.add(bits.panel(.30, .30, 'print.stamp', 'paint.white', .012, .02).tf(None, (0, -.19, .60))); q.cyl((-.10, .02, .97), .035, .09, 'wood.dark', 8); q.ball((-.10, .02, 1.08), .038, 'wood.dark', 8, 5); q.box((.10, .02, .97), (.16, .12, .025), 'paint.coral', .006); P.add(q.at(33.0, 5.2, pl.CREST, 115)); W.cbox((33.0, 5.2, pl.CREST), (.5, .45, 1.), 115); W.add(P, tag='大门围墙路牌')
 

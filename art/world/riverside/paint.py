@@ -53,7 +53,8 @@ MATS = dict(
     glass=('M_rv_glass', 'glass', None, '#BFE3F2', '#93AEDC', .2, .32),
     window=('M_rv_window', 'window', 'window.png', '#FFFFFF', '#A8B4DC', 1.6, None),
     lamp=('M_rv_lamp', 'lamp', 'palette.png', '#FFFFFF', '#E6DCEC', 2.6, None),
-    water=('M_rv_water', 'water', 'water.png', '#FFFFFF', '#93A9DC', 0, None))
+    water=('M_rv_water', 'water', 'water.png', '#FFFFFF', '#93A9DC', 0, None),
+    far=('M_rv_far', 'ground', 'far.png', '#FFFFFF', '#A2B2D4', 0, None))        # 只有远景简模用，far.py 从近景抄下来的底色图
 
 KIND = {v[0]: v[1] for v in MATS.values()}
 
