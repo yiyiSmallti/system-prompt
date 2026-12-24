@@ -535,8 +535,30 @@ def foliage(m, crown, mat, rng, pick, size, budget, bottom=.6, tilt=.32, bury=.6
     cards.mesh(m, crown, mat)
 
 
-def far_foliage(m, crown, mat, rng, pick, budget, size=1.8, aspect=1., drop=.45):
-    """远看简模：每个团块几对竖着交叉的大面片，绕团心往外挪一点。
+FARMAT = {'M_Plants_Green': 'M_Plants_GreenFar', 'M_Plants_Pine': 'M_Plants_PineFar', 'M_Plants_Ginkgo': 'M_Plants_GinkgoFar'}      # 远景叶丛都在图集 a，明暗色和近景一样
+FARFN, FITS = {}, {}
+# 简模的摆法 (种子, 参数)：pick_far.py 逐个试出来的，40 米处远近切换时跳得最小的一组。改了近景模型要重挑
+FARPICK = {'sakura_a': (8, {}), 'sakura_b': (9, {}), 'sakura_c': (1, {}), 'sakura_big': (1, {}), 'sakura_young': (1, {}), 'tree_green_a': (2, {}), 'tree_green_b': (3, {}),
+           'ginkgo': (7, {}), 'maple': (0, {}), 'pine': (7, {}), 'willow': (5, {}), 'bamboo': (13, {})}
+
+
+def far_pick(name, build):
+    FARFN[name] = build
+    return build(FARPICK[name][0], **FARPICK[name][1])
+
+
+def far_tree(name, crown, bones, strip, mat, pick, size, aspect, roll=.3, **bk):
+    """近景建好以后顺手登记简模的建法，按 FARPICK 里挑好的摆法建一份。"""
+    def build(seed, mul=1., roll=roll):
+        f = Mesh()
+        far_bones(f, bones, strip, crown, **bk)
+        far_foliage(f, crown, FARMAT.get(mat, mat), np.random.default_rng(seed_of(name + '_far') + seed), pick, 298 - f.tris(), size * mul, aspect, roll)
+        return f
+    return far_pick(name, build)
+
+
+def far_foliage(m, crown, mat, rng, pick, budget, size=2.25, aspect=1., roll=.3, drop=.45, out=.35, axw=.76):
+    """远看简模：每个团块几对交叉的大面片。一对面片都朝团外斜着，交线指向团外，从哪边看都不是一道竖线。
     一对共用一个法线，明暗交界落在花团的边上，不会在大片子中间拉一道斜线；取色规则和近景同一套。"""
     c, r, S3 = crown.c, crown.r, np.array([1, 1, crown.sq])
     keep = [k for k in range(len(r)) if r[k] >= drop * r.max()]
@@ -549,21 +571,17 @@ def far_foliage(m, crown, mat, rng, pick, budget, size=1.8, aspect=1., drop=.45)
     cards = Cards()
     for k, q in zip(keep, cnt):
         o = unit(c[k] - crown.C)
-        if q == 1:
-            D = o[None]
-        else:                       # 朝外的半边均匀分几个方向
+        D = o[None]
+        if q > 1:                   # 朝外的半边均匀分几个方向
             D = clump_dirs(rng, 2 * q + 2, 1.)
             D = D[np.argsort(-(D @ o))[:q]]
         for d in D:
-            p, sh = c[k] + d * S3 * r[k] * (.34 if q > 1 else .05), c[k] + d * S3 * r[k] * .85
-            nd = unit(d / S3)
-            op = crown.open(sh[None], nd[None])[0]
-            a, up = np.arctan2(d[1], d[0]) + rng.normal(0, .25), max(d[2], 0.)
-            s, rnd, cell = r[k] * size * rng.uniform(.95, 1.08) * (1.12 if q == 1 else 1), rng.random(), pick(rng, 'far', d[2], op)
+            p, sh, nd = c[k] + d * S3 * r[k] * (out if q > 1 else .05), c[k] + d * S3 * r[k] * .85, unit(d / S3)
+            s, rnd, cell = r[k] * size * rng.uniform(.95, 1.08) * (1.12 if q == 1 else 1), rng.random(), pick(rng, 'far', d[2], crown.open(sh[None], nd[None])[0])
+            e1 = unit(np.cross(nd, [.31, .17, 1.] if abs(nd[2]) < .9 else [1., .2, 0])); e2 = np.cross(nd, e1); ph = rng.uniform(0, np.pi)
             for j in range(2):
-                h = np.array([np.cos(a + j * np.pi / 2), np.sin(a + j * np.pi / 2), 0.])
-                nrm = h + UP * (rng.normal(.06, .08) + (.75 * up if j == 0 else 0))
-                cards.put(p, nrm, UP + rng.normal(0, .16, 3), s, s * aspect, cell, k, sh, rnd, flip=rng.random() < .5)
+                t = np.cos(ph + j * np.pi) * e1 + np.sin(ph + j * np.pi) * e2
+                cards.put(p + t * r[k] * .10, nd * axw + t * (1 - axw ** 2) ** .5, UP * .8 + nd * .2 + rng.normal(0, roll, 3), s, s * aspect, cell, k, sh, rnd, flip=rng.random() < .5)
     cards.mesh(m, crown, mat, rigid=True)
 
 
@@ -700,10 +718,7 @@ def tree(name, H, D, trunk, tr, rings, sats, mat, strip, pick, size, limb_ring=0
         cd.mesh(m, crown, mat)
     foliage(m, crown, mat, rng, pick, size, min(budget - m.tris(mat), CAP - m.tris()), inner=inner, bottom=bottom, tilt=tilt, roll=roll, shell=shell, bury=bury, aspect=aspect, inner_size=inner_size, up=up,
             shade=limb_shade(bones, size, *clear) if clear else None)
-    f = Mesh()
-    far_bones(f, bones, strip, crown, trunk_n=5, join=True)
-    far_foliage(f, crown, mat, rng, pick, 298 - f.tris(), far_size, aspect if far_aspect is None else far_aspect)
-    return fit(m, f, H, D, name)
+    return fit(m, far_tree(name, crown, bones, strip, mat, pick, far_size, aspect if far_aspect is None else far_aspect, trunk_n=5, join=True), H, D, name)
 
 
 def fit(m, f, H, D, name, depth=None):
@@ -717,6 +732,7 @@ def fit(m, f, H, D, name, depth=None):
     off = np.zeros(3)
     if depth is not None:
         mid = (P.max(0) + P.min(0)) / 2; off = np.array([mid[0], mid[1], 0])
+    FITS[name] = (off, k)
     for q in (m, f):
         if q is not None:
             q.P = [(p - off) * k for p in q.P]
@@ -792,10 +808,13 @@ def sakura_big():
 
 
 # ------------------------------------------------------------------ 绿树、银杏、枫、松
+FARCUT = -.30
+
+
 def pick2(light, mid, deep, a=-.05, b=-.6, far=None):
     def f(rng, layer, z, op):
         if layer == 'far' and far:
-            return far
+            return far[0 if len(far) < 2 or .62 * z + .9 * (op - .62) + rng.normal(0, .12) > FARCUT else 1]
         if layer == 'in':
             return deep[rng.integers(len(deep))]
         t = .62 * z + .9 * (op - .62) + rng.normal(0, .22)
@@ -808,21 +827,21 @@ def tree_green_a():
     """香樟：圆润的大云团。"""
     return tree('tree_green_a', 7., 5.8, [(0, 0, 0), (.02, .02, .6), (.10, .0, 1.4), (.06, -.05, 2.2), (-.04, .0, 3.2), (.0, .03, 4.6)], .20,
                 [(6, 1.86, 3.42, 1.08, 12), (5, 1.34, 4.66, 1.14, 40), (2, .42, 5.72, 1.06, 25)], (6, 2.35, 2.78, .62), mat=GREEN, strip='brown',
-                pick=pick2(('ga_1', 'ga_2'), ('ga_2', 'ga_d'), ('ga_d',)), size=.58, budget=3900, limb_n=4, fork=(.45, .85), lo=.74, bias=.24, far_size=2.05)
+                pick=pick2(('ga_1', 'ga_2'), ('ga_2', 'ga_d'), ('ga_d',), far=('ga_f1', 'ga_f2')), size=.58, budget=3900, limb_n=4, fork=(.45, .85), lo=.74, bias=.24, far_size=2.05)
 
 
 def tree_green_b():
     """榉树：主枝往上扇开的花瓶形，叶层分明。"""
     return tree('tree_green_b', 7., 5.6, [(0, 0, 0), (-.02, .0, .7), (-.06, .04, 1.5), (.02, .02, 2.1), (.10, .0, 3.0), (.06, .02, 4.6)], .185,
                 [(7, 1.95, 4.30, .94, 20), (5, 1.30, 5.30, 1.00, 50), (3, .72, 6.02, .92, 10)], (6, 1.75, 3.15, .62), mat=GREEN, strip='brown',
-                pick=pick2(('gb_1', 'gb_2'), ('gb_2',), ('gb_2', 'ga_d')), size=.55, budget=3900, limb_n=5, fork=(.34, .62), lo=.74, limb_up=.95, limb_start=1.15, bias=.24, sq=.82, seed=1, far_size=2.05)
+                pick=pick2(('gb_1', 'gb_2'), ('gb_2',), ('gb_2', 'ga_d'), far=('gb_f1', 'gb_f2')), size=.55, budget=3900, limb_n=5, fork=(.34, .62), lo=.74, limb_up=.95, limb_start=1.15, bias=.24, sq=.82, seed=1, far_size=2.05)
 
 
 def ginkgo():
     """银杏：直干，枝条斜着往上收，尖塔形。"""
     return tree('ginkgo', 7., 3.9, [(0, 0, 0), (.0, .01, 1.), (.03, .0, 2.2), (-.02, .0, 3.6), (.01, .0, 5.0), (.0, .0, 6.3)], .165,
                 [(5, 1.12, 2.75, .74, 0), (5, 1.05, 3.75, .76, 36), (4, .80, 4.70, .72, 10), (3, .50, 5.55, .62, 50), (1, .0, 6.35, .55, 0)], (4, 1.25, 2.15, .46), mat=GINKGO, strip='brown',
-                pick=pick2(('gk_1',), ('gk_2',), ('gk_2',)), size=.50, budget=3600, limb_n=5, fork=(.22, .50), lo=.80, limb_up=.9, bias=.24, inner=1, wob=.03, sub_levels=(1,), jit=.05,
+                pick=pick2(('gk_1',), ('gk_2',), ('gk_2',), far=('gk_f',)), size=.50, budget=3600, limb_n=5, fork=(.22, .50), lo=.80, limb_up=.9, bias=.24, inner=1, wob=.03, sub_levels=(1,), jit=.05,
                 own=3.)
 
 
@@ -830,7 +849,7 @@ def maple():
     """鸡爪枫（春天也是红的出猩猩）：矮分叉多干，叶层横着铺开。"""
     return tree('maple', 6., 5.4, [(0, 0, 0), (.04, .0, .35), (.14, .03, .85), (.10, .0, 1.5), (-.08, .0, 2.4), (.0, .0, 3.8)], .165,
                 [(6, 1.72, 2.90, .92, 0), (5, 1.28, 3.98, .94, 32), (3, .62, 4.96, .86, 15), (1, .1, 5.50, .74, 0)], (6, 2.05, 2.25, .54), mat=MAPLE, strip='brown',
-                pick=pick2(('mp_1',), ('mp_2', 'mp_1'), ('mp_2',), 0., -.5, far='mp_f'), size=.56, budget=3700, limb_n=5, fork=(.28, .62), lo=.78, sq=.52, limb_up=.55, bias=.30, inner=1, seed=3,
+                pick=pick2(('mp_1',), ('mp_2', 'mp_1'), ('mp_2',), 0., -.5, far=('mp_f',)), size=.56, budget=3700, limb_n=5, fork=(.28, .62), lo=.78, sq=.52, limb_up=.55, bias=.30, inner=1, seed=3,
                 wob=.06, far_aspect=.66, far_size=2.1, end_up=(.0, .25, .7))
 
 
@@ -858,10 +877,9 @@ def pine():
     bones.solve(tip=.012)
     m = Mesh()
     bones.mesh(m, 'pine', crown, rng, flare=root_flare(rng, .2, amp=.85, fall=.26, ridge=.06))
-    pick = pick2(('pn_1',), ('pn_2', 'pn_1'), ('pn_2',), -.1, -.6)
+    pick = pick2(('pn_1',), ('pn_2', 'pn_1'), ('pn_2',), -.1, -.6, far=('pn_f',))
     foliage(m, crown, PINE, rng, pick, .56, 3400, bottom=.55, roll=.35, shell=(.78, .98), up=.75)
-    f = Mesh(); far_bones(f, bones, 'pine', crown, trunk_n=6, limbs=4); far_foliage(f, crown, PINE, rng, pick, 298 - f.tris(), 2.2, .62)
-    return fit(m, f, H, D, name)
+    return fit(m, far_tree(name, crown, bones, 'pine', PINE, pick, 2.2, .62, roll=.12, trunk_n=6, limbs=4), H, D, name)
 
 
 def willow():
@@ -914,19 +932,26 @@ def willow():
             two = rng.random() < .62
             strand(m, p, o, L, .62 if two else .36, W4, 5 if L > 2 else 4, 1 + two)
             far_src.append((p, o, L))
-    f = Mesh(); far_bones(f, bones, 'brown', crown, trunk_n=3, limbs=8)
-    n = (298 - f.tris()) // 4
-    seg = [np.linspace(q[k], q[k + 1], 9) for i in sorted(range(1, len(bones.b)), key=lambda i: -bones.b[i]['load'])[:8] for q in [resample(bones.b[i]['P'], 3)] for k in (0, 1)]
-    seg = np.concatenate(seg)                      # 只留从简模枝条附近垂下来的
-    far_src = [t for t in far_src if np.linalg.norm(seg - t[0], axis=1).min() < .34]
-    Q = np.array([p for p, _, _ in far_src]); pickd = [int(np.argmax(Q[:, 2]))]
-    dm = np.full(len(Q), 1e9)
-    while len(pickd) < n:
-        dm = np.minimum(dm, np.linalg.norm((Q - Q[pickd[-1]]) * [1, 1, .6], axis=1)); pickd.append(int(np.argmax(dm)))
-    for i in pickd:
-        p, o, L = far_src[i]
-        strand(f, p, o, max(L, 1.8), 1.40, W4, 2, 4)
-    return fit(m, f, H, D, name)
+    def far(seed, w=1.5, limbs=6, near=.75, sd=.45, lift=.5):
+        """简模：主枝边上披十几根一片的柳帘，上沿高出枝条一点，下摆对齐贴图里参差的梢。"""
+        rng = np.random.default_rng(seed_of(name + '_far') + seed)
+        f = Mesh()
+        far_bones(f, bones, 'brown', crown, trunk_n=3, limbs=limbs)
+        big = sorted(range(1, len(bones.b)), key=lambda i: -bones.b[i]['load'])[:limbs]
+        seg = np.concatenate([np.linspace(q[k], q[k + 1], 9) for i in big for q in [resample(bones.b[i]['P'], 3)] for k in (0, 1)])
+        src = [t for t in far_src if np.linalg.norm(seg - t[0], axis=1).min() < near]      # 只留从简模枝条附近垂下来的
+        Q = np.array([p for p, _, _ in src])
+        ids, dm = [int(np.argmax(Q[:, 2] + rng.normal(0, .3, len(Q))))], np.full(len(Q), 1e9)
+        while len(ids) < min((298 - f.tris()) // 4, len(Q)):        # 隔得最开的一批
+            dm = np.minimum(dm, np.linalg.norm((Q - Q[ids[-1]]) * [1, 1, .6], axis=1))
+            ids.append(int(np.argmax(dm * rng.uniform(.8, 1.2, len(Q)))))
+        for i in ids:
+            p, o, L = src[i]
+            L, u0, reach = max(L, 1.6), rng.uniform(0, 1 - w / 2.), rng.uniform(.18, .42)
+            P = np.array([p - o * .10 + UP * lift, p + o * reach * .8 - UP * L * .30, p + o * reach * 1.1 - UP * L])
+            ribbon(f, P, np.cross(UP, o) + rng.normal(0, sd, 3) * [1, 1, 0], w, 'wl_f', FARMAT[GREEN], nf, ao, gw, u=(u0, u0 + w / 2.), v=(min(1., (L + lift) / 4.), 0.), rnd=rng.random(), gadd=.42, flip=rng.random() < .5)
+        return f
+    return fit(m, far_pick(name, far), H, D, name)
 
 
 def bamboo():
@@ -934,7 +959,7 @@ def bamboo():
     name = 'bamboo'
     rng = np.random.default_rng(seed_of(name) + 1)
     H, D = 6., 3.
-    m, f = Mesh(), Mesh()
+    m = Mesh()
     n = 9
     cul = []
     for i in range(n):
@@ -949,11 +974,12 @@ def bamboo():
     c = np.array([p[int(.72 * 8)] for p, _, _, _ in cul]); crown = Crown(c, np.full(n, .72), H, 1.0, lo=.62, bias=.35, whole=.8, flat=.4, center=(0, 0, 2.8), stiff=1.)
     sway = lambda V: np.clip((np.maximum(V[:, 2], 0) / H) ** 1.7 * .62, 0, .7)
     ao = lambda V, N: np.clip(.66 + .34 * sstep(0, 1.6, V[:, 2]) - .10 * sstep(2.2, 3.6, V[:, 2]), .6, 1)
+    farl, culm = [], []
     for i, (P, r, o, h) in enumerate(cul):
         R = r * np.array([1., 1., .98, .94, .88, .78, .62, .42, .12])
         # 竹节在贴图上每 1/4 一道，一节 0.36 米
         tube(m, P, R, 'bamboo', 7, sway, ao, u_per_m=.25 / .36, u0=i * .25, tip=True, ground=True)
-        tube(f, resample(P, 3), np.array([r, r * .85, r * .2]) * 1.5, 'bamboo', 3, sway, ao, u_per_m=.25 / .36, ground=True)
+        culm.append((P, r))
         for k, t in enumerate(np.linspace(.32 + .03 * (i % 3), .985, 15)):
             x = t * 8; j = min(int(x), 7)
             p = P[j] + (P[j + 1] - P[j]) * (x - j)
@@ -973,9 +999,23 @@ def bamboo():
             ribbon(m, P3, side, s * .98, 'bm_1', GREEN, nf, aoL, sway, v=(1., 0.), rnd=rng.random(), gadd=.22, flip=rng.random() < .5)
             ribbon(m, np.array([p, p + d * s * .20 - UP * s * .30, p + d * s * .26 - UP * s * .74]), np.cross(UP, d) + d * rng.uniform(-1.4, 1.4), s * .82, 'bm_1', GREEN, nf,
                    lambda V, N, pc: np.full(len(V), .70), sway, v=(1., 0.), rnd=rng.random(), gadd=.2, flip=rng.random() < .5)
-            if k % 3 == i % 3:
-                ribbon(f, P3 + (P3 - P3[0]) * .6 - (e - p) * .7, side, s * 1.75, 'bm_1', GREEN, nf, aoL, sway, v=(1., 0.), rnd=rng.random(), gadd=.2)
-    return fit(m, f, H, D, name)
+            farl.append((P3 - (e - p) * .7, side, s))
+    def far(seed, w=1.3, ln=1.7):
+        """简模：竿照旧，叶簇隔几丛留一丛，换成一片画好七八丛的大片。"""
+        rng = np.random.default_rng(seed_of(name + '_far') + seed)
+        f = Mesh()
+        for P, r in culm:           # 竿藏在叶子里，一段直的就够
+            tube(f, P[[0, -1]], np.array([r, r * .4]) * 1.5, 'bamboo', 3, sway, ao, u_per_m=.25 / .36, ground=True)
+        q = (298 - f.tris()) // 4
+        for j in ((np.arange(q) + rng.random(q)) * len(farl) / q).astype(int):      # 沿每竿从下到上均匀抽
+            P3, side, s = farl[j]
+            a, b = culm[j * n // len(farl)][0][[0, -1]]                             # 叶丛的根收到直竿边上，不悬空
+            q0 = P3[0] + rng.normal(0, .05, 3)
+            foot = a + (b - a) * np.clip((q0 - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+            q0 = foot + (q0 - foot) * min(1., .12 / np.linalg.norm(q0 - foot))
+            ribbon(f, np.array([q0, q0 + (P3[1] - P3[0]) * ln * .55, q0 + (P3[2] - P3[0]) * ln]), side, s * w, 'bm_f', FARMAT[GREEN], nf, aoL, sway, v=(1., 0.), rnd=rng.random(), gadd=.2, flip=rng.random() < .5)
+        return f
+    return fit(m, far_pick(name, far), H, D, name)
 
 
 # ------------------------------------------------------------------ 灌木、绿篱、花草

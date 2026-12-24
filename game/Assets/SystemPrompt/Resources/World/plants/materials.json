@@ -34,6 +34,27 @@
   "tex": "plants_b.png",
   "night": 0
  },
+ "M_Plants_GreenFar": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#83A9C8",
+  "tex": "plants_a.png",
+  "night": 0
+ },
+ "M_Plants_PineFar": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#7F9DC6",
+  "tex": "plants_a.png",
+  "night": 0
+ },
+ "M_Plants_GinkgoFar": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#A9B7B4",
+  "tex": "plants_a.png",
+  "night": 0
+ },
  "M_Plants_Maple": {
   "kind": "cutout",
   "color": "#FFFFFF",

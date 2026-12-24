@@ -11,6 +11,9 @@ MATERIALS = {
     'M_Plants_Green': dict(kind='cutout', color='#FFFFFF', shade='#83A9C8', tex='plants_b.png', night=0),
     'M_Plants_Pine': dict(kind='cutout', color='#FFFFFF', shade='#7F9DC6', tex='plants_b.png', night=0),
     'M_Plants_Ginkgo': dict(kind='cutout', color='#FFFFFF', shade='#A9B7B4', tex='plants_b.png', night=0),
+    'M_Plants_GreenFar': dict(kind='cutout', color='#FFFFFF', shade='#83A9C8', tex='plants_a.png', night=0),
+    'M_Plants_PineFar': dict(kind='cutout', color='#FFFFFF', shade='#7F9DC6', tex='plants_a.png', night=0),
+    'M_Plants_GinkgoFar': dict(kind='cutout', color='#FFFFFF', shade='#A9B7B4', tex='plants_a.png', night=0),
     'M_Plants_Maple': dict(kind='cutout', color='#FFFFFF', shade='#BD8CC0', tex='plants_a.png', night=0),
     'M_Plants_Flower': dict(kind='cutout', color='#FFFFFF', shade='#B9B4E2', tex='plants_a.png', night=0),
 }

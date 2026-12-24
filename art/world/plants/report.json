@@ -4,9 +4,9 @@
  "problems": [],
  "bpy": "5.2.3 LTS",
  "assets": 23,
- "tris_near": 79220,
- "texture_bytes": 8383483,
- "blend_bytes": 12690170,
+ "tris_near": 79076,
+ "texture_bytes": 9300451,
+ "blend_bytes": 13569511,
  "rebuild": {
   "same": true,
   "files": 39,
@@ -18,7 +18,7 @@
     2048,
     2048
    ],
-   "bytes": 3738022
+   "bytes": 4654990
   },
   "plants_b.png": {
    "size": [
@@ -38,11 +38,11 @@
  "detail": {
   "sakura_a": {
    "near": {
-    "tris": 7899,
+    "tris": 7847,
     "size": [
-     6.79,
+     6.729,
      7.0,
-     6.81
+     6.871
     ],
     "materials": [
      "M_Plants_Bark",
@@ -54,13 +54,13 @@
     ],
     "sway": [
      0.0,
-     0.83
+     0.82
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.739323
+     "normal_deg": 0.751601
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -69,23 +69,23 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 1604,
+      "px_per_m": 1596,
       "stretch_p50": 2.0,
       "stretch_p90": 3.85
      },
      "M_Plants_Sakura": {
-      "px_per_m": 418,
+      "px_per_m": 417,
       "stretch_p50": 1.06,
-      "stretch_p90": 1.07
+      "stretch_p90": 1.08
      }
     }
    },
    "far": {
     "tris": 296,
     "size": [
-     7.162,
-     7.276,
-     7.131
+     7.143,
+     7.448,
+     7.339
     ],
     "materials": [
      "M_Plants_Bark",
@@ -97,13 +97,13 @@
     ],
     "sway": [
      0.0,
-     0.96
+     0.92
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
-     "col": 0.00195,
-     "normal_deg": 0.362777
+     "col": 0.001959,
+     "normal_deg": 0.627915
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -112,30 +112,30 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 449,
+      "px_per_m": 447,
       "stretch_p50": 1.72,
-      "stretch_p90": 2.84
+      "stretch_p90": 2.83
      },
      "M_Plants_Sakura": {
-      "px_per_m": 119,
+      "px_per_m": 118,
       "stretch_p50": 1.02,
       "stretch_p90": 1.02
      }
     }
    },
    "trunk_measured": [
-    0.266,
-    0.368,
-    0.397
+    0.267,
+    0.369,
+    0.399
    ]
   },
   "sakura_b": {
    "near": {
-    "tris": 7888,
+    "tris": 7866,
     "size": [
-     6.879,
+     6.885,
      6.2,
-     6.721
+     6.715
     ],
     "materials": [
      "M_Plants_Bark",
@@ -147,13 +147,13 @@
     ],
     "sway": [
      0.0,
-     0.83
+     0.8
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.785378
+     "normal_deg": 0.798262
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -162,23 +162,23 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 1520,
-      "stretch_p50": 2.0,
-      "stretch_p90": 3.86
+      "px_per_m": 1523,
+      "stretch_p50": 2.01,
+      "stretch_p90": 3.85
      },
      "M_Plants_Sakura": {
-      "px_per_m": 422,
+      "px_per_m": 423,
       "stretch_p50": 1.06,
-      "stretch_p90": 1.1
+      "stretch_p90": 1.09
      }
     }
    },
    "far": {
     "tris": 296,
     "size": [
-     7.087,
-     6.496,
-     6.91
+     7.125,
+     6.491,
+     7.038
     ],
     "materials": [
      "M_Plants_Bark",
@@ -195,8 +195,8 @@
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
-     "col": 0.001958,
-     "normal_deg": 0.260465
+     "col": 0.001959,
+     "normal_deg": 0.378014
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -206,29 +206,29 @@
     "texture": {
      "M_Plants_Bark": {
       "px_per_m": 539,
-      "stretch_p50": 1.75,
-      "stretch_p90": 3.3
+      "stretch_p50": 1.77,
+      "stretch_p90": 3.35
      },
      "M_Plants_Sakura": {
-      "px_per_m": 137,
-      "stretch_p50": 1.05,
-      "stretch_p90": 1.05
+      "px_per_m": 136,
+      "stretch_p50": 1.03,
+      "stretch_p90": 1.04
      }
     }
    },
    "trunk_measured": [
-    0.324,
-    0.52,
-    0.603
+    0.322,
+    0.526,
+    0.6
    ]
   },
   "sakura_c": {
    "near": {
-    "tris": 7689,
+    "tris": 7745,
     "size": [
-     6.129,
+     6.193,
      7.5,
-     6.271
+     6.207
     ],
     "materials": [
      "M_Plants_Bark",
@@ -246,7 +246,7 @@
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.778152
+     "normal_deg": 0.724333
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -255,12 +255,12 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 1578,
+      "px_per_m": 1585,
       "stretch_p50": 2.07,
       "stretch_p90": 3.91
      },
      "M_Plants_Sakura": {
-      "px_per_m": 418,
+      "px_per_m": 421,
       "stretch_p50": 1.06,
       "stretch_p90": 1.08
      }
@@ -269,9 +269,9 @@
    "far": {
     "tris": 296,
     "size": [
-     6.532,
-     7.663,
-     6.189
+     6.519,
+     7.75,
+     6.471
     ],
     "materials": [
      "M_Plants_Bark",
@@ -283,13 +283,13 @@
     ],
     "sway": [
      0.0,
-     0.89
+     0.92
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
-     "col": 0.001951,
-     "normal_deg": 0.606894
+     "col": 0.001959,
+     "normal_deg": 0.198967
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -298,30 +298,30 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 521,
+      "px_per_m": 523,
       "stretch_p50": 1.75,
-      "stretch_p90": 2.44
+      "stretch_p90": 2.43
      },
      "M_Plants_Sakura": {
-      "px_per_m": 128,
-      "stretch_p50": 1.03,
-      "stretch_p90": 1.03
+      "px_per_m": 131,
+      "stretch_p50": 1.02,
+      "stretch_p90": 1.02
      }
     }
    },
    "trunk_measured": [
     0.226,
-    0.298,
-    0.328
+    0.297,
+    0.327
    ]
   },
   "sakura_young": {
    "near": {
-    "tris": 2459,
+    "tris": 2467,
     "size": [
-     2.735,
+     2.657,
      4.0,
-     2.665
+     2.743
     ],
     "materials": [
      "M_Plants_Bark",
@@ -339,7 +339,7 @@
      "pos": 0.0,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.485834
+     "normal_deg": 0.724502
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -348,23 +348,23 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 3459,
-      "stretch_p50": 3.4,
+      "px_per_m": 3413,
+      "stretch_p50": 3.37,
       "stretch_p90": 6.57
      },
      "M_Plants_Sakura": {
-      "px_per_m": 590,
-      "stretch_p50": 1.06,
-      "stretch_p90": 1.1
+      "px_per_m": 583,
+      "stretch_p50": 1.07,
+      "stretch_p90": 1.11
      }
     }
    },
    "far": {
     "tris": 296,
     "size": [
-     2.698,
-     4.033,
-     2.703
+     3.016,
+     4.039,
+     2.891
     ],
     "materials": [
      "M_Plants_Bark",
@@ -382,7 +382,7 @@
      "pos": 0.0,
      "uv": 0.0,
      "col": 0.00196,
-     "normal_deg": 0.792115
+     "normal_deg": 0.26184
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -391,30 +391,30 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 1692,
-      "stretch_p50": 1.56,
-      "stretch_p90": 2.72
+      "px_per_m": 1669,
+      "stretch_p50": 1.55,
+      "stretch_p90": 2.74
      },
      "M_Plants_Sakura": {
-      "px_per_m": 246,
-      "stretch_p50": 1.06,
+      "px_per_m": 240,
+      "stretch_p50": 1.05,
       "stretch_p90": 1.06
      }
     }
    },
    "trunk_measured": [
-    0.082,
+    0.083,
     0.356,
     0.377
    ]
   },
   "sakura_big": {
    "near": {
-    "tris": 7887,
+    "tris": 7867,
     "size": [
-     13.015,
+     12.952,
      11.0,
-     12.985
+     13.048
     ],
     "materials": [
      "M_Plants_Bark",
@@ -426,13 +426,13 @@
     ],
     "sway": [
      0.0,
-     0.77
+     0.76
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.681422
+     "normal_deg": 0.640754
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -441,7 +441,7 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 788,
+      "px_per_m": 783,
       "stretch_p50": 1.65,
       "stretch_p90": 3.05
      },
@@ -455,9 +455,9 @@
    "far": {
     "tris": 296,
     "size": [
-     12.045,
-     11.294,
-     13.427
+     12.395,
+     11.018,
+     14.18
     ],
     "materials": [
      "M_Plants_Bark",
@@ -469,13 +469,13 @@
     ],
     "sway": [
      0.0,
-     0.84
+     0.85
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
-     "col": 0.00196,
-     "normal_deg": 0.25726
+     "col": 0.001959,
+     "normal_deg": 0.258272
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -484,30 +484,30 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 256,
+      "px_per_m": 255,
       "stretch_p50": 2.03,
       "stretch_p90": 3.56
      },
      "M_Plants_Sakura": {
-      "px_per_m": 79,
-      "stretch_p50": 1.04,
+      "px_per_m": 76,
+      "stretch_p50": 1.03,
       "stretch_p90": 1.04
      }
     }
    },
    "trunk_measured": [
-    0.557,
-    0.726,
-    0.754
+    0.559,
+    0.657,
+    0.758
    ]
   },
   "tree_green_a": {
    "near": {
-    "tris": 6223,
+    "tris": 6205,
     "size": [
-     5.849,
+     5.957,
      7.0,
-     5.751
+     5.643
     ],
     "materials": [
      "M_Plants_Bark",
@@ -524,8 +524,8 @@
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
-     "col": 0.001961,
-     "normal_deg": 0.778731
+     "col": 0.00196,
+     "normal_deg": 0.665459
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -534,41 +534,41 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 1699,
-      "stretch_p50": 2.19,
-      "stretch_p90": 4.11
+      "px_per_m": 1679,
+      "stretch_p50": 2.2,
+      "stretch_p90": 4.17
      },
      "M_Plants_Green": {
-      "px_per_m": 825,
+      "px_per_m": 813,
       "stretch_p50": 1.06,
-      "stretch_p90": 1.1
+      "stretch_p90": 1.08
      }
     }
    },
    "far": {
     "tris": 296,
     "size": [
-     6.31,
-     7.346,
-     5.935
+     6.922,
+     7.393,
+     6.22
     ],
     "materials": [
      "M_Plants_Bark",
-     "M_Plants_Green"
+     "M_Plants_GreenFar"
     ],
     "ao": [
-     0.86,
+     0.82,
      1.0
     ],
     "sway": [
      0.0,
-     0.92
+     0.91
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
-     "col": 0.001955,
-     "normal_deg": 0.253814
+     "col": 0.00196,
+     "normal_deg": 0.21227
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -577,30 +577,30 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 634,
-      "stretch_p50": 1.75,
-      "stretch_p90": 2.49
+      "px_per_m": 629,
+      "stretch_p50": 1.73,
+      "stretch_p90": 2.44
      },
-     "M_Plants_Green": {
-      "px_per_m": 229,
-      "stretch_p50": 1.05,
-      "stretch_p90": 1.05
+     "M_Plants_GreenFar": {
+      "px_per_m": 111,
+      "stretch_p50": 1.02,
+      "stretch_p90": 1.03
      }
     }
    },
    "trunk_measured": [
-    0.189,
-    0.243,
-    0.261
+    0.193,
+    0.248,
+    0.266
    ]
   },
   "tree_green_b": {
    "near": {
-    "tris": 6450,
+    "tris": 6462,
     "size": [
-     5.72,
+     5.754,
      7.0,
-     5.48
+     5.446
     ],
     "materials": [
      "M_Plants_Bark",
@@ -618,7 +618,7 @@
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.772717
+     "normal_deg": 0.782313
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -627,41 +627,41 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 1956,
-      "stretch_p50": 2.24,
-      "stretch_p90": 4.24
+      "px_per_m": 1951,
+      "stretch_p50": 2.26,
+      "stretch_p90": 4.22
      },
      "M_Plants_Green": {
-      "px_per_m": 871,
+      "px_per_m": 869,
       "stretch_p50": 1.06,
-      "stretch_p90": 1.08
+      "stretch_p90": 1.09
      }
     }
    },
    "far": {
     "tris": 296,
     "size": [
-     5.991,
-     7.292,
-     5.852
+     6.267,
+     7.261,
+     5.88
     ],
     "materials": [
      "M_Plants_Bark",
-     "M_Plants_Green"
+     "M_Plants_GreenFar"
     ],
     "ao": [
-     0.85,
+     0.83,
      1.0
     ],
     "sway": [
      0.0,
-     0.95
+     0.96
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.752725
+     "normal_deg": 0.160506
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -670,20 +670,20 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 774,
-      "stretch_p50": 1.81,
-      "stretch_p90": 3.56
+      "px_per_m": 771,
+      "stretch_p50": 1.84,
+      "stretch_p90": 3.61
      },
-     "M_Plants_Green": {
-      "px_per_m": 274,
+     "M_Plants_GreenFar": {
+      "px_per_m": 136,
       "stretch_p50": 1.03,
-      "stretch_p90": 1.03
+      "stretch_p90": 1.04
      }
     }
    },
    "trunk_measured": [
     0.177,
-    0.214,
+    0.213,
     0.23
    ]
   },
@@ -691,9 +691,9 @@
    "near": {
     "tris": 5329,
     "size": [
-     6.141,
+     6.164,
      8.0,
-     5.059
+     5.036
     ],
     "materials": [
      "M_Plants_Bark",
@@ -711,7 +711,7 @@
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.726554
+     "normal_deg": 0.738246
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -720,13 +720,13 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 1241,
+      "px_per_m": 1240,
       "stretch_p50": 1.73,
-      "stretch_p90": 3.57
+      "stretch_p90": 3.56
      },
      "M_Plants_Pine": {
-      "px_per_m": 848,
-      "stretch_p50": 1.08,
+      "px_per_m": 850,
+      "stretch_p50": 1.07,
       "stretch_p90": 1.12
      }
     }
@@ -734,27 +734,27 @@
    "far": {
     "tris": 295,
     "size": [
-     6.606,
-     8.265,
-     5.422
+     6.507,
+     8.297,
+     5.4
     ],
     "materials": [
      "M_Plants_Bark",
-     "M_Plants_Pine"
+     "M_Plants_PineFar"
     ],
     "ao": [
-     0.89,
+     0.86,
      1.0
     ],
     "sway": [
      0.0,
-     0.56
+     0.55
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001959,
-     "normal_deg": 0.541978
+     "normal_deg": 0.667916
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -764,13 +764,13 @@
     "texture": {
      "M_Plants_Bark": {
       "px_per_m": 474,
-      "stretch_p50": 1.85,
+      "stretch_p50": 1.86,
       "stretch_p90": 2.31
      },
-     "M_Plants_Pine": {
-      "px_per_m": 292,
-      "stretch_p50": 1.5,
-      "stretch_p90": 1.53
+     "M_Plants_PineFar": {
+      "px_per_m": 146,
+      "stretch_p50": 1.55,
+      "stretch_p90": 1.61
      }
     }
    },
@@ -782,11 +782,11 @@
   },
   "ginkgo": {
    "near": {
-    "tris": 6051,
+    "tris": 6087,
     "size": [
-     4.108,
+     4.055,
      7.0,
-     3.692
+     3.745
     ],
     "materials": [
      "M_Plants_Bark",
@@ -798,13 +798,13 @@
     ],
     "sway": [
      0.0,
-     0.84
+     0.82
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.666859
+     "normal_deg": 0.775726
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -813,27 +813,27 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 2292,
-      "stretch_p50": 2.17,
-      "stretch_p90": 4.43
+      "px_per_m": 2267,
+      "stretch_p50": 2.14,
+      "stretch_p90": 4.44
      },
      "M_Plants_Ginkgo": {
-      "px_per_m": 937,
-      "stretch_p50": 1.07,
-      "stretch_p90": 1.12
+      "px_per_m": 928,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.1
      }
     }
    },
    "far": {
     "tris": 296,
     "size": [
-     4.405,
-     6.991,
-     4.056
+     4.482,
+     6.843,
+     4.049
     ],
     "materials": [
      "M_Plants_Bark",
-     "M_Plants_Ginkgo"
+     "M_Plants_GinkgoFar"
     ],
     "ao": [
      0.87,
@@ -846,8 +846,8 @@
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
-     "col": 0.00196,
-     "normal_deg": 0.734804
+     "col": 0.001961,
+     "normal_deg": 0.021347
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -856,26 +856,26 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 721,
-      "stretch_p50": 1.71,
-      "stretch_p90": 2.3
+      "px_per_m": 714,
+      "stretch_p50": 1.68,
+      "stretch_p90": 2.29
      },
-     "M_Plants_Ginkgo": {
-      "px_per_m": 312,
-      "stretch_p50": 1.07,
-      "stretch_p90": 1.07
+     "M_Plants_GinkgoFar": {
+      "px_per_m": 158,
+      "stretch_p50": 1.04,
+      "stretch_p90": 1.05
      }
     }
    },
    "trunk_measured": [
-    0.149,
-    0.169,
-    0.18
+    0.152,
+    0.172,
+    0.183
    ]
   },
   "maple": {
    "near": {
-    "tris": 6154,
+    "tris": 6010,
     "size": [
      5.301,
      6.0,
@@ -891,13 +891,13 @@
     ],
     "sway": [
      0.0,
-     0.82
+     0.84
     ],
     "import_error": {
      "pos": 0.0,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.792966
+     "normal_deg": 0.72759
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -906,23 +906,23 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 2087,
+      "px_per_m": 2088,
       "stretch_p50": 2.47,
-      "stretch_p90": 4.77
+      "stretch_p90": 4.75
      },
      "M_Plants_Maple": {
-      "px_per_m": 831,
+      "px_per_m": 826,
       "stretch_p50": 1.06,
-      "stretch_p90": 1.07
+      "stretch_p90": 1.08
      }
     }
    },
    "far": {
     "tris": 296,
     "size": [
-     5.408,
-     6.109,
-     5.605
+     5.474,
+     6.097,
+     5.855
     ],
     "materials": [
      "M_Plants_Bark",
@@ -934,13 +934,13 @@
     ],
     "sway": [
      0.0,
-     0.9
+     0.88
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
      "col": 0.001959,
-     "normal_deg": 0.346073
+     "normal_deg": 0.490537
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -950,20 +950,20 @@
     "texture": {
      "M_Plants_Bark": {
       "px_per_m": 813,
-      "stretch_p50": 1.84,
-      "stretch_p90": 3.32
+      "stretch_p50": 1.85,
+      "stretch_p90": 3.35
      },
      "M_Plants_Maple": {
-      "px_per_m": 164,
-      "stretch_p50": 1.49,
-      "stretch_p90": 1.5
+      "px_per_m": 165,
+      "stretch_p50": 1.5,
+      "stretch_p90": 1.52
      }
     }
    },
    "trunk_measured": [
-    0.177,
-    0.259,
-    0.288
+    0.176,
+    0.258,
+    0.287
    ]
   },
   "willow": {
@@ -1011,15 +1011,15 @@
     }
    },
    "far": {
-    "tris": 297,
+    "tris": 295,
     "size": [
-     6.184,
-     7.681,
-     6.822
+     6.049,
+     7.81,
+     7.016
     ],
     "materials": [
      "M_Plants_Bark",
-     "M_Plants_Green"
+     "M_Plants_GreenFar"
     ],
     "ao": [
      0.62,
@@ -1027,13 +1027,13 @@
     ],
     "sway": [
      0.0,
-     0.8
+     0.83
     ],
     "import_error": {
      "pos": 1e-06,
      "uv": 0.0,
-     "col": 0.001957,
-     "normal_deg": 0.021676
+     "col": 0.00196,
+     "normal_deg": 0.018535
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -1042,14 +1042,14 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 831,
+      "px_per_m": 692,
       "stretch_p50": 1.77,
-      "stretch_p90": 2.2
+      "stretch_p90": 2.19
      },
-     "M_Plants_Green": {
-      "px_per_m": 298,
-      "stretch_p50": 1.27,
-      "stretch_p90": 1.4
+     "M_Plants_GreenFar": {
+      "px_per_m": 121,
+      "stretch_p50": 1.28,
+      "stretch_p90": 1.31
      }
     }
    },
@@ -1063,9 +1063,9 @@
    "near": {
     "tris": 3240,
     "size": [
-     2.991,
+     3.018,
      6.0,
-     3.009
+     2.982
     ],
     "materials": [
      "M_Plants_Bark",
@@ -1077,13 +1077,13 @@
     ],
     "sway": [
      0.0,
-     0.77
+     0.76
     ],
     "import_error": {
      "pos": 0.0,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.40155
+     "normal_deg": 0.726609
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -1092,27 +1092,27 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 3004,
-      "stretch_p50": 1.46,
-      "stretch_p90": 2.92
+      "px_per_m": 3029,
+      "stretch_p50": 1.42,
+      "stretch_p90": 2.94
      },
      "M_Plants_Green": {
-      "px_per_m": 784,
-      "stretch_p50": 1.17,
-      "stretch_p90": 1.38
+      "px_per_m": 788,
+      "stretch_p50": 1.18,
+      "stretch_p90": 1.36
      }
     }
    },
    "far": {
-    "tris": 261,
+    "tris": 295,
     "size": [
-     3.087,
-     5.811,
-     3.131
+     2.997,
+     6.023,
+     3.07
     ],
     "materials": [
      "M_Plants_Bark",
-     "M_Plants_Green"
+     "M_Plants_GreenFar"
     ],
     "ao": [
      0.66,
@@ -1120,13 +1120,13 @@
     ],
     "sway": [
      0.0,
-     0.62
+     0.71
     ],
     "import_error": {
      "pos": 0.0,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.501864
+     "normal_deg": 0.39486
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -1135,21 +1135,21 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 1120,
-      "stretch_p50": 1.77,
+      "px_per_m": 1065,
+      "stretch_p50": 1.92,
       "stretch_p90": 2.12
      },
-     "M_Plants_Green": {
-      "px_per_m": 418,
-      "stretch_p50": 1.13,
-      "stretch_p90": 1.51
+     "M_Plants_GreenFar": {
+      "px_per_m": 214,
+      "stretch_p50": 1.42,
+      "stretch_p90": 2.31
      }
     }
    },
    "trunk_measured": [
-    0.436,
-    0.539,
-    0.729
+    0.41,
+    0.526,
+    0.57
    ]
   },
   "bush_round": {
@@ -1543,9 +1543,9 @@
    "near": {
     "tris": 1184,
     "size": [
-     0.891,
+     0.869,
      1.5,
-     0.852
+     0.82
     ],
     "materials": [
      "M_Plants_Bark",
@@ -1563,7 +1563,7 @@
      "pos": 0.0,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.536926
+     "normal_deg": 0.395042
     },
     "zero_area": 0,
     "duplicate": 0,
@@ -1572,21 +1572,21 @@
     "floating": 0,
     "texture": {
      "M_Plants_Bark": {
-      "px_per_m": 698,
+      "px_per_m": 693,
       "stretch_p50": 1.29,
       "stretch_p90": 4.06
      },
      "M_Plants_Green": {
-      "px_per_m": 1127,
+      "px_per_m": 1119,
       "stretch_p50": 1.06,
       "stretch_p90": 1.06
      }
     }
    },
    "trunk_measured": [
-    0.181,
-    0.211,
-    0.211
+    0.183,
+    0.212,
+    0.212
    ]
   },
   "potted_c": {
@@ -1594,7 +1594,7 @@
     "tris": 936,
     "size": [
      0.752,
-     0.616,
+     0.609,
      0.758
     ],
     "materials": [
@@ -1613,7 +1613,7 @@
      "pos": 0.0,
      "uv": 0.0,
      "col": 0.001961,
-     "normal_deg": 0.020835
+     "normal_deg": 0.194
     },
     "zero_area": 0,
     "duplicate": 0,

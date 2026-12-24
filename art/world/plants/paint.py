@@ -25,6 +25,8 @@ CELLS = {
     'sk_b3': ('a', 0, 512, 256, 256), 'sk_b4': ('a', 256, 512, 256, 256), 'sk_c1': ('a', 0, 768, 256, 256), 'sk_c2': ('a', 256, 768, 256, 256),
     'sk_c3': ('a', 1536, 512, 256, 256), 'sk_c4': ('a', 1792, 512, 256, 256),
     'sk_s1': ('a', 1024, 512, 256, 512), 'sk_s2': ('a', 1280, 512, 256, 512),
+    'ga_f1': ('a', 1536, 0, 256, 256), 'ga_f2': ('a', 1792, 0, 256, 256), 'gb_f1': ('a', 1536, 256, 256, 256), 'gb_f2': ('a', 1792, 256, 256, 256),
+    'gk_f': ('a', 512, 512, 256, 256), 'pn_f': ('a', 512, 768, 256, 256), 'wl_f': ('a', 768, 512, 256, 512), 'bm_f': ('a', 1216, 1708, 192, 256),
     'az_1': ('a', 1536, 768, 256, 256), 'az_2': ('a', 1792, 768, 256, 256),
     'mp_1': ('a', 0, 1024, 512, 512), 'mp_2': ('a', 512, 1024, 512, 512),
     'ws_1': ('a', 1024, 1024, 256, 512), 'ws_2': ('a', 1280, 1024, 256, 512),
@@ -383,24 +385,62 @@ def bud(cv, rng, x, y, r, ang, t):
     put_leaf(cv, x - np.cos(ang) * r * .25, y - np.sin(ang) * r * .25, leaf(rng, r * 1.15, .38, ang, pal, a_=.5, b_=.6, rib=0, veins=0))
 
 
-def cell_far(rng, W, H, cells, n=32, k=.25, low=(.99, .925, .96), sh=(.90, .70, .82)):
-    """远景用的大花团：把近景的小花簇缩小了拼成一团，花的大小和近景对得上；上面亮、底下深，簇和簇之间压一点影。"""
-    src = []
+def shrink(cells, kw, kh):
+    """把近景格缩小成远景的零件，预乘 alpha 再缩，边上不带脏色。"""
+    out = []
     for a in cells:
-        m = int(a.shape[0] * k * SS) | 1
+        w, h = int(a.shape[1] * kw * SS) | 1, int(a.shape[0] * kh * SS) | 1
         a = np.dstack([a[..., :3] * a[..., 3:], a[..., 3]])
-        src.append(np.dstack([np.asarray(Image.fromarray(a[..., i], 'F').resize((m, m), Image.LANCZOS)) for i in range(4)]).clip(0, 1))
+        a = np.dstack([np.asarray(Image.fromarray(a[..., i], 'F').resize((w, h), Image.LANCZOS)) for i in range(4)]).clip(0, 1)
+        out.append((a[..., :3] / np.maximum(a[..., 3:], 1e-3), a[..., 3]))
+    return out
+
+
+def cell_far_willow(rng, W, H, cells, n=15):
+    """远景柳帘：一片两米宽，十几根柳条错落着叠，上沿下摆都不齐。"""
+    src = shrink(cells[0] + cells[1], .36, H / cells[0][0].shape[0])
     cv = Canvas(W, H)
-    low, sh = np.array(low, np.float32), np.array(sh, np.float32)
-    P = scatter(rng, n, W, H, cells[0].shape[1] * k * .40, margin=6, lobes=5, bay=.15, cand=18)
+    X = 24 + (W - 48) * (np.arange(n) + .5) / n + rng.normal(0, 5, n)
+    for j in rng.permutation(n):
+        rgb, a = src[rng.integers(len(src))]
+        z = rng.random()
+        e = abs(2 * X[j] / W - 1)                   # 上沿拱起来，像从弯枝上披下来的
+        top, bot = (.02 + .15 * e * e + rng.uniform(0, .05)) * H, rng.uniform(.02, .40) * H * (.6 + .4 * e)
+        a = a.copy(); k = int((bot + top) * SS)
+        a[:k] = 0                                  # 上移之后顶上多出来的一截剪掉
+        cv.shade(ndi.gaussian_filter(a, 1.5 * SS) * .30, X[j] + 2, H / 2 - bot + 2, np.array([.62, .76, .80], np.float32))
+        cv.over(rgb * lerp(np.array([.80, .88, .90], np.float32), 1, np.float32(.35 + .65 * z)), a, X[j], H / 2 - bot)
+    return cv.done()
+
+
+def cell_far_bamboo(rng, W, H, cells):
+    """远景竹叶：七八丛缩小的叶簇像瓦片一样从下往上叠，根在顶边中点。"""
+    (rgb, a), = shrink(cells[0], .205, .205)
+    cv = Canvas(W, H)
+    h = cells[0][0].shape[0] * .205
+    for x, y in ((.36, .74), (.66, .78), (.26, .50), (.76, .52), (.50, .56), (.36, .28), (.66, .30), (.50, .10)):
+        c, b = (rgb[:, ::-1], a[:, ::-1]) if rng.random() < .5 else (rgb, a)
+        X, Y = W * x + rng.normal(0, 4), h / 2 + 4 + (H - h - 10) * y / .78
+        cv.shade(ndi.gaussian_filter(b, 1.5 * SS) * .55, X, Y + 5, np.array([.50, .70, .74], np.float32))
+        cv.over(np.minimum(c * np.linspace(1.16, .84, len(c), dtype=np.float32)[:, None, None] * np.float32(1.02 - .10 * y), 1), b, X, Y)      # 每丛上亮下暗，远看才分得出一层层
+    return cv.done()
+
+
+def cell_far(rng, W, H, cells, n=36, k=.25, low=(1., .975, .985), sh=(.93, .77, .87), hi=(1., 1.02, 1.01)):
+    """远景用的大花团：把近景的小花簇缩小了拼成一团，花的大小和近景对得上；上面亮、底下深，簇和簇之间压一点影。"""
+    src = [shrink(q, k, k) for q in cells]
+    cv = Canvas(W, H)
+    low, sh, hi = (np.array(v, np.float32) for v in (low, sh, hi))
+    P = scatter(rng, n, W, H, cells[0][0].shape[1] * k * .40, margin=6, lobes=5, bay=.15, cand=18)
     z = np.array([-.9 * (y / H - .5) + rng.normal(0, .22) for _, y in P])
     for j in np.argsort(z):
         x, y = P[j]
-        a = src[rng.integers(len(src))]
+        q = src[0 if z[j] > -.02 else 1]
+        rgb, a = q[rng.integers(len(q))]
         if rng.random() < .5:
-            a = a[:, ::-1]
-        cv.shade(ndi.gaussian_filter(a[..., 3], 1.2 * SS) * .34, x, y + 2.6, sh)
-        cv.over(a[..., :3] / np.maximum(a[..., 3:], 1e-3) * lerp(low, 1, np.float32(np.clip(.5 + 1.3 * z[j], 0, 1))), a[..., 3], x, y)
+            rgb, a = rgb[:, ::-1], a[:, ::-1]
+        cv.shade(ndi.gaussian_filter(a, 1.2 * SS) * .34, x, y + 2.6, sh)
+        cv.over(np.minimum(rgb * lerp(low, hi, np.float32(np.clip(.5 + 1.3 * z[j], 0, 1))), 1), a, x, y)
     return cv.done()
 
 
@@ -1046,7 +1086,11 @@ def cell_olive(rng, W, H):
 
 # ------------------------------------------------------------------ 图集
 # 远景格由哪些近景格拼成：等近景格画完再画
-FAR = {'sk_f1': ('sk_a2', 'sk_a3', 'sk_a5', 'sk_a6'), 'sk_f2': ('sk_b1', 'sk_b2', 'sk_b3', 'sk_b4'), 'sk_f3': ('sk_c1', 'sk_c2', 'sk_c3', 'sk_c4'), 'mp_f': ('mp_1', 'mp_2')}
+# 远景格的零件：(上半团用的近景格, 下半团用的近景格)。上浅下深，一张片子自己就有一团的体积
+FAR = {'sk_f1': (('sk_a2', 'sk_a3', 'sk_a5', 'sk_a6'), ('sk_a2', 'sk_b1', 'sk_b2', 'sk_b3')), 'sk_f2': (('sk_a2', 'sk_a5', 'sk_b1', 'sk_b2'), ('sk_b1', 'sk_b3', 'sk_c1', 'sk_c2')),
+       'sk_f3': (('sk_b1', 'sk_b2', 'sk_b3', 'sk_b4'), ('sk_c1', 'sk_c2', 'sk_c3', 'sk_c4')), 'mp_f': (('mp_1',), ('mp_1', 'mp_2')),
+       'ga_f1': (('ga_1',), ('ga_1', 'ga_2')), 'ga_f2': (('ga_1', 'ga_2'), ('ga_2', 'ga_d')), 'gb_f1': (('gb_1',), ('gb_1', 'gb_2')), 'gb_f2': (('gb_1', 'gb_2'), ('gb_2',)),
+       'gk_f': (('gk_1',), ('gk_1', 'gk_2')), 'pn_f': (('pn_1',), ('pn_1', 'pn_2')), 'wl_f': (('wl_1', 'wl_2'), ('wl_3', 'wl_4')), 'bm_f': (('bm_1',), ())}
 
 
 def paint_cell(job):
@@ -1054,7 +1098,11 @@ def paint_cell(job):
     _, _, _, W, H = CELLS[name]
     rng = np.random.default_rng(seed_of(name))
     f = {
-        **{n: (lambda: cell_far(rng, W, H, src)) for n in ('sk_f1', 'sk_f2', 'sk_f3')}, 'mp_f': lambda: cell_far(rng, W, H, src, 26, .175, (.93, .84, .90), (.74, .50, .60)),
+        **{n: (lambda: cell_far(rng, W, H, src)) for n in ('sk_f1', 'sk_f2', 'sk_f3')}, 'mp_f': lambda: cell_far(rng, W, H, src, 30, .165, (1., .97, .98), (.90, .74, .80)),
+        **{n: (lambda: cell_far(rng, W, H, src, 34, .15, (.94, .97, .98), (.70, .84, .86))) for n in ('ga_f1', 'ga_f2')},
+        **{n: (lambda: cell_far(rng, W, H, src, 34, .15, (.85, .92, .93), (.68, .82, .85))) for n in ('gb_f1', 'gb_f2')},
+        'gk_f': lambda: cell_far(rng, W, H, src, 32, .168, (.97, .97, .92), (.82, .82, .70)), 'pn_f': lambda: cell_far(rng, W, H, src, 40, .135, (.90, .95, .96), (.72, .84, .85), (1.22, 1.14, 1.04)),
+        'wl_f': lambda: cell_far_willow(rng, W, H, src), 'bm_f': lambda: cell_far_bamboo(rng, W, H, src),
         **{f'sk_{g}{i}': (lambda t=t, i=i: cell_spray(rng, W, H, t + .02 * (i % 3), i)) for g, k, t in (('a', 6, -.02), ('b', 4, .22), ('c', 4, .50)) for i in range(1, k + 1)},
         'sk_s1': lambda: cell_sprig(rng, W, H, .04), 'sk_s2': lambda: cell_sprig(rng, W, H, .16),
         'az_1': lambda: cell_flowerball(rng, W, H, azalea, 31, BU), 'az_2': lambda: cell_flowerball(rng, W, H, azalea, 27, BU),
@@ -1122,7 +1170,7 @@ def atlases(outdir, procs=4, only=None):
     names.sort(key=lambda n: -CELLS[n][3] * CELLS[n][4])
     with mp.get_context('spawn').Pool(min(procs, max(1, len(names)))) as pool:
         for far in (False, True):
-            for n, c in pool.imap_unordered(paint_cell, [(n, [done[q] for q in FAR.get(n, ())]) for n in names if (n in FAR) == far]):
+            for n, c in pool.imap_unordered(paint_cell, [(n, [[done[q] for q in g] for g in FAR.get(n, ())]) for n in names if (n in FAR) == far]):
                 done[n] = c.astype(np.float32)
                 if cache:
                     np.save(Path(cache) / f'{n}.npy', done[n])
