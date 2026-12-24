@@ -1,0 +1,14 @@
+{
+ "M_Wall": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C8BEDD", "tex": "wall.png", "night": 0},
+ "M_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C4B9D9", "tex": "paint.png", "night": 0},
+ "M_Ground": {"kind": "ground", "color": "#FFFFFF", "shade": "#B7ADD0", "tex": "ground.png", "night": 0},
+ "M_Window": {"kind": "window", "color": "#FFFFFF", "shade": "#B4BADC", "tex": "window.png", "night": 1.1},
+ "M_Glass": {"kind": "glass", "color": "#DDF1FB", "shade": "#A9C2E0", "tex": "glass.png", "night": 0, "alpha": 0.15},
+ "M_Roof": {"kind": "glass", "color": "#E9F5FB", "shade": "#B9CDE6", "tex": "roof.png", "night": 0, "alpha": 0.42},
+ "M_Show": {"kind": "sign", "color": "#FFFFFF", "shade": "#EADDE6", "tex": "show.png", "night": 0.9},
+ "M_Sign": {"kind": "sign", "color": "#FFFFFF", "shade": "#D6C9DE", "tex": "sign.png", "night": 1.3},
+ "M_Sign2": {"kind": "sign", "color": "#FFFFFF", "shade": "#D6C9DE", "tex": "sign2.png", "night": 1.3},
+ "M_Screen": {"kind": "sign", "color": "#FFFFFF", "shade": "#E6DFEE", "tex": "screen.png", "night": 1.6},
+ "M_Lamp": {"kind": "lamp", "color": "#FFFFFF", "shade": "#E4DCEF", "tex": "lamp.png", "night": 3},
+ "M_Leaf": {"kind": "cutout", "color": "#FFFFFF", "shade": "#A6B6C8", "tex": "leaf.png", "night": 0}
+}
