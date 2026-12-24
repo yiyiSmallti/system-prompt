@@ -236,7 +236,7 @@ def whale(g, mat, L, spine, open_=0., upto=1., fin=1., fluke=1., inner=CLOTH, ey
         if pinch:                                    # 喉部纵沟
             k = np.arange(len(a)) % 2 == 1
             m = (ts < .58) & (ts > .03)
-            fade = np.clip((.58 - ts) / .16, 0, 1)[:, None] * k * m[:, None]
+            fade = (np.clip((.58 - ts) / .16, 0, 1) * np.clip((ts - .05) / .12, 0, 1))[:, None] * k * m[:, None]      # 吻端留光，不然脸像揉皱的纸
             R = R + (C[:, None] - R) * .06 * fade[..., None]
             ao -= .34 * fade
         return R, ao
@@ -255,12 +255,14 @@ def whale(g, mat, L, spine, open_=0., upto=1., fin=1., fluke=1., inner=CLOTH, ey
             l, r_ = G
             v = np.linspace(0, 1, 6)[None, :, None]
             S = l[:, None] * (1 - v) + r_[:, None] * v
-            bump = (np.sin(np.linspace(0, PI, 6))[None] * arch * W[:th + 1, None])[..., None] * N[:th + 1, None]
+            bump = (np.sin(np.linspace(0, PI, 6))[None] * arch * W[:th + 1, None] * (1 - np.linspace(0, 1, th + 1)[:, None] ** 3))[..., None] * N[:th + 1, None]      # 嘴角处上下颚并拢，不透光
             g.soft(inner, [(S + bump, fl, np.linspace(.8, .5, th + 1)[:, None])])
     else:                                            # 闭嘴：嘴线压一道深色
         for G, A, i in ((Gu, Au, 0), (Gu, Au, -1), (Gl, Al, 0), (Gl, Al, -1)):
             G[1:th, i] += (C[1:th] - G[1:th, i]) * .07
             A[1:th + 1, i] = .56
+        P = np.concatenate([Gl[1:th + 2, 0][::-1], Gl[:th + 2, -1]])          # 刻一道嘴线，从左嘴角绕到右嘴角
+        g.tube(mat, P, np.interp(np.abs(np.arange(len(P)) - th - 1), [0, th - 1, th + 1], [.013, .013, .004]) * L, 4, (False, False), ao=.40)
     g.soft(mat, [(Gu, False, Au), (Gl, False, Al)])
     if upto < 1:
         e = np.concatenate([Gu[-1], Gl[-1][1:-1]])
@@ -272,7 +274,7 @@ def whale(g, mat, L, spine, open_=0., upto=1., fin=1., fluke=1., inner=CLOTH, ey
         with g.at(*p):
             g.lathe(mat, [(0, -.040 * L), (.030 * L, -.030 * L), (.040 * L, 0), (.032 * L, .030 * L), (0, .040 * L)], 8, ang=70)
         with g.at(*(p + A3(sx * .0135 * L, -.010 * L, -.002 * L))):
-            g.lathe(eye, [(0, -.029 * L), (.023 * L, -.018 * L), (.029 * L, 0), (.023 * L, .018 * L), (0, .029 * L)], 7, ang=70, ao=.8 if eye == mat else 1.)
+            g.lathe(eye, [(0, -.029 * L), (.023 * L, -.018 * L), (.029 * L, 0), (.023 * L, .018 * L), (0, .029 * L)], 7, ang=70, ao=.50 if eye == mat else 1.)
     # 胸鳍
     if fin:
         i = min(8, len(ts) - 2)
@@ -289,16 +291,16 @@ def whale(g, mat, L, spine, open_=0., upto=1., fin=1., fluke=1., inner=CLOTH, ey
             up = np.cross(sd, ch)
             r = 2 * PI * np.arange(7) / 6
             G = cen[:, None] + (np.cos(r)[None, :, None] * ch[:, None] * wd[:, None, None]) + (np.sin(r)[None, :, None] * up[:, None] * tk[:, None, None])
-            g.soft(mat, [(G, False, None)])
+            g.soft(mat, [(G, True, None)])
     # 背鳍
     if upto > .75:
         p, t_, n_ = C[12], T[12], N[12]
         o = [(-.075, 0), (-.02, .075), (.045, .10), (.03, .05), (.05, 0)]
         q = [p + n_ * (U[12] * .8 + z * L) + t_ * y * L for y, z in o]
         s_ = A3(.016 * L, 0, 0)
-        g.poly(mat, [v + s_ for v in q])
-        g.poly(mat, [v - s_ for v in q][::-1])
-        g.add(mat, np.array([[q[k] - s_, q[k + 1] - s_, q[k + 1] + s_, q[k] + s_] for k in range(4)]))
+        g.poly(mat, [v + s_ for v in q][::-1])
+        g.poly(mat, [v - s_ for v in q])
+        g.add(mat, np.array([[q[k] + s_, q[k + 1] + s_, q[k + 1] - s_, q[k] - s_] for k in range(4)]))
     if fluke and upto >= 1:
         flukes(g, mat, C[-1] - T[-1] * .03 * L, T[-1], N[-1], .40 * L * fluke, .05 * L, curl)
     return C[-1], T[-1], N[-1]
@@ -317,7 +319,7 @@ def flukes(g, mat, p, T, U, F, th=.03, curl=.12):
         cu = curl * F * s ** 2
         mid = lead * .55 + trail * .45
         G = np.stack([Q(lead, cu), Q(mid, cu + tk), Q(trail, cu), Q(mid, cu - tk), Q(lead, cu)], 1)
-        g.grid(mat, G, su=True, sv=[False, True, False, True, False], flip=sx > 0)
+        g.grid(mat, G, su=True, sv=[False, True, False, True, False], flip=sx < 0)
 
 
 GUARD = [(-.44, .30), (-.28, .30), (-.08, .29), (.12, .33), (.27, .47), (.325, .66), (.27, .86)]     # 俯卧翘尾
@@ -347,7 +349,7 @@ def guard_whale(open_=0., seed=0):
     wavebase(g, (.60, .80), 1.2, .11, seed)
     with g.at(0, .02, 1.28):
         L = 1.62
-        whale(g, ST, L, GUARD, open_, inner=ST, ring=(9, 11))
+        whale(g, ST, L, GUARD, open_, inner=ST, ring=(9, 11), eye=ST)
         c = resample(catmull(np.array(GUARD), 10), n=200) * L
         i = 168                                       # 尾根的绳
         t = unit(np.array([0, *(c[i + 2] - c[i - 2])]))
@@ -968,6 +970,7 @@ def stones_ring(g, x, y, z, r, n=12, seed=0, s=.2):
         a = 2 * PI * (i + rng.uniform(-.2, .2)) / n
         k = s * rng.uniform(.8, 1.25)
         g.rock((x + r * math.cos(a), y + r * math.sin(a), z), (k, k * .8, k * .7), seed * 50 + i, 1, .4, rot=math.degrees(a) + 90)
+    g.scyl(x, y, r + s, z - .2, z + .6, 8, 'ring')
 
 
 def scope(seed=0):

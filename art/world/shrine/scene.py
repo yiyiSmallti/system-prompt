@@ -404,7 +404,12 @@ def cy_shoot(path, mode='day'):
         raise KeyError((names, sorted(e)))
     lit, drk = get('lit'), get('dark')
     d = np.maximum(get('Diffuse Direct', 'DiffDir'), 0)
-    env = np.maximum(get('Environment', 'Env'), 0) ** (1 / 2.2)
+    from scipy.ndimage import maximum_filter
+    env = np.maximum(get('Environment', 'Env'), 0)
+    big = maximum_filter(env, (5, 5, 1))                                   # 轮廓像素里天空只占一部分，按占比混，不然会镶一圈白点
+    cov = np.where(lit.max(-1) > 1e-3, np.clip(env.max(-1) / np.maximum(big.max(-1), 1e-6), 0, 1), 0)[..., None]
+    env = np.where(lit.max(-1, keepdims=True) > 1e-3, cov * big ** (1 / 2.2), env ** (1 / 2.2))
+    d = d / np.maximum(1 - cov, .1)
     if mode == 'night':
         out = np.clip(drk + lit * (d ** .62 + lamp_light(get('Position'), get('Normal'))), 0, 1.2)
         from scipy.ndimage import gaussian_filter
@@ -436,8 +441,8 @@ def lamp_light(P, N):
         t = d / R
         a = np.clip(1 - t ** 4, 0, 1) ** 2 / (1 + 9 * t * t)
         nl = np.clip((v[i] * n[i]).sum(1) / np.maximum(d, .05) * .8 + .2, 0, 1)
-        acc[i] += (a * nl)[:, None] * np.array(rgb(c), np.float32) * 1.7
-    out[ok] = acc / (1 + .35 * acc)
+        acc[i] += (a * nl)[:, None] * np.array(rgb(c), np.float32) * 1.5
+    out[ok] = acc * 1.15 / (1 + .8 * acc.max(1, keepdims=True))      # 按最亮的通道压，灯下不发白、保住暖色
     return out
 
 

@@ -184,7 +184,7 @@ def backdrop(mode):
         box_mesh('bg_r%d' % i, rb[i], M('r%d' % i, *roofs[i]), col)
     box_mesh('bg_win', win, SC.plain('bg_win', '#8FB4D6', '#7387B8', mode, 'opaque' if mode != 'night' else 'lamp', False) if mode != 'night' else SC.plain('bg_win', '#FFD9A0', '#FFD9A0', mode, 'lamp', False), col)
     box_mesh('bg_sea', [(300, -2320, -3, 9000, 4000, .5)], sea, col)
-    for i, (cx_, cy_, r, h, c, s) in enumerate(((-190, 40, 90, 34, '#6FA98B', '#5C83A0'), (-60, 190, 110, 44, '#6FA98B', '#5C83A0'), (90, 230, 120, 40, '#77B08F', '#6189A6'), (-190, -150, 80, 16, '#80B795', '#668EAA'),
+    for i, (cx_, cy_, r, h, c, s) in enumerate(((-190, 40, 90, 34, '#7DB595', '#6FA592'), (-60, 190, 110, 44, '#7DB595', '#6FA592'), (90, 230, 120, 40, '#86BC9C', '#77AC9A'), (-190, -150, 80, 16, '#8CC09F', '#7DB09D'),
                                               (1500, -900, 420, 70, '#8FB9C9', '#7D9CC4'), (-500, -2300, 600, 90, '#9CC3D6', '#89A6CC'), (-700, -900, 520, 110, '#93BBC8', '#7F9EC5'))):
         n, m = 40, 12
         a, t = np.meshgrid(np.linspace(0, 2 * math.pi, n, endpoint=False), np.linspace(0, 1, m), indexing='ij')
@@ -228,6 +228,10 @@ VIEWS = {
     'south_e': ((26, -83, 1.6), (4, -62, 5.5), 62),
     'path': ((40.4, 24.6, 1.6), (30.6, 22.0, 11.2), 66),
     'lookout2': ((-51.9, 4.2, 1.6), (-57.6, 10.0, 21.6), 74),
+    'whales': ((-1.2, 2.9, 1.6), (-4.4, 6.2, 15.55), 62),
+    'temizu': ((-5.0, -39.2, 1.6), (-8.4, -36.2, 5.9), 66),
+    'honden': ((9.6, 21.6, 1.6), (1.4, 30.4, 17.2), 66),
+    'aerial': ((95, -150, 62), (-4, 0, 6), 50),
     'stairs3': ((1.6, -14.4, 1.6), (-.6, -3, 14.6), 66),
 }
 NIGHT = {'night_tunnel': 'tunnel', 'night_precinct': 'precinct', 'night_relay': 'relay', 'night_pond': 'pond', 'night_gate': 'gate'}
@@ -251,10 +255,16 @@ def main():
     w, h = map(int, opt('--size', '1280x720').split('x'))
     out.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.open_mainfile(filepath=str(blend))
+    far = '--far' in a                                       # 只看远景简模
     for c in bpy.data.collections:
-        if c.name in ('shrine_col', 'shrine_far'):
+        if c.name in (('shrine_col', 'shrine') if far else ('shrine_col', 'shrine_far')):
             for o in list(c.objects):
                 bpy.data.objects.remove(o)
+        elif far:
+            c.hide_render = c.hide_viewport = False
+            for o in c.objects:
+                o.hide_render = False
+                o.hide_set(False)
     SC.CYCLES = True
     SC.cy_setup(w, h, int(opt('--samples', '8')), int(opt('--threads', '0')))
     props(lay)
@@ -265,8 +275,15 @@ def main():
     SC.world(mode)
     SC.lights(mode, [((l['pos'][0], l['pos'][2], l['pos'][1]), l['color'], l['range'], l['kind']) for l in lay['lamps']])
     for n in names:
-        if n == 'top':
-            SC.look((0, 0, 200), (0, .01, 0), ortho=150 * w / h)
+        if n == 'top':                                       # 俯视：去掉雾和城市背景
+            SC.look((0, 0, 200), (0, .01, 0), ortho=152 * w / h)
+            for o in bpy.data.objects:
+                if o.name.startswith('bg_'):
+                    o.hide_render = True
+            for m in bpy.data.materials:
+                for d in (m.node_tree.nodes if m.node_tree else ()):
+                    if d.type == 'MAP_RANGE':
+                        d.inputs[4].default_value = 0
         else:
             (x, y, e), t, f = VIEWS[NIGHT.get(n, n)]
             SC.look((x, y, ground_z(x, y) + e), t, f)

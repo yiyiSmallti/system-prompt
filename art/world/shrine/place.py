@@ -81,7 +81,7 @@ def pillar(pr, w=.5, h=2.5, fb=.1, ft=.12, seed=0, steps=2):
 
 
 def legend():
-    """由绪碑：一块立起来的天然石，磨平的一面刻着来历。"""
+    """由来碑：一块立起来的天然石，磨平的一面刻着来历。"""
     g = Geo(61)
     o = [(-1.12, -.2), (1.14, -.2), (1.24, .8), (1.10, 1.70), (.55, 2.02), (-.35, 1.98), (-1.0, 1.72), (-1.22, .85)]
     g.extrude(ST, o, .42, .07, True)
@@ -632,7 +632,7 @@ def precinct(g, q):
     g.spot('tree_seat', 'sit', '神木旁的长椅', (-20.6, 6.6, z + .45), (.8, .6))
     g.stand((-20.3, 6.2, z + .45), (.8, .6), 'sit', 'elder')
     g.put(legend(), -9.6, -1.75, z, 180)
-    g.at_ground('legend', 'look', '由绪碑', -9.6, -.1, (0, -1))
+    g.at_ground('legend', 'look', '由来碑', -9.6, -.1, (0, -1))
     # 绘马架、神签、授与所
     for i, x in enumerate((8.4, 12.05, 15.7)):
         g.put(P.ema_rack(2.7, 120 + i, i * 5, both=True), x, .05, z, 0)
@@ -646,6 +646,9 @@ def precinct(g, q):
     for i, (x, y, r, s) in enumerate(((-20.0, 23.6, 78, .9), (-19.6, 27.0, 62, 1.0), (-17.6, 30.2, 40, .85))):
         g.put(P.hokora(s, 125 + i, offer=i != 1), x, y, z, r)
     g.at_ground('hokora_row', 'look', '三尊小祠', -16.0, 26.2, (-.95, .2))
+    j_ = np.random.default_rng(77)
+    for a, b, n in (((-9.9, 24.2), (-15.2, 25.6), 9), ((-15.9, 25.3), (-18.1, 24.0), 4), ((-15.9, 26.3), (-17.8, 26.5), 3), ((-15.5, 27.0), (-16.6, 28.9), 4)):      # 走到三座小祠的飞石
+        G.steppers(g, [np.array(a) * (1 - t) + np.array(b) * t + j_.uniform(-.10, .10, 2) for t in np.linspace(0, 1, n)], z, 780 + n, (.27, .36), .035)
     # 枯山水
     dry_garden(g, 9.3, 19.4, 24.4, 31.0, z)
     g.at_ground('garden', 'look', '鲸纹枯山水', 12.6, 23.2, (0, 1))
@@ -764,6 +767,11 @@ def lookout(g, q):
     g.at_ground('lookout', 'photo', '潮见台', s[0], s[1], d)
     s = e(1.35, -2.2)
     g.at_ground('scope', 'look', '投币望远镜', s[0], s[1], d)
+    s = e(-1.75, -2.45)
+    g.pr('bench_wood', s[0], s[1], tuple(d))
+    for t in (-3.12, 3.12):
+        s = e(.2, t)
+        g.pr('planter', s[0], s[1], tuple(-p * np.sign(t)))
     g.put(azumaya(), -59.0, 8.6, z, rot(.8, -.6))
     g.put(P.whale_kite(5.8), -52.6, 11.0, z, 24)
     with g.at(*e(-3.0, 2.75), z, rot(*-d)):                # 标高柱

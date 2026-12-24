@@ -276,7 +276,7 @@ def gates(g, site):
     t = (b1 - b0) / L
     n = np.array([-t[1], t[0]])
     us = np.linspace(0, L, 6)
-    zz = G.ZP + arch(us / L)
+    zz = G.ZP + arch(us)
     rail = lambda o, a, b: np.array([[(*(b0 + t * u + n * o), z + a), (*(b0 + t * u + n * o), z + b)] for u, z in zip(us, zz)])
     g.grid('trim:plank', np.array([[(*(b0 + t * u - n), z), (*(b0 + t * u + n), z)] for u, z in zip(us, zz)]))
     for o in (-1.05, 1.05):

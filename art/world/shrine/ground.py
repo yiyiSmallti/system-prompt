@@ -406,6 +406,17 @@ def mesh(g, extra=()):
         zone[inside(poly, c)] = names[n]
     zone[pond] = -2
     xy = P[T]
+    # 平台和路口之间夹着的细条不算山坡，并进旁边的面，不然会竖起一片土刺
+    e = np.linalg.norm(xy - np.roll(xy, 1, 1), axis=2).max(1)
+    d1, d2 = xy[:, 1] - xy[:, 0], xy[:, 2] - xy[:, 0]
+    thin = (zone == -1) & (np.abs(d1[:, 0] * d2[:, 1] - d1[:, 1] * d2[:, 0]) / np.maximum(e, 1e-9) < .14)
+    for t in np.where(thin)[0]:
+        hit = []
+        for o in ((.16, 0), (-.16, 0), (0, .16), (0, -.16)):
+            k = [names[n] for n in order if n not in HOLES and n != 'P' and inside(PLAT[n][0] if n in PLAT else PATH[n].poly(), (c[t] + o)[None])[0]]
+            hit += k[:1]
+        if len(hit) >= 2:
+            zone[t] = min(hit)
     z = np.zeros(T.shape)
     mats = np.full(len(T), 'moss', object)
     ter = zone == -1
@@ -566,11 +577,11 @@ def set_land(Q):
     LAND[0] = BVHTree.FromPolygons(np.asarray(Q, float).reshape(-1, 3).tolist(), np.arange(len(Q) * 3).reshape(-1, 3).tolist())
 
 
-def land(x, y):
+def land(x, y, miss=None):
     """地面网格的真实高度。网格比公式稀，坡上两者能差半米，往坡上摆东西以网格为准。"""
     from mathutils import Vector
     X, Y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
-    H = np.array(height(X, Y), float).reshape(X.shape)
+    H = np.array(height(X, Y), float).reshape(X.shape) if miss is None else np.full(X.shape, float(miss))     # 台阶下面没有地皮
     out = np.empty(X.shape)
     for i in np.ndindex(X.shape):
         out[i] = H[i]
@@ -805,7 +816,7 @@ def pond(g):
         c = np.concatenate([q, q[:1]])
         n = np.concatenate([o, o[:1]]) * (-1 if inward else 1)      # 石沿朝水
         G = np.stack([np.column_stack([c + n * k, np.full(len(c), z)]) for k, z in ((-.02, ZP - .02), (.05, ZP - .06), (.02, BED - .05))], 1)
-        g.grid('rock', G, su=True, sv=False, flip=inward, ao=np.broadcast_to([.9, .85, .55], (len(c), 3)).copy())
+        g.grid('rock', G, su=True, sv=False, flip=not inward, ao=np.broadcast_to([.9, .85, .55], (len(c), 3)).copy())
 
 
 def shore(g, poly, inward, avoid, seed=0, gap=.16):

@@ -249,7 +249,7 @@ class Geo:
             for a, (i, j) in {2: (0, 1), 0: (1, 2), 1: (0, 2)}.items():
                 s = ax == a
                 uv[s] = X[s][..., [i, j]]
-            return uv / TILE[main] + off
+            return uv / (TILE[main] * (2.4 if sub == 'b' else 1)) + off        # rock:b 单块大石，纹理放大，别像垒起来的
         r = RECTS.get(main + ':' + sub)
         if r is None:
             r = (0, 0, 1, 1)
@@ -634,7 +634,7 @@ class Geo:
         self.add(mat, V, N=N, ao=ao, sway=sw, b=bb, bake=False, two=two)
 
     # ---- 岩石 ----
-    def rock(self, c, r, seed=0, detail=1, moss=0., mat='rock', cuts=7, sink=.25, rot=None):
+    def rock(self, c, r, seed=0, detail=1, moss=0., mat='rock:b', cuts=7, sink=.25, rot=None):
         """大块面的石头：细分二十面体被若干平面削平；moss>0 时朝上的面换青苔。"""
         rng = np.random.default_rng(seed)
         V, F = ico(detail)
@@ -661,7 +661,15 @@ class Geo:
         lo = c[2]
         ao = np.clip(.72 + .28 * (T[..., 2] - lo) / max(np.asarray(r)[2] * .8, .1), .66, 1)
         if (~up).any():
-            self.add(mat, T[~up], ao=ao[~up], b=b)
+            q, uv = (T - np.asarray(c, float)) / np.asarray(r, float), None
+            if mat == 'rock:b':                              # 按所在方位整片投影，相邻的面纹理接得上
+                w = np.abs(q.mean(1))
+                ax = np.where(n[:, 2] > .8, 2, np.where(w[:, 0] > w[:, 1], 0, 1))
+                uv = np.empty(T.shape[:2] + (2,))
+                for k_, ij in ((2, [0, 1]), (0, [1, 2]), (1, [0, 2])):
+                    uv[ax == k_] = T[ax == k_][..., ij]
+                uv = (uv / (TILE['rock'] * 2.4) + self.rng.random(2))[~up]
+            self.add(mat, T[~up], UV=uv, ao=ao[~up], b=b)
         if up.any():
             self.add('moss', T[up], ao=ao[up], b=b)
 

@@ -104,7 +104,7 @@ def irimoya(g, Ex, Dy, Gx, H, wx, wy, over=.5, lift=.36, raf=.3, ridge=.44, soff
         return np.stack([x, y, dz + LF(x, y)], -1)
     ln = lambda e: np.concatenate([[0], np.cumsum(np.hypot(np.diff(e), np.diff(Z(e))))])
     for side, fl in (('F', False), ('B', True), ('R', False), ('L', True)):
-        e = np.linspace(0, a + (.12 if side in 'RL' else 0), 6)
+        e = np.linspace(0, a + .12, 6)                   # 四面都伸到上段底下，折线处不漏天光
         G = P(side, s[:, None], e[None], Z(e)[None])
         L = ln(e)
         run = G[..., 0] if side in 'FB' else G[..., 1]
@@ -392,7 +392,7 @@ def haiden():
     zz = -(.47 * q - .052 * q * q) + .02 + .60 * smooth(q / 2.3)
     g.sweep(VERD, np.column_stack([np.zeros(5), ky - q, ez + zz]), [(-.12, -.02), (.12, -.02), (.12, .12), (.06, .2), (-.06, .2), (-.12, .12)], closed=True)
     with g.at(0, ky - D - .08, ez + zz[-1]):
-        g.extrude(VERD, tail(.34, .52), .07, .012, True)
+        g.extrude(GOLD, tail(.34, .52), .07, .012, True)
     # 向拜柱、虹梁、木鼻、海老虹梁
     py = ky - 2.45
     for sx in (-1, 1):

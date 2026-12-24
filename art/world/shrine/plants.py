@@ -132,7 +132,12 @@ def sacred(g, x, y, z0, seed=9):
             w = a + np.cumsum(q.normal(size=m) * .10)
             rr = 1.45 + t * L
             zz = .30 * (1 - t) ** 1.6 + .06 * np.sin(t * 9 + k) * (1 - t) + .02 - .10 * t
-            g.tube(BARK, np.stack([rr * np.cos(w), rr * np.sin(w), zz], 1), .36 * (1 - t) ** 1.1 + .05, 7, (False, True), sq=.8)
+            C, rd = np.stack([rr * np.cos(w), rr * np.sin(w)], 1), .36 * (1 - t) ** 1.1 + .05
+            g.tube(BARK, np.column_stack([C, zz]), rd, 7, (False, True), sq=.8)
+            i = int((zz + rd * .8 > .17).sum())                # 高出脚面的一截挡人
+            if i >= 2:
+                n = np.stack([-np.sin(w), np.cos(w)], 1) * rd[:, None]
+                g.solid(np.concatenate([(C - n)[:i], (C + n)[:i][::-1]]), -.3, .6, 'root')
         # 大枝与叶团
         cl = []
         for k in range(7):
@@ -243,7 +248,8 @@ def litter(g, P, H, N, rng, kind='litter0', s=(.5, .85), dz=.014):
     r = unit(np.cross(np.cross(N, t), N))
     u = np.cross(N, r)
     C = np.column_stack([P, H]) + N * dz
-    g.cards('leaf:' + kind, C, r * w, u * w, N, ao=rng.uniform(.88, 1, n), sway=(0, 0))
+    k = N[:, 2] > .8                                    # 陡壁上留不住落叶
+    g.cards('leaf:' + kind, C[k], (r * w)[k], (u * w)[k], N[k], ao=rng.uniform(.88, 1, n)[k], sway=(0, 0))
 
 
 def vines(g, a, b, z, rng, L=(.6, 1.5), out=(0, -1), step=.42, dens=.85, kind='hang'):

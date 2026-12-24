@@ -34,7 +34,7 @@ def on_bridge(g, x, y):
 
 def bridge_z(g, x, y):
     u, v, L = _uv(g, x, y)
-    return G.ZP + float(g.bridge[2](np.clip(u / L, 0, 1)))
+    return G.ZP + float(g.bridge[2](np.clip(u, 0, L)))
 
 
 # ---------- 栅格 ----------
@@ -104,9 +104,15 @@ def walkable(g):
     u, v, L = _uv(g, 0, 0)
     b0, b1, arch = g.bridge
     t = (b1 - b0) / L
-    a.put(band([b0 - t * .5, b1 + t * .5], .90), lambda X, Y: G.ZP + arch(np.clip(_uv(g, X, Y)[0] / L, 0, 1)), 'set')
+    a.put(band([b0 - t * .5, b1 + t * .5], .90), lambda X, Y: G.ZP + arch(np.clip(_uv(g, X, Y)[0], 0, L)), 'set')
     for poly, z in g.floors:
         a.put(kit.ccw(poly), z, 'max')
+    e = ndi.distance_transform_edt(~np.isnan(a.z)) * S         # 边上地皮比路面还高的地方，不算能走
+    j, i = np.where((e > 0) & (e < 1.3))
+    k = (np.abs(a.c[i]) < 72.9) & (np.abs(a.c[j]) < 72.9)
+    j, i = j[k], i[k]
+    j, i = (v[G.land(a.c[i], a.c[j], -99) > a.z[j, i] + .28] for v in (j, i))
+    a.z[j, i] = np.nan
     a.put(rect(-73, 73, -R, -73), G.Z0)                       # 南、东两条街
     a.put(rect(73, R, -R, 73), G.Z0)
     return a
@@ -276,7 +282,7 @@ def ground(g):
     t = (b1 - b0) / L
     n = np.array([-t[1], t[0]])
     us = np.concatenate([[-.5], np.linspace(0, L, 13), [L + .5]])
-    zz = G.ZP + arch(np.clip(us / L, 0, 1)) - np.where((us < 0) | (us > L), .05, 0)
+    zz = G.ZP + arch(np.clip(us, 0, L)) - np.where((us < 0) | (us > L), .05, 0)
     T.append(ribbon([(*(b0 + t * u + n * 1.1), z) for u, z in zip(us, zz)], [(*(b0 + t * u - n * 1.1), z) for u, z in zip(us, zz)]))
     s = band(stone_line(), .78)
     m = len(s) // 2

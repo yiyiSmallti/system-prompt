@@ -318,6 +318,15 @@ def main():
         if h is None or not -.12 < h - q[2] < .32:
             fl.append('%s (%.1f, %.1f) %s' % (p['id'], q[0], q[1], '下面没有地' if h is None else '差 %.2f' % (h - q[2])))
     check('公共道具都贴地', not fl, fl or '%d 件' % len(lay['props']))
+    # ---------- 看得见的地面和踩得到的地面 ----------
+    dif = []
+    for j, i in zip(jj, ii):
+        h = drop(c[i] + .003, c[j] + .002, Z[j, i] + 1.2, 4.)
+        dif.append(9. if h is None else h - Z[j, i])
+    dif = np.array(dif)
+    m = np.abs(dif) > .22
+    u, w_ = np.unique(np.round(np.stack([c[ii[m]], c[jj[m]]], 1) / 2).astype(int) * 2, axis=0, return_counts=True)
+    check('踩的和看见的一致', m.mean() < .004, '相差超过 0.22 米的占 %.2f%%，最多在 %s' % (m.mean() * 100, [(int(a), int(b), int(q)) for (a, b), q in sorted(zip(u, w_), key=lambda t: -t[1])[:6]]))
     # ---------- 从零重跑 ----------
     if job:
         print('   …等重跑结束（%.0f 秒）' % (time.time() - T0), flush=True)
