@@ -1,6 +1,6 @@
 """预览：目录图和街角合影。拿导出的 FBX 重新导入再渲，看到的就是游戏里拿到的那一份。
 
-    python preview.py prep                   画布景贴图、导入 46 件 FBX、摆好街角，存成临时 .blend
+    python preview.py prep                   画布景贴图、导入全部 FBX、摆好街角，存成临时 .blend
     python preview.py view corner,s1 [night|white]   渲几个机位
     python preview.py tile bus_stop,cone     目录小图
     python preview.py compose                拼目录图、把合影存成 jpg
@@ -27,7 +27,7 @@ VIEWS = {  # 机位: (眼睛, 看向, 视角)。眼高都是 1.6 米
     "plaza": ((7.2, 1.0, 1.6), (4.0, 6.4, 1.25), 72),
     "curb": ((-1.7, 0.9, 1.6), (-5.9, -2.2, 0.85), 66),
     "bus": ((-6.2, 0.9, 1.6), (-10.2, -0.7, 1.25), 70),
-    "alley": ((3.85, 3.1, 1.6), (1.82, 7.67, 0.95), 74),
+    "alley": ((2.15, 3.3, 1.6), (3.06, 8.22, 0.95), 74),
     "back": ((4.6, 5.4, 1.6), (4.3, 9.5, 1.15), 82),
     "road": ((-3.0, -6.6, 1.6), (-5.9, -3.2, 0.6), 62),
     "door": ((1.5, -0.6, 1.6), (-0.7, 3.2, 1.35), 66),
@@ -375,7 +375,7 @@ def compose():
     d.text((M, 38), "镜原市 · 公共街道道具", font=font("smiley", 62), fill="#2B3150")
     d.text(
         (M + 700, 66),
-        f"key = street_props    {len(ids)} 件（清单 34 件 + 氛围小件 12 件）    近景共 {sum(e['tris'][0] for e in cat.values()):,} 三角面    6 个材质 · 3 张图集",
+        f"key = street_props    {len(ids)} 件（清单 34 件 + 氛围小件 12 件 + 追加 {len(ids) - 46} 件）    近景共 {sum(e['tris'][0] for e in cat.values()):,} 三角面    6 个材质 · 3 张图集",
         font=font("bold", 27),
         fill="#66708F",
     )
@@ -389,7 +389,7 @@ def compose():
         q.rounded_rectangle((0, 0, T, T + 40), 16, fill=255)
         sh.paste(im, (x, y), m)
         d.text((x + 14, y + T + 10), e["name"], font=font("black", 21), fill="#2B3150")
-        d.text((x + 14, y + T + 38), i, font=font("bold", 15), fill="#3B9C6C" if n < 34 else "#D0628A")
+        d.text((x + 14, y + T + 38), i, font=font("bold", 15), fill="#3B9C6C" if n < 34 else "#D0628A" if n < 46 else "#3F7FC8")
         d.text(
             (x + T - 12, y + T + 38),
             f"{e['size'][0]:g}×{e['size'][2]:g}×{e['size'][1]:g} m   {e['tris'][0]} 面",

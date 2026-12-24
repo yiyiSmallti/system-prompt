@@ -1,6 +1,6 @@
 """street_props 一键重建。
 
-    python build.py                 图集 → 46 件 FBX（近景 + 远景）→ catalog.json / materials.json → .blend → 预览图 → 验收
+    python build.py                 图集 → 全部 FBX（近景 + 远景）→ catalog.json / materials.json → .blend → 预览图 → 验收
     python build.py --skip-preview  不渲图
     python build.py --only a,b      只重建几件（其余保持现状）
     python build.py --verify        在临时目录从零再跑一遍，逐个文件比哈希，结果写进 report.json
