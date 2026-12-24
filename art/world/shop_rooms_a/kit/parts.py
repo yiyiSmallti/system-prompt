@@ -21,6 +21,7 @@ def shell(R, x0, x1, D, H, door=(1.9, 2.3), windows=(), wall='white', south=None
           cornice='white', cornice_h=.09, step=.45, porch=2.3, pave='#pave', out='offwhite', sky='%sky', sky_h=5.2, sky_r=4.4, gaps=None, sill='steel'):
     """四面墙、地面、门廊、室外地面和背景板。门在原点，南墙厚 0.24（y -0.12..0.12）。"""
     b = R.b
+    R.box = (x0, x1, -1.4, D, H)              # 相机能到的范围，给「看不到的面」用
     dw, dh = door
     south = south or wall
     sx, sy, sz = b.steps(x0, x1, step), b.steps(.12, D, step), b.steps(0, H, step * 1.3)
@@ -288,13 +289,14 @@ def stool(b, x, y, h=.68, r=.17, seat='green', leg='chrome', foot=True, z=0, bac
 
 
 def leaf(b, L, w, bend, skin, g0=.2, g1=1., n=3):
-    """一片叶子：从原点向 +Y 长出，向下弯 bend。双面。"""
+    """一片叶子：从原点向 +Y 长出，先抬后垂 bend，中脉下凹。双面。"""
     P = []
     for i in range(n + 1):
         t = i / n
-        ww = w * math.sin(math.pi * min(1, .12 + t * .88)) ** .8 * (1 if i < n else 0)
+        ww = 0 if i == n else w * max(.10, math.sin(math.pi * t ** .80) ** .75)
         y, z = L * t * (1 - .15 * bend * t), L * (.75 * t * (1 - t) - bend * t * t * .55)
-        P.append([(-ww / 2, y, z + ww * .18), (0, y, z), (ww / 2, y, z + ww * .18)])
+        q = ww * (.22 - .10 * t)
+        P.append([(-ww / 2, y, z + q), (0, y, z), (ww / 2, y, z + q)])
     b.grid(P, skin, double=.003, g=lambda p: min(1, g0 + (g1 - g0) * math.hypot(p.x, p.y) / L), t=lambda i, j: .3 + .7 * i if j != .5 else .15 + .5 * i)
 
 
@@ -302,23 +304,19 @@ def plant(b, x, y, z=0, h=.9, pot='white', ph=.3, pr=.16, leaves=12, skins=('lea
     rng = b.rng
     with b.at(x, y, z):
         b.lathe([(pr * .72, 0), (pr, ph * .9), (pr * 1.06, ph * .92), (pr * 1.06, ph), (pr * .92, ph), (pr * .9, ph * .88), (0, ph * .88)], None, 14, skins=[pot] * 5 + [soil])
-        n = leaves
+        n, big = leaves, h > .8
+        if kind == 'broad' and stems: b.tube([(0, 0, ph * .85), (pr * .08, pr * .05, (ph + h) / 2), (0, 0, ph + (h - ph) * .86)], .014 if big else .006, 'walnutl' if big else 'leafd', 6, caps=False, r1=.007 if big else .004)
         for i in range(n):
             a = i * 137.5 + rng.uniform(-12, 12)
             t = i / n
             if kind == 'broad':
-                zz = ph * .9 + (h - ph) * (.15 + .7 * t)
-                L = (h - ph) * (.62 - .28 * t) * rng.uniform(.85, 1.15)
-                el = 20 + 45 * t
-                if stems:
-                    q = min(.04, pr * .42)
-                    with b.at(rz=a): b.tube([(q, 0, ph * .85), (.012, 0, zz)], .0055, 'leafd', 3, caps=False)
-                with b.at(0, 0, zz, rz=a, rx=el):
-                    leaf(b, L, L * .52, .7, skins[i % len(skins)])
+                zz = ph + (h - ph) * (.06 + .80 * t)
+                L = (h - ph) * (.54 - .26 * t) * rng.uniform(.88, 1.12)
+                with b.at(0, 0, zz, rz=a, rx=14 + 62 * t ** 1.2): leaf(b, L, L * (.54 - .12 * t), .80 - .62 * t, skins[2] if t > .78 else skins[i % 2], n=5 if big else 3)
             else:  # 剑叶
                 L = (h - ph) * rng.uniform(.75, 1.05)
                 with b.at(rng.uniform(-.3, .3) * pr, rng.uniform(-.3, .3) * pr, ph * .86, rz=a, rx=62 + 18 * rng.random()):
-                    leaf(b, L, L * .13, .35, skins[i % len(skins)])
+                    leaf(b, L, L * .13, .35, skins[i % len(skins)], n=4)
 
 
 def clock(b, x, y, z, r, face, rim='white', rz=0, hands=None, dark='ink'):
@@ -652,6 +650,19 @@ def disc(b, x, z, r, y, skin, n=24, uv=True, k=1.):
     """朝 -Y 的圆片。"""
     p = b.ngon(0, 0, r, n)
     b.face([(x + a, y, z + c) for a, c in p], skin, uv=[(.5 + a / r / 2, .5 + c / r / 2) for a, c in p], k=k)
+
+
+def smooth_rows(rows, zs):
+    """截面表 [(z, a, b, …)] 用保形三次插值在 zs 处取值，曲面顺滑又不鼓包。"""
+    n = len(rows); x = [r[0] for r in rows]; c = range(1, len(rows[0]))
+    d = [[(rows[i + 1][k] - rows[i][k]) / (x[i + 1] - x[i]) for k in c] for i in range(n - 1)]
+    m = [d[0]] + [[2 * p * q / (p + q) if p * q > 0 else 0. for p, q in zip(d[i - 1], d[i])] for i in range(1, n - 1)] + [d[-1]]
+    out = []
+    for z in zs:
+        i = min(n - 2, max(0, sum(1 for v in x[1:] if z > v)))
+        h = x[i + 1] - x[i]; t = min(1., max(0., (z - x[i]) / h)); u = 1 - t
+        out.append((z,) + tuple(rows[i][k] * u * u * (1 + 2 * t) + rows[i + 1][k] * t * t * (3 - 2 * t) + h * t * u * (m[i][k - 1] * u - m[i + 1][k - 1] * t) for k in c))
+    return out
 
 
 def disc_up(b, x, y, z, r, skin, n=24, k=1.):

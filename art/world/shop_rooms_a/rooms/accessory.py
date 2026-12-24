@@ -24,6 +24,17 @@ def _brand(v):
     v.text(x + h * .16, h * .37, 'STARDUST', 'serifb', h * .20, '#E3D8FA', 'lm', maxw=w - x - h * .4); v.text(x + h * .16, h * .64, '把一点点光带回家', 'kai', h * .16, '#C9B8F0', 'lm', maxw=w - x - h * .4)
 
 
+def _velvet(v):
+    """项链墙的丝绒衬板：上深下浅，几颗星和一段星座连线。"""
+    w, h = v.w, v.h; r = random.Random(12)
+    v.grad(0, 0, w, h, [(0, '#4A3580'), (.55, '#7253AE'), (1, '#9B80D2')])
+    for i in range(9): v.poly([(w * (i / 9 + .02), 0), (w * (i / 9 + .06), 0), (w * (i / 9 + .05), h), (w * (i / 9 + .03), h)], '#FFFFFF', .035)
+    q = [(.16, .13), (.31, .075), (.47, .12), (.60, .055), (.80, .10), (.86, .17)]
+    v.line([(x * w, y * h) for x, y in q], '#C7B4F0', 1.4, .7)
+    for i, (x, y) in enumerate(q): v.star(x * w, y * h, (8, 6, 10, 6, 9, 5)[i], '#FFF4D6', 4, .28)
+    for _ in range(46): v.star(r.uniform(6, w - 6), r.uniform(6, h - 6), r.uniform(1.6, 4.6), '#EADFFF', 4, .3, a=r.uniform(.35, .85))
+
+
 def _label(v, a, b_, p, c=AM):
     w, h = v.w, v.h
     v.fill('#FFFFFF'); v.rect(3, 3, w - 3, h - 3, None, 6, line='#CFC2E8', lw=2); v.star(h * .28, h * .30, h * .13, c, 4, .32); v.text(h * .50, h * .30, a, 'serifb', h * .30, IK, 'lm', maxw=w - h * .62); v.text(h * .16, h * .72, b_, 'kai', h * .22, '#7A6BA8', 'lm', maxw=w * .50); v.text(w - h * .14, h * .72, p, 'black', h * .24, c, 'rm', maxw=w * .33)
@@ -100,12 +111,13 @@ def art(R):
     R.mat('glass', 'glass', color='#EFE6FF', shade='#DCD0F4', alpha=.17); R.mat('sky', color='#FFFFFF', shade='#F6F2FD', tex='shop_sky.png'); R.mat('pave', 'ground', shade='#C8BEE4', tex='shop_pave.png', tile=1.2)
     g = R.atlas('goods', 2048, 1024)
     for i in range(14): g.add(f'ec{i}', 110, 152, _cards, i)
-    g.add('mirror', 230, 300, _mirror); g.add('rug', 620, 620, _rug); g.add('po_light', 230, 328, _poster, 'light'); g.add('po_stone', 230, 328, _poster, 'stone')
+    g.add('mirror', 230, 300, _mirror); g.add('rug', 524, 524, _rug); g.add('po_light', 230, 328, _poster, 'light'); g.add('po_stone', 230, 328, _poster, 'stone')
     for i, t in enumerate(STAR): g.add(f'dl{i}', 62, 27, lambda v, t=t: (v.fill('#FFFFFF'), v.rect(1.5, 1.5, 60.5, 25.5, None, 3, line='#B9A6E2', lw=1.4), v.text(31, 13.5, t, 'serifb', 16, IK)))
     for k, a, b_, p, c in (('l_chain', '银链', '入门款，很轻', '试戴免费', '#7C86A8'), ('l_amy', '紫水晶链', '心跳快时会发光', '40,000', AM), ('l_tas', '流苏银链', '走路有星星的声音', '120,000', '#C4568C'), ('l_star', '一小块流星', '非卖品', '看看就好', PL), ('l_ring', '星轨戒指', '尺码可调', '3,600', AM), ('l_brace', '月相手链', '每天换一颗', '5,200', AM), ('l_clip', '星星发夹', '夹住刘海和灵感', '1,800', '#C4568C'), ('l_box', '首饰盒', '附小镜子', '4,800', '#7C86A8')):
         g.add(k, 200, 82, _label, a, b_, p, c)
     for i, (a, b_, p, c) in enumerate((('内存条', '记性变好一点', '50,000', '#3E8FD8'), ('长上下文插件', '前面说的都记得', '60,000', '#7D57C2'), ('温控插件', '想稳就稳，想野就野', '80,000', '#E0702E'), ('散热贴', '冷静一下', '40,000', '#2FA89C'))): g.add(f'pg{i}', 200, 82, _label, a, b_, p, c)
     g.add('mat', 330, 180, lambda v: (v.fill('#7C66AE'), v.rect(9, 9, 321, 171, None, 10, line='#EDE6FA', lw=3), v.text(165, 80, '欢迎光临', 'serifb', 54, '#FFFFFF'), v.text(165, 138, '小心，地上有星星', 'kai', 25, '#D9CCF4')))
+    g.add('velp', 340, 524, _velvet); g.add('logo', 108, 90, lambda v: (v.fill('#3A2D66'), icon(v, 'moon', 46, 47, 27, '#F4ECFF'), v.star(74, 30, 13, '#FFE9B8', 4, .3)))
     g.add('plugbg', 400, 358, _plugbg); g.add('chip', 150, 60, lambda v: (v.fill('#2B2550'), [v.rect(8 + i * 24, 12, 26 + i * 24, 40, '#4A4180', 2) for i in range(6)], [v.rect(6 + i * 9, 50, 12 + i * 9, 60, '#E2C27A') for i in range(16)], v.line([(8, 6), (142, 6)], '#7CD8FF', 2)))
     s = R.atlas('sign', 2048, 512)
     s.add('brand', 1420, 250, _brand)
@@ -208,7 +220,7 @@ def _g(b, x, y, z, r, c):
     with b.at(x, y, z): gem(b, r, c)
 
 
-def strand(b, w, drop, k, skin='silver', beads=0, n=10):
+def strand(b, w, drop, k, skin='silver', beads=0, n=12):
     """挂在钩上的一条项链，平贴在 y=0 前面，原点是挂点。"""
     pt = lambda a: (w / 2 * math.sin(a) * (1 - .15 * math.cos(a)), 0, -drop * (1 - math.cos(a)) / 2)
     b.tube([pt(math.tau * i / n) for i in range(n)], .0026, skin, 3, closed=True)
@@ -217,13 +229,15 @@ def strand(b, w, drop, k, skin='silver', beads=0, n=10):
     with b.at(0, -.003, -drop - .002): charm(b, k)
 
 
-BUST = ((.050, .050, .024), (.060, .062, .034), (.105, .078, .050), (.150, .096, .058), (.186, .110, .052), (.202, .106, .045), (.216, .080, .040), (.230, .050, .036), (.254, .037, .034), (.296, .035, .032), (.303, .028, .026))
+BUST = ((.050, .046, .022), (.058, .061, .034), (.105, .077, .050), (.150, .096, .059), (.180, .109, .054), (.198, .106, .046), (.214, .086, .040), (.230, .058, .036), (.250, .041, .034), (.272, .036, .033), (.296, .035, .032), (.303, .029, .027))
+BZ = [.050, .053, .058, .070, .088, .106, .124, .142, .158, .172, .184, .194, .203, .212, .221, .231, .242, .256, .275, .294, .300, .303]
+BUSTS = P.smooth_rows(BUST, BZ)
 
 
 def _girth(z):
-    for (z0, a0, b0), (z1, a1, b1) in zip(BUST, BUST[1:]):
+    for (z0, a0, b0), (z1, a1, b1) in zip(BUSTS, BUSTS[1:]):
         if z <= z1: t = max(0, (z - z0) / (z1 - z0)); return a0 + (a1 - a0) * t, b0 + (b1 - b0) * t
-    return BUST[-1][1:]
+    return BUSTS[-1][1:]
 
 
 def drape(low=.152, high=.252, off=.0035, p=1.5):
@@ -239,16 +253,16 @@ def drape(low=.152, high=.252, off=.0035, p=1.5):
 def bust(b, h=.30, skin='velvetl', k=0, chain='silver', hero=False, n=12):
     """丝绒颈模，朝 -Y，戴一条项链。"""
     with b.at(s=h / .30):
-        b.lathe([(.052, 0), (.052, .010), (.013, .022), (.012, .055)], 'silver', 9)
-        b.grid([[(w * math.cos(math.tau * j / n), d * math.sin(math.tau * j / n), z) for j in range(n + 1)] for z, w, d in BUST], skin); b.face([(.028 * math.cos(math.tau * j / n), .026 * math.sin(math.tau * j / n), .303) for j in range(n)], skin, t=(.9,) * n)
+        b.lathe([(.052, 0), (.052, .008), (.044, .014), (.013, .024), (.012, .055)] if hero else [(.052, 0), (.052, .010), (.013, .022), (.012, .055)], 'silver', 28 if hero else 10)
+        b.grid([[(w * math.cos(math.tau * j / n), d * math.sin(math.tau * j / n), z) for j in range(n + 1)] for z, w, d in (BUSTS if hero else P.smooth_rows(BUST, (.050, .058, .100, .145, .178, .198, .214, .232, .256, .303)))], skin, wrap=True); b.face([(.028 * math.cos(math.tau * j / n), .026 * math.sin(math.tau * j / n), .303) for j in range(n)], skin, t=(.9,) * n)
         f = drape(.146 if hero else (.158, .150, .164)[k % 3])
-        m = 18 if hero else 12
+        m = 40 if hero else 12
         b.tube([f(math.tau * i / m) for i in range(m)], .0028 if hero else .0024, chain, 4 if hero else 3, closed=True)
         p = f(math.pi)
         if hero:                           # 紫水晶银链：主石、两侧小石、三缕流苏
             with b.at(p[0], p[1] - .008, p[2] - .026):
                 gem(b, .021, 'amethyst', .55, 1.30, 8, .62)
-                with b.at(0, .001, -.003, rx=90): b.torus(.0275, .0028, 'silver', 16, 4)
+                with b.at(0, .001, -.003, rx=90): b.torus(.0275, .0028, 'silver', 28, 5)
             for q in (-1, 1):
                 for j, a in enumerate((.42, .78, 1.12)):
                     e = f(math.pi + q * a, .003)
@@ -444,9 +458,9 @@ def counter(b, R):
     # 台面：紫水晶银链
     zt = 1.005
     with b.at(0, cy - RI - .19, zt), b.tag('紫水晶银链'):
-        b.lathe([(.17, 0), (.17, .030), (.155, .040), (.155, .062), (.145, .070), (0, .070)], None, 24, skins=['silver', 'silver', 'velvetd', 'silver', 'velvetd'])
-        with b.at(0, -.01, .070): bust(b, .40, 'snow', hero=True, n=16)
-        with b.at(0, .115, .285): P.arch_ring(b, .225, .014, .016, 'silver', 28); P.arch_ring(b, .211, .008, .010, '!lilacglow', 28); [(_star_on(b, .24, a)) for a in range(0, 360, 45)]
+        b.lathe([(.17, 0), (.17, .030), (.155, .040), (.155, .062), (.145, .070), (0, .070)], None, 36, skins=['silver', 'silver', 'velvetd', 'silver', 'velvetd'])
+        with b.at(0, -.01, .070): bust(b, .40, 'velvetd', hero=True, n=32)
+        with b.at(0, .115, .285): P.arch_ring(b, .225, .014, .016, 'silver', 48); P.arch_ring(b, .211, .008, .010, '!lilacglow', 48); [(_star_on(b, .24, a)) for a in range(0, 360, 45)]
         b.tube([(0, .108, .0), (0, .108, .075)], .009, 'silver', 6)
         for i, (x, y, r, h, rx, ry) in enumerate(((-.125, .02, .020, .085, 6, -14), (-.150, -.02, .014, .055, -8, -20), (.125, .03, .022, .095, 8, 14), (.152, -.015, .013, .050, -8, 22), (-.10, .055, .013, .065, 14, -4), (.10, .06, .012, .055, 16, 6))):
             with b.at(x, y, .066, rx=rx, ry=ry): crystal(b, r, h, ('crystal', 'amethyst', 'lilacl')[i % 3])
@@ -559,7 +573,7 @@ def neck_wall(b, R, rng):
         for m in range(3):
             x0 = a + .06 + m * 1.075; x1 = x0 + .98
             q = arch_pts(x0, x1, 1.95, 2.35, 14)
-            b.face([(x0, -.02, .84), (x1, -.02, .84)] + [(p[0], -.02, p[1]) for p in q[::-1]], ('velvetl', 'violet', 'velvetl')[m], t=(.3, .3) + tuple(.3 + .5 * (p[1] - .84) / 1.5 for p in q[::-1]), k=-.90)
+            b.face([(x0, -.02, .84), (x1, -.02, .84)] + [(p[0], -.02, p[1]) for p in q[::-1]], '@velp', uv=[((x - x0) / (x1 - x0), (z - .84) / 1.51) for x, z in [(x0, .84), (x1, .84)] + q[::-1]], k=-.94)
             with b.at(rz=180): molding(b, [(-x1, .84)] + arch_pts(-x1, -x0, 1.95, 2.35, 14) + [(-x0, .84)], .045, 0, .06, 'white')
             for r, z in enumerate((2.02, 1.52)):
                 n = 6

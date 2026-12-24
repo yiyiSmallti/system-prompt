@@ -9,7 +9,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-from .mesh import Builder, bake_ao
+from .mesh import Builder, bake_ao, unseen
 from .paint import Atlas, draw_palette
 
 KEY = 'shop_rooms_a'
@@ -177,8 +177,10 @@ class Room:
         return OrderedDict((f'M_{self.key}_{k}', v) for k, v in self.mats.items())
 
     # ------------------------------------------------ Blender
-    def to_blender(self, rays=18, ao_dist=.8, ao_strength=.72):
+    def to_blender(self, rays=18, ao_dist=.8, ao_strength=.72, cull=True):
         ao = bake_ao(self.b.parts, OPEN, rays, ao_dist, ao_strength, soft=self.soft)
+        seen, eyes = unseen(self.b.parts, self.box) if cull else ({n: np.ones(len(p.M), bool) for n, p in self.b.parts.items()}, 0)
+        self.hidden = dict(eyes=eyes, tris=sum(int((~v).sum()) for v in seen.values()))
         sc = bpy.context.scene
         sc.name = self.key
         sc.unit_settings.system = 'METRIC'
@@ -195,7 +197,7 @@ class Room:
         croot = bpy.data.objects.new(f'{self.key}_col', None); cc.objects.link(croot)
         self.stats = OrderedDict()
         for name, p in self.b.parts.items():
-            me, removed = make_mesh(name, p, ao[name], mats)
+            me, removed = make_mesh(name, p, ao[name], mats, seen[name])
             ob = bpy.data.objects.new(name, me)
             ob.location = p.pivot
             ob.parent = root
@@ -220,7 +222,7 @@ class Room:
         export_fbx(OUT / f'{self.key}_col.fbx', f'{self.key}_col')
 
 
-def make_mesh(name, p, ao, mats):
+def make_mesh(name, p, ao, mats, seen):
     n = len(p.M)
     P = np.round(np.array(p.P, 'f8') - np.array(p.pivot), 5) + 0.
     uniq, inv = np.unique(P, axis=0, return_inverse=True)
@@ -234,6 +236,7 @@ def make_mesh(name, p, ao, mats):
     dropped = int(n - keep.sum())
     for i in np.flatnonzero(~keep)[:6]:
         print(f'  丢弃的面 {name}: {np.round(uniq[T[i]].mean(0) + np.array(p.pivot), 3).tolist()} {p.M[i]}')
+    keep &= seen
     T = T[keep]
     m = len(T)
     order = [k for k in mats if k in set(np.array(p.M)[keep])]

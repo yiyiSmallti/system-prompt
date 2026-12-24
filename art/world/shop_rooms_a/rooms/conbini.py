@@ -80,7 +80,7 @@ DAILY = [
 MAGS = [
     ('m1', '周刊算力', '#2D3B6B', '#FFD451', 'bolt', '显卡又涨价了', '本期附赠：散热贴'),
     ('m2', '镜原散步', '#F9C9D8', '#D94F72', 'sakura', '樱花道赏花地图', '河堤公园野餐指南'),
-    ('m3', '少年TOKEN', '#F0532F', '#FFE14A', 'rocket', '新连载 凌晨三点', '巻头彩页 32 页'),
+    ('m3', '少年TOKEN', '#F0532F', '#FFE14A', 'rocket', '新连载 凌晨三点', '卷首彩页 32 页'),
     ('m4', '猫咪月刊', '#FFE7B0', '#C96A2E', 'cat', '店猫特辑', '谁才是真正的店长'),
     ('m5', '下饭', '#FFFDF4', '#C4303A', 'bowl', '白米饭一百种吃法', '第 1 种：直接吃'),
     ('m6', 'AI 通信', '#3FBF7F', '#0F4F36', 'wifi', '共生计划 第一期', '她们来上学了'),
@@ -320,7 +320,7 @@ def _coffee(v):
 
 def _oden_flag(v):
     w, h = v.w, v.h
-    v.fill('#C9352F'); v.rect(6, 6, w - 6, h - 6, None, 4, line='#FFE7B8', lw=3); v.vtext(w / 2, h * .07, '关东煮', 'serifb', w * .56, '#FFFFFF', h * .74); v.text(w / 2, h * .83, '任选', 'sans', w * .2, '#FFE7B8'); v.text(w / 2, h * .915, '300', 'black', w * .28, '#FFE14A')
+    v.fill('#C9352F'); v.rect(6, 6, w - 6, h - 6, None, 4, line='#FFE7B8', lw=3); v.vtext(w / 2, h * .06, '关东煮', 'serifb', w * .52, '#FFFFFF', h * .68); v.text(w / 2, h * .765, '任选', 'sans', w * .20, '#FFE7B8'); v.text(w / 2, h * .885, '300', 'black', w * .32, '#FFE14A')
 
 
 def _cat_sign(v, zh, en, ic, c):
@@ -416,7 +416,7 @@ def art(R):
     R.mat('floor', 'ground', shade='#C5C0E2', tex='conbini_floor.png', tile=.9)
     R.mat('pave', 'ground', shade='#C5C0E2', tex='shop_pave.png', tile=1.2)
     R.mat('ceil', color='#FFFFFF', shade='#E2E1F3', tex='conbini_ceil.png', tile=1.2)
-    R.mat('glass', 'glass', color='#E2F5FC', shade='#CFE0F2', alpha=.16)
+    R.mat('glass', 'glass', color='#E8F8FE', shade='#DCEBF8', alpha=.09); R.soft['goods'] = .55
     R.mat('sky', color='#FFFFFF', shade='#F4F3FB', tex='shop_sky.png')
     g = R.atlas('goods', 2048)
     for s in CANS: g.add(s['k'], 134, 158, pack, s)
@@ -468,6 +468,7 @@ def art(R):
     s.add('emerg', 760, 120, lambda v: (v.fill('#2B2F5B'), v.rect(0, 104, 760, 120, '#FFD451'), icon(v, 'moon', 60, 52, 38), v.text(120, 52, '维护时刻 应急专区', 'black', 54, '#FFFFFF', 'lm'), v.text(740, 54, '3:00 A.M.', 'black', 34, '#FFD451', 'rm')))
     s.add('staff', 200, 80, lambda v: (v.fill('#FFFFFF'), v.text(100, 30, '员工专用', 'black', 32, DG), v.text(100, 60, 'STAFF ONLY', 'black', 18, '#8C93AA')))
     s.add('bins', 180, 70, lambda v: [v.fill('#FFFFFF')] + [(v.rect(6 + i * 58, 6, 58 + i * 58, 64, c, 6), v.text(32 + i * 58, 35, t, 'black', 20, '#FFFFFF')) for i, (t, c) in enumerate((('可燃', '#E8602C'), ('瓶罐', '#3E8FD6'), ('其它', '#6C7390')))])
+    g.add('logo', 108, 90, lambda v: (v.fill('#FFFFFF'), _logo(v, 54, 45, 38)))
     s.add('clogo', 620, 150, lambda v: (v.fill('#FFFFFF'), _logo(v, 78, 75, 60), v.text(160, 56, 'CACHE MART', 'black', 62, DG, 'lm'), v.text(162, 116, '先囤着，慢慢用', 'sans', 32, G, 'lm'), _cells(v, 420, 96, 26, 5, (0, 1, 3), G)))
 
 
@@ -518,7 +519,7 @@ def fridge(b, x0, n, w, bo, big, ca):
     b.face(((x0, yb, zt), (x1, yb, zt), (x1, yf, zt), (x0, yf, zt)), 'white', t=(1,) * 4)
     for i in range(n + 1):
         x = x0 + i * w
-        b.box(x - .022, yf + .05, .15, x + .022, yb, zt, 'white', skip='ntb')
+        b.box(x - .022, yf + .05, .15, x + .022, yb, zt, 'white', skip='ntb', k=-1.)
         b.box(x - .012, yf + .044, .2, x + .012, yf + .05, zt - .05, '!led', skip='n')
     lv = (.17, .60, .92, 1.24, 1.545, 1.76)
     kb, kc = list(bo), list(ca)
@@ -526,12 +527,12 @@ def fridge(b, x0, n, w, bo, big, ca):
         a, c = x0 + i * w + .03, x0 + (i + 1) * w - .03
         for j, z in enumerate(lv):
             if j:
-                b.box(a - .01, yf + .13, z - .016, c + .01, yb, z, 'white', skip='nbwe')
+                b.box(a - .01, yf + .13, z - .016, c + .01, yb, z, 'white', skip='nbwe', k=-1.)
                 P.price_rail(b, a - .01, c + .01, yf + .13, z, per=.9, h=.03)
             items = [big[k] for k in (kb[(i * 3) % len(kb):] + kb)[:3]] if j == 0 else ([bo[k] for k in (kb[(i * 2 + j * 3) % len(kb):] + kb)[:4]] if j < 4 else [ca[k] for k in (kc[(i * 3 + j * 5) % len(kc):] + kc)[:4]])
             P.fill(b, a, c, yf + .2, z, items, gap=.004, jit=.003, reps=(2, 3), rot=6)
             hh = (.33, .235, .235, .235, .15, .15)[j]
-            b.sheet(a - .01, z, c + .01, z + hh, yf + .33, '@row_c' if j > 3 else '@row_b')
+            b.sheet(a - .01, z, c + .01, z + hh, yf + .33, '@row_c' if j > 3 else '@row_b', k=-1.)
         # 门框、把手、玻璃
         x, X = x0 + i * w + .012, x0 + (i + 1) * w - .012
         f = 'dgreen'
@@ -613,11 +614,11 @@ def counter(b, R, bx):
             P.pane(b, -.32, .06, .32, .5, -.23); b.face(((.33, -.22, .06), (.33, .22, .06), (.33, .22, .5), (.33, -.22, .5)), '~glass'); b.face(((-.33, .22, .06), (-.33, -.22, .06), (-.33, -.22, .5), (-.33, .22, .5)), '~glass')
             b.box(-.3, -.03, .485, .3, .03, .5, '!amber', skip='t'); b.box(-.32, -.2, .27, .32, .22, .285, 'steel', skip='b')
             for i in range(9):
-                b.ball(-.26 + (i % 5) * .125 + (i // 5) * .05, -.11 + (i // 5) * .15, .315 + (i % 2) * .008, .046, ('fry', 'fryl')[i % 2], 7, 4, sy=.85, sz=.75)
+                b.ball(-.26 + (i % 5) * .125 + (i // 5) * .05, -.11 + (i // 5) * .15, .315 + (i % 2) * .008, .046, ('fry', 'fryl')[i % 2], 11, 6, sy=.85, sz=.75, k=-1.)
             for i in range(6):
-                b.rbox(-.29 + i * .1, -.15, .062, -.21 + i * .1, -.02, .092, .035, ('fry', 'fryd')[i % 2], bev=.012, seg=2)
+                b.rbox(-.29 + i * .1, -.15, .062, -.21 + i * .1, -.02, .092, .035, ('fry', 'fryl')[i % 2], bev=.012, seg=3, k=-1.)
             for i in range(5):
-                b.tube([(-.25 + i * .12, .02, .09), (-.25 + i * .12, .19, .09)], .024, ('meat', 'fryd')[i % 2], 7); b.tube([(-.25 + i * .12, -.04, .09), (-.25 + i * .12, .02, .09)], .005, 'birch', 4, caps=False)
+                b.tube([(-.25 + i * .12, .02, .09), (-.25 + i * .12, .19, .09)], .024, ('meat', 'fryd')[i % 2], 9, k=-1.); b.tube([(-.25 + i * .12, -.04, .09), (-.25 + i * .12, .02, .09)], .005, 'birch', 4, caps=False)
         # 包子蒸箱
         with b.at(1.42, .34, z):
             b.rbox(-.2, -.18, 0, .2, .18, .07, .05, 'steel', bev=.006); b.rbox(-.2, -.18, .52, .2, .18, .6, .05, 'red', bev=.015); b.sheet(-.075, .529, .075, .591, -.1825, b.sub('@menu2', .03, .81, .3, .99))
@@ -628,7 +629,7 @@ def counter(b, R, bx):
                 for i in range(5):
                     a = i * 72 + k * 30
                     with b.at(.09 * math.cos(math.radians(a)), .09 * math.sin(math.radians(a)), zz + .01):
-                        b.lathe([(.043, 0), (.047, .018), (.036, .042), (.012, .054), (0, .052)], ('rice', 'offwhite', 'cream')[(i + k) % 3], 8)
+                        b.lathe([(.041, 0), (.048, .016), (.043, .034), (.028, .048), (.010, .055), (0, .051)], ('rice', 'butter', 'pinkl')[k], 12, k=-1.)
             b.box(-.02, .05, .1, .02, .09, .5, '!amber', skip='tb')
         P.register(b, x=.92, y=.36, z=z)
         P.card_reader(b, .55, .12, z)
@@ -741,18 +742,18 @@ def mascot(b, x, y, rz):
         b.cyl(0, 0, 0, .07, .3, 'dgreen', 'green', 24, bev=.015)
         with b.at(0, 0, .07):
             fur, belly = 'fryl', 'cream'
-            b.ball(0, .01, .27, .235, fur, 16, 9, sy=.86, sz=1.12)                       # 身体
-            b.ball(0, -.075, .25, .175, belly, 14, 7, sy=.85, sz=1.12)
+            b.ball(0, .01, .27, .235, fur, 32, 18, sy=.86, sz=1.12, k=-1.)                       # 身体
+            b.ball(0, -.075, .25, .175, belly, 28, 16, sy=.85, sz=1.12, k=-1.)
             with b.at(0, -.005, .60):
-                b.ball(0, 0, 0, .245, fur, 18, 10, sy=.86, sz=.86)                       # 头
+                b.ball(0, 0, 0, .245, fur, 36, 20, sy=.86, sz=.86, k=-1.)                       # 头
                 for s in (-1, 1):
-                    b.ball(s * .115, -.105, -.055, .115, belly, 12, 7, sy=.82, sz=.82)      # 囤满的腮帮
+                    b.ball(s * .115, -.105, -.055, .115, belly, 28, 16, sy=.82, sz=.82, k=-1.)      # 囤满的腮帮
                     b.ball(s * .165, .0, .165, .07, fur, 10, 6, sy=.5); b.ball(s * .165, -.02, .165, .042, 'pink', 8, 5, sy=.5)
                     b.ball(s * .085, -.196, .035, .027, 'ink', 9, 6, sy=.5); b.ball(s * .078, -.211, .046, .008, 'snow', 6, 4)
-                    b.ball(s * .165, -.17, -.035, .025, 'pink', 8, 5, sy=.4)
+                    b.ball(s * .172, -.176, -.040, .027, 'pink', 10, 6, sy=.5, k=-1.)
                 b.ball(0, -.215, -.012, .016, 'rose', 7, 5, sx=1.3, sy=.6); b.box(-.02, -.212, -.085, .02, -.202, -.05, 'snow', .004)
                 # 帽子
-                b.lathe([(.205, .085), (.215, .1), (.205, .15), (.15, .235), (.06, .265), (0, .27)], 'green', 18); b.ball(0, 0, .275, .018, 'lime', 8, 5)
+                b.lathe([(.205, .085), (.215, .1), (.205, .15), (.15, .235), (.06, .265), (0, .27)], 'green', 24); b.ball(0, 0, .275, .018, 'lime', 8, 5)
                 with b.at(0, -.13, .105, rx=-6):
                     b.prism([(-.13, .0), (.13, .0), (.10, -.085), (.04, -.115), (-.04, -.115), (-.10, -.085)][::-1], 0, .014, 'dgreen', bev=.004, smooth=40)
                 with b.at(0, -.186, .165, rx=28):

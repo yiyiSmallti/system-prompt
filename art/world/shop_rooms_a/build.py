@@ -1,7 +1,7 @@
 """从零重建 shop_rooms_a 的全部产物：贴图、五间房的 FBX/碰撞/json、materials.json、.blend、预览、报告。
 
   PY=装了 bpy 的 python
-  $PY build.py                    全部重做（约 3 分钟），最后跑验收并写 report.json
+  $PY build.py                    全部重做（四核约 7 分钟），最后跑验收并写 report.json
   $PY build.py --rooms bookshop   只重做一间
   $PY build.py --quick            只出模型和贴图，不渲预览、不验收
 

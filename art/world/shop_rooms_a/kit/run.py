@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import bpy  # noqa: E402
+import numpy as np  # noqa: E402
 
 from kit import preview  # noqa: E402
 from kit.room import OUT  # noqa: E402
@@ -32,6 +33,7 @@ def main():
     ap.add_argument('--samples', type=int, default=12)
     ap.add_argument('--threads', type=int, default=0)
     ap.add_argument('--rays', type=int, default=18)
+    ap.add_argument('--no-cull', action='store_true', help='调画面时跳过「去掉看不到的面」，快二三十秒')
     ap.add_argument('--final', action='store_true', help='渲终稿预览（日景 8、夜景 2、俯视 1、白模 1）写进 preview/，并把带预览材质的场景存给 assemble.py')
     ap.add_argument('--sheet', default='', help='把日景拼成一张联系表')
     ap.add_argument('--cam', default='', help='临时机位，用来看细节：名:x,y,z:x,y,z:视角;…')
@@ -51,9 +53,12 @@ def main():
     total = sum(p.tris for p in R.b.parts.values())
     log('三角面', total, tally)
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    R.to_blender(rays=a.rays)
+    R.to_blender(rays=a.rays, cull=not a.no_cull)
     log('网格', {k: tuple(v.values()) for k, v in R.stats.items()})
-    (work / f'{a.room}.stats.json').write_text(json.dumps(dict(stats=R.stats, tally=tally, atlases={x.name: round(x.fill, 3) for x in R.atlases}, materials=R.materials()), ensure_ascii=False))
+    log('去掉看不到的面', R.hidden, '剩', sum(v['tris'] for k, v in R.stats.items() if not k.startswith('C_')))
+    ps = R.b.parts.values()                                   # 剔除前的完整网格，共面/悬空/反面的检查要用它
+    np.savez_compressed(work / f'{a.room}.full.npz', P=np.array([v for p in ps for v in p.P], 'f8').reshape(-1, 3, 3), M=np.array([m for p in ps for m in p.M]))
+    (work / f'{a.room}.stats.json').write_text(json.dumps(dict(stats=R.stats, hidden=R.hidden, tally=tally, atlases={x.name: round(x.fill, 3) for x in R.atlases}, materials=R.materials()), ensure_ascii=False))
     if a.export:
         R.write_json()
         R.export()

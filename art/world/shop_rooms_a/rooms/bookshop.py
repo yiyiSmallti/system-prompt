@@ -693,7 +693,7 @@ def stationery(b, R):
             zz = .90 + k * .1
             for i in range(6):
                 a = i * 60 + k * 20
-                with b.at(rz=a): b.tube([(0, 0, zz), (0, -.13, zz + .01)], .003, 'brass', 4); b.box(-.008, -.128, zz - .075, .008, -.125, zz + .005, ('brass', 'copper', 'brass')[(i + k) % 3], skip='')
+                with b.at(rz=a): b.tube([(0, 0, zz), (0, -.13, zz + .01)], .003, 'brass', 4); b.box(-.012, -.129, zz - .090, .012, -.126, zz + .004, ('brass', 'copper', 'steel')[(i + k) % 3]); b.box(-.0045, -.1285, zz - .130, .0045, -.1265, zz - .090, ('wine', 'forest', 'navy')[(i + k) % 3], skip='t')
         b.ball(0, 0, 1.13, .022, 'brass', 8, 5)
         for i, c in enumerate(('leather', 'forest', 'wine', 'navy')):
             with b.at(.35 * math.cos(math.radians(-150 + i * 27)), .35 * math.sin(math.radians(-150 + i * 27)), .74, rz=-60 + i * 27):
@@ -778,7 +778,7 @@ def crate(b, rng, pool, w=.5, d=.36, h=.26):
     while x < w / 2 - .07:
         i = rng.choice(pool); t = POOL[i][2]; hh = rng.uniform(.20, .27)
         with b.at(x, rng.uniform(-.012, .012), .03, ry=lean):
-            b.box(0, -.075, 0, t, .075, hh, SIDE[i], skip='b', top='paper', south='paper')
+            b.box(0, -.082, 0, t, .082, hh, SIDE[i], skip='b', top=POOL[i][0], south='paper')     # 书脊朝上，好翻
         x += t / math.cos(math.radians(lean)) + .004
 
 
@@ -827,7 +827,7 @@ def reference(b, R):
         b.box(-L - .02, -d - .02, .82, L + .02, 0, .86, '#oak', .01, skip='n'); b.box(-L, -.02, .86, L, 0, 2.2, 'wine', skip='nbwe', k=-.85)
         for x in (-1.12, -.55, .13, .90):       # 每本书背后一块拱形衬板
             w = {-1.12: .22, -.55: .26, .13: .30, .90: .40}[x]
-            P.poly_y(b, -.034, .014, [(x - w, .90), (x + w, .90), (x + w, 1.72)] + [(x + w * math.cos(math.radians(a)), 1.72 + w * .9 * math.sin(math.radians(a))) for a in range(20, 180, 20)] + [(x - w, 1.72)], 'brass', 'cream', k=-.93)
+            P.poly_y(b, -.034, .014, [(x - w, .90), (x + w, .90), (x + w, 1.72)] + [(x + w * math.cos(math.radians(a)), 1.72 + w * .9 * math.sin(math.radians(a))) for a in range(9, 180, 9)] + [(x - w, 1.72)], 'brass', 'cream', k=-.93)
         b.box(-L - .03, -d - .03, 2.2, L + .03, 0, 2.52, '#wood', .015, skip='n'); b.sheet(-1.19, 2.21, 1.19, 2.21 + 2.38 * 96 / 760, -d - .0325, '@ref')
         b.box(-L + .1, -d + .05, 2.18, L - .1, -d + .09, 2.2, '!warmglow', skip='t')
         for x in (-L, -L / 3, L / 3, L - .04): b.box(x, -d, .86, x + .04, -d + .04, 2.2, 'walnut', .006, skip='tb')

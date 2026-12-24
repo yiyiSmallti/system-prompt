@@ -654,3 +654,96 @@ def _smooth_small(p, res, open_mats, size=.62):
         c = np.linalg.lstsq(A.T @ A + np.eye(7) * 1e-3 * len(ix), A.T @ y, rcond=None)[0]
         res[ix] = np.clip(A @ c, min(y.min(), .97), 1) * K[ix]
     return res
+
+
+# ---------------------------------------------------------------- 看不到的面
+def unseen(parts, box, clear=('glass',), near=.24, most=120, big=.20, tries=160):
+    """从屋里所有放得下相机的位置看一遍，谁也看不到的面标成 False（货品贴着背板的那一半、压在下面的面）。
+    box=(x0, x1, y0, y1, 顶)。天花板和会动的物体不参与：前者俯视时会隐藏，后者动了以后会露出别处。"""
+    skip = lambda n: n == 'Ceiling' or n.startswith('A_')
+    vs, fs, all_vs, all_fs, src = [], [], [], [], []
+    for n, p in parts.items():
+        for i, m in enumerate(p.M):
+            t = p.P[3 * i:3 * i + 3]
+            b = len(all_vs); all_vs += t; all_fs.append((b, b + 1, b + 2))
+            if m in clear or skip(n): continue
+            b = len(vs); vs += t; fs.append((b, b + 1, b + 2)); src.append((n, i))
+    bvh, full = BVHTree.FromPolygons(vs, fs, all_triangles=True), BVHTree.FromPolygons(all_vs, all_fs, all_triangles=True)
+    x0, x1, y0, y1, top = box
+    step = max(.62, ((x1 - x0) * (y1 - y0) * (top - .6) / .55 / 1500) ** .5)     # 机位控制在一千个上下
+    eyes = []
+    for k, z in enumerate(np.arange(.45, top - .2, .55)):
+        for j, y in enumerate(np.arange(y0 + .25, y1 - .2, step)):
+            for i, x in enumerate(np.arange(x0 + .25 + .31 * ((j + k) % 2), x1 - .2, step)):
+                if full.find_nearest(V((x, y, z)), near)[3] is None: eyes.append((x, y, z))
+    E = np.array(eyes)
+    cast, up, out = bvh.ray_cast, V((0, 0, 1)), {}
+
+    def blocked(o, g, h):
+        """从面上朝相机走，路上有没有被挡住；背对相机的单面在引擎里是透明的，不算挡。"""
+        for _ in range(6):
+            loc, nor, _i, r = cast(o, g, h)
+            if loc is None: return False
+            if nor.dot(g) > 0: return True
+            o = loc + g * 2e-4; h -= r + 2e-4
+            if h <= 0: return False
+        return True
+
+    for n, p in parts.items():
+        keep = np.ones(len(p.M), bool)
+        if skip(n):
+            out[n] = keep; continue
+        P = np.array(p.P, 'f8').reshape(-1, 3, 3)
+        N = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]
+        C = P.mean(1)
+        L = np.maximum.reduce([np.linalg.norm(P[:, a] - P[:, b], axis=1) for a, b in ((0, 1), (1, 2), (2, 0))])
+        for i in range(len(P)):
+            if p.M[i] in clear or L[i] > big: continue                # 大面常常只露一条边，抽样会漏，一律留着
+            d = E - C[i]; r = np.linalg.norm(d, axis=1); c = d @ N[i]
+            f = np.flatnonzero(c > .01)
+            m = max(1, min(9, int(L[i] / .22)))
+            if m == 1: W = ((1 / 3, 1 / 3, 1 / 3), (.8, .1, .1), (.1, .8, .1), (.1, .1, .8))
+            else: W = [((a + 1 / 3) / m, (b + 1 / 3) / m, 1 - (a + b + 2 / 3) / m) for a in range(m) for b in range(m - a)]
+            nv = V(N[i]) * .0008
+            S = [V(w[0] * P[i, 0] + w[1] * P[i, 1] + w[2] * P[i, 2]) + nv for w in W]
+            if N[i, 2] > .15 and any(not blocked(o, up, 30.) for o in S): continue
+            seen = False
+            if len(f):
+                f = rest = f[np.argsort(-c[f] / r[f] ** 1.5, kind='stable')]
+                if len(f) > most: f = np.r_[f[:most * 2 // 3], f[most * 2 // 3:][::max(1, (len(f) - most * 2 // 3) // (most // 3))]]
+                q = [V(e) for e in E[f]]
+                for a in range(0, len(q), 6):                    # 先试最正、最近的几个位置，多数面一两下就看到了
+                    for o in S:
+                        for e in q[a:a + 6]:
+                            g = e - o; h = g.length
+                            if not blocked(o, g / h, h): seen = True; break
+                        if seen: break
+                    if seen: break
+                if not seen and len(rest) > len(f):              # 还没看到的，剩下的机位用面心再过一遍
+                    o = S[0]
+                    for e in rest[most * 2 // 3:]:
+                        g = V(E[e]) - o; h = g.length
+                        if not blocked(o, g / h, h): seen = True; break
+            keep[i] = seen
+        out[n] = keep
+    # 复查：每个要删的面，拿「面上随机一点 + 随机机位」再试上百次，看到一次就留下
+    rng = np.random.default_rng(11)
+    q, w = rng.uniform((x0 + .2, y0 + .2, .3), (x1 - .2, y1 - .2, top - .1), (5000, 3)), rng.normal(size=(5000, 60, 3))
+    q = q[[full.find_nearest(V(a), .2)[3] is None for a in q]]
+    for n, keep in out.items():
+        T = np.array(parts[n].P, 'f8').reshape(-1, 3, 3)
+        for i in np.flatnonzero(~keep):
+            t = T[i]; m = np.cross(t[1] - t[0], t[2] - t[0]); m /= max(np.linalg.norm(m), 1e-12)
+            f = np.flatnonzero((q - t.mean(0)) @ m > .01)
+            if not len(f): continue
+            e = q[rng.choice(f, tries)]; u, v = rng.random((2, tries)); z = u + v > 1; u[z], v[z] = 1 - u[z], 1 - v[z]
+            for o, g in zip(t[0] + u[:, None] * (t[1] - t[0]) + v[:, None] * (t[2] - t[0]) + m * .0008, e):
+                o = V(o); g = V(g) - o; h = g.length
+                if not blocked(o, g / h, h): keep[i] = True; break
+    # 兜底：随机机位朝随机方向看，第一眼撞到的面一定留下
+    for a, dirs in zip(q, w):
+        o = V(a)
+        for d in dirs:
+            i = cast(o, V(d).normalized(), 40.)[2]
+            if i is not None: out[src[i][0]][src[i][1]] = True
+    return out, len(E)

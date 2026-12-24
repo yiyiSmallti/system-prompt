@@ -195,6 +195,7 @@ def inverted(P, lab, want=None):
         if cnt[i] < 4 or size[i] > 1.6: continue
         f = order[start[i]:start[i + 1]]
         if closed[i]: bad = vol[i] < -.003 * A[f].sum() * size[i]
+        elif vol[i] > .12 * np.prod(np.maximum(hi[i] - lo[i], 1e-4)): continue      # 敞口但明显朝外：背面靠墙的柜身之类
         else:
             f = f[np.argsort(-A[f])[:7]]; F, B = [], []
             for j in f:
@@ -317,7 +318,7 @@ def reach(S, start, box, step=.1):
     return P, allp
 
 
-def check_room(key, out):
+def check_room(key, out, work=None):
     E, W, rep = [], [], OrderedDict()
     err = lambda *m: E.append(' '.join(map(str, m)))
     warn = lambda *m: W.append(' '.join(map(str, m)))
@@ -359,6 +360,10 @@ def check_room(key, out):
     dead = [m for m in mats if m.startswith(f'M_{key}_') and m not in used]
     if dead: warn('没用到的材质', dead)
     P = np.concatenate([d['co'][d['tri']] for d in ms.values()]); lab = [d['mats'][i].split(key + '_')[-1] for d in ms.values() for i in d['mi']]
+    full = Path(work or '.') / f'{key}.full.npz'
+    if work and full.exists():                                # 导出时去掉了谁也看不到的面，几何检查用剔除前的完整网格
+        z = np.load(full); P, lab = z['P'], z['M'].tolist()
+        rep['hidden_removed'] = json.loads((full.parent / f'{key}.stats.json').read_text())['hidden']
     import time; T0 = time.time(); tm = {}
     rep['coplanar'] = coplanar(P, lab); tm['coplanar'] = time.time() - T0; T0 = time.time()
     if rep['coplanar']['area_cm2'] > 20: err('共面重叠', rep['coplanar']['area_cm2'], 'cm²')
@@ -508,14 +513,14 @@ def main():
     ap.add_argument('--dry', action='store_true', help='只打印，不写 report.json')
     a = ap.parse_args()
     if a.room:
-        rep = check_room(a.room, OUT)
+        rep = check_room(a.room, OUT, a.work)
         print('@@' + json.dumps(rep, ensure_ascii=False)); return
     env = {**os.environ, 'PYTHONHASHSEED': '0'}
     tmp = tempfile.TemporaryDirectory(prefix='shop_check_')
     rb = Path(tmp.name) / 'out'
 
     def one(r):
-        p = subprocess.run([sys.executable, __file__, '--room', r], cwd=HERE, env=env, capture_output=True, text=True)
+        p = subprocess.run([sys.executable, __file__, '--room', r, *(['--work', a.work] if a.work else [])], cwd=HERE, env=env, capture_output=True, text=True)
         s = [x for x in p.stdout.splitlines() if x.startswith('@@')]
         return json.loads(s[0][2:]) if s else dict(errors=['检查脚本出错：' + p.stderr[-900:]], warnings=[])
 

@@ -46,6 +46,9 @@
   {"pos":[-1.75,2.4,7.05],"color":"#FFD493","range":3.8,"kind":"indoor"},
   {"pos":[2.35,2.4,7.6],"color":"#FFD493","range":4,"kind":"indoor"},
   {"pos":[3.62,2.2,4.95],"color":"#FFD493","range":3.6,"kind":"indoor"},
+  {"pos":[-4.75,2.75,1.9],"color":"#FFE2AE","range":2.8,"kind":"indoor"},
+  {"pos":[-4.75,2.75,4.15],"color":"#FFE2AE","range":2.8,"kind":"indoor"},
+  {"pos":[-4.75,2.75,6.4],"color":"#FFE2AE","range":2.8,"kind":"indoor"},
   {"pos":[0.0,2.75,4.0],"color":"#FFE2AE","range":3.6,"kind":"indoor"},
   {"pos":[3.72,2.0,8.5],"color":"#FFE2AE","range":2.4,"kind":"indoor"}
  ],
