@@ -285,7 +285,7 @@ def check_walk():
     if len({find(i) for i in range(len(N))}) != 1: bad.append('路网不连通')
     bad += cut; wid.sort()
     for v, i, j in wid[:12]:
-        if v < 4.9: bad.append('主路线 %s–%s 净宽只有 %.2f 米' % (N[i], N[j], v))
+        if v < 4.995: bad.append('主路线 %s–%s 净宽只有 %.2f 米' % (N[i], N[j], v))
     # 掉不掉得出去：全开、全关各查一遍
     holes = []
     for tag, o in (('全开', allop), ('初始', frozenset(mz.NEAR))):
@@ -295,7 +295,7 @@ def check_walk():
     r = np.nonzero(lab == me)[0]; ext = [X_ + H_ * (C[r] % NX + .5), Y_ + H_ * (C[r] // NX + .5)]; e1 = stat[:, 1] - stat[:, 0]; sl = np.degrees(np.arccos(np.clip(sc.n[:, 2], -1, 1))); sl = sl[(sl > 2) & (sl < 50)]
     if len(sl) and sl.max() > 35: k = np.degrees(np.arccos(np.clip(sc.n[:, 2], -1, 1))); bad.append('坡 %.1f°，在 %s' % (sl.max(), cluster(stat[(k > 35) & (k < 50)].mean(1), n=5)))
     np.savez(build.CACHE / 'reach.npz', x=ext[0], y=ext[1], z=Z[r])
-    return dict(ok=not bad, problems=bad, method='0.2 米网格，人半径 0.4 米、高 1.7 米；活动件按 movers 的 axis×amount 移动后重新采样', standable_points=int(len(C)), reachable_points=int(len(r)), reachable_area_m2=round(len(r) * H_ * H_), reachable_extent_unity=[[round(float(v.min()), 1), round(float(v.max()), 1)] for v in ext], gate_sequence=steps, points_checked=len(pts), walk=dict(nodes=len(N), edges=len(W), connected=True), main_route_min_clear_width_m=round(wid[0][0], 2), max_slope_deg=round(float(sl.max()), 1) if len(sl) else 0, leaks=holes, seconds=round(time.time() - t0, 1))
+    return dict(ok=not bad, problems=bad, method='0.2 米网格，人半径 0.4 米、高 1.7 米；活动件按 movers 的 axis×amount 移动后重新采样', standable_points=int(len(C)), reachable_points=int(len(r)), reachable_area_m2=round(len(r) * H_ * H_), reachable_extent_unity=[[round(float(v.min()), 1), round(float(v.max()), 1)] for v in ext], gate_sequence=steps, points_checked=len(pts), walk=dict(nodes=len(N), edges=len(W), connected=True), main_route_min_clear_width_m=round(wid[0][0], 2), main_route_narrowest=[dict(width_m=round(v, 2), at=[round((N[i][k] + N[j][k]) / 2, 1) for k in range(3)]) for v, i, j in wid[:8]], max_slope_deg=round(float(sl.max()), 1) if len(sl) else 0, leaks=holes, seconds=round(time.time() - t0, 1))
 
 
 def _index(m, nodes, lay):

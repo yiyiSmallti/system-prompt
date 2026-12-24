@@ -92,9 +92,9 @@ def render(path): bpy.context.scene.render.filepath = str(path); bpy.ops.render.
 MATERIALS = {
     'M_Arch': dict(kind='opaque', color='#FFFFFF', shade='#CDCFEA', tex='trim.png', night=0),
     'M_Floor': dict(kind='ground', color='#FFFFFF', shade='#C9D0EE', tex='floor.png', night=0),
-    'M_Window': dict(kind='window', color='#FFFFFF', shade='#DAD3F2', tex='windows.png', night=1.6),
-    'M_Sky': dict(kind='window', color='#FFFFFF', shade='#E2DEF6', tex='sky.png', night=.7),
-    'M_Sign': dict(kind='sign', color='#FFFFFF', shade='#E0DAF5', tex='signs.png', night=1.8),
+    'M_Window': dict(kind='window', color='#FFFFFF', shade='#DAD3F2', tex='windows.png', night=.85),
+    'M_Sky': dict(kind='window', color='#FFFFFF', shade='#E2DEF6', tex='sky.png', night=.5),
+    'M_Sign': dict(kind='sign', color='#FFFFFF', shade='#E0DAF5', tex='signs.png', night=.85),
     'M_Prop': dict(kind='opaque', color='#FFFFFF', shade='#CECFEA', tex='props.png', night=0),
     'M_Cloth': dict(kind='opaque', color='#FFFFFF', shade='#CCCDEA', tex='trim.png', night=0),
     'M_Glass': dict(kind='glass', color='#E4F0FC', shade='#C9CDF0', tex='trim.png', alpha=.26, night=0),
@@ -103,7 +103,7 @@ MATERIALS = {
     'M_Leaf': dict(kind='cutout', color='#FFFFFF', shade='#A9A9D8', tex='leaf.png', night=0),
     'M_Stele': dict(kind='opaque', color='#FFFFFF', shade='#CBCCE7', tex='stele.png', night=0),
     'M_Crack': dict(kind='sign', color='#FFFFFF', shade='#EDE8FA', tex='crack.png', night=.9),
-    'M_Clock': dict(kind='sign', color='#FFFFFF', shade='#D9D3F2', tex='clock.png', night=1.3),
+    'M_Clock': dict(kind='sign', color='#FFFFFF', shade='#D9D3F2', tex='clock.png', night=.8),
     'M_Cloud': dict(kind='opaque', color='#FFFFFF', shade='#CFCBF0', tex='cloud.png', night=0),
     'M_Lamp': dict(kind='lamp', color='#FFF6DE', shade='#FFEFC8', tex='cloud.png', night=2.4),
 }

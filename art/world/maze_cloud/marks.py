@@ -236,7 +236,7 @@ def stone_pier(h=5.0, top='ball', w=1.12):
     for f in (0, 90, 180, 270): q = Geo(); face(q, rrect(-.24, .24, 1.0, h - 1.0, .22, 1), -a - .012, uv_trim('pearl', .5, h)); face(q, star_loop(0, h * .56, .20), -a - .03, uv_trim('gold', h * .56 - .25, h * .56 + .25)); g.put(q, rot=f)
     collar(g, a, a, [(0, h - .48), (.05, h - .44), (.05, h - .36), (.14, h - .29), (.14, h - .02), (None, 0)], ['pearl', 'gold', 'pearl', 'white', 'white'])
     if top == 'ball': lathe(g, [(.26, h), (.12, h + .14)], 7, 'white'); ball(g, 0, 0, h + .46, .34, 'white', 8, 5)
-    else: urn(g, 0, 0, h, .8, top)
+    elif top: urn(g, 0, 0, h, .8, top)
     return g
 
 
@@ -263,25 +263,33 @@ def stele_wall(v=0, broken=False, t=.52):
 
 
 @part
-def pergola(v=0, L=P, dead=False):
-    """紫藤花架，跨在路上：两根柱、横梁、纵条、垂下来的花。净高 7 米以上。"""
+def pergola(v=0, L=P, dead=False, base=(5.0, 6.95)):
+    """紫藤花架，跨在路上，两根短柱立在两边石墩顶上（base 是墩顶高度）。净高 7 米以上，路上没有柱子。"""
     g = Geo(); rs = random.Random(v + 3); z = 8.05
-    for s in (-1, 1): x = s * 2.92; box(g, x - .30, x + .30, -.30, .30, 0, .5, 'marble', bev=.04, skip='b'); lathe(g, [(.20, .5), (.165, z - .42)], 10, 'white', x=x); lathe(g, [(.165, z - .42), (.27, z - .32), (.27, z - .18), (.32, z - .14), (.32, z)], 10, ['gold', 'white', 'white', 'white'], x=x)
-    for y in (-.20, .20): box(g, -A - .1, A + .1, y - .09, y + .09, z, z + .34, 'white', bev=.03, skip='')
+    for s, b in zip((-1, 1), base): x = s * A; box(g, x - .30, x + .30, -.30, .30, b - .02, b + .16, 'marble', bev=.04, skip='b'); lathe(g, [(.20, b + .16), (.165, z - .42)], 10, 'white', x=x); lathe(g, [(.165, z - .42), (.27, z - .32), (.27, z - .18), (.32, z - .14), (.32, z)], 10, ['gold', 'white', 'white', 'white'], x=x)
+    for y in (-.20, .20): box(g, -A - .42, A + .42, y - .09, y + .09, z, z + .34, 'white', bev=.03, skip='')
     for i in range(6): x = -A + .55 + i * 1.1; box(g, x - .07, x + .07, -L / 2, L / 2, z + .34, z + .56, 'white' if i % 2 else 'mist', bev=0, skip='')
     nm = 'wisteria_x' if dead else 'wisteria'
     for i in range(15): x = rs.uniform(-A + .3, A - .3); y = rs.uniform(-L / 2 + .3, L / 2 - .3); w = rs.uniform(.95, 1.35); card(g, (x, y, z + .42 - w * 1.02), w, w * 1.02, rs.uniform(0, 180), 'leaf', nm, sway=(.6, 0))
-    for i in range(9): x = -A + .7 + (i % 3) * 2.6 + rs.uniform(-.4, .4); y = -L / 2 + 1.0 + (i // 3) * L * .33 + rs.uniform(-.4, .4); w = rs.uniform(1.9, 2.5); q = Geo(); card(q, (0, 0, -w / 2), w, w, 0, 'leaf', 'tuft_x' if dead else 'tuft2', two=True, sway=(.2, .2)); g.put(q, x, y, z + .62 + i * .02, tilt=-90 + rs.uniform(-9, 9), rot=rs.uniform(0, 360))
+    for i in range(9): x = -A + .7 + (i % 3) * 2.6 + rs.uniform(-.4, .4); y = -L / 2 + 1.0 + (i // 3) * L * .33 + rs.uniform(-.4, .4); w = rs.uniform(1.9, 2.5); q = Geo(); card(q, (0, 0, -w / 2), w, w, 0, 'leaf', 'tuft_x' if dead else 'tuft2', two=True, sway=(.2, .2)); g.put(q, x, y, z + .62 + i * .02, tilt=-90 + rs.uniform(-24, 24), rot=rs.uniform(0, 360))
     return g
 
 
 @part
 def topiary(kind='ball'):
-    """瓮里修成球或塔形的树。"""
-    g = Geo(); urn(g, 0, 0, 0, 1.15, None); r = RECT['leaf']['hedge']; n, m = 10, 6; z0 = .80; k = Geo(); tube(g, [(0, 0, .7), (0, 0, 1.3)], .05, 6, 'pearl')
-    prof = [(math.sin(math.pi * j / m) * .78, z0 + .95 - math.cos(math.pi * j / m) * .78) for j in range(m + 1)] if kind == 'ball' else [(.0, z0), (.62, z0 + .10), (.68, z0 + .4), (.52, z0 + 1.0), (.36, z0 + 1.6), (.18, z0 + 2.2), (0, z0 + 2.6)]
-    m = len(prof) - 1; V = [[(p[0] * math.cos(t) * (1 + .05 * math.sin(5 * t + j)), p[0] * math.sin(t) * (1 + .05 * math.sin(5 * t + j)), p[1]) for t in np.linspace(0, math.tau, n + 1)] for j, p in enumerate(prof)]; uv = [[(r[0] + (r[2] - r[0]) * i / n, r[1] + (r[3] - r[1]) * j / m) for i in range(n + 1)] for j in range(m + 1)]; sheet(g, V, uv, 'M_Leaf')
-    for i in range(6): a = i * math.tau / 6; j = 2 + i % 3; p = prof[min(j, m - 1)]; card(g, (p[0] * .8 * math.cos(a), p[0] * .8 * math.sin(a), p[1] - .2), .7, .7, math.degrees(a) + 90, 'leaf', 'tuft2', tilt=-20, sway=(0, .3))
+    """瓮里修成球、或三层球塔的树。叶面和树篱同一个比例，轮廓上再贴一圈叶丛。"""
+    g = Geo(); urn(g, 0, 0, 0, 1.15, None); r = RECT['leaf']['hedge']; z0 = .80
+    B_ = [(.80, z0 + .92, 2, 1., 12, 7, 11)] if kind == 'ball' else [(.68, z0 + .76, 2, 1., 12, 6, 9), (.50, z0 + 1.70, 2, 1., 10, 5, 7), (.33, z0 + 2.37, 1, .5, 8, 5, 4)]
+    tube(g, [(0, 0, .7), (0, 0, B_[-1][1])], .05, 6, 'pearl')
+    for k, (R, zc, wrap, vf, n, m, leaves) in enumerate(B_):
+        V = [(R * math.sin(math.pi * j / m) * math.cos(i * math.tau / n) * (1 + .035 * math.sin(3 * i + 2 * j)), R * math.sin(math.pi * j / m) * math.sin(i * math.tau / n) * (1 + .035 * math.sin(3 * i + 2 * j)), zc - R * .94 * math.cos(math.pi * j / m)) for j in range(m + 1) for i in range(n)]; F = []; T = []; q = n // wrap
+        for j in range(m):
+            for i in range(n):
+                a, b, c, d = j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i; u0, u1 = [r[0] + (r[2] - r[0]) * t / q for t in (i % q, i % q + 1)]; v0, v1 = [r[1] + (r[3] - r[1]) * vf * t / m for t in (j, j + 1)]
+                if j: F.append((a, b, c)); T.append([(u0, v0), (u1, v0), (u1, v1)])
+                if j < m - 1: F.append((a, c, d)); T.append([(u0, v0), (u1, v1), (u0, v1)])
+        g.add(V, F, T, 'M_Leaf', smooth=True)
+        for i in range(leaves): a = i * 2.39996 + k; e = math.radians(-18 + 74 * i / leaves); w = R * .92; h = Geo(); card(h, (0, -.03, -w * .46), w, w * .92, 0, 'leaf', 'tuft2', two=False, sway=(0, .2)); g.put(h, R * .97 * math.cos(e) * math.cos(a), R * .97 * math.cos(e) * math.sin(a), zc + R * .91 * math.sin(e), rot=math.degrees(a) + 90, tilt=-math.degrees(e) - 8)
     return g
 
 

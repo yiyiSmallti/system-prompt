@@ -190,7 +190,7 @@ def arcade(h=10., curtain=0, glass=True, v=0, w=4.5):
     for i in range(1, 4): x = -w / 2 + w * i / 4; top = spring + rise * math.sqrt(1 - (2 * x / w) ** 2); bar(g, x - .04, x + .04, y - .05, y + .05, sill, top, 'white', skip='bt')
     for z in (sill + (spring - sill) * .5, spring): bar(g, -w / 2, w / 2, y - .045, y + .045, z - .045, z + .045, 'gold', skip='lr')
     if glass: face(g, p, y, uv_trim('white', sill, zt), 'M_Glass')
-    for i in range(5): x = -w / 2 + w * (i + .5) / 5; collar(g, .06, .06, [(.0, sill), (.035, sill + .20), (-.02, sill + .56)], 'white', x, -.16)          # 窗台上一排小柱
+    for i in range(5): x = -w / 2 + w * (i + .5) / 5; lathe(g, [(.060, sill), (.100, sill + .18), (.048, sill + .56)], 6, 'white', whole=True, x=x, y=-.16)          # 窗台上一排小柱
     extrude(g, [(-.07, sill + .55), (-.25, sill + .55), (-.25, sill + .64), (-.23, sill + .66), (-.07, sill + .66), (-.07, sill + .55)], -w / 2, w / 2, ['pearl', 'white', 'gold', 'white', 'white'])
     if curtain:
         for s in ((-1, 1) if curtain == 2 else (-1 if v % 2 else 1,)):
@@ -546,8 +546,9 @@ def rib(span=13.2, rise=4.2, d=.62, w=.62, n=20):
 def tube_run(pts, r=.30, rings=3.3, st='silver'):
     """气送管：下半是银槽（外白内淡紫），上半罩玻璃，两道金边，隔几米一个箍。pts 是元组。"""
     g = Geo(); P_ = np.array(pts, float); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P_, axis=0), axis=1))]); n = max(2, int(L[-1] / rings) + 1)
+    flat = [k for k in range(len(P_) - 1) if np.hypot(*(P_[k + 1] - P_[k])[:2]) > .1 * np.linalg.norm(P_[k + 1] - P_[k])]                # 竖直段的槽口朝向跟最近的斜段走，不然会拧 90 度
     for k in range(len(P_) - 1):
-        p, e = P_[k], P_[k + 1]; m = max(1, round((L[k + 1] - L[k]) / 13.2)); d = (e - p) / np.linalg.norm(e - p); s = np.cross(d, (0, 0, 1.)) if abs(d[2]) < .9 else np.array([1., 0, 0]); s /= np.linalg.norm(s); t = np.cross(s, d); c = lambda a, q, o: q + (s * math.cos(a) + t * math.sin(a)) * o
+        p, e = P_[k], P_[k + 1]; m = max(1, round((L[k + 1] - L[k]) / 13.2)); d = (e - p) / np.linalg.norm(e - p); f = min(flat, key=lambda i: abs(i - k)) if flat else None; s = np.cross((P_[f + 1] - P_[f]) if flat else (0, 1., 0), (0, 0, 1.)); s /= np.linalg.norm(s); t = np.cross(s, d); c = lambda a, q, o: q + (s * math.cos(a) + t * math.sin(a)) * o
         for i in range(m):
             a_, b_ = p + (e - p) * i / m, p + (e - p) * (i + 1) / m
             for A0, A1, mat, sts, cnt in ((math.pi - .15, math.tau + .15, 'M_Arch', 'white', 4), (.15, math.pi - .15, 'M_Glass', 'white', 3)):
@@ -659,9 +660,17 @@ def portal(w=5.4, h=7.2, H_=2 * H, t=.30):
 
 
 @part
+def tube_stand(mouth=True, h=2.35):
+    """套在墩顶上的管座，把原来的金球罩在里面。mouth 是接管口的；不是的话往上收成一根细柱，托住从上面过的管子。"""
+    g = Geo(); lathe(g, [(.48, 0), (.48, .09), (.40, .15), (.40, .60), (.36, .68), (.26, .70)], 10, ['gold', 'white', 'white', 'gold', 'gold'])
+    if not mouth: lathe(g, [(.27, .69), (.085, .84), (.065, 1.05), (.065, h - .16), (.20, h - .07), (.20, h + .03)], 8, ['white', 'white', 'silver', 'gold', 'gold'])
+    return g
+
+
+@part
 def exit_portal():
     """入口背后的大门：关着，牌子写「出口（维护中）」。13.2 米宽，正面 -y。"""
-    g = Geo(); t = .40; W = P; h = 9.4; p = arch_path(6.4, 0, 4.6, 3.0, 16); q = [(-W, 0)] + p + [(W, 0), (W, h), (-W, h)]; face(g, q[::-1] if area2(q) < 0 else q, -t, uv_trim('white', -1, h)); d = .55; reveal(g, p, -t, -t + d, 'pearl')
+    g = Geo(); t = .40; W = P; h = 9.4; p = arch_path(6.4, 0, 4.6, 3.0, 16); hb = 8.45; q = [(-W, 0)] + p + [(W, 0), (W, hb), (-W, hb)]; face(g, q[::-1] if area2(q) < 0 else q, -t, uv_trim('white', -1, h)); face(g, [(-W, hb), (W, hb), (W, h), (-W, h)], -t, uv_trim('white', -1, h)); d = .55; reveal(g, p, -t, -t + d, 'pearl')
     moulding(g, p, [(0, 0), (-.08, 0), (-.08, .12), (-.20, .16), (-.20, .46), (-.08, .50), (-.08, .62), (0, .66)], ['gold', 'gold', 'pearl', 'white', 'pearl', 'lilac', 'pearl'], y=-t)
     for s in (-1, 1): x0, x1 = sorted((s * 3.2, s * W)); plinth(g, x0, x1, t, .6)
     entab(g, -W, W, t, h, back=.1); y = -t + d; face(g, p, y, uv_trim('mist', 0, 8))

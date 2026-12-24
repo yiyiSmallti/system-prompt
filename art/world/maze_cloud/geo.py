@@ -275,7 +275,7 @@ def lathe(g, prof, n=12, sts='white', mat='M_Arch', smooth=True, whole=False, a0
         mm = mat
         if isinstance(st, tuple): mm, st = st
         v0, v1 = TRIM[st]; (r0, z0), (r1, z1) = prof[j], prof[j + 1]
-        if whole: va, vb = v0 + (v1 - v0) * L[j] / L[-1], v0 + (v1 - v0) * L[j + 1] / L[-1]
+        if whole: k0 = .34 if st == 'gold' else 0; va, vb = [v0 + (v1 - v0) * (k0 + (1 - k0) * q / L[-1]) for q in (L[j], L[j + 1])]          # 金球从亮一点的地方铺起
         elif abs(z1 - z0) >= abs(r1 - r0) * .5: va, vb = (v0, v1) if z1 > z0 else (v1, v0)
         else: va, vb = v0 + (v1 - v0) * .6, v0 + (v1 - v0) * .97
         per = (max(r0, r1) * math.tau) if fitu is None else fitu

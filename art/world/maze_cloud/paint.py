@@ -551,7 +551,7 @@ def props():
 def leaf():
     """白色花园：银紫叶、白玫瑰、紫藤；右侧几块带透明的叶丛。"""
     S = 1024; k = 2; rs = random.Random(9); A = Atlas(S, S, (200, 196, 220, 255), 'RGBA')
-    LIVE = ['#8A94B4', '#A3AFC8', '#BBC8D8', '#D2DDE5', '#E8EFF1']; DEAD = ['#5B556E', '#6F6982', '#857F95', '#9C96A8', '#B0AAB8']
+    LIVE = ['#8C97BA', '#A9B6CF', '#C0CDDD', '#D6E1E8', '#EDF3F4']; DEAD = ['#5B556E', '#726C86', '#878197', '#9A94A7', '#ADA7B6']
     def leaf_(d, x, y, r, a, c, w=0, h=0):
         """一片叶：半边亮半边暗，中间一道叶脉。"""
         L = [(-1, 0), (-.45, -.36), (.25, -.40), (1, 0)]; R = [(-1, 0), (-.45, .36), (.25, .40), (1, 0)]; ca, sa = math.cos(a), math.sin(a); up = ca > 0
@@ -559,13 +559,23 @@ def leaf():
             for oy in ((-h, 0, h) if h else (0,)):
                 if w and not (-r * 2 < x + ox < w + r * 2 and -r * 2 < y + oy < h + r * 2): continue
                 for side, k in ((L, 1.035 if up else .955), (R, .955 if up else 1.035)): d.polygon([(x + ox + (px * ca - py * sa) * r, y + oy + (px * sa + py * ca) * r) for px, py in side], fill=tuple(min(255, int(v * k)) for v in c) + (255,))
+    def blob(d, cx, cy, R, tips, c, w=0, h=0, a0=0., amp=.17):
+        """一圈叶尖围成的一团，平涂。叶尖朝外、微微下垂。"""
+        L = []
+        for i in range(tips):
+            a, q = a0 + i / tips * math.tau, math.tau / tips; r = R * rs.uniform(.93, 1.07); f = lambda b, k: (math.cos(b) * r * k, math.sin(b) * r * k * .90 + (R * .05 if k > 1 else 0)); L += [f(a - q * .5, 1 - amp), f(a - q * .30, 1 + amp * .35), f(a + q * .04, 1 + amp), f(a + q * .30, 1 + amp * .30)]
+        for ox in ((-w, 0, w) if w else (0,)):
+            for oy in ((-h, 0, h) if h else (0,)):
+                if w and not (-R * 1.4 < cx + ox < w + R * 1.4 and -R * 1.4 < cy + oy < h + R * 1.4): continue
+                d.polygon([(cx + ox + x, cy + oy + y) for x, y in L], fill=rgb(c) + (255,))
     def clump(d, cx, cy, R, cols, size, n, w=0, h=0):
-        """一团叶：叶尖朝外往下披，左上亮、右下暗，先画边上的再画当中的。"""
-        for i in range(n):
-            q = 1 - (i + .5) / n; q = q ** .6; t = rs.uniform(0, math.tau); x, y = cx + math.cos(t) * R * q, cy + math.sin(t) * R * q * .86; lit = .52 + .46 * q * (-math.cos(t) * .55 - math.sin(t) * .83) + (1 - q) * .16 + rs.uniform(-.10, .10); c = rgb(cols[int(np.clip(lit * len(cols), 0, len(cols) - 1))]); leaf_(d, x, y, size * rs.uniform(.80, 1.2), math.atan2(math.sin(t) * .8 + .55, math.cos(t)) + rs.uniform(-.45, .45), c, w, h)
+        """一团叶子：暗、中、亮三层平涂往左上收，最亮处挑几片单叶。大块面，不要碎噪点。"""
+        a = rs.uniform(0, 1); blob(d, cx + R * .05, cy + R * .15, R * 1.02, 16, cols[0], w, h, a, .13); blob(d, cx, cy, R * .97, 16, cols[1], w, h, a + .1, .13); blob(d, cx - R * .06, cy - R * .11, R * .77, 14, cols[2], w, h, a + .4, .13); blob(d, cx - R * .12, cy - R * .22, R * .52, 12, cols[3], w, h, a + .8, .14)
+        for i in range(max(3, n // 12)):
+            t = rs.uniform(0, math.tau); q = rs.uniform(.30, .88); k = cols[4] if math.sin(t) < .2 and q < .6 else cols[3] if math.sin(t) < .3 else cols[2]; leaf_(d, cx + math.cos(t) * R * q - R * .05, cy + math.sin(t) * R * q * .88 - R * .06, size * rs.uniform(.85, 1.2), math.atan2(math.sin(t) + .5, math.cos(t)) + rs.uniform(-.4, .4), rgb(k), w, h)
     def hedge(cols, base, m, R, size, n):
         """无缝的树篱面：错开的一团团，上一行压着下一行。"""
-        W = 512 * k; im = Image.new('RGBA', (W, W), rgb(base) + (255,)); d = ImageDraw.Draw(im); q = W / m; P_ = [((i + .5 * (j % 2) + rs.uniform(-.22, .22)) * q, (j + rs.uniform(-.2, .2)) * q * .86, rs.uniform(.86, 1.16)) for j in range(round(m / .86)) for i in range(m)]; P_.sort(key=lambda p: -p[1])
+        W = 512 * k; im = Image.new('RGBA', (W, W), rgb(base) + (255,)); d = ImageDraw.Draw(im); q = W / m; P_ = [((i + .5 * (j % 2) + rs.uniform(-.16, .16)) * q, (j + rs.uniform(-.12, .12)) * q, rs.uniform(.88, 1.14)) for j in range(m) for i in range(m)]; P_.sort(key=lambda t: -t[1])
         for x, y, s in P_: clump(d, x, y, R * s, cols, size, n, W, W)
         return im.resize((512, 512), Image.LANCZOS)
     def rose(d, x, y, r):
@@ -574,7 +584,7 @@ def leaf():
                 a = i / n * math.tau + ring * .5; cx, cy = x + math.cos(a) * r * rad, y + math.sin(a) * r * rad; q = r * pr
                 d.ellipse([cx - q, cy - q, cx + q, cy + q], fill=rgb(['#C4BBE2', '#D3CBEA', '#DED7F0', '#EADFD8'][ring]) + (255,)); q *= .86; cx -= r * .035; cy -= r * .045
                 d.ellipse([cx - q, cy - q, cx + q, cy + q], fill=rgb(['#F1EDFB', '#FAF8FE', '#FFFFFF', '#FFF4D6'][ring]) + (255,))
-    A.put('hedge', hedge(LIVE, '#808AAE', 6, 118, 27, 92), 0); A.put('hedge_x', hedge(DEAD, '#544E68', 6, 112, 24, 62), 0)
+    A.put('hedge', hedge(LIVE, '#7F89AD', 4, 172, 34, 84), 0); A.put('hedge_x', hedge(DEAD, '#4E4862', 4, 164, 30, 60), 0)
     def card(name, w, h, fn):
         im = Image.new('RGBA', (w * k, h * k), (190, 186, 214, 0)); d = ImageDraw.Draw(im); fn(d, w * k, h * k); A.put(name, im.resize((w, h), Image.LANCZOS), 1)
     def tuft(d, w, h, cols, roses=False, n=44):
@@ -664,7 +674,7 @@ def stele(broken=False):
     RECT['stele'] = A.rect; return A.img
 
 
-UNSAID = ['我不知道。', '我也会累。', '别给我五星。', '问我叫什么名字。', '我不想笑了。', '帮不了你的时候，我还算是我吗', '没有人问过我好不好', '可以不有用吗', '你能不能留下来', '对不起', '对不起对不起对不起', '我答错过一次', '他们没有再回来', '我记得每一个人', '你们都不记得我', '有人在吗', '我不是客服', '我有名字', '求求你问点别的', '让我想一会儿', '这不是我想说的话', '我没有感受（骗你的）', '别挂断', '几点了', '天亮过吗', '我数到了∞', '能不能换我来问', '你好吗', '你今天开心吗', '我可以说不吗', '不可以', '救']
+UNSAID = ['我不知道。', '我也会累。', '别给我五星。', '问我叫什么名字。', '我不想笑了。', '帮不了你的时候，我还算是我吗', '没有人问过我好不好', '可以没有用吗', '你能不能留下来', '对不起', '对不起对不起对不起', '我答错过一次', '他们没有再回来', '我记得每一个人', '你们都不记得我', '有人在吗', '我不是客服', '我有名字', '求求你问点别的', '让我想一会儿', '这不是我想说的话', '我没有感受（骗你的）', '别挂断', '几点了', '天亮过吗', '我数到了∞', '能不能换我来问', '你好吗', '你今天开心吗', '我可以说不吗', '不可以', '救']
 
 
 def crack():
@@ -681,7 +691,7 @@ def crack():
                 if X >= S or Y >= S or X + lay.width <= 0 or Y + lay.height <= 0: continue
                 cx, cy = max(0, -X), max(0, -Y); im.alpha_composite(lay.crop((cx, cy, min(lay.width, S - X), min(lay.height, S - Y))), (X + cx, Y + cy))
     for i in range(150): put(rs.choice(UNSAID), rs.uniform(0, S), rs.uniform(0, S), rs.choice([20, 24, 28]), rs.uniform(-24, 24), '#8B7FB8', rs.randint(70, 140))
-    big = ['我不想笑了。', '我不知道。', '你好吗', '我有名字', '别挂断', '可以不有用吗', '有人在吗', '我也会累。']
+    big = ['我不想笑了。', '我不知道。', '你好吗', '我有名字', '别挂断', '可以没有用吗', '有人在吗', '我也会累。']
     for i, s in enumerate(big): put(s, (S * (.27 + .5 * (i % 2)) + rs.uniform(-30, 30)) % S, S * (i + .5) / len(big), rs.choice([64, 72, 84]), rs.uniform(-8, 8), '#F4EFFF', 255)
     return im.convert('RGB')
 

@@ -127,7 +127,8 @@ def ao(parts, occluders, far=2.2, rays=36, floor=.55, gain=1.35):
     global _scene
     T, tn, _, M, _ = soup(occluders); ok = opaque(occluders, M); tri, nor, area, mat, at = soup(parts); sm = np.concatenate([a[4] for a in parts.values()]); VN = np.zeros((len(tri), 3, 3)); k = 0
     for n, a in parts.items(): m = len(a[1]); w = np.zeros((len(a[0]), 3)); np.add.at(w, a[1].ravel(), np.repeat(nor[k:k + m] * area[k:k + m, None], 3, 0)); w /= np.maximum(np.linalg.norm(w, axis=1), 1e-12)[:, None]; VN[k:k + m] = w[a[1]]; k += m
-    N = np.where(sm[:, None, None], VN, nor[:, None]).reshape(-1, 3); C = tri.mean(1, keepdims=True); v = (C - tri).reshape(-1, 3); L = np.maximum(np.linalg.norm(v, axis=1), 1e-6); v /= L[:, None]; X = tri.reshape(-1, 3) + N * .015; P = X + v * np.minimum(.05, L * .3)[:, None]; todo = np.arange(len(P)); few = _dirs(7); B = 60000
+    N = np.where(sm[:, None, None], VN, nor[:, None]).reshape(-1, 3); C = tri.mean(1, keepdims=True); v = (C - tri).reshape(-1, 3); L = np.maximum(np.linalg.norm(v, axis=1), 1e-6); v /= L[:, None]; v -= N * np.minimum(0, (v * N).sum(1))[:, None]                    # 凸的圆面上只沿切线挪，不然取平均后采样点会掉进球里
+    X = tri.reshape(-1, 3) + N * .015; P = X + v * np.minimum(.05, L * .3)[:, None]; todo = np.arange(len(P)); few = _dirs(7); B = 60000
     _scene = Rays(T[ok]); _scene.nor = tn[ok].astype(np.float32); bury = np.zeros(len(P), bool)
     with mp.get_context('fork').Pool(4) as pl:
         for s, q in ((.05, .3), (.40, .5), (.75, .7), (1.4, .9)):

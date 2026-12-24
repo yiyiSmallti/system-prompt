@@ -366,6 +366,7 @@ class World:
             q = Geo(); z = h + 1.05; quad(q, (vx(c), vy(r), z), (vx(c + 1), vy(r), z), (vx(c + 1), vy(r + 1), z), (vx(c), vy(r + 1), z), 'pearl'); s.put(q, 0, 0, at=(cx(c), cy(r)))
         for (c, r) in ((1, 15), (3, 15), (18, 15), (16, 15)): s.put(hedge_top(c > 9), cx(c), cy(r), H + 4.5)
 
+    FLAT = {(c, j) for c in (1, 2, 4, 5, 15, 16, 18, 19) for j in (19, 20)} | {(c, r) for c in (6, 7, 13, 14) for r in (16, 18)}      # 花架立柱脚下的墩，不放石球
     STY = dict(tall=5, nave=4, win=3, stone=2, pier=1, queue=0)
     def set_posts(s):
         for (i, j), L in sorted(s.posts.items()):
@@ -373,7 +374,7 @@ class World:
             x, y = vx(i), vy(j); big = [p for p in L if p[0] != 'newel']; cover = []
             if big:
                 k = max(s.STY[p[0]] for p in big); st = next(n for n, v in s.STY.items() if v == k); z0 = min(p[1] for p in big); z1 = max(p[2] for p in big if s.STY[p[0]] == k); z1 = max([z1] + [p[2] for p in big]) if st != 'queue' else z1
-                g, w = dict(tall=lambda: (pier_tall(z1 - z0), 1.36), nave=lambda: (nave_pier(z1 - z0), 1.32), win=lambda: (win_pier(round(z1 - z0, 2)), .98), stone=lambda: (stone_pier(z1 - z0, 'rose' if i < 10 and (i + j) % 3 == 0 else 'ball'), 1.24), pier=lambda: (pier(), 1.08), queue=lambda: (post_queue(), 1.3))[st](); s.put(g, x, y, z0); cover.append((z0, z1))
+                g, w = dict(tall=lambda: (pier_tall(z1 - z0), 1.36), nave=lambda: (nave_pier(z1 - z0), 1.32), win=lambda: (win_pier(round(z1 - z0, 2)), .98), stone=lambda: (stone_pier(z1 - z0, None if (i, j) in s.FLAT else 'rose' if i < 10 and (i + j) % 3 == 0 else 'ball'), 1.24), pier=lambda: (pier(), 1.08), queue=lambda: (post_queue(), 1.3))[st](); s.put(g, x, y, z0); cover.append((z0, z1))
                 if z0 < DEEP + 1: z0 = -.2
                 if st == 'queue': s.col.cyl(x, y, .80, 0, .30, 6); s.col.cbox(x, y, .5, .5, 0, 5.2)
                 else: s.col.cbox(x, y, w, w, z0, z1)
@@ -487,7 +488,7 @@ class World:
         s.put(carpet_strip(6 * P - .6), 0, vy(10), 0)
         # 天桥
         z = H2; g = Geo(); quad(g, (-P, -2.7, 0), (P, -2.7, 0), (P, 2.7, 0), (-P, 2.7, 0), mat='M_Floor', uv=[(0, 0)] * 4); s.put(g, 0, cy(10), z); s.put(soffit(2 * P, 5.4), 0, cy(10), z); s.col.quad((-P, cy(10) - 2.7, z), (P, cy(10) - 2.7, z), (P, cy(10) + 2.7, z), (-P, cy(10) + 2.7, z)); s.col.quad((P, cy(10) - 2.7, z - .45), (-P, cy(10) - 2.7, z - .45), (-P, cy(10) + 2.7, z - .45), (P, cy(10) + 2.7, z - .45))
-        for t in (-1, 1): [s.put(balustrade(), q * A, cy(10) + t * 2.56, z) for q in (-1, 1)]; [s.put(slab_edge(), q * A, cy(10) + t * 2.7, z, 180 if t > 0 else 0) for q in (-1, 1)]; s.col.box(-P, P, *sorted((cy(10) + t * 2.45, cy(10) + t * 2.8)), z, z + 4.2)
+        for t in (-1, 1): [s.put(balustrade(), q * A, cy(10) + t * 2.63, z) for q in (-1, 1)]; [s.put(slab_edge(), q * A, cy(10) + t * 2.7, z, 180 if t > 0 else 0) for q in (-1, 1)]; s.col.box(-P, P, *sorted((cy(10) + t * 2.53, cy(10) + t * 2.85)), z, z + 4.2)
         # 中殿里排队的人
         for x, y, r, k in ((-5.0, 52.0, 270, 'a'), (-3.9, 52.1, 270, 'b'), (5.0, 56.3, 90, 'b'), (3.9, 56.2, 90, 'a'), (5.0, 78.0, 90, 'a'), (-5.0, 78.6, 270, 'b'), (-3.9, 78.5, 270, 'a')): s.client(x, y, 0, r, k)
         s.switch('lever_2', -4.9, 48.0, 0, 90, 'lever'); s.beacon('beacon_nave', 12.0, 51.6, 0, 270)
@@ -534,7 +535,7 @@ class World:
 
     def piping(s):
         W = s.tubes; W([(-5.95, 47.2, 15.05), (-5.95, 85.0, 15.05)]); W([(5.95, 47.2, 15.05), (5.95, 85.0, 15.05)]); el = lambda x0, x1, y, z0, z1, r: [(x0, y, z0)] + [(x0 + (1 if x1 > x0 else -1) * r * (1 - math.cos(a)), y, z1 - r + r * math.sin(a)) for a in (0, .4, .8, 1.2, math.pi / 2)]
-        W(el(-62.7, 0, 56.1, 16.3, 17.4, .9) + el(6.6, 0, 56.1, 16.3, 17.4, .8)[::-1], .36); W(el(-6.6, 0, 59.4, 16.3, 17.4, .8) + [(52.7, 59.4, 17.4)], .36); W([(-13.9, 66.0, 7.75), (-32.4, 66.0, 7.75)], .26)
+        W(el(-62.7, 0, 56.1, 16.3, 17.4, .9) + el(6.6, 0, 56.1, 16.3, 17.4, .8)[::-1], .36); W(el(-6.6, 0, 59.4, 16.3, 17.4, .8) + [(52.7, 59.4, 17.4)], .36); W(el(-26.4, 0, 66.0, 5.35, 7.75, .9) + [(-13.9, 66.0, 7.75)]); s.put(tube_stand(), -26.4, 66.0, 5.09); s.put(tube_stand(False), -19.8, 66.0, 5.09)          # 分拣室这根弯下来插进柜墙的墩顶
         for i, (x0, x1, y, z) in enumerate(((-61.2, 5.2, 56.1, 17.4), (-5.2, 51.6, 59.4, 17.4))): s.move('A_Capsule_%d' % (i + 1), capsule(), x0, y, z, 'slide', (1, 0, 0), round(x1 - x0, 2), 9.0, 'loop', repeat='restart')
 
     # ================================================================ 三区
@@ -546,17 +547,15 @@ class World:
             for rot in (0, 180): [s.put(bay(('w_wide', 'w_blank')[i], 'helpx', 1, i == 0), t * (A + A / 2), vy(14), z + i * H, rot) for i in (0, 1)]; g = Geo(); entab(g, -A / 2, A / 2, .30, 0); s.put(g, t * (A + A / 2), vy(14), z + H2, rot)
             s.col.box(*sorted((t * A, t * P)), vy(14) - .42, vy(14) + .42, 0, z + H2)
         s.switch('lever_3', -4.9, 93.2, z, 180, 'lever')
-        for c in (1, 2, 4, 5): s.put(pergola(c), cx(c), cy(19), z, 90); s.pergcol(cx(c), cy(19), 90); s.put(pergola(c, dead=True), cx(19 - c), cy(19), z, 90); s.pergcol(cx(19 - c), cy(19), 90)
-        for r in (16, 18): s.put(pergola(r), cx(6), cy(r), z, 0); s.pergcol(cx(6), cy(r), 0); s.put(pergola(r, dead=True), cx(13), cy(r), z, 0); s.pergcol(cx(13), cy(r), 0)
+        for c in (1, 2, 4, 5):                                             # 花架骑在石墩上，四座连着、中间断一格透天
+            for x, d in ((vx(c), False), (vx(20 - c), True)): s.put(pergola(c, dead=d), x, cy(19), z, 90)
+        for r in (16, 18): s.put(pergola(r), cx(6), vy(r), z, 0); s.put(pergola(r, dead=True, base=(6.95, 5.0)), cx(13), vy(r), z, 0)
         for side in (-1, 1): s.garden(side)
         # 中庭花瓮
         for x in (-64.3, 64.3): s.thing(topiary('cone'), x, 94.1, z, 0, .75)
         # 塌掉的一段（镜像路线断在这里）
         rs = random.Random(5); g = Geo(); [shard(g, rs.uniform(-.8, 1.9), rs.uniform(-2.9, 2.9), rs.uniform(.12, 1.7) * (1 - abs(k - 13) / 30), rs.uniform(.4, .95), rs, .16) for k in range(26)]; s.put(g, vx(15), cy(15), z); s.col.box(vx(15) - 1.35, vx(15) + 1.9, vy(15), vy(16), z, z + 5)
         g = Geo(); [shard(g, rs.uniform(-3, 3), rs.uniform(-3, 3), rs.uniform(7.7, 12.5), rs.uniform(.25, .7), rs, .12) for k in range(16)]; s.put(g, cx(14), cy(17), z)       # 裂缝里往上飘的碎墙
-
-    def pergcol(s, x, y, rot):
-        for t in (-1, 1): px, py = (x + t * 2.92, y) if rot == 0 else (x, y + t * 2.92); s.col.cbox(px, py, .6, .6, H, H + 8)
 
     def garden(s, side):
         """中庭花园：西边完整，东边是它枯掉的镜像。"""

@@ -139,7 +139,7 @@ def export_all(w, ao, log=print):
 
 
 if __name__ == '__main__':
-    if '--geo' in sys.argv: textures(); geometry()
+    if '--geo' in sys.argv or '--count' in sys.argv: textures(); geometry()
     elif '--export' in sys.argv: textures(); w = Cached(); export_all(w, w.ao)
     else:
         textures(True); w, ao = geometry(); export_all(w, ao)

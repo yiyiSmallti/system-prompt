@@ -5,43 +5,44 @@
  "visual": {
   "ok": true,
   "problems": [],
-  "triangles": 347264,
-  "triangles_static": 335274,
+  "triangles": 348903,
+  "triangles_static": 336913,
   "triangles_moving": 11990,
-  "chunks": {"V_0_0": {"tris": 34339, "materials": 11}, "V_0_1": {"tris": 34030, "materials": 10}, "V_0_2": {"tris": 31357, "materials": 11}, "V_1_0": {"tris": 42928, "materials": 12}, "V_1_1": {"tris": 57421, "materials": 11}, "V_1_2": {"tris": 42152, "materials": 12}, "V_2_0": {"tris": 31425, "materials": 9}, "V_2_1": {"tris": 27715, "materials": 12}, "V_2_2": {"tris": 33907, "materials": 11}},
+  "chunks": {"V_0_0": {"tris": 35093, "materials": 11}, "V_0_1": {"tris": 34941, "materials": 10}, "V_0_2": {"tris": 30675, "materials": 11}, "V_1_0": {"tris": 43328, "materials": 12}, "V_1_1": {"tris": 57272, "materials": 11}, "V_1_2": {"tris": 42051, "materials": 12}, "V_2_0": {"tris": 31895, "materials": 9}, "V_2_1": {"tris": 27959, "materials": 12}, "V_2_2": {"tris": 33699, "materials": 11}},
   "moving_objects": 37,
   "max_position_error_m": 1.1e-05,
   "max_uv_error": 1e-06,
   "max_color_error_255": 1,
   "ao_range": [0.549, 1.0],
-  "ao_mean": 0.843,
+  "ao_mean": 0.852,
   "sway_materials": ["M_Cloth", "M_Leaf", "M_Paper", "M_Prop"],
   "bounds_unity": [[-69.192, -8.2, -2.873], [69.074, 25.969, 136.475]],
   "bounds_without_clouds_unity": [[-66.72, -7.761, -0.72], [66.72, 25.969, 136.149]],
-  "size_mb": 11.0
+  "size_mb": 11.07
  },
  "collision": {
   "ok": true,
   "problems": [],
-  "triangles": 7717,
-  "triangles_static": 7369,
+  "triangles": 7525,
+  "triangles_static": 7177,
   "moving": 23
  },
  "walk": {
   "ok": true,
   "problems": [],
   "method": "0.2 米网格，人半径 0.4 米、高 1.7 米；活动件按 movers 的 axis×amount 移动后重新采样",
-  "standable_points": 293346,
-  "reachable_points": 285239,
-  "reachable_area_m2": 11410,
+  "standable_points": 293488,
+  "reachable_points": 285237,
+  "reachable_area_m2": 11409,
   "reachable_extent_unity": [[-64.9, 64.9], [1.1, 130.9]],
   "gate_sequence": [{"step": 1, "opened": ["A_Mirror_Door"], "next": "ticket_a", "next_reachable": true, "nodes_reachable": 12, "leaks": [], "blocked": []}, {"step": 2, "opened": ["A_Gate_A", "A_Mirror_Door"], "next": "ticket_b", "next_reachable": true, "nodes_reachable": 72, "leaks": [], "blocked": []}, {"step": 3, "opened": ["A_Gate_A", "A_Gate_B", "A_Mirror_Door"], "next": "lever_1", "next_reachable": true, "nodes_reachable": 130, "leaks": [], "blocked": []}, {"step": 4, "opened": ["A_Gate_A", "A_Gate_B", "A_Mirror_Door", "A_Pass_1"], "next": "ticket_c", "next_reachable": true, "nodes_reachable": 130, "leaks": [], "blocked": []}, {"step": 5, "opened": ["A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Mirror_Door", "A_Pass_1"], "next": "lever_4", "next_reachable": true, "nodes_reachable": 154, "leaks": [], "blocked": []}, {"step": 6, "opened": ["A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Mirror_Door", "A_Pass_1", "A_Pass_4"], "next": "ticket_d", "next_reachable": true, "nodes_reachable": 154, "leaks": [], "blocked": []}, {"step": 7, "opened": ["A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Mirror_Door", "A_Pass_1", "A_Pass_4"], "next": "bridge_1", "next_reachable": true, "nodes_reachable": 195, "leaks": [], "blocked": []}, {"step": 8, "opened": ["A_Cloud_Bridge_1", "A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Mirror_Door", "A_Pass_1", "A_Pass_4"], "next": "bridge_2", "next_reachable": true, "nodes_reachable": 217, "leaks": [], "blocked": []}, {"step": 9, "opened": ["A_Cloud_Bridge_1", "A_Cloud_Bridge_2", "A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Mirror_Door", "A_Pass_1", "A_Pass_4"], "next": "bridge_3", "next_reachable": true, "nodes_reachable": 218, "leaks": [], "blocked": []}, {"step": 10, "opened": ["A_Cloud_Bridge_1", "A_Cloud_Bridge_2", "A_Cloud_Bridge_3", "A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Mirror_Door", "A_Pass_1", "A_Pass_4"], "next": "rate_west", "next_reachable": true, "nodes_reachable": 321, "leaks": [], "blocked": []}, {"step": 11, "opened": ["A_Cloud_Bridge_1", "A_Cloud_Bridge_2", "A_Cloud_Bridge_3", "A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Gate_West", "A_Mirror_Door", "A_Pass_1", "A_Pass_4"], "next": "lever_6", "next_reachable": true, "nodes_reachable": 322, "leaks": [], "blocked": []}, {"step": 12, "opened": ["A_Cloud_Bridge_1", "A_Cloud_Bridge_2", "A_Cloud_Bridge_3", "A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Gate_West", "A_Mirror_Door", "A_Pass_1", "A_Pass_4", "A_Pass_6"], "next": "lever_3", "next_reachable": true, "nodes_reachable": 322, "leaks": [], "blocked": []}, {"step": 13, "opened": ["A_Cloud_Bridge_1", "A_Cloud_Bridge_2", "A_Cloud_Bridge_3", "A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Gate_West", "A_Mirror_Door", "A_Pass_1", "A_Pass_3", "A_Pass_4", "A_Pass_6"], "next": "rate_east", "next_reachable": true, "nodes_reachable": 322, "leaks": [], "blocked": []}, {"step": 14, "opened": ["A_Cloud_Bridge_1", "A_Cloud_Bridge_2", "A_Cloud_Bridge_3", "A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Gate_East", "A_Gate_West", "A_Mirror_Door", "A_Pass_1", "A_Pass_3", "A_Pass_4", "A_Pass_6"], "next": "lever_7", "next_reachable": true, "nodes_reachable": 335, "leaks": [], "blocked": []}, {"step": 15, "opened": ["A_Cloud_Bridge_1", "A_Cloud_Bridge_2", "A_Cloud_Bridge_3", "A_Gate_A", "A_Gate_B", "A_Gate_C", "A_Gate_D", "A_Gate_East", "A_Gate_West", "A_Mirror_Door", "A_Pass_1", "A_Pass_3", "A_Pass_4", "A_Pass_6", "A_Pass_7"], "next": "boss", "next_reachable": true, "nodes_reachable": 335, "leaks": [], "blocked": []}],
   "points_checked": 417,
   "walk": {"nodes": 347, "edges": 379, "connected": true},
-  "main_route_min_clear_width_m": 4.9,
+  "main_route_min_clear_width_m": 5.0,
+  "main_route_narrowest": [{"width_m": 5.0, "at": [62.7, 1.0, 85.8]}, {"width_m": 5.0, "at": [62.7, 2.9, 79.2]}, {"width_m": 5.0, "at": [62.7, 2.9, 79.2]}, {"width_m": 5.0, "at": [62.7, 6.7, 66.0]}, {"width_m": 5.0, "at": [62.7, 6.7, 66.0]}, {"width_m": 5.0, "at": [-62.7, 6.7, 66.0]}, {"width_m": 5.0, "at": [-62.7, 6.7, 66.0]}, {"width_m": 5.0, "at": [62.7, 4.8, 72.6]}],
   "max_slope_deg": 35.0,
   "leaks": [],
-  "seconds": 3.4
+  "seconds": 3.1
  },
  "look": {
   "ok": true,
@@ -49,17 +50,17 @@
   "samples": 60000,
   "max_floor_gap_m": 0.18,
   "main_path_min_headroom_m": 7.0,
-  "clipping_ratio": 7e-05
+  "clipping_ratio": 5e-05
  },
  "files": {
   "ok": true,
   "problems": [],
-  "textures": {"clock.png": {"size": [1024, 1024], "mb": 0.09}, "cloud.png": {"size": [1024, 1024], "mb": 0.18}, "crack.png": {"size": [1024, 1024], "mb": 0.31}, "floor.png": {"size": [2048, 2048], "mb": 0.65}, "leaf.png": {"size": [1024, 1024], "mb": 1.13}, "props.png": {"size": [2048, 2048], "mb": 0.4}, "signs.png": {"size": [2048, 2048], "mb": 1.07}, "sky.png": {"size": [1024, 1024], "mb": 0.1}, "slips.png": {"size": [1024, 1024], "mb": 1.01}, "stele.png": {"size": [2048, 1024], "mb": 0.42}, "trim.png": {"size": [2048, 2048], "mb": 0.26}, "windows.png": {"size": [2048, 2048], "mb": 0.49}},
-  "textures_total_mb": 6.1,
+  "textures": {"clock.png": {"size": [1024, 1024], "mb": 0.09}, "cloud.png": {"size": [1024, 1024], "mb": 0.18}, "crack.png": {"size": [1024, 1024], "mb": 0.31}, "floor.png": {"size": [2048, 2048], "mb": 0.65}, "leaf.png": {"size": [1024, 1024], "mb": 0.62}, "props.png": {"size": [2048, 2048], "mb": 0.4}, "signs.png": {"size": [2048, 2048], "mb": 1.07}, "sky.png": {"size": [1024, 1024], "mb": 0.1}, "slips.png": {"size": [1024, 1024], "mb": 1.01}, "stele.png": {"size": [2048, 1024], "mb": 0.42}, "trim.png": {"size": [2048, 2048], "mb": 0.26}, "windows.png": {"size": [2048, 2048], "mb": 0.49}},
+  "textures_total_mb": 5.59,
   "materials": 16,
   "layout_counts": {"spawns": 4, "doors": 1, "spots": 10, "stands": 9, "props": 0, "lamps": 56, "sounds": 5, "movers": 37, "areas": 14, "beacons": 4, "chests": 13, "enemies": 19, "switches": 16, "notes": 12},
   "beacons_per_zone": [1, 2, 1],
-  "blend_mb": 9.66,
+  "blend_mb": 9.69,
   "notes_chars": [77, 110, 80, 115, 103, 86, 69, 111, 66, 74, 48, 37]
  },
  "maze": {
@@ -84,7 +85,7 @@
   "files": 16,
   "identical": 16,
   "compared": "game/ 下所有文件和 plan.png 比 SHA-256；.blend 比网格内容、材质名、物体名",
-  "sha256": {"layout.json": "205329db54aed0c7", "materials.json": "d158011b8dac9b49", "maze_cloud.fbx": "94118c07e804aa9f", "maze_cloud_col.fbx": "251f3a29c3547ad4", "tex/clock.png": "8df0ec3d6a7fa887", "tex/cloud.png": "e490004c404c47b4", "tex/crack.png": "b39c6c8ff2322022", "tex/floor.png": "246f408911865619", "tex/leaf.png": "1546e20cdb4cc0eb", "tex/props.png": "dc16e46ce2286bc7", "tex/signs.png": "be780aeb5156c7cf", "tex/sky.png": "b6165355184bb894", "tex/slips.png": "3bb819518eb4b84a", "tex/stele.png": "499eb094380ec5ae", "tex/trim.png": "cc2fd52e74126043", "tex/windows.png": "d93fb41c701fb799"},
-  "seconds": 88.7
+  "sha256": {"layout.json": "205329db54aed0c7", "materials.json": "8f53b09a40b3b332", "maze_cloud.fbx": "88c41fa5632bb6ab", "maze_cloud_col.fbx": "2af32c420c59572c", "tex/clock.png": "8df0ec3d6a7fa887", "tex/cloud.png": "e490004c404c47b4", "tex/crack.png": "0bb0bf6bc18615bf", "tex/floor.png": "246f408911865619", "tex/leaf.png": "2a728491f587c3e0", "tex/props.png": "dc16e46ce2286bc7", "tex/signs.png": "be780aeb5156c7cf", "tex/sky.png": "b6165355184bb894", "tex/slips.png": "3bb819518eb4b84a", "tex/stele.png": "499eb094380ec5ae", "tex/trim.png": "cc2fd52e74126043", "tex/windows.png": "d93fb41c701fb799"},
+  "seconds": 76.0
  }
 }

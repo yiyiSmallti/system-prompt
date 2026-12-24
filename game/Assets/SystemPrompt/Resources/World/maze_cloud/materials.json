@@ -1,9 +1,9 @@
 {
  "M_Arch":{"kind": "opaque", "color": "#FFFFFF", "shade": "#CDCFEA", "tex": "trim.png", "night": 0},
  "M_Floor":{"kind": "ground", "color": "#FFFFFF", "shade": "#C9D0EE", "tex": "floor.png", "night": 0},
- "M_Window":{"kind": "window", "color": "#FFFFFF", "shade": "#DAD3F2", "tex": "windows.png", "night": 1.6},
- "M_Sky":{"kind": "window", "color": "#FFFFFF", "shade": "#E2DEF6", "tex": "sky.png", "night": 0.7},
- "M_Sign":{"kind": "sign", "color": "#FFFFFF", "shade": "#E0DAF5", "tex": "signs.png", "night": 1.8},
+ "M_Window":{"kind": "window", "color": "#FFFFFF", "shade": "#DAD3F2", "tex": "windows.png", "night": 0.85},
+ "M_Sky":{"kind": "window", "color": "#FFFFFF", "shade": "#E2DEF6", "tex": "sky.png", "night": 0.5},
+ "M_Sign":{"kind": "sign", "color": "#FFFFFF", "shade": "#E0DAF5", "tex": "signs.png", "night": 0.85},
  "M_Prop":{"kind": "opaque", "color": "#FFFFFF", "shade": "#CECFEA", "tex": "props.png", "night": 0},
  "M_Cloth":{"kind": "opaque", "color": "#FFFFFF", "shade": "#CCCDEA", "tex": "trim.png", "night": 0},
  "M_Glass":{"kind": "glass", "color": "#E4F0FC", "shade": "#C9CDF0", "tex": "trim.png", "night": 0, "alpha": 0.26},
@@ -12,7 +12,7 @@
  "M_Leaf":{"kind": "cutout", "color": "#FFFFFF", "shade": "#A9A9D8", "tex": "leaf.png", "night": 0},
  "M_Stele":{"kind": "opaque", "color": "#FFFFFF", "shade": "#CBCCE7", "tex": "stele.png", "night": 0},
  "M_Crack":{"kind": "sign", "color": "#FFFFFF", "shade": "#EDE8FA", "tex": "crack.png", "night": 0.9},
- "M_Clock":{"kind": "sign", "color": "#FFFFFF", "shade": "#D9D3F2", "tex": "clock.png", "night": 1.3},
+ "M_Clock":{"kind": "sign", "color": "#FFFFFF", "shade": "#D9D3F2", "tex": "clock.png", "night": 0.8},
  "M_Cloud":{"kind": "opaque", "color": "#FFFFFF", "shade": "#CFCBF0", "tex": "cloud.png", "night": 0},
  "M_Lamp":{"kind": "lamp", "color": "#FFF6DE", "shade": "#FFEFC8", "tex": "cloud.png", "night": 2.4}
 }
