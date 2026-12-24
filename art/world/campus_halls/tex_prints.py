@@ -202,6 +202,11 @@ def carton(name, t, sub, col):
     @it('prt_canteen', name, 130, 84)
     def _(c): c.rect(0, 0, 130, 84, 'tan'); c.rect(0, 34, 130, 40, 'sand'); c.rect(12, 14, 118, 66, col, r=4); c.text(65, 34, t, 19, 'white', 'b', maxw=98); c.text(65, 54, sub, 11, 'white', 'b')
 carton('bx1', '冰镇汽水', '24 瓶装', 'azure'); carton('bx2', '一大包辣条', '20 包装', 'red'); carton('bx3', '新米', '5 千克 × 4', 'leafd')
+@it('prt_canteen', 'ice', 300, 134)
+def _(c):
+    c.grad(0, 0, 300, 134, '#FFF1F5', '#FBCBD9'); c.rect(7, 7, 293, 127, None, ol='rose', lw=3, r=10)
+    for x, y, m in ((44, 54, 'milk'), (82, 46, 'pink'), (66, 66, 'mint')): c.poly([(x - 15, y + 4), (x + 15, y + 4), (x, y + 52)], 'honey'); c.pie(x, y, 19, 19, 0, 360, m); c.pie(x - 6, y - 7, 5, 4, 0, 360, 'white')
+    c.text(196, 45, '冰淇淋', 42, 'wine', 'y', sp=5); c.text(196, 82, '每支 200 token', 19, 'ink', 'b'); c.text(196, 107, '先吃完饭再来', 15, 'wine', 'h')
 @it('prt_canteen', 'price', 330, 22)
 def _(c): c.rect(0, 0, 330, 22, 'white'); [(c.rect(4 + i * 41, 3, 40 + i * 41, 19, 'lemon', r=2), c.text(22 + i * 41, 11, p, 12, 'red', 'b')) for i, p in enumerate(('300', '400', '500', '600', '500', '300', '800', '400'))]
 @it('prt_canteen', 'tally', 140, 180)
@@ -215,12 +220,12 @@ def _(c):
     for i, (t, q) in enumerate((('剩饭倒这里', 'amber'), ('碗筷放左边', 'sky'), ('托盘放右边', 'sakura'))): x = 196 + i * 90; c.ell(x, 34, 19, fill=q); c.text(x, 34, str(i + 1), 24, 'ink', 'b'); c.text(x, 76, t, 16, 'white', 'b')
 @it('prt_canteen', 'scale', 150, 70)
 def _(c): c.rect(0, 0, 150, 70, 'white'); c.text(75, 20, '今天的剩饭', 16, 'ink', 'b'); c.text(75, 48, '0.4 千克', 25, 'leafd', 'b')
-@it('prt_canteen', 'wrap', 512, 128)
+@it('prt_canteen', 'wrap', 704, 128)
 def _(c):
-    c.grad(0, 0, 512, 128, '#3E68B4', '#26407A')
-    for y, col, a in ((92, '#5C8BD0', 7), (104, '#7FB2E6', 6), (117, '#FFFFFF', 5)): waves(c, 0, 512, y, a, 64, col, 4, y)
-    for x in (80, 336): whale(c, x, 52, 34, 'white', 'sea', 'sky'); [c.arc(x - 8 + s * 7, 22, 7, 9, 180 if s < 0 else 270, 270 if s < 0 else 360, 'ice', 3) for s in (-1, 1)]
-    for x in (210, 466): steam(c, x, 70, 26, 'sky', 3)
+    c.grad(0, 0, 704, 128, '#3E68B4', '#26407A')
+    for y, col, a in ((92, '#5C8BD0', 7), (104, '#7FB2E6', 6), (117, '#FFFFFF', 5)): waves(c, 0, 704, y, a, 64, col, 4, y)
+    for x in (110, 462): whale(c, x, 52, 34, 'white', 'sea', 'sky'); [c.arc(x - 8 + s * 7, 22, 7, 9, 180 if s < 0 else 270, 270 if s < 0 else 360, 'ice', 3) for s in (-1, 1)]
+    for x in (286, 638): steam(c, x, 70, 26, 'sky', 3)
 @it('prt_canteen', 'queue', 330, 110)
 def _(c): c.rect(0, 0, 330, 110, 'sky'); c.rect(6, 6, 324, 104, None, ol='white', lw=4, r=10); c.text(150, 42, '从这里排队', 34, 'white', 'b', stroke=2, sfill='blue'); c.text(150, 80, '一人一个托盘', 19, 'navy', 'b'); c.poly([(270, 34), (306, 55), (270, 76), (270, 63), (252, 63), (252, 47), (270, 47)], 'white')
 @it('prt_canteen', 'ticket', 230, 340)
@@ -399,8 +404,8 @@ for _n, _a, _b, _t in (('rec1', 'coral', 'navy', '夏天'), ('rec2', 'sky', 'whi
 for _n, _q, _t in (('tin1', 'red', '红茶'), ('tin2', 'sea', '伯爵茶'), ('tin3', 'leafd', '茉莉花茶')):
     @it('prt_music', _n, 100, 76)
     def _(c, q=_q, t=_t): c.rect(0, 0, 100, 76, q); c.rect(8, 14, 92, 62, 'cream', r=8); c.text(50, 37, t, 21, q, 's', maxw=78); [c.ell(14 + i * 12, 8, 2.4, fill='gold') for i in range(7)]; [c.ell(14 + i * 12, 69, 2.4, fill='gold') for i in range(7)]
-@it('prt_music', 'cookie', 150, 96)
-def _(c): c.rect(0, 0, 150, 96, 'navy'); c.rect(8, 8, 142, 88, None, ol='gold', lw=2.5, r=8); c.text(75, 34, '黄油曲奇', 24, 'cream', 's'); c.rect(24, 54, 126, 82, 'lemon'); c.text(75, 68, '里面是部费', 15, 'red', 'h')
+@it('prt_music', 'cookie', 128, 128)
+def _(c): c.rect(0, 0, 128, 128, 'navy'); c.ell(64, 64, 56, ol='gold', lw=2.5); c.text(64, 47, '黄油曲奇', 23, 'cream', 's'); c.rect(22, 68, 106, 94, 'lemon'); c.text(64, 81, '里面是部费', 15, 'red', 'h')
 @it('prt_music', 'setl', 120, 164)
 def _(c): c.text(60, 20, '4.24 歌单', 18, 'ink', 'h'); [c.text(14, 50 + i * 26, t, 17, 'ink', 'h', 'lm', maxw=98) for i, t in enumerate(('缓存海', '四十七秒', '鱼片', '明天学校见'))]; c.text(60, 150, '安可？想多了', 13, 'red', 'h')
 @it('prt_music', 'case', 340, 140)

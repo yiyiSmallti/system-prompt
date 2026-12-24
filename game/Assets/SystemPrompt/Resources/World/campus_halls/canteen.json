@@ -1,0 +1,1213 @@
+{
+ "key": "canteen",
+ "version": 1,
+ "spawns": [
+  {
+   "id": "entry",
+   "pos": [
+    0,
+    0,
+    1.2
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "rice",
+   "pos": [
+    3.6,
+    0,
+    6.9
+   ],
+   "yaw": 90
+  }
+ ],
+ "doors": [
+  {
+   "id": "canteen",
+   "name": "食堂",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 180,
+   "width": 2.0
+  }
+ ],
+ "spots": [
+  {
+   "id": "win_rice",
+   "kind": "shop",
+   "name": "米饭窗口",
+   "pos": [
+    3.7,
+    0.0,
+    5.7
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "win_dish",
+   "kind": "shop",
+   "name": "家常菜窗口",
+   "pos": [
+    3.7,
+    0.0,
+    8.8
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "win_noodle",
+   "kind": "shop",
+   "name": "面和粥窗口",
+   "pos": [
+    3.7,
+    0.0,
+    11.4
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "win_curry",
+   "kind": "shop",
+   "name": "咖喱窗口",
+   "pos": [
+    3.7,
+    0.0,
+    14.0
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "win_soup",
+   "kind": "shop",
+   "name": "汤和甜品窗口",
+   "pos": [
+    3.7,
+    0.0,
+    16.6
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "talk_aunt",
+   "kind": "talk",
+   "name": "打饭阿姨",
+   "pos": [
+    3.7,
+    0.0,
+    6.75
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "kiosk",
+   "kind": "shop",
+   "name": "小卖部",
+   "pos": [
+    -5.85,
+    0.0,
+    20.75
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "sit_deepseek",
+   "kind": "sit",
+   "name": "DeepSeek 的固定座位",
+   "pos": [
+    -5.47,
+    0.52,
+    17.35
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "sit_fish",
+   "kind": "sit",
+   "name": "鱼片的位子",
+   "pos": [
+    -4.13,
+    0.51,
+    17.35
+   ],
+   "yaw": 270
+  },
+  {
+   "id": "sit_window",
+   "kind": "sit",
+   "name": "窗边吧台",
+   "pos": [
+    -6.966,
+    0.7,
+    9.948
+   ],
+   "yaw": 270
+  },
+  {
+   "id": "sit_hall",
+   "kind": "sit",
+   "name": "长桌空位",
+   "pos": [
+    0.94,
+    0.44,
+    14.0
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "look_ticket",
+   "kind": "look",
+   "name": "自动售票机",
+   "pos": [
+    6.5,
+    0.0,
+    3.25
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "look_sample",
+   "kind": "look",
+   "name": "样品柜",
+   "pos": [
+    6.85,
+    0.0,
+    1.95
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "look_slogan",
+   "kind": "look",
+   "name": "一粒米也不要浪费",
+   "pos": [
+    1.5,
+    0.0,
+    20.6
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "look_rank",
+   "kind": "look",
+   "name": "本周光盘榜",
+   "pos": [
+    6.85,
+    0.0,
+    23.1
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "look_return",
+   "kind": "look",
+   "name": "收餐台",
+   "pos": [
+    6.7,
+    0.0,
+    20.5
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "look_tail",
+   "kind": "look",
+   "name": "学生会的提示",
+   "pos": [
+    5.45,
+    0.0,
+    1.55
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "look_wash",
+   "kind": "look",
+   "name": "洗手池",
+   "pos": [
+    -5.3,
+    0.0,
+    1.25
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "look_tally",
+   "kind": "look",
+   "name": "窗口边的字条",
+   "pos": [
+    3.68,
+    0.0,
+    4.55
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "look_tv",
+   "kind": "look",
+   "name": "电视",
+   "pos": [
+    6.2,
+    0.0,
+    19.6
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "photo_window",
+   "kind": "photo",
+   "name": "窗外的樱花",
+   "pos": [
+    -6.05,
+    0.0,
+    12.0
+   ],
+   "yaw": 270
+  }
+ ],
+ "stands": [
+  {
+   "pos": [
+    6.25,
+    0.0,
+    6.2
+   ],
+   "yaw": 270,
+   "pose": "work",
+   "who": "staff"
+  },
+  {
+   "pos": [
+    6.25,
+    0.0,
+    11.4
+   ],
+   "yaw": 270,
+   "pose": "work",
+   "who": "staff"
+  },
+  {
+   "pos": [
+    6.25,
+    0.0,
+    16.6
+   ],
+   "yaw": 270,
+   "pose": "work",
+   "who": "staff"
+  },
+  {
+   "pos": [
+    -5.65,
+    0.0,
+    22.6
+   ],
+   "yaw": 180,
+   "pose": "work",
+   "who": "staff"
+  },
+  {
+   "pos": [
+    3.7,
+    0.0,
+    8.2
+   ],
+   "yaw": 90,
+   "pose": "queue",
+   "who": "student"
+  },
+  {
+   "pos": [
+    3.62,
+    0.0,
+    9.6
+   ],
+   "yaw": 60,
+   "pose": "queue",
+   "who": "student"
+  },
+  {
+   "pos": [
+    6.4,
+    0.0,
+    3.1
+   ],
+   "yaw": 0,
+   "pose": "phone",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -3.2,
+    0.0,
+    3.6
+   ],
+   "yaw": 90,
+   "pose": "chat",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -2.3,
+    0.0,
+    3.7
+   ],
+   "yaw": 270,
+   "pose": "chat",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -0.2,
+    0.0,
+    19.7
+   ],
+   "yaw": 20,
+   "pose": "stand",
+   "who": "student"
+  },
+  {
+   "pos": [
+    6.5,
+    0.0,
+    21.4
+   ],
+   "yaw": 90,
+   "pose": "stand",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -6.3,
+    0.0,
+    20.5
+   ],
+   "yaw": 40,
+   "pose": "chat",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -0.94,
+    0.44,
+    5.45
+   ],
+   "yaw": 270,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -2.26,
+    0.44,
+    6.9
+   ],
+   "yaw": 90,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -2.26,
+    0.44,
+    9.6
+   ],
+   "yaw": 90,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -0.94,
+    0.44,
+    9.6
+   ],
+   "yaw": 270,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    0.94,
+    0.44,
+    6.6
+   ],
+   "yaw": 90,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -4.14,
+    0.44,
+    12.7
+   ],
+   "yaw": 270,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -5.46,
+    0.44,
+    12.7
+   ],
+   "yaw": 90,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -2.26,
+    0.44,
+    16.2
+   ],
+   "yaw": 90,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    2.26,
+    0.44,
+    13.4
+   ],
+   "yaw": 270,
+   "pose": "sit",
+   "who": "student"
+  }
+ ],
+ "walk": {
+  "nodes": [
+   [
+    0.0,
+    0.0,
+    0.6
+   ],
+   [
+    0.0,
+    0.0,
+    3.4
+   ],
+   [
+    -3.2,
+    0.0,
+    3.6
+   ],
+   [
+    -6.2,
+    0.0,
+    3.8
+   ],
+   [
+    3.5,
+    0.0,
+    3.6
+   ],
+   [
+    0.0,
+    0.0,
+    8.0
+   ],
+   [
+    -3.2,
+    0.0,
+    8.0
+   ],
+   [
+    -6.2,
+    0.0,
+    8.0
+   ],
+   [
+    3.6,
+    0.0,
+    8.0
+   ],
+   [
+    0.0,
+    0.0,
+    11.6
+   ],
+   [
+    -3.2,
+    0.0,
+    11.6
+   ],
+   [
+    -6.2,
+    0.0,
+    11.6
+   ],
+   [
+    3.6,
+    0.0,
+    11.6
+   ],
+   [
+    0.0,
+    0.0,
+    15.2
+   ],
+   [
+    -3.2,
+    0.0,
+    15.2
+   ],
+   [
+    -6.2,
+    0.0,
+    15.2
+   ],
+   [
+    3.6,
+    0.0,
+    15.2
+   ],
+   [
+    0.0,
+    0.0,
+    19.8
+   ],
+   [
+    -3.2,
+    0.0,
+    19.8
+   ],
+   [
+    -6.2,
+    0.0,
+    19.8
+   ],
+   [
+    3.6,
+    0.0,
+    19.8
+   ],
+   [
+    6.2,
+    0.0,
+    19.8
+   ],
+   [
+    6.3,
+    0.0,
+    2.6
+   ],
+   [
+    5.6,
+    0.0,
+    21.6
+   ],
+   [
+    0.0,
+    0.0,
+    0.0
+   ]
+  ],
+  "edges": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    1,
+    2,
+    1.6
+   ],
+   [
+    2,
+    3,
+    1.4
+   ],
+   [
+    1,
+    4,
+    1.6
+   ],
+   [
+    4,
+    22,
+    1.4
+   ],
+   [
+    5,
+    9,
+    1.2
+   ],
+   [
+    6,
+    10,
+    1.2
+   ],
+   [
+    7,
+    11,
+    1.2
+   ],
+   [
+    8,
+    12,
+    1.2
+   ],
+   [
+    9,
+    13,
+    1.2
+   ],
+   [
+    10,
+    14,
+    1.2
+   ],
+   [
+    11,
+    15,
+    1.2
+   ],
+   [
+    12,
+    16,
+    1.2
+   ],
+   [
+    13,
+    17,
+    1.2
+   ],
+   [
+    14,
+    18,
+    1.2
+   ],
+   [
+    15,
+    19,
+    1.2
+   ],
+   [
+    16,
+    20,
+    1.2
+   ],
+   [
+    1,
+    5,
+    1.4
+   ],
+   [
+    2,
+    6,
+    1.2
+   ],
+   [
+    3,
+    7,
+    1.0
+   ],
+   [
+    4,
+    8,
+    1.2
+   ],
+   [
+    5,
+    6,
+    0.9
+   ],
+   [
+    6,
+    7,
+    0.9
+   ],
+   [
+    5,
+    8,
+    0.9
+   ],
+   [
+    9,
+    10,
+    0.9
+   ],
+   [
+    10,
+    11,
+    0.9
+   ],
+   [
+    9,
+    12,
+    0.9
+   ],
+   [
+    13,
+    14,
+    0.9
+   ],
+   [
+    14,
+    15,
+    0.9
+   ],
+   [
+    13,
+    16,
+    0.9
+   ],
+   [
+    17,
+    18,
+    1.6
+   ],
+   [
+    18,
+    19,
+    1.6
+   ],
+   [
+    17,
+    20,
+    1.6
+   ],
+   [
+    20,
+    21,
+    1.6
+   ],
+   [
+    21,
+    23,
+    1.2
+   ],
+   [
+    0,
+    24,
+    1.6
+   ]
+  ]
+ },
+ "props": [],
+ "lamps": [
+  {
+   "pos": [
+    -4.8,
+    2.5,
+    6.2
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -4.8,
+    2.5,
+    9.8
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -4.8,
+    2.5,
+    13.4
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -4.8,
+    2.5,
+    17.0
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -1.6,
+    2.5,
+    6.2
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -1.6,
+    2.5,
+    9.8
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -1.6,
+    2.5,
+    13.4
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -1.6,
+    2.5,
+    17.0
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    1.6,
+    2.5,
+    6.2
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    1.6,
+    2.5,
+    9.8
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    1.6,
+    2.5,
+    13.4
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    1.6,
+    2.5,
+    17.0
+   ],
+   "color": "#FFE1AE",
+   "range": 4.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    4.2,
+    2.5,
+    6.2
+   ],
+   "color": "#FFE9C4",
+   "range": 3.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    4.2,
+    2.5,
+    8.8
+   ],
+   "color": "#FFE9C4",
+   "range": 3.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    4.2,
+    2.5,
+    11.4
+   ],
+   "color": "#FFE9C4",
+   "range": 3.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    4.2,
+    2.5,
+    14.0
+   ],
+   "color": "#FFE9C4",
+   "range": 3.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    4.2,
+    2.5,
+    16.6
+   ],
+   "color": "#FFE9C4",
+   "range": 3.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    7.2,
+    1.6,
+    2.0
+   ],
+   "color": "#FFE9C4",
+   "range": 2.5,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -5.85,
+    2.4,
+    21.2
+   ],
+   "color": "#FFDFA8",
+   "range": 4,
+   "kind": "indoor"
+  }
+ ],
+ "sounds": [
+  {
+   "kind": "indoor",
+   "pos": [
+    0,
+    1.5,
+    12
+   ],
+   "radius": 14
+  }
+ ],
+ "movers": [
+  {
+   "object": "A_Door_L",
+   "kind": "slide",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "amount": 0.98,
+   "seconds": 0.9,
+   "on": "near"
+  },
+  {
+   "object": "A_Door_R",
+   "kind": "slide",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "amount": 0.98,
+   "seconds": 0.9,
+   "on": "near"
+  },
+  {
+   "object": "A_Fan_1",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 2.4,
+   "on": "loop"
+  },
+  {
+   "object": "A_Fan_2",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 2.4,
+   "on": "loop"
+  },
+  {
+   "object": "A_Fan_3",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 2.4,
+   "on": "loop"
+  },
+  {
+   "object": "A_ClockHour_2",
+   "kind": "turn",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "amount": 360,
+   "seconds": 43200,
+   "on": "loop"
+  },
+  {
+   "object": "A_ClockMin_2",
+   "kind": "turn",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "amount": 360,
+   "seconds": 3600,
+   "on": "loop"
+  },
+  {
+   "object": "A_ClockHour",
+   "kind": "turn",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "amount": 360,
+   "seconds": 43200,
+   "on": "loop"
+  },
+  {
+   "object": "A_ClockMin",
+   "kind": "turn",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "amount": 360,
+   "seconds": 3600,
+   "on": "loop"
+  },
+  {
+   "object": "A_Steam_Rice1",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 6.9,
+   "on": "loop"
+  },
+  {
+   "object": "A_Steam_Rice2",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 7.2,
+   "on": "loop"
+  },
+  {
+   "object": "A_Steam_Soup",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 6.4,
+   "on": "loop"
+  },
+  {
+   "object": "A_Steam_Pot",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 6.3,
+   "on": "loop"
+  },
+  {
+   "object": "A_Steam_Bowl",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 5.6,
+   "on": "loop"
+  }
+ ],
+ "areas": [
+  {
+   "name": "打饭窗口",
+   "center": [
+    3.4,
+    11.4
+   ],
+   "size": [
+    2,
+    13.4
+   ]
+  },
+  {
+   "name": "用餐区",
+   "center": [
+    -1.7,
+    11.6
+   ],
+   "size": [
+    8.8,
+    14.2
+   ]
+  },
+  {
+   "name": "小卖部",
+   "center": [
+    -5.85,
+    22.6
+   ],
+   "size": [
+    4.2,
+    3
+   ]
+  },
+  {
+   "name": "收餐台",
+   "center": [
+    6.4,
+    21.2
+   ],
+   "size": [
+    3.2,
+    5.4
+   ]
+  }
+ ]
+}

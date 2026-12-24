@@ -6,21 +6,21 @@ from pathlib import Path
 import numpy as np
 import bpy
 from mathutils import Matrix, Vector
-import kit as K
+import kit as K, checks
 
 # 镜头：相机位置 (x, y, z)，看向的点，水平视角
 SHOTS = {
     'canteen': {
         'door': ((-.6, .7, 1.6), (.6, 12, 1.75), 82), 'window': ((3.2, 3.4, 1.6), (4.6, 12.5, 1.55), 78), 'seat': ((-6.9, 15.0, 1.6), (-4.3, 17.6, .95), 72), 'glass': ((2.9, 9.0, 1.6), (-8, 13.6, 1.75), 82),
         'slogan': ((-.2, 15.2, 1.6), (1.4, 24, 2.5), 80), 'kiosk': ((-2.0, 18.6, 1.6), (-6.6, 23.2, 1.5), 78), 'return': ((3.4, 19.3, 1.6), (8.2, 22.4, 1.35), 78), 'back': ((-.4, 20.6, 1.6), (.6, 6, 1.7), 82), 'corner': ((-2.4, 4.4, 1.6), (-6.6, .3, 1.5), 78), 'ticket': ((3.7, 1.0, 1.6), (7.0, 4.2, 1.4), 76), 'rice': ((3.3, 7.6, 1.6), (5.4, 5.7, 1.25), 66), 'kitchen': ((4.0, 11.4, 1.6), (7.8, 10.2, 1.4), 74),
-        'top': ((0, 12.1, 21), (0, 12.12, 0), 60)},
+        'top': ((0, 12.1, 46), 90, 38)},
     'gym': {
         'door': ((0, .8, 1.6), (0, 20, 3.4), 84), 'court': ((-6.2, 5.2, 1.6), (4, 25, 3.0), 82), 'stage': ((1.6, 18.6, 1.6), (-.4, 30, 2.7), 80), 'back': ((-.8, 25.6, 1.6), (.8, 3, 3.4), 84), 'west': ((-3.4, 15.6, 1.6), (-10.6, 9.4, 1.5), 78), 'east': ((3.4, 9.0, 1.6), (10.6, 15.4, 1.5), 78),
-        'balcony': ((-9.0, 3.2, 4.95), (6, 22, 2.4), 84), 'stairs': ((-4.6, 21.8, 1.6), (-10.2, 25.8, 1.4), 80), 'vault': ((-6.9, 10.6, 1.6), (-10.3, 7.0, .95), 80), 'truss': ((3.4, 11.0, 1.6), (-5, 24, 8.4), 84), 'onstage': ((1.2, 30.0, 2.6), (-.6, 12, 2.2), 84), 'shoes': ((-3.2, 5.4, 1.6), (-6.2, .2, 1.4), 76), 'top': ((0, 16.1, 27.5), (0, 16.12, 0), 66)},
+        'balcony': ((-9.0, 3.2, 4.95), (6, 22, 2.4), 84), 'stairs': ((-4.6, 21.8, 1.6), (-10.2, 25.8, 1.4), 80), 'vault': ((-6.1, 7.2, 1.6), (-10.8, 7.5, 1.05), 84), 'truss': ((3.4, 11.0, 1.6), (-5, 24, 8.4), 84), 'onstage': ((1.2, 30.0, 2.6), (-.6, 12, 2.2), 84), 'shoes': ((-3.2, 5.4, 1.6), (-6.2, .2, 1.4), 76), 'top': ((0, 15.6, 62), 90, 39)},
     'club_music': {
-        'door': ((-.2, .4, 1.6), (2.0, 7.6, 1.15), 86), 'drums': ((2.5, 4.2, 1.55), (5.3, 6.8, .95), 72), 'window': ((2.7, 3.2, 1.6), (-.7, 8.0, 1.12), 78), 'tea': ((1.2, 5.0, 1.6), (-2.6, 6.2, 1.15), 74), 'score': ((1.6, 1.6, 1.6), (-2.6, 3.0, 1.4), 78), 'guitar': ((2.5, 3.9, 1.6), (6.8, 2.6, 1.15), 78), 'board': ((1.4, 5.0, 1.6), (3.7, 0, 1.3), 80), 'sofa': ((1.3, 5.4, 1.5), (-1.3, 7.5, .6), 66), 'top': ((2.1, 4.1, 12.5), (2.1, 4.12, 0), 58)},
+        'door': ((-.2, .4, 1.6), (2.0, 7.6, 1.15), 86), 'drums': ((2.5, 4.2, 1.55), (5.3, 6.8, .95), 72), 'window': ((2.7, 3.2, 1.6), (-.7, 8.0, 1.12), 78), 'tea': ((1.2, 5.0, 1.6), (-2.6, 6.2, 1.15), 74), 'score': ((1.6, 1.6, 1.6), (-2.6, 3.0, 1.4), 78), 'guitar': ((2.5, 3.9, 1.6), (6.8, 2.6, 1.15), 78), 'board': ((1.4, 5.0, 1.6), (3.7, 0, 1.3), 80), 'sofa': ((1.3, 5.4, 1.5), (-1.3, 7.5, .6), 66), 'top': ((2.1, 4.1, 20), 0, 46)},
     'club_ai': {
-        'door': ((.1, .35, 1.6), (-2.4, 7.4, 1.25), 84), 'pcs': ((-2.6, 6.4, 1.6), (-6.7, 2.8, 1.05), 78), 'rack': ((-1.6, 4.6, 1.6), (1.5, 8, 1.2), 74), 'board': ((-2.2, 3.4, 1.6), (2.5, 4.3, 1.5), 78), 'bench': ((-1.4, 4.2, 1.6), (-4.2, 8, 1.15), 74), 'noodle': ((-1.9, 3.8, 1.6), (1.6, .2, 1.05), 78), 'beanbag': ((-4.9, 2.2, 1.6), (-1.2, 5.6, .4), 80), 'ceiling': ((-5.2, 6.8, 1.6), (-.4, 1.6, 2.5), 84), 'top': ((-2.1, 4.1, 12.5), (-2.1, 4.12, 0), 58)}}
+        'door': ((.1, .35, 1.6), (-2.4, 7.4, 1.25), 84), 'pcs': ((-2.6, 6.4, 1.6), (-6.7, 2.8, 1.05), 78), 'rack': ((-1.6, 4.6, 1.6), (1.5, 8, 1.2), 74), 'board': ((-2.2, 3.4, 1.6), (2.5, 4.3, 1.5), 78), 'bench': ((-1.4, 4.2, 1.6), (-4.2, 8, 1.15), 74), 'noodle': ((-1.9, 3.8, 1.6), (1.6, .2, 1.05), 78), 'beanbag': ((-4.9, 2.2, 1.6), (-1.2, 5.6, .4), 80), 'ceiling': ((-5.2, 6.8, 1.6), (-.4, 1.6, 2.5), 84), 'top': ((-2.1, 4.1, 20), 0, 46)}}
 SUN = {'canteen': (-.62, -.38, .69), 'gym': (-.55, -.45, .7), 'club_music': (.45, -.45, .77), 'club_ai': (.5, -.4, .77)}
 
 def rgbf(h): return [int(h[i:i+2], 16) / 255 for i in (1, 3, 5)]
@@ -76,7 +76,7 @@ def night_light(objs, J):
 
 def part_twins(o):
     """正反两片完全重合的面（树叶、布、热气）在光线追踪里会出噪点；预览时各沿法线让开 0.3 毫米。交付的模型不动。"""
-    me = o.data; n = len(me.polygons); vi = np.empty(n * 3, np.int32); me.loops.foreach_get('vertex_index', vi); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); p = co.reshape(-1, 3)[vi].reshape(-1, 3, 3); k = np.round(p * 1e4).astype(np.int64); od = np.lexsort((k[..., 2], k[..., 1], k[..., 0]), axis=1); k = np.take_along_axis(k, od[..., None], 1).reshape(n, 9); _, inv, cnt = np.unique(k, axis=0, return_inverse=True, return_counts=True); tw = cnt[inv.reshape(-1)] > 1
+    me = o.data; n = len(me.polygons); vi = np.empty(n * 3, np.int32); me.loops.foreach_get('vertex_index', vi); co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); p = co.reshape(-1, 3)[vi].reshape(-1, 3, 3); tw = checks.two_sided(p)
     if not tw.any(): return
     c = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); c /= np.maximum(np.linalg.norm(c, axis=1, keepdims=True), 1e-12); p[tw] += (c[tw] * .0003)[:, None]; no = np.empty(n * 9, np.float32); me.corner_normals.foreach_get('vector', no); uv = np.empty(n * 6, np.float32); me.uv_layers[0].uv.foreach_get('vector', uv); cl = np.empty(n * 12, np.float32); me.color_attributes['Col'].data.foreach_get('color', cl); mi = np.empty(n, np.int32); me.polygons.foreach_get('material_index', mi)
     q = bpy.data.meshes.new(me.name); q.vertices.add(n * 3); q.vertices.foreach_set('co', p.astype(np.float32).ravel()); q.loops.add(n * 3); q.loops.foreach_set('vertex_index', np.arange(n * 3, dtype=np.int32)); q.polygons.add(n); q.polygons.foreach_set('loop_start', np.arange(0, n * 3, 3, dtype=np.int32)); q.polygons.foreach_set('material_index', mi); q.polygons.foreach_set('use_smooth', np.ones(n, bool)); [q.materials.append(m) for m in me.materials]; q.update(calc_edges=True); q.uv_layers.new(name='UVMap').uv.foreach_set('vector', uv); q.color_attributes.new('Col', 'BYTE_COLOR', 'CORNER').data.foreach_set('color', cl); q.normals_split_custom_set(no.reshape(-1, 3).tolist()); o.data = q
@@ -102,9 +102,9 @@ def shoot(rid, outdir, names=None, night=False, white=False, size=(1280, 720), s
     """渲一组镜头，返回文件列表。俯视镜头藏掉天花板。"""
     names = names or [n for n in SHOTS[rid] if n != 'top']; out = []; sc, objs, J = load(rid, night, white); cam = setup_render(sc, *size, spp, threads); outdir = Path(outdir); outdir.mkdir(parents=True, exist_ok=True); cl = [o for o in objs if o.name.startswith('Ceiling')]
     for n in names:
-        p, t, fov = SHOTS[rid][n]; cam.location = p; d = Vector(t) - Vector(p); cam.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler(); cam.data.angle = math.radians(fov)
+        p, t, fov = SHOTS[rid][n]; cam.location = p; cam.rotation_euler = (0, 0, math.radians(t)) if n == 'top' else (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler(); cam.data.angle = math.radians(fov)
         for o in cl + [o for o in objs if o.name.startswith(('A_Fan', 'V_0_1'))]: o.hide_render = n == 'top'
-        if night:
+        if night or white:
             for o in objs:
                 if o.name == 'V_0_1': o.hide_render = True
         f = outdir / f'{rid}_{n}{tag}.jpg'; sc.render.filepath = str(f); bpy.ops.render.render(write_still=True); out.append(f)

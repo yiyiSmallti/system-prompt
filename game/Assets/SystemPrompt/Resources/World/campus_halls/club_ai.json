@@ -1,0 +1,831 @@
+{
+ "key": "club_ai",
+ "version": 1,
+ "spawns": [
+  {
+   "id": "entry",
+   "pos": [
+    0,
+    0,
+    0.95
+   ],
+   "yaw": 0
+  }
+ ],
+ "doors": [
+  {
+   "id": "club_ai",
+   "name": "电脑部",
+   "pos": [
+    0,
+    0,
+    0
+   ],
+   "yaw": 180,
+   "width": 1.2
+  }
+ ],
+ "spots": [
+  {
+   "id": "look_board",
+   "kind": "look",
+   "name": "白板",
+   "pos": [
+    1.1,
+    0.0,
+    4.12
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "look_notes",
+   "kind": "look",
+   "name": "便签",
+   "pos": [
+    1.45,
+    0.0,
+    2.45
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "look_train",
+   "kind": "look",
+   "name": "训练机",
+   "pos": [
+    -4.35,
+    0.0,
+    4.86
+   ],
+   "yaw": 270
+  },
+  {
+   "id": "sit_486",
+   "kind": "sit",
+   "name": "486 电脑",
+   "pos": [
+    -5.36,
+    0.48,
+    1.77
+   ],
+   "yaw": 270
+  },
+  {
+   "id": "look_blue",
+   "kind": "look",
+   "name": "蓝屏的电脑",
+   "pos": [
+    -4.4,
+    0.0,
+    3.2
+   ],
+   "yaw": 270
+  },
+  {
+   "id": "look_rack",
+   "kind": "look",
+   "name": "机柜",
+   "pos": [
+    0.95,
+    0.0,
+    6.45
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "look_fish",
+   "kind": "look",
+   "name": "水冷系统",
+   "pos": [
+    1.72,
+    0.0,
+    6.5
+   ],
+   "yaw": 0
+  },
+  {
+   "id": "look_scope",
+   "kind": "look",
+   "name": "示波器",
+   "pos": [
+    -2.05,
+    0.0,
+    6.85
+   ],
+   "yaw": 340
+  },
+  {
+   "id": "look_noodle",
+   "kind": "look",
+   "name": "泡面箱",
+   "pos": [
+    1.45,
+    0.0,
+    1.3
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "look_memo",
+   "kind": "look",
+   "name": "经费申请单",
+   "pos": [
+    1.4,
+    0.0,
+    1.95
+   ],
+   "yaw": 90
+  },
+  {
+   "id": "look_rule",
+   "kind": "look",
+   "name": "电脑部守则",
+   "pos": [
+    -1.25,
+    0.0,
+    1.15
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "look_print",
+   "kind": "look",
+   "name": "针式打印机",
+   "pos": [
+    -4.1,
+    0.0,
+    1.5
+   ],
+   "yaw": 195
+  },
+  {
+   "id": "look_cable",
+   "kind": "look",
+   "name": "垂下来的网线",
+   "pos": [
+    -3.55,
+    0.0,
+    2.05
+   ],
+   "yaw": 10
+  },
+  {
+   "id": "sit_bean1",
+   "kind": "sit",
+   "name": "绿色懒人沙发",
+   "pos": [
+    -2.97,
+    0.29,
+    4.12
+   ],
+   "yaw": 30
+  },
+  {
+   "id": "sit_bean2",
+   "kind": "sit",
+   "name": "黄色懒人沙发",
+   "pos": [
+    -1.96,
+    0.29,
+    3.54
+   ],
+   "yaw": 356
+  },
+  {
+   "id": "look_blanket",
+   "kind": "look",
+   "name": "毯子",
+   "pos": [
+    -0.35,
+    0.0,
+    3.5
+   ],
+   "yaw": 300
+  },
+  {
+   "id": "look_arch",
+   "kind": "look",
+   "name": "机柜接线图",
+   "pos": [
+    1.35,
+    0.0,
+    5.85
+   ],
+   "yaw": 60
+  },
+  {
+   "id": "sit_chair",
+   "kind": "sit",
+   "name": "电脑椅",
+   "pos": [
+    -5.3,
+    0.48,
+    6.48
+   ],
+   "yaw": 270
+  },
+  {
+   "id": "talk_head",
+   "kind": "talk",
+   "name": "电脑部部长",
+   "pos": [
+    0.2,
+    0.0,
+    5.05
+   ],
+   "yaw": 200
+  }
+ ],
+ "stands": [
+  {
+   "pos": [
+    -5.38,
+    0.48,
+    4.86
+   ],
+   "yaw": 270,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -5.24,
+    0.48,
+    3.2
+   ],
+   "yaw": 270,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -4.0,
+    0.52,
+    7.08
+   ],
+   "yaw": 0,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -2.65,
+    0.52,
+    7.05
+   ],
+   "yaw": 0,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -2.97,
+    0.29,
+    4.12
+   ],
+   "yaw": 30,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -1.96,
+    0.29,
+    3.54
+   ],
+   "yaw": 356,
+   "pose": "sit",
+   "who": "student"
+  },
+  {
+   "pos": [
+    1.15,
+    0.0,
+    3.4
+   ],
+   "yaw": 80,
+   "pose": "work",
+   "who": "student"
+  },
+  {
+   "pos": [
+    1.05,
+    0.0,
+    4.9
+   ],
+   "yaw": 110,
+   "pose": "chat",
+   "who": "student"
+  },
+  {
+   "pos": [
+    0.35,
+    0.0,
+    6.35
+   ],
+   "yaw": 20,
+   "pose": "work",
+   "who": "student"
+  },
+  {
+   "pos": [
+    1.4,
+    0.0,
+    1.65
+   ],
+   "yaw": 150,
+   "pose": "stand",
+   "who": "student"
+  },
+  {
+   "pos": [
+    -4.35,
+    0.0,
+    5.5
+   ],
+   "yaw": 280,
+   "pose": "stand",
+   "who": "student"
+  }
+ ],
+ "walk": {
+  "nodes": [
+   [
+    0.0,
+    0.0,
+    0.75
+   ],
+   [
+    0.0,
+    0.0,
+    2.2
+   ],
+   [
+    -2.0,
+    0.0,
+    1.75
+   ],
+   [
+    -4.0,
+    0.0,
+    1.75
+   ],
+   [
+    -4.25,
+    0.0,
+    3.2
+   ],
+   [
+    -4.3,
+    0.0,
+    4.8
+   ],
+   [
+    -4.25,
+    0.0,
+    6.2
+   ],
+   [
+    -3.2,
+    0.0,
+    6.2
+   ],
+   [
+    -2.0,
+    0.0,
+    6.35
+   ],
+   [
+    -1.1,
+    0.0,
+    5.95
+   ],
+   [
+    -0.1,
+    0.0,
+    5.75
+   ],
+   [
+    0.95,
+    0.0,
+    6.2
+   ],
+   [
+    0.9,
+    0.0,
+    4.1
+   ],
+   [
+    0.6,
+    0.0,
+    2.6
+   ],
+   [
+    1.4,
+    0.0,
+    1.6
+   ],
+   [
+    0.12,
+    0.0,
+    4.2
+   ],
+   [
+    0.0,
+    0.0,
+    0.0
+   ]
+  ],
+  "edges": [
+   [
+    0,
+    1,
+    1.4
+   ],
+   [
+    1,
+    2,
+    1.4
+   ],
+   [
+    2,
+    3,
+    1.4
+   ],
+   [
+    3,
+    4,
+    1.1
+   ],
+   [
+    4,
+    5,
+    1.1
+   ],
+   [
+    5,
+    6,
+    1.1
+   ],
+   [
+    6,
+    7,
+    1
+   ],
+   [
+    7,
+    8,
+    0.8
+   ],
+   [
+    8,
+    9,
+    0.8
+   ],
+   [
+    9,
+    10,
+    0.9
+   ],
+   [
+    10,
+    11,
+    1
+   ],
+   [
+    11,
+    12,
+    1.3
+   ],
+   [
+    12,
+    13,
+    1.3
+   ],
+   [
+    13,
+    1,
+    1.3
+   ],
+   [
+    13,
+    14,
+    1
+   ],
+   [
+    1,
+    15,
+    1
+   ],
+   [
+    15,
+    10,
+    0.9
+   ],
+   [
+    15,
+    12,
+    1
+   ],
+   [
+    0,
+    16,
+    1.1
+   ]
+  ]
+ },
+ "props": [],
+ "lamps": [
+  {
+   "pos": [
+    -4.1,
+    2.0,
+    7.4
+   ],
+   "color": "#EAF4FF",
+   "range": 3,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -1.2,
+    2.0,
+    7.4
+   ],
+   "color": "#EAF4FF",
+   "range": 3,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -5.25,
+    2.95,
+    1.62
+   ],
+   "color": "#EAF2FF",
+   "range": 3.4,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -5.25,
+    2.95,
+    5.62
+   ],
+   "color": "#EAF2FF",
+   "range": 3.4,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -1.65,
+    2.95,
+    3.62
+   ],
+   "color": "#EAF2FF",
+   "range": 3.4,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    0.15,
+    2.95,
+    1.62
+   ],
+   "color": "#EAF2FF",
+   "range": 3.4,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    -1.65,
+    2.95,
+    6.62
+   ],
+   "color": "#EAF2FF",
+   "range": 3.4,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    1.05,
+    2.95,
+    4.62
+   ],
+   "color": "#EAF2FF",
+   "range": 3.4,
+   "kind": "indoor"
+  },
+  {
+   "pos": [
+    0.72,
+    1.6,
+    7.0
+   ],
+   "color": "#8FF0C0",
+   "range": 2.6,
+   "kind": "neon"
+  },
+  {
+   "pos": [
+    1.62,
+    1.2,
+    7.0
+   ],
+   "color": "#9CC8FF",
+   "range": 2.2,
+   "kind": "neon"
+  }
+ ],
+ "sounds": [
+  {
+   "kind": "indoor",
+   "pos": [
+    -2.1,
+    1.5,
+    4.1
+   ],
+   "radius": 6
+  }
+ ],
+ "movers": [
+  {
+   "object": "A_Door",
+   "kind": "slide",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "amount": 1.14,
+   "seconds": 0.9,
+   "on": "near"
+  },
+  {
+   "object": "A_Scope",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 4.5,
+   "on": "loop"
+  },
+  {
+   "object": "A_LedDrum1",
+   "kind": "turn",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "amount": 360,
+   "seconds": 7,
+   "on": "loop"
+  },
+  {
+   "object": "A_LedDrum3",
+   "kind": "turn",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "amount": -360,
+   "seconds": 9,
+   "on": "loop"
+  },
+  {
+   "object": "A_LedDrum2",
+   "kind": "turn",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "amount": -360,
+   "seconds": 5,
+   "on": "loop"
+  },
+  {
+   "object": "A_Fish",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": -360,
+   "seconds": 9,
+   "on": "loop"
+  },
+  {
+   "object": "A_RackFan",
+   "kind": "turn",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "amount": 360,
+   "seconds": 0.7,
+   "on": "loop"
+  },
+  {
+   "object": "A_FanBlade",
+   "kind": "turn",
+   "axis": [
+    0.8829,
+    0,
+    0.4695
+   ],
+   "amount": 360,
+   "seconds": 0.55,
+   "on": "loop"
+  },
+  {
+   "object": "A_Steam_Noodle",
+   "kind": "turn",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "amount": 360,
+   "seconds": 6.8,
+   "on": "loop"
+  },
+  {
+   "object": "A_ClockHour",
+   "kind": "turn",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "amount": 360,
+   "seconds": 43200,
+   "on": "loop"
+  },
+  {
+   "object": "A_ClockMin",
+   "kind": "turn",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "amount": 360,
+   "seconds": 3600,
+   "on": "loop"
+  }
+ ],
+ "areas": [
+  {
+   "name": "旧电脑",
+   "center": [
+    -5.6,
+    4.0
+   ],
+   "size": [
+    2.0,
+    6.4
+   ]
+  },
+  {
+   "name": "懒人沙发角",
+   "center": [
+    -2.1,
+    4.35
+   ],
+   "size": [
+    3.2,
+    3.2
+   ]
+  },
+  {
+   "name": "机柜",
+   "center": [
+    1.2,
+    7.2
+   ],
+   "size": [
+    2.4,
+    1.8
+   ]
+  },
+  {
+   "name": "白板前",
+   "center": [
+    1.4,
+    4.1
+   ],
+   "size": [
+    2.0,
+    3.2
+   ]
+  }
+ ]
+}

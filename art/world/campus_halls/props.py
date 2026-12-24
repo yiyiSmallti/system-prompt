@@ -26,7 +26,7 @@ def bench(L=2.4, H=.44, seat='tr:oak', leg='slate', W=.32):
     for y in (-L / 2 + .34, L / 2 - .34): o += [beam((x * W * .38, y, 0), (x * W * .38, y, H - .042), .03, .03, leg, (0, 1, 0)) for x in (-1, 1)] + [beam((-W * .38, y, .12), (W * .38, y, .12), .024, .024, leg)]
     return cat(o)
 def tray(m='claude', w=.42, d=.31): r = lambda k, z: ring3(rrect(w - k, d - k, .045, 1), z); return loft([r(.05, 0), r(0, .021), r(.05, .008)], m, False, True)
-def bowl(r=.065, h=.06, m='white', fill='rice', heap=.35, n=9, lvl=.86):
+def bowl(r=.065, h=.06, m='white', fill='rice', heap=.35, n=8, lvl=.86):
     o = lathe([(r * .5, 0), (r * .84, h * .5), (r, h), (r * .9, h * (lvl - .03))], n, m, 60)
     if fill: o = o + (lathe([(r * .92, h * lvl), (r * .62, h * (lvl + heap * .72)), (0, h * (lvl + heap))], n, fill, 60) if heap > .1 else lathe([(r * .92, h * lvl), (0, h * (lvl + heap))], n, fill))
     else: o = o + lathe([(r * .9, h * .83), (r * .5, h * .22), (0, h * .2)], n, m)
@@ -36,18 +36,21 @@ def pile(k, r=.1, dz=.014, m='white', n=9, deep=.017):
     p = [(r * .6, 0)]
     for i in range(k): p += [(r, i * dz + deep), (r * .95, i * dz + deep + dz * .3)] if i < k - 1 else [(r, i * dz + deep)]
     z = (k - 1) * dz; return lathe(p + [(r * .62, z + deep * .45), (0, z + deep * .42)], n, m, 20)
-def dish(r=.1, m='white', n=11): return lathe([(r * .55, 0), (r, .018), (r * .62, .008), (0, .008)], n, m)
+def dish(r=.1, m='white', n=10): return lathe([(r * .55, 0), (r, .018), (r * .62, .008), (0, .008)], n, m)
 def cup(r=.032, h=.08, m='ice', n=8, fill=None): return lathe([(r * .82, 0), (r, h), (r * .84, h * (.8 if fill else .3))] + ([] if fill else [(0, h * .3)]), n, m) + (lathe([(r * .86, h * .81), (0, h * .82)], n, fill) if fill else cat([]))
 def sticks(L=.22, m='umber', gap=.014): return beam((-L/2, -gap/2, .005), (L/2, -gap * .3, .005), .006, .006, m) + beam((-L/2, gap/2, .005), (L/2, gap * .5, .005), .006, .006, m)
-def scatter(n, rx, ry, z, w, ms, k=.8, dome=.0):
-    """撒一片小块。dome 是中间堆高的高度。"""
+def scatter(n, rx, ry, z, w, ms, k=.8, dome=.0, prof=None):
+    """撒一片小块，每块歪一点、陷进去一点。dome 是中间堆高的高度；prof 给出底下那堆东西的剖面 [(半径, 高)]，小块就贴着它走。"""
     o = []
-    for i in range(n): a, q = rnd(0, math.tau), math.sqrt(rnd(0, 1)); x, y = math.cos(a) * q * rx, math.sin(a) * q * ry; o.append(lump(w * rnd(.8, 1.25), ms[i % len(ms)], k).at(x, y, z + dome * (1 - q * q) - .0009 * (i % 7), rnd(0, 90)))
+    for i in range(n):
+        a, q = rnd(0, math.tau), math.sqrt(rnd(0, 1)); x, y = math.cos(a) * q * rx, math.sin(a) * q * ry; s = w * rnd(.8, 1.25); h = z + dome * (1 - q * q)
+        if prof: rr, zz = np.array(sorted(prof)).T; h = float(np.interp(q * rx, rr, zz)) - s * .08
+        o.append(lump(s, ms[i % len(ms)], k).at(x, y, h - s * .1, rnd(0, 90), 10 * math.sin(i * 2.4 + 1), 10 * math.cos(i * 1.7)))
     return cat(o)
 def meal(kind='set', m=None):
     """一盘饭：set 定食，curry 咖喱，noodle 面，rice 只有米饭，done 吃完了。"""
     o = [tray(m or pick(['claude', 'azure', 'leafd', 'honey']))]; z = .009
-    if kind == 'set': o += [bowl().at(-.12, -.05, z), dish(.095).at(.07, .03, z), scatter(6, .055, .05, z + .012, .035, pick([['egg', 'tomato', 'yellow'], ['soy', 'bean', 'leafl'], ['tofu', 'chili', 'milk']]), .7, .012), bowl(.052, .045, 'claude', 'broth', .02).at(.14, -.09, z), sticks().at(0, -.13, z)]
+    if kind == 'set': o += [bowl().at(-.12, -.05, z), dish(.095).at(.07, .03, z), scatter(6, .052, .048, z + .0095, .036, pick([['egg', 'tomato', 'yellow'], ['soy', 'bean', 'leafl'], ['tofu', 'chili', 'milk']]), .7, .007), bowl(.052, .045, 'claude', 'broth', .02).at(.14, -.09, z), sticks().at(0, -.13, z)]
     if kind == 'curry': o += [dish(.13).at(0, .01, z), puff(.12, .15, .07, 'rice', 2, 2.2, .3).at(-.055, .01, z + .01), puff(.13, .16, .03, 'curry', 2, 2.4, .3).at(.05, .01, z + .012), scatter(4, .04, .05, z + .034, .026, ['orange', 'custard']).at(.05, .01), cup(.03, .075, 'ice').at(.16, .1, z)]
     if kind == 'noodle': o += [bowl(.1, .08, 'red', 'broth', .02, 13).at(0, .01, z), scatter(4, .05, .05, z + .068, .03, ['lemon', 'veg', 'white', 'lemon'], .5).at(0, .01), sticks(.23).at(.02, .02, z + .078, 24)]
     if kind == 'rice': o += [bowl(.09, .075, 'white', 'rice', .7, 13).at(0, 0, z), sticks().at(0, -.12, z)]
@@ -58,8 +61,8 @@ def condiments(k=0):
     """桌上的调料：酱油、辣酱、筷子筒、纸巾。k 换一种摆法。"""
     c = ('sky', 'sakura', 'mint')[k % 3]; s = 1 if k % 2 else -1; return cat([box(.21, .14, .014, 'tr:walnut', 0), bottle().at(s * .068, .032, .014), bottle(.145, .025, 'chili', 'white').at(s * .01, .036, .014), lathe([(.03, 0), (.034, .1), (.026, .06), (0, .06)], 6, 'honey').at(-s * .06, .03, .014)] + [beam((-s * .06, .03, .05), (-s * .06 + .016 * math.cos(a), .03 + .016 * math.sin(a), .2), .006, .006, 'umber') for a in (.3, 2.4, 4.4)] + [tissue(c).at(0, -.036, .014)])
 def tissue(m='sky'): return box(.13, .07, .05, m, 0) + surf(np.array([[(-.03 + .06 * u, .007 * math.sin(u * 7) * v, .05 + .035 * v) for v in (0, 1)] for u in (0, .33, .66, 1)]), 'white', two=True)
-def pendant(L=2.3, m='navy', r=.2): return cat([lathe([(r, 0), (r * .94, .045), (r * .5, .14), (.035, .175), (.03, .215), (0, .215)], 10, m, 60), lathe([(0, .17), (r * .5, .13), (r, 0)], 10, 'cream', 60), lathe([(.024, .09), (.024, .175)], 5, 'brass'), ball(.055, 'lamp:bulb', 6, 4).at(0, 0, .05).tag(rnd()), beam((0, 0, .2), (0, 0, .2 + L), .014, .014, 'ink')])
-def stool(r=.17, h=.44, m='sky', leg='slate'): return cat([lathe([(r * .94, 0), (r, .014), (r, .036), (r * .88, .055), (0, .055)], 12, m).at(z=h - .055)] + [beam((r * .45 * c, r * .45 * q, h - .05), (r * .92 * c, r * .92 * q, 0), .024, .024, leg) for c, q in ((.7, .7), (-.7, .7), (-.7, -.7), (.7, -.7))] + [beam((r * .72 * math.cos(a), r * .72 * math.sin(a), h * .4), (r * .72 * math.cos(a + math.pi / 2), r * .72 * math.sin(a + math.pi / 2), h * .4), .016, .016, leg) for a, h in zip(np.arange(4) * math.pi / 2 + math.pi / 4, (h, h * 1.16, h, h * 1.16))])
+def pendant(L=2.3, m='navy', r=.2): return cat([lathe([(r, 0), (r * .94, .045), (r * .5, .14), (.035, .175), (.03, .215), (0, .215)], 10, m, 60), lathe([(0, .17), (r * .5, .13), (r, 0)], 10, 'cream', 60), ball(.055, 'lamp:bulb', 6, 3, 1.5).at(0, 0, .09).tag(rnd()), beam((0, 0, .2), (0, 0, .2 + L), .014, .014, 'ink')])
+def stool(r=.17, h=.44, m='sky', leg='slate'): return cat([lathe([(r * .94, 0), (r, .014), (r, .036), (r * .88, .055), (0, .055)], 10, m).at(z=h - .055)] + [beam((r * .45 * c, r * .45 * q, h - .05), (r * .92 * c, r * .92 * q, 0), .024, .024, leg) for c, q in ((.7, .7), (-.7, .7), (-.7, -.7), (.7, -.7))] + [beam((r * .72 * math.cos(a), r * .72 * math.sin(a), h * .4), (r * .72 * math.cos(a + math.pi / 2), r * .72 * math.sin(a + math.pi / 2), h * .4), .016, .016, leg) for a, h in zip(np.arange(4) * math.pi / 2 + math.pi / 4, (h, h * 1.16, h, h * 1.16))])
 def bag(m='navy', w=.4): return cat([puff(w, .15, .3, m, 3, 4.5, .1), box(w * .8, .012, .13, m, .005, True).at(0, -.074, .06), tube([(-.08, 0, .28), (-.07, 0, .36), (.07, 0, .36), (.08, 0, .28)], .011, 5, 'umber'), box(.03, .014, .02, 'gold', .003, True).at(0, -.082, .15)])
 def book(w=.15, d=.21, h=.022, m='azure'): return box(w, d, h, m, .002, fm={'f': 'paper', 'r': 'paper', 'k': 'paper'}, hl=False)
 def paper(m='white', w=.21, d=.29): return flat(w, d, m, .8).at(z=.0025)
@@ -103,7 +106,7 @@ def slide_door(w=1.24, h=2.08, m='tr:honey', panel='tr:whitew', glassz=(1.1, 1.8
     t = .04; st = .1; z0, z1 = glassz; o = [box(st, t, h, m, .006, True).at(s * (w - st) / 2) for s in (-1, 1)] + [box(w - 2 * st, t, zz, m, .006, True).at(0, 0, z) for z, zz in ((0, .16), (z0 - .1, .1), (z1, h - z1))]
     for y, rz in ((-t * .22, 0), (t * .22, 180)): o.append(quad(w - 2 * st, z0 - .26, panel).at(0, y, .16, rz)); o.append(quad(w - 2 * st, z1 - z0, 'glass:pane').at(0, y, z0, rz))
     for y in (-t / 2 - .004, t / 2 + .004): o += [box(.045, .008, .16, 'gun', .003, True).at(handle * (w - st) / 2, y, 1.0)]
-    if sign: o.append(card(sign, .34).at(0, -t * .24, z1 - .22))
+    if sign: o.append(card(sign, .34).at(0, -t * .24, z1 - .22) + quad(.34, .34 * aspect(sign), 'paper').at(0, -t * .24, z1 - .22, 180))
     return cat(o)
 
 # ---------- 墙上的零碎 ----------
@@ -117,8 +120,8 @@ def socket(): return box(.075, .012, .115, 'white', .004, True, fm={'k': None}).
 def switch(n=2): return box(.05 * n + .02, .012, .11, 'white', .004, True, fm={'k': None}).at(0, -.006, 0) + cat([box(.036, .01, .06, 'cream', .003, True).at((i - (n - 1) / 2) * .046, -.014, .025) for i in range(n)])
 def exit_sign(w=.42): return box(w + .04, .05, w * .34 + .03, 'white', .006, True, fm={'k': None}).at(0, -.025, 0) + quad(w, w * .34, 'sg:exit').at(0, -.052, .015).tag(rnd())
 def speaker_box(w=.24, h=.34, d=.2, m='white', g='dark'): return box(w, d, h, m, .012, True).at(0, -d/2, 0) + quad(w * .84, h * .86, g).at(0, -d - .002, h * .07) + up(lathe([(.0, 0), (w * .14, .004), (w * .3, .016), (w * .34, .012)][::-1], 12, 'slate')).at(0, -d - .004, h * .34) 
-def tube_light(L=1.2, w=.16): return box(L, w, .05, 'ceil:white', .012, True).at(z=-.05) + cat([box(L - .06, .035, .03, 'lamp:bulbw', .008, True).at(0, y, -.08) for y in (-.04, .04)]).tag(rnd())
-def panel_light(w=1.2, d=.3): return cat([beam((-w/2, y, -.012), (w/2, y, -.012), .03, .024, 'ceil:silver') for y in (-d/2, d/2)] + [beam((x, -d/2, -.012), (x, d/2, -.012), .03, .024, 'ceil:silver') for x in (-w/2, w/2)] + [flat(w - .03, d - .03, 'lamp:bulbw').at(z=-.008, rx=180).tag(rnd())])
+def tube_light(L=1.2, w=.16): return box(L, w, .05, 'wall:white', .012, True).at(z=-.05) + cat([box(L - .06, .035, .03, 'lamp:bulbw', .008, True).at(0, y, -.08) for y in (-.04, .04)]).tag(rnd())
+def panel_light(w=1.2, d=.3): return cat([beam((-w/2, y, -.012), (w/2, y, -.012), .03, .024, 'wall:silver') for y in (-d/2, d/2)] + [beam((x, -d/2, -.012), (x, d/2, -.012), .03, .024, 'wall:silver') for x in (-w/2, w/2)] + [flat(w - .03, d - .03, 'lamp:bulbw').at(z=-.008, rx=180).tag(rnd())])
 
 # ---------- 植物 ----------
 def pot(r=.16, h=.28, m='brick', n=11): return lathe([(r * .72, 0), (r * .96, h * .9), (r * 1.04, h * .9), (r * 1.04, h), (r * .92, h), (r * .88, h * .84), (0, h * .86)], n, m) + lathe([(r * .885, h * .862), (0, h * .875)], n, 'umber')
@@ -140,11 +143,14 @@ def tree_indoor(h=3., seed=0, crown=1., n=150, pm='white'):
         for s in (-1, 1): e = c + sd * w * s + nr * .025; t3 = np.array([a, b, e]); nn = nr * .8 + v * .6; nn /= np.linalg.norm(nn); P3 += [t3, t3[::-1]]; NN += [np.repeat([nn], 3, 0), np.repeat([-nn], 3, 0)]; q = uvof(m, [0, 0, 0], [0, 0, 0], 1, 1, [.9, .45, .75] if s > 0 else [.7, .3, .5]); UV += [q, q[::-1]]; MM += [src.mat] * 2
     lv = S(np.array(P3), np.array(NN), np.array(UV), np.array(MM)); c = np.cross(lv.p[:, 1] - lv.p[:, 0], lv.p[:, 2] - lv.p[:, 0]); w = (c * lv.n[:, 0]).sum(1) < 0; lv.p[w] = lv.p[w][:, ::-1]; lv.uv[w] = lv.uv[w][:, ::-1]; return cat(o + [lv.sway(h * .45, h, .4)])
 def vine(L=.7, n=9, m=('leaf', 'leafl')): p = [(.03 * math.sin(i * 1.7), -.03 - .02 * math.cos(i), -L * i / 6) for i in range(7)]; return tube(p, .005, 4, 'leafd') + cat([skylit(quad(.1, .1, 'cut:ivy').two().at(ry=rnd(125, 235)).at(*[np.interp((i + .5) / n, np.linspace(0, 1, 7), np.array(p)[:, j]) for j in range(3)], rnd(-50, 50), rnd(8, 40))) for i in range(n)]).sway(-L, 0, 0)
-def bouquet(r=.3, n=34, ms=('bloom1', 'bloom2', 'bloom3'), h=.27, s=.17):
-    """一大捧花：每朵是一张朝外的花片，底下是一团叶子。原点在花球底部。"""
-    o = [puff(r * 1.94, r * 1.82, h * 2.02, 'leafd', 3, 2.2, .35)]
-    for i in range(n): a, e = i * 137.5, -8 + 98 * (i / n) ** .9; q, w = math.radians(a), math.radians(e); o.append(quad(s, s, 'cut:' + ms[(i * 2 + i // 5) % len(ms)]).at(0, 0, -s / 2).at(ry=rnd(0, 72)).at(r * .96 * math.cos(w) * math.cos(q), r * .9 * math.cos(w) * math.sin(q), h * .6 + h * 1.02 * math.sin(w), a + 90, -e + rnd(-9, 9)))
-    return cat(o)
+def bouquet(r=.3, n=34, ms=('bloom1', 'bloom2', 'bloom3'), h=.27, s=.17, lm='leafd', nl=8, ky=1., pn=3):
+    """一大捧花：先做一团叶子，再往它的表面一朵朵贴花片，边上垂几片长叶。原点在花球底部。"""
+    from mathutils.bvhtree import BVHTree
+    b = puff(r * 1.86, r * 1.74 * ky, h * 1.95, lm, pn, 2.2, .35); T = BVHTree.FromPolygons(b.p.reshape(-1, 3).tolist(), np.arange(len(b) * 3).reshape(-1, 3).tolist(), all_triangles=True); lo, hi = b.box(); c = (lo + hi) / 2; c[2] = lo[2] + (hi[2] - lo[2]) * .4; o = [b]; on = {}
+    for i in range(n):
+        a, e = math.radians(i * 137.5), math.radians(-16 + 102 * (i / n) ** .9); d = np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a) * ky, math.sin(e)]); d /= np.linalg.norm(d); hit, nn, fi, _ = T.ray_cast(tuple(c + d * 2), tuple(-d)); kk = tuple(np.round(nn, 2)); on[kk] = on.get(kk, 0) + 1; nn = np.array(nn); nn = nn if nn @ d > 0 else -nn; q = np.array(hit) + nn * (.0006 + .0016 * on[kk])
+        o.append(quad(s, s, 'cut:' + ms[(i * 2 + i // 5) % len(ms)]).at(0, 0, -s / 2).at(ry=rnd(0, 72)).at(*q, math.degrees(math.atan2(nn[1], nn[0])) + 90, -math.degrees(math.asin(np.clip(nn[2], -1, 1)))))
+    return cat(o + [leaf(r * .75, r * .26, .75, ('leaf', 'leafl')[i % 2], 3, 28).at(r * .62 * math.cos(i * .785), r * .6 * ky * math.sin(i * .785), h * .32, i * 45) for i in range(nl)])
 def petals(pts, m='sakura'): return cat([leaf(.045, .035, .1, m, 2, 12, .1, False).at(x, y, .004, rnd(0, 360)) for x, y in pts])
 
 # ---------- 布艺 ----------
@@ -160,7 +166,7 @@ def skylit(s, k=.4):
     n = np.cross(s.p[:, 1] - s.p[:, 0], s.p[:, 2] - s.p[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); n = n * k + [0, 0, 1.]; s.n = np.repeat((n / np.linalg.norm(n, axis=1, keepdims=True))[:, None], 3, 1); return s
 def coil(m='ink', r=.1, w=2, th=.0065):
     """一卷线，挂在 z=0 的钩子上，贴墙那面在 y=0。"""
-    return cat([tube([((r + .008 * i) * .82 * math.cos(a) + .006 * i, -.012 - .0137 * i, -r * 1.05 + (r + .008 * i) * 1.05 * math.sin(a)) for a in np.arange(13) * math.tau / 13], th, 5, m, True) for i in range(w)] + [tube([(0, 0, .004), (0, -.05, .002), (0, -.055, .02)], .006, 5, 'chrome')])
+    return cat([tube([((r + .0045 * i) * .82 * math.cos(a) + .004 * i, -.012 - .0137 * i, -r * 1.05 + (r + .0045 * i) * 1.05 * math.sin(a)) for a in np.arange(13) * math.tau / 13], th, 5, m, True) for i in range(w)] + [tube([(0, 0, .004), (0, -.05, .002), (0, -.055, .02)], .006, 5, 'chrome')])
 def kettle(m='chrome'): return cat([lathe([(.075, 0), (.082, .03), (.066, .15), (.03, .17), (0, .172)], 12, m, vm='n' if m == 'chrome' else 'h'), tube([(-.07, 0, .14), (-.115, 0, .13), (-.115, 0, .05), (-.078, 0, .035)], .01, 5, 'ink'), tube([(.062, 0, .1), (.105, 0, .15)], [.014, .008], 6, m), ball(.012, 'ink', 6, 4).at(0, 0, .178)])
 def tin_can(): return lathe([(.036, 0), (.036, .1), (.033, .1), (.033, .01), (0, .01)], 11, 'silver') + cat([tube([(.012 * math.cos(a), .012 * math.sin(a), .012), (.03 * math.cos(a), .03 * math.sin(a), rnd(.15, .19))], .0045, 5, m, caps=True) for a, m in ((.3, 'red'), (1.8, 'azure'), (3.4, 'amber'), (4.9, 'green'))])
 def crumple(r=.035, m='white'): return lump(r, m, .85, 1.7)
@@ -178,10 +184,10 @@ def bean_grid(r=.47, nu=21):
     P[-1] = P[0]; return P
 def beanbag(m='sky', r=.47):
     P = bean_grid(r); return surf(P, m, t=np.array([.1, .25, .45, .7, .85, .8, .82, .9, .97, 1.])[None]) + box(.05, .014, .03, 'white', .002, True).at(0, r * .985, r * .4)
-def bean_blanket(r=.47, m='cloth:sakura', i0=14, i1=22, j1=8):
+def bean_blanket(r=.47, m='cloth:rose', m2='cloth:white', i0=14, i1=22, j1=8):
     """搭在懒人沙发上的毯子：贴着沙发的曲面往外让一点，下摆拖在地上。i0–i1 是绕一圈的起止格。"""
     P = bean_grid(r); I = np.arange(i0, i1) % 20; G = P[I, :j1]; du, dv = (P[(I + 1) % 20] - P[(I - 1) % 20])[:, :j1], np.gradient(P, axis=1)[I, :j1]; N = np.cross(du, dv); N /= np.linalg.norm(N, axis=-1, keepdims=True); n = len(I); k = np.arange(n)[:, None]; G = G + N * (.014 + .006 * np.sin(k * 2.1 + np.arange(j1)[None] * 1.7))[..., None]; D = N[:, 0] * [1, 1, 0]; D /= np.linalg.norm(D, axis=1, keepdims=True); G[:, 0, 2] = .035
-    sk = G[:, 0] + D * (.05 + .02 * np.sin(k * 1.9)); sk[:, 2] = .012; s2 = sk + D * .1; s2[:, 2] = .009; G = np.concatenate([s2[:, None], sk[:, None], G], 1); return surf(G, m, t=np.array([.92, .4] * 9)[:G.shape[1]][None], two=True)
+    sk = G[:, 0] + D * (.05 + .02 * np.sin(k * 1.9)); sk[:, 2] = .012; s2 = sk + D * .1; s2[:, 2] = .009; G = np.concatenate([s2[:, None], sk[:, None], G], 1); t = np.array([.92, .5] * 9)[:G.shape[1]][None]; o = surf(G, m, t=t); q = surf(G, m2, t=t); c = np.arange(len(o)) // (2 * (G.shape[1] - 1)) % 2 == 1; o.uv = np.where(c[:, None, None], q.uv, o.uv); return o.two()
 def office_chair(m='navy', arms=False, rz=0):
     o = [puff(.46, .46, .09, m, 3, 4.).at(0, 0, .43), puff(.42, .08, .5, m, 3, 4.).at(0, .23, .56, rx=-8), beam((0, .2, .47), (0, .27, .72), .06, .02, 'dark'), tube([(0, 0, .12), (0, 0, .44)], .025, 7, 'chrome')]
     for i in range(5): a = i * 72 + 18; c, s = math.cos(math.radians(a)), math.sin(math.radians(a)); o += [beam((0, 0, .11), (.27 * c, .27 * s, .07), .045, .03, 'dark'), up(cyl(.03, .03, 'ink', 8, .004, True)).at(.27 * c, .27 * s, .032, a)]
@@ -205,12 +211,12 @@ def books(L, h=.24, d=.17, src='pr:spines', part=None):
 def bulletin(w, h, m='tan', fr='honey'): return framed(m, w, h, fr, .035, .03)
 def extinguisher(): return cat([lathe([(.07, 0), (.075, .02), (.075, .36), (.05, .43), (.022, .45), (.022, .48), (0, .48)], 12, 'glossred', vm='h'), box(.05, .11, .02, 'ink', .004, True).at(0, -.03, .49), tube(curve([(.0, .015, .5), (.085, .02, .42), (.082, 0, .2)], 4), .01, 5, 'ink'), quad(.075, .1, 'white').at(0, -.0765, .18)])
 def bucket(r=.2, h=.36, m='azure', band='white', fill=None): return lathe([(r * .8, 0), (r, h), (r * 1.06, h), (r * 1.06, h * .95), (r * 1.0, h * .95)], 16, m) + lathe([(r * 1.0, h), (r * .92, h * .95), (r * .84, h * .3), (0, h * .28)] if not fill else [(r * 1.0, h), (r * .95, h * .82), (0, h * .84)], 16, fill or m) + tube([(r * 1.02 * math.cos(a), r * 1.02 * math.sin(a), h * .9 + .16 * math.sin(a) * 0) for a in np.linspace(0, math.pi, 7)], .008, 4, 'silver')
-def helix(r0=.05, r1=.13, h=.5, turns=.5, w=.12, ph=0., z0=0., k=7):
-    """一缕热气：往上变宽再收尖的弯带，中间叠一条窄的，边上就显得淡。绕竖轴慢慢转，像在翻卷。"""
-    t = np.linspace(0, 1, k); a = ph + t * turns * math.tau; r = r0 + (r1 - r0) * t ** .8; ww = w * np.sin(np.clip(t * .9 + .06, 0, 1) * math.pi) ** .7; o = []
-    for kw, dr, ss in ((1., 0., (-1, 0, 1)), (.5, .012, (-1, 1))): o.append(surf(np.stack([np.stack([(r + dr) * np.cos(a + s * kw * ww / np.maximum(r, .06) * .5), (r + dr) * np.sin(a + s * kw * ww / np.maximum(r, .06) * .5), z0 + t * h + s * kw * ww * .22], 1) for s in ss], 0), 'haze:white', t=.9, two=True))
+def wisp(h, w, amp, ph, k=9):
+    """一缕热气：两头收尖、左右轻轻摆的窄带，中间叠一条更窄的，边缘就显得淡。"""
+    o = []
+    for kw, off, a, b in ((1., 0., 0., 1.), (.45, .004, .1, .86)): t = np.linspace(a, b, k); u = (t - a) / (b - a); cx = amp * np.sin(ph + t * 5.) * (.25 + .75 * t); cy = amp * .5 * np.cos(ph + t * 3.2) * t + off; ww = w * kw * np.sin(np.clip(u, 0, 1) * math.pi) ** .75 * (1 - .25 * u) / 2; o.append(surf(np.stack([np.stack([cx + q * ww, cy, t * h], 1) for q in (-1, 1)], 0), 'haze:white', t=.9, two=True))
     return cat(o)
-def steam(k=1.): return cat([helix(.05 * k, .14 * k, H * k, .55, .13 * k, i * math.tau / 3 + .4 * i, z * k) for i, (H, z) in enumerate(((.56, 0), (.44, .03), (.36, .1)))])
+def steam(k=1.): return cat([wisp(H * k, .1 * k, .05 * k, p).at(.075 * k * math.cos(a), .075 * k * math.sin(a), z * k, math.degrees(a) + 60) for H, z, p, a in ((.6, 0, .3, .4), (.45, .015, 2.2, 2.5), (.33, .04, 4.1, 4.6))])
 
 # ---------- 两间部室共用 ----------
 def fairy(a, b, drop, n, r=.024):
@@ -257,7 +263,8 @@ def club_door(R, sign, m='tr:honey', panel='tr:whitew'):
     """部室的推拉门：门套、往走廊一侧滑开的门扇、门牌，和门外的一小段走廊。"""
     from kit import rect
     R.add(door_frame(1.2, 2.1, m)); R.mover('Door', slide_door(1.26, 2.1, m, panel, handle=-1, sign=sign), (0, -.178, .014), 'slide', (1, 0, 0), 1.14, .9, 'near'); R.col(-.64, -.2, 0, .64, -.1, 2.1, to='C_A_Door')
-    R.floor([(rect(-1.9, -1.62, 1.9, -.12), 'tile')], feet=[], grid=1.5); y = -1.64; R.add(cat([K.quad4([(b, y, z0), (a, y, z0), (a, y, z1), (b, y, z1)], q) for a, b, z0, z1, q in ((-1.9, 1.9, 0, .95, 'cream'), (-1.9, -1.0, .95, 2.6, 'cream'), (1.0, 1.9, .95, 2.6, 'cream'), (-1.9, 1.9, 2.6, 3.0, 'cream'))] + [win(2.0, 1.65, 2, (.6,), 'white', .05, .06, .06).at(0, y, .95, 180)])); K.backdrop(R, 0, -7, -3.9, 26, 13, 180)
+    X, y = 5., -1.64; R.floor([(rect(-X, y, X, -.12), 'tile')], feet=[], grid=1.5)
+    R.add(cat([K.quad4([(b, y, z0), (a, y, z0), (a, y, z1), (b, y, z1)], 'wall:cream') for a, b, z0, z1 in ((-X, X, 0, .95), (-X, -1.0, .95, 2.6), (1.0, X, .95, 2.6), (-X, X, 2.6, 3.0))] + [K.quad4([(s * X, y, 0), (s * X, -.12, 0), (s * X, -.12, 3.0), (s * X, y, 3.0)][::-s], 'wall:cream') for s in (-1, 1)] + [K.quad4([(-X, -.12, 3.), (X, -.12, 3.), (X, y, 3.), (-X, y, 3.)], 'wall:white', t=.8)]).tag(10)); R.add(win(2.0, 1.65, 2, (.6,), 'white', .05, .06, .06).at(0, y, .95, 180)); K.vista(R, 'S', -14, 14, 8., -3.9, 14., off=1.8)
 def note(m, w=.076, curl=.012):
     """便签：上边贴着，下边翘起来一点。"""
     z = np.array([w, w * .45, 0]); y = np.array([-.0015, -.003, -curl]); P3 = np.array([[(x, y[j], z[j]) for j in range(3)] for x in (-w / 2, w / 2)])[:, ::-1]; return _face(surf(P3, m), (0, -1, 0))

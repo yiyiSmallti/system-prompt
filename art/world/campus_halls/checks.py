@@ -17,23 +17,26 @@ def _clip(sub, tri):
 def _area(p): return 0. if len(p) < 3 else .5 * abs(np.dot(p[:, 0], np.roll(p[:, 1], -1)) - np.dot(p[:, 1], np.roll(p[:, 0], -1)))
 
 def coplanar(P, tol=.0008, amin=4e-5, skip=None):
-    """P (n,3,3)。返回 [(i, j, 重叠面积)]：同朝向、平面间距小于 tol 的重叠三角面。"""
+    """P (n,3,3)。返回 [(i, j, 重叠面积)]：同朝向、在重叠处相距小于 tol 的两个三角面。"""
     P = np.asarray(P, float); c = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); L = np.linalg.norm(c, axis=1); ok = L > 1e-9
     if skip is not None: ok &= ~skip
-    ids = np.flatnonzero(ok); n = c[ids] / L[ids, None]; d = np.einsum('ij,ij->i', n, P[ids, 0]); key = np.round(n * 40).astype(int); out = []; groups = {}
-    for a, (k, dd) in enumerate(zip(map(tuple, key), np.floor(d / .004).astype(int))): groups.setdefault((k, dd), []).append(a); groups.setdefault((k, dd + 1), []).append(a)
+    ids = np.flatnonzero(ok); n = c[ids] / L[ids, None]; C = P[ids].mean(1); key = np.round(n * 40).astype(int); nq = key / np.maximum(np.linalg.norm(key, axis=1, keepdims=True), 1e-9); d = (nq * C).sum(1); out = []; groups = {}; H = .06
+    for a, (k, dd) in enumerate(zip(map(tuple, key), np.floor(d / H).astype(int))): groups.setdefault((k, dd), []).append(a); groups.setdefault((k, dd + 1), []).append(a)
     seen = set()
-    for (k, dd), g in groups.items():
+    for g in groups.values():
         if len(g) < 2: continue
-        g = np.array(g); nn = n[g[0]]; ax = np.argsort(np.abs(nn))[:2]; ax.sort(); Q = P[ids[g]][:, :, ax]; lo, hi = Q.min(1), Q.max(1); o = np.argsort(lo[:, 0], kind='stable'); lo, hi, Q, g = lo[o], hi[o], Q[o], g[o]; dg, ng = d[g], n[g]; end = np.searchsorted(lo[:, 0], hi[:, 0] - 1e-4)
+        g = np.array(g); ax = np.argsort(np.abs(n[g[0]]), kind='stable'); w = ax[2]; ax = np.sort(ax[:2]); Q = P[ids[g]][:, :, ax]; lo, hi = Q.min(1), Q.max(1); o = np.argsort(lo[:, 0], kind='stable'); lo, hi, Q, g = lo[o], hi[o], Q[o], g[o]; ng = n[g]; cg = C[g]; end = np.searchsorted(lo[:, 0], hi[:, 0] - 1e-4)
         for i in range(len(g)):
             j = np.arange(i + 1, end[i])
             if not len(j): continue
-            m = (lo[j, 1] < hi[i, 1] - 1e-4) & (hi[j, 1] > lo[i, 1] + 1e-4) & (np.abs(dg[j] - dg[i]) < tol) & ((ng[j] @ ng[i]) > .9999)
-            for q in j[m]:
+            j = j[(lo[j, 1] < hi[i, 1] - 1e-4) & (hi[j, 1] > lo[i, 1] + 1e-4)]
+            if not len(j): continue
+            m = (np.maximum(lo[j], lo[i]) + np.minimum(hi[j], hi[i])) / 2  # 重叠处中点，量两个平面在那里差多远
+            zi = cg[i, w] - ((m - cg[i][ax]) * ng[i][ax]).sum(1) / ng[i, w]; zj = cg[j, w] - ((m - cg[j][:, ax]) * ng[j][:, ax]).sum(1) / ng[j, w]
+            for q in j[(np.abs(zi - zj) * abs(ng[i, w]) < tol) & ((ng[j] @ ng[i]) > .9999)]:
                 pr = (ids[g[i]], ids[g[q]]) if ids[g[i]] < ids[g[q]] else (ids[g[q]], ids[g[i]])
                 if pr in seen: continue
-                seen.add(pr); T = Q[i] if np.cross(np.r_[Q[i][1] - Q[i][0], 0], np.r_[Q[i][2] - Q[i][0], 0])[2] > 0 else Q[i][::-1]; A = _area(_clip([v for v in Q[q]], T)) / max(1e-6, np.abs(nn[np.argmax(np.abs(nn))]))
+                seen.add(pr); T = Q[i] if np.cross(np.r_[Q[i][1] - Q[i][0], 0], np.r_[Q[i][2] - Q[i][0], 0])[2] > 0 else Q[i][::-1]; A = _area(_clip([v for v in Q[q]], T)) / max(1e-6, abs(ng[i, w]))
                 if A > amin: out.append((int(pr[0]), int(pr[1]), float(A)))
     return out
 
@@ -75,3 +78,27 @@ def floating(P, eps=.006, detail=False):
     for r in sorted(set(root.tolist()) - {main}):
         ii = [i for i in range(k) if root[i] == r]; q = np.unique(np.concatenate([smp(i) for i in ii]), axis=0); d = [(T.find_nearest(v, 9.)[3] or 9., v) for v in q.tolist()]; g, v = min(d, key=lambda t: t[0]); out.append((np.concatenate([mem[i] for i in ii]), len(ii), g, v))
     return out
+
+def two_sided(P, tol=1e4):
+    """哪些面有一片同位置、朝向相反的伙伴（树叶、布、招贴的正反面）。两面的对角线切法可以不同。"""
+    n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); k = np.round(P * tol).astype(np.int64).reshape(-1, 3); q = np.repeat(np.round(n * 40).astype(np.int64), 3, 0)
+    f = lambda a: np.ascontiguousarray(a).view([('', np.int64)] * 6).ravel(); return np.isin(f(np.c_[k, q]), f(np.c_[k, -q])).reshape(-1, 3).all(1)
+
+def seethrough(P, pts, rays=700, far=200.):
+    """从 pts 朝四面八方看：返回 (漏空方向表, 先撞上反面的 {面号: 次数})。漏空 = 一路没有任何正面挡住，能看到模型外头。"""
+    from mathutils.bvhtree import BVHTree
+    T = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), np.arange(len(P) * 3).reshape(-1, 3).tolist(), all_triangles=True); n = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]); two = two_sided(P); N = [tuple(v) for v in n.tolist()]; two = two.tolist()
+    i = np.arange(rays) + .5; ph = np.pi * (1 + 5 ** .5) * i; z = 1 - 2 * i / rays; r = np.sqrt(1 - z * z); D = np.stack([r * np.cos(ph), r * np.sin(ph), z], 1).tolist(); leak, back = [], {}
+    for o in pts:
+        for d in D:
+            q = tuple(o); first = None
+            for _ in range(40):
+                h, _, f, _ = T.ray_cast(q, d, far)
+                if h is None: leak.append((tuple(o), tuple(d), first)); break
+                m = N[f]
+                if two[f] or m[0] * d[0] + m[1] * d[1] + m[2] * d[2] < 0:
+                    if first is not None: back[first] = back.get(first, 0) + 1
+                    break
+                if first is None: first = f
+                q = (h[0] + d[0] * 2e-4, h[1] + d[1] * 2e-4, h[2] + d[2] * 2e-4)
+    return leak, back

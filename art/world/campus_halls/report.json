@@ -1,0 +1,891 @@
+{
+ "key": "campus_halls",
+ "ok": true,
+ "shared": {
+  "ok": true,
+  "stats": {
+   "textures": {
+    "back.png": "2048×1024",
+    "cut.png": "1024×512",
+    "floor_ai.png": "1024×1024",
+    "floor_gym.png": "1024×1024",
+    "floor_music.png": "1024×1024",
+    "floor_oak.png": "1024×1024",
+    "floor_tile.png": "1024×1024",
+    "paint.png": "1024×1024",
+    "prt_ai.png": "2048×1024",
+    "prt_canteen.png": "2048×1024",
+    "prt_gym.png": "2048×1024",
+    "prt_music.png": "2048×1024",
+    "signs.png": "2048×1024",
+    "trim.png": "2048×2048"
+   },
+   "preview": [
+    "01_canteen_door.jpg",
+    "02_canteen_seat.jpg",
+    "03_gym_door.jpg",
+    "04_gym_onstage.jpg",
+    "05_club_music_door.jpg",
+    "06_club_music_tea.jpg",
+    "07_club_ai_door.jpg",
+    "08_club_ai_beanbag.jpg",
+    "09_canteen_door_night.jpg",
+    "10_club_ai_door_night.jpg",
+    "11_gym_door_white.jpg",
+    "12_top_all.jpg"
+   ]
+  },
+  "checks": [
+   {
+    "name": "贴图尺寸",
+    "ok": true,
+    "detail": "14 张，边长都是 2 的幂且不超过 2048"
+   },
+   {
+    "name": "贴图合计",
+    "ok": true,
+    "detail": "4.12 MB，上限 12 MB"
+   },
+   {
+    "name": "材质表",
+    "ok": true,
+    "detail": "21 种材质，贴图都存在，也没有多余的贴图"
+   },
+   {
+    "name": "文件清单",
+    "ok": true,
+    "detail": "27 个文件"
+   },
+   {
+    "name": "从零重跑产物一致",
+    "ok": true,
+    "detail": "27 个文件逐字节相同"
+   },
+   {
+    "name": "blend 大小",
+    "ok": true,
+    "detail": "5.76 MB，上限 20 MB"
+   }
+  ]
+ },
+ "rooms": {
+  "canteen": {
+   "ok": true,
+   "stats": {
+    "tris": 59614,
+    "objects": {
+     "A_ClockHour": 12,
+     "A_ClockHour_2": 12,
+     "A_ClockMin": 12,
+     "A_ClockMin_2": 50,
+     "A_Door_L": 88,
+     "A_Door_R": 88,
+     "A_Fan_1": 108,
+     "A_Fan_2": 108,
+     "A_Fan_3": 108,
+     "A_Steam_Bowl": 168,
+     "A_Steam_Pot": 168,
+     "A_Steam_Rice1": 168,
+     "A_Steam_Rice2": 168,
+     "A_Steam_Soup": 168,
+     "Ceiling": 3186,
+     "V_0_0": 54858,
+     "V_0_1": 144
+    },
+    "materials": [
+     "M_back",
+     "M_beam",
+     "M_ceilw",
+     "M_cloth",
+     "M_cut",
+     "M_floor_oak",
+     "M_floor_tile",
+     "M_glass",
+     "M_haze",
+     "M_lamp",
+     "M_paint",
+     "M_print_canteen",
+     "M_sign",
+     "M_trim",
+     "M_wall"
+    ],
+    "collider": 792,
+    "colliders": [
+     "C_A_Door_L",
+     "C_A_Door_R",
+     "C_static"
+    ],
+    "walkable_m2": 140.8,
+    "spots": {
+     "talk": 1,
+     "shop": 6,
+     "sit": 4,
+     "look": 9,
+     "photo": 1
+    }
+   },
+   "checks": [
+    {
+     "name": "根节点",
+     "ok": true,
+     "detail": "['canteen']，网格都直接挂在它下面"
+    },
+    {
+     "name": "对象名",
+     "ok": true,
+     "detail": "A_ClockHour、A_ClockHour_2、A_ClockMin、A_ClockMin_2、A_Door_L、A_Door_R、A_Fan_1、A_Fan_2、A_Fan_3、A_Steam_Bowl、A_Steam_Pot、A_Steam_Rice1、A_Steam_Rice2、A_Steam_Soup、Ceiling、V_0_0、V_0_1"
+    },
+    {
+     "name": "面数",
+     "ok": true,
+     "detail": "59614 个三角面，上限 60000，已三角化"
+    },
+    {
+     "name": "材质",
+     "ok": true,
+     "detail": "{'A_Door_L': 2, 'A_Door_R': 2, 'A_Fan_1': 2, 'A_Fan_2': 2, 'A_Fan_3': 2, 'Ceiling': 4, 'V_0_0': 12}"
+    },
+    {
+     "name": "坐标（重新导入）",
+     "ok": true,
+     "detail": "和建模源文件比，顶点最大偏差 0.0091 毫米"
+    },
+    {
+     "name": "坐标（按 Unity 规则直接解析）",
+     "ok": true,
+     "detail": "Unity (x,y,z) = Blender (x,z,y)，最大偏差 0.0057 毫米"
+    },
+    {
+     "name": "活动件原点",
+     "ok": true,
+     "detail": "14 个，偏差 0.0038 毫米"
+    },
+    {
+     "name": "UV",
+     "ok": true,
+     "detail": "每个网格一套；图集材质都在 0–1 内，条带和地面可以横向重复（最大 5.7）"
+    },
+    {
+     "name": "顶点色",
+     "ok": true,
+     "detail": "Col，R 0.62–1.00，G 最大 0.35，B 0.00–0.98，A 全为 1"
+    },
+    {
+     "name": "零面积面",
+     "ok": true,
+     "detail": "0"
+    },
+    {
+     "name": "法线",
+     "ok": true,
+     "detail": "长度正常；硬质件的法线都和正面同向（最小点积 0.35）"
+    },
+    {
+     "name": "贴图拉伸",
+     "ok": true,
+     "detail": "印刷品、招牌、地面、布景：横竖疏密比最大 1.28"
+    },
+    {
+     "name": "共面重叠",
+     "ok": true,
+     "detail": "0 对"
+    },
+    {
+     "name": "碰撞体",
+     "ok": true,
+     "detail": "792 面，上限 8000：C_A_Door_L、C_A_Door_R、C_static"
+    },
+    {
+     "name": "碰撞面朝外",
+     "ok": true,
+     "detail": "66 个凸块，每块都封闭、面都朝外"
+    },
+    {
+     "name": "碰撞体坐标",
+     "ok": true,
+     "detail": "和场景网格同一套坐标"
+    },
+    {
+     "name": "封得住",
+     "ok": true,
+     "detail": "开着门从出生点走到的范围 x -7.5–7.0，z -1.2–23.6，没有越过外墙和门廊"
+    },
+    {
+     "name": "关门挡人",
+     "ok": true,
+     "detail": "关着门最南走到 z 0.52"
+    },
+    {
+     "name": "脚下没有洞",
+     "ok": true,
+     "detail": "0 处"
+    },
+    {
+     "name": "走得到",
+     "ok": true,
+     "detail": "半径 0.4 米：1 扇门、21 个点位都能到，坐点能走到座位旁边"
+    },
+    {
+     "name": "json 格式",
+     "ok": true,
+     "detail": "14 个活动件都对得上对象"
+    },
+    {
+     "name": "看、坐、聊的点位",
+     "ok": true,
+     "detail": "14 个，至少 12 个"
+    },
+    {
+     "name": "每个点位都有文案",
+     "ok": true,
+     "detail": "见 README"
+    },
+    {
+     "name": "点位落地、不穿东西",
+     "ok": true,
+     "detail": "21 个点位、21 个站位、2 个出生点"
+    },
+    {
+     "name": "路网",
+     "ok": true,
+     "detail": "25 个节点、36 条边，全部连通，边上走得过人"
+    },
+    {
+     "name": "路网接到门口",
+     "ok": true,
+     "detail": "有节点在门槛中点"
+    },
+    {
+     "name": "净高",
+     "ok": true,
+     "detail": "天花板最高处 5.01 米，单独一个对象"
+    },
+    {
+     "name": "门廊",
+     "ok": true,
+     "detail": "地面从 z -1.62 到 24.12，门外有 1.5 米门廊底"
+    },
+    {
+     "name": "没有漏空",
+     "ok": true,
+     "detail": "从 119 个人眼和相机高度的位置朝 420 个方向看，开着门也没有一条视线漏到模型外"
+    },
+    {
+     "name": "没有反面朝人",
+     "ok": true,
+     "detail": "先看到背面的视线占 0.032%"
+    },
+    {
+     "name": "没有悬空件",
+     "ok": true,
+     "detail": "每件都有支撑"
+    }
+   ]
+  },
+  "gym": {
+   "ok": true,
+   "stats": {
+    "tris": 56905,
+    "objects": {
+     "A_ClockHour": 12,
+     "A_ClockMin": 50,
+     "A_Door_L": 212,
+     "A_Door_R": 212,
+     "Ceiling": 4540,
+     "V_0_0": 51799,
+     "V_0_1": 80
+    },
+    "materials": [
+     "M_back",
+     "M_beam",
+     "M_ceilw",
+     "M_cut",
+     "M_floor_gym",
+     "M_floor_music",
+     "M_floor_tile",
+     "M_glass",
+     "M_lamp",
+     "M_paint",
+     "M_print_gym",
+     "M_sign",
+     "M_trim",
+     "M_wall"
+    ],
+    "collider": 960,
+    "colliders": [
+     "C_A_Door_L",
+     "C_A_Door_R",
+     "C_static"
+    ],
+    "walkable_m2": 586.2,
+    "spots": {
+     "talk": 1,
+     "sit": 4,
+     "look": 14,
+     "photo": 1
+    }
+   },
+   "checks": [
+    {
+     "name": "根节点",
+     "ok": true,
+     "detail": "['gym']，网格都直接挂在它下面"
+    },
+    {
+     "name": "对象名",
+     "ok": true,
+     "detail": "A_ClockHour、A_ClockMin、A_Door_L、A_Door_R、Ceiling、V_0_0、V_0_1"
+    },
+    {
+     "name": "面数",
+     "ok": true,
+     "detail": "56905 个三角面，上限 60000，已三角化"
+    },
+    {
+     "name": "材质",
+     "ok": true,
+     "detail": "{'Ceiling': 4, 'V_0_0': 12}"
+    },
+    {
+     "name": "坐标（重新导入）",
+     "ok": true,
+     "detail": "和建模源文件比，顶点最大偏差 0.0105 毫米"
+    },
+    {
+     "name": "坐标（按 Unity 规则直接解析）",
+     "ok": true,
+     "detail": "Unity (x,y,z) = Blender (x,z,y)，最大偏差 0.0066 毫米"
+    },
+    {
+     "name": "活动件原点",
+     "ok": true,
+     "detail": "4 个，偏差 0.0034 毫米"
+    },
+    {
+     "name": "UV",
+     "ok": true,
+     "detail": "每个网格一套；图集材质都在 0–1 内，条带和地面可以横向重复（最大 8.9）"
+    },
+    {
+     "name": "顶点色",
+     "ok": true,
+     "detail": "Col，R 0.62–1.00，G 最大 0.28，B 0.00–0.99，A 全为 1"
+    },
+    {
+     "name": "零面积面",
+     "ok": true,
+     "detail": "0"
+    },
+    {
+     "name": "法线",
+     "ok": true,
+     "detail": "长度正常；硬质件的法线都和正面同向（最小点积 0.58）"
+    },
+    {
+     "name": "贴图拉伸",
+     "ok": true,
+     "detail": "印刷品、招牌、地面、布景：横竖疏密比最大 1.49"
+    },
+    {
+     "name": "共面重叠",
+     "ok": true,
+     "detail": "0 对"
+    },
+    {
+     "name": "碰撞体",
+     "ok": true,
+     "detail": "960 面，上限 8000：C_A_Door_L、C_A_Door_R、C_static"
+    },
+    {
+     "name": "碰撞面朝外",
+     "ok": true,
+     "detail": "80 个凸块，每块都封闭、面都朝外"
+    },
+    {
+     "name": "碰撞体坐标",
+     "ok": true,
+     "detail": "和场景网格同一套坐标"
+    },
+    {
+     "name": "封得住",
+     "ok": true,
+     "detail": "开着门从出生点走到的范围 x -10.5–10.6，z -1.2–31.7，没有越过外墙和门廊"
+    },
+    {
+     "name": "关门挡人",
+     "ok": true,
+     "detail": "关着门最南走到 z 0.52"
+    },
+    {
+     "name": "脚下没有洞",
+     "ok": true,
+     "detail": "0 处"
+    },
+    {
+     "name": "走得到",
+     "ok": true,
+     "detail": "半径 0.4 米：1 扇门、20 个点位都能到，坐点能走到座位旁边"
+    },
+    {
+     "name": "json 格式",
+     "ok": true,
+     "detail": "4 个活动件都对得上对象"
+    },
+    {
+     "name": "看、坐、聊的点位",
+     "ok": true,
+     "detail": "19 个，至少 12 个"
+    },
+    {
+     "name": "每个点位都有文案",
+     "ok": true,
+     "detail": "见 README"
+    },
+    {
+     "name": "点位落地、不穿东西",
+     "ok": true,
+     "detail": "20 个点位、16 个站位、2 个出生点"
+    },
+    {
+     "name": "路网",
+     "ok": true,
+     "detail": "36 个节点、45 条边，全部连通，边上走得过人"
+    },
+    {
+     "name": "路网接到门口",
+     "ok": true,
+     "detail": "有节点在门槛中点"
+    },
+    {
+     "name": "净高",
+     "ok": true,
+     "detail": "天花板最高处 10.92 米，单独一个对象"
+    },
+    {
+     "name": "门廊",
+     "ok": true,
+     "detail": "地面从 z -1.62 到 26.80，门外有 1.5 米门廊底"
+    },
+    {
+     "name": "没有漏空",
+     "ok": true,
+     "detail": "从 116 个人眼和相机高度的位置朝 420 个方向看，开着门也没有一条视线漏到模型外"
+    },
+    {
+     "name": "没有反面朝人",
+     "ok": true,
+     "detail": "先看到背面的视线占 0.008%"
+    },
+    {
+     "name": "没有悬空件",
+     "ok": true,
+     "detail": "每件都有支撑"
+    }
+   ]
+  },
+  "club_music": {
+   "ok": true,
+   "stats": {
+    "tris": 46515,
+    "objects": {
+     "A_ClockHour": 12,
+     "A_ClockMin": 50,
+     "A_Door": 264,
+     "A_Record": 86,
+     "A_Steam_Tea": 168,
+     "Ceiling": 3369,
+     "V_0_0": 42566
+    },
+    "materials": [
+     "M_back",
+     "M_ceilw",
+     "M_cloth",
+     "M_cut",
+     "M_floor_music",
+     "M_floor_tile",
+     "M_glass",
+     "M_haze",
+     "M_lamp",
+     "M_paint",
+     "M_print_music",
+     "M_sign",
+     "M_trim",
+     "M_wall"
+    ],
+    "collider": 432,
+    "colliders": [
+     "C_A_Door",
+     "C_static"
+    ],
+    "walkable_m2": 38.8,
+    "spots": {
+     "talk": 1,
+     "sit": 4,
+     "look": 12,
+     "photo": 1
+    }
+   },
+   "checks": [
+    {
+     "name": "根节点",
+     "ok": true,
+     "detail": "['club_music']，网格都直接挂在它下面"
+    },
+    {
+     "name": "对象名",
+     "ok": true,
+     "detail": "A_ClockHour、A_ClockMin、A_Door、A_Record、A_Steam_Tea、Ceiling、V_0_0"
+    },
+    {
+     "name": "面数",
+     "ok": true,
+     "detail": "46515 个三角面，上限 60000，已三角化"
+    },
+    {
+     "name": "材质",
+     "ok": true,
+     "detail": "{'A_Door': 4, 'A_Record': 2, 'Ceiling': 4, 'V_0_0': 12}"
+    },
+    {
+     "name": "坐标（重新导入）",
+     "ok": true,
+     "detail": "和建模源文件比，顶点最大偏差 0.0046 毫米"
+    },
+    {
+     "name": "坐标（按 Unity 规则直接解析）",
+     "ok": true,
+     "detail": "Unity (x,y,z) = Blender (x,z,y)，最大偏差 0.0026 毫米"
+    },
+    {
+     "name": "活动件原点",
+     "ok": true,
+     "detail": "5 个，偏差 0.0009 毫米"
+    },
+    {
+     "name": "UV",
+     "ok": true,
+     "detail": "每个网格一套；图集材质都在 0–1 内，条带和地面可以横向重复（最大 2.3）"
+    },
+    {
+     "name": "顶点色",
+     "ok": true,
+     "detail": "Col，R 0.62–1.00，G 最大 0.80，B 0.00–0.97，A 全为 1"
+    },
+    {
+     "name": "零面积面",
+     "ok": true,
+     "detail": "0"
+    },
+    {
+     "name": "法线",
+     "ok": true,
+     "detail": "长度正常；硬质件的法线都和正面同向（最小点积 0.58）"
+    },
+    {
+     "name": "贴图拉伸",
+     "ok": true,
+     "detail": "印刷品、招牌、地面、布景：横竖疏密比最大 1.29"
+    },
+    {
+     "name": "共面重叠",
+     "ok": true,
+     "detail": "0 对"
+    },
+    {
+     "name": "碰撞体",
+     "ok": true,
+     "detail": "432 面，上限 8000：C_A_Door、C_static"
+    },
+    {
+     "name": "碰撞面朝外",
+     "ok": true,
+     "detail": "36 个凸块，每块都封闭、面都朝外"
+    },
+    {
+     "name": "碰撞体坐标",
+     "ok": true,
+     "detail": "和场景网格同一套坐标"
+    },
+    {
+     "name": "封得住",
+     "ok": true,
+     "detail": "开着门从出生点走到的范围 x -1.7–6.2，z -1.2–7.6，没有越过外墙和门廊"
+    },
+    {
+     "name": "关门挡人",
+     "ok": true,
+     "detail": "关着门最南走到 z 0.32"
+    },
+    {
+     "name": "脚下没有洞",
+     "ok": true,
+     "detail": "0 处"
+    },
+    {
+     "name": "走得到",
+     "ok": true,
+     "detail": "半径 0.4 米：1 扇门、18 个点位都能到，坐点能走到座位旁边"
+    },
+    {
+     "name": "json 格式",
+     "ok": true,
+     "detail": "5 个活动件都对得上对象"
+    },
+    {
+     "name": "看、坐、聊的点位",
+     "ok": true,
+     "detail": "17 个，至少 12 个"
+    },
+    {
+     "name": "每个点位都有文案",
+     "ok": true,
+     "detail": "见 README"
+    },
+    {
+     "name": "点位落地、不穿东西",
+     "ok": true,
+     "detail": "18 个点位、12 个站位、1 个出生点"
+    },
+    {
+     "name": "路网",
+     "ok": true,
+     "detail": "19 个节点、22 条边，全部连通，边上走得过人"
+    },
+    {
+     "name": "路网接到门口",
+     "ok": true,
+     "detail": "有节点在门槛中点"
+    },
+    {
+     "name": "净高",
+     "ok": true,
+     "detail": "天花板最高处 3.20 米，单独一个对象"
+    },
+    {
+     "name": "门廊",
+     "ok": true,
+     "detail": "地面从 z -1.64 到 8.12，门外有 1.5 米门廊底"
+    },
+    {
+     "name": "没有漏空",
+     "ok": true,
+     "detail": "从 107 个人眼和相机高度的位置朝 420 个方向看，开着门也没有一条视线漏到模型外"
+    },
+    {
+     "name": "没有反面朝人",
+     "ok": true,
+     "detail": "先看到背面的视线占 0.007%"
+    },
+    {
+     "name": "没有悬空件",
+     "ok": true,
+     "detail": "每件都有支撑"
+    }
+   ]
+  },
+  "club_ai": {
+   "ok": true,
+   "stats": {
+    "tris": 39112,
+    "objects": {
+     "A_ClockHour": 12,
+     "A_ClockMin": 50,
+     "A_Door": 264,
+     "A_FanBlade": 80,
+     "A_Fish": 312,
+     "A_LedDrum1": 154,
+     "A_LedDrum2": 154,
+     "A_LedDrum3": 154,
+     "A_RackFan": 92,
+     "A_Scope": 52,
+     "A_Steam_Noodle": 168,
+     "Ceiling": 1236,
+     "V_0_0": 36384
+    },
+    "materials": [
+     "M_back",
+     "M_cloth",
+     "M_cut",
+     "M_floor_ai",
+     "M_floor_tile",
+     "M_glass",
+     "M_haze",
+     "M_lamp",
+     "M_paint",
+     "M_print_ai",
+     "M_sign",
+     "M_trim",
+     "M_wall"
+    ],
+    "collider": 480,
+    "colliders": [
+     "C_A_Door",
+     "C_static"
+    ],
+    "walkable_m2": 33.0,
+    "spots": {
+     "talk": 1,
+     "sit": 4,
+     "look": 14
+    }
+   },
+   "checks": [
+    {
+     "name": "根节点",
+     "ok": true,
+     "detail": "['club_ai']，网格都直接挂在它下面"
+    },
+    {
+     "name": "对象名",
+     "ok": true,
+     "detail": "A_ClockHour、A_ClockMin、A_Door、A_FanBlade、A_Fish、A_LedDrum1、A_LedDrum2、A_LedDrum3、A_RackFan、A_Scope、A_Steam_Noodle、Ceiling、V_0_0"
+    },
+    {
+     "name": "面数",
+     "ok": true,
+     "detail": "39112 个三角面，上限 60000，已三角化"
+    },
+    {
+     "name": "材质",
+     "ok": true,
+     "detail": "{'A_Door': 3, 'A_LedDrum1': 2, 'A_LedDrum2': 2, 'A_LedDrum3': 2, 'Ceiling': 3, 'V_0_0': 12}"
+    },
+    {
+     "name": "坐标（重新导入）",
+     "ok": true,
+     "detail": "和建模源文件比，顶点最大偏差 0.0473 毫米"
+    },
+    {
+     "name": "坐标（按 Unity 规则直接解析）",
+     "ok": true,
+     "detail": "Unity (x,y,z) = Blender (x,z,y)，最大偏差 0.0473 毫米"
+    },
+    {
+     "name": "活动件原点",
+     "ok": true,
+     "detail": "11 个，偏差 0.0473 毫米"
+    },
+    {
+     "name": "UV",
+     "ok": true,
+     "detail": "每个网格一套；图集材质都在 0–1 内，条带和地面可以横向重复（最大 2.0）"
+    },
+    {
+     "name": "顶点色",
+     "ok": true,
+     "detail": "Col，R 0.62–1.00，G 最大 0.00，B 0.00–0.99，A 全为 1"
+    },
+    {
+     "name": "零面积面",
+     "ok": true,
+     "detail": "0"
+    },
+    {
+     "name": "法线",
+     "ok": true,
+     "detail": "长度正常；硬质件的法线都和正面同向（最小点积 0.58）"
+    },
+    {
+     "name": "贴图拉伸",
+     "ok": true,
+     "detail": "印刷品、招牌、地面、布景：横竖疏密比最大 1.32"
+    },
+    {
+     "name": "共面重叠",
+     "ok": true,
+     "detail": "0 对"
+    },
+    {
+     "name": "碰撞体",
+     "ok": true,
+     "detail": "480 面，上限 8000：C_A_Door、C_static"
+    },
+    {
+     "name": "碰撞面朝外",
+     "ok": true,
+     "detail": "40 个凸块，每块都封闭、面都朝外"
+    },
+    {
+     "name": "碰撞体坐标",
+     "ok": true,
+     "detail": "和场景网格同一套坐标"
+    },
+    {
+     "name": "封得住",
+     "ok": true,
+     "detail": "开着门从出生点走到的范围 x -5.4–2.0，z -1.2–7.7，没有越过外墙和门廊"
+    },
+    {
+     "name": "关门挡人",
+     "ok": true,
+     "detail": "关着门最南走到 z 0.32"
+    },
+    {
+     "name": "脚下没有洞",
+     "ok": true,
+     "detail": "0 处"
+    },
+    {
+     "name": "走得到",
+     "ok": true,
+     "detail": "半径 0.4 米：1 扇门、19 个点位都能到，坐点能走到座位旁边"
+    },
+    {
+     "name": "json 格式",
+     "ok": true,
+     "detail": "11 个活动件都对得上对象"
+    },
+    {
+     "name": "看、坐、聊的点位",
+     "ok": true,
+     "detail": "19 个，至少 12 个"
+    },
+    {
+     "name": "每个点位都有文案",
+     "ok": true,
+     "detail": "见 README"
+    },
+    {
+     "name": "点位落地、不穿东西",
+     "ok": true,
+     "detail": "19 个点位、11 个站位、1 个出生点"
+    },
+    {
+     "name": "路网",
+     "ok": true,
+     "detail": "17 个节点、19 条边，全部连通，边上走得过人"
+    },
+    {
+     "name": "路网接到门口",
+     "ok": true,
+     "detail": "有节点在门槛中点"
+    },
+    {
+     "name": "净高",
+     "ok": true,
+     "detail": "天花板最高处 3.66 米，单独一个对象"
+    },
+    {
+     "name": "门廊",
+     "ok": true,
+     "detail": "地面从 z -1.64 到 8.12，门外有 1.5 米门廊底"
+    },
+    {
+     "name": "没有漏空",
+     "ok": true,
+     "detail": "从 116 个人眼和相机高度的位置朝 420 个方向看，开着门也没有一条视线漏到模型外"
+    },
+    {
+     "name": "没有反面朝人",
+     "ok": true,
+     "detail": "先看到背面的视线占 0.004%"
+    },
+    {
+     "name": "没有悬空件",
+     "ok": true,
+     "detail": "鱼缸里的鱼浮在水中，是有意的"
+    }
+   ]
+  }
+ }
+}

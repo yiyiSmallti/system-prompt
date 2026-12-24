@@ -19,7 +19,7 @@ def main(rid, tmp, fast=False):
     nc = sum(len(o.data.polygons) for o in cols); assert nc <= 8000, nc; bpy.context.view_layer.update(); K.export(K.OUT / f'{rid}_col.fbx', croot, cols); (K.OUT / f'{rid}.json').write_text(json.dumps(R.J, ensure_ascii=False, indent=1) + '\n')
     dig = hashlib.sha256()
     for n in sorted(R.parts): s = R.parts[n][0]; dig.update(n.encode()); dig.update(np.round(s.p, 5).tobytes()); dig.update(np.round(s.uv, 5).tobytes()); dig.update(np.round(R.ao[n], 4).tobytes())
-    (tmp / f'{rid}.info.json').write_text(json.dumps(dict(id=rid, tris=tr, total=sum(tr.values()), collider=nc, materials=sorted(used), digest=dig.hexdigest(), notes=R.notes), ensure_ascii=False, indent=1))
+    (tmp / f'{rid}.info.json').write_text(json.dumps(dict(id=rid, tris=tr, total=sum(tr.values()), collider=nc, materials=sorted(used), digest=dig.hexdigest(), notes=R.notes, room=[R.x0, R.x1, R.y0, R.y1, R.h], pivots={k: [round(float(c), 4) for c in v] for k, v in R.anim.items()}), ensure_ascii=False, indent=1))
     for o in cols: o.hide_render = True
     bpy.ops.wm.save_as_mainfile(filepath=str(tmp / f'{rid}.blend'), compress=True); print(f'[{rid}] 完成 {time.time() - t0:.1f}s 碰撞 {nc} 面')
 if __name__ == '__main__':

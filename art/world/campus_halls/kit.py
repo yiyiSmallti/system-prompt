@@ -7,35 +7,35 @@ from pal import P
 
 HERE = Path(__file__).resolve().parent
 KEY = 'campus_halls'
-OUT = HERE.parents[2] / 'game/Assets/SystemPrompt/Resources/World' / KEY
+OUT = Path(os.environ.get('CAMPUS_OUT') or HERE.parents[2] / 'game/Assets/SystemPrompt/Resources/World' / KEY)  # 验收重跑时用环境变量换到临时目录
 TMP = Path(os.environ.get('CAMPUS_TMP') or Path(tempfile.gettempdir()) / KEY)  # UV 坐标表、预览等中间文件
 SH = '#BFB3DE'
 MATS = {
-    'M_paint': dict(kind='opaque', color='#FFFFFF', shade='#D3CBE8', tex='paint.png', night=0),
-    'M_trim': dict(kind='opaque', color='#FFFFFF', shade='#D2C1D6', tex='trim.png', night=0),
+    'M_paint': dict(kind='opaque', color='#FFFFFF', shade='#DAD3EA', tex='paint.png', night=0),
+    'M_trim': dict(kind='opaque', color='#FFFFFF', shade='#D8C8DA', tex='trim.png', night=0),
     'M_cloth': dict(kind='opaque', color='#FFFFFF', shade='#E9DFF2', tex='paint.png', night=0),
-    'M_ceil': dict(kind='opaque', color='#FFFFFF', shade='#EAE5F2', tex='paint.png', night=0),
+    'M_wall': dict(kind='opaque', color='#FFFFFF', shade='#E9E3F0', tex='paint.png', night=0),
     'M_ceilw': dict(kind='opaque', color='#FFFFFF', shade='#EDE2E6', tex='trim.png', night=0),
     'M_floor_tile': dict(kind='ground', color='#FFFFFF', shade='#C6BBDD', tex='floor_tile.png', night=0),
     'M_floor_oak': dict(kind='ground', color='#FFFFFF', shade='#C6B2CF', tex='floor_oak.png', night=0),
     'M_floor_gym': dict(kind='ground', color='#FFFFFF', shade='#C6B2CF', tex='floor_gym.png', night=0),
     'M_floor_music': dict(kind='ground', color='#FFFFFF', shade='#C6B2CF', tex='floor_music.png', night=0),
     'M_floor_ai': dict(kind='ground', color='#FFFFFF', shade='#C6BBDD', tex='floor_ai.png', night=0),
-    'M_print_canteen': dict(kind='opaque', color='#FFFFFF', shade='#C9BEE4', tex='prt_canteen.png', night=0),
-    'M_print_gym': dict(kind='opaque', color='#FFFFFF', shade='#C9BEE4', tex='prt_gym.png', night=0),
-    'M_print_music': dict(kind='opaque', color='#FFFFFF', shade='#C9BEE4', tex='prt_music.png', night=0),
-    'M_print_ai': dict(kind='opaque', color='#FFFFFF', shade='#C9BEE4', tex='prt_ai.png', night=0),
+    'M_print_canteen': dict(kind='opaque', color='#FFFFFF', shade='#D8D0EC', tex='prt_canteen.png', night=0),
+    'M_print_gym': dict(kind='opaque', color='#FFFFFF', shade='#D8D0EC', tex='prt_gym.png', night=0),
+    'M_print_music': dict(kind='opaque', color='#FFFFFF', shade='#D8D0EC', tex='prt_music.png', night=0),
+    'M_print_ai': dict(kind='opaque', color='#FFFFFF', shade='#D8D0EC', tex='prt_ai.png', night=0),
     'M_sign': dict(kind='sign', color='#FFFFFF', shade='#F4EEFA', tex='signs.png', night=1.6),
     'M_lamp': dict(kind='lamp', color='#FFFFFF', shade='#FFF6E6', tex='paint.png', night=2.4),
     'M_glass': dict(kind='glass', color='#F2FAFF', shade='#DDE6F6', tex='paint.png', night=0, alpha=.2),
     'M_haze': dict(kind='glass', color='#FFFFFF', shade='#F3F0FA', tex='paint.png', night=0, alpha=.34),
-    'M_beam': dict(kind='glass', color='#FFF4D2', shade='#FFF4D2', tex='paint.png', night=0, alpha=.085),
+    'M_beam': dict(kind='glass', color='#FFF4D2', shade='#FFF4D2', tex='paint.png', night=0, alpha=.06),
     'M_cut': dict(kind='cutout', color='#FFFFFF', shade='#BDB4DA', tex='cut.png', night=0),
     'M_back': dict(kind='opaque', color='#FFFFFF', shade='#FFFFFF', tex='back.png', night=0),
 }
 MID = {n: i for i, n in enumerate(MATS)}; MNAME = list(MATS)
 NOAO = {MID[n] for n in ('M_sign', 'M_lamp', 'M_glass', 'M_haze', 'M_beam', 'M_back')}
-SOFT = {MID[n]: v for n, v in dict(M_cloth=.4, M_ceil=.8, M_ceilw=.55, M_print_canteen=.3, M_print_gym=.3, M_print_music=.3, M_print_ai=.3).items()}  # 大张的画和透光的布，遮蔽减弱
+SOFT = {MID[n]: v for n, v in dict(M_cloth=.4, M_wall=.78, M_ceilw=.55, M_print_canteen=.3, M_print_gym=.3, M_print_music=.3, M_print_ai=.3).items()}  # 大张的画和透光的布，遮蔽减弱
 NOOCC = {MID[n] for n in ('M_glass', 'M_haze', 'M_beam', 'M_back', 'M_cut')}
 FLOORS = {'tile': ('M_floor_tile', 4.8), 'oak': ('M_floor_oak', 3.6), 'gym': ('M_floor_gym', 4.0), 'music': ('M_floor_music', 3.6), 'ai': ('M_floor_ai', 4.0)}
 
@@ -60,7 +60,7 @@ def U(m):
     if m in _uc: return _uc[m]
     k, _, n = m.rpartition(':')
     if k == '': s = Src('M_paint', 'pr' if n in ('pane', 'mirror', 'burst') else 'sw', UVS['paint'][n], plain=n not in P)
-    elif k in ('lamp', 'glass', 'haze', 'beam', 'ceil', 'cloth'):
+    elif k in ('lamp', 'glass', 'haze', 'beam', 'wall', 'cloth'):
         s = Src('M_' + k, 'pr' if n == 'pane' else 'sw', UVS['paint'][n], plain=n not in P)
     elif k in ('tr', 'ceilw'): s = Src('M_trim' if k == 'tr' else 'M_ceilw', 'tr', UVS['trim'][n], fix=n in VERT)
     elif k == 'pr': s = Src('M_print_' + ROOM, 'pr', UVS['prt_' + ROOM][n])
@@ -70,6 +70,13 @@ def U(m):
     else: raise KeyError(m)
     _uc[m] = s; return s
 def aspect(m): r = U(m).r; t = {'M_sign': (2048, 1024), 'M_cut': (1024, 512), 'M_back': (2048, 1024), 'M_paint': (1024, 1024)}.get(MNAME[U(m).mat], (2048, 1024)); return ((r[3] - r[1]) * t[1]) / ((r[2] - r[0]) * t[0])
+
+def crop(m, w, h, at=(0., 0.)):
+    """从整块图里取一段和 w×h 同样长宽比的区域，贴上去不变形。at 是起点在剩余部分里的位置（0–1）。"""
+    s = U(m); u0, v0, u1, v1 = s.r; a = aspect(m); k = h / w; fu, fv = (1., k / a) if k <= a else (a / k, 1.); x, y = u0 + (u1 - u0) * (1 - fu) * at[0], v0 + (v1 - v0) * (1 - fv) * at[1]; return Src(MNAME[s.mat], 'pr', [x, y, x + (u1 - u0) * fu, y + (v1 - v0) * fv])
+def walk(N, E, w):
+    """路网写进 json，并自动接到门槛中点（宽 w）。0 号节点是进门第一个点。"""
+    return dict(nodes=[upos(*n) for n in N] + [upos(0, 0)], edges=[list(e) for e in E] + [[0, len(N), w]])
 
 def uvof(src, a, b, A, B, t, edge=False, off=None):
     """a,b 是面内坐标（米），A,B 是面的尺寸，t 是 0–1 的高度（取渐变色）。"""
@@ -82,6 +89,7 @@ def uvof(src, a, b, A, B, t, edge=False, off=None):
     q = b / B if (B > Hm or s.fix) else (ov * (Hm - B) + b) / Hm
     return np.stack([(a / 6.4) + ou, v0 + (v1 - v0) * np.clip(q, 0, 1)], -1)
 
+PLASTER = ('cream', 'white', 'fog', 'ivory', 'plaster')  # 抹灰墙面走 M_wall
 class S:
     """三角面汤：p 顶点，n 法线，uv，m 材质，g 摆动，b 每件一个随机数。"""
     __slots__ = ('p', 'n', 'uv', 'm', 'g', 'b')
@@ -107,6 +115,9 @@ class S:
     def sway(s, lo, hi, amt=1.):
         z = s.p[..., 2]; return S(s.p, s.n, s.uv, s.m, np.clip((z - lo) / (hi - lo), 0, 1) ** 1.5 * amt, s.b)
     def tag(s, b): return S(s.p, s.n, s.uv, s.m, s.g, np.where(s.b < 0, -1., b))
+    def hung(s):
+        """栏杆、横条这类细件：算大面遮蔽时跳过，免得在粗网格上留脏块。"""
+        return S(s.p, s.n, s.uv, s.m, s.g, np.where(s.b >= 0, s.b % 10 + 20, s.b))
     def box(s): return s.p.reshape(-1, 3).min(0), s.p.reshape(-1, 3).max(0)
 def cat(L):
     L = [x for x in L if x is not None and len(x)]
@@ -333,7 +344,7 @@ class Room:
         c, q = math.cos(math.radians(rz)), math.sin(math.radians(rz)); s.cols.setdefault(to, []).append(np.array([[x + c * a - q * b, y + q * a + c * b, zz] for zz in (z, z + h) for a, b in ((-w/2, -d/2), (w/2, -d/2), (w/2, d/2), (-w/2, d/2))], float))
     def ramp(s, x0, y0, x1, y1, z0, z1, axis='y'):
         """斜坡碰撞体：沿 axis 正方向从 z0 升到 z1，底面在 z0-0.3 以下封死。"""
-        lo = min(z0, z1) - .3; top = {(0, 0): z0, (1, 0): z0 if axis == 'y' else z1, (1, 1): z1, (0, 1): z1 if axis == 'y' else z0}; X, Y = (x0, x1), (y0, y1); s.cols['C_static'].append(np.array([[X[i], Y[j], lo] for i, j in top] + [[X[i], Y[j], z] for (i, j), z in top.items()], float))
+        x0, x1 = min(x0, x1), max(x0, x1); lo = min(z0, z1) - .3; top = {(0, 0): z0, (1, 0): z0 if axis == 'y' else z1, (1, 1): z1, (0, 1): z1 if axis == 'y' else z0}; X, Y = (x0, x1), (y0, y1); s.cols['C_static'].append(np.array([[X[i], Y[j], lo] for i, j in top] + [[X[i], Y[j], z] for (i, j), z in top.items()], float))
     def put(s, soup, x, y, rz=0., z=0., col=None, foot=True, h=None, to='V_0_0'):
         """放一件落地家具，按需要加碰撞盒和脚下的接触阴影采样。col=(宽,深,高)。"""
         r = soup.at(x, y, z, rz); s.add(r, to=to)
@@ -345,7 +356,7 @@ class Room:
     def stand(s, x, y, yaw, pose='stand', who='student', z=0.): s.J['stands'].append(dict(pos=upos(x, y, z), yaw=yaw, pose=pose, who=who))
     def lamp(s, x, y, z, color='#FFE3B0', rng=6, kind='indoor'): s.J['lamps'].append(dict(pos=upos(x, y, z), color=color, range=rng, kind=kind))
     # --- 地面、墙 ---
-    def floor(s, zones, rot=False, z=0., grid=1.6, ring=.24, to='V_0_0', feet=None, seg=None):
+    def floor(s, zones, rot=False, z=0., grid=1.6, ring=.24, to='V_0_0', feet=None, seg=None, cls=3):
         """把地面按区域剖分成三角面：区域边界和家具脚印都是顶点，没有叠放的贴片。zones 后面的盖住前面的。"""
         from mathutils.geometry import delaunay_2d_cdt
         from mathutils import Vector
@@ -376,12 +387,12 @@ class Room:
         for zi, tr in sorted(by.items()):
             m = zones[zi][1]; tr = np.array(tr); a = ov[tr]; c = (a[:, 1, 0] - a[:, 0, 0]) * (a[:, 2, 1] - a[:, 0, 1]) - (a[:, 1, 1] - a[:, 0, 1]) * (a[:, 2, 0] - a[:, 0, 0]); tr[c < 0] = tr[c < 0][:, ::-1]; a = ov[tr][np.abs(c) > 1e-9]; p = np.concatenate([a, np.full(a.shape[:2] + (1,), z)], -1); n = np.broadcast_to([0, 0, 1.], p.shape)
             if m in FLOORS:
-                mat, size = FLOORS[m]; q = a[..., ::-1] if (rot if np.isscalar(rot) else m in rot) else a; s.add(S(p, n, q / size, MID[mat]), to=to)
-            else: A, B = np.ptp(np.array(zones[zi][0]), 0); l0 = np.array(zones[zi][0]).min(0); s.add(S(p, n, uvof(m, a[..., 0] - l0[0], a[..., 1] - l0[1], A, B, .72), U(m).mat), to=to)
+                mat, size = FLOORS[m]; q = a[..., ::-1] if (rot if np.isscalar(rot) else m in rot) else a; s.add(S(p, n, q / size, MID[mat], b=cls * 10.), to=to)
+            else: A, B = np.ptp(np.array(zones[zi][0]), 0); l0 = np.array(zones[zi][0]).min(0); s.add(S(p, n, uvof(m, a[..., 0] - l0[0], a[..., 1] - l0[1], A, B, .72), U(m).mat, b=cls * 10.), to=to)
     def wall(s, side, a0, a1, z0, z1, m, holes=(), zspan=None, off=0., dep=.22, rev=None, fine=1.3, to='V_0_0', cutz=(), fit=False):
         """一面墙：按门窗洞和转角加密网格，洞口自带内缩的侧壁。off 往室内偏移。"""
         raw = [h for h in holes if h[1] > a0 and h[0] < a1 and h[3] > z0 and h[2] < z1]; holes = [(max(h[0], a0), min(h[1], a1), max(h[2], z0), min(h[3], z1)) for h in raw]
-        src = U(m); zs = {z0, z1, *cutz}; as_ = {a0, a1}
+        m, rev = ('wall:' + v if v in PLASTER else v for v in (m, rev)); src = U(m); zs = {z0, z1, *cutz}; as_ = {a0, a1}
         for q in (.1, .4): (zs.add(z0 + q), zs.add(z1 - q)) if z1 - z0 > 1.2 else None; (as_.add(a0 + q), as_.add(a1 - q)) if a1 - a0 > 1.2 else None
         for h in holes: as_ |= {h[0], h[1]}; zs |= {h[2], h[3]}
         if src.kind == 'tr' and src.fix and not fit:
@@ -414,7 +425,7 @@ class Room:
         segs = [(a0, a1)]
         for g0, g1 in gaps: segs = [q for u, v in segs for q in ((u, min(v, g0)), (max(u, g1), v)) if q[1] - q[0] > .03]
         if side in 'EW': segs = [(u + prof[0] - .002 if u == a0 else u, v - prof[0] + .002 if v == a1 else v) for u, v in segs]
-        for u, v in segs: L = v - u; b = box(L, prof[0], prof[1], m, min(.008, prof[0] * .4), True, fm={'k': None}).at(0, -prof[0] / 2, 0); s.add(b, to=to, **s.wall_at(side, (u + v) / 2, z, off))
+        for u, v in segs: L = v - u; b = box(L, prof[0], prof[1], m, min(.008, prof[0] * .4), True, fm={'k': None}).at(0, -prof[0] / 2, 0).hung(); s.add(b, to=to, **s.wall_at(side, (u + v) / 2, z, off))
     # --- 收尾 ---
     def shell(s, dw, dh, dx=0., th=.24, wall_h=None):
         """碰撞外壳：地面、四面墙、门廊围挡。门洞留空由门的碰撞体封。"""
@@ -426,22 +437,25 @@ class Room:
         objs = {}
         for n, L in s.parts.items(): objs[n] = dedupe(clean(cat(L))); s.parts[n] = [objs[n]]
         W = {n: (o.at(*s.anim[n]) if n in s.anim else o) for n, o in objs.items()}; solid = {n: ~np.isin(o.m, list(NOOCC)) for n, o in W.items()}; cls = {n: (np.maximum(o.b, 0) // 10).astype(int) for n, o in W.items()}
+        if (cls.get('Ceiling', np.zeros(1)) == 1).any(): cls['Ceiling'] = np.where(cls['Ceiling'] == 1, 1, 2)  # 平顶不吃横条和木梁的遮蔽
         def tree(L): T = np.concatenate(L); return BVHTree.FromPolygons(T.reshape(-1, 3).tolist(), np.arange(len(T) * 3).reshape(-1, 3).tolist(), all_triangles=True)
-        casts = [tree([o.p[solid[n]] for n, o in W.items()]).ray_cast, tree([o.p[solid[n] & (cls[n] != 2)] for n, o in W.items() if n[:2] != 'A_']).ray_cast]
+        casts = [tree([o.p[solid[n]] for n, o in W.items()]).ray_cast, tree([o.p[solid[n] & (cls[n] != 2)] for n, o in W.items() if n[:2] != 'A_']).ray_cast, tree([o.p[solid[n] & ((cls[n] == 1) | (cls[n] == 3))] for n, o in W.items()]).ray_cast]  # 全部｜不含挂件和活动件｜只有墙地顶
         for o in objs.values(): o.b = np.where(o.b >= 0, o.b % 10, o.b)
         i = np.arange(rays) + .5; ph = math.pi * (1 + 5 ** .5) * i; rr = np.sqrt(i / rays); dirs = np.stack([rr * np.cos(ph), rr * np.sin(ph), np.sqrt(1 - rr ** 2)], 1); s.ao = {}; tot = 0
         for n, o in W.items():
             use = ~np.isin(o.m, list(NOAO)); R = np.ones(o.p.shape[:2]); 
             if use.any():
-                p = o.p[use]; nn = o.n[use]; ce = p.mean(1, keepdims=True) - p; ln = np.linalg.norm(ce, axis=-1, keepdims=True); q = p + ce / np.maximum(ln, 1e-9) * np.minimum(ln * .3, .02) + nn * .008; wl = np.repeat(cls[n][use] == 1, 3); key = np.c_[np.round(np.concatenate([p, nn * 2], -1).reshape(-1, 6) * 200).astype(np.int64), wl]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1); cnt = np.bincount(inv); Q = np.stack([np.bincount(inv, q.reshape(-1, 3)[:, a]) / cnt for a in range(3)], 1); N = nn.reshape(-1, 3)[first]; C = [casts[int(v)] for v in wl[first]]; val = np.empty(len(Q)); tot += len(Q); cache = {}
+                p = o.p[use]; nn = o.n[use]; ce = p.mean(1, keepdims=True) - p; ln = np.linalg.norm(ce, axis=-1, keepdims=True); q = p + ce / np.maximum(ln, 1e-9) * np.minimum(ln * .3, .02) + nn * .008; wl = np.repeat(np.where(cls[n][use] == 3, 2, cls[n][use] == 1), 3); key = np.c_[np.round(np.concatenate([p, nn * 2], -1).reshape(-1, 6) * 200).astype(np.int64), wl]; _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); inv = inv.reshape(-1); cnt = np.bincount(inv); Q = np.stack([np.bincount(inv, q.reshape(-1, 3)[:, a]) / cnt for a in range(3)], 1); N = nn.reshape(-1, 3)[first]; C = [(((casts[0], 1.),), ((casts[2], .6), (casts[1], .4)), ((casts[1], 1.),))[int(v)] for v in wl[first]]; val = np.empty(len(Q)); tot += len(Q); cache = {}
                 for a in range(len(Q)):
                     nv = N[a]; kk = (round(nv[0], 2), round(nv[1], 2), round(nv[2], 2)); ds = cache.get(kk)
                     if ds is None: up_ = np.array([0, 0, 1.]) if abs(nv[2]) < .9 else np.array([1., 0, 0]); t = np.cross(up_, nv); t /= np.linalg.norm(t); bt = np.cross(nv, t); ds = cache[kk] = [tuple(v) for v in (dirs[:, :1] * t + dirs[:, 1:2] * bt + dirs[:, 2:] * nv).tolist()]
-                    o3 = tuple(Q[a].tolist()); acc = 0.; cast = C[a]
-                    for d in ds:
-                        h = cast(o3, d, D)[3]
-                        if h is not None: acc += 1 - h / D
-                    val[a] = acc
+                    o3 = tuple(Q[a].tolist()); val[a] = 0.
+                    for cast, wt in C[a]:  # 大面的网格粗：主要按墙地顶算，家具只占四成，不留脏块
+                        acc = 0.
+                        for d in ds:
+                            h = cast(o3, d, D)[3]
+                            if h is not None: acc += 1 - h / D
+                        val[a] += acc * wt
                 R[use] = np.clip(1 - k * val / rays, low, 1)[inv].reshape(-1, 3)
             for mm, k_ in SOFT.items(): q = o.m == mm; R[q] = 1 - (1 - R[q]) * k_
             s.ao[n] = flip_quads(objs[n], R)
@@ -462,20 +476,35 @@ def flip_quads(o, R):
     for A in (o.p, o.n, o.uv, o.g, R):
         q = pick_(A) if A.ndim == 3 else pick_(A[..., None])[..., 0]; fwd = F.reshape((-1,) + (1,) * (A.ndim - 2)); t1 = np.stack([q[:, 1], q[:, 2], q[:, 3]], 1); t2 = np.stack([q[:, 1], q[:, 3], q[:, 0]], 1); ff = F.reshape((-1,) + (1,) * (A.ndim - 1)); A[i] = np.where(ff, t1, t1[:, ::-1]); A[i + 1] = np.where(ff, t2, t2[:, ::-1])
     return R
-def ceiling(R, z, m='ceil:white', nx=4, ny=4, box_=None, holes=()):
+def ceiling(R, z, m='wall:white', nx=4, ny=4, box_=None, holes=()):
     x0, x1, y0, y1 = box_ or (R.x0, R.x1, R.y0, R.y1); X, Y = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1)
     for h in holes: X, Y = np.unique(np.r_[X, h[0], h[1]]), np.unique(np.r_[Y, h[2], h[3]])
     for a, b in zip(X, X[1:]):
         for c, d in zip(Y, Y[1:]):
             if b - a < 1e-6 or d - c < 1e-6 or any(h[0] < (a + b) / 2 < h[1] and h[2] < (c + d) / 2 < h[3] for h in holes): continue
-            R.add(quad4([(a, d, z), (b, d, z), (b, c, z), (a, c, z)], m, t=.8), to='Ceiling')
+            R.add(quad4([(a, d, z), (b, d, z), (b, c, z), (a, c, z)], m, t=.8).tag(10), to='Ceiling')
+def shafts(R, pts, d, m='beam:white', to='V_0_1', z=.015):
+    """一束斜射进来的光：pts 是窗口四角，d 是光走的方向。只建四个侧面，正面朝外。放在 V_0_1 里，夜里藏掉。"""
+    d = np.array(d, float); a = [np.array(v, float) for v in pts]; e = [v + d * ((v[2] - z) / -d[2]) for v in a]; c0 = np.mean(a + e, 0)
+    for i in range(4): q = quad4([a[i], a[(i + 1) % 4], e[(i + 1) % 4], e[i]], m, t=.8); R.add(q if ((q.n[0, 0] * (q.p[0].mean(0) - c0)).sum() > 0) else q.back(), to=to)
 def rects(x0, y0, x1, y1, w):
     """矩形线框拆成四条，给地面分区用。"""
     R4 = [(x0, y0, x1, y0 + w), (x0, y1 - w, x1, y1), (x0, y0 + w, x0 + w, y1 - w), (x1 - w, y0 + w, x1, y1 - w)]; return [[(a, b), (c, b), (c, d), (a, d)] for a, b, c, d in R4]
 def rect(x0, y0, x1, y1): return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-def backdrop(R, x, y, z, w, h, rz, n=1, m='bk:all'):
-    c, q = math.cos(math.radians(rz)), math.sin(math.radians(rz))
-    for i in range(n): o = (i - (n - 1) / 2) * w; R.add(quad(w, h, m).at(x + c * o, y + q * o, z, rz))
+def vista(R, side, a0, a1, dist, z0, H=13., gz=None, off=.3, r=None, W=26.):
+    """窗外的布景：背景板三面围住、转角抹圆，再加一块草地和一顶天空，从屋里哪个角度看出去都有东西。a0–a1 是沿墙的范围，dist 是离墙多远。"""
+    r = r or min(dist * .75, (a1 - a0) / 3); T = np.linspace(0, math.pi / 2, 5); L = [(a0, off)] + [(a0 + r - r * math.cos(t), dist - r + r * math.sin(t)) for t in T] + [(a1 - r + r * math.sin(t), dist - r + r * math.cos(t)) for t in T] + [(a1, off)]
+    f = {'N': lambda a, d: (a, R.y1 + d), 'S': lambda a, d: (a, R.y0 - d), 'W': lambda a, d: (R.x0 - d, a), 'E': lambda a, d: (R.x1 + d, a)}[side]; P = [f(*q) for q in L]; P = P[::-1] if side in 'SE' else P  # 站在屋里看，从左到右
+    u0, v0, u1, v1 = U('bk:all').r; m = MID['M_back']; p, uv, s = [], [], 0.; z1 = z0 + H; mid = f((a0 + a1) / 2, off)
+    for (xa, ya), (xb, yb) in zip(P, P[1:]):
+        l = math.hypot(xb - xa, yb - ya); c = [0.] + [q for q in (k * W - s for k in range(1, 9)) if 1e-3 < q < l - 1e-3] + [l]
+        for i, j in zip(c, c[1:]):
+            A, B = [(xa + (xb - xa) * q / l, ya + (yb - ya) * q / l) for q in (i, j)]; k = math.floor((s + (i + j) / 2) / W); ua, ub = [u0 + (u1 - u0) * min(max((s + q) / W - k, 0), 1) for q in (i, j)]
+            p += [[(*A, z0), (*B, z0), (*B, z1)], [(*A, z0), (*B, z1), (*A, z1)]]; uv += [[(ua, v0), (ub, v0), (ub, v1)], [(ua, v0), (ub, v1), (ua, v1)]]
+        s += l
+    for z, v, up_ in ((z0 if gz is None else gz, v0 + .003, True), (z1, v1 - .003, False)):
+        for q, w in zip(P, P[1:]): t = [(*mid, z), (*w, z), (*q, z)]; p.append(t if up_ else t[::-1]); uv.append([(.5, v)] * 3)
+    p = np.array(p); n = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); n /= np.linalg.norm(n, axis=1, keepdims=True); R.add(S(p, np.repeat(n[:, None], 3, 1), uv, m))
 
 # ---------- bpy 输出 ----------
 def mesh_object(name, o, R, mats):
@@ -490,7 +519,7 @@ def col_object(name, hulls, mat):
     import bpy
     V, F = [], []
     for h in hulls:
-        b = len(V); V += h.tolist(); F += [(b, b+2, b+1), (b, b+3, b+2), (b+4, b+5, b+6), (b+4, b+6, b+7)] + [t for i in range(4) for j in [(i + 1) % 4] for t in ((b+i, b+j, b+4+j), (b+i, b+4+j, b+4+i))]
+        c = h.mean(0); assert np.dot(np.cross(h[1] - h[0], h[2] - h[0]), h[4] - h[0]) > 0 and np.dot(np.cross(h[1] - h[0], h[3] - h[0]), h[6] - h[0]) > 0, f'碰撞块里外反了：{c}'; b = len(V); V += h.tolist(); F += [(b, b+2, b+1), (b, b+3, b+2), (b+4, b+5, b+6), (b+4, b+6, b+7)] + [t for i in range(4) for j in [(i + 1) % 4] for t in ((b+i, b+j, b+4+j), (b+i, b+4+j, b+4+i))]
     me = bpy.data.meshes.new(name); me.from_pydata(V, [], F); me.materials.append(mat); me.update(); return bpy.data.objects.new(name, me)
 
 def frozen_exporter():
