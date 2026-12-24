@@ -24,7 +24,7 @@ def register():
     material('M_paddy', 'ground', '#FFFFFF', '#BFC8E4', 'paddy.png')
     material('M_window', 'window', '#FFFFFF', '#ABAFDA', 'windows.png', night=1.2)
     material('M_window_far', 'window', '#FFFFFF', '#B0C0E6', 'windows_far.png', night=.9)
-    material('M_tower', 'window', '#FFFFFF', '#A5C0EA', 'skyline.png', night=.8)
+    material('M_tower', 'window', '#E0EBF8', '#A5C0EA', 'skyline.png', night=.8)
     material('M_sakura', 'opaque', '#FFFFFF', '#DDBDE4', 'crown.png')
     material('M_green', 'opaque', '#FFFFFF', '#8FB6C8', 'crown.png')
     material('M_sakura_leaf', 'cutout', '#FFFFFF', '#DDBDE4', 'leaf.png')
@@ -264,7 +264,7 @@ def water_tank(h=0, s=1.0):
     return join(g)
 
 
-def lamp_post(kind=0, h=0, H=6.5, arm=1.6):
+def lamp_post(kind=0, h=0, H=6.5, arm=1.6, lite=False):
     """路灯：0 弯臂路灯（臂朝 -Y），1 复古双头灯。"""
     c = P('steel' if kind == 0 else 'dark_m', h)
     if kind == 0:
@@ -272,12 +272,12 @@ def lamp_post(kind=0, h=0, H=6.5, arm=1.6):
         g = [tube(p, [.085, .06, .055, .05, .045], 5, c), cbox(0, 0, 0, .3, .3, .28, .03, c, .85),
              box(-.13, .13, -arm - .5, -arm + .06, H - .03, H + .08, c, 'snwet'), box(-.1, .1, -arm - .46, -arm + .02, H - .06, H - .03, LAMP_W, 'bsnwe')]
         return join(g)
-    if h:                                                    # 对岸的：只留剪影
-        g = [box(-.2, .2, -.2, .2, 0, .4, c, 'swe'), bar((0, 0, .4), (0, 0, H - .3), .07, 4, c), box(-.55, .55, -.04, .04, H - .59, H - .5, c, 'snwet')]
+    if h or lite:                                            # 隔着河看的：只留剪影
+        g = [box(-.2, .2, -.2, .2, -.3, .4, c, 'snwet'), bar((0, 0, .35), (0, 0, H - .22), .07, 4, c), box(-.55, .55, -.04, .04, H - .59, H - .49, c, 'snwetb')]
         for sx in (-1, 0, 1):
             z = H - .5 if sx else H - .25
-            g.append(box(sx * .52 - .17, sx * .52 + .17, -.17, .17, z, z + .46, LAMP_W, 'sweb'))
-            g.append(box(sx * .52 - .21, sx * .52 + .21, -.21, .21, z + .44, z + .54, c, 'swet'))
+            g.append(box(sx * .52 - .17, sx * .52 + .17, -.17, .17, z, z + .46, LAMP_W, 'snweb'))
+            g.append(box(sx * .52 - .21, sx * .52 + .21, -.21, .21, z + .44, z + .54, c, 'snwetb'))
         return join(g)
     g = [lathe([(.2, 0), (.2, .25), (.09, .45), (.06, H * .5), (.05, H - .24)], 6, c, sharp=(1,)),
          beam((-.55, 0, H - .55), (.55, 0, H - .55), .06, .07, c, ends=True)]
@@ -332,7 +332,7 @@ def util_pole(h=0, H=9.0, xf=True, lod=0):
     g = [lathe([(.17, 0), (.11, H)], 6 if lod == 0 else 4, P('conc', h), (.85, 1)), disc(0, 0, H, .11, 6, P('conc', h))]
     for z, w in ((H - .5, .95), (H - 1.35, .8)):
         g.append(beam((-w, -.14, z), (w, -.14, z), .09, .09, P('steel_d', h), ends=True))
-        for x in (-w * .9, -w * .3, w * .3, w * .9) if lod < 2 else ():
+        for x in (-w * .9, -w * .3, w * .3, w * .9) if lod < 1 else ():
             g.append(box(x - .04, x + .04, -.18, -.1, z + .045, z + .2, P('white', h), 'snwet'))
     if xf:
         g.append(lathe([(.24, H - 3.0), (.27, H - 2.9), (.27, H - 2.2), (.1, H - 2.05), (0, H - 2.03)], 7, P('steel', h), cx=.42, cy=-.05, sharp=(1,)))
@@ -414,7 +414,7 @@ def car(col='sky', h=0, r=None, van=False):
 
 
 # ================================================================ 树
-def blob(c, r, seed, look, seg=8, ring_=5, center=None, lo=.60, bump=.13, uoff=None, vmin=-1.0, view=None):
+def blob(c, r, seed, look, seg=8, ring_=5, center=None, lo=.60, bump=.13, uoff=None, vmin=-1.0, view=None, soft=0):
     """带起伏的树冠团。法线偏向整棵树的球面，明暗成片。"""
     q = rng(seed)
     n = Noise(seed % 997)
@@ -443,7 +443,7 @@ def blob(c, r, seed, look, seg=8, ring_=5, center=None, lo=.60, bump=.13, uoff=N
     if center is not None:
         o = g.P - np.asarray(center, float)
         o /= np.maximum(np.linalg.norm(o, axis=-1, keepdims=True), 1e-6)
-        N = g.N * .5 + o * .75
+        N = g.N * .26 + o * .95 if soft else g.N * .5 + o * .75
         g.N = N / np.linalg.norm(N, axis=-1, keepdims=True)
     return g
 
@@ -461,13 +461,13 @@ def _lobes(g, c, r, u0, look, m=3):
     g.UV[..., 1] = look.r[1] + (look.r[3] - look.r[1]) * (.5 + np.arcsin(np.clip(q[..., 2], -1, 1)) / math.pi * .94)
 
 
-def fan_cards(center, R, seed, look_names, n, view, size=(1.6, 2.3), front=.3, spread=30, fan=50, hug=None):
+def fan_cards(center, R, seed, look_names, n, view, size=(1.6, 2.3), front=.3, spread=30, fan=50, hug=None, zlo=-.62):
     """近处的树：枝叶片分两组，各往旁边偏一个角度，顺着街边走也有轮廓。"""
     v = np.array((view[0], view[1], 0.))
-    return join([cards(center, R, seed + 31 * i, look_names, n // 2 + 1, rz(a) @ v, size, front, spread, hug=hug) for i, a in enumerate((-fan, fan))])
+    return join([cards(center, R, seed + 31 * i, look_names, n // 2 + 1, rz(a) @ v, size, front, spread, hug=hug, zlo=zlo) for i, a in enumerate((-fan, fan))])
 
 
-def cards(center, R, seed, look_names, n, view, size=(1.6, 2.3), front=.3, spread=30, hug=None):
+def cards(center, R, seed, look_names, n, view, size=(1.6, 2.3), front=.3, spread=30, hug=None, zlo=-.62):
     """朝观众的枝叶片：一圈在轮廓上，一部分在正面，法线取球面方向。view 是指向观众的水平单位向量。
     hug 是 [(团心, 三轴半径)]：片心离最近的叶团太远时拉回叶团表面，免得悬空。"""
     q = rng(seed)
@@ -483,8 +483,8 @@ def cards(center, R, seed, look_names, n, view, size=(1.6, 2.3), front=.3, sprea
         else:
             a, m = (i + q.random() * .7) / n * 6.28, q.uniform(.86, 1.0)
         x, z = math.cos(a) * m, math.sin(a) * m
-        if z < -.62:
-            z = -.62 * q.random()
+        if z < zlo:
+            z = zlo * q.random()
         f = math.sqrt(max(0, 1 - min(1, x * x + z * z)))
         p = np.asarray(center) + s * x * R[0] + up * z * R[2] + v * f * R[1] * .92
         if hug:
@@ -505,6 +505,26 @@ def cards(center, R, seed, look_names, n, view, size=(1.6, 2.3), front=.3, sprea
         k = quads([c], Lf(look_names[int(q.integers(len(look_names)))]), .80 + .2 * np.clip(z + .5, 0, 1), N=np.broadcast_to(o, (1, 4, 3)))
         g.append(k)
     return join(g)
+
+
+def skirt(C, rr, seed, names, view, sz=1.0):
+    """近树各团叶子的下沿和两侧挂枝叶片，把平底和折角遮住。view 指向观众。"""
+    q = rng(seed)
+    v = np.array((view[0], view[1], 0.))
+    v /= np.linalg.norm(v)
+    s, up = np.array((-v[1], v[0], 0.)), np.array((0, 0, 1.))
+    A, N = [], []
+    for c, a in zip(C, rr):
+        for x, z, f in ((-.74, -.46, .34), (.74, -.46, .34), (q.uniform(-.25, .25), -.60, .52)):
+            p = np.asarray(c) + (s * (x + q.uniform(-.08, .08)) + up * z * sz + v * f) * a
+            w, ro = a * q.uniform(1.0, 1.25) * (.5 + .5 * sz), q.uniform(-.5, .5)
+            yaw = math.radians(q.uniform(-24, 24))
+            rt = np.cross(up, v * math.cos(yaw) + s * math.sin(yaw))
+            e1, e2 = rt * math.cos(ro) + up * math.sin(ro), -rt * math.sin(ro) + up * math.cos(ro)
+            A.append([p - (e1 + e2) * w / 2, p + (e1 - e2) * w / 2, p + (e1 + e2) * w / 2, p - (e1 - e2) * w / 2])
+            o = s * x * .8 + up * -.10 + v * .75
+            N.append([o / np.linalg.norm(o)] * 4)
+    return quads(np.array(A), Lf(names[seed % len(names)]), .84, N=np.array(N))
 
 
 def crown_card(p, w, h, name, view=(0, -1), lean=12, ao=(.74, 1)):
@@ -540,7 +560,7 @@ def _trunk(H, seed, tips, h=0, r=.2, n=6, look=None):
     return join(g)
 
 
-def sakura(seed, R=3.4, H=6.4, lod=1, h=0, view=(-1, 0), deep=False, sway=True, lite=False):
+def sakura(seed, R=3.4, H=6.4, lod=1, h=0, view=(-1, 0), deep=False, sway=True, lite=False, low=True):
     """樱花树。lod0 约 670 面、lod1 约 350 面、lite 约 170 面、lod2 约 70 面。"""
     q = rng(seed)
     st = Cr(('sakura_m' if h else 'sakura_d' if deep else 'sakura'))
@@ -559,8 +579,10 @@ def sakura(seed, R=3.4, H=6.4, lod=1, h=0, view=(-1, 0), deep=False, sway=True, 
         C.append(c + (math.cos(a) * m, math.sin(a) * m, R * q.uniform(-.22, .06)))
         rr.append(R * q.uniform(.42, .52) * (1.1 if lite else 1))
     seg, ri = (9, 5) if lod == 0 else (6, 3) if lite else (7, 4)
-    g = [blob(p, (a, a, a * .78), seed + i, st, seg, ri, c - (0, 0, R * .3), .62, view=view if h else 'wrap') for i, (p, a) in enumerate(zip(C, rr))]
-    g.append((cards if h else fan_cards)(c - (0, 0, R * .04), (R * .98, R * .98, R * .72), seed + 77, nm, 34 if lod == 0 else 16 if lite else 20, view, (R * .42, R * .64) if lod == 0 else (R * .5, R * .74), .34, 35, hug=[(p, np.array((a, a, a * .78))) for p, a in zip(C, rr)]))
+    g = [blob(p, (a, a, a * .78), seed + i, st, seg, ri, c - (0, 0, R * .3), .62, view=view if h else 'wrap', soft=0 if h else 1) for i, (p, a) in enumerate(zip(C, rr))]
+    if low and lod and not h and not lite:                   # 人会从底下走过的不挂，抬头看像碎布条
+        g.append(skirt(C[1:], rr[1:], seed + 91, nm, view, .80))
+    g.append((cards if h else fan_cards)(c - (0, 0, R * .04), (R * .98, R * .98, R * .72), seed + 77, nm, 34 if lod == 0 else 16 if lite else 20, view, (R * .42, R * .64) if lod == 0 else (R * .5, R * .74), .34, 35, **({} if low else dict(zlo=-.36)), hug=[(p, np.array((a, a, a * .78))) for p, a in zip(C, rr)]))
     leaf = join(g).sway(H * .3, H, .5)
     if lite:
         return join([leaf, bar((0, 0, 0), (0, 0, H - R * .9), .2, 4, P('trunk', h))] + [bar((0, 0, H * .32), tuple(p - (0, 0, .4)), .1, 3, P('trunk', h)) for p in C[1:3]])
@@ -584,7 +606,9 @@ def broadleaf(seed, R=3.0, H=7.0, lod=1, h=0, view=(-1, 0), dark=False):
         C.append(c + (math.cos(a) * R * .46, math.sin(a) * R * .46, R * q.uniform(-.34, .06)))
         rr.append(R * q.uniform(.50, .60))
     seg, ri = (9, 5) if lod == 0 else (7, 4)
-    g = [blob(p, (a, a, a * .9), seed + i, st, seg, ri, c - (0, 0, R * .2), .56, view=view if h else 'wrap') for i, (p, a) in enumerate(zip(C, rr))]
+    g = [blob(p, (a, a, a * .9), seed + i, st, seg, ri, c - (0, 0, R * .2), .56, view=view if h else 'wrap', soft=0 if h else 1) for i, (p, a) in enumerate(zip(C, rr))]
+    if not h:
+        g.append(skirt(C[1:], rr[1:], seed + 91, nm, view))
     g.append((cards if h else fan_cards)(c, (R * .98, R * .98, R * .92), seed + 77, nm, 26 if lod == 0 else 16, view, (R * .5, R * .72), .3, 35, hug=[(p, np.array((a, a, a * .9))) for p, a in zip(C, rr)]))
     leaf = join(g).sway(H * .3, H, .4)
     return join([leaf, _trunk(H, seed + 3, [p - (0, 0, .5) for p in C[1:3]], h, .2, 6 if lod == 0 else 4)])
@@ -620,7 +644,7 @@ def cedar(seed, H=9.0, h=0, view=(0, -1), cross=True):
     v = np.array((view[0], view[1], 0.))
     v /= np.linalg.norm(v)
     g = []
-    for da in ((0, 78) if cross else (0,)):
+    for da in ((0, 48) if cross else (0,)):                  # 夹角别接近 90 度：正面看过去会剩一条侧着的黑线
         f = rz(da + q.uniform(-14, 14)) @ v
         s = np.cross((0, 0, 1.), f)
         A = [(-s * w / 2), (s * w / 2), (s * w / 2 + (0, 0, H)), (-s * w / 2 + (0, 0, H))]
@@ -817,7 +841,8 @@ def garden(seed, w, d, lod=0, h=0, gate=0.0, side='s', wall=None):
         if b - a > .1 and e - c > .1:
             g.append(box(a, b, c, e, -.2, H, lk, 'snwet', (.78, 1), top=top))
     for x in (ga - .18, gb + .18):
-        g.append(cbox(x, y0 + .12, -.2, .38, .38, H + .42, .03, P('cream' if kind == 'cb' else 'tan', h), (.8, 1)))
+        c = P('cream' if kind == 'cb' else 'tan', h)
+        g.append(box(x - .19, x + .19, y0 - .07, y0 + .31, -.2, H + .22, c, 'snwet', (.8, 1)) if h else cbox(x, y0 + .12, -.2, .38, .38, H + .42, .03, c, (.8, 1)))
     g.append(quads([((ga, y0 - .02, .012), (gb, y0 - .02, .012), (gb, y0 + 2.6, .012), (ga, y0 + 2.6, .012))], P('conc', h), .95))
     return join(g)
 
@@ -910,7 +935,7 @@ def office(seed, w=14, d=12, floors=6, h=1, fl=3.4, sprite=None, sign=None, lod=
 
 
 # ================================================================ 天际线高楼
-def _facade(poly, z0, z1, sk, r, cw=11.0, ch=12.0, vh=None, sm=False, base=0.0):
+def _facade(poly, z0, z1, sk, r, cw=18.0, ch=6.0, vh=None, sm=False, base=0.0):
     """多边形平面的玻璃幕墙，切成格子（每格一个随机数），贴图沿全高铺开。poly 逆时针。"""
     poly = np.asarray(poly, float)
     K = len(poly)
@@ -937,7 +962,7 @@ def _facade(poly, z0, z1, sk, r, cw=11.0, ch=12.0, vh=None, sm=False, base=0.0):
                 za, zb = z0 + (z1 - z0) * k / nz, z0 + (z1 - z0) * (k + 1) / nz
                 A.append(((*p, za), (*s, za), (*s, zb), (*p, zb)))
                 st.append(((f0, (za - base) / vh), (f1, (za - base) / vh), (f1, (zb - base) / vh), (f0, (zb - base) / vh)))
-                B.append(r.random())
+                B.append(r.random() ** 1.6)                 # 偏低：夜里亮着的占三成多，成一条条灯带
             e = quads(A, sk, 1.0, st=np.clip(np.array(st), 0, 1), B=np.array(B))
             g.append(e)
     g = join(g)
@@ -1168,7 +1193,7 @@ def mirror_tower(h=4):
 
 
 # ================================================================ 近处桥、铁路
-def tied_arch(L_=65.0, half=5.0, rise=11.5, h=0, look='white_m', nseg=20):
+def tied_arch(L_=65.0, half=5.0, rise=11.5, h=0, look='white_m', nseg=20, light=True):
     """下承式系杆拱（两片拱肋 + 吊杆 + 横撑），沿 X 从 0 到 L_，桥面 z=0。"""
     c = P(look, h)
     g = []
@@ -1193,6 +1218,12 @@ def tied_arch(L_=65.0, half=5.0, rise=11.5, h=0, look='white_m', nseg=20):
             if (np.einsum('ij,ij->i', m, e.N[:, 0]) < 0).mean() > .5:
                 e = e.flip()
             g.append(e)
+        if light:                                            # 拱肋外侧一条灯带，夜里勾出拱形
+            q = (a + nn * (-hh * .42)[:, None])[::2]
+            q[:, 1] += sy * .45
+            q = q if sy < 0 else q[::-1]
+            w = (0, 0, .15)
+            g.append(quads(np.stack([q[:-1], q[1:], q[1:] + w, q[:-1] + w], 1), LAMP_W))
         for i in range(1, 12):                               # 吊杆
             x = L_ * i / 12
             zt = rise * 4 * (i / 12) * (1 - i / 12) + .4 - .5
@@ -1419,6 +1450,12 @@ def footbridge(p0, p1, p2, W_=3.2, h=0, n=24, z0=.14, zc=1.25, z2=None, ycut=1e9
         if (s < 0).mean() > .5:
             e = e.flip()
         g.append(e)
+    for sg in (-1, 1):                                       # 朝河边公园一侧的桥面边沿，一条灯带
+        if (rt[n // 2] * sg)[1] < 0:
+            q = np.column_stack([ctr[:, :2] + rt * sg * (W_ / 2 + .15), z - .17])[2:-2]
+            q = q if sg > 0 else q[::-1]
+            e = quads(np.stack([q[:-1], q[1:], q[1:] + (0, 0, .09), q[:-1] + (0, 0, .09)], 1), LAMP_W)
+            g.append(e if e.N[len(e) // 2, 0, 1] < 0 else e.flip())
     for sg in (-1, 1):
         pth = np.column_stack([ctr[:, :2] + rt * sg * (W_ / 2 - .08), z])
         k = int(np.argmax(pth[:, 1] < ycut))               # 桥头伸进路桥底下的一截不要栏杆
@@ -1921,11 +1958,11 @@ def ferris_wheel(R_=25.0, h=2, n=16):
     """摩天轮：返回 (转盘，原点在轮轴、绕 Y 轴转), (支架与底座), 轮轴高度。轮面朝 ±Y。"""
     wh, pk, bl = P('white', h), P('sakura_d', h), P('sky', h)
     W_ = 2.2
-    a = np.linspace(0, 2 * math.pi, 33)
     g = []
     for sy in (-1, 1):
         for R0, r_ in ((R_, .34), (R_ * .82, .2)):
-            g.append(tube(np.stack([R0 * np.cos(a), np.full(33, sy * W_), R0 * np.sin(a)], 1), r_, 4, wh if R0 == R_ else pk, up=(0, 1, 0), a0=45))
+            a = np.linspace(0, 2 * math.pi, 33 if R0 == R_ else 25)
+            g.append(tube(np.stack([R0 * np.cos(a), np.full(len(a), sy * W_), R0 * np.sin(a)], 1), r_, 3, wh if R0 == R_ else pk, up=(0, 1, 0), a0=45))
         for k in range(n):
             t = k / n * 2 * math.pi
             g.append(beam((0, sy * W_ * .6, 0), (R_ * math.cos(t), sy * W_, R_ * math.sin(t)), .22, .22, wh, up=(0, 1, 0)))
@@ -1938,12 +1975,12 @@ def ferris_wheel(R_=25.0, h=2, n=16):
         # 圆形吊舱：转到哪儿都一样，不需要单独摆正
         q = (1.06 * p[0], 1.06 * p[1])
         col = P(('sakura', 'sky', 'yellow', 'green', 'orange', 'purple')[k % 6], h)
-        s_ = blob((0, 0, 0), (1.75, 1.45, 1.75), 60, col, 8, 4, None, .9, 0.0)
+        s_ = blob((0, 0, 0), (1.75, 1.45, 1.75), 60, col, 7, 3, None, .9, 0.0)
         s_.UV[:] = s_.UV * 0 + np.array([(col.r[0] + col.r[2]) / 2, (col.r[1] + col.r[3]) / 2])
         g.append(s_.move(q[0], 0, q[1]))
         for sy in (-1, 1):
-            e = np.linspace(0, 6.283, 9)[:-1]
-            c = polycap(np.stack([.98 * np.cos(e), .98 * np.sin(e), np.zeros(8)], 1), P('glass_l', h)).xf(rx(90 if sy < 0 else -90)).move(q[0], sy * 1.36, q[1])
+            e = np.linspace(0, 6.283, 7)[:-1]
+            c = polycap(np.stack([.98 * np.cos(e), .98 * np.sin(e), np.zeros(6)], 1), P('glass_l', h)).xf(rx(90 if sy < 0 else -90)).move(q[0], sy * 1.36, q[1])
             g.append(c)
     g.append(lathe([(0, -W_ - .4), (2.0, -W_ - .3), (2.0, W_ + .3), (0, W_ + .4)], 10, pk, sharp=(1, 2)).xf(rx(90)))
     wheel = join(g)
@@ -2302,7 +2339,7 @@ def tetra_lo(h=0, s=1.6):
 def tower_lo(seed, w, d, H, sk, h=4):
     """填空的小高楼：盒身 + 屋顶机房，约 40 面。"""
     r = rng(seed)
-    g = [_facade(rect(w, d), 0, H, Sk(sk), r, cw=16, ch=16, vh=max(H, 60))]
+    g = [_facade(rect(w, d), 0, H, Sk(sk), r, cw=20, ch=7, vh=max(H, 60))]
     g.append(box(-w / 2 - .4, w / 2 + .4, -d / 2 - .4, d / 2 + .4, H - .2, H + 1.2, P('white_m', h), 'snwetb'))
     g.append(box(-w * .26, w * .2, -d * .25, d * .25, H + 1.2, H + 4.4, P('steel', h), 'snwet'))
     return join(g)

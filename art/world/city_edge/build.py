@@ -168,7 +168,11 @@ def export(bpy, path, root, objs):
 def lamps(O):
     """近处的路灯和灯笼：按发光面的位置聚成一盏一盏。"""
     mid = lib.MID['M_lamp_warm']
-    pts = [O[k].P[O[k].M == mid].mean(1) for k in O if '_near_' in k]
+    pts = []
+    for k in O:
+        if '_near_' in k:
+            q = O[k].P[O[k].M == mid]
+            pts.append(q[np.linalg.norm(q - np.roll(q, 1, 1), axis=-1).max(1) < 1.0].mean(1))      # 桥上的长灯带只发光，不算一盏盏的灯
     p = np.concatenate([q for q in pts if len(q)])
     out = []
     while len(p):

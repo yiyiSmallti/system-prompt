@@ -97,7 +97,9 @@ def foot():
     zs = hill(xs, 241.0)
     sl = np.stack([np.column_stack([xs, np.full(18, 235.6), np.full(18, -.08)]), np.column_stack([xs, np.full(18, 238.2), zs * .42]), np.column_stack([xs, np.full(18, 241.0), zs])], 1)
     g.append(grid(sl, Gd('grass')))
-    g.append(tri((-238, 235.6, -.08), (-238, 241.0, -.08), (-238, 241.0, float(zs[-1])), P('stone_d'), .85))
+    zt = float(zs[-1])                                       # 石墙西头的收口：和正面一样是砌石，上沿一道压顶
+    g.append(quads([((-238, 235.6, -.08), (-238, 241.0, -.08), (-238, 241.0, zt), (-238, 235.6, -.04))], S('masonry'), .88, st=((0, 0), (1, 0), (1, (zt + .08) / 4), (0, .01))))
+    g.append(quads([((-238.06, 235.5, -.02), (-237.86, 235.5, -.02), (-237.86, 241.0, zt + .10), (-238.06, 241.0, zt + .10)), ((-237.86, 235.5, -.14), (-237.86, 241.0, zt - .06), (-237.86, 241.0, zt + .10), (-237.86, 235.5, -.02))], P('conc_l')))
     gap = lambda x: abs(x - STAIR_X) < 4.6 or abs(x - PLAZA[0]) < 15.0 or abs(x - 160) < 9.6
     for x in np.arange(-226, 230, 24.0):
         if not gap(x) and not gap(x + 5):
@@ -275,7 +277,7 @@ def forest():
             v_ = (-px * .5, -(py - 60) * 1.0)               # 片子朝向城里
             v_ = np.array(v_) / math.hypot(*v_)
             if not sk_ and r.random() < (.12 if near else .09):
-                card.append(cedar(480 + len(card), r.uniform(9.5, 13.5), 0 if near else 1, v_, False).move(px, py, z - .3))
+                card.append(cedar(480 + len(card), r.uniform(9.5, 13.5), 0 if near else 1, v_, False).move(px, py, z - .8))
                 continue
             nm = ('sakura%d' % r.integers(3) if sk_ else 'green%d' % (2 + r.integers(2) if dk else r.integers(2))) if near else (('sakuraf%d' if sk_ else 'greenf%d') % r.integers(2))
             lk = Cr(('sakura' if sk_ else 'green_d' if dk else 'green') if near else ('sakura_m' if sk_ else 'green_m'))
@@ -297,13 +299,13 @@ def forest():
             sk_ = float(M(x / 34 + 3, yc / 26)) > .26
             q = r.uniform(6.5, 10.0)
             if r.random() < .20 and not sk_:
-                card.append(cedar(900 + len(card), q * 1.4, 1, (-x * .5, -(yc - 60)), False).move(x, yc, z - .3))
+                card.append(cedar(900 + len(card), q * 1.4, 1, (-x * .5, -(yc - 60)), False).move(x, yc, z - .8))
             else:
                 card.append(crown_card((x, yc, z - 1.1), q * 1.12, q, ('sakuraf%d' if sk_ else 'greenf%d') % r.integers(2), (-x * .5, -(yc - 60)), 4))
     return join(front), join(dom), join(card)
 
 
-def spurs(az, H, R, wid, seed, look, line, step, amp, fr, at, lh, per, flat=None):
+def spurs(az, H, R, wid, seed, look, line, step, amp, fr, at, lh, per, flat=None, vv=(.02, .17, .35, .52, .70, .86, .985, .9)):
     """一道林山。az/H/R 是方位角、峰高、峰线半径的控制点；坡上有一条条往下伸的山脊和沟；at 里的行上压一排树梢片。"""
     N_ = Noise(seed)
     n = int(round((az[-1] - az[0]) / step))
@@ -327,7 +329,7 @@ def spurs(az, H, R, wid, seed, look, line, step, amp, fr, at, lh, per, flat=None
         Z = Z * (1 - f) + z * f
     Z = np.maximum(Z, -2.0)
     Pg = np.stack([X, Y, Z], -1)
-    st = np.stack([np.zeros_like(X), np.broadcast_to(np.array((.02, .17, .35, .52, .70, .86, .985, .9)), X.shape)], -1)
+    st = np.stack([np.zeros_like(X), np.broadcast_to(np.array(vv), X.shape)], -1)
     g = [grid(Pg, look, np.broadcast_to(np.array((.94, .95, .96, .98, 1, 1, 1, 1)), X.shape), st=st)]
     du, dv = np.gradient(Pg, axis=0), np.gradient(Pg, axis=1)
     nn = np.cross(du, dv)
@@ -349,9 +351,9 @@ def spurs(az, H, R, wid, seed, look, line, step, amp, fr, at, lh, per, flat=None
 def mid_ridge():
     """第二层山，两道：前一道绿里带蓝，后一道更淡，从西南绕过北面到东北河谷；电塔立在前一道伸出来的支脉上。"""
     a = spurs((-124, -110, -96, -80, -60, -40, -20, -6, 6, 14, 21), (20, 44, 58, 66, 76, 82, 86, 80, 68, 42, 6), (930, 870, 790, 745, 700, 648, 612, 592, 580, 574, 570),
-              196, 405, Mt('mid', 720), 'line', 1.45, 27, 8.2, (3, 5, 6), 9.6, 190.0, (*TOWER, 64.0, 30.0))
+              196, 405, Mt('mid', 1310), 'line', 1.45, 27, 8.2, (3, 5, 6), 9.6, 190.0, (*TOWER, 64.0, 30.0))
     b = spurs((-132, -114, -94, -72, -50, -28, -8, 6, 16, 27), (36, 88, 122, 142, 158, 172, 164, 140, 96, 30), (1190, 1100, 1030, 985, 945, 905, 872, 858, 852, 850),
-              250, 407, Mt('midb', 980), 'lineb', 1.6, 44, 9.6, (4, 6), 12.5, 290.0)
+              250, 407, Mt('midb', 1850), 'lineb', 1.6, 44, 9.6, (4, 6), 12.5, 290.0, vv=(.55, .29, .04, .22, .50, .77, .985, .84))    # 下半截大多被前一道挡住，贴图折回去用，露出来的上半截花纹不拉长
     base = 66.0
     g2 = [view_tower(2).move(TOWER[0], TOWER[1], base)]
     g2.append(cbox(TOWER[0], TOWER[1], base - 14, 26, 26, 14.2, .5, P('conc_l', 2), (.8, 1)))

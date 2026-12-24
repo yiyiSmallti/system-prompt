@@ -145,7 +145,7 @@ class Cv:
 
 # ================================================================ 版面（像素，原点左上），kit 按它取 UV
 SIZE = dict(palette=(512, 1024), strips=(1024, 2048), strips_far=(512, 1024), ground=(2048, 2048), track=(1024, 1024),
-            windows=(2048, 1024), windows_far=(1024, 512), detail=(1024, 1024), skyline=(2048, 1024), crown=(1024, 1024),
+            windows=(2048, 1024), windows_far=(1024, 512), detail=(1024, 1024), skyline=(2048, 1024), crown=(2048, 2048),
             leaf=(2048, 1024), signs=(2048, 1024), sea=(2048, 1024), river=(1024, 512), mount=(2048, 1024), paddy=(1024, 512))
 
 STRIPS = {}
@@ -162,7 +162,7 @@ for _n, _h in (('road', 512), ('walk', 192), ('prom', 256), ('revet', 320), ('gr
     GROUND[_n] = (_y, _h)
     _y += _h
 assert _y == 2048
-CROWN = {n: (i * 128, 128) for i, n in enumerate(('sakura', 'sakura_d', 'green', 'green_d', 'pine', 'sakura_m', 'green_m', 'pine_m'))}
+CROWN = {n: (i * 256, 256) for i, n in enumerate(('sakura', 'sakura_d', 'green', 'green_d', 'pine', 'sakura_m', 'green_m', 'pine_m'))}
 MOUNT = {}
 _y = 0
 for _n, _h in (('floor', 128), ('mid', 320), ('midb', 192), ('far1', 128), ('far2', 128), ('far3', 128)):
@@ -844,7 +844,7 @@ def tex_crown():
     cv = Cv(W, H)
     for n, p, hz, sz, pt in (('sakura', SAK, 0, 1, True), ('sakura_d', SAKD, 0, 1, True), ('green', GRN, 0, 1, False), ('green_d', GRD, 0, 1, False),
                              ('pine', PIN, 0, .8, False), ('sakura_m', SAK, .20, 1.35, True), ('green_m', GRD, .20, 1.35, False), ('pine_m', PIN, .22, 1.2, False)):
-        _foliage_strip(cv, *CROWN[n], p, r, hz, 1.0 if sz <= 1 else .6, sz, pt)
+        _foliage_strip(cv, *CROWN[n], p, r, hz, 4.0 if sz <= 1 else 2.4, sz, pt)          # 近处的树每米要有 50 像素以上，花瓣才不成块
     return cv.done()
 
 
@@ -1001,8 +1001,8 @@ def tex_skyline():
         for k in range(fl + 1):
             yy = y + k * h / fl
             if style in (0, 3, 5):                          # 横向楼层线
-                cv.rect(x, yy - 1.8, x + w, yy + 1.4, line, 215)
-                cv.rect(x, yy + 1.4, x + w, yy + 3.4, dark, 110)
+                cv.rect(x, yy - 1.6, x + w, yy + 1.2, line, 165)
+                cv.rect(x, yy + 1.2, x + w, yy + 3.4, dark, 120)
             elif style in (2, 6):                           # 石材横带 + 窗洞
                 cv.rect(x, yy - h / fl * .24, x + w, yy + h / fl * .24, haze('#FBF3E6' if i < 8 else '#E9EEF5', .34))
                 cv.rect(x, yy + h / fl * .24, x + w, yy + h / fl * .32, dark, 120)
@@ -1013,7 +1013,7 @@ def tex_skyline():
             xx = x + k * w / nm
             if style in (1, 4, 7):                          # 竖向翼片
                 q = 3.2 if style != 4 else 5.4
-                cv.rect(max(x, xx - q / 2), y, min(x + w, xx + q / 2), y + h, line, 235)
+                cv.rect(max(x, xx - q / 2), y, min(x + w, xx + q / 2), y + h, line, 175)
                 cv.rect(min(x + w - 1, xx + q / 2), y, min(x + w, xx + q / 2 + 2.4), y + h, dark, 110)
             elif style in (2, 6):
                 cv.rect(max(x, xx - 4.4), y, min(x + w, xx + 4.4), y + h, haze('#FBF3E6' if i < 8 else '#E9EEF5', .34))
@@ -1312,7 +1312,7 @@ def tex_mount():
         for _ in range(150):                                # 山褶：斜着的淡笔触
             x, t = r.random() * W, r.uniform(.05, .7)
             q = r.uniform(40, 130)
-            cv.line(x, y + 4 + t * (h - 8), x + q * r.choice((-1, 1)), min(y + h - 4, y + 4 + t * (h - 8) + q * r.uniform(.2, .5)), r.uniform(3, 9), mix(a, '#FFFFFF' if r.random() < .5 else '#5F8FD0', .16), 70)
+            cv.line(x, y + 4 + t * (h - 8), x + q * r.choice((-1, 1)), min(y + h - 4, y + 4 + t * (h - 8) + q * r.uniform(.2, .5)), r.uniform(3, 9), mix(a, '#FFFFFF' if r.random() < .5 else '#5F8FD0', .13), 40)
     return cv.done()
 
 

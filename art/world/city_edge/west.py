@@ -154,7 +154,7 @@ def poles():
             n = i < 3
             (g if n else f).append(util_pole(0 if n else 1 if i < 7 else 2, 9.2, i % 3 == 1, 0 if n else 1).place(x, y, .1, 90))
         for i, (a, b) in enumerate(zip(xs[:-1], xs[1:])):
-            (g if i < 3 else f).append(pole_wires((a, y, .1), (b, y, .1), 90, 9.2, 0 if i < 3 else 1, .5, .018 if i < 3 else .04, 5 if i < 3 else 3))
+            (g if i < 3 else f).append(pole_wires((a, y, .1), (b, y, .1), 90, 9.2, 0 if i < 3 else 1, .5, .018 if i < 3 else .04, 5 if i < 3 else 2))
     for m in MOUTHS:
         xs = [-243.4, -270, -302, -334]
         for i, x in enumerate(xs):
@@ -256,7 +256,8 @@ def fields():
     uy = np.linspace(-150, 256, 24)
     U, V = np.meshgrid(ux, uy, indexing='ij')
     uz = np.clip(-(U + 474) * .212, -.4, 33) * smooth01(-150, -112, V) * smooth01(256, 216, V) - 3.4 + 1.6 * N_(U / 38, V / 38) * (U < -480)
-    e = grid(np.stack([U, V, uz], -1), Mt('floor', 120))
+    st = np.stack([0 * U, np.where(np.arange(len(uy)) % 2, .96, .04) * np.ones_like(U)], -1)      # 贴图一格一折，花纹不拉长
+    e = grid(np.stack([U, V, uz], -1), Mt('floor', 285), st=st)
     g.append(e if e.N[0, 0, 2] > 0 else e.flip())
 
     def gz(x, y):                                            # 底层坡地在 (x, y) 处的高度，沟里的树照着它种

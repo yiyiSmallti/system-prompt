@@ -26,7 +26,13 @@ def sea():
 def bridge():
     p = [(-150, -820, 32), (-230, -820, 32), (-320, -824, 32), (-420, -836, 32.5), (-520, -860, 33), (-610, -894, 33), (-690, -930, 32), (-745, -952, 30)]
     q = [(490, -820, 32), (560, -822, 31), (640, -830, 29), (730, -842, 26), (820, -856, 22)]
-    return join([cable_bridge(3).move(0, -820, 0), viaduct(p, 26, 32, 3, 62), viaduct(q, 26, 32, 3, 62)])
+    pts = np.array(p[::-1] + q, float)                       # 桥面朝城里一侧的路灯：白天看不出，夜里是一串光点
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))])
+    t = np.arange(20, s[-1], 31.0)
+    x, y, z = (np.interp(t, s, pts[:, k]) for k in range(3))
+    y = y + 13.4
+    lamps = quads(np.stack([np.stack([x + a, y, z + b], 1) for a, b in ((.95, 1.0), (-.95, 1.0), (-.95, 2.3), (.95, 2.3))], 1), LAMP_W)
+    return join([cable_bridge(3).move(0, -820, 0), viaduct(p, 26, 32, 3, 62), viaduct(q, 26, 32, 3, 62), lamps])
 
 
 def islands():

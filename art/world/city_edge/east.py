@@ -44,7 +44,7 @@ def west_bank():
         ys_ = [v for v in np.arange(a, hi - 4, 10.4) if abs(abs(v) - 160) > 6.2]
         for i, y in enumerate(ys_):                          # 岸边樱花：离边界不到 4 米，近处的用细模
             mid = abs(abs(y) - 160) < 14 or abs(abs(y) - 94) < 9
-            tree.append(sakura(400 + int(y) % 97 + i, r.uniform(3.0, 3.5), r.uniform(6.2, 7.2), 0 if mid else 1, 0, (-1, r.uniform(-.25, .25))).move(236.3 + r.uniform(-.2, .2), y, .1))
+            tree.append(sakura(400 + int(y) % 97 + i, r.uniform(3.0, 3.5), r.uniform(6.2, 7.2), 0 if mid else 1, 0, (-1, r.uniform(-.25, .25)), low=False).move(236.3 + r.uniform(-.2, .2), y, .1))
             near.append(join([cbox(0, 0, 0, 1.7, 1.7, .16, .05, cl), quads([((-.7, -.7, .165), (.7, -.7, .165), (.7, .7, .165), (-.7, .7, .165))], P('soil'))]).move(236.3, y, .1))
             if i % 2 == 0:
                 near.append(lamp_post(1, 0, 3.9).move(238.0, y + 5.6, .12))
@@ -123,7 +123,7 @@ def bridge_north():
         for a, b in seg:
             g.append(railing([(a, y + sy * 6.86, .30), (b, y + sy * 6.86, .30)], 0, .95, 2.8, 'dark_m', True, (1.0,), .045, 2))
         for x in (238.6, 262, 277.5, 293, 316.5):
-            g.append(lamp_post(1, 0, 4.6).move(x, y + sy * 6.35, .14)) if x > 239 else None
+            g.append(lamp_post(1, 0, 4.6, lite=x > 270).move(x, y + sy * 6.35, .14)) if x > 239 else None
         if sy > 0:
             g.append(name_pillar('bridge_n').rotz(-90).move(234.6, y + 9.5, .12))
         g.append(end_post(0, 'dark_m').move(235.95, y + sy * 6.86, .30))
@@ -195,11 +195,11 @@ def town():
             near.append(util_pole(1, 9, k % 2 == 0, 2).place(336.4, y, .1, 0))
     pp = [y for y in np.arange(-216, 222, 25.0) if min(abs(y - 80), abs(y + 80)) > 9]
     for a, b in zip(pp[:-1], pp[1:]):
-        near.append(pole_wires((336.4, a, .1), (336.4, b, .1), 0, 9, 1, .5, .03, 3))
+        near.append(pole_wires((336.4, a, .1), (336.4, b, .1), 0, 9, 1, .5, .03, 2))
     # 第二、三排：低面数住宅
     for x in (361.0, 377.0, 398, 414, 436, 452, 474, 490):
         for y in np.arange(-225 + r.uniform(0, 5), 300, 12.4):
-            if min(abs(y - 80), abs(y + 80)) < 12.5 or r.random() < (.12 if x < 390 else .34):
+            if min(abs(y - 80), abs(y + 80)) < 12.5 or r.random() < (.12 if x < 390 else .34) or (x > 430 and int(y * 7 + x) % 4 == 0):
                 continue
             far.append(hfar[int(r.integers(14))].place(x + r.uniform(-1, 1), y + r.uniform(-.8, .8), 0, r.choice((90, 270, 180)), r.uniform(.95, 1.1)))
     # 公寓：离河 40 米以后，层数往后加

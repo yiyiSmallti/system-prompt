@@ -19,7 +19,7 @@ WORK = Path(tempfile.gettempdir()) / 'city_edge_work'
 BUDGET, SLOTS = 200000, 12
 KINDS = {'opaque', 'ground', 'cutout', 'glass', 'window', 'sign', 'lamp', 'water'}
 FIELDS = ('spawns', 'doors', 'spots', 'stands', 'props', 'lamps', 'sounds', 'movers', 'areas')
-R, BAD = {}, []
+R, BAD, BACK = {}, [], {}
 T0 = time.time()
 
 
@@ -113,6 +113,7 @@ def check_fbx(auth, stat):
         P = (co.reshape(-1, 3).astype(float) @ M[:3, :3].T + M[:3, 3])[li].reshape(-1, 3, 3)
         e['position_m'] = max(e['position_m'], float(np.abs(P - g.P).max()))
         Q = P * (-1, -1, 1)                                  # 转回 X 东 Y 北 Z 上，再写成 Unity 的 (x, y, z)
+        BACK[k] = (Q, g.M)
         a, b = Q.reshape(-1, 3).min(0), Q.reshape(-1, 3).max(0)
         lo, hi = np.minimum(lo, a), np.maximum(hi, b)
         names = [m.name for m in me.materials]
@@ -146,6 +147,94 @@ def check_fbx(auth, stat):
     R['objects'] = objs
     R['unused_materials'] = sorted(set(lib.MATS) - set(used))
     log('city_edge.fbx', tris, '三角面', len(objs), '个对象，读回误差', R['fbx']['roundtrip_error'])
+
+
+def check_brief():
+    """任务里写死的数字，直接从读回的 FBX 上量（下面的 x、y 是东和北，h 是高）。"""
+    from mathutils.bvhtree import BVHTree
+    ks = [k for k in BACK if not k.startswith('A_')]
+    P = np.concatenate([BACK[k][0] for k in ks])
+    own = np.repeat(np.arange(len(ks)), [len(BACK[k][0]) for k in ks])
+    tree = BVHTree.FromPolygons(P.reshape(-1, 3).tolist(), np.arange(len(P) * 3).reshape(-1, 3).tolist(), all_triangles=True)
+
+    def down(x, y, h=2.0):                                   # 从高 h 处往下看到的高度和对象
+        r = tree.ray_cast((float(x), float(y), h), (0, 0, -1), 60)
+        return (None, '') if r[0] is None else (r[0].z, ks[own[r[2]]])
+
+    def runs(v, ok):                                         # 连续满足条件的区间
+        out, a = [], None
+        for t, f in zip(v, ok):
+            if f and a is None:
+                a = t
+            if f:
+                b = t
+            if not f and a is not None:
+                out.append((a, b))
+                a = None
+        return out + ([(a, b)] if a is not None else [])
+
+    d = {}
+    # 潜川：水面和两岸
+    w = BACK['River'][0][..., 2]
+    d['river_level_m'] = [round(float(w.min()), 3), round(float(w.max()), 3)]
+    xs = np.arange(240, 320, .05)
+    q = max(runs(xs, [down(x, 10.0)[1] == 'River' for x in xs]), key=lambda s: s[1] - s[0])
+    d['river_x_at_z10'] = [round(float(t), 2) for t in q]
+    need(np.abs(w + 3).max() < .001 and q[0] <= 248.01 and abs(q[1] - 310) < 1.0, '河的水面或两岸位置不对 %s' % d)
+    # 铁路：轨道中心、轨面、东西两头、车站那一段空着
+    ys, rail = np.arange(-243, -231, .005), {}
+    for x in (-498.0, -200.0, 0.0, 300.0, 498.0):
+        s = [(a, b) for a, b in runs(ys, [(down(x, y)[0] or -9) > .29 and (down(x, y)[0] or 9) < .31 for y in ys]) if .04 < b - a < .12]
+        c = [round((a + b) / 2, 3) for a, b in s]
+        if need(len(c) == 4, 'x=%d 处量到 %d 根钢轨，应为 4' % (x, len(c))):
+            rail[x] = [round((c[0] + c[1]) / 2, 3), round((c[2] + c[3]) / 2, 3)]
+            need(abs(rail[x][0] + 239) < .02 and abs(rail[x][1] + 235) < .02, 'x=%d 处轨道中心在 %s' % (x, rail[x]))
+    d['track_centres_z'] = {str(int(k)): v for k, v in rail.items()}
+    d['rail_top_m'] = .3
+    xs = np.arange(87.05, 233, .1)                           # 车站段：除了两头的收线柱（README 写了），只许有最底下那层垫底的道砟
+    q = max(runs(xs, [all((down(x, y, 30.0)[0] or -9) < -.4 for y in np.arange(-240.7, -233.4, .4)) for x in xs]), key=lambda s: s[1] - s[0])
+    d['station_gap_clear_x'] = [round(float(t), 1) for t in q]
+    need(q[0] < 90 and q[1] > 230, '归车站的那段铁路只空出 x %.1f 到 %.1f' % q)
+    # 两座路桥：桥面高、宽
+    for n, y0 in (('road_bridge_n', 80), ('road_bridge_s', -80)):
+        h = [down(x, y0 + 1.0)[0] for x in np.arange(246, 310, 2.0)]
+        v = np.arange(y0 - 9, y0 + 9, .02)
+        s = max(runs(v, [t is not None and -.06 < t < .20 for t in (down(281.0, y)[0] for y in v)]), key=lambda s: s[1] - s[0])
+        d[n] = dict(deck_m=[round(min(h), 3), round(max(h), 3)], clear_z=[round(float(t), 2) for t in s])
+        need(max(map(abs, h)) < .08 and abs(s[0] - y0 + 7) < .45 and abs(s[1] - y0 - 7) < .45, '%s 桥面不对 %s' % (n, d[n]))
+    # 人行桥：西端位置
+    e = [(x, y) for x in np.arange(248, 250.5, .25) for y in np.arange(66, 80, .25) if down(x, y)[1] == 'E_near_bridge_n' and 0 < down(x, y)[0] < 1 and y < 76.5]
+    d['footbridge_west_end'] = [round(float(np.mean([p[i] for p in e])), 1) for i in (0, 1)] if e else None
+    need(bool(e), '没量到人行桥的西端')
+    # 道口：八根栏木都放下
+    b = {k: BACK[k][0][..., 2] for k in BACK if k.startswith('A_xing')}
+    d['crossing_booms'] = dict(count=len(b), height_m=[round(float(min(v.min() for v in b.values())), 2), round(float(max(v.max() for v in b.values())), 2)])
+    need(len(b) == 8 and max(np.ptp(v) for v in b.values()) < .8, '道口栏木不是八根或没放平 %s' % d['crossing_booms'])
+    # 新城：楼数、最高的楼、镜原塔和塔顶绿灯
+    S, M = BACK['Skyline_SE']
+    tip = S[S[..., 2].argmax() // 3].mean(0)
+    near = np.hypot(S[..., 0] - tip[0], S[..., 1] - tip[1]).max(1) < 26
+    green = S[(M == lib.MID['M_lamp_green']) & near][..., 2]
+    boxes = []
+    for k in ('Skyline_SE', 'Skyline_NE', 'Skyline_ground'):
+        Q = BACK[k][0][~near] if k == 'Skyline_SE' else BACK[k][0]
+        Q = Q[Q[..., 2].max(1) > 35]                         # 35 米以上的部分按平面位置并成一栋一栋
+        for a, b_ in zip(Q.min(1), Q.max(1)):
+            boxes.append([a[0], a[1], b_[0], b_[1], b_[2]])
+    B, merged = np.array(boxes), []
+    while len(B):
+        c, B = B[0].copy(), B[1:]
+        while True:
+            hit = (B[:, 0] < c[2]) & (B[:, 2] > c[0]) & (B[:, 1] < c[3]) & (B[:, 3] > c[1])
+            if not hit.any():
+                break
+            c = np.array([min(c[0], B[hit, 0].min()), min(c[1], B[hit, 1].min()), max(c[2], B[hit, 2].max()), max(c[3], B[hit, 3].max()), max(c[4], B[hit, 4].max())])
+            B = B[~hit]
+        merged.append(c)
+    d['skyline'] = dict(towers_over_35m=len(merged), tallest_building_m=round(float(max(c[4] for c in merged)), 1), jingyuan_tower_m=round(float(S[..., 2].max()), 2), jingyuan_tower_xz=[round(float(t), 1) for t in tip[:2]], green_light_m=round(float(green.max()), 1) if len(green) else None)
+    need(len(merged) >= 40 and abs(S[..., 2].max() - 210) < .05 and len(green) and green.max() > 200, '新城天际线不合要求 %s' % d['skyline'])
+    R['brief'] = d
+    log('任务数字', json.dumps(d, ensure_ascii=False))
 
 
 def check_wall():
@@ -401,6 +490,7 @@ def main():
     kit.register()
     auth, stat, full = load(WORK / 'authored.npz'), json.load(open(WORK / 'stat.json')), load(WORK / 'full.npz')
     check_fbx(auth, stat)
+    check_brief()
     check_wall()
     check_files()
     check_geometry(auth, full)
@@ -409,7 +499,7 @@ def main():
     if (HERE / 'report.json').exists():
         old = json.loads((HERE / 'report.json').read_text(encoding='utf-8')).get('rebuild', {})
     R['rebuild'] = rebuild() if a.rebuild else old if old.get('sha256_all') == key else dict(identical=None, note='这一版还没跑 --rebuild')
-    rep = dict(key=KEY, passed=not BAD, problems=BAD, **{k: R[k] for k in ('fbx', 'collider', 'materials', 'textures', 'layout', 'geometry', 'rebuild', 'unused_materials', 'objects', 'sha256')})
+    rep = dict(key=KEY, passed=not BAD, problems=BAD, **{k: R[k] for k in ('fbx', 'brief', 'collider', 'materials', 'textures', 'layout', 'geometry', 'rebuild', 'unused_materials', 'objects', 'sha256')})
     (HERE / 'report.json').write_text(json.dumps(rep, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     log('通过' if not BAD else '没通过：' + '；'.join(BAD))
     sys.exit(1 if BAD else 0)

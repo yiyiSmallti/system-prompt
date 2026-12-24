@@ -106,7 +106,7 @@
  },
  "M_tower": {
   "kind": "window",
-  "color": "#FFFFFF",
+  "color": "#E0EBF8",
   "shade": "#A5C0EA",
   "tex": "skyline.png",
   "night": 0.8
