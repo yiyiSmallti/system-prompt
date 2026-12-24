@@ -13,7 +13,7 @@ MATS = {
     HO: dict(kind='glass', color='#FFFFFF', shade='#B4C6F2', tex=TEX, night=0.2, alpha=0.36),
     CD: dict(kind='opaque', color='#FFFFFF', shade='#9C94CC', tex=TEX, night=0),
 }
-LOOK = {PL: dict(gloss=0.30), MT: dict(gloss=0.9, sharp=0.95), GN: dict(gloss=0.95, sharp=0.95, rim=0.6), GL: dict(line=0.0), HO: dict(line=0.5, gloss=0.9), CD: dict(gloss=0.0, rim=0.2)}
+LOOK = {PL: dict(gloss=0.30), MT: dict(gloss=0.9, sharp=0.95), GN: dict(gloss=0.9, sharp=0.982, rim=0.6), GL: dict(line=0.55), HO: dict(line=0.5, gloss=0.9), CD: dict(gloss=0.0, rim=0.2)}
 LAYOUT = {
     'ram_f': (330, 122), 'ram_pcb': (330, 60), 'rgb': (330, 20), 'paper': (130, 460), 'rod': (120, 40), 'dial': (220, 220), 'glassy': (60, 160),
     'pad': (200, 200), 'padback': (90, 90), 'film': (100, 100), 'gpu_f': (330, 180), 'gpu_b': (330, 180), 'fan': (100, 100), 'fingers': (200, 30),
@@ -248,13 +248,13 @@ def strap(A, x, z, c0, c1, h=0.0150, lean=0.0):
     """挂绳：小金属环 + 编绳圈 + 绳头珠。(x, z) 是本体顶上的连接点。"""
     sv = A.ramp('silver', SILVER)
     cd = A.vgrad(c0, c1)
-    P = [ringp(0.0023, 0.00065, 10, 4, MT, sv, 'yz', 'eyelet').move(x, 0, z + 0.0014)]
+    P = [ringp(0.0023, 0.00065, 9, 3, MT, sv, 'yz', 'eyelet').move(x, 0, z + 0.0014)]
     z1 = z + 0.0036
-    P.append(lathe([(MT, sv), (0, z1 - 0.0009), (0.0016, z1 - 0.0004), (0.0018, z1 + 0.0016), (0.0014, z1 + 0.0028), (0, z1 + 0.0030)], 8, ang=50, name='crimp').move(x, 0, 0))
+    P.append(lathe([(MT, sv), (0, z1 - 0.0009), (0.0016, z1 - 0.0004), (0.0018, z1 + 0.0016), (0.0014, z1 + 0.0028), (0, z1 + 0.0030)], 6, ang=62, name='crimp').move(x, 0, 0))
     loop = [(0.0006, 0.0020), (0.0026, 0.0050), (0.0040, 0.0084), (0.0034, 0.0114), (0.0, 0.0128), (-0.0034, 0.0114), (-0.0040, 0.0084), (-0.0026, 0.0050), (-0.0006, 0.0020)]
     k = h / 0.0150
-    pts = [(x + a * k + lean * b / 0.0128, 0, z1 + b * k) for a, b in loop]
-    P.append(tube(pts, 0.0008, 5, CD, cd, up=(0, 1, 0), name='cord'))
+    pts = [(x + a * k + lean * b / 0.0128, 0, z1 + b * k) for a, b in smooth_poly(loop, 2, False)]
+    P.append(tube(pts, 0.00088, 4, CD, cd, up=(0, 1, 0), ang=100, name='cord'))
     return P
 
 
@@ -341,8 +341,7 @@ def plug_thermostat(A):
     P.append(q.move(0, 0, zc))
     P.append(lathe([(MT, gu), (0.0171, -0.0018), (0.0184, -0.0014), (0.0184, 0.0006), (0.0171, 0.0010)], 40, axis='-y', ang=20, ripple=lambda i, r, h: r + (0.0007 if i % 2 and r > 0.018 else 0), name='knurl').tag(closed=False).move(0, 0, zc))
     # 指针和指示灯
-    a = math.radians(62)
-    P.append(gem(0.0016, 0.0044, 0.0016, 4, GL, A.sw('#FFD66B'), name='needle').scale(1, 0.5, 1).rot('y', 38).move(0.0128 * math.sin(math.radians(38)), -0.0053, zc + 0.0128 * math.cos(math.radians(38))).tag(occ=False))
+    P.append(plate([(-0.0021, 0.0176), (0, 0.0118), (0.0021, 0.0176)], -0.0070, -0.0048, 0.0004, GL, A.sw('#FFD66B'), steps=1, name='needle').rot('y', 38).move(0, 0, zc).tag(occ=False))
     # 侧面一支小温度计
     gl = A['glassy']
     x = 0.0212
@@ -423,7 +422,7 @@ def plug_gpu(A):
         h = lathe([(PL, A['fan']), (0.0036, 0.0054), (0.0036, 0.0078), (0.0030, 0.0084), (0, 0.0086)], 10, axis='-y', ang=45, name='hub').tag(closed=False)
         radial_uv(h, A['fan'], 0.0090, only=lambda c, n: n[1] < -0.5)
         P.append(h.move(cx, 0, zc))
-        P.append(ringp(0.0036, 0.0005, 12, 3, GL, A.sw('#6BFFB8'), name='hubglow').move(cx, -0.0080, zc).tag(occ=False))
+        P.append(ringp(0.0036, 0.0005, 11, 3, GL, A.sw('#6BFFB8'), name='hubglow').move(cx, -0.0080, zc).tag(occ=False))
     # 灯带、供电口、挡板
     P.append(cbox(0.0340, 0.0016, 0.0016, 0.0004, GL, A['rgb'], name='rgbbar').move(0.0020, -0.0036, z0 + H + 0.0002).tag(occ=False))
     P.append(cbox(0.0080, 0.0046, 0.0030, 0.0006, PL, A.sw('#1E2434'), name='power').move(W / 2 - 0.0120, 0, z0 + H + 0.0004))

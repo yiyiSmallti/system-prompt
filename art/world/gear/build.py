@@ -4,6 +4,7 @@
     python build.py                 贴图、模型、FBX、图标、预览、.blend、验收，全部重来
     python build.py --fam phone     只做某几个系列（逗号分隔）
     python build.py --stage model,icons   只跑某几步：model icons preview blend check
+    python build.py --repeat        另找一个空目录从零再做一遍，逐文件对哈希，结果写进 report.json
 
 需要 Python 3.13 + bpy==5.2.3 numpy scipy pillow，系统装 fonts-noto-cjk。随机种子和 FBX 时间戳都写死，重跑逐字节一致。
 """
@@ -24,7 +25,7 @@ for k in ('OMP_NUM_THREADS', 'OPENBLAS_NUM_THREADS'):
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
-OUT = REPO / 'game/Assets/SystemPrompt/Resources/World/gear'
+OUT = Path(os.environ.get('GEAR_OUT', REPO / 'game/Assets/SystemPrompt/Resources/World/gear'))
 CACHE = Path(os.environ.get('GEAR_CACHE', '/tmp/gear_cache'))
 sys.path.insert(0, str(HERE))
 FAMS = ['phone', 'ladle', 'chain', 'book', 'plug', 'wear']
@@ -87,6 +88,32 @@ def pool(n=4):
     return ProcessPoolExecutor(n, mp_context=get_context('spawn'))
 
 
+def repeat():
+    """从零再做一遍（模型、图标、预览），逐文件比哈希。"""
+    import hashlib
+    import shutil
+    import subprocess
+    tmp = CACHE / 'repeat'
+    shutil.rmtree(tmp, ignore_errors=True)
+    t0 = time.time()
+    env = {k: v for k, v in os.environ.items() if k not in ('GEAR_OUT', 'GEAR_CACHE')}
+    subprocess.run([sys.executable, str(HERE / 'build.py'), '--out', str(tmp), '--stage', 'model,icons,preview'], check=True, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    H = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    pairs = [(OUT, tmp / 'world'), (HERE / 'preview', tmp / 'preview')]
+    same, diff = 0, []
+    for x, y in pairs:
+        names = sorted({str(p.relative_to(r)) for r in (x, y) for p in r.rglob('*') if p.is_file() and p.suffix != '.meta'})
+        for n in names:
+            if (x / n).exists() and (y / n).exists() and H(x / n) == H(y / n):
+                same += 1
+            else:
+                diff.append(n)
+    rep = json.loads((HERE / 'report.json').read_text(encoding='utf-8'))
+    rep['repeat'] = dict(same=same, different=diff, seconds=round(time.time() - t0))
+    (HERE / 'report.json').write_text(json.dumps(rep, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    print(f'[repeat] 从零重跑 {time.time() - t0:.0f}s：{same} 个文件逐字节一致，{len(diff)} 个不同 {diff[:12]}', flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fam', default='')
@@ -94,10 +121,20 @@ def main():
     ap.add_argument('--stage', default='model,icons,preview,blend,check')
     ap.add_argument('--shots', default='', help='只出某几张预览：' + ' '.join(['catalog icons group_* scale night white']))
     ap.add_argument('--fast', action='store_true', help='图标和预览用低采样，迭代时看')
+    ap.add_argument('--out', default='', help='产物改写到别的目录（给 --repeat 用），仓库里的一个也不碰')
+    ap.add_argument('--repeat', action='store_true')
     a = ap.parse_args()
+    global OUT, CACHE
+    if a.repeat:
+        return repeat()
+    if a.out:
+        OUT, CACHE = Path(a.out) / 'world', Path(a.out) / 'cache'
+        for q in ('OUT', 'CACHE'):                        # 子进程是重新导入本文件的，靠环境变量跟上
+            os.environ['GEAR_' + q] = str(globals()[q])
+    PREV = Path(a.out) / 'preview' if a.out else HERE / 'preview'
     fams = [f for f in (a.fam.split(',') if a.fam else FAMS) if (HERE / f'gearlib/{f}.py').exists()]
     stages = a.stage.split(',')
-    for d in (OUT / 'tex', OUT / 'icons', HERE / 'preview', CACHE):
+    for d in (OUT / 'tex', OUT / 'icons', PREV, CACHE):
         d.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     if 'model' in stages:
@@ -125,16 +162,16 @@ def main():
         have = [i for i in views.NAMES if (CACHE / f'{i}.pkl').exists()]
         with pool() as ex:
             need = [j for j in views.thumb_jobs(have, str(OUT), str(CACHE), look, a.fast) if (j[1] in ('front', 'side', 'back') and 'catalog' in shots) or j[1] in shots]
-            f = [ex.submit(views.preview, (n, str(OUT), str(CACHE), str(HERE / 'preview'), look, a.fast)) for n in shots if n not in ('catalog', 'night', 'white')]
+            f = [ex.submit(views.preview, (n, str(OUT), str(CACHE), str(PREV), look, a.fast)) for n in shots if n not in ('catalog', 'night', 'white')]
             list(ex.map(views.thumb, need, chunksize=4))
-            f += [ex.submit(views.preview, (n, str(OUT), str(CACHE), str(HERE / 'preview'), look, a.fast)) for n in shots if n in ('catalog', 'night', 'white')]
+            f += [ex.submit(views.preview, (n, str(OUT), str(CACHE), str(PREV), look, a.fast)) for n in shots if n in ('catalog', 'night', 'white')]
             [q.result() for q in f]
         print(f'[preview] {len(shots)} 张，累计 {time.time() - t0:.1f}s', flush=True)
     if 'blend' in stages:
         check.blend(HERE / 'gear.blend', OUT, CACHE, mats, fams)
         print(f'[blend] {(HERE / "gear.blend").stat().st_size / 2 ** 20:.1f} MB，累计 {time.time() - t0:.1f}s', flush=True)
     if 'check' in stages:
-        check.run(HERE, OUT, CACHE, mats, look)
+        check.run(HERE, OUT, CACHE, mats, look, ids if a.only or a.fam else None)
     print(f'[done] {time.time() - t0:.1f}s', flush=True)
 
 

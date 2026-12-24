@@ -12,7 +12,7 @@ SV, GM, SC, TS, GL = 'M_Chain_Silver', 'M_Chain_Gem', 'M_Chain_Scale', 'M_Chain_
 MATS = {
     SV: dict(kind='opaque', color='#FFFFFF', shade='#B9B4E4', tex=TEX, night=0),
     GM: dict(kind='opaque', color='#FFFFFF', shade='#A892E6', tex=TEX, night=0.5),
-    SC: dict(kind='opaque', color='#FFFFFF', shade='#AFA3E2', tex=TEX, night=0),
+    SC: dict(kind='opaque', color='#FFFFFF', shade='#A596EC', tex=TEX, night=0),
     TS: dict(kind='opaque', color='#FFFFFF', shade='#B0A8DC', tex=TEX, night=0),
     GL: dict(kind='lamp', color='#FFFFFF', shade='#B79CFF', tex=TEX, night=2.0),
 }
@@ -44,23 +44,25 @@ def paint_atlas(A):
     c.rect(0, 69, 200, 74, '#FFFFFF')
     A.put('cap', c)
     # 龙鳞
-    c = Cv(150, 170, '#D9CFF2')
-    c.grad('#FFFFFF', 0.9, 0.0, 'v')
-    c.grad('#7E6CC4', 0.0, 0.75, 'v')
+    c = Cv(150, 170, '#8F68EA')
+    c.grad('#F1E4FF', 0.95, 0.0, 'v', power=1.3)
+    c.grad('#3A2196', 0.0, 0.90, 'v')
+    c.wash('#FF9CE0', lambda m: m.poly([(0, 30), (40, 10), (30, 110), (0, 130)]), 12, 0.35)
+    c.wash('#6FC8FF', lambda m: m.poly([(150, 30), (112, 10), (120, 110), (150, 130)]), 12, 0.35)
     for i in range(-3, 9):
         for d in (-1, 1):
-            c.line([(75 + d * (i * 26 - 100), 0), (75 + d * (i * 26 + 30), 170)], '#B7A8E4', 1.8)
+            c.line([(75 + d * (i * 26 - 100), 0), (75 + d * (i * 26 + 30), 170)], '#7A55D6', 1.8)
     c.wash('#FFFFFF', lambda m: m.poly([(75, 6), (58, 90), (75, 164), (80, 90)]), 1.5, 0.85)
-    c.wash('#6A58B4', lambda m: m.poly([(76, 6), (96, 90), (76, 164), (82, 90)]), 2.0, 0.45)
+    c.wash('#43289E', lambda m: m.poly([(76, 6), (96, 90), (76, 164), (82, 90)]), 2.0, 0.55)
     A.put('scale', c)
     # 龙头背面（从上往下看的一张脸）：b=1 是后颈，b=0 是鼻尖
-    c = Cv(180, 240, '#D7CDF0')
-    c.grad('#FFFFFF', 0.0, 0.75, 'v')
-    c.wash('#8674CC', lambda m: (m.poly([(0, 0), (52, 0), (34, 120), (56, 240), (0, 240)]), m.poly([(180, 0), (128, 0), (146, 120), (124, 240), (180, 240)])), 12, 0.55)
+    c = Cv(180, 240, '#A888F0')
+    c.grad('#EDE2FF', 0.0, 0.85, 'v')
+    c.wash('#4A2FA8', lambda m: (m.poly([(0, 0), (52, 0), (34, 120), (56, 240), (0, 240)]), m.poly([(180, 0), (128, 0), (146, 120), (124, 240), (180, 240)])), 12, 0.55)
     for y in range(6, 130, 20):
         for x in range(-1, 9):
             cx = x * 24 + (12 if (y // 20) % 2 else 0)
-            c.poly([(cx - 12, y), (cx, y + 20), (cx + 12, y)], None, '#9C8CD8', 2)
+            c.poly([(cx - 12, y), (cx, y + 20), (cx + 12, y)], None, '#6E4ED0', 2)
     c.wash('#FFFFFF', lambda m: m.taper([(90, 4), (90, 120), (90, 226)], 12, 5), 1.5, 0.9)
     for s in (-1, 1):
         c.wash('#4B3E92', lambda m: m.taper([(90 + s * 58, 112), (90 + s * 30, 134)], 11, 6), 2, 0.9)
@@ -359,8 +361,14 @@ def chain_tassel(A):
         # 小环套住长环朝下那根丝：长环竖着，下沿丝心在 -Z' 方向 (W-d)/2
         Zl = np.cross(X, np.array([0, 1.0, 0]))
         c = o - Zl * (W - d) / 2
-        P.append(torus(0.0056, 0.0013, 8, 3, SV, w, name='tring', phase=0.3).rot('z', 90).move(c[0], 0, c[2] - 0.0018))
-        P += tassel(A, c[0], c[2] - 0.0018 - 0.0056 + 0.0016, s, 6)
+        # 丝越斜，环要越大：内沿不咬丝，下面的帽顶也碰不到斜下来的链身
+        co, tn, k8 = abs(X[0]), abs(X[2] / X[0]), math.cos(math.pi / 8)
+        wire = d / 2 / co
+        low = max(0.0078, 0.0016 + wire + 0.0070 * s * tn + 0.0006)
+        Rt = max(0.0059, (low + 0.0013 + wire + 0.0013 * tn + 0.0002) / (1 + k8))
+        off = Rt * k8 - 0.0013 - wire - 0.0013 * tn - 0.0002
+        P.append(torus(Rt, 0.0013, 8, 3, SV, w, name='tring', phase=0.3).rot('z', 90).move(c[0], 0, c[2] - off))
+        P += tassel(A, c[0], c[2] - off - Rt + 0.0016, s, 6)
     # 两端：银玫瑰 + 大流苏
     for x in (0, SPAN):
         c, z = lug_at(x, R, r)
@@ -421,13 +429,13 @@ def scale_unit(A, s, k, first=False):
         out.append(p)
     # 芯：把鳞甲和链环连在一起
     dk = A.sw('#A9A4D0')
-    out.append(loft([[(x, 0.0088 * math.cos(TAU * i / 6), 0.0086 * math.sin(TAU * i / 6)) for i in range(6)] for x in (-0.0070, 0.0070)], SV, dk, cap0=(SV, dk), cap1=(SV, dk), ang=30, name='core'))
+    out.append(loft([[(x, 0.0088 * math.cos(TAU * i / 4), 0.0086 * math.sin(TAU * i / 4)) for i in range(4)] for x in (-0.0070, 0.0070)], SV, dk, cap0=(SV, dk), cap1=(SV, dk), ang=30, name='core'))
     # 背棘：在弧的外侧，往龙尾后掠
     h = 0.0190 * s * k
     b = [(0.0090, -0.0026, -0.0085), (0.0090, 0.0026, -0.0085), (-0.0050, 0.0026, -0.0085), (-0.0050, -0.0026, -0.0085)]
     tp = (-0.0150 * k, 0, -0.0085 - h)
     md = [(0.0052, -0.0017, -0.0085 - h * 0.50), (0.0052, 0.0017, -0.0085 - h * 0.50), (-0.0072, 0.0017, -0.0085 - h * 0.46), (-0.0072, -0.0017, -0.0085 - h * 0.46)]
-    bl = A.vgrad('#8674CC', '#D9CFF4', '#FFFFFF')
+    bl = A.vgrad('#4A2FA8', '#A98AF6', '#FFFFFF')
     q = loft([b, md, [np.array(tp) + (np.array(e) - np.array(md).mean(0)) * 0.06 for e in md]], SC, bl, cap0=(SC, bl), cap1=(SC, bl), ang=30, name='spine')
     out.append(q)
     return out
@@ -450,12 +458,12 @@ def dragon_head(A):
             r.append((a * c, y0 + yy, z))
         rings.append(r)
     z0, z1, X = -0.0655, -0.010, 0.0150
-    q = loft(rings, SC, hd, cap0=(SV, w), cap1=(SC, A.sw('#B7A9E0')), ang=34, name='skull')
+    q = loft(rings, SC, hd, cap0=(SV, w), cap1=(SC, A.sw('#8E72DC')), ang=34, name='skull')
     q.map_uv(lambda p, nn: hd(min(1, max(0, 0.5 + p[0] / (2 * X) * (1 if nn[1] < 0.2 else 0.96))), min(1, max(0, (p[2] - z0) / (z1 - z0)))))
     P.append(q)
     # 下颌：在后面张开一点
     jw = [(-0.034, .0104, .0036, .0088), (-0.044, .0080, .0032, .0116), (-0.054, .0066, .0028, .0142), (-0.061, .0040, .0020, .0154)]
-    P.append(loft([[(a * math.cos(TAU * i / 8), y + b * math.sin(TAU * i / 8), z) for i in range(8)] for z, a, b, y in jw], SC, A.sw('#A899DC'), cap0=(SC, A.sw('#A899DC')), cap1=(SC, A.sw('#A899DC')), ang=50, name='jaw'))
+    P.append(loft([[(a * math.cos(TAU * i / 8), y + b * math.sin(TAU * i / 8), z) for i in range(8)] for z, a, b, y in jw], SC, A.sw('#7E62D2'), cap0=(SC, A.sw('#7E62D2')), cap1=(SC, A.sw('#7E62D2')), ang=50, name='jaw'))
     # 牙
     for s in (-1, 1):
         for z, x, h in ((-0.0605, 0.0064, 0.0070), (-0.0520, 0.0076, 0.0048), (-0.0455, 0.0084, 0.0040)):
@@ -466,14 +474,17 @@ def dragon_head(A):
         P.append(tube(br, [0.0018, 0.0032, 0.0030, 0.0005], 5, SV, w, up=(0, -1, 0), name='brow'))
         P.append(gem(0.0036, 0.0022, 0.0022, 6, GL, A.sw('#C08BFF'), name='pupil').scale(1.25, 1, 0.8).rot('x', 90).rot('y', s * 40).move(s * 0.0094, -0.0084, -0.0372).tag(occ=False))
         # 主角：往后上方弯
-        hn = [(s * 0.0066, -0.0066, -0.0250), (s * 0.0150, -0.0128, -0.0195), (s * 0.0262, -0.0136, -0.0160), (s * 0.0352, -0.0090, -0.0060), (s * 0.0372, -0.0040, 0.0090), (s * 0.0330, -0.0020, 0.0230)]
+        hn = [(s * 0.0062, -0.0066, -0.0250), (s * 0.0118, -0.0122, -0.0190), (s * 0.0172, -0.0150, -0.0100), (s * 0.0206, -0.0134, 0.0030), (s * 0.0262, -0.0086, 0.0160), (s * 0.0370, -0.0050, 0.0265)]
         path = smooth_poly(hn, 2, False)
+        # 鹿角一样的分叉，才像龙不像牛
+        for b0, b1, b2, r0 in (((0.0188, -0.0146, -0.0050), (0.0268, -0.0166, -0.0020), (0.0340, -0.0168, 0.0060), 0.0027), ((0.0214, -0.0122, 0.0058), (0.0204, -0.0128, 0.0150), (0.0158, -0.0122, 0.0240), 0.0023)):
+            P.append(tube(smooth_poly([(s * a, b, c) for a, b, c in (b0, b1, b2)], 2, False), [r0, r0 * 0.92, r0 * 0.74, r0 * 0.46, r0 * 0.08], 4, SV, A.vgrad('#5A42B8', '#C9BEF2', '#FFFFFF'), up=(0, -1, 0), ang=60, name='tine'))
         rr = [0.0046 * (1 - (i / (len(path) - 1)) ** 1.5) + 0.0004 for i in range(len(path))]
-        P.append(tube(path, rr, 6, SV, A.vgrad('#8E83CC', '#D6D2EE', '#FFFFFF'), up=(0, -1, 0), ang=60, name='horn'))
+        P.append(tube(path, rr, 5, SV, A.vgrad('#5A42B8', '#C9BEF2', '#FFFFFF'), up=(0, -1, 0), ang=60, name='horn'))
         # 副角与颊刺
         for c0, c1, c2, r0 in (((0.0126, -0.0030, -0.0220), (0.0206, -0.0010, -0.0160), (0.0290, 0.0040, -0.0050), 0.0028), ((0.0132, 0.0000, -0.0300), (0.0204, 0.0020, -0.0290), (0.0276, 0.0060, -0.0220), 0.0024), ((0.0112, 0.0030, -0.0370), (0.0164, 0.0050, -0.0380), (0.0216, 0.0080, -0.0340), 0.0019)):
             q = smooth_poly([(s * a, b, c) for a, b, c in (c0, c1, c2)], 2, False)
-            P.append(tube(q, [r0, r0 * 0.85, r0 * 0.62, r0 * 0.36, r0 * 0.08], 5, SC, A.vgrad('#8E7FD0', '#F4F0FF'), up=(0, -1, 0), name='spike'))
+            P.append(tube(q, [r0, r0 * 0.85, r0 * 0.62, r0 * 0.36, r0 * 0.08], 5, SC, A.vgrad('#5A3FBE', '#F4F0FF'), up=(0, -1, 0), name='spike'))
         # 龙须
         wk = [(s * 0.0074, -0.0030, -0.0580), (s * 0.0150, -0.0070, -0.0600), (s * 0.0205, -0.0050, -0.0700), (s * 0.0190, 0.0000, -0.0810)]
         P.append(tube(smooth_poly(wk, 2, False), [0.0014, 0.0013, 0.0012, 0.0011, 0.0009, 0.0006, 0.0002], 3, SV, w, name='whisker'))
@@ -502,12 +513,12 @@ def chain_dragon(A):
         else:
             q.append(lathe([(GL, A.sw('#B98CFF')), (0.0034, -0.0050), (0.0066, -0.0022), (0.0066, 0.0022), (0.0034, 0.0050), (0.0034, -0.0050)], 8, axis='x', ang=40, name='bead').tag(occ=False))
         P += place(q, o, X)
-    # 龙头挂在左手端，脸朝外转 60 度：两只大角一前一后，让开链身
+    # 龙头挂在左手端，脸朝外转 28 度：两只大角一前一后，让开链身
     c, z = lug_at(SPAN, R, r)
     D, z = hang_links(A, float(c[0]), z, 1, 0.0200, 0.0124, 0.0030)
     P += D
     P.append(bail(A, float(c[0]), z, 0.0062, 0.0018, 'xz'))
-    P += move(rot(scale(dragon_head(A), 1.30), 'z', 60), float(c[0]), 0, z + 0.0022)
+    P += move(rot(scale(dragon_head(A), 1.30), 'z', 28), float(c[0]), 0, z + 0.0022)
     # 龙尾：一片弯刃 + 鳞座
     c, z = lug_at(0, R, r)
     x = float(c[0])

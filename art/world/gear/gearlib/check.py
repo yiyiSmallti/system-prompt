@@ -15,8 +15,8 @@ from .views import NAMES, family
 
 BUDGET = dict(phone=(2000, 6000), ladle=(2000, 6000), chain=(2000, 6000), book=(2000, 6000), plug=(300, 1500), wear=(1500, 4000))
 # 真实尺寸的合理范围（厘米）：最长边
-LONG = dict(phone_player=(14, 24), lens_stock=(3, 9), lens_wide=(4, 11), lens_macro=(4, 12), lens_tele=(8, 20), lens_night=(6, 14), viewfinder=(10, 30), ladle_wood=(58, 112), ladle_steel=(58, 112), ladle_large=(58, 112),
-            ladle_thermo=(58, 112), ladle_whalebone=(58, 112), chain_silver=(56, 70), chain_amethyst=(56, 70), chain_tassel=(56, 70), chain_dragon=(56, 74), book_pocket=(14, 22), book_hard=(19, 27), book_dictionary=(18, 26),
+LONG = dict(phone_player=(14, 24), lens_stock=(3, 9), lens_wide=(4, 11), lens_macro=(4, 12), lens_tele=(8, 20), lens_night=(6, 14), viewfinder=(10, 30), ladle_wood=(60, 110), ladle_steel=(60, 110), ladle_large=(60, 110),
+            ladle_thermo=(60, 110), ladle_whalebone=(60, 110), chain_silver=(56, 70), chain_amethyst=(56, 70), chain_tassel=(56, 70), chain_dragon=(56, 74), book_pocket=(14, 22), book_hard=(19, 27), book_dictionary=(18, 26),
             book_encyclopedia=(28, 37), book_chrysanthemum=(24, 34))
 # 会发光的件：灯的范围（米）；位置取发光面的重心，chain_amethyst 两端各一盏
 LAMP = dict(lens_macro=.5, lens_night=.6, viewfinder=.9, ladle_thermo=.8, ladle_whalebone=.9, chain_amethyst=.35, chain_dragon=.5, book_encyclopedia=.25, book_chrysanthemum=.6, plug_gpu=.15, plug_net=.15, plug_boost=.15, plug_firewall=.25,
@@ -120,7 +120,7 @@ DIRS = [(az, 12) for az in range(0, 360, 60)] + [(20, 60), (200, 60), (-20, -50)
 
 
 def views_check(a, mats):
-    """14 个方向：看得见的反面占多少、有没有共面打架。"""
+    """10 个方向：看得见的反面占多少、有没有共面打架。"""
     V, T, P = a['V'], a['T'], a['PID']
     gl = np.array([mats[m]['kind'] == 'glass' for m in a['MAT']])
     lo, hi = V.min(0), V.max(0)
@@ -355,7 +355,8 @@ def chain_job(iid, cache):
     return verify(load(cache, iid))
 
 
-def run(here, out, cache, mats, look):
+def run(here, out, cache, mats, look, only=None):
+    """only: 只查这几件，结果只打印，不写 report.json。"""
     out, cache = str(out), str(cache)
     sizes, tex, tot = {}, {}, 0
     err = {}
@@ -378,7 +379,7 @@ def run(here, out, cache, mats, look):
     miss = [i for i in ids if not (os.path.exists(f'{out}/{i}.fbx') and os.path.exists(f'{out}/icons/{i}.png'))]
     if miss:
         err['missing'] = miss
-    ids = [i for i in ids if i not in miss]
+    ids = [i for i in ids if i not in miss and (not only or i in only)]
     with ProcessPoolExecutor(4, mp_context=get_context('spawn')) as ex:
         ch = {i: ex.submit(chain_job, i, cache) for i in ids if family(i) == 'chain'}
         fit = ex.submit(lens_fit, cache)
@@ -389,10 +390,16 @@ def run(here, out, cache, mats, look):
         if v['errors']:
             res[k]['errors'] += v['errors']
     for k, v in fit.items():
-        if v['inside_pts']:
+        if k in res and v['inside_pts']:
             res[k]['errors'].append(f"夹子戳进手机 {v['inside_pts']} 点，最深 {v['depth_mm']} 毫米")
     bad = {k: v['errors'] for k, v in res.items() if v['errors']}
     bad.update(err)
+    if only:
+        print(f'[check] 抽查 {len(ids)} 件：' + ('全部通过' if not bad else f'{len(bad)} 件有问题'))
+        for k, v in bad.items():
+            print('  ', k, '；'.join(v))
+        print('   ', {k: {q: v[q] for q in v if q != 'errors'} for k, v in chains.items()}, fit)
+        return
     H = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()[:16]
     files = {f'{i}.fbx': H(f'{out}/{i}.fbx') for i in ids}
     files.update({f'icons/{i}.png': H(f'{out}/icons/{i}.png') for i in ids})
@@ -422,7 +429,11 @@ def lens_fit(cache):
     ix = np.unique(T)
     shells = [(a['V'][ix], np.searchsorted(ix, T))]
     rs = np.random.RandomState(0)
-    surf = cKDTree(np.concatenate([sample(V, T, .0006, rs)[0] for V, T in shells]))
+    V0, T0 = shells[0]
+    Q, qi = sample(V0, T0, .0006, rs)
+    surf = cKDTree(Q)
+    nq = np.cross(V0[T0[:, 1]] - V0[T0[:, 0]], V0[T0[:, 2]] - V0[T0[:, 0]])
+    nq = (nq / np.maximum(np.linalg.norm(nq, axis=1, keepdims=True), 1e-15))[qi]
     allp = cKDTree(sample(a['V'], a['T'], .0008, rs)[0])
     lo, hi = np.min([V.min(0) for V, _ in shells], 0), np.max([V.max(0) for V, _ in shells], 0)
     out = {}
@@ -436,6 +447,9 @@ def lens_fit(cache):
         m = np.zeros(len(S), bool)
         for V, T in shells:
             m |= inside(S, V, T)
-        d = surf.query(S[m])[0] * 1000 if m.any() else np.zeros(0)
+        d = np.zeros(0)
+        if m.any():                                       # 深度按最近那块面的法线量，不受采样间距影响
+            j = surf.query(S[m])[1]
+            d = np.abs(np.sum((S[m] - Q[j]) * nq[j], 1)) * 1000
         out[iid] = dict(inside_pts=int((d > .4).sum()), depth_mm=round(float(d.max()), 2) if len(d) else 0.0, gap_mm=round(gap, 2))
     return out

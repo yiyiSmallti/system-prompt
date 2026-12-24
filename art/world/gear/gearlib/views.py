@@ -16,15 +16,15 @@ VIEW = {
     'lens_tele': dict(az=-46, el=20, roll=8),
     'lens_night': dict(az=-36, el=20, roll=0, glow=0.8),
     'viewfinder': dict(az=-28, el=12, roll=-4, glow=0.5, fill=0.88),
-    'ladle_wood': dict(az=-22, el=10, roll=-42),
-    'ladle_steel': dict(az=-22, el=10, roll=-42),
-    'ladle_large': dict(az=-22, el=10, roll=-42),
-    'ladle_thermo': dict(az=-22, el=10, roll=-42),
-    'ladle_whalebone': dict(az=-18, el=10, roll=-42),
-    'chain_silver': dict(az=-52, el=12, dist=1.25, fill=0.88, shadow=False),
-    'chain_amethyst': dict(az=-52, el=12, dist=1.25, fill=0.88, shadow=False),
-    'chain_tassel': dict(az=-52, el=10, dist=1.25, fill=0.88, shadow=False),
-    'chain_dragon': dict(az=50, el=10, dist=1.25, fill=0.88, shadow=False),
+    'ladle_wood': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
+    'ladle_steel': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
+    'ladle_large': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
+    'ladle_thermo': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
+    'ladle_whalebone': dict(az=-28, el=34, roll=-38, dist=0.8, fill=0.86, shadow=False),
+    'chain_silver': dict(az=-60, el=8, dist=0.85, fill=0.88, shadow=False),
+    'chain_amethyst': dict(az=-60, el=8, dist=0.85, fill=0.88, shadow=False),
+    'chain_tassel': dict(az=-60, el=8, dist=0.85, fill=0.88, shadow=False),
+    'chain_dragon': dict(az=62, el=8, dist=0.85, fill=0.88, shadow=False),
     'book_pocket': dict(az=-36, el=24, roll=-8),
     'book_hard': dict(az=-36, el=24, roll=-8),
     'book_dictionary': dict(az=-36, el=24, roll=-8),
@@ -167,10 +167,11 @@ def rotx(d):
 
 
 class Shot:
-    def __init__(s, out, cache, look, W, H, title, sub, accent):
+    def __init__(s, out, cache, look, W, H, title, sub, accent, night=False):
+        s.night, s.lamps = night, []
         s.out, s.cache, s.W, s.H, s.title, s.sub, s.accent = out, cache, W, H, title, sub, accent
         lk = get_looks(out, look)
-        for n, c, sh in (('P_White', '#F6F2FB', '#C2B7DE'), ('P_Velvet', '#8279BE', '#5F5698'), ('P_Body', '#E8E3F1', '#B7ACD9'), ('P_Rail', '#D9DEEE', '#9EA0CC'), ('P_Board', '#E4ECF8', '#B4B8DE')):
+        for n, c, sh in (('P_White', '#F6F2FB', '#C2B7DE'), ('P_Velvet', '#8279BE', '#5F5698'), ('P_Body', '#E8E3F1', '#B7ACD9'), ('P_Rail', '#D9DEEE', '#9EA0CC'), ('P_Board', '#E4ECF8', '#B4B8DE'), ('P_Dark', '#6A6396', '#463F74'), ('P_Desk', '#EBCFAE', '#C09FB8'), ('P_Mat', '#8FA6DA', '#7480C4')):
             lk[n] = dict(kind='opaque', color=R.hexf(c), shade=R.hexf(sh), tex=None, alpha=1, night=0, gloss=0.0, rim=0.2, line=0.8)
         s.sc = R.Scene(lk)
         s.labels = []
@@ -186,6 +187,8 @@ class Shot:
         M = np.eye(3) if M is None else M
         V = np.concatenate([q['V'] for q in a.values()]) @ M.T + np.asarray(t, float)
         s.keep.append(V)
+        if s.night:
+            s.lamps += [(tuple(M @ np.array(p) + np.asarray(t, float)), c, r) for p, c, r in night_lamps(s.out, iid)]
         if label is not None:
             s.labels.append((label, NAMES[iid][0], NAMES[iid][2], TIER[NAMES[iid][1]]))
         return V
@@ -193,28 +196,31 @@ class Shot:
     def prop(s, parts):
         s.sc.add(prop(parts))
 
-    def shoot(s, path, eye, aim, fast, fill=0.86, wfill=None, ground=None, shift=0.0, light=(-0.46, 0.62, 0.84), marks=None, pts=None, line=2.2, mode='day', lamps=()):
+    def shoot(s, path, eye, aim, fast, fill=0.86, wfill=None, ground=None, shift=0.0, light=(-0.46, 0.62, 0.84), marks=None, pts=None, line=2.2, glow=0.5, **kw):
         W, H = s.W, s.H
         cam = R.Cam(np.array(eye, float), np.array(aim, float))
         cam.fit(np.concatenate(s.keep) if pts is None else np.concatenate(s.keep + [np.array(pts, float)]), W, H, fill, wfill)
         cam.cy += shift * H
-        a, b = R.hexf('#CFE4F8'), R.hexf('#FBE6EF')
+        a, b = (R.hexf('#10163A'), R.hexf('#3A2A5C')) if s.night else (R.hexf('#CFE4F8'), R.hexf('#FBE6EF'))
         t = np.linspace(0, 1, H)[:, None, None] ** 1.2
         bg = np.repeat(a * (1 - t) + b * t, W, 1).astype(np.float32)
         if marks:
             im = Image.fromarray((bg * 255).astype(np.uint8))
             marks(ImageDraw.Draw(im), cam)
             bg = np.asarray(im, np.float32) / 255
-        img = R.render(s.sc, cam, W, H, ss=1 if fast else 2, light=light, bg=bg, ground=ground, line=line, inner=1.0, sm=2048 if fast else 3072, glow=0.5, mode=mode, lamps=lamps)
+        img = R.render(s.sc, cam, W, H, ss=1 if fast else 2, light=light, bg=bg, ground=ground, line=line, inner=1.0, sm=2048 if fast else 3072, glow=glow, mode='night' if s.night else 'day', lamps=s.lamps, **kw)
         im = R.to_image(img[..., :3])
         d = ImageDraw.Draw(im)
         k = W / 1920
         d.rounded_rectangle([36 * k, 34 * k, 46 * k, 104 * k], 5, rgb(s.accent))
-        d.text((64 * k, 30 * k), s.title, rgb(INK), font('bold', 40 * k))
-        d.text((66 * k, 80 * k), s.sub, rgb('#7A74A0'), font('sans', 21 * k))
+        d.text((64 * k, 30 * k), s.title, rgb('#EEEAFF' if s.night else INK), font('bold', 40 * k))
+        d.text((66 * k, 80 * k), s.sub, rgb('#A9A4D0' if s.night else '#7A74A0'), font('sans', 21 * k))
         for p, nm, sub, col in s.labels:
             x, y, _ = cam.project(np.array([p], float))
-            pill(d, float(x[0]), float(y[0]), nm, sub, col, k)
+            if sub is None:
+                d.text((float(x[0]), float(y[0]) + 4), nm, rgb('#FFFFFF'), font('bold', 22 * k), anchor='mt', stroke_width=3, stroke_fill=rgb('#4D5AA6'))
+            else:
+                pill(d, float(x[0]), float(y[0]), nm, sub, col, k)
         im.save(path, quality=92, subsampling=0)
 
 
@@ -227,20 +233,23 @@ def pill(d, x, y, nm, sub, col, k=1.0):
 
 
 def shot_phone(out, cache, path, look, fast):
-    from .mesh import cbox
+    from .mesh import cbox, lathe
     from .phone import MOUNT
-    s = Shot(out, cache, look, 1920, 1080, '主角 · 手机镜头', '同一部手机夹上六枚镜头，全部按真实尺寸，左起从初始到觉醒', '#3FBF7F')
-    lo, hi = s.box('phone_player')
-    M = rotz(-26)
-    row = [('phone_player', -.232, 1), ('lens_stock', -.076, 1), ('lens_wide', .080, 1), ('lens_macro', .236, 1), ('lens_tele', -.170, 0), ('lens_night', .008, 0), ('viewfinder', .196, 0)]
-    for iid, x, back in row:
-        t = np.array([x, .16 if back else -.02, (.150 if back else 0) - lo[2]])
-        s.add('phone_player', M, t, None if iid != 'phone_player' else (x, .10, .148))
-        if iid != 'phone_player':
-            s.add(iid, M, t + M @ np.array(MOUNT), (x, .10 if back else -.075, .148 if back else -.004))
+    s = Shot(out, cache, look, 1920, 1200, '主角 · 手机镜头', '同一部手机夹上六枚镜头，全部按真实尺寸；从初始一路到觉醒', '#3FBF7F')
     P = lambda a, b: (.5, .5)
-    s.prop([cbox(.72, .13, .150, .004, 'P_White', P).move(0, .16, .075)])
-    s.shoot(path, (-.10, -1.9, .62), (0, .05, .15), fast, fill=.80, ground=dict(z=0, color='#EFE6F4', shade='#B7A8D8', c=(0, 0, 0), fade=1.2, dark=.5), shift=-.015)
+    M = rotz(-30)
+    parts = [cbox(1.02, .02, .66, .008, 'P_Board', P).move(0, .072, -.020)]
+    row = [('phone_player', -.350, .165), ('lens_stock', -.120, .165), ('lens_wide', .110, .165), ('lens_macro', .340, .165), ('lens_tele', -.300, -.165), ('lens_night', -.060, -.165), ('viewfinder', .300, -.165)]
+    for iid, x, z in row:
+        t = np.array([x, 0, z])
+        s.add('phone_player', M, t, None if iid != 'phone_player' else (x + .072, -.03, z - .100))
+        if iid != 'phone_player':
+            s.add(iid, M, t + M @ np.array(MOUNT), (x + .072, -.03, z - .100))
+        for q in (-.022, .022):
+            c = M @ np.array([q, 0, 0]) + t
+            parts.append(lathe([('P_Rail', P), (.0034, -.066), (.0034, .014), (.0056, .0155), (.0056, .0185), (0, .019)], 12, axis='-y').move(c[0], c[1], z - .0862))
+    s.prop(parts)
+    s.shoot(path, (-.25, -2.6, .30), (0, 0, -.018), fast, fill=.83, pts=[(-.51, .06, .310), (.51, .06, -.350)], shift=.035)
 
 
 def shot_ladle(out, cache, path, look, fast):
@@ -252,12 +261,12 @@ def shot_ladle(out, cache, path, look, fast):
         x += dx
 
     def marks(d, cam):
-        for i in range(7):
+        for i in range(6):
             q = np.array([[-.95, .25, .2 * i], [1.0, .25, .2 * i]])
             X, Y, _ = cam.project(q)
             d.line([(X[0], Y[0]), (X[1], Y[1])], rgb('#FFFFFF'), 3)
             d.text((X[0] + 8, Y[0] - 26), f'{20 * i} cm', rgb('#8D87B2'), font('bold', 20))
-    s.shoot(path, (-.12, -6.5, 1.15), (0, 0, .55), fast, fill=.78, ground=dict(z=0, color='#EFE6F4', shade='#B7A8D8', c=(0, 0, 0), fade=3, dark=.5), marks=marks, pts=[(-.90, .25, 1.15), (.86, 0, 0)], shift=.005)
+    s.shoot(path, (-.12, -6.5, 1.15), (0, 0, .55), fast, fill=.80, ground=dict(z=0, color='#EFE6F4', shade='#B7A8D8', c=(0, 0, 0), fade=3, dark=.5), marks=marks, pts=[(-.90, .25, 1.10), (.86, 0, 0)], shift=.012)
 
 
 def shot_chain(out, cache, path, look, fast):
@@ -266,12 +275,12 @@ def shot_chain(out, cache, path, look, fast):
     P = lambda a, b: (.5, .5)
     parts = []
     for (iid, x, z) in (('chain_silver', -.64, 0), ('chain_amethyst', .08, 0), ('chain_tassel', -.64, -.47), ('chain_dragon', .08, -.47)):
-        s.add(iid, None, (x, -.028, z), (x + .28, -.03, z - .352))
+        s.add(iid, None, (x, -.028, z), (x + .28, -.03, z - (.384 if iid == 'chain_tassel' else .352)))
         for q in (x, x + .56):
             parts.append(lathe([('P_Rail', P), (.0045, -.012), (.0045, .046), (.0085, .048), (.0085, .053), (0, .054)], 12, axis='-y').move(q, 0, z + .012))
-    parts.append(cbox(1.52, .02, .98, .008, 'P_Velvet', P).move(0, .022, -.38))
+    parts.append(cbox(1.52, .02, 1.02, .008, 'P_Velvet', P).move(0, .022, -.40))
     s.prop(parts)
-    s.shoot(path, (-.20, -4.6, .15), (0, 0, -.38), fast, fill=.90, pts=[(-.76, 0, .09), (.76, 0, -.87)], shift=.030)
+    s.shoot(path, (1.7, -4.3, .10), (0, 0, -.38), fast, fill=.83, wfill=.92, pts=[(-.76, 0, .11), (.76, 0, -.91)], shift=.040)
 
 
 def shot_book(out, cache, path, look, fast):
@@ -293,7 +302,7 @@ def shot_book(out, cache, path, look, fast):
             parts.append(cbox(.014, .05, .080, .002, 'P_White', P).rot('z', 33).move(c[0], c[1], .040))
         x += w
     s.prop(parts)
-    s.shoot(path, (-.10, -3.2, .62), (0, 0, .19), fast, fill=.76, wfill=.86, ground=dict(z=0, color='#F6E8E4', shade='#BFA8CE', c=(0, 0, 0), fade=1.6, dark=.5), shift=.010)
+    s.shoot(path, (-.10, -3.2, .62), (0, 0, .19), fast, fill=.76, wfill=.90, ground=dict(z=0, color='#F6E8E4', shade='#BFA8CE', c=(0, 0, 0), fade=1.6, dark=.5), shift=.010)
 
 
 def shot_plug(out, cache, path, look, fast):
@@ -322,7 +331,7 @@ def shot_wear(out, cache, path, look, fast):
     s = Shot(out, cache, look, 1920, 1400, '外装', '挂在衣架上，给商店和装备栏用；普通内衬是叠好的', '#D0708F')
     P = lambda a, b: (.5, .5)
     parts = []
-    for row, z in ((('wear_sport', 'wear_runner', 'wear_hoodie', 'wear_flame'), 2.17), (('wear_raincoat', 'wear_windbreaker', 'wear_bluelight'), 1.12)):
+    for row, z in ((('wear_sport', 'wear_runner', 'wear_hoodie', 'wear_flame'), 2.17), (('wear_raincoat', 'wear_windbreaker', 'wear_bluelight'), 1.14)):
         for i, iid in enumerate(row):
             x = -1.23 + .82 * i
             h = hang(iid)[2]
@@ -334,26 +343,29 @@ def shot_wear(out, cache, path, look, fast):
     parts.append(cbox(.46, .40, .52, .01, 'P_White', P).move(1.23, 0, .26))
     s.prop(parts)
     s.add('wear_inner', rotz(-8) @ rotx(52), (1.23, -.06, .665), (1.23, -.24, .40))
-    s.shoot(path, (-.5, -11, 1.9), (0, 0, 1.1), fast, fill=.86, ground=dict(z=0, color='#F4E6EE', shade='#BBA9D4', c=(0, 0, 0), fade=5, dark=.45), pts=[(-1.7, 0, -.04), (1.7, 0, 2.2)], shift=.030)
+    s.shoot(path, (-.5, -11, 1.9), (0, 0, 1.1), fast, fill=.87, ground=dict(z=0, color='#F4E6EE', shade='#BBA9D4', c=(0, 0, 0), fade=5, dark=.45), pts=[(-1.7, 0, -.04), (1.7, 0, 2.2)], shift=.030)
 
 
 def mannequin(h, handl, handr):
     """白模人偶，只用来对比例。"""
-    from .mesh import tube, ellipsoid, cbox
+    from .mesh import tube, ellipsoid, cbox, smooth_poly
     k = h / 1.70
     P = lambda a, b: (.5, .5)
     B = 'P_Body'
-    q = [ellipsoid(.082, .098, .118, 16, 10, B, P).move(0, 0, 1.582), tube([(0, 0, 1.38), (0, 0, 1.50)], .048, 10, B, P),
-         tube([(0, 0, .84), (0, 0, .92), (0, 0, 1.06), (0, -.004, 1.24), (0, 0, 1.37), (0, 0, 1.43)], [(.080, .140), (.092, .155), (.078, .122), (.096, .150), (.080, .170), (.040, .080)], 16, B, P, up=(0, 1, 0))]
+    q = [ellipsoid(.080, .098, .118, 18, 12, B, P).move(0, 0, 1.582), tube([(0, 0, 1.38), (0, 0, 1.50)], .046, 12, B, P),
+         tube([(0, 0, z) for z in (.775, .80, .85, .92, 1.00, 1.08, 1.17, 1.27, 1.35, 1.405, 1.435)],
+              [(.030, .040), (.066, .098), (.090, .142), (.095, .155), (.086, .138), (.077, .118), (.084, .128), (.096, .150), (.088, .160), (.060, .115), (.040, .060)], 20, B, P, up=(0, 1, 0))]
     for sd in (-1, 1):
-        q.append(tube([(sd * .082, 0, .90), (sd * .088, -.004, .50), (sd * .092, .006, .08)], [.080, .056, .038], 10, B, P))
-        q.append(cbox(.085, .235, .070, .02, B, P).move(sd * .093, -.045, .035))
+        q.append(tube(smooth_poly([(sd * .070, 0, .96), (sd * .082, 0, .88), (sd * .088, -.006, .66), (sd * .090, -.006, .47), (sd * .092, .004, .28), (sd * .093, .006, .07)], 2, False),
+                      [.040, .064, .080, .082, .078, .066, .057, .054, .053, .044, .038], 14, B, P))
+        q.append(cbox(.082, .230, .066, .024, B, P).move(sd * .094, -.045, .033))
     for p in q:
         p.scale(k)
     for sd, hd in ((-1, handl), (1, handr)):
-        a, c = np.array([sd * .168, 0, 1.385]) * k, np.array(hd, float)
-        m = (a + c) / 2 + np.array([sd * .06, .10, -.10]) * k
-        q += [tube([a, m, c], [.044 * k, .036 * k, .028 * k], 10, B, P), ellipsoid(.040 * k, .036 * k, .046 * k, 10, 6, B, P).move(*c)]
+        a, c = np.array([sd * .158, 0, 1.375]) * k, np.array(hd, float)
+        m = (a + c) / 2 + np.array([sd * .06, .09, -.09]) * k
+        q += [tube(smooth_poly([a, a * .5 + m * .5 + np.array([sd * .012, .012, 0]) * k, m, m * .5 + c * .5, c], 3, False), [(.046 - .019 * i / 12) * k for i in range(13)], 12, B, P),
+              ellipsoid(.050 * k, .048 * k, .050 * k, 14, 8, B, P).move(*a), ellipsoid(.038 * k, .034 * k, .044 * k, 12, 7, B, P).move(*c)]
     return q
 
 
@@ -362,7 +374,7 @@ def shot_scale(out, cache, path, look, fast):
     s = Shot(out, cache, look, 1920, 1200, '手持比例', '白色人偶是四位主角的身高：162、151、166、168 厘米；物件都放在 FBX 原点对准手心的位置', '#3FBF7F')
     M = rotz(-14)
     # 主角：手机 + 长焦
-    x = -1.35
+    x = -1.10
     hd = np.array([.10, -.30, 1.28])
     s.prop([p.move(x, 0, 0) for p in mannequin(1.62, (-.16, -.24, 1.12), hd)])
     lo, hi = s.box('phone_player')
@@ -370,28 +382,95 @@ def shot_scale(out, cache, path, look, fast):
     s.add('phone_player', None, t, None)
     s.add('lens_tele', None, t + np.array(MOUNT), (x, -.3, -.03))
     # DeepSeek：大号饭勺
-    x = -.45
+    x = -.38
     hd = np.array([.27, -.16, .93])
     s.prop([p.move(x, 0, 0) for p in mannequin(1.51, (-.24, -.05, .72), hd)])
     s.add('ladle_whalebone', rotz(-8), np.array([x, 0, 0]) + hd + np.array([0, -.03, 0]), (x + .06, -.3, -.03))
     # ChatGPT：龙鳞链拉开在两手之间
-    x = .50
+    x = .44
     s.prop([p.move(x, 0, 0) for p in mannequin(1.66, (-.28, -.26, 1.22), (.28, -.26, 1.22))])
     s.add('chain_dragon', None, (x - .28, -.30, 1.22), (x, -.3, -.03))
     # Claude：百科全书
-    x = 1.40
+    x = 1.16
     hd = np.array([-.10, -.24, 1.10])
     s.prop([p.move(x, 0, 0) for p in mannequin(1.68, hd, (.24, -.05, .80))])
     s.add('book_encyclopedia', rotz(8), np.array([x, 0, 0]) + hd + np.array([0, -.03, 0]), (x, -.3, -.03))
-    V = [a['V'] for a in s.sc_arrays()] if hasattr(s, 'sc_arrays') else []
 
     def marks(d, cam):
-        for i in range(0, 5):
-            q = np.array([[-2.0, .4, .5 * i], [2.0, .4, .5 * i]])
+        for i in range(0, 4):
+            q = np.array([[-1.75, .4, .5 * i], [1.75, .4, .5 * i]])
             X, Y, _ = cam.project(q)
             d.line([(X[0], Y[0]), (X[1], Y[1])], rgb('#FFFFFF'), 3)
-            d.text((X[0] + 60, Y[0] - 28), f'{50 * i} cm', rgb('#8D87B2'), font('bold', 20))
-    s.shoot(path, (-.4, -10, 1.35), (0, 0, .85), fast, fill=.80, ground=dict(z=0, color='#EFE6F4', shade='#B7A8D8', c=(0, 0, 0), fade=5, dark=.45), marks=marks, pts=[(-1.9, 0, 0), (1.9, 0, 1.75)], shift=.015)
+            d.text((X[0] + 10, Y[0] - 28), f'{50 * i} cm', rgb('#8D87B2'), font('bold', 20))
+    s.shoot(path, (-.4, -10, 1.35), (0, 0, .85), fast, fill=.82, ground=dict(z=0, color='#EFE6F4', shade='#B7A8D8', c=(0, 0, 0), fade=5, dark=.45), marks=marks, pts=[(-1.5, 0, -.10), (1.5, 0, 1.75)], shift=.040)
+
+
+def shot_hero(out, cache, path, look, fast):
+    """第二张夜景：每个系列最高一档的那件摆在一起，只靠自己发光。"""
+    from .mesh import cbox, lathe, tube
+    from .phone import MOUNT
+    s = Shot(out, cache, look, 1920, 1200, '夜里 · 镇店之宝', '四个系列最高一档的武器，只靠自己发光', '#5BFFA8', night=True)
+    P = lambda a, b: (.5, .5)
+    D = 'P_Dark'
+    foot = lambda x, y, r, h: lathe([(D, P), (0, 0), (r, 0), (r, h * .55), (r * .90, h), (0, h)], 28, ang=40).move(x, y, 0)
+    parts = []
+    # 手机投出取景框
+    M, t = rotz(-20), np.array([-.60, -.75, .400])
+    s.add('phone_player', M, t)
+    s.add('viewfinder', M, t + M @ np.array(MOUNT), (-.60, -.90, -.02))
+    c = M @ np.array([-.012, 0, 0]) + t
+    parts += [foot(c[0], c[1], .085, .020), tube([(c[0], c[1], .015), (c[0], c[1], t[2] - .090)], .007, 10, D, P), cbox(.040, .026, .012, .003, D, P).rot('z', -20).move(c[0], c[1], t[2] - .0862)]
+    # 鲸骨饭勺立在圆座上
+    lo, hi = s.box('ladle_whalebone')
+    s.add('ladle_whalebone', rotz(-12), (-.215, .10, .034 - lo[2]), (-.215, -.24, -.02))
+    parts += [foot(-.215, .10, .150, .034)]
+    # 龙鳞链挂在架上
+    x, y, z = .115, .10, .860
+    s.add('chain_dragon', None, (x, y, z), (x + .53, -.24, -.02))
+    for q in (x, x + .56):
+        parts.append(lathe([(D, P), (.0045, -.012), (.0045, .046), (.0085, .048), (.0085, .053), (0, .054)], 12, axis='-y').move(q, y + .022, z + .012))
+    parts += [tube([(x - .075, y + .036, z + .012), (x + .635, y + .036, z + .012)], .010, 12, D, P)]
+    for q in (x - .070, x + .630):
+        parts += [tube([(q, y + .036, .010), (q, y + .036, z + .012)], .010, 12, D, P), foot(q, y + .036, .070, .018)]
+    # 菊纹皮面书支在矮架上
+    M = rotz(28) @ rotx(-10)
+    t = np.array([x + .275, -.02, .275])
+    s.add('book_chrysanthemum', M, t, None)
+    for f in (-.045, .115):
+        c = M @ np.array([f, 0, -.128]) + t
+        parts.append(cbox(.018, .060, c[2] - .004, .003, D, P).rot('z', 28).move(c[0], c[1], (c[2] - .004) / 2))
+    s.labels.append(((x + .22, -.24, -.02), NAMES['book_chrysanthemum'][0], NAMES['book_chrysanthemum'][2], TIER[NAMES['book_chrysanthemum'][1]]))
+    s.prop(parts)
+    s.shoot(path, (-.5, -5.2, 1.15), (0, 0, .48), fast, fill=.80, wfill=.88, ground=dict(z=0, color='#2B2552', shade='#161232', c=(0, 0, 0), fade=1.8, dark=.75), pts=[(-.90, 0, 0), (.86, 0, 1.08), (0, -.9, -.06)], shift=.030, glow=.8)
+
+
+def shot_top(out, cache, path, look, fast):
+    """俯视：包里和书架上的小件全摊在课桌上，同一比例。"""
+    from .mesh import cbox
+    s = Shot(out, cache, look, 1920, 1200, '俯视 · 摊在课桌上', '同一比例：手机、镜头、取景框、五本书、十枚插件', '#4A90D9')
+    P = lambda a, b: (.5, .5)
+    lay = rotx(-90)
+
+    def put(iid, x, y, a=0.0, z0=.012):
+        """(x, y) 是摊平后的外框中心。"""
+        M = rotz(a) @ lay
+        V = np.concatenate([q['V'] for q in load(cache, iid)['back'].values()]) @ M.T
+        lo, hi = V.min(0), V.max(0)
+        s.add(iid, M, (x - (lo[0] + hi[0]) / 2, y - (lo[1] + hi[1]) / 2, z0 - lo[2]))
+        s.labels.append(((x, y + lo[1] / 2 - hi[1] / 2 - .004, z0), NAMES[iid][0], None, None))
+    for iid, x, y, a in (('book_pocket', -.500, .175, 4), ('book_hard', -.335, .150, -3), ('book_dictionary', -.150, .158, 3), ('book_encyclopedia', .080, .118, -2), ('book_chrysanthemum', .335, .128, 3)):
+        put(iid, x, y, a)
+    put('phone_player', .515, .165, -5)
+    for k, iid in enumerate(('lens_stock', 'lens_wide', 'lens_macro', 'lens_tele', 'lens_night')):
+        put(iid, -.505 + .104 * k, -.070, (0, 6, -5, 8, -6)[k])
+    put('viewfinder', .215, -.225, -3)
+    for k, iid in enumerate(('plug_ram', 'plug_context', 'plug_thermostat', 'plug_heatpad', 'plug_gpu', 'plug_boost', 'plug_saver', 'plug_net', 'plug_firewall', 'badge_companion')):
+        if k < 8:
+            put(iid, -.480 + .118 * (k % 4), (-.185, -.292)[k // 4], (-4, 5, -3, 6, -5, 4, -4, 3)[k])
+        else:
+            put(iid, .505, (-.120, -.250)[k - 8], (-6, 4)[k - 8])
+    s.prop([cbox(1.28, .82, .024, .006, 'P_Desk', P).move(0, -.020, -.012), cbox(1.20, .74, .012, .004, 'P_Mat', P).move(0, -.020, .006)])
+    s.shoot(path, (0, -.30, 4.2), (0, -.020, 0), fast, fill=.87, wfill=.92, pts=[(-.64, -.43, 0), (.64, .39, 0)], shift=.045, line=2.0)
 
 
 # ------------------------------------------------------------------ 拼图类
@@ -485,11 +564,14 @@ def board_grid(out, cache, path, kind, title, sub, ids, cols, cell, a, b, ink, d
     im.save(path, quality=92, subsampling=0)
 
 
-PREVIEWS = ['catalog', 'icons', 'group_phone', 'group_ladle', 'group_chain', 'group_book', 'group_plug', 'group_wear', 'scale', 'night', 'white']
+PREVIEWS = ['catalog', 'icons', 'group_phone', 'group_ladle', 'group_chain', 'group_book', 'group_plug', 'group_wear', 'scale', 'top', 'hero', 'night', 'white']
 
 
 def preview(args):
     name, out, cache, pdir, look, fast = args
+    import sys
+    sys.path[:] = [p for p in sys.path if '/bpy/' not in p]
+    import bpy  # noqa: F401  道具用到 mathutils
     path = f'{pdir}/{name}.jpg'
     if name == 'catalog':
         board_catalog(out, cache, path, look, fast)
@@ -500,7 +582,7 @@ def preview(args):
     elif name == 'white':
         board_grid(out, cache, path, 'white', '白模', '同一批 FBX 去掉贴图，叠上三角线', list(NAMES), 10, 220, '#E6ECF6', '#EFE9F6', INK, '#7A74A0')
     else:
-        dict(group_phone=shot_phone, group_ladle=shot_ladle, group_chain=shot_chain, group_book=shot_book, group_plug=shot_plug, group_wear=shot_wear, scale=shot_scale)[name](out, cache, path, look, fast)
+        dict(group_phone=shot_phone, group_ladle=shot_ladle, group_chain=shot_chain, group_book=shot_book, group_plug=shot_plug, group_wear=shot_wear, scale=shot_scale, top=shot_top, hero=shot_hero)[name](out, cache, path, look, fast)
     return name
 
 

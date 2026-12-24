@@ -261,7 +261,8 @@ class Shadow:
         for dx, dy in offs:
             xi = np.clip((x + dx).astype(int), 0, s.size - 1)
             yi = np.clip((y + dy).astype(int), 0, s.size - 1)
-            out += z >= s.z[yi, xi]
+            zz = s.z[yi, xi]
+            out += (z >= zz) | (zz <= 0)                  # 贴图上空着的地方没有遮挡，地面再远也是亮的
         return out / len(offs)
 
 

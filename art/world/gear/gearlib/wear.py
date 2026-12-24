@@ -16,7 +16,7 @@ MATS = {
     MT: dict(kind='opaque', color='#FFFFFF', shade='#B8A2CC', tex=TEX, night=0),
     GL: dict(kind='lamp', color='#FFFFFF', shade='#FFD0A0', tex=TEX, night=1.8),
 }
-LOOK = {CF: dict(gloss=0.0, rim=0.22), RC: dict(gloss=0.95, sharp=0.93, rim=0.5), MT: dict(gloss=0.85, sharp=0.955), GL: dict(line=0.0)}
+LOOK = {CF: dict(gloss=0.0, rim=0.22), RC: dict(gloss=0.85, sharp=0.95, rim=0.5), MT: dict(gloss=0.85, sharp=0.955), GL: dict(line=0.0)}
 
 # L 衣长（下摆到颈肩点），Wm 贴图取景半宽，f/b 前后片每米像素；body 见 Body
 SP = {
@@ -28,6 +28,7 @@ SP = {
     'wind': dict(L=0.67, Wm=0.268, f=770, b=490, body=dict(sh=.210, prof=[(0, .212, .058, .050), (.026, .224, .064, .056), (.060, .248, .076, .064), (.22, .249, .080, .066), (.41, .240, .076, .062), (.53, .220, .058, .050), (.67, .2, .042, .038)], low=(0, .062, .105, .150, .29, .44, .59, .74, .88, 1), amp=.008, nf=.074, arm=.208)),
     'blue': dict(L=1.02, Wm=0.322, f=600, b=390, body=dict(sh=.212, prof=[(0, .302, .104, .092), (.25, .270, .090, .078), (.50, .230, .074, .062), (.60, .215, .066, .056), (.68, .221, .068, .058), (.78, .234, .070, .058), (.90, .214, .054, .048), (1.02, .2, .042, .038)], amp=.022, nf=.105, vn=1.3, arm=.205, waves=((2.6, .2, 1.0), (4.3, 1.7, .6)))),
 }
+HOOK_UP = {'hoodie': 0.058, 'rain': 0.054, 'wind': 0.040, 'blue': 0.022}       # 立领、帽子高的，钩子也要长出来，不然挂杆会穿过领口
 LAYOUT = {'top': (320, 380), 'topside': (240, 50), 'paper': (330, 90)}
 for _k, _s in SP.items():
     LAYOUT[_k + '_f'] = (int(2 * _s['Wm'] * _s['f']), int(_s['L'] * _s['f']))
@@ -391,6 +392,7 @@ _B = {}
 def BODY(k):
     if k not in _B:
         _B[k] = Body(SP[k]['L'], SP[k]['Wm'], **SP[k]['body'])
+        _B[k].up = HOOK_UP.get(k, 0.0)
     return _B[k]
 
 
@@ -1097,8 +1099,8 @@ def hanger(A, b, ramp, hook, mat=MT, glow=None):
     P = []
     pts = [(x, 0, L - 0.030 - 0.020 * (abs(x) / 0.13) ** 1.5) for x in (-0.128, -0.085, -0.045, 0, 0.045, 0.085, 0.128)]
     P.append(tube(pts, [(0.0050, 0.0075), (0.0058, 0.0090), (0.0062, 0.0100), (0.0066, 0.0125), (0.0062, 0.0100), (0.0058, 0.0090), (0.0050, 0.0075)], 8, mat, ramp, up=(0, 1, 0), name='hanger'))
-    r, zc = 0.0215, L + 0.050
-    path = [(0, 0, L - 0.022), (0, 0, L + 0.008), (0.0015, 0, L + 0.020)]
+    r, zc = 0.0215, L + 0.050 + b.up
+    path = [(0, 0, L - 0.022), (0, 0, L + 0.008 + b.up * 0.5), (0.0015, 0, L + 0.020 + b.up)]
     path += [(r * math.sin(math.radians(a)) + 0.0, 0, zc - r * math.cos(math.radians(a))) for a in (25, 55, 85, 115, 145, 175, 205, 235, 262)]
     P.append(tube(path, 0.0025, 5, MT, hook, up=(0, 1, 0), name='hook'))
     P.append(lathe([(MT, hook), (0, 0.0060), (0.0064, 0.0036), (0.0064, -0.0044), (0, -0.0060)], 8, ang=50, name='ferrule').move(0, 0, L - 0.015))
@@ -1438,4 +1440,4 @@ def hang(iid):
     k = dict(wear_sport='sport', wear_runner='runner', wear_hoodie='hoodie', wear_flame='flame', wear_raincoat='rain', wear_windbreaker='wind', wear_bluelight='blue').get(iid)
     if not k:
         return None
-    return (0.0, 0.0, SP[k]['L'] + 0.050 + 0.0215 - 0.0024 + (0.165 if k == 'runner' else 0.0))
+    return (0.0, 0.0, SP[k]['L'] + 0.050 + HOOK_UP.get(k, 0.0) + 0.0215 - 0.0024 + (0.165 if k == 'runner' else 0.0))

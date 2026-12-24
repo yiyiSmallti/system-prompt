@@ -290,7 +290,5 @@ def save_blend(path, items, materials, texdir, place, families):
     w.use_nodes = True
     bg = next(n for n in w.node_tree.nodes if n.type == 'BACKGROUND')
     bg.inputs[0].default_value = (0.90, 0.93, 0.98, 1)
-    for area in getattr(bpy.context, 'screen', None).areas if getattr(bpy.context, 'screen', None) else []:
-        pass
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)

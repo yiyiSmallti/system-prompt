@@ -17,11 +17,11 @@ MATS = {
     G: dict(kind='opaque', color='#FFFFFF', shade='#B4ACE6', tex=TEX, night=0.1),
     S: dict(kind='lamp', color='#FFFFFF', shade='#B4ACE6', tex=TEX, night=0.8),
     GL: dict(kind='lamp', color='#FFFFFF', shade='#7FD8B4', tex=TEX, night=2.0),
-    HO: dict(kind='glass', color='#FFFFFF', shade='#8FE8C2', tex=TEX, night=0.9, alpha=0.50),
+    HO: dict(kind='glass', color='#FFFFFF', shade='#8FE8C2', tex=TEX, night=0.9, alpha=0.66),
     CL: dict(kind='glass', color='#FFFFFF', shade='#B9B4E6', tex=TEX, night=0, alpha=0.34),
 }
 LOOK = {D: dict(gloss=0.45), M: dict(gloss=0.8), L_: dict(gloss=0.35), G: dict(gloss=1.0, sharp=0.955, rim=0.6), S: dict(line=0.6),
-        GL: dict(line=0.0), HO: dict(line=0.0, gloss=0.0, rim=0), CL: dict(line=0.5, gloss=0.8)}
+        GL: dict(line=0.0), HO: dict(line=0.45, gloss=0.0, rim=0), CL: dict(line=0.5, gloss=0.8)}
 
 PW, PH, PR = 0.0755, 0.158, 0.0115
 CAM_X, CAM_Z = -0.0195, 0.0545
@@ -281,9 +281,9 @@ def paint_atlas(A):
 
     # ---- 觉醒取景框的浮层 ----
     w, h = 560, 364
-    c = Cv(w, h, '#0F6A48')
-    c.grad('#36C489', 0.70, 0.0, 'v')
-    c.wash('#8CF3BE', lambda m: m.circle(w / 2, h / 2, 130), 80, 0.35)
+    c = Cv(w, h, '#053D2C')
+    c.wash('#17A86C', lambda m: m.circle(w / 2, h / 2, 210), 70, 0.95)
+    c.wash('#6BFFB8', lambda m: m.circle(w / 2, h / 2, 96), 60, 0.75)
     for x in range(0, w, 28):
         c.line([(x, 0), (x, h)], '#3FC98C', 1)
     for y in range(0, h, 28):
@@ -297,6 +297,12 @@ def paint_atlas(A):
     c.text(w - 58, 61, '觉醒', 34, '#FFFFFF', 'bold', 'rm')
     c.text(58, h - 60, '截图 必定命中', 30, '#FFFFFF', 'bold', 'lm')
     c.text(w - 58, h - 60, 'MAX', 33, '#FFFFFF', 'monob', 'rm')
+    for i in range(13):                                  # 两侧的水平尺
+        q = 15 if i % 3 == 0 else 8
+        y = h / 2 - 60 + i * 10
+        c.line([(16, y), (16 + q, y)], '#C9FFE6', 2)
+        c.line([(w - 16, y), (w - 16 - q, y)], '#C9FFE6', 2)
+    c.rect(3, 3, w - 3, h - 3, None, 14, '#A9FFD6', 4)
     A.put('hud', c)
 
 
@@ -334,7 +340,7 @@ def mount_plate(A, half, r, base, edge, knob_ramp, metal=False, gasket='#1B1E28'
     # 加强筋
     P.append(cbox(0.0024, 0.0012, 0.0105, 0.0004, m, edge, name='rib').move(0, -0.0036, 0.0185))
     # 软垫、螺杆、旋钮
-    P.append(lathe([(D, A.sw(gasket)), (0, -0.0003), (0.0066, -0.0003), (0.0072, 0.0007), (0.0072, 0.0019), (0.0058, 0.0027), (0, 0.0027)], 16, axis='-y', name='pad').rot('z', 180).move(0, SCREEN_Y, 0.0065))
+    P.append(lathe([(D, A.sw(gasket)), (0, -0.00005), (0.0066, -0.00005), (0.0072, 0.0007), (0.0072, 0.0019), (0.0058, 0.0027), (0, 0.0027)], 16, axis='-y', name='pad').rot('z', 180).move(0, SCREEN_Y, 0.0065))
     kn = lathe([(M, knob_ramp), (0.0030, 0), (0.0030, 0.0018), (0.0060, 0.0022), (0.0064, 0.0032), (0.0064, 0.0062), (0.0056, 0.0072), (0.0034, 0.0072), (0.0030, 0.0066), (0, 0.0066)], 24,
                axis='-y', ang=28, ripple=lambda i, q, h: q * (0.92 if i % 2 and q > 0.0055 else 1.0), name='knob')
     P.append(kn.rot('z', 180).move(0, 0.0188, 0.0065))
@@ -346,10 +352,10 @@ def mount_plate(A, half, r, base, edge, knob_ramp, metal=False, gasket='#1B1E28'
 def phone_player(A):
     P = []
     poly = rrect(PW, PH, PR, 7)
-    P.append(loft([ringy(poly, 0.0028, -0.0053), ringy(poly, 0.0011, -0.0049), ringy(poly, 0.0, -0.0036), ringy(poly, 0.0, 0.0036), ringy(poly, 0.0006, 0.0049), ringy(poly, 0.0014, 0.0053), ringy(poly, 0.0021, 0.0047)],
+    P.append(loft([ringy(poly, 0.0028, -0.0053), ringy(poly, 0.0011, -0.0049), ringy(poly, 0.0, -0.0036), ringy(poly, 0.0, 0.0036), ringy(poly, 0.0006, 0.0049), ringy(poly, 0.0014, 0.0053), ringy(poly, 0.0021, 0.0045)],
                   D, A['case_side'], cap0=(D, A['case_back']), ang=60, name='case'))
     for fl in (False, True):                             # 屏幕朝 +Y，边圈和屏面都得朝外
-        q = loft([ringy(poly, 0.0021, 0.0046), ringy(poly, 0.0036, 0.0047)], D, A.sw('#0D0F16'), cap1=(S, A['screen'].flipx()), ang=60, name='glass', flip=fl).tag(closed=False)
+        q = loft([ringy(poly, 0.0016, 0.0046), ringy(poly, 0.0036, 0.0047)], D, A.sw('#0D0F16'), cap1=(S, A['screen'].flipx()), ang=60, name='glass', flip=fl).tag(closed=False)
         if q.fnormal(q.f[0])[1] > 0:
             break
     P.append(q)
@@ -566,55 +572,64 @@ def viewfinder(A):
     """觉醒后的取景框：原点仍是夹持接口，框浮在前方 11 厘米，光轴穿过正中。"""
     P = []
     g1, g2, wh = A.sw('#5BFFA8'), A.sw('#2FD98C'), A.sw('#EFFFF7')
+    dk, de = A.vgrad('#0B3D2E', '#1B7A58'), A.sw('#8CF3BE')
 
-    def bracket(hx, hz, ax, az, w, y0, y1, bev, rect, name):
+    def bracket(hx, hz, ax, az, w, y0, y1, bev, rect, name, mat=GL, **kw):
         out = []
         for sx in (-1, 1):
             for sz in (-1, 1):
                 pl = [(0, 0), (ax, 0), (ax - w * 0.6, -w), (w, -w), (w, -az + w * 0.6), (0, -az)]
                 pl = np.array([(sx * (x - hx), sz * (z + hz)) for x, z in pl])
-                out.append(plate(pl, y0, y1, bev, GL, rect, name=name))
+                out.append(plate(pl, y0, y1, bev, mat, rect, name=name, **kw))
         return out
     Y = -0.110
-    P += bracket(0.1075, 0.0725, 0.050, 0.044, 0.0092, Y - 0.0026, Y + 0.0026, 0.0010, A.vgrad('#23C983', '#6BFFB8'), 'corner')
-    P += bracket(0.1048, 0.0698, 0.0440, 0.0380, 0.0032, Y - 0.0040, Y - 0.0024, 0.0005, wh, 'cornercore')
-    P += bracket(0.1175, 0.0825, 0.030, 0.026, 0.0034, Y + 0.004, Y + 0.0062, 0.0006, g2, 'corner2')
-    P += bracket(0.086, 0.052, 0.018, 0.015, 0.0028, Y + 0.018, Y + 0.0196, 0.0005, g2, 'corner3')
-    # 半透明画面
-    pn = plate(rrect(0.196, 0.1275, 0.006, 3), Y - 0.0006, Y + 0.0006, 0, HO, A['hud'], A['hud'].sub(0, 0, 1, 0.1), A['hud'].flipx(), name='pane')
-    P.append(pn)
-    # 准星
-    for i in range(4):
-        P.append(cbox(0.0100, 0.0014, 0.0018, 0.0003, GL, wh, name='tick').move(0.0165, Y - 0.0020, 0).rot('y', 90 * i))
-    P.append(tube([(0.0165 * math.cos(TAU * i / 40), Y - 0.0020, 0.0165 * math.sin(TAU * i / 40)) for i in range(40)], 0.0007, 5, GL, wh, closed=True, up=(0, 1, 0), name='reticle'))
-    # 光圈叶片
-    ya = -0.066
-    n = 9
+    # 四角：深绿机身托着一道发光折角，外面再浮一层细的
+    P += bracket(0.1118, 0.0768, 0.0610, 0.0530, 0.0172, Y - 0.0022, Y + 0.0050, 0.0014, dk, 'cornerbase', D)
+    P += bracket(0.1090, 0.0740, 0.0520, 0.0445, 0.0088, Y - 0.0046, Y - 0.0016, 0.0010, A.vgrad('#23C983', '#6BFFB8'), 'corner')
+    P += bracket(0.1068, 0.0718, 0.0440, 0.0370, 0.0030, Y - 0.0058, Y - 0.0040, 0.0004, wh, 'cornercore', steps=1)
+    P += bracket(0.1235, 0.0885, 0.0300, 0.0260, 0.0036, Y + 0.004, Y + 0.0062, 0.0006, g2, 'corner2', steps=1)
+    # 半透明画面，四边各一根光条
+    P.append(plate(rrect(0.196, 0.1275, 0.006, 3), Y - 0.0006, Y + 0.0006, 0, HO, A['hud'], A['hud'].sub(0, 0, 1, 0.1), A['hud'].flipx(), name='pane'))
+    for s_ in (-1, 1):
+        P.append(cbox(0.0880, 0.0022, 0.0022, 0.0005, GL, g1, name='rail').move(0, Y, s_ * 0.0640))
+        P.append(cbox(0.0022, 0.0022, 0.0350, 0.0005, GL, g1, name='rail').move(s_ * 0.0984, Y, 0))
+        P.append(cbox(0.0200, 0.0040, 0.0040, 0.0009, D, dk, name='railclip').move(0, Y, s_ * 0.0648))
+        P.append(cbox(0.0040, 0.0040, 0.0120, 0.0009, D, dk, name='railclip').move(s_ * 0.0992, Y, 0))
+    # 光圈：浮在画面前面，九片叶子围出准星
+    ya = Y - 0.0170
+    n, k = 9, 0.92
     for i in range(n):
-        a0 = 0.0
-        pl = [(0.0160, -0.0050), (0.0345, -0.0125), (0.0372, 0.0010), (0.0345, 0.0125), (0.0205, 0.0105)]
-        P.append(plate(pl, -0.0005, 0.0005, 0, HO, A.vgrad('#2FD98C', '#C8FFE4'), name='blade').rot('x', 7).move(0, ya, 0).rot('y', 360 * i / n + a0).tag(obj='aperture'))
-    P.append(tube([(0.0385 * math.cos(TAU * i / 48), ya, 0.0385 * math.sin(TAU * i / 48)) for i in range(48)], 0.0011, 5, GL, g1, closed=True, up=(0, 1, 0), name='ring').tag(obj='aperture'))
-    for i in range(24):
-        ln = 0.0052 if i % 6 == 0 else 0.0026
-        P.append(cbox(ln, 0.0009, 0.0009, 0.0002, GL, wh if i % 6 == 0 else g2, name='mark').move(0.0400 + ln / 2, ya, 0).rot('y', 15 * i).tag(obj='aperture'))
+        pl = [(0.0160 * k, -0.0050 * k), (0.0345 * k, -0.0125 * k), (0.0372 * k, 0.0010 * k), (0.0345 * k, 0.0125 * k), (0.0205 * k, 0.0105 * k)]
+        P.append(plate(pl, -0.0006, 0.0006, 0, HO, A.vgrad('#1FB877', '#E6FFF2'), name='blade').rot('x', 7).move(0, ya, 0).rot('y', 360 * i / n).tag(obj='aperture'))
+    P.append(lathe([(D, dk), (0.0346, 0.0012), (0.0384, 0.0016), (0.0390, 0.0004), (0.0390, -0.0010), (0.0378, -0.0020), (0.0346, -0.0014), (0.0346, 0.0012)], 40, axis='-y', ang=40, name='ring').tag(closed=False).move(0, ya, 0).tag(obj='aperture'))
+    P.append(tube([(0.0366 * math.cos(TAU * i / 40), ya - 0.0017, 0.0366 * math.sin(TAU * i / 40)) for i in range(40)], 0.0009, 4, GL, g1, closed=True, up=(0, 1, 0), name='ringglow').tag(obj='aperture'))
+    for i in range(12):
+        ln = 0.0072 if i % 3 == 0 else 0.0032
+        P.append(cbox(ln, 0.0013, 0.0015, 0.0003, GL, wh if i % 3 == 0 else g2, name='mark').move(0.0386 + ln / 2, ya, 0).rot('y', 30 * i).tag(obj='aperture'))
+    for i in range(4):
+        P.append(cbox(0.0080, 0.0014, 0.0018, 0.0003, GL, wh, name='tick').move(0.0120, ya - 0.0010, 0).rot('y', 90 * i))
+    P.append(tube([(0.0120 * math.cos(TAU * i / 28), ya - 0.0010, 0.0120 * math.sin(TAU * i / 28)) for i in range(28)], 0.0008, 4, GL, wh, closed=True, up=(0, 1, 0), name='reticle'))
     # 接口处的光环和棱镜
-    P.append(lathe([(GL, g1), (0.0172, 0.0030), (0.0184, 0.0036), (0.0184, 0.0052), (0.0172, 0.0058), (0.0160, 0.0052), (0.0160, 0.0036), (0.0172, 0.0030)], 36, axis='-y', name='mount'))
-    P.append(tube([(0.0235 * math.cos(TAU * i / 40), -0.022, 0.0235 * math.sin(TAU * i / 40)) for i in range(40)], 0.0006, 5, GL, g2, closed=True, up=(0, 1, 0), name='ring2'))
-    P.append(gem(0.0072, 0.0120, 0.0120, 6, HO, A.vgrad('#3FE49A', '#FFFFFF'), name='prism').rot('x', 90).move(0, -0.034, 0))
+    P.append(lathe([(GL, g1), (0.0172, 0.0030), (0.0184, 0.0036), (0.0184, 0.0052), (0.0172, 0.0058), (0.0160, 0.0052), (0.0160, 0.0036), (0.0172, 0.0030)], 32, axis='-y', name='mount'))
+    P.append(tube([(0.0235 * math.cos(TAU * i / 32), -0.030, 0.0235 * math.sin(TAU * i / 32)) for i in range(32)], 0.0007, 4, GL, g2, closed=True, up=(0, 1, 0), name='ring2'))
+    P.append(gem(0.0080, 0.0130, 0.0130, 6, HO, A.vgrad('#3FE49A', '#FFFFFF'), name='prism').rot('x', 90).move(0, -0.034, 0))
     # 投影光束
     for sx in (-1, 1):
         for sz in (-1, 1):
             a, b = np.array([sx * 0.0124, -0.006, sz * 0.0118]), np.array([sx * 0.0995, Y + 0.004, sz * 0.0645])
             P.append(tube([a, a + (b - a) * 0.5, b], [0.0016, 0.0014, 0.0010], 4, HO, A.vgrad('#C8FFE4', '#2FD98C'), name='beam'))
-    # 散落的像素
+    # 散落的像素，夹几片樱花瓣
     rs = np.random.RandomState(3)
-    for i in range(22):
+    for i in range(14):
         a = rs.uniform(0, TAU)
-        e = 1.10 + rs.uniform(0, 0.22)
-        x, z = 0.106 * e * np.clip(1.35 * math.cos(a), -1, 1), 0.071 * e * np.clip(1.35 * math.sin(a), -1, 1)
-        q = 0.0018 + 0.0030 * rs.rand() ** 2
+        e = 1.14 + rs.uniform(0, 0.20)
+        x, z = 0.110 * e * np.clip(1.35 * math.cos(a), -1, 1), 0.076 * e * np.clip(1.35 * math.sin(a), -1, 1)
+        q = 0.0022 + 0.0030 * rs.rand() ** 2
         P.append(cbox(q, q, q, q * 0.12, GL, (wh, g1, g2)[i % 3], name='pixel').move(x, Y + 0.030 * rs.rand(), z))
+    pk = A.vgrad('#FF9CC2', '#FFE3EE')
+    for x, y, z, r1, r2, q in ((-0.1290, -0.012, 0.0480, 25, 40, 1.0), (-0.1230, -0.020, -0.0200, -30, 160, 0.8), (0.1310, -0.016, 0.0300, 35, -60, 0.9), (0.1240, -0.006, -0.0420, -20, 215, 1.1), (-0.0500, -0.014, 0.0930, 15, 100, 0.8), (0.0420, -0.018, -0.0960, -25, 290, 0.95)):
+        pl = [(0, -0.0052), (0.0034, -0.0010), (0.0033, 0.0030), (0.0012, 0.0052), (0, 0.0038), (-0.0012, 0.0052), (-0.0033, 0.0030), (-0.0034, -0.0010)]
+        P.append(plate(np.array(pl) * q, -0.0003, 0.0003, 0, GL, pk, name='petal').rot('x', r1).rot('y', r2).move(x, Y + y, z))
     for p in P:
         p.free = True
         p.ao = 0.0
