@@ -35,7 +35,7 @@
   {"pos":[-3.3,0.0,7.2],"yaw":0,"pose":"stand","who":"adult"},
   {"pos":[-2.6,0.0,4.6],"yaw":0,"pose":"stand","who":"elder"},
   {"pos":[-5.85,0.0,4.6],"yaw":270,"pose":"stand","who":"child"},
-  {"pos":[-3.6,0.0,6.85],"yaw":180,"pose":"phone","who":"student"},
+  {"pos":[-4.1,0.0,6.6],"yaw":180,"pose":"phone","who":"student"},
   {"pos":[3.2,0.0,1.8],"yaw":125,"pose":"work","who":"adult"}
  ],
  "walk":{
