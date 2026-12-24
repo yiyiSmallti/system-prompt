@@ -1,0 +1,36 @@
+"""看图用：组装（或读 .cache 里烘好的数组）→ 人眼高度渲染。
+
+    python render.py --views spawn,nave --size 960x540 --out DIR [--night] [--clay] [--samples 8]
+    python render.py --list
+"""
+import os
+import sys
+import time
+import build                                                              # 先导入它：PYTHONHASHSEED、路径都在里面
+import bpy
+import numpy as np
+import toon
+H = 3.84; H2 = 2 * H
+# 名字: (站位 x, y, 脚下 z), (看向 x, y, z)；眼高 1.6 米
+VIEWS = dict(
+    spawn=((0, 1.9, 0), (0, 40, 7.5)), ticket_a=((-4.6, 9.4, 0), (-11.6, 2.2, 1.7)), belts=((-26.4, 9.9, 0), (-60, 9.4, 2.4)), belts2=((-59.4, 15.6, 0), (-30, 16.8, 2.2)), lounge=((-55.6, 21.4, 0), (-61.5, 40, 2.4)), forms=((-20.4, 28.8, 0), (-42, 35.4, 2.0)), clock_side=((-8.2, 29.6, 0), (2, 26, 12)), bridge=((-1.6, 15.2, 0), (1.5, 40, 6.5)),
+    east_arc=((62.2, 8.2, 0), (63.2, 40, 4.2)), calling=((22.2, 15.2, 0), (37, 31, 3.2)), vip=((15.4, 15.6, 0), (10.4, 38, 1.8)), gate_c=((14.6, 41.4, 0), (8.2, 47, 3.4)),
+    nave=((0.8, 48.2, 0), (-0.6, 90, 9.5)), nave_back=((-2.6, 84.0, 0), (1.5, 48, 7)), nave_side=((3.6, 62, 0), (-6.6, 57.5, 4.2)), sort=((-21.4, 55.6, 0), (-31.6, 68, 2.2)), ticket_d=((-20.2, 70.4, 0), (-14.6, 69.3, 1.6)), archive=((16.0, 71.8, 0), (23.6, 62.5, 3.4)), stair_e=((60.6, 90.0, 0), (63.4, 76, 6)), canyon=((52.0, 76.2, H), (40.5, 60, 3.2)),
+    bridge1=((48.6, 70.6, H2), (22, 67.6, 8.6)), upper_w=((-14.0, 50.6, H2), (-60, 48.2, 9.2)), island=((-48.4, 60.6, H2), (-46.0, 79, 12.5)), fall_back=((-37.0, 84.2, H), (-47.5, 78, 6.0)), mirror=((-62.0, 87.4, H), (-14, 91.6, 5.8)), mirror6=((-25.4, 86.4, H), (-23.6, 92.4, H + 2.1)), skywalk=((-4.6, 69.3, H2), (24, 69.4, 8.6)), overlook=((-24, 47.9, H2), (-34, 30, 1.0)),
+    court=((0, 93.6, H), (0, 112, 14.5)), lane_w=((-25.0, 96.6, H), (-62, 95, 6)), pergola=((-61.6, 128.4, H), (-22, 129.4, 8.2)), garden_w=((-49.0, 107.4, H), (-49.8, 120, 9.4)), stele=((-28.4, 116.2, H), (-35.0, 121.8, 6.2)), garden_e=((49.0, 107.4, H), (49.8, 120, 9.4)), crack=((30.4, 103.6, H), (32.6, 122, 6.2)), lane_e=((60.8, 98.0, H), (63.4, 126, 6.2)), boss=((0.6, 104.8, H), (-0.4, 118, 15.5)), boss2=((9.8, 107.6, H), (-3.4, 124, 11.5)))
+
+
+def look(name, eye=1.6): p, t = VIEWS[name]; return (p[0], p[1], p[2] + eye), t
+
+
+def main(a):
+    g = lambda k, d: a[a.index(k) + 1] if k in a else d
+    if '--list' in a: return print(' '.join(VIEWS))
+    t = time.time(); tex = build.textures(); w = build.assemble() if '--fresh' in a or not build.baked() else None
+    if w: build.to_scene(w, tex, None, 1. if '--night' in a else 0., '--clay' in a)
+    else: build.load_scene(tex, 1. if '--night' in a else 0., '--clay' in a)
+    toon.world(1. if '--night' in a else 0.); W, H_ = map(int, g('--size', '960x540').split('x')); toon.setup(W, H_, int(g('--samples', 8))); out = g('--out', '.'); os.makedirs(out, exist_ok=True); print('场景', round(time.time() - t, 1), flush=True)
+    for n in g('--views', 'spawn').split(','): t = time.time(); p, q = look(n); toon.camera(p, q); toon.render(os.path.join(out, n + '.jpg')); print(n, round(time.time() - t, 1), flush=True)
+
+
+if __name__ == '__main__': main(sys.argv[1:])
