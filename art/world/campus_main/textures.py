@@ -456,7 +456,7 @@ def tex_paint(rng):
     sm = np.ones((90, W, 3))*rgb('#8FA5C2'); x = np.arange(W)+.5; q = x % 64; sm *= (1-.28*smooth(4-np.abs(q-32), 0, 2)+.10*smooth(3-np.abs(q-38), 0, 1.5))[None, :, None]; at.strip('seam', to_img(sm))
     co = np.ones((64, W, 3))*rgb('#EAF1F4'); co *= (1-.13*(.5+.5*np.sin(x*math.tau/32)))[None, :, None]; at.strip('corr', to_img(co))
     nw = [notice('开学典礼', ['4月7日（周二）', '上午 8:30 集合', '地点：体育馆', '请佩戴校徽', '家长请走正门']), notice('共生计划', ['第一期 说明会', '4月8日 放学后', '图书馆 一楼', '欢迎旁听', 'AI 特别班 2年C班'], head='#3FA873'), notice('图书馆', ['新书到馆 128 册', '开放 8:00–18:30', '周三整理书架', '请勿带食物入内'], head='#C4622D'), notice('网络维护', ['每天凌晨 3:00', '约需几分钟', '请提前保存作业', '请尽量早睡'], head='#6A74B8')]
-    ps = [poster(156, 218, '#FFE6EE', '轻音部', '一起组乐队吧', _a_music, '#B23A66', '社团楼 2F'), poster(156, 218, '#DDEBE6', '电脑部', '从零学编程', _a_pc, '#24584A', '周二 · 周四'), poster(156, 218, '#E3E9FA', '天文部', '屋顶观星会', _a_star, '#2F4380', '每月新月夜'),
+    ps = [poster(156, 218, '#FFE6EE', '轻音部', '一起组乐队吧', _a_music, '#B23A66', '社团楼 1F'), poster(156, 218, '#DDEBE6', '电脑部', '从零学编程', _a_pc, '#24584A', '周二 · 周四'), poster(156, 218, '#E3E9FA', '天文部', '屋顶观星会', _a_star, '#2F4380', '每月新月夜'),
           poster(156, 218, '#FFF3D6', '美术部', '墙绘征集中', _a_paint, '#8A5A24', '带上你的画笔'), poster(156, 218, '#E4F4DA', '园艺部', '温室开放日', _a_leaf, '#3B6E3A', '周五放学后'), poster(156, 218, '#FBE9DD', '图书委员', '每周一本好书', _a_book, '#8E3F18', '招募新委员'),
           poster(156, 218, '#FFEBD0', '篮球部', '来打球吧', _a_ball, '#8A4418', '体育馆'), poster(156, 218, '#E8EDF2', '摄影部', '樱花季作品展', _a_cam, '#38445C', '一楼走廊'), poster(156, 218, '#DCEFFB', '静水流深', '潜川学园', _a_whale, '#2F4F8A', '校训'), poster(156, 218, '#FFF0F4', '樱花祭', '4月11日 中庭', _a_sak, '#B23A66', '全校参加')]
     for i, p in enumerate(ps): at.add(f'poster{i}', p.resize((130, 182), Image.LANCZOS))
@@ -485,7 +485,7 @@ def tex_paint(rng):
     for i, (t, c, k) in enumerate((('轻音部 招新中', '#F29DB8', '#FFFFFF'), ('电脑部 招新中', '#3FA873', '#FFFFFF'), ('天文部 招新中', '#4C6BB0', '#FFFFFF'), ('园艺部 招新中', '#FFE3A0', '#6B4A1E'))): at.add(f'stall{i}', label(t, 300, 62, c, k))
     at.add('emblem', emblem(190, '#E0B257', '#33456F')); at.add('emblem_s', Image.alpha_composite(Image.new('RGBA', (190, 190), (*hexc('#D9E4EE'), 255)), emblem(190, '#E0B257', '#33456F')))
     # 花名册、镜子、电表、配电箱
-    cl = notice('班级一览', ['1年 A·B·C 班  3F', '2年 A·B 班  2F西', '2年 C 班  2F东', '3年 A·B·C 班  4F', '学生会室  3F东']); at.add('roster', cl.resize((160, 218), Image.LANCZOS))
+    cl = notice('班级一览', ['1年 A·B·C 班  3F', '2年 A·B 班  2F西', '2年 C 班  2F东', '3年 A·B·C 班  4F', '学生会室  2F中']); at.add('roster', cl.resize((160, 218), Image.LANCZOS))
     m = Image.new('RGB', (130, 160), hexc('#C7D0D6')); d = ImageDraw.Draw(m); d.rectangle((8, 8, 121, 151), outline=hexc('#8B9AA8'), width=4); d.ellipse((30, 22, 100, 92), fill=(255, 255, 255), outline=hexc('#55607E'), width=5); d.line((65, 57, 84, 38), fill=hexc('#D9534F'), width=5); d.rectangle((36, 108, 94, 132), fill=hexc('#2A2E3A')); d.text((65, 120), '02819', font=font(19), fill=hexc('#7FE3A8'), anchor='mm'); at.add('meter', m)
     # 旧书架侧影、花箱土、玻璃花房盆栽标签之类放不到的用色板
     at.pack(); bg = Image.new('RGBA', at.im.size, (*hexc('#E9E4DC'), 255)); bg.alpha_composite(at.im); at.im = bg.convert('RGB'); at.cells = cells; return at

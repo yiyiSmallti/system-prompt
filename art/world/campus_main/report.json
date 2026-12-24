@@ -354,7 +354,7 @@
      2048,
      2048
     ],
-    "kb": 1282
+    "kb": 1281
    },
    "pave.png": {
     "size": [
@@ -645,7 +645,7 @@
   "tex/glass.png": "f45b2fe9d3d92eb1",
   "tex/grass.png": "c2e5ae3bc3ecca89",
   "tex/lamp.png": "6215da74ab925a2a",
-  "tex/paint.png": "26b458cb59886bbb",
+  "tex/paint.png": "4b021551f7a1ddd2",
   "tex/pave.png": "387c71643147b88a",
   "tex/sign.png": "a2bb39cbb2e78f13",
   "tex/slate.png": "4ff1233975e279ff",
