@@ -201,7 +201,10 @@ def coffee(g, w=1.05, d=.56, h=.40, mat='Walnut', shelf='birchd', col=True):
 def roundtable(g, r=.42, h=.70, mat='Walnut', col=True):
     with g.tag('圆桌'):
         g.lathe([(0, h - .032), (r * .92, h - .032), (r, h - .026), (r, h - .008), (r - .008, h), (0, h)], mat, n=28)
-        g.lathe([(.055, .05), (.032, .13), (.045, .46), (.030, .56), (.075, h - .034)], mat, n=12)
+        z = h - .034
+        g.lathe([(.055, .05), (.032, .13), (.045, .46), (.030, .56)], mat, n=12)
+        g.lathe([(.030, .56), (.050, .56 + (z - .56) * 4 / 9)], mat, n=12)
+        g.lathe([(.050, .56 + (z - .56) * 4 / 9), (.075, z)], mat, n=12)
         for i in range(4):
             with g.at(rz=45 + 90 * i):
                 g.slab([(-.028, -.02), (-.018, -.30), (.018, -.30), (.028, -.02)], .022, .066, mat, b=.010 if g.q > .9 else 0, grain='y')
@@ -362,7 +365,7 @@ def flagstand(g, name='flag', h=2.10, side=1):
                 row = []
                 for j in range(n):
                     u = j / (n - 1)
-                    row.append((side * (.014 + w * .60 * u ** .9), -.055 * math.sin(u * PI * 4.2 + v * .9) * min(1, u * 2.2) * (.75 + .5 * v), h - .20 - hh * v - w * .42 * u ** 1.35))
+                    row.append((side * (.014 + w * .70 * u ** .9), -.055 * math.sin(u * PI * 4.2 + v * .9) * min(1, u * 2.2) * (.75 + .5 * v), h - .20 - hh * v - w * .30 * u ** 1.35))
                     UV.append((u if side > 0 else 1 - u, 1 - v))
                     G.append(.6 * u)
                 P.append(row)

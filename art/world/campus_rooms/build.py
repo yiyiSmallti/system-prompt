@@ -263,7 +263,9 @@ def again():
 
 def full():
     t0 = time.time()
-    shutil.rmtree(OUT, ignore_errors=True)
+    for p in OUT.rglob('*'):                                             # .meta 是 Unity 那边的，留着，不然引用会断
+        if p.is_file() and p.suffix != '.meta':
+            p.unlink()
     shutil.rmtree(WORK, ignore_errors=True)
     for title, f in (('贴图', textures), ('房间', lambda: run([[ME, 'materials']] + [[ME, 'export', r] for r in ROOMS])), ('验收', lambda: run([[str(HERE / 'verify.py')]])),
                      ('.blend', lambda: run([[ME, 'blend']])), ('预览', lambda: run([[ME, 'preview', r] for r in ROOMS])), ('再建一遍', again)):

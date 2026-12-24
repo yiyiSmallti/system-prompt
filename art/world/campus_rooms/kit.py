@@ -95,6 +95,23 @@ def arc3(c, r, a0, a1, n, plane='xz'):
     return out
 
 
+def comb_fill(q):
+    """凸轮廓沿 x 一条条地填。以后要弯的板子用它，不会冒出三点一线的碎三角。"""
+    n, x, y = len(q), np.round(q[:, 0], 6), q[:, 1]
+    l, r = min(range(n), key=lambda i: (x[i], y[i])), max(range(n), key=lambda i: (x[i], -y[i]))
+    A, B = [(l + i) % n for i in range((r - l) % n + 1)], [(l - i) % n for i in range((l - r) % n + 1)]      # 下边、上边，都从左到右
+    i = j = 0
+    out = []
+    while i < len(A) - 1 or j < len(B) - 1:
+        if j == len(B) - 1 or (i < len(A) - 1 and x[A[i + 1]] <= x[B[j + 1]]):
+            t, i = (A[i], A[i + 1], B[j]), i + 1
+        else:
+            t, j = (A[i], B[j + 1], B[j]), j + 1
+        if len(set(t)) == 3:
+            out.append(t)
+    return out
+
+
 class Kit:
     def __init__(s, room):
         s.room = room
@@ -277,7 +294,7 @@ class Kit:
         return s.box(cx - w / 2, cx + w / 2, cy - d / 2, cy + d / 2, z0, z0 + h, mat, b, skip, **k)
 
     # ------------------------------------------------------------ 轮廓拉伸
-    def slab(s, pts, z0, z1, mat, b=.006, bot=True, top=True, smooth=40, side=True, grain='x', holes=(), **k):
+    def slab(s, pts, z0, z1, mat, b=.006, bot=True, top=True, smooth=40, side=True, grain='x', holes=(), comb=False, **k):
         """把平面轮廓（逆时针）从 z0 拉到 z1，上下边倒角。"""
         P = np.array(pts, float)
         if ((P[:, 0] * np.roll(P[:, 1], -1)) - (np.roll(P[:, 0], -1) * P[:, 1])).sum() < 0:
@@ -317,7 +334,7 @@ class Kit:
             q = P - mit * (b if side else 0)
             V.append(np.column_stack([q, np.full(n, z)]))
             N.append(np.tile((0, 0, sg), (n, 1)))
-            tri = geometry.tessellate_polygon([[Vector((*p, 0)) for p in q]])
+            tri = comb_fill(q) if comb else geometry.tessellate_polygon([[Vector((*p, 0)) for p in q]])
             F += [(a + base, c + base, d + base) for a, c, d in tri]
             if side and b > 0:
                 for i in range(n):
@@ -376,7 +393,8 @@ class Kit:
         up = np.array((0, 0, 1.0)) if abs(t0[2]) < .9 else np.array((1.0, 0, 0))
         e1 = unit(np.cross(up, t0))
         V, N = [], []
-        ang = np.arange(n) * 2 * PI / n + PI / n
+        w = int(mat in WOODS and not closed and 'UV' not in k)               # 木头的管子：木纹顺着走，接缝处多一列点
+        ang = np.arange(n + w) * 2 * PI / n + PI / n
         cur = t0
         for i in range(m):
             ti = tin[i] if (closed or i) else tout[i]
@@ -391,8 +409,9 @@ class Kit:
             N.append(nn)
             e1 = rotate_to(e1, ti, tout[i])
             cur = tout[i]
-        I = np.arange(m * n).reshape(m, n)
-        I = np.concatenate([I, I[:, :1]], 1)
+        I = np.arange(m * (n + w)).reshape(m, n + w)
+        if not w:
+            I = np.concatenate([I, I[:, :1]], 1)
         if closed:
             # 收口处的起始角可能错开，找最近的一格接上
             d = np.linalg.norm(V[0] - V[-1][:1] - (P[0] - P[-1]), axis=1)
@@ -401,11 +420,16 @@ class Kit:
         V, N = np.concatenate(V), np.concatenate(N)
         if 't' not in k:
             k['t'] = .62 + .28 * N[:, 2]
+        if w:
+            L = np.concatenate([[0], np.cumsum(np.linalg.norm(P[1:] - P[:-1], axis=1))])
+            k['UV'] = np.column_stack([np.repeat(L, n + 1), np.tile((ang - ang[0]) * r.mean(), m)])
         if not closed:
             for c, i, sg in ((caps[0], 0, -1), (caps[1], m - 1, 1)):
                 if c:
                     b0 = len(V)
-                    V = np.concatenate([V, V[i * n:(i + 1) * n]])
+                    V = np.concatenate([V, V[i * (n + w):i * (n + w) + n]])
+                    if w:
+                        k['UV'] = np.concatenate([k['UV'], np.column_stack([np.cos(ang[:n]), np.sin(ang[:n])]) * r[i]])
                     N = np.concatenate([N, np.tile((tin if sg < 0 else tout)[i] * sg if i else tout[0] * sg, (n, 1))])
                     F += [(b0, b0 + j, b0 + j + 1) for j in range(1, n - 1)]
                     if not np.isscalar(k['t']):
@@ -453,7 +477,11 @@ class Kit:
             h = max(np.ptp(z), 1e-6)
             k['t'] = .60 + .20 * N[:, 2] + .24 * ((z - z.min()) / h - .4)
         elif mat in TILE and 'UV' not in k:
-            k['UV'] = np.array([[(p[0] * c, p[0] * q) if abs(m[1]) > .75 else (p[1], a * max(P[:, 0])) for a, c, q in zip(ang, C, S)] for p, m in rows]).reshape(-1, 2)
+            w = np.linalg.norm(P[1:] - P[:-1], axis=1)                     # 平的圈按平面贴，立着的沿轮廓展开，一圈的长度按平均半径算
+            L, up = np.concatenate([[0], np.cumsum(w)]), abs(sn[:, 1]) <= .75
+            rm = float((w * (P[1:, 0] + P[:-1, 0]) / 2)[up].sum() / w[up].sum()) if up.any() else 0
+            at = [L[i] for i, (a, b) in enumerate(link) for _ in range(b - a + 1)]
+            k['UV'] = np.array([[(p[0] * c, p[0] * q) if abs(m[1]) > .75 else (z, a * rm) for a, c, q in zip(ang, C, S)] for (p, m), z in zip(rows, at)]).reshape(-1, 2)
         return s.emit(V, F, mat, N, **k)
 
     def cyl(s, r, z0, z1, mat, n=14, r2=None, b=.004, bot=False, top=True, **k):
@@ -504,7 +532,7 @@ class Kit:
     def puff(s, w, d, h, mat, e=.45, nu=16, nv=8, z=0, lo=-90, squash=None, **k):
         """鼓鼓的软垫：超椭球，中心在底面中点。e 越小越方。lo 是从多低的纬度开始。"""
         def p(c, q):
-            return math.copysign(abs(c) ** q, c)
+            return 0.0 if abs(c) < 1e-9 else math.copysign(abs(c) ** q, c)
         nu, nv = max(8, round(nu * s.q)), max(4, round(nv * s.q))
         P = []
         for i in range(nv + 1):

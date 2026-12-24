@@ -143,6 +143,7 @@ def setup(size=(1280, 720), spp=16):
     c = sc.cycles
     c.device, c.samples, c.use_denoising, c.use_adaptive_sampling = 'CPU', spp, False, False
     c.max_bounces, c.transparent_max_bounces = 0, 24
+    c.min_transparent_bounces = 24                                      # 默认会随机掐断透明光线，玻璃后面全是噪点
     c.pixel_filter_type, c.filter_width = 'BLACKMAN_HARRIS', 1.4
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = *size, 100
     sc.view_settings.view_transform, sc.view_settings.look, sc.view_settings.gamma, sc.view_settings.exposure = 'Raw', 'None', 1, 0

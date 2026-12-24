@@ -22,7 +22,7 @@ def main():
         o.layout_features, o.name_IDs, o.name_languages = ['*'], ['*'], ['*']
         font = subset.load_font(str(src / f'{nm}.ttf'), o)
         s = subset.Subsetter(o)
-        s.populate(text=''.join(sorted(use.get(k, ()))) + '□')
+        s.populate(text=''.join(sorted(use.get(k, ()))) + '□ \u3000')                 # 记录里没有空格，漏了会画成方框
         s.subset(font)
         for r in font['name'].names:                                    # 裁过的算改动版，按 OFL 不能再叫原来的名字
             if r.nameID in (1, 3, 4, 6, 16, 18, 20, 21):

@@ -280,7 +280,7 @@ def whale(g, L=.6, body='whale', belly='whaleb', eye=True, sleepy=False, pal_='M
                     with g.at(-.018 * k, -.020 * k, .022 * k, rx=90):
                         g.lathe([(.018 * k, 0), (0, .006 * k)], 'white', n=6)
             with g.at(sx * .585 * k, -.62 * k, .36 * k, rz=sx * 62):          # 腮红
-                with g.at(0, .008 * k, 0, rx=90):
+                with g.at(0, .002 * k, 0, rx=90):
                     g.lathe([(.055 * k, .0), (.045 * k, .012 * k), (0, .016 * k)], 'rose', n=8)
 
 
@@ -369,10 +369,10 @@ def chair(g, mat='Honey', frame='deskblue', col=False, seat=.42):
         g.tube([(-w, -.172, .32), (w, -.172, .32)], .009, frame, n=4, caps=(False, False))
         dish = lambda V: np.stack([V[:, 0], V[:, 1], V[:, 2] - .012 * (1 - np.clip(V[:, 0] / .19, -1, 1) ** 2) * np.clip((V[:, 1] + .2) / .3, 0, 1)], -1)
         with g.warp(dish):
-            g.slab(rrect(-.195, .195, -.195, .165, [.05, .05, .03, .03], 2, sub=3), seat - .002, seat + .014, mat, b=.005)
+            g.slab(rrect(-.195, .195, -.195, .165, [.05, .05, .03, .03], 2, sub=3), seat - .002, seat + .014, mat, b=.005, comb=True)
         curve = lambda V: np.stack([V[:, 0], V[:, 1], V[:, 2] - .022 * (1 - (V[:, 0] / .18) ** 2)], -1)
-        with g.at(0, .222, .70, rx=5), g.at(rx=90), g.warp(curve):
-            g.slab(rrect(-.172, .172, -.10, .075, .035, 2, sub=3), .004, .018, mat, b=.004)
+        with g.at(0, .2275, .70, rx=-7.8), g.at(rx=90), g.warp(curve):         # 靠背夹在两根立管之间，跟着管子往后仰
+            g.slab(rrect(-.176, .176, -.10, .075, .035, 2, sub=3), .004, .018, mat, b=.004, comb=True)
     if col:
         seatcol(g, .2, -.2, .19, seat, .82)
 
@@ -457,7 +457,7 @@ def cubbies(g, w, cols=12, rows=2, h=.95, d=.40, mat='Birch', fill=True):
                                 g.box(-.125, .125, -.12, .12, 0, bh, m[0], b=.006, skip='db')
                                 g.box(-.131, .131, -.126, .118, bh - .045, bh + .004, m[1], b=.005, skip='db')     # 盒盖
                                 g.box(-.038, .038, -.1228, -.119, bh * .28, bh * .52, 'paper', b=0, skip='b')     # 名字贴
-                                g.box(-.026, .026, -.1240, -.1226, bh * .40, bh * .43, 'grey3', b=0, skip='b')
+                                g.box(-.026, .026, -.1254, -.1227, bh * .40, bh * .43, 'grey3', b=0, skip='b')
                         elif k < .84:
                             with g.at(0, .14, .11):
                                 g.puff(.22, .22, .22, R.choice(('white', 'coral', 'sky')), e=1.0, nu=12, nv=8, z=-.11)
@@ -706,7 +706,7 @@ def ragrack(g, w=1.0, cols=('cloth:ice', 'cloth:sakura2', 'cloth:mint2', 'cloth:
     """窗下的抹布架：两根横杆，抹布对折搭着，夹子夹好。"""
     with g.tag('抹布架'):
         for sx in (-1, 1):
-            g.box(sx * w / 2 - .014, sx * w / 2 + .014, -.16, 0, .575, .605, 'Honey', b=.006, skip='b', grain='y')
+            g.box(sx * w / 2 - .0115, sx * w / 2 + .0115, -.16, 0, .575, .605, 'Honey', b=.006, skip='b', grain='y')
             g.box(sx * w / 2 - .014, sx * w / 2 + .014, -.012, 0, .42, .70, 'Honey', b=.004, skip='b', grain='z')
         for y in (-.055, -.135):
             g.tube([(-w / 2, y, .600), (w / 2, y, .600)], .0065, 'chrome', n=6, caps=(False, False))

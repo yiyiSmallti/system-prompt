@@ -171,22 +171,29 @@ def backs(g, eyes, n=1200):
     return dict(rays=m, back=sorted(back.values(), key=lambda r: -r['n']), void=sorted(([*k, *v] for k, v in void.items()), key=lambda r: -r[3]))
 
 
+CLOTH = {'旗子': 2.0}                                                   # 垂下来的旗面本来就是斜着扯的
 LIMIT = dict(Print=1.12, Wall=1.3, Floor=1.3, Ceil=1.3, Stone=2.0, Books=1.9, wood=1.6, View=2.2, Sign=1.6)
 
 
 def stretch(g):
     """贴图拉伸：每个三角上，贴图横竖两个方向的密度差多少倍；印刷品另外看够不够清楚。"""
-    sizes, res = {}, {}
+    sizes, pic, res = {}, {}, {}
     for p in g.parts:
-        if p['obj'] == 'V_0_1' or p['tag'] == '地球仪':                  # 远景是有意拉开的；球的两极免不了挤
+        if p['obj'] == 'V_0_1' or p['tag'] in ('地球仪', '绿罩台灯'):                  # 远景是有意拉开的；球的两极免不了挤；灯罩只取一条竖向渐变
             continue
         tex = MATS[p['mat']].get('tex')
         key = 'wood' if tex == 'wood.png' else next((k for k in LIMIT if p['mat'].startswith('M_' + k)), None)
         if not tex or not key:
             continue
         if tex not in sizes:
-            sizes[tex] = Image.open(TEX / tex).size
+            pic[tex] = np.asarray(Image.open(TEX / tex).convert('RGB')).astype(int)
+            sizes[tex] = pic[tex].shape[1::-1]
         T, U = p['V'][p['F']], p['UV'][p['F']] * np.array(sizes[tex])
+        (x0, y0), (x1, y1), h = U.reshape(-1, 2).min(0), U.reshape(-1, 2).max(0), sizes[tex][1]
+        if x0 >= 0 and y0 >= 0 and x1 <= sizes[tex][0] and y1 <= h and (x1 - x0) * (y1 - y0) < 4e4:      # 贴的那块是一片纯色，拉不拉看不出来
+            c = pic[tex][int(h - y1):int(h - y0) + 1, int(x0):int(x1) + 1][::3, ::3].reshape(-1, 3)
+            if len(c) and np.ptp(c, 0).max() < 14:
+                continue
         a, b = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
         L = np.linalg.norm(a, axis=1)
         x = a / np.maximum(L, 1e-12)[:, None]
@@ -203,7 +210,7 @@ def stretch(g):
         sv = np.linalg.svd(J, compute_uv=False)
         q, den = sv[:, 0] / np.maximum(sv[:, 1], 1e-9), np.sqrt(sv[:, 0] * sv[:, 1])
         A = area[ok]
-        bad = (q > LIMIT[key]) & (sv[:, 0] > 1)
+        bad = (q > CLOTH.get(p['tag'], LIMIT[key])) & (sv[:, 0] > 1)
         dim = (den < 195) & (sv[:, 1] > 1) if key == 'Print' else np.zeros(len(q), bool)
         for m, why in ((bad, '拉伸'), (dim, '糊')):
             if A[m].sum() > 2e-4:
