@@ -197,4 +197,4 @@ def make(id, ss, OUT, mat, anim=False, cache=None):
         n, _, fn = tab['breach']; Z = np.array([[(m[b] @ np.r_[V3(*o) * A.S, 1])[2] for b, o in (('body', (0, 0, 0)), ('head', (0, -.139, 0)), ('s4', (0, .090, .010)), ('fk_L', (.070, .070, .010)), ('fk_R', (-.070, .070, .010)))] for m in (rig.fk(sc(fn(i / n))) for i in range(n + 1))])
         top = int(Z[:, 0].argmax()); extra['clip_info'] = {'breach': {'leave': round(int(np.argmax(Z.max(1) > 0)) / FPS, 3), 'apex': round(top / FPS, 3), 'splash': round((top + int(np.argmax(Z[top:].min(1) < 0))) / FPS, 3)}}; print('跃水', extra['clip_info'])
     if wh: extra['lamps'] = [{'pos': [0, round(A.z0 * A.S, 2), 0], 'color': A.GLOW, 'range': 4.5}]
-    return dict(rig=rig, meshes=[(o, G)], clips=clips, mats=mats, pace=pace, collider='none', extra=extra, far=(290, ('dot', 'link', 'pleat', 'ridge', 'mouth', 'rim')) if wh else None, pose0='swim', sc=1.1 if not wh else 6.)
+    return dict(rig=rig, meshes=[(o, G)], clips=clips, mats=mats, pace=pace, collider='none', extra=extra, far=(296, ('dot', 'link', 'pleat', 'ridge', 'mouth', 'rim')) if wh else None, pose0='swim', sc=1.1 if not wh else 6.)

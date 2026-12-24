@@ -333,10 +333,10 @@ class Sparrow(Bird, Look):
     def marks(s, P, N, c, kind):
         x, y, z = P.T; ax = np.abs(x); h = P - s.H; n = fbm(P, 60, 9) - .5; R = np.linalg.norm(h, axis=1); hd = R < .058; a, b = s.ang(P)
         q = (z - .118) * .8 + (y + .020) * .75; st = sstep(.60, .78, np.sin(ax * 520 + 5 * n) * .5 + .5) * sstep(.036, .050, q) * (z < .184) * (y < .085); c = mix(c, hexc('#5E4034'), st * .85)   # 背上的深色条纹
-        W, K, B = hexc('#FBF6EC'), hexc('#3A2F36'), hexc('#A55F40'); cap = np.interp(a, [0, 22, 44, 90, 125, 150, 180], [3, 9, 15, 10, -4, -20, -24]) + 9 * n
+        W, K, B = hexc('#FBF6EC'), hexc('#3A2F36'), hexc('#A55F40'); cap = np.interp(a, [0, 10, 22, 44, 90, 125, 150, 180], [-5, 0, 8, 15, 10, -4, -20, -24]) + 9 * n
         c = mix(c, W, hd * sstep(-46, -40, b + 14 * n) * (h[:, 1] < .040)); c = mix(c, B, hd * sstep(cap - 1.2, cap + 1.2, b))
         c = mix(c, K, hd * sstep(1.15, .85, np.hypot((a - 88) / 13.5, (b + 15) / 11.5) + 1.0 * n))   # 脸颊黑点
-        c = mix(c, K, hd * (a < 40) * sstep(1.12, .9, np.abs(b + 1 - .10 * a) / np.interp(a, [0, 14, 34], [7.5, 6., 3.2]) + .7 * n))   # 喙到眼睛的黑
+        c = mix(c, K, hd * (a < 40) * sstep(5, 10, a) * sstep(1.12, .9, np.abs(b - np.interp(a, [8, 34], [-11, 1.])) / np.interp(a, [8, 20, 34], [4.6, 3.8, 2.6]) + .6 * n))   # 眼先：从眼角斜着连到喙根，中间断开，不然像戴眼镜
         wd = np.interp(h[:, 2], [-.052, -.040, -.028, -.016, -.006], [.002, .0105, .0135, .0110, .0070]); return mix(c, K, (h[:, 1] < -.012) * sstep(1.10, .94, ax / wd + 1.0 * n) * (h[:, 2] < -.006) * (h[:, 2] > -.050))   # 黑下巴
     def fold2(s, c, r, t, kind):
         q, _, row = scallop(r * 11, t * 2.4); return mix(c, hexc('#FBF3E4'), np.isin(row, (3, 5)) * sstep(.52, .60, q) * (r < s.step(t)) * sstep(.95, .75, t) * .95)   # 两行覆羽的白尖连成翅斑

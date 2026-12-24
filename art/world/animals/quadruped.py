@@ -141,7 +141,7 @@ class Cat(Quad):
     hl_pts = [(.043, .091, .140), (.048, .071, .103), (.0455, .100, .073), (.043, .124, .052), (.0425, .118, .029), (.0425, .108, .016)]; hl_r = [.041, .0325, .0235, .0172, .0166, .0172]
     thigh = ((.0410, .091, .138), (.031, .045, .055), rot('x', -18))
     tuft = dict(spacing=.0062, length=.024, width=.0088); tuft_size = staticmethod(lambda P: np.where(P[:, 1] < -.135, .66, 1.))
-    sc = 1.; vox = .0026; split = .016; stiff = (.040, .066); br = .052
+    sc = 1.; vox = .0026; split = .016; stiff = (.040, .066); br = .052; pits = 8
     J = dict(spine=[(0, .092, .160), (0, .052, .164), (0, .010, .162), (0, -.032, .162), (0, -.078, .168), (0, -.095, .195), (0, -.104, .222)], jaw=((0, -.014, -.0250), (0, -.055, -.0330)),
              tongue=((0, -.026, -.0290), (0, -.040, -.0285), (0, -.0535, -.0290)), breath=(0, .005, .150), ntail=6,
              fl=((.022, -.056, .200), (.0370, -.073, .150), (.0397, -.052, .102), (.0380, -.074, .040), (.037, -.090, 0)), hl=((.0400, .090, .156), (.0480, .066, .102), (.0428, .125, .051), (.0425, .105, .014)))
@@ -222,7 +222,7 @@ class Dog(Quad):
     hl_pts = [(.060, .130, .222), (.0665, .099, .164), (.0615, .148, .118), (.0575, .184, .084), (.0560, .172, .046), (.0560, .158, .024)]; hl_r = [.060, .0470, .0335, .0245, .0232, .0250]
     thigh = ((.0555, .132, .222), (.044, .064, .080), rot('x', -18))
     tuft = dict(spacing=.0100, length=.038, width=.0145); tuft_size = staticmethod(lambda P: np.where((P[:, 1] < -.19) & (P[:, 2] > .33), .60, 1.))
-    sc = 1.55; vox = .0040; split = .022; stiff = (.062, .100); br = .080
+    sc = 1.55; vox = .0040; split = .022; stiff = (.062, .100); br = .080; pits = 6
     J = dict(spine=[(0, .135, .262), (0, .078, .268), (0, .018, .264), (0, -.045, .262), (0, -.125, .280), (0, -.150, .326), (0, -.162, .368)], jaw=((0, -.012, -.0400), (0, -.080, -.0500)),
              tongue=((0, -.030, -.0440), (0, -.053, -.0440), (0, -.0760, -.0450)), breath=(0, .010, .245), ntail=6,
              fl=((.034, -.080, .305), (.0535, -.112, .226), (.0570, -.084, .160), (.0540, -.106, .060), (.052, -.128, 0)), hl=((.0570, .130, .240), (.0665, .094, .162), (.0585, .185, .082), (.0560, .156, .022)))
@@ -402,6 +402,13 @@ def body_weights(A, body, rig, J):
     s = sum(W.values()); bad = s < 1e-3
     if bad.any(): W['chest'] = W['chest'] + bad * (V[:, 1] < 0); W['hips'] = W['hips'] + bad * (V[:, 1] >= 0)
     s = sum(W.values()); W = {b: w / s for b, w in W.items()}; W = smooth_w(W, F, 5, .5)
+    # 腋下、大腿根多匀几圈：腿伸开时皮是慢慢拉开的，不会扯成薄膜
+    skin = ~np.isin(R, ['head', 'ear', 'tail']); tor = sstep(.016 * k, .002 * k, f['torso']) * skin; arms = [n + q for q in ('_L', '_R') for n in ('upperarm', 'forearm', 'paw')]; ze = J['fl'][2][2]
+    pit = tor * np.maximum(sstep(.060 * k, .020 * k, f['fl']), .6 * sstep(.050 * k, .020 * k, f['hl'])); S = smooth_w(W, F, A.pits, .5); W = {b: lerp(W[b], S[b], pit) for b in W}
+    # 两条前腿之间的胸口正中还给胸腔（放在平滑之后，否则又被匀回来）：伸懒腰时不会被两条胳膊拉成一个兜
+    mid = sstep(.030 * k, .004 * k, np.abs(x)) * sstep(ze - .026 * k, ze - .013 * k, V[:, 2]) * skin
+    for b in arms: W[b] = W[b] * (1 - mid)
+    W['spine2'] = W['spine2'] + 1e-4; s = sum(W.values()); W = {b: w / s for b, w in W.items()}; S = smooth_w(W, F, 2, .5); W = {b: lerp(W[b], S[b], tor) for b in W}
     # 脚掌是硬的：着地的部分全归爪／趾骨，关节转得再快也不会在地上蹭
     for s, sd in (('_L', 1), ('_R', -1)):
         T = J['hl'][3]; pk = A.pk; on = x * sd > 0; a = sstep(.036 * pk, .019 * pk, V[:, 2]) * (R == 'fl') * on; W = {b: w * (1 - a) + (a if b == 'paw' + s else 0) for b, w in W.items()}
@@ -435,6 +442,15 @@ def seal_mouth(parts):
                 for k, v in w.items(): W[k][(h + r) * n + i] = v * m
                 W['head'][(h + r) * n + i] += 1 - m
     g.W = limit4(W)
+def calm_normals(A, M):
+    """把法线理顺，明暗交界线才干净：距离场的梯度在脸颊毛尖、耳根这些棱和沟里会忽左忽右，单个顶点就能画出一个小暗块。
+    头和耳根理得多，身子和腿少；嘴鼻、耳尖、脚底要保留棱角，不动。"""
+    b = M.parts[0]; n = len(b.V); V, R = b.V, b.R; k = A.sc; Q = np.c_[np.abs(V[:, 0]), V[:, 1:]]; u = A.ear.loc(Q)[:, 1] / A.ear.H; T = M.T[(M.T < n).all(1)]; E = edges_of(T)
+    lip = A.H + V3(0, -.0650, -.0310) * A.hs; soft = np.select([R == 'head', R == 'ear'], [np.ones(n), sstep(.55, .20, u)], .45) * np.where(b.low, 1, sstep(.020, .036, np.linalg.norm(V - lip, axis=1) / A.hs)) * sstep(.006 * k, .016 * k, V[:, 2])
+    N = M.N[:n].copy(); c = np.zeros(n); [np.add.at(c, E[:, a], 1) for a in (0, 1)]
+    for _ in range(6):
+        S = np.zeros_like(N); np.add.at(S, E[:, 0], N[E[:, 1]]); np.add.at(S, E[:, 1], N[E[:, 0]]); N = unit3(N + soft[:, None] * .6 * (S / np.maximum(c, 1)[:, None] - N))
+    M.N[:n] = N
 def eye_light(A, M, keep=.30):
     """眼睛附近皮肤的遮蔽只留三成，眼皮取旁边皮肤的亮度。"""
     q = np.c_[np.abs(M.V[:, 0]), M.V[:, 1:]]; d = np.linalg.norm(q - A.eye.c, axis=1) / A.eye.R; k = sstep(2.6, 1.5, d) * (M.PI == 0) * (1 - keep); M.R = M.R + (1 - M.R) * k; b = M.PI == 0; tr = cKDTree(q[b])
@@ -616,7 +632,8 @@ class CatMoves:
         """坐着抬右前爪舔：每个循环舔三下，舌头贴着爪背走。"""
         m = s.m.new(); L = 3; q = (t * L) % 1; lick = .5 - .5 * math.cos(2 * math.pi * q); s.sit_base(t, wave(t, 2)); m.spine(x=(1, 1, 3, 4, 9, 9 + 3 * lick, 13 - 13 * lick), y=(0, 0, 2, 2, -3, -5, -7), z=(0, 0, -2, -4, -6, -7, -5)); m.breath(wave(t, 2) * .7)
         m.ears(x=-6, L=-10 * bump(t, .5, .05)); m.lids(1.); on = sstep(.06, .24, q) * sstep(.97, .74, q); m.mouth(11 * on + 1.5); m.r('tongue1', 5 * on); m.t('tongue1', 0, -.0135 * on, -.0002 * on); m.t('tongue2', 0, -.0040 * on, 0); m.r('tongue2', 16 * on - 26 * on * lick); m.fk()
-        lip = m.at('head', s.A.H + V3(0, -.0650, -.0310) * s.A.hs); Gh = m.M['head'][:3, :3]; Rp = Gh @ eul(-158 + 10 * lick, 0, 0) @ eul(0, 0, -8); B = lip + Gh @ V3(0, -.0035, -.0005) - Rp @ (V3(0, lerp(.004, -.012, lick), lerp(.0305, .0245, lick)) * s.A.pk)
+        lip = m.at('head', s.A.H + V3(0, -.0650, -.0310) * s.A.hs); Gh = m.M['head'][:3, :3]; Rp = Gh @ eul(-158 + 10 * lick, 0, 0) @ eul(0, 0, -8); B = lip + Gh @ V3(0, -.0060, -.0030) - Rp @ (V3(0, lerp(-.012, -.026, lick), lerp(.0285, .0215, lick)) * s.A.pk)   # 接触点靠近脚趾，爪子不挡鼻子
+       
         m.tail(s.sit_tail(t, 14 * max(0, wave(t, 1)) ** 2)); s.sit_legs('_R'); m.front('_R', B, Rp=Rp, pole=(.55, .55, -1), sh=(-14, 0, 6), sht=(.002, -.006, 0)); return m
     def sleep(s, t):
         """团成一团：身子往左弯成 C 形，下巴枕在前爪上，尾巴从外侧绕到鼻子前。"""

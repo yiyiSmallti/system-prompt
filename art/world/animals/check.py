@@ -75,6 +75,13 @@ class Fbx:
         for b, i, w, X in m['cl']: out[:, i] += np.einsum('fij,vj->fvi', (G[b] @ X)[:, :3], H[i]) * w[None, :, None]
         return out
 
+def facing(m):
+    """面朝向：相邻两面绕向要相反，每个连通块整体要朝外。返回统计和整块朝里的位置。"""
+    t = m['F'].reshape(-1, 3); Q = m['V'][t]; g = np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]); ar = np.linalg.norm(g, axis=1); g /= np.maximum(ar, 1e-15)[:, None]; dot = np.einsum('ij,ij->i', g, m['nrm'].reshape(-1, 3, 3).mean(1)); back = (dot < -.05) & (ar > 1e-10)
+    _, wd = np.unique(np.round(m['V'], 7), axis=0, return_inverse=True); wd = wd.ravel(); nw = wd.max() + 1; e = np.concatenate([wd[t][:, [i, (i + 1) % 3]] for i in range(3)]); e = e[e[:, 0] != e[:, 1]]; lo, hi = e.min(1), e.max(1)
+    un, iv = np.unique(lo * nw + hi, return_inverse=True); bal = np.bincount(iv.ravel(), np.where(e[:, 0] < e[:, 1], 1, -1))   # 一条边上正反两个方向的面要配平；嘴缝处四个面共边也算配平
+    cc = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (nw, nw)), directed=False)[1][wd[t[:, 0]]]; out = np.bincount(cc, ar * dot, cc.max() + 1); inside = [int(c) for c in np.unique(cc) if out[c] <= 0 and ar[cc == c].sum() > 1e-9]
+    return {'normal_against_face': int(back.sum()), 'flipped_edges': int((np.abs(bal) >= 2).sum()), 'inside_out_parts': len(inside), 'parts': len(np.unique(cc))}, [np.round(Q[cc == c].mean((0, 1)), 3).tolist() for c in inside][:4]
 def one(id):
     R = {'id': id, 'errors': []}; bad = lambda *a: R['errors'].append(' '.join(str(x) for x in a)); cat = json.load(open(OUT / 'catalog.json'))[id]; mats = json.load(open(OUT / 'materials.json')); f = Fbx(OUT / f'{id}.fbx'); nm = f.name
     # 根节点、坐标、单位
@@ -96,11 +103,8 @@ def one(id):
         ar = np.linalg.norm(np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]), axis=1) / 2; q = {'tris': len(T), 'verts': len(P), 'max_influences': int(c.max()), 'materials': m['mats'], 'zero_area': int((ar < 1e-10).sum())}
         if c.max() > 4: bad(n, '有顶点超过 4 个权重', int(c.max()))
         if np.abs(w - 1).max() > 2e-3: bad(n, '权重和不为 1', float(np.abs(w - 1).max()))
-        t = m['F'].reshape(-1, 3); Q3 = m['V'][t]; g = np.cross(Q3[:, 1] - Q3[:, 0], Q3[:, 2] - Q3[:, 0]); ar = np.linalg.norm(g, axis=1); g /= np.maximum(ar, 1e-15)[:, None]; back = (np.einsum('ij,ij->i', g, m['nrm'].reshape(-1, 3, 3).mean(1)) < -.05) & (ar > 1e-10)   # 三角面朝向要和法线一致
-        _, wd = np.unique(np.round(m['V'], 7), axis=0, return_inverse=True); wd = wd.ravel(); nw = wd.max() + 1; e = np.concatenate([wd[t][:, [i, (i + 1) % 3]] for i in range(3)]); e = e[e[:, 0] != e[:, 1]]; lo, hi = e.min(1), e.max(1); un, iv = np.unique(lo * nw + hi, return_inverse=True); bal = np.bincount(iv.ravel(), np.where(e[:, 0] < e[:, 1], 1, -1)); odd = int((np.abs(bal) >= 2).sum())   # 相邻两面共用的边方向应相反（嘴缝处四面共边，两两抵消）
-        cc = connected_components(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (nw, nw)), directed=False)[1][wd[t[:, 0]]]; out = np.bincount(cc, ar * np.einsum('ij,ij->i', g, m['nrm'].reshape(-1, 3, 3).mean(1)), cc.max() + 1); inside = [int(c) for c in np.unique(cc) if out[c] <= 0 and ar[cc == c].sum() > 1e-9]   # 每个连通块整体朝外
-        R.setdefault('winding', {})[n] = {'normal_against_face': int(back.sum()), 'flipped_edges': odd, 'inside_out_parts': len(inside), 'parts': len(np.unique(cc))}
-        if odd or inside: bad(n, '有面朝向反了', R['winding'][n], [np.round(Q3[cc == c].mean((0, 1)), 3).tolist() for c in inside][:4])
+        w_, where = facing(m); R.setdefault('winding', {})[n] = w_
+        if w_['flipped_edges'] or w_['inside_out_parts']: bad(n, '有面朝向反了', w_, where)
         if 'uv' not in m or m['uv'].min() < -1e-4 or m['uv'].max() > 1 + 1e-4: bad(n, 'UV 缺失或越界')
         if m.get('colname') != 'Col': bad(n, '顶点色缺失')
         else: q['ao'] = [round(float(m['col'][:, 0].min()), 3), round(float(m['col'][:, 0].max()), 3)]
@@ -147,7 +151,13 @@ def one(id):
         g = Fbx(p); mm = [g.mesh(k) for k in g.models if g.kind[k] == 'Mesh'][0]; R['far_tris'] = len(mm['ct'])
         if len(mm['ct']) > 300: bad('远景模超过 300 面', len(mm['ct']))
         if {g.name[k] for k in g.models if g.kind[k] == 'LimbNode'} != {nm[k] for k in bones}: bad('远景模骨骼不一致')
-        if any(x not in mats for x in mm['mats']): bad('远景模材质', mm['mats'])
+        if mm['mats'] != R['meshes'][main]['materials'][:len(mm['mats'])] or any(x not in mats for x in mm['mats']): bad('远景模材质槽和近模对不上', mm['mats'])
+        c = np.zeros(len(mm['V'])); w = np.zeros(len(mm['V']))
+        for b, i, wt, X in mm['cl']: c[i] += 1; w[i] += wt
+        if c.max() > 4 or np.abs(w - 1).max() > 2e-3: bad('远景模权重', int(c.max()), float(np.abs(w - 1).max()))
+        w_, where = facing(mm); R['far_winding'] = w_; d = np.abs(np.r_[mm['V'].min(0) - P.min(0), mm['V'].max(0) - P.max(0)]).max(); R['far_size_diff_mm'] = round(float(d) * 1000, 1)
+        if w_['flipped_edges'] or w_['inside_out_parts']: bad('远景模有面朝向反了', w_, where)
+        if d > .10 * np.ptp(P, axis=0).max(): bad('远景模轮廓差太多 (mm)', d * 1000)
     # 用 Blender 重新导入一遍，核对数量
     import bpy; bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=str(OUT / f'{id}.fbx')); o = [x for x in bpy.data.objects if x.type == 'MESH']
     R['reimport'] = {x.name: len(x.data.polygons) for x in o}
@@ -171,6 +181,6 @@ if __name__ == '__main__':
     rep['errors'] = errs; rep['pass'] = not errs
     if '--only' not in a: json.dump(rep, open(HERE / 'report.json', 'w'), ensure_ascii=False, indent=1)
     for k, r in rep['animals'].items():
-        print(f"{k}: 面 {r['tris']} 远 {r.get('far_tris', '-')} 骨 {r['bones']} 尺寸 {r['size']} 最低点 {r['ground']}")
+        print(f"{k}: 面 {r['tris']} 远 {r.get('far_tris', '-')} {r.get('far_winding', '')} {r.get('far_size_diff_mm', '')} 骨 {r['bones']} 尺寸 {r['size']} 最低点 {r['ground']}")
         for n, q in r['clips'].items(): print('   ', n, ' '.join(f'{a}={b}' for a, b in q.items()))
     print('贴图合计', rep['texture_MB'], 'MB ', '全部通过' if not errs else '问题：\n  ' + '\n  '.join(errs), f'  {time.time() - t0:.0f}s')

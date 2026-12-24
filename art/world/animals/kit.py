@@ -336,6 +336,11 @@ class Model:
         s.AO = np.concatenate(AO); s.LN = np.array(LN, float); s.W = {b: np.r_[w, np.zeros(off - len(w))] for b, w in W.items()}
         s.N /= np.linalg.norm(s.N, axis=1)[:, None] + 1e-12
         import time; t0 = time.time(); s._uv(given, margin); t1 = time.time(); s._ao(); print(name, 'UV', round(t1 - t0, 1), 's  AO', round(time.time() - t1, 1), 's', flush=True)
+    def reweight(s):
+        """零件的权重改过之后，重新并到整只上。"""
+        o = np.cumsum([0] + [len(p.V) for p in s.parts]); s.W = {}
+        for a, p in zip(o, s.parts):
+            for b, w in p.W.items(): s.W.setdefault(b, np.zeros(o[-1]))[a:a + len(p.V)] = w
     def pid(s, name): return [i for i, p in enumerate(s.parts) if p.name == name][0]
     def _uv(s, given, margin):
         me = new_mesh('uvtmp', s.V, s.F); o = add_obj('uvtmp', me); lay = me.uv_layers.new(name='UVMap'); activate(o)
@@ -627,15 +632,38 @@ def export(path, arm, meshes, anim=True):
         arm.data.transform(G.inverted()); arm.matrix_world = Matrix.Identity(4); bpy.context.view_layer.update()
         for m in meshes: m.matrix_parent_inverse = Matrix.Identity(4)
         bpy.context.view_layer.update()
-def far_mesh(M, o, tris, drop=(), name=None):
-    """远看用的简模：去掉看不见的小零件后减面，贴图、材质、骨架都和近模共用。"""
-    d = o.copy(); d.data = o.data.copy(); d.name = d.data.name = name or o.name + '_far'; bpy.context.scene.collection.objects.link(d)
-    for m in list(d.modifiers): d.modifiers.remove(m)
-    bad = [i for i, p in enumerate(M.parts) if p.name in drop]; bm = bmesh.new(); bm.from_mesh(d.data); bm.verts.ensure_lookup_table(); kill = [v for v in bm.verts if M.PI[v.index] in bad]; bmesh.ops.delete(bm, geom=kill, context='VERTS'); bm.to_mesh(d.data); bm.free()
-    m = d.modifiers.new('dec', 'DECIMATE'); m.ratio = (tris - 6) / len(d.data.polygons); m.use_collapse_triangulate = True; activate(d); bpy.ops.object.modifier_apply(modifier='dec')
-    me = d.data; P = np.array([v.co for v in me.vertices], float); j = cKDTree(M.V).query(P)[1]; me.normals_split_custom_set_from_vertices([tuple(v) for v in M.N[j]])
-    for v in me.vertices:
-        g = sorted(((x.weight, x.group) for x in v.groups), reverse=True)[:4]; t = sum(w for w, _ in g)
-        for x in list(v.groups): d.vertex_groups[x.group].remove([v.index])
-        for w, k in g: d.vertex_groups[k].add([v.index], w / t, 'REPLACE')
-    return d
+def far_mesh(M, o, tris, drop=(), tail=0, name=None):
+    """远看用的简模：身子左右对称地减面、尾巴多留几圈，眼睛换成八片的圆贴在脸上；贴图、材质、骨架都和近模共用。
+    眼片直接跟眼皮的骨头走，闭眼时转进头里，露出垫在后面的一片，那一片用的是眼皮闭合时的贴图。
+    法线、权重、遮蔽都从近模最近的几个点取：减面修改器插值出来的权重会随线程先后变化，每次重建都不一样。"""
+    import copy; nm = [p.name for p in M.parts]; small = [i for i, n in enumerate(nm) if n[:4] == 'eye_']; bad = [i for i, n in enumerate(nm) if n in drop or n[:4] in ('eye_', 'lid_')]; keep = np.where(~np.isin(M.PI, bad))[0]; pick = []
+    for i in small:   # 圆心加外圈的八个点
+        a = np.where(M.PI == i)[0][0]; p = M.parts[i]; seg = sum(0 in f for f in p.F); k = (len(p.V) - 1) // seg; pick.append((i, a + np.r_[0, 1 + (k - 2) * seg + np.round(np.linspace(0, seg, 8, endpoint=False)).astype(int)], np.array([(0, 1 + q, 1 + (q + 1) % 8) for q in range(8)])))
+    d = o.copy(); d.data = o.data.copy(); bpy.context.scene.collection.objects.link(d); [d.modifiers.remove(m) for m in list(d.modifiers)]; gone = np.isin(M.PI, bad)
+    bm = bmesh.new(); bm.from_mesh(d.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[v for v in bm.verts if gone[v.index]], context='VERTS'); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); bm.to_mesh(d.data); bm.free()   # 顺手焊上嘴缝，减面时不会张开
+    P = np.array([v.co for v in d.data.vertices], float); tw = sum((w for b, w in M.W.items() if b.startswith('tail')), np.zeros(len(M.V))); d.vertex_groups.clear(); g = d.vertex_groups.new(name='far'); w = 1 - .97 * tw[keep[cKDTree(M.V[keep]).query(P)[1]]]   # 权重不能正好是 0，那样的边减面器一条都不合并
+    for q in range(len(w)): g.add([q], float(w[q]), 'REPLACE')
+    m = d.modifiers.new('dec', 'DECIMATE'); want = tris - sum(len(F) * (2 if 'lid' + nm[i][-2:] in M.W else 1) for i, _, F in pick); m.use_collapse_triangulate = True; m.use_symmetry = True; m.symmetry_axis = 'X'; m.vertex_group = 'far'
+    def cut(f):
+        m.vertex_group_factor = f; a, b = 0., 1.2 * want / len(d.data.polygons); ev = lambda: d.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        for _ in range(9):   # 对称减面时面数和比例对不上，直接按面数找比例
+            m.ratio = (a + b) / 2; a, b = (m.ratio, b) if len(ev().data.polygons) <= want else (a, m.ratio)
+        m.ratio = a; me = bpy.data.meshes.new_from_object(ev()); x = np.array([v.co for v in me.vertices], float); T = np.array([q.vertices[:] for q in me.polygons]); u = np.empty(len(T) * 6); me.uv_layers[0].data.foreach_get('uv', u); tm = np.array([q.material_index for q in me.polygons]); bpy.data.meshes.remove(me)
+        r, j = cKDTree(M.V[keep]).query(x, 6); return x, T, u.reshape(-1, 3, 2), tm, r, keep[j], int((tw[keep[j[:, 0]]][T] > .5).all(1).sum())
+    lo, hi, best = 1e-11, 1e-5, cut(0.)   # 找一个系数，让尾巴正好留到想要的面数（代价是距离平方乘面积，量级很小，按对数二分）
+    for _ in range(10 if best[-1] < tail else 0):
+        mid = math.sqrt(lo * hi); c = cut(mid); lo, hi = (mid, hi) if c[-1] < tail else (lo, mid)
+        if c[-1] >= tail: best = c
+    x, T, U, tm, r, j, _ = best; bpy.data.objects.remove(d); r = 1 / (r + 1e-3 * np.ptp(x, axis=0).max()); r /= r.sum(1)[:, None]
+    V, N, A, TT, TU, TM = [x], [M.N[j[:, 0]]], [(M.R[j] * r).sum(1)], [T], [U], [tm]; W = {b: [(w[j] * r).sum(1)] for b, w in M.W.items()}; off = len(x); bvh = BVHTree.FromPolygons([tuple(v) for v in x], [tuple(map(int, t)) for t in T])
+    for i, v, F in pick:
+        y = M.V[v].copy(); uv = {}; [uv.update(zip(t, u)) for t, u in zip(M.T[M.PI[M.T[:, 0]] == i], M.TU[M.PI[M.T[:, 0]] == i])]
+        n = unit(M.N[v[0]]); R = np.linalg.norm(y[1:] - y[0], axis=1).max(); up = 0.   # 粗糙的脸会鼓出来盖住眼睛：量出最多盖了多少，整只往外推这么多
+        for q in np.r_[y, (y[1:] + y[0]) / 2, (y[1:] + np.roll(y[1:], -1, 0)) / 2]: h = bvh.ray_cast(Vector(q + n * R), Vector(-n), 2 * R); up = max(up, R - h[3] if h[0] is not None else 0)
+        up = min(up, .6 * R); y = M.V[v] + n * (up + .11 * R)
+        f = np.cross(y[F[:, 1]] - y[F[:, 0]], y[F[:, 2]] - y[F[:, 0]]); F = np.where(((f * M.N[v][F].mean(1)).sum(1) < 0)[:, None], F[:, ::-1], F)
+        V.append(y); N.append(M.N[v]); A.append(M.R[v]); TT.append(F + off); TU.append(np.array([[uv[v[q]] for q in t] for t in F])); TM.append(np.full(len(F), M.parts[i].mat)); off += len(y); lid = 'lid' + nm[i][-2:]; [W[b].append(w[v] if lid not in M.W else np.full(len(v), float(b == lid))) for b, w in M.W.items()]
+        if lid in M.W:   # 垫在后面的闭眼片：贴图坐标取闭合时盖在同一位置的那几个眼皮顶点
+            q = nm.index(lid); g = np.where(M.PI == q)[0]; uv = {}; [uv.update(zip(t, u)) for t, u in zip(M.T[M.PI[M.T[:, 0]] == q], M.TU[M.PI[M.T[:, 0]] == q])]; z = M.V[v] + n * (up + .03 * R); a, b = cKDTree(M.parts[q].tp).query(M.V[v], 4); a = 1 / (a + 1e-6); a /= a.sum(1)[:, None]
+            H = np.array([[uv[g[c]] for c in e] for e in b]); H = (H * a[..., None]).sum(1); V.append(z); N.append(M.N[keep[cKDTree(M.V[keep]).query(z, 12)[1]]].mean(1)); A.append(np.ones(len(z))); TT.append(F + off); TU.append(H[F]); TM.append(np.full(len(F), M.parts[q].mat)); off += len(z); [W[e].append(np.full(len(z), float(e == 'head'))) for e in M.W]
+    Q = copy.copy(M); Q.name = name or o.name + '_far'; Q.V, Q.N, Q.R, Q.T, Q.TU, Q.TM = map(np.concatenate, (V, N, A, TT, TU, TM)); Q.W = limit4({b: np.concatenate(w) for b, w in W.items()}); Q.mats = M.mats[:int(Q.TM.max()) + 1]; return Q.build()

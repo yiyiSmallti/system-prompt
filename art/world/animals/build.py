@@ -18,7 +18,9 @@ def quad(id, ss, anim=False):
     from kit import Rig, Model, attach; import quadruped as q, pickle
     A = {'cat': q.Cat, 'dog': q.Dog}[id](); A.setup(); B, J = q.joints(A); rig = Rig(id, B); arm = rig.make(); pk = TMP / f'{id}.pkl'
     if not anim: parts = q.assemble(A, 3000); parts[0].W = q.body_weights(A, parts[0], rig, J); q.seal_mouth(parts)
-    k0 = A.kinds[0]; mt = [f'M_{id}_{k0}', f'M_{id}_eye_{k0}'] + ([f'M_{id}_whisker'] if A.whisk else []); M = pickle.load(open(pk, 'rb')) if anim else Model(id.capitalize(), parts, mt, 1024); mats = {}; anim or q.eye_light(A, M)
+    k0 = A.kinds[0]; mt = [f'M_{id}_{k0}', f'M_{id}_eye_{k0}'] + ([f'M_{id}_whisker'] if A.whisk else []); M = pickle.load(open(pk, 'rb')) if anim else Model(id.capitalize(), parts, mt, 1024); mats = {}
+    if anim: M.parts[0].W = q.body_weights(A, M.parts[0], rig, J); q.seal_mouth(M.parts); M.reweight()   # 权重不用缓存，改了就生效
+    anim or (q.calm_normals(A, M), q.eye_light(A, M))
     for k in A.kinds:
         t = f'{id}_{k}.png'; anim or q.paint_quad(A, M, k, str(OUT / 'tex' / t), ss); mats[f'M_{id}_{k}'] = mat(t); mats[f'M_{id}_eye_{k}'] = mat(t, shade=EYE, night=.4 if id == 'cat' else .1)
     if A.whisk: mats[f'M_{id}_whisker'] = mat(f'{id}_{k0}.png')
@@ -28,7 +30,7 @@ def quad(id, ss, anim=False):
         C = q.collar(A, M, str(OUT / 'tex' / 'cat_collar.png'), ss); c = C.build(); attach(c, arm); meshes.append((c, C)); mats['M_cat_collar'] = mat('cat_collar.png'); extra['optional'] = {'Collar': '项圈，不想要就隐藏这个网格'}
     mv = q.Mover(A, rig, J, M); mo = {'cat': q.CatMoves, 'dog': q.DogMoves}[id](mv); clips = {n: (f, l, lambda t, fn=fn: dict(fn(t).P)) for n, (f, l, fn) in mo.table().items()}
     extra['variants'] = {k: [f'M_{id}_{k}', f'M_{id}_eye_{k}'] + mt[2:] for k in A.kinds}
-    return dict(rig=rig, meshes=meshes, clips=clips, mats=mats, pace=mo.pace, collider='cylinder', extra=extra, far=(290, ('lid_L', 'lid_R', 'bag', 'tongue', 'fang', 'whisker')), pose0='idle', sc=A.sc)
+    return dict(rig=rig, meshes=meshes, clips=clips, mats=mats, pace=mo.pace, collider='cylinder', extra=extra, far=(296, ('bag', 'tongue', 'fang', 'whisker'), 50 if id == 'cat' else 44), pose0='idle', sc=A.sc)
 
 def one(id, ss, anim=False):
     t0 = time.time(); import bpy, numpy as np; from kit import bake_action, export, far_mesh, FPS

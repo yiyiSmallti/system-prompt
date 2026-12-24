@@ -60,7 +60,7 @@ def clips(id):
     """每个动作一行，抽 4 帧；每行按画面里的实际高度排。"""
     P = Pet(id); bpy, look = P.bpy, P.look; t0 = time.time(); want = [c for c in P.cat['clips'] if not arg('--clips') or c in arg('--clips').split(',')]; nf = int(arg('--frames', 4)); e = math.radians({'koi': 40}.get(id, 14)); ce, se = math.cos(e), math.sin(e); vs = list(P.cat.get('variants', {})) or [None]; cols = 2 if len(want) > 5 else 1; per = math.ceil(len(want) / cols); items = []
     for r, c in enumerate(want):
-        q = P.cat['clips'][c]; n = q['frames']; row = []; yaw = float(arg('--yaw', {'breach': 80, 'dive': 74, 'sleep': -46, 'groom': -46}.get(c, 62)))
+        q = P.cat['clips'][c]; n = q['frames']; row = []; yaw = float(arg('--yaw', {'breach': 80, 'dive': 74, 'sleep': -75, 'groom': -46}.get(c, 62)))
         for i in range(nf): f = round(n * i / nf) if q['loop'] else round((n - 1) * (i + .35) / (nf - .3)); P.pose(c, f); row.append(P.put(xf(yaw), vs[r % len(vs)]))
         items.append(row)
     B = [bound(sum(row, [])) for row in items]; w = max(np.ptp(bound(cs)[:, 0]) for row in items for cs in row) * 1.12; W = nf * w; gap = .10 * w; tot = cols * W + (cols - 1) * gap; pw = int(arg('--width', 2400 if cols == 2 else 1500)); lh = 34 / pw * tot; v = lambda b: b[:, 2] * ce + b[:, 1] * se; lab = []; cum = [0.] * cols
@@ -136,7 +136,7 @@ def steps(_, night=False):
     block(bpy, look, (lx - .062, ly - .062, lz + .03), (lx + .062, ly + .062, lz + .21), paper, rg, .004, 0, None)
     for z0, z1, w in ((0, .032, .078), (.205, .235, .086), (.235, .250, .050)): block(bpy, look, (lx - w, ly - w, lz + z0), (lx + w, ly + w, lz + z1), wood, rg, .005, 0, (.0018, '#5A4450'))
     for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1)): block(bpy, look, (lx + a * .064 - .005, ly + b * .064 - .005, lz + .02), (lx + a * .064 + .005, ly + b * .064 + .005, lz + .21), wood, rg, .002, 0, None)
-    for clip, f, v, yaw, x, y, lv, col in (('sit', 26, 'calico', 14, .04, .24, 1, True), ('sleep', 20, 'orange', -44, -.66, .24 + 2 * D, 3, False), ('groom', 30, 'white', -38, .56, .22 + D, 2, False), ('walk', 5, 'orange', 34, -.62, -.30, 0, True), ('stretch', 42, 'calico', -50, .74, -.36, 0, False), ('sit', 70, 'black', 10, -.06, .24 + 2 * D, 3, True), ('meow', 17, 'white', -36, .62, .26 + 3 * D, 4, False)):
+    for clip, f, v, yaw, x, y, lv, col in (('sit', 26, 'calico', 14, .04, .24, 1, True), ('sleep', 20, 'orange', -80, -.66, .24 + 2 * D, 3, False), ('groom', 30, 'white', -38, .56, .22 + D, 2, False), ('walk', 5, 'orange', 34, -.62, -.30, 0, True), ('stretch', 42, 'calico', -50, .74, -.36, 0, False), ('sit', 70, 'black', 10, -.06, .24 + 2 * D, 3, True), ('meow', 17, 'white', -36, .62, .26 + 3 * D, 4, False)):
         P.pose(clip, f); P.put(xf(yaw, (x, y, lv * H)), v, hide=() if col else ('Collar',), night=night)
     look.camera((-.85, -4.6, 1.60), (.03, .60, .405), fov=27); look.shoot(str(PRE / ('steps_night.jpg' if night else 'steps.jpg')), 1600, 1000, 12); print('猫', 'sheet 合影', f'{time.time() - t0:.0f}s', flush=True)
 def steps_night(_): steps(_, True)
