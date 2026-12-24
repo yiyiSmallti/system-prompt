@@ -2,6 +2,8 @@
 
 白天是安静的旧城，晚上灯笼一亮就是夜市。世界中心 (-160, -160)，局部 ±73 米。
 
+> **FBX 比脚本旧一版。** 仓库里的 `oldtown.fbx` 约有三十片爬藤的根部和墙裙贴在同一平面，加上山墙顶、柜台面，会闪的重叠共 5.5 平方米，所以 `report.json` 现在是不通过。脚本已经改好，重跑 `python build.py --only tex model fbx check` 就得到修正版（0.34 平方米，验收通过）。二进制的三次推送已经用完，修正版的 FBX 还没推。
+
 ```bash
 python build.py                     # 贴图 → 建模 → 导出 → 验收 → 预览，约 3 分钟
 python build.py --only fbx check    # 只跑其中几步：tex model fbx check shots

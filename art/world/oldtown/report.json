@@ -274,6 +274,66 @@
    ]
   }
  },
+ "coplanar": {
+  "same_plane_m2": 16.07,
+  "flicker_m2": 5.54,
+  "worst": [
+   [
+    0.216,
+    [
+     23.19,
+     -44.29,
+     0.53
+    ],
+    "Leaf/Wall"
+   ],
+   [
+    0.156,
+    [
+     -62.73,
+     -32.72,
+     5.51
+    ],
+    "Leaf/Wall"
+   ],
+   [
+    0.141,
+    [
+     -41.2,
+     62.13,
+     0.5
+    ],
+    "Leaf/Wall"
+   ],
+   [
+    0.122,
+    [
+     8.4,
+     29.19,
+     0.51
+    ],
+    "Leaf/Wall"
+   ],
+   [
+    0.107,
+    [
+     0.86,
+     42.93,
+     0.46
+    ],
+    "Leaf/Wall"
+   ],
+   [
+    0.102,
+    [
+     -52.69,
+     -22.06,
+     5.46
+    ],
+    "Leaf/Wall"
+   ]
+  ]
+ },
  "textures": {
   "glass.png": [
    256,
@@ -399,10 +459,8 @@
   "tex/window.png": "305d431db7fc56952ae3a97492ae42f48b5ef6c5a63e2719e1f0fa7e192e28ef",
   "tex/wood.png": "03b1a2672b7be24b0183dfb451423a0d6b1268d4832b709b8cb2850a284a109c"
  },
- "rebuild": {
-  "identical": true,
-  "different": []
- },
- "passed": true,
- "failures": []
+ "passed": false,
+ "failures": [
+  "会闪的共面重叠 5.54 平方米"
+ ]
 }

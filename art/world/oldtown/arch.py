@@ -215,7 +215,7 @@ def gable(g, x0, x1, y0, y1, ze, pitch, ov=.6, os_=.32, col='grey', wallS=None, 
     for on, x, X, sx in ((not hideL, x0, X0, -1), (not hideR, x1, X1, 1)):
         if not on: continue
         if wallS:                                           # 山墙三角
-            p = [(y0, ze - .02), (y1, ze - .02), (ym, zr - .10)] if sx > 0 else [(y1, ze - .02), (y0, ze - .02), (ym, zr - .10)]; tri = [(x, a, b) for a, b in p]; H = zr - ze; A = np.array([[0, y1 - y0, (y1 - y0) / 2]]); B = np.array([[0, 0, H]]); Sx = wallS
+            p = [(y0, ze - 6e-4), (y1, ze - 6e-4), (ym, zr - .10)] if sx > 0 else [(y1, ze - 6e-4), (y0, ze - 6e-4), (ym, zr - .10)]; tri = [(x, a, b) for a, b in p]; H = zr - ze; A = np.array([[0, y1 - y0, (y1 - y0) / 2]]); B = np.array([[0, 0, H]]); Sx = wallS
             uv = np.stack([A / Sx.ulen + .3, Sx.v0 + (Sx.v1 - Sx.v0) * (np.clip(B / (Sx.h if Sx.h > H else H), 0, 1) * .8 + .15)], -1); g.add(tri, [[0, 1, 2]], uv, Sx.mat)
         if vent and q > 0 and H_ok(zr - ze):                # 山花通风窗
             with g.at(x, ym, ze + (zr - ze) * .30, rz=math.pi / 2 if sx > 0 else -math.pi / 2): g.boxes([[-.24, -.05, 0, .24, .0, .34]], wood, 'yxXZz' if q > 1 else 'yZ'); g.boxes([[-.19, -.065, .05 + k * .09, .19, -.05, .09 + k * .09] for k in range(3)], D('beam_l'), 'yzZ' if q > 1 else 'y')
@@ -356,7 +356,7 @@ def glassfront(g, x0, x1, z0, z1, S, base='brick', shelf_='sh_jar', depth=.75, g
     zb = z0 + .55; w = x1 - x0; wall(g, x0, x1, z0, zb, W(base), rows=False, t=0); g.bx(x0 - .03, -.10, zb - .02, x1 + .03, y + .02, zb + .05, S, bev=.012, skip='Y')
     r = float(.9); a = 1.4; h = z1 - zb; n = max(1, int(round(w / (h * a))))
     for i in range(n): g.quad((x0 + w * i / n, y + depth, zb), (x0 + w * (i + 1) / n, y + depth, zb), (x0 + w * (i + 1) / n, y + depth, z1), (x0 + w * i / n, y + depth, z1), I(shelf_).sub(0, 0, min(1, w / n / (h * a)), 1), ao=.92)
-    g.quad((x0, y, zb + .05), (x1, y, zb + .05), (x1, y + depth, zb + .05), (x0, y + depth, zb + .05), D('beam_l'), ao=.86); g.quad((x0, y + depth, z1), (x1, y + depth, z1), (x1, y, z1), (x0, y, z1), P('offwhite'), ao=.75); g.quad((x0, y, zb), (x0, y + depth, zb), (x0, y + depth, z1), (x0, y, z1), P('offwhite'), ao=.8); g.quad((x1, y + depth, zb), (x1, y, zb), (x1, y, z1), (x1, y + depth, z1), P('offwhite'), ao=.8)
+    g.quad((x0, y, zb + .047), (x1, y, zb + .047), (x1, y + depth, zb + .047), (x0, y + depth, zb + .047), D('beam_l'), ao=.86); g.quad((x0, y + depth, z1), (x1, y + depth, z1), (x1, y, z1), (x0, y, z1), P('offwhite'), ao=.75); g.quad((x0, y, zb), (x0, y + depth, zb), (x0, y + depth, z1), (x0, y, z1), P('offwhite'), ao=.8); g.quad((x1, y + depth, zb), (x1, y, zb), (x1, y, z1), (x1, y + depth, z1), P('offwhite'), ao=.8)
     g.boxes([[x0 + .2, y + depth * .3, z1 - .03, x1 - .2, y + depth * .3 + .07, z1 - .005]], L(lampc), 'yYzxX', rnd=.95)
     if goods: goods(g, x0 + .1, x1 - .1, y + .12, y + depth - .1, zb + .055)
     rim(g, x0, x1, zb + .05, z1, .055, -.03, y + .05, S); m = max(1, int(round(w / 1.15))); g.boxes([[x0 + w * k / m - .022, -.02, zb + .05, x0 + w * k / m + .022, y + .04, z1] for k in range(1, m)], S, 'yxX')

@@ -118,7 +118,7 @@ def bath(g, L_, w, d):
     wood = D('beam_d'); H = 4.9; r = g.rng; hw = w / 2
     # 主体立面：下板壁、上粉墙、高窗
     win = [(-6.3, -4.9, 2.75, 3.75), (-4.4, -3.0, 2.75, 3.75), (3.0, 4.4, 2.75, 3.75), (4.9, 6.3, 2.75, 3.75)]; wall(g, -hw, hw, 0, 2.3, D('dark'), [(-2.2, -.5, 0, 2.3), (.5, 2.2, 0, 2.3)], extra=(1.2,)); wall(g, -hw, hw, 2.3, H, W('white'), win, fit=(2.3, 5.0)); [window(g, *v, 'lat', wood, cell=2, lit=.9) for v in win]
-    g.bx(-hw, -.12, 2.22, hw, 0, 2.42, wood, bev=.015, skip='YxX'); [g.bx(a, -.10, 0, b, 0, .5, W('rubble'), bev=.02, skip='zY') for a, b in ((-hw, -2.3), (2.3, hw))]
+    g.bx(-hw, -.115, 2.22, hw, 0, 2.42, wood, bev=.015, skip='YxX'); [g.bx(a, -.10, 0, b, 0, .5, W('rubble'), bev=.02, skip='zY') for a, b in ((-hw, -2.3), (2.3, hw))]
     for x in (-hw + .12, -4.65, -2.6, 2.6, 4.65, hw - .12): g.bx(x - .11, -.12, 0, x + .11, 0, H, wood, bev=.015, skip='zYZ')
     for x, rz, ln in ((-hw, -math.pi / 2, d), (hw, math.pi / 2, d)):
         with g.at(x, d / 2, 0, rz=rz): wall(g, -ln / 2, ln / 2, 0, 2.3, D('dark'), extra=(1.2,)); wall(g, -ln / 2, ln / 2, 2.3, H, W('white'), fit=(2.3, 5.)); g.boxes([[-ln / 2, -.08, 2.24, ln / 2, 0, 2.40]] + [[x_ - .09, -.09, 0, x_ + .09, 0, H] for x_ in (-ln / 2 + .1, -ln / 6, ln / 6, ln / 2 - .1)], wood, 'yxXzZ'); [swin(g, x_, 2.8, 1.5, .85, 'lat', wood) for x_ in (-ln / 3, 0, ln / 3)]; vent_hood(g, ln * .22, 1.4, .5); downpipe(g, ln / 2 - .35, 0, H - .2, kick=False)

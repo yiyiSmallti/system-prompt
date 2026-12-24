@@ -5,7 +5,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from PIL import Image
-import bl, walk
+import bl, copl, walk
 from layout import SIZE
 from nav import Nav
 
@@ -63,6 +63,8 @@ def run(art, game, twin=None):
             C = np.concatenate([d['C'].reshape(-1, 4) for d in O.values()]); mt = np.concatenate([np.array(d['mats'])[d['MI']] for d in O.values()]).repeat(3); wd = np.isin(mt, ['M_OT_Leaf']) ; fb[n].update(ao_range=[round(float(C[:, 0].min()), 3), round(float(C[:, 0].max()), 3)], ao_mean=round(float(C[:, 0].mean()), 3), wind_corners=int((C[:, 1] > .01).sum()), alpha_min=float(C[:, 3].min()), materials=mats)
         if n == 'oldtown': rep['blocks'] = {o: dict(triangles=len(d['F']), slots=len(d['mats']), size=np.round(np.ptp(d['V'], 0), 1).tolist()) for o, d in O.items() if o[:2] == 'V_'}; rep['moving'] = {o: dict(triangles=len(d['F']), pivot_unity=[round(float(d['pivot'][i]), 3) for i in (0, 2, 1)]) for o, d in O.items() if o[:2] == 'A_'}; lim = np.abs(V[:, :2]).max(); ck(lim < 75.2, f'出界 {lim:.2f}')
     ck(set(m['object'] for m in J['movers']) <= set(rep['moving']), '有 mover 找不到对象'); ck('C_static' in A['oldtown_col'], '缺 C_static')
+    # —— 共面重叠
+    al, vi, worst = copl.shown(A['oldtown'], M, f'{game}/tex'); rep['coplanar'] = dict(same_plane_m2=round(al, 2), flicker_m2=round(vi, 2), worst=worst); ck(vi < 1., f'会闪的共面重叠 {vi:.2f} 平方米')
     # —— 贴图
     tx = rep['textures'] = {}; tot = 0
     for p in sorted(glob.glob(f'{game}/tex/*.png')): w, h = Image.open(p).size; b = os.path.getsize(p); tot += b; tx[os.path.basename(p)] = [w, h, b]; ck(w & (w - 1) == 0 and h & (h - 1) == 0 and max(w, h) <= 2048, f'{p} 尺寸不合规')

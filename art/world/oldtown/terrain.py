@@ -217,7 +217,7 @@ def gapwall(g, p, q, h, n, kind=None, tall=None):
     """两栋房子之间的围墙，n 是朝街方向。"""
     d = q - p
     if right(d) @ n < 0: p, q = q, p; d = -d
-    L = float(np.linalg.norm(d)); r = g.rng
+    L = float(np.linalg.norm(d)); r = g.rng; jz = .003 * (int(abs(p[0] * 3 + q[1] * 5)) % 4)      # 相邻两段的压顶错开几毫米，拐角处不贴在同一平面
     with g.at(m=frame((p + q) / 2, d, h)):
         a = L / 2 + .02; g.cbox(-a, -.02, 0, a, .16, 2.8)
         if L < .62:                                         # 窄缝：一条砖缝墙加落水管
@@ -231,13 +231,13 @@ def gapwall(g, p, q, h, n, kind=None, tall=None):
             H = 2.1; S = D('tin_b' if r.random() < .5 else 'tin_g'); g.quad((-a, .05, .05), (a, .05, .05), (a, .05, H), (-a, .05, H), S); g.quad((a, .08, .05), (-a, .08, .05), (-a, .08, H), (a, .08, H), S, ao=.8); g.boxes([[-a, .02, H - .02, a, .11, H + .05]], P('steel2'), 'yYzZ'); g.boxes([[-a, .01, 0, a, .12, .12]], W('concrete'), 'yYZ')
         elif k == 'door':                                   # 小院门
             w = min(1.0, L - .30); H = 2.62; S = W('cream' if r.random() < .5 else 'white'); wall(g, -a, a, 0, H, S, [(-w / 2, w / 2, 0, 2.12)], t=.1, fit=(0, 3.0), rows=False); g.quad((a, .2, 0), (-a, .2, 0), (-a, .2, H), (a, .2, H), S, ao=.8); g.boxes([[-a, 0, 0, a, .2, H - .022]], S, 'xX'); door(g, 0, w - .012, 2.10, ['wood', 'green', 'red', 'plank', 'blue'][int(r.integers(5))], D('beam_d'))
-            g.sweep([(.30, 0), (.0, .20), (-.30, 0)], [(-a, .1, H - .02), (a, .1, H - .02)], R('grey_ridge'), cap=True, prof_closed=True); r.random() < .6 and pot(g, w / 2 + .3, -.22, 0, .15, q=1)
+            g.sweep([(.30, 0), (.0, .20), (-.30, 0)], [(-a, .1, H - .02 + jz), (a, .1, H - .02 + jz)], R('grey_ridge'), cap=True, prof_closed=True); r.random() < .6 and pot(g, w / 2 + .3, -.22, 0, .15, q=1)
         else:
             H = 2.25 if k == 'plaster' else 2.1; S = W('cream') if k == 'plaster' else W('brick'); wall(g, -a, a, 0, H, S, rows=False, fit=(0, 2.6)); g.quad((a, .18, 0), (-a, .18, 0), (-a, .18, H), (a, .18, H), S, ao=.8); g.boxes([[-a, 0, 0, a, .18, H - .022]], S, 'xX')
             if k == 'plaster':
-                g.boxes([[-a, -.06, 0, a, 0, .40]], W('rubble'), 'yZ'); g.sweep([(.24, 0), (.0, .20), (-.24, 0)], [(-a, .09, H - .02), (a, .09, H - .02)], R('grey_ridge'), cap=True, prof_closed=True)
+                g.boxes([[-a, -.06, 0, a, 0, .40]], W('rubble'), 'yZ'); g.sweep([(.24, 0), (.0, .20), (-.24, 0)], [(-a, .09, H - .02 + jz), (a, .09, H - .02 + jz)], R('grey_ridge'), cap=True, prof_closed=True)
                 for x in ([0] if 2.6 < L < 5.5 else [-L / 4, L / 4] if L >= 5.5 else []): rim(g, x - .45, x + .45, 1.05, 1.80, .06, -.03, .03, W('ashlar')); g.quad((x - .4, -.008, 1.10), (x + .4, -.008, 1.10), (x + .4, -.008, 1.75), (x - .4, -.008, 1.75), P('dkwood'), ao=.55); bars(g, [[x - .39 + .13 * j - .02, -.03, 1.1, x - .39 + .13 * j + .02, .0, 1.75] for j in range(1, 6)], W('ashlar')); bars(g, [[x - .4, -.028, zz - .02, x + .4, .0, zz + .02] for zz in (1.32, 1.54)], W('ashlar'), True)
-            else: g.sweep([(.06, 0), (.06, .10), (-.24, .10), (-.24, 0)], [(-a, 0, H - .02), (a, 0, H - .02)], W('ashlar'), cap=True, prof_closed=True); L > 1.6 and r.random() < .7 and poster(g, r.uniform(-.4, .4) * L * .5, 1.0, ['po_lamp', 'po_cat', 'po_story', 'po_3am', 'po_soda'][int(r.integers(5))], .5, y=-.014)
+            else: g.sweep([(.06, 0), (.06, .10), (-.24, .10), (-.24, 0)], [(-a, 0, H - .02 + jz), (a, 0, H - .02 + jz)], W('ashlar'), cap=True, prof_closed=True); L > 1.6 and r.random() < .7 and poster(g, r.uniform(-.4, .4) * L * .5, 1.0, ['po_lamp', 'po_cat', 'po_story', 'po_3am', 'po_soda'][int(r.integers(5))], .5, y=-.014)
         if L > 1.4 and r.random() < .5: w = 1.0 + r.random() * .6; leafcard(g, r.uniform(-.3, .3) * L, -.068, H - .03 - w * .8, w, w * .8, 'ivy', True)
 
 

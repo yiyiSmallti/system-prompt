@@ -143,12 +143,12 @@ def dressup(g, L_, ln, H, st, wins, acs, busy, pipe, mural):
     X = np.linspace(-hf + .95, hf - .95, 9) if ln > 3.4 else []; low = [x for f, x in wins if f == 0] + busy[:2] + [pipe]
     if len(X) and r.random() < .5:                          # 从墙脚爬上来的藤
         m = [min(abs(x - q) for q in low) for x in X]; k = int(np.argmax(m))
-        if m[k] > 1.0: x = float(X[k]); vine(g, x, .30, 1.5, min(2.5, f1 - .4)); vine(g, x + r.choice([-.45, .45]), .30, 1.1, 1.5, -.080)
+        if m[k] > 1.0: x = float(X[k]); vine(g, x, .30, 1.5, min(2.5, f1 - .4)); vine(g, x + r.choice([-.45, .45]), .30, 1.1, 1.5, -.088)
     g.rng = old
 
 
-def vine(g, x, z, w, h, y=-.070):
-    """墙脚往上爬的一片藤：下宽上窄。"""
+def vine(g, x, z, w, h, y=-.078):
+    """墙脚往上爬的一片藤：下宽上窄。要让开勒脚 (-.07) 和煤气管 (-.063)。"""
     S = F('ivy'); u0, v0, u1, v1 = S.r; g.add([(x - w / 2, y, z), (x + w / 2, y, z), (x + w / 2, y, z + h), (x - w / 2, y, z + h)], [[0, 1, 2, 3]], [[(u0, v1), (u1, v1), (u1, v0), (u0, v0)]], S.mat, False, 1., (0, 0, .2, .2))
 
 
