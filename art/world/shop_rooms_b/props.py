@@ -105,7 +105,7 @@ class _Full:
         s.mat, s.root, s.u0, s.u1 = m, None, u0, u1
 
     def uv(s, g, i, W, zr):
-        return [(lerp(s.u0, s.u1, a), b) for a, b, _, _ in g.c[i]]
+        return [(lerp(s.u0, s.u1, a), lerp(.008, .992, b)) for a, b, _, _ in g.c[i]]  # 上下各收一点，免得平铺采样到对边
 
 
 class Kit:
@@ -218,7 +218,7 @@ def casing(K, x0, x1, z0, z1, paint, w=.09, d=.03, y=.1, sill=True, face=0, sill
     cx, W, H = (x0 + x1) / 2, x1 - x0, z1 - z0
     with b.at(cx, y, z0, face=face):
         for s in (-1, 1):
-            b.put(box(w, d, H + (w if True else 0), .008, 'k'), paint, s * (W / 2 + w / 2), -d / 2, 0 if not sill else 0)
+            b.put(box(w, d, H + w, .008, 'k'), paint, s * (W / 2 + w / 2), -d / 2, 0)
         b.put(box(W, d, w, .008, 'klr'), paint, 0, -d / 2, H)
         b.put(box(W + 2 * w + .06, d + .02, .035, .01, 'k'), paint, 0, -(d + .02) / 2, H + w)
         if sill and z0 > .05:
@@ -363,9 +363,9 @@ def cup(K, x, y, z, col, r=.042, h=.066, saucer=None, drink=None, hang=0, seg=10
     with b.at(x, y, z, face=180 + hang, name='杯子'):
         dz = 0
         if saucer:
-            b.put(lathe([(r * .7, 0), (r * 1.5, .008), (r * 1.62, .014), (r * 1.5, .014), (r * .7, .006), (0, .006)], seg, crease=60), K.sw(saucer))
+            b.put(lathe([(r * .7, 0), (r * 1.62, .013), (r * 1.5, .014), (0, .006)], seg, crease=60), K.sw(saucer))
             dz = .006
-        pr = [(r * .5, 0), (r * .62, .003), (r * .92, h * .5), (r, h), (r * .9, h), (r * .84, h * .72)]
+        pr = [(r * .58, 0), (r * .92, h * .5), (r, h), (r * .9, h), (r * .84, h * .72)]
         if not drink:
             pr += [(r * .5, h * .2), (0, h * .2)]
         b.put(lathe(pr, seg, crease=48), p, z=dz)
@@ -489,8 +489,8 @@ def spot(K, x, y, H, body, lens, yaw=180, tilt=35):
         b.put(box(.035, .1, .025, .004, 't'), body, 0, 0, -.025)
         b.put(tube([(0, 0, -.02), (0, 0, -.075)], .007, 5, False), body)
         m = cyl(.036, .12, 10, .006, r2=.032, bottom=False)
-        b.put(m, body, 0, .05 * 0, -.085, rx=180 - (90 - tilt) + 0)
-        b.put(disc(.030, 10, .002, up=False).turn(rz=180), lens, 0, 0, -.085, rx=180 - (90 - tilt))
+        b.put(m, body, 0, 0, -.085, rx=90 + tilt)
+        b.put(disc(.030, 10, .002, up=False).turn(rz=180), lens, 0, 0, -.085, rx=90 + tilt)
 
 
 def track(K, x0, x1, y, H, body, along='x'):
@@ -621,7 +621,7 @@ def trim(b, p0, p1, z, d, h, paint, bev=.006, skip='k', n=None):
     """贴墙的通长线脚（踢脚、腰线、顶线）。p0→p1 右手边是室内。"""
     L, cx, cy, yaw = _seg(p0, p1)
     with b.at(cx, cy, z, face=yaw):
-        b.put(box(L, d, h, bev, skip, n=(n or max(1, round(L / 1.2)), 1, 1)), paint, 0, -d / 2, 0)
+        b.put(box(L, d, h, bev, skip, n=(n or max(1, round(L / 2)), 1, 1)), paint, 0, -d / 2, 0)
 
 
 def wainscot(b, p0, p1, z0, z1, paint, pitch=.62, gap=.12, d=.016, inner=None):
@@ -666,7 +666,7 @@ def door_leaf(K, w, h, fp, gp, t=.045, stile=.085, bottom=.26, top=.1, mid=0, co
                 b.put(tube([(hx_, k * t / 2, z), (hx_, y, z)], .009, 6, False), hp)
         elif handle == 'lever':
             y = k * (t / 2 + .04)
-            b.put(cyl(.024, .012, 10, .003), hp, hx_, k * (t / 2 + .006) + (.006 if k > 0 else -.006) * 0, 1.0, rx=90 if k < 0 else -90)
+            b.put(cyl(.024, .012, 10, .003), hp, hx_, k * (t / 2 + .006), 1.0, rx=90 if k < 0 else -90)
             b.put(tube([(hx_, k * t / 2, 1.0), (hx_, y, 1.0), (hx_ - s * .10, y, 1.0)], .010, 7), hp)
         if kick:
             b.put(box(w - .04, .003, .16, 0, 'kb' if k < 0 else 'fb'), kick, cx, k * (t / 2 + .0015), z0 + .012)
@@ -710,7 +710,11 @@ def arcshell(r0, r1, h0, h1, a0, a1, seg=14, round_=.02, crease=60):
     """弧形靠背：平面是一段圆环，上沿收圆，两端封口。角度 0 在 -Y。"""
     e = min(round_, (r1 - r0) * .45)
     prof = [(r1, h0), (r1, h1 - e), (r1 - e, h1), (r0 + e, h1), (r0, h1 - e), (r0, h0)]
-    g = lathe(prof, seg, a0, a1, crease=crease)
+    g = lathe(prof, seg, a0, a1, tags=['o', 'bev', 'bev', 'bev', 'i'], crease=crease)
+    # 外壁、内壁的贴图坐标各自铺满 0..1
+    for i, t in enumerate(g.t):
+        if t in 'oi':
+            g.c[i] = [(c[0], (g.v[q][2] - h0) / (h1 - e - h0), c[2], c[3]) for c, q in zip(g.c[i], g.f[i])]
     for a, rev in ((a0, False), (a1, True)):
         t = math.radians(a)
         ids = [g.p(q[0] * math.sin(t), -q[0] * math.cos(t), q[1]) for q in prof]

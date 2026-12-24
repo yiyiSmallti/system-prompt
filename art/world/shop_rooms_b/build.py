@@ -112,7 +112,7 @@ def stage_room(a):
     WORK.mkdir(parents=True, exist_ok=True)
     mats = {n: paint.MATS[n] for n in used}
     info = dict(id=rid, name=r.name, cams=r.cams, mats=mats, tris=tris, by=by, used={k: ''.join(sorted(v)) for k, v in paint.USED.items()}, texts=sorted(set(paint.TEXTS)),
-                parts=[[q[0], q[1], bool(q[2])] for q in r.b.parts], lamps=r.lay['lamps'], amb=getattr(mod, 'AMB', None), look=getattr(mod, 'LOOK', None))
+                parts=[[q[0], q[1], bool(q[2])] for q in r.b.parts], lamps=r.lay['lamps'], look=getattr(mod, 'LOOK', None), breads=sorted(getattr(sys.modules.get('food'), 'SHOWN', ())))
     (WORK / f'{rid}.info.json').write_text(json.dumps(info, ensure_ascii=False), encoding='utf-8')
     np.savez_compressed(WORK / f'{rid}.parts.npz', **{o.name + '__part': o.part[o.own] for o in baked})
     root = bpy.data.objects.new(rid, None)

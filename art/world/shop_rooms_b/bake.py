@@ -222,7 +222,7 @@ def bake_ao(objs, dist=.80, rays=26, lo=.58, gain=.92, wall=.78, wdist=.58, off=
             res[i] = oc / rays
         a = np.clip(1 - np.where(uq[:, 4] > 0, wall, gain) * res, lo, 1)
         r.ao = 1 - (1 - a[inv]) * (1 - r.lit[r.cf])
-        glow = np.array([paint.MATS[n]['kind'] in ('sign', 'lamp') for n in r.names], bool)
+        glow = np.array([paint.MATS[n]['kind'] in ('sign', 'lamp') or n.startswith('M_Sky') for n in r.names], bool)
         fm = np.zeros(len(r.FN), np.int64)
         fm[r.own] = r.M
         r.ao[glow[fm][r.cf]] = 1.0

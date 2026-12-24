@@ -33,6 +33,7 @@ def build():
     K.GLS = Tile('M_Glass', 1, 1, jit=False)
     K.cr, K.sg, K.sgd, K.bw = sw(CREAM), sw(SAGE, hi='#D9EACB'), sw(SAGE_D, hi='#B4CDA6'), sw(BROWN, hi='#C48F63')
     K.st, K.brass, K.ink = sw('#C9CAD4', hi='#FFFFFF'), sw('#DDB05E', hi='#FFF0BE'), sw(INK, hi='#8E7468')
+    K.dado = sw('#FFF0CE').flat(.86)  # 墙裙和柜背板：暖奶油色，不带冷底
     K.WV = K.cell('weave', 150, 66, weave)
     K.WV2 = K.cell('weave2', 150, 66, lambda c: weave(c, '#B9824A', '#D9A867', '#8E5C30'))
     K.GY = K.cell('gingham_y', 128, 128, lambda c: gingham(c, HONEY))
@@ -111,14 +112,15 @@ def tag(K, key, w=.15, h=.066, x=0, y=0, z=0, rx=-16, col=SAGE_D, new=False, nam
 
 def house(K):
     b, r, sw = K.b, K.r, K.sw
-    door, w1, w2 = (-.95, .95, 0, 2.30), (-4.05, -1.55, .72, 2.42), (1.55, 4.05, .72, 2.42)
+    door, w1, w2 = (-.95, .95, 0, 2.30), (-4.05, -1.55, .92, 2.42), (1.55, 4.05, .72, 2.42)
 
     def inner(n):
         if n == 'back':
             return [(0, H, K.BR)]
-        return [(0, .92, K.cr.flat(.8)), (.92, H, K.PL)]
+        return [(0, .92, K.dado), (.92, H, K.PL)]
     hole = (4.5 + 1.62, 4.5 + 4.02, 1.06, 2.16)
-    shell(K, X0, X1, D, H, [door, w1, w2], inner, K.BR, floor_paint=Tile('M_Bakery_Floor', 2.0, world=True, jit=False), fstep=.5, step=.55, back=[hole])
+    with b.bright(0.4):
+        shell(K, X0, X1, D, H, [door, w1, w2], inner, K.BR, floor_paint=Tile('M_Bakery_Floor', 2.0, world=True, jit=False), fstep=.5, step=.55, back=[hole])
     outside(K, X0, X1, H, K.cell('pave', 200, 90, paving))
     for q in (door, w1, w2):
         casing(K, *q, K.sg, sill=q is not door, sillp=K.WO)
@@ -131,8 +133,12 @@ def house(K):
     segs = [((X0, .1), (X0, D)), ((X1, D), (X1, .1)), ((X1, .1), (1.04, .1)), ((-1.04, .1), (X0, .1))]
     for p, q in segs:
         trim(b, p, q, 0, .022, .11, K.sg)
+    for x0, x1 in ((X1, w2[1] + .10), (w2[0] - .10, 1.04), (-1.04, w1[1] + .10), (w1[0] - .10, X0)):
+        segs.append(((x0, .1), (x1, .1)))
+    for p, q in segs[:2] + segs[4:]:
         trim(b, p, q, .90, .040, .045, K.WO, .010)
-        wainscot(b, p, q, .17, .84, K.cr, .70, .11)
+        wainscot(b, p, q, .17, .84, K.dado, .70, .11)
+    wainscot(b, (w1[1], .1), (w1[0], .1), .50, .80, K.dado, .62, .09)
     trim(b, (X0, D), (X1, D), 0, .022, .11, K.sg)
 
 
@@ -162,7 +168,7 @@ def breadwall(K):
     b, r, sw, WO = K.b, K.r, K.sw, K.WO
     rg = random.Random(21)
     W, n = 3.24, 3
-    with b.at(X0, 3.34, 0, face=90, name='面包墙'):
+    with b.bright(.62), b.at(X0, 3.34, 0, face=90, name='面包墙'):
         bw = W / n
         b.put(box(W, .015, 1.90, 0, 'kb', n=(4, 1, 3)), WO.but(grain='z'), 0, -.008, .44)
         # 下柜
@@ -176,7 +182,7 @@ def breadwall(K):
         for i in range(n + 1):
             x = -W / 2 + i * bw
             P = [(0, .465), (0, 2.36), (-.32, 2.36), (-.50, .465)]
-            b.put(prism(P[::-1], .045, .006, back=True), K.cr, (x if 0 < i < n else x - math.copysign(.0225, x)) + .0225, 0, 0, rz=90)
+            b.put(prism(P[::-1], .045, .006, back=True), K.sg, (x if 0 < i < n else x - math.copysign(.0225, x)) + .0225, 0, 0, rz=90)
         led = K.S.sw('#FFEDBE', k=.03)
         # 四层斜板，板底藏灯条
         for j, z in enumerate((1.90, 1.46, 1.02, .58)):
@@ -280,9 +286,9 @@ def island(K):
         with b.at(.18, -.36, z, name='大理石板'):
             b.put(slab(rrect(.42, .30, .05, 4), .016, .005), sw('#F7F2F0'))
             b.label = '面包'
-            for i in range(6):
-                with b.at(-.13 + (i % 3) * .13, -.065 + (i // 3) * .14, .016, face=180 + 90 + rg.uniform(-6, 6)):
-                    food.sandwich(K, 1.10)
+            for i in range(8):
+                with b.at(-.150 + (i % 4) * .100, -.075 + (i // 4) * .14, .016, face=180 + rg.uniform(-5, 5)):
+                    food.sandwich(K, 1.10, up=True)
         with b.at(.72, -.34, z, name='烤盘'):
             b.put(frame([(-.25, -.17), (.25, -.17), (.25, .17), (-.25, .17)], [(-.235, -.155), (.235, -.155), (.235, .155), (-.235, .155)], .022, .003).turn(rx=-90), K.st, 0, 0, .022)
             b.put(box(.47, .31, .006, 0, 'b'), {'t': K.PA, '*': K.cr})
@@ -300,11 +306,12 @@ def island(K):
         with b.at(-.50, .20, zt, name='法棍桶'):
             basket(K, .135, .135, .30, K.WV, 0, 0, 0, flare=1.12, rim=K.WV2)
             b.label = '面包'
-            for i in range(8):
-                a = tau * i / 8 + .2
-                rr = .075 if i < 7 else 0
-                with b.at(cos(a) * rr, sin(a) * rr, .285 + .03 * (i % 3), face=180 - math.degrees(a), ry=99):
-                    food.baguette(K, 1.05)
+            with food.quality(1.0):
+                for i in range(7):
+                    a = tau * i / 6 + .2
+                    rr = .078 if i < 6 else 0
+                    with b.at(cos(a) * rr, sin(a) * rr, .285 + .03 * (i % 3), face=180 - math.degrees(a), ry=99):
+                        food.baguette(K, 1.12)
         tag(K, 'baguette', x=-.50, y=-.052, z=zt, rx=-18)
         # 乡村面包堆
         with b.at(.02, .20, zt, name='面包板'):
@@ -673,7 +680,7 @@ def oven(K):
             b.put(prism(rrect(2.02, .48, .11, 5, 0, .31), .012, .004), sw(SAGE), 0, -.066, 0)
             fp = fontpath('kuaile')
             t = text3d('麦田面包房', fp[0], .315, .024, num=fp[1], steps=2, gap=.030)
-            b.put(t, {'f': sw('#FFFBEC').flat(.8), '*': sw('#E9C98C')}, 0, -.088, .225)
+            b.put(t, {'f': K.S.sw('#FFF6DA', k=.04), '*': sw('#E9C98C')}, 0, -.088, .225)
             b.put(card(1.10, .085), K.cell('en', 240, 19, lambda c: [c.rect(0, 0, 240, 19, SAGE), c.text(120, 10, 'WHEATFIELD BAKERY', 'serifb', 14, '#FFF3CC', sp=2.2)]), 0, -.0675, .100)
             for s in (-1, 1):
                 b.put(tube([(s * .80, -.02, .60), (s * .80, .03, .92)], .008, 5, False), K.brass)
@@ -916,12 +923,12 @@ def right_wall(K):
         r.col(W + .04, .50, .90, 0, -.25)
         r.spot('bakery_tray', 'item', '托盘和夹子', 0, -.98, 0)
     # 果酱架
-    with b.at(X1, 3.66, 0, face=270, name='果酱架'):
+    with b.bright(.55), b.at(X1, 3.66, 0, face=270, name='果酱架'):
         W = 1.96
         for s in (-1, 0, 1):
             P = [(0, 0), (0, 1.72), (-.26, 1.72), (-.38, .02), (-.38, 0)]
             b.put(prism(P[::-1], .04, .005, back=True), WO.but(grain='z'), s * (W / 2 - .02) + .02, 0, 0, rz=90)
-        b.put(box(W - .04, .012, 1.66, 0, 'kb', n=(2, 1, 2)), K.cr, 0, -.006, .04)
+        b.put(box(W - .04, .012, 1.66, 0, 'kb', n=(2, 1, 2)), K.dado, 0, -.006, .04)
         cols = ['#D9483B', '#F2A03C', '#8C4A7C', '#F2C84B', '#C8385A', '#7FA04E']
         nm = ['草莓酱', '橘子酱', '蓝莓酱', '蜂蜜', '树莓酱', '抹茶酱']
         for j, (z, dep) in enumerate(((.10, .36), (.50, .34), (.90, .31), (1.30, .28))):

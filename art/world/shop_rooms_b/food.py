@@ -111,8 +111,8 @@ def baguette(K, k=1.0, L=.52):
     m, n = S(9, 7), S(9, 6)
     rings = []
     for i in range(n + 1):
-        t = i / n
-        e = max(.12, (1 - abs(2 * t - 1) ** 3.2)) ** .5
+        t = .5 - .5 * cos(pi * i / n)  # 两头加密，收成圆头
+        e = max(.10, (1 - abs(2 * t - 1) ** 3.2)) ** .5
         r = .036 * k * e
         rings.append([((t - .5) * L * k, -cos(tau * j / m - pi / 2) * r * 1.15 * -1, .030 * k + sin(tau * j / m - pi / 2) * r * .85) for j in range(m)])
     g = loft(rings, crease=70)
@@ -369,7 +369,8 @@ def creambun(K, k=1.0):
         b.put(ball(.0085, .0085, .011, S(7, 5), S(5, 3)), K.sw('#E8483F'), x=i * .028 * k, y=-.024 * k, z=.050 * k, k=k)
 
 
-def sandwich(K, k=1.0):
+def sandwich(K, k=1.0, up=False):
+    """三角三明治。up=True 时立着放，切面斜朝前上方，夹心一层层看得清。"""
     def p(c):
         w, h = c.w, c.h
         bands = [('#FBEBCB', .22), ('#8CC063', .10), ('#F7D25C', .10), ('#F0A48C', .12), ('#E45A46', .10), ('#8CC063', .08), ('#FBEBCB', .28)]
@@ -385,6 +386,20 @@ def sandwich(K, k=1.0):
     s, t = .10 * k, .055 * k
     cell = _cell(K, 'sandwich', 110, 64, p)
     b = K.b
+    if up:
+        L, w = .088 * k, .066 * k
+        a, c, d = (-L / 2, 0), (L / 2, 0), (L / 2, L)  # 侧面的直角三角：前下、后下、后上
+        g = G(30)
+        g.dim = (w, L, L)
+        q = [(-w / 2, *a), (w / 2, *a), (w / 2, *d), (-w / 2, *d)]
+        g.face([g.p(*e) for e in q], [(0, 0, 0, 0), (0, 1, 0, 1), (1, 1, 1, 1), (1, 0, 1, 0)], 'f')
+        for sx in (-1, 1):
+            tri = [(sx * w / 2, *e) for e in ((c, a, d) if sx < 0 else (a, c, d))]
+            g.face([g.p(*e) for e in tri], [(.2, .3, 0, 0), (.2, .3, 0, 0), (.2, .97, 0, 0)], 'side')
+        q = [(w / 2, *c), (-w / 2, *c), (-w / 2, *d), (w / 2, *d)]
+        g.face([g.p(*e) for e in q], [(0, 0, 0, 0), (1, 0, 1, 0), (1, 1, 1, 1), (0, 1, 0, 1)], 'k')
+        b.put(g, {'f': cell, '*': K.sw('#FBEBCB')})
+        return
     P = [(-s * .6, -.03 * k), (s * .6, -.03 * k), (0, .035 * k)]
     g = G(30)
     for (a, q, m) in ((P[0], P[1], cell), (P[1], P[2], None), (P[2], P[0], None)):
@@ -426,6 +441,20 @@ BREADS = {
     'cornet': (cornet, '巧克力螺', 280), 'scone': (scone, '司康', 220), 'sausage': (sausage, '香肠面包', 300), 'tart': (tart, '蛋挞', 180),
     'creambun': (creambun, '草莓奶油包', 320), 'sandwich': (sandwich, '蔬菜三明治', 360), 'focaccia': (focaccia, '番茄佛卡夏', 340), 'madeleine': (madeleine, '玛德琳', 160),
 }
+
+SHOWN = set()  # 这间房里真正摆出来的品种，验收时数一数
+
+
+def _track(key, fn):
+    def f(K, *a, **k):
+        SHOWN.add(BREADS[key][1])
+        return fn(K, *a, **k)
+    return f
+
+
+for _k, (_f, _n, _p) in list(BREADS.items()):
+    BREADS[_k] = (_track(_k, _f), _n, _p)
+    globals()[_f.__name__] = BREADS[_k][0]
 
 
 # ------------------------------------------------------------------ 蛋糕

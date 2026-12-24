@@ -407,7 +407,7 @@ def ringbody(c):
     w, h = c.w, c.h
     c.vgrad(0, 0, w, h, '#FBF9FF', '#D9D0F2')
     for i, col in enumerate((MG, YL, CY, VI)):
-        c.arc(w / 2, h * .48, 62 - i * 0 + i * 9, 62 + i * 9, 20, 160, al(col, .9), 5)
+        c.arc(w / 2, h * .48, 62 + i * 9, 62 + i * 9, 20, 160, al(col, .9), 5)
         c.arc(w / 2, h * .48, 62 + i * 9, 62 + i * 9, 200, 340, al(col, .55), 5)
 
 
@@ -954,8 +954,8 @@ def fight(K, x, y):
                 stool(K, 0, -.98, ('#3C8CF0', '#F0508C')[k])
                 r.spot(f'arcade_fight_{k + 1}', 'look', f'算力斗士（格斗机 {k + 1}P 位）', .62, -1.05, 0)
         # 两台中间的对战灯牌
-        b.put(box(.10, .10, .60, .01), K.ch, 0, 0, 1.70)
-        with b.at(0, 0, 2.02):
+        b.put(box(.10, .10, .78, .01), K.ch, 0, 0, 1.70)
+        with b.at(0, 0, 2.20):
             b.put(box(.86, .12, .34, .03), {'f': K.glow('vs', 130, 52, lambda c: [c.vgrad(0, 0, 130, 52, '#1E3C9C', '#A81C6C', horiz=True), c.text(65, 27, 'VS', 'pixel', 38, '#FFFFFF', st=2, sf='#200A40'), c.text(22, 27, '1P', 'pixel', 17, CY), c.text(108, 27, '2P', 'pixel', 17, YL)]), 'k': K.glow('vs', 130, 52, None), '*': K.dk})
         r.col(.86, 1.44, 2.3)
 
@@ -1076,7 +1076,7 @@ def lights(K):
             b.put(box(X1 - X0, .22, .20, .02, 'tlr', n=(8, 1, 1)), K.dk2, 0, y, H - .20)
             b.put(box(X1 - X0 - .5, .05, .02, 0, 't', n=(6, 1, 1)), K.LM[(CY, MG, CY)[i]], 0, y, H - .218)
         # 六边形灯管阵
-        for i, (x, y, c) in enumerate(((-2.75, 3.55, CY), (-1.40, 4.05 - 1.25 + .0, MG), (-2.75, 5.95, VI), (2.55, 3.55, MG), (2.55, 6.10, CY), (1.2, 1.2, YL), (-1.2, 1.2, VI))):
+        for i, (x, y, c) in enumerate(((-2.75, 3.55, CY), (-1.40, 2.80, MG), (-2.75, 5.95, VI), (2.55, 3.55, MG), (2.55, 6.10, CY), (1.2, 1.2, YL), (-1.2, 1.2, VI))):
             R = .62 if i < 5 else .42
             P = [(x + cos(tau * q / 6) * R, y + sin(tau * q / 6) * R, H - .42) for q in range(6)]
             b.put(tube(P, .024, 5, closed=True, up=(0, 0, 1)), K.LM[c])
@@ -1089,12 +1089,13 @@ def lights(K):
                 b.put(ball(.21, seg=18, rows=11), K.glow('mirror', 180, 110, mirrorball), 0, 0, 3.0)
                 b.put(cyl(.05, .04, 10, .005), K.ch, 0, 0, 3.19)
         r.mover('A_Mirrorball', 'turn', [0, 1, 0], 360, 9, 'loop')
-        # 吊着的像素招牌
-        for x, y, rows, c in ((-1.45, 7.1, X.STAR, YL), (1.45, 7.1, X.HEART, MG)):
-            with b.at(x, y, 2.72, name='吊牌'):
-                pixheart(K, .07, c, rows)
-                for s in (-.14, .14):
-                    b.put(tube([(s, -.03, .36), (s, -.03, H - 2.72)], .004, 4, False), K.ch)
+        # 吊着的像素招牌：挂在门厅两侧，回头能看到
+        for x, y, rows, c in ((-3.30, 1.95, X.STAR, YL), (3.10, 2.15, X.HEART, MG)):
+            with b.at(x, y, 2.62, face=0, name='吊牌'):
+                pixheart(K, .075, c, rows)
+                for s in (-.15, .15):
+                    b.put(tube([(s, -.03, .40), (s, -.03, H - 2.62)], .004, 4, False), K.ch)
+    wallplay(K)
     # 地面发光线：从门口一路领到兑奖处，再把各区框出来
     def line(x0, y0, x1, y1, c, w=.045):
         L = math.dist((x0, y0), (x1, y1))
@@ -1118,6 +1119,38 @@ def lights(K):
     line(-5.58, 1.35, -5.58, 6.15, CY, .02)
     # 地上的字
     b.put(box(1.5, .5, .007, 0, 'b'), {'t': K.glow('welcome', 210, 70, lambda c: [c.vgrad(0, 0, 210, 70, '#2A1656', '#1C1244'), neon(c, 105, 35, '开始游戏', 'huangyou', 38, CY, blur=5, st=2)]), '*': K.N[CY]}, 0, .72, 0)
+
+
+def wallplay(K):
+    """跳舞机背后的大均衡器、后墙的「再来一局」、门上的安全出口灯。"""
+    b = K.b
+    with b.at(X1, 8.32, 2.36, face=270, name='均衡器'):
+        neonframe(K, px(K, 'eqwall', 2, X.equalizer()), 2.60, 1.04, CY)
+
+    def again(c):
+        w, h = c.w, c.h
+        c.vgrad(0, 0, w, h, '#1B1242', '#2A1450')
+        for i in range(-3, 16):
+            c.poly([(i * 18, h), (i * 18 + 9, h), (i * 18 + 9 + h * .5, 0), (i * 18 + h * .5, 0)], al('#FF3EA5', .05))
+        neon(c, w * .5, h * .42, '再来一局', 'huangyou', 47, YL, blur=7, st=2.6, sp=3)
+        neon(c, w * .5, h * .82, 'ONE MORE GAME', 'pixel', 17, CY, blur=4, st=1.4, sp=1.5)
+    with b.at(5.36, D, 2.44, name='再来一局'):
+        neonframe(K, K.glow('again', 236, 96, again), 2.26, .92, MG)
+
+    def way(c):
+        c.vgrad(0, 0, c.w, c.h, '#23B26A', '#159A58')
+        c.rect(3, 3, c.w - 3, c.h - 3, None, 3, '#DFFFEA', 1.6)
+        c.text(c.w * .62, c.h * .52, '安全出口', 'sansb', 22, '#FFFFFF')
+        # 往门外跑的小人
+        x, y, q = 28, 24, '#FFFFFF'
+        c.ell(x + 3, y - 12, 3.6, 3.6, q)
+        c.stroke([(x + 1, y - 7), (x - 2, y + 2)], 5.4, 4.6, q)
+        c.stroke([(x, y - 6), (x + 8, y - 3), (x + 11, y - 8)], 2.6, 2.2, q)
+        c.stroke([(x - 1, y - 6), (x - 8, y - 2), (x - 7, y + 3)], 2.6, 2.2, q)
+        c.stroke([(x - 2, y + 1), (x + 5, y + 6), (x + 3, y + 14)], 3.2, 2.6, q)
+        c.stroke([(x - 3, y + 1), (x - 5, y + 9), (x - 13, y + 11)], 3.2, 2.6, q)
+    with b.at(0, .1, 2.70, face=0, name='出口灯'):
+        b.put(box(.74, .055, .27, .012, 'k'), {'f': K.glow('exitway', 148, 54, way), '*': K.dk2}, 0, -.0275, 0)
 
 
 def mirrorball(c):

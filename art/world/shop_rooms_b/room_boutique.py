@@ -55,7 +55,8 @@ def build():
 def house(K):
     b, r = K.b, K.r
     door, w1, w2 = (-1.0, 1.0, 0, 2.52), (-4.90, -1.46, .25, 2.62), (1.46, 4.90, .25, 2.62)
-    shell(K, X0, X1, D, H, [door, w1, w2], lambda n: [(0, H, K.PL)], K.BL, floor_paint=Tile('M_Boutique_Floor', 1.7, world=True, jit=False), fstep=.62, step=.8)
+    with b.bright(0.55):
+        shell(K, X0, X1, D, H, [door, w1, w2], lambda n: [(0, H, K.PL)], K.BL, floor_paint=Tile('M_Boutique_Floor', 1.7, world=True, jit=False), fstep=.62, step=.8)
     outside(K, X0, X1, H, K.cell('pave', 200, 90, paving))
     for q in (door, w1, w2):
         casing(K, *q, K.WO, w=.07, sill=False)

@@ -111,6 +111,8 @@ def box(w, d, h, bev=0.0, skip='', n=(1, 1, 1)):
     g.dim = (w, d, h)
     hx, hy = w / 2, d / 2
     b = min(bev, w * .45, d * .45, h * .45)
+    if b > 0 and 'k' in skip and 'f' not in skip and d <= .0225:
+        return _plate(w, d, h, b, skip, n)
     P = lambda c: c not in skip
     side = {(0, -1): 'l', (0, 1): 'r', (1, -1): 'f', (1, 1): 'k', (2, -1): 'b', (2, 1): 't'}
 
@@ -207,9 +209,46 @@ def box(w, d, h, bev=0.0, skip='', n=(1, 1, 1)):
     return g
 
 
-def lathe(prof, seg=16, a0=0.0, a1=360.0, tags=None, crease=50, cap=False):
+QS = 1.0  # 小件圆周分段倍率，房间面数吃紧时调低；半径大于 .2 的不动
+
+
+def _sg(seg, r):
+    if QS >= 1 or r > .2 or seg <= 5:
+        return seg
+    return max(5, round(seg * QS))
+
+
+def _plate(w, d, h, b, skip, n):
+    """贴在墙上、柜门上的薄板：正面内收一圈，四边直接斜到背面，10 个三角。"""
+    g = G()
+    g.dim = (w, d, h)
+    x0, x1, z0, z1 = -w / 2, w / 2, 0, h
+    a0, a1 = x0 + (0 if 'l' in skip else b), x1 - (0 if 'r' in skip else b)
+    c0, c1 = z0 + (0 if 'b' in skip else b), z1 - (0 if 't' in skip else b)
+    y0, y1 = -d / 2, d / 2
+    cor = lambda q: ((q[0] - x0) / w, q[2] / h, q[0], q[2])
+
+    def quad(q, tag):
+        g.face([g.p(*e) for e in q], [cor(e) for e in q], tag, 'xz')
+    nx, nz = n[0], n[2]
+    for i in range(nx):
+        for j in range(nz):
+            p, q, u, v = lerp(a0, a1, i / nx), lerp(a0, a1, (i + 1) / nx), lerp(c0, c1, j / nz), lerp(c0, c1, (j + 1) / nz)
+            quad([(p, y0, u), (q, y0, u), (q, y0, v), (p, y0, v)], 'f')
+    I = [(a0, y0, c0), (a1, y0, c0), (a1, y0, c1), (a0, y0, c1)]
+    O = [(x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1)]
+    for k, s in enumerate('brtl'):
+        if s not in skip:
+            m = (k + 1) % 4
+            quad([O[k], O[m], I[m], I[k]], 'bev')
+    return g
+
+
+def lathe(prof, seg=16, a0=0.0, a1=360.0, tags=None, crease=50, cap=False, raw=False):
     """旋转体。prof 是 (半径, 高) 列表，外侧由下往上；半径 0 收成尖。φ=0 在正面(-Y)，φ 增大往 +X。"""
     g = G(crease)
+    if not raw:
+        seg = _sg(seg, max(q[0] for q in prof))
     n = len(prof)
     full = abs(a1 - a0 - 360) < 1e-6
     ln = [0]
@@ -234,11 +273,13 @@ def lathe(prof, seg=16, a0=0.0, a1=360.0, tags=None, crease=50, cap=False):
     return g
 
 
-def disc(r, seg=16, z=0.0, up=True, tag='t'):
+def disc(r, seg=16, z=0.0, up=True, tag='t', raw=False):
     """圆片，贴图坐标取平面投影，方便贴唱片、盘子、钟面。"""
     g = G()
     g.dim = (r * 2, r * 2, 0)
     idx, cor = [], []
+    if not raw:
+        seg = _sg(seg, r)
     for j in range(seg):
         a = TAU * j / seg
         x, y = r * math.sin(a), -r * math.cos(a)
@@ -260,11 +301,12 @@ def cyl(r, h, seg=14, bev=0.0, r2=None, top=True, bottom=False, crease=50):
     if b > 0:
         prof.append((r2 - b, h))
         tags.append('bev')
-    g = lathe(prof, seg, tags=tags, crease=crease)
+    seg = _sg(seg, max(r, r2))
+    g = lathe(prof, seg, tags=tags, crease=crease, raw=True)
     if top:
-        g.join(disc(r2 - b, seg, h).turn(rz=180))
+        g.join(disc(r2 - b, seg, h, raw=True).turn(rz=180))
     if bottom:
-        g.join(disc(r, seg, 0, up=False, tag='b').turn(rz=180))
+        g.join(disc(r, seg, 0, up=False, tag='b', raw=True).turn(rz=180))
     g2 = G(crease)
     # 合并重合点，让倒角的法线连续
     for f, c, t, ax in zip(g.f, g.c, g.t, g.ax):
@@ -282,7 +324,8 @@ def ball(rx, ry=None, rz=None, seg=12, rows=7, z0=-1.0, z1=1.0):
     for i in range(rows + 1):
         a = lerp(a0, a1, i / rows)
         prof.append((max(0.0, math.cos(a)) if abs(abs(a) - math.pi / 2) > 1e-4 else 0.0, math.sin(a)))
-    g = lathe(prof, seg, crease=80)
+    q = _sg(seg, max(rx, ry, rz))
+    g = lathe(prof, q, crease=80, raw=True)
     g = g.scale(rx, ry, rz)
     g.crease = 80
     g.dim = (rx * 2, ry * 2, rz * 2)
@@ -322,6 +365,7 @@ def tube(pts, r, seg=8, caps=True, closed=False, up=None, flat=1.0, crease=60):
     fr = _frames(pts, closed, up)
     n = len(fr)
     rr = r if isinstance(r, (list, tuple)) else [r] * n
+    seg = _sg(seg, max(rr))
     ln = [0]
     for i in range(1, n):
         ln.append(ln[-1] + (fr[i][0] - fr[i - 1][0]).length)
@@ -434,7 +478,7 @@ def soft(w, d, h, r=.05, k=2, puff=0.0, z=0.0, rb=None, plan=None):
         b = [(x * .62, y * .62, z + h + puff) for x, y, _ in a]
         g2 = loft([a, b], caps=(False, True), crease=75)
         for t, f, c, ax in zip(g2.t, g2.f, g2.c, g2.ax):
-            g.face([g.p(*g2.v[i]) for i in f], [(e[0], 1, e[2], e[3]) for e in c] if t == 'side' else c, 't', ax)
+            g.face([g.p(*g2.v[i]) for i in f], [(g2.v[i][0] / w + .5, g2.v[i][1] / d + .5, g2.v[i][0], g2.v[i][1]) for i in f], 't', 'xy')
     g.dim = (w, d, h)
     return g
 

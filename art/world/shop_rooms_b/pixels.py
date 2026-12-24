@@ -403,3 +403,25 @@ def mural(k=0):
         for i in range(5):
             p.sp(276 + (i % 3) * 13, 6 + (i // 3) * 12, HEART, {'a': MG if i < 3 else '#5A3AA8', 'b': WH})
     return p.im
+
+
+def equalizer():
+    """墙上的大均衡器：一格一格的灯条，左右各有一只跟着跳的小乱码。"""
+    p = Px(150, 60, '#120A2E')
+    for x in range(0, 150, 6):
+        p.r(x, 0, 1, 60, '#1C1244')
+    hs = [3, 5, 8, 6, 9, 11, 8, 10, 7, 9, 11, 9, 6, 8, 10, 7, 5, 6, 4, 3]
+    for i, h in enumerate(hs):
+        x = 16 + i * 6
+        for j in range(12):
+            y = 52 - j * 4
+            on = j < h
+            c = (CY, '#38C8F4', '#6A9CFF', VI, '#B44CF0', MG, OR, YL)[min(7, j * 8 // 12)]
+            p.r(x, y, 5, 3, c if on else '#241858')
+        p.r(x, 52 - (h + (i % 3 == 0)) * 4 + 2, 5, 1, WH)
+    p.sp(3, 40, GLITCH, {'a': '#7A5CFF', 'w': WH, 'b': MG})
+    p.sp(137, 42, GLITCH2, {'a': '#FF5AB4', 'w': WH, 'b': CY})
+    p.r(0, 57, 150, 1, MG)
+    p.r(0, 59, 150, 1, CY)
+    p.t(75, 2, 'BPM 128', YL, 12, 'mt', '#5A1C50')
+    return p.im
