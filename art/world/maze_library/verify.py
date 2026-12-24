@@ -68,6 +68,10 @@ def fbx_checks(tag, F, E, ref, path, mats):
     check(f'{tag}：材质名都在 materials.json', {s for d in F.values() for s in d['slots']} == set(mats), len(mats)); check(f'{tag}：每个网格材质槽', max(len(d['slots']) for d in F.values()) <= 12, max(len(d['slots']) for d in F.values()), '≤ 12'); same = lambda a, b: a['slots'] == b['slots'] and np.array_equal(a['m'], b['m']); check(f'{tag}：逐面材质一致', all(same(F[n], ref[n]) for n in F))
     check(f'{tag}：UV0 齐全、数值一致', all(d['uvs'] and np.isfinite(d['uv']).all() and np.abs(d['uv'] - ref[n]['uv']).max() < 1e-4 for n, d in F.items())); check(f'{tag}：顶点色 Col 是 byte color、数值一致', all(d['cols'] and d['cols'][0] == ('Col', 'BYTE_COLOR', 'CORNER') and np.abs(d['c'] - ref[n]['c']).max() < 1.5 / 255 for n, d in F.items()))
     c = np.concatenate([d['c'].reshape(-1, 4) for d in F.values()]); m = np.concatenate([np.repeat(np.array(d['slots'], object)[d['m']], 3) for d in F.values()]); sway = {k: int((c[m == k, 1] > .02).sum()) for k in sorted(set(m))}; check(f'{tag}：A 全为 1，G 只出现在植物布料上', c[:, 3].min() > .999 and {k for k, v in sway.items() if v} <= {'M_Foliage', 'M_Trim'}, {k: v for k, v in sway.items() if v}); numbers['ao'] = dict(min=round(float(c[:, 0].min()), 2), mean=round(float(c[:, 0].mean()), 2))
+    flip = 0                                                                              # 贴图方向：带字的面（书脊、招牌、卡片、信格、便签、信封）不能是镜像
+    for d in F.values():
+        s, u = np.array(d['slots'], object)[d['m']], d['uv']; q = u.mean(1); a, b = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; page = (s == 'M_Glow') & ((q[:, 0] < .5) & (q[:, 1] > .6875) | (q[:, 0] > .1875) & (q[:, 0] < .375) & (q[:, 1] > .5) & (q[:, 1] < .6875)); flip += int((((a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) < -1e-9) & (np.isin(s, ('M_Books', 'M_Sign', 'M_Cards', 'M_Mail')) | page)).sum())
+    check(f'{tag}：带字的面没有镜像字', flip == 0, flip)
     bad = 0; tot = 0
     for d in F.values(): p = d['v'][d['t']]; fn = np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0]); bad += int(((fn[:, None] * d['n']).sum(2).min(1) < 0).sum()); tot += len(fn)
     check(f'{tag}：法线与面朝向一致', bad / tot < .004, round(bad / tot, 5), '< 0.4% 的面')

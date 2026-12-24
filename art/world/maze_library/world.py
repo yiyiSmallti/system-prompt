@@ -105,9 +105,13 @@ def medallion(g, x, y, z, r, n=16, k=2):
     u0, u1 = g.a['carpet']['medal']; u0 += .002; u1 -= .002
     for i in range(n):
         for j in range(k): t = [(j + q / 2) / k for q in range(3)]; A = [2 * math.pi * (i + q) / n for q in t]; wq(g, [(x, y, z)] + [(x + r * math.cos(a), y + r * math.sin(a), z) for a in A], [((u0 + u1) / 2, .002)] + [(u0 + (u1 - u0) * q, .998) for q in t], 'M_Carpet')
-def drift(g, rng, c, r, z0, z1, n, s=(.30, .42)):
-    """飘着的发光纸页，散在圆柱范围里。"""
-    for _ in range(n): a = rng.uniform(0, 6.28); q = r * math.sqrt(rng.random()); F = facing(c[0] + q * math.cos(a), c[1] + q * math.sin(a), rng.uniform(z0, z1), rng.uniform(0, 360)).at(pitch=rng.uniform(-60, 60), roll=rng.uniform(-40, 40)); w = rng.uniform(*s); g.page(F, w, w * 1.28, f'note{rng.randrange(8)}', rng.uniform(.06, .2), b=rng.random())
+def drift(g, rng, c, r, z0, z1, n, s=(.30, .42), keep=lambda x, y: True):
+    """飘着的发光纸页，散在圆柱范围里；keep 不许的地方（招牌前面）不放。"""
+    for _ in range(n):
+        while True:
+            a = rng.uniform(0, 6.28); q = r * math.sqrt(rng.random())
+            if keep(c[0] + q * math.cos(a), c[1] + q * math.sin(a)): break
+        F = facing(c[0] + q * math.cos(a), c[1] + q * math.sin(a), rng.uniform(z0, z1), rng.uniform(0, 360)).at(pitch=rng.uniform(-60, 60), roll=rng.uniform(-40, 40)); w = rng.uniform(*s); g.page(F, w, w * 1.28, f'note{rng.randrange(8)}', rng.uniform(.06, .2), b=rng.random())
 def page_ring(w, name, c, r0, r1, z0, z1, n, seconds, sgn=1, kind='page', s=(.32, .46)):
     """一群绕竖轴慢慢转的纸页（或信封），单独成 A_ 对象。"""
     g = w.g; rng = R(name)
@@ -261,7 +265,7 @@ def portal(w, F, style='warm', sign=None, back=None, top=None, col=True, lights=
     """高 8.4 米的拱门洞，净宽 5.1、净高 7.2。F 在墙心地面，z 朝正面；top 是上方墙体的顶高（相对）。"""
     g = w.g; rng = rng or R('portal', key, style); body, rim, fz, cr = {'warm': ('wood', 'edge', 'frieze', 'crown'), 'cards': ('blue', 'brass', 'blue', 'crown'), 'night': ('bark', 'wood_l', 'wood', 'bark'), 'stone': ('stone', 'stone', 'frieze', 'crown')}[style]; q = thick / 2
     for k in (0, 1):
-        G = F.at(yaw=180 * k); K.arch_frame(g, G, cw, ch, 0, q + .06, rim, 10, rng, t=.20); K.spandrel(g, G, cw, ch, W, HH - .55, q - .02, body, rng, 10, .20); K.cornice(g, G, -W / 2 - .12, W / 2 + .12, HH, rng, fz, cr, z=q + .02)
+        G = F.at(yaw=180 * k); K.arch_frame(g, G, cw, ch, 0, q + .06, rim, 14, rng, t=.20); K.spandrel(g, G, cw, ch, W, HH - .55, q - .02, body, rng, 14, .20); K.cornice(g, G, -W / 2 - .12, W / 2 + .12, HH, rng, fz, cr, z=q + .02)
         for sg in (-1, 1):
             x = sg * W / 2; a = [(x, low, q - .02), (x, low, 0), (x, HH - .55, 0), (x, HH - .55, q - .02)]; g.quad(G, *(a if sg > 0 else [a[1], a[0], a[3], a[2]]), g.suv(body, q, HH - .55 - low, rng), ao=.85)
             x = sg * (W / 2 + .12); a = [(x, HH - .62, q + .2), (x, HH - .62, 0), (x, HH, 0), (x, HH, q + .2)]; g.quad(G, *(a if sg > 0 else [a[1], a[0], a[3], a[2]]), g.suv('wood', q, .6, rng), ao=.95)
@@ -361,7 +365,8 @@ def garden_edge(w, cell, faces, rng, main):
     if main and rng.random() < .8: x, y = L.cx(cell[0]) + rng.uniform(-1.8, 1.8), L.cy(cell[1]) + rng.uniform(-1.8, 1.8); K.sheet(g, facing(x, y, L.UP + .012, rng.uniform(0, 360)), .30, .38, rng)
     if rng.random() < .55: drift(g, rng, (L.cx(cell[0]), L.cy(cell[1])), 2.6, L.UP + 2.4, L.UP + 6.2, 3)
     if (cell[0] + cell[1]) % 2 == 0:                                                       # 枝头挂灯
-        x, y = L.cx(cell[0]) + rng.uniform(-.9, .9), L.cy(cell[1]) + rng.uniform(-.9, .9); F = facing(x, y, L.UP + 8.7, 0); K.hang_lantern(g, F, 3.6, 1.0, rng); w.lamp((x, y, L.UP + 5.3), 8.0, WARM, 'lantern')
+        F = w.frame(cell, faces[0]); s = rng.choice((-1, 1)); q = rng.uniform(2.5, 3.3); P = [F.p(0, H - .25, .34), F.p(.10 * s, H + 1.0, .72), F.p(.45 * s, H + 1.95, q * .52), F.p(.95 * s, H + 2.45, q), F.p(1.35 * s, H + 2.60, q + .75)]; g.tube(P, [.27, .20, .15, .09, .035], 6, 'bark', ao=(.75, 1, 1)); K.leafball(g, P[4], rng.uniform(.75, 1.0), rng, 4); K.leafball(g, P[2] + [0, 0, .25], rng.uniform(.7, .95), rng, 3)
+        K.hang_lantern(g, facing(*P[3], 0), H + 2.45 - 5.1, 1.0, rng); w.lamp(P[3] - [0, 0, H + 2.45 - 5.4], 8.0, WARM, 'lantern')
 
 def pick_niches(w):
     """长视线尽头的墙做成端景。"""
@@ -449,7 +454,7 @@ def lobby(w):
         for x, yw in ((-10.5, 90), (10.5, 270)): G = facing(x, y, 0, yw); g.cbox(G, -.34, .34, H, 9.1, .4, 1.05, .04, 'pilaster', bottom=True, ao=(.8, 1), rng=rng); g.cbox(G, -.44, .44, 9.1, 9.5, .3, 1.2, .04, 'frieze', bottom=True, rng=rng, edge='brass')
         Q = K.cross_arch(g, (-9.6, y, 0), (9.6, y, 0), 9.4, 12.4, rng, 'wood', n=14, w=.6, t=.6)
     for x in (-4.2, 0, 4.2): z = 9.4 + 3.0 * (1 - abs(x / 9.6) ** 2.2); g.box(facing(x, 7.0, z + .15, 90), -2.33, 2.33, 0, .32, -.16, .16, 'wood', 'fbtd', .9, rng)
-    c = facing(0, 7.0, 8.1, 0); g.tube([(0, 7, 12.5), (0, 7, 9.6)], .03, 5, 'brass'); K.candle_ring(g, c, 1.7, 12, rng); K.candle_ring(g, c.at(0, .75, 0), 1.0, 8, rng); w.lamp((0, 7, 8.4), 12); drift(g, rng, (0, 7), 7, 3.5, 8.5, 12)
+    c = facing(0, 7.0, 8.1, 0); g.tube([(0, 7, 12.5), (0, 7, 9.6)], .03, 5, 'brass'); K.candle_ring(g, c, 1.7, 12, rng); K.candle_ring(g, c.at(0, .75, 0), 1.0, 8, rng); w.lamp((0, 7, 8.4), 12); drift(g, rng, (0, 7), 7, 3.5, 8.5, 12, keep=lambda x, y: abs(x) > 2.4)
 
 # ==================================================================== 穹顶阅览厅
 def dome_hall(w):
@@ -466,9 +471,9 @@ def dome_hall(w):
     n = 32; Rr = 8.8; Z0, Z1, ZT, Rt = 8.5, 9.6, 13.2, 5.6; ctr = facing(cx, cy, 0, 180)
     for k in range(8):
         a = math.radians(22.5 + 45 * k); x, y = cx + Rr * math.cos(a), cy + Rr * math.sin(a); F = facing(x, y, 0, math.degrees(math.atan2(-math.cos(a), -math.sin(a)))); g.cbox(F, -.52, .52, 0, .55, -.52, .52, .04, 'stone', ao=(.6, 1), rng=rng); g.lathe(F, [(.46, .55), (.50, .66), (.36, .95), (.34, Z0 - 1.0)], 12, 'pilaster', ao=(.8, 1, 1, .95), vert=True); g.lathe(F, [(.34, Z0 - 1.0), (.42, Z0 - .92), (.38, Z0 - .75), (.58, Z0 - .15)], 12, 'edge', ao=(.95, .85)); g.cbox(F, -.62, .62, Z0 - .15, Z0 + .02, -.62, .62, .03, 'wood_l', bottom=True, rng=rng, edge='brass'); g.lathe(F, [(.41, 2.6), (.43, 2.68), (.41, 2.76)], 12, 'brass')
-        K.sconce(g, F.at(0, 0, -.18), 3.3, .55); w.lamp(F.p(0, 3.3, .9), 6); w.ccyl(x, y, .56, 0, 3.5, 8)
+        K.sconce(g, F.at(0, 0, -.18), 3.3, .55); w.lamp(F.p(0, 3.3, .9), 6); w.ccyl(x, y, .56, 0, 8.5, 8, False)
     g.lathe(ctr, [(Rr - .5, Z1), (Rr - .5, Z0)], n, 'frieze', turns=1.0); g.lathe(ctr, [(Rr - .5, Z0), (Rr + .5, Z0)], n, 'wood_d', ao=(.8, .7)); g.lathe(ctr, [(Rr + .5, Z0), (Rr + .5, Z1)], n, 'frieze', turns=1.0, ao=(.8, .7)); g.lathe(ctr, [(Rr - .32, Z1 + .16), (Rr - .62, Z1 + .02), (Rr - .5, Z1)], n, 'brass')
-    prof = [(Rt, ZT)] + [(Rt + (Rr - .4 - Rt) * math.sin(t * math.pi / 2), Z1 + .1 + (ZT - Z1 - .1) * math.cos(t * math.pi / 2)) for t in (.33, .62, .84, 1.0)]
+    prof = [(Rt, ZT)] + [(Rt + (Rr - .4 - Rt) * math.sin(t * math.pi / 2), Z1 + .1 + (ZT - Z1 - .1) * math.cos(t * math.pi / 2)) for t in (.18, .34, .49, .63, .76, .88, 1.0)]
     for i in range(16):
         a0, a1 = 360 / 16 * i, 360 / 16 * (i + 1); m = math.radians(a0); g.lathe(ctr, prof, 2, a0=a0, a1=a1, ao=(.74, .86, .97, 1), uv=NAVY(g)); P = [ctr.p(r * .985 * math.cos(m), y - .03, r * .985 * math.sin(m)) for r, y in prof]; g.tube(P, .10, 5, 'brass')
     for i in range(64):                                                                      # 穹顶上的星

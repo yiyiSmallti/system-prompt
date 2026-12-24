@@ -132,18 +132,18 @@ class Geo:
                 if vert: UV[k, :, j, 0] = L[k + e] * ln.sum() / 4.0; UV[k, :, j, 1] = v0 + (v1 - v0) * (np.full(seg, float(ti)) if strip == 'pilaster' else 1 - np.abs(2 * t - 1))
                 else: UV[k, :, j, 0] = u1 + (u0 - u1) * t; UV[k, :, j, 1] = v0 + (v1 - v0) * L[k + e]
         s.quads(F.pts(P).reshape(-1, 4, 3), UV.reshape(-1, 4, 2), mat, A.reshape(-1, 4), F.dirs(N).reshape(-1, 4, 3), g, b)
-    def tube(s, pts, r, seg=6, strip='bark', mat='M_Trim', ao=(1, 1), uv=None, flat=False, ulen=4.0, g=0.0, caps=False, mirror=True):
+    def tube(s, pts, r, seg=6, strip='bark', mat='M_Trim', ao=(1, 1), uv=None, flat=False, ulen=4.0, g=0.0, caps=False, mirror=True, rot=0.0):
         """沿世界坐标折线扫一根管。r 可为数或逐点半径。U 沿长度，V 绕一圈来回，避免接缝。"""
         P0 = np.asarray(pts, float); n = len(P0); R = np.full(n, r, float) if not hasattr(r, '__len__') else np.asarray(r, float)
         T = np.gradient(P0, axis=0); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
         a = np.array([0, 0, 1.0]) if abs(T[0][2]) < 0.9 else np.array([1.0, 0, 0]); U = np.zeros_like(P0); u = np.cross(a, T[0]); u /= np.linalg.norm(u)
         for i in range(n): u = u - T[i] * np.dot(u, T[i]); u /= max(np.linalg.norm(u), 1e-9); U[i] = u
-        V = np.cross(T, U); th = np.linspace(0, 2 * math.pi, seg + 1); c, si = np.cos(th), np.sin(th); c[-1], si[-1] = c[0], si[0]
+        V = np.cross(T, U); th = np.linspace(0, 2 * math.pi, seg + 1) + math.radians(rot); c, si = np.cos(th), np.sin(th); c[-1], si[-1] = c[0], si[0]
         D = U[:, None, :] * c[None, :, None] + V[:, None, :] * si[None, :, None]; X = P0[:, None, :] + D * R[:, None, None]
         L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P0, axis=0), axis=1))]); tot = max(L[-1], 1e-6)
         if uv is None: v0, v1, _ = s.st[strip]; u0, u1 = 0.13, 0.13 + tot / ulen
         else: u0, v0, u1, v1 = uv
-        ju = np.arange(seg + 1) / seg; vv = v0 + (v1 - v0) * (1 - np.abs(2 * ju - 1) if mirror else ju); uu = u0 + (u1 - u0) * L / tot; aa = np.interp(L / tot, np.linspace(0, 1, len(ao)), ao)
+        ju = np.arange(seg + 1); vv = v0 + (v1 - v0) * (np.where(ju <= seg // 2, ju / (seg // 2), (seg - ju) / (seg - seg // 2)) if mirror else ju / seg); uu = u0 + (u1 - u0) * L / tot; aa = np.interp(L / tot, np.linspace(0, 1, len(ao)), ao)
         i, j = np.meshgrid(np.arange(n - 1), np.arange(seg), indexing='ij'); i, j = i.ravel(), j.ravel()
         idx = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
         if flat:
@@ -184,7 +184,7 @@ class Geo:
         for i in range(2):
             a, c = (xs[i], zz[i]), (xs[i + 1], zz[i + 1]); ua, uc = u0 + (u1 - u0) * i / 2, u0 + (u1 - u0) * (i + 1) / 2
             s.quad(F, (a[0], -h / 2, a[1]), (c[0], -h / 2, c[1]), (c[0], h / 2, c[1]), (a[0], h / 2, a[1]), (ua, v0, uc, v1), mat, 1.0, 0, b)
-            if two: s.quad(F, (c[0], -h / 2, c[1] - .008), (a[0], -h / 2, a[1] - .008), (a[0], h / 2, a[1] - .008), (c[0], h / 2, c[1] - .008), (uc, v0, ua, v1), mat, 0.96, 0, b)
+            if two: s.quad(F, (c[0], -h / 2, c[1] - .008), (a[0], -h / 2, a[1] - .008), (a[0], h / 2, a[1] - .008), (c[0], h / 2, c[1] - .008), (u0 + u1 - uc, v0, u0 + u1 - ua, v1), mat, 0.96, 0, b)       # 背面也要读得正
 
 # ==================================================================== 书架模块
 Z_FACE, Z_BOARD, Z_BOOK, Z_BASE = 0.50, 0.462, 0.385, 0.62
@@ -292,8 +292,8 @@ def cards_face(g, F, L, H, rng, void=None, rich=1.0, top=True, zback=0.0):
     for x in sorted({x0 + .06, x1 - .06} | {a for a, _ in spans[1:]} | {b for _, b in spans[:-1]}): pilaster(g, F, x, .16, 0, ptop, 'blue', z0=.10 if void and x in void[:2] else Z_BOOK, z1=.585, rng=rng)
     cornice(g, F, x0, x1, H, rng, frieze='blue', top=top, zback=zback)
 
-def tall_rows(g, F, L, y0, y1, rng, sets=('warm',), fade=(0.95, 0.42), pitch=0.5, posts=3, strip='pilaster', tier=4.4, crown=True):
-    """高处的无尽书架：只有书条、隔板前沿和立柱，越往上越暗。"""
+def tall_rows(g, F, L, y0, y1, rng, sets=('warm',), fade=(0.95, 0.42), pitch=0.5, posts=3, strip='pilaster', tier=4.4, crown=True, ext=0.0, below=0.0):
+    """高处的无尽书架：只有书条、隔板前沿和立柱，越往上越暗。below 以下的隔板会被镜头俯视，要补上沿。"""
     x0, x1 = -L / 2, L / 2; n = max(1, round((y1 - y0) / tier)); th = (y1 - y0) / n; A = lambda y: fade[0] + (fade[1] - fade[0]) * (y - y0) / max(.01, y1 - y0)
     for t in range(n):
         a, b = y0 + t * th, y0 + (t + 1) * th; m = max(1, round((th - .34) / pitch)); ph = (th - .34) / m
@@ -301,8 +301,9 @@ def tall_rows(g, F, L, y0, y1, rng, sets=('warm',), fade=(0.95, 0.42), pitch=0.5
             y = a + i * ph; h = ph - .05; row = rng.choice(ROWSET[rng.choice(sets)]); u = rng.random(); k = 1 / (h / RPX * TEX); d = A(y)
             g.quad(F, (x0, y + .05, Z_BOOK), (x1, y + .05, Z_BOOK), (x1, y + ph, Z_BOOK), (x0, y + ph, Z_BOOK), (u, 1 - (row + 1) * RPX / TEX + 1.5 / TEX, u + L * k, 1 - row * RPX / TEX - 1 / TEX), 'M_Books', d)
             g.quad(F, (x0, y, Z_BOARD), (x1, y, Z_BOARD), (x1, y + .05, Z_BOARD), (x0, y + .05, Z_BOARD), g.suv('edge', L, .05, rng), ao=d); g.quad(F, (x0, y, Z_BOOK), (x1, y, Z_BOOK), (x1, y, Z_BOARD), (x0, y, Z_BOARD), g.suv('wood_d', L, .08, rng), ao=d * .65)
+            if y < below: g.quad(F, (x0, y + .05, Z_BOARD), (x1, y + .05, Z_BOARD), (x1, y + .05, Z_BOOK), (x0, y + .05, Z_BOOK), g.suv('edge', L, .08, rng), ao=(d, d, d * .55, d * .55))
         d = A(b); c = b - .34
-        g.quad(F, (x0, c, Z_BOOK), (x1, c, Z_BOOK), (x1, c, .60), (x0, c, .60), g.suv('wood_d', L, .2, rng), ao=d * .6); g.quad(F, (x0, c, .60), (x1, c, .60), (x1, b, .66), (x0, b, .66), g.suv('crown' if crown else 'blue', L, .34, rng), ao=d); g.quad(F, (x0, b, .66), (x1, b, .66), (x1, b, .30), (x0, b, .30), g.suv('wood_d', L, .3, rng), ao=d * .9)
+        e0, e1 = x0 - ext, x1 + ext; g.quad(F, (e0, c, Z_BOOK), (e1, c, Z_BOOK), (e1, c, .60), (e0, c, .60), g.suv('wood_d', L, .2, rng), ao=d * .6); g.quad(F, (e0, c, .60), (e1, c, .60), (e1, b, .66), (e0, b, .66), g.suv('crown' if crown else 'blue', L, .34, rng), ao=d); g.quad(F, (e0, b, .66), (e1, b, .66), (e1, b, .30), (e0, b, .30), g.suv('wood_d', L, .3, rng), ao=d * .9)
         for q in range(posts): x = x0 + .1 + (L - .2) * q / (posts - 1); pilaster(g, F, x, .2, a, c, strip, z1=.56, ao=(A(a), A(b)), rng=rng)
 
 def tall_cards(g, F, L, y0, y1, rng, fade=(1.0, 0.5), tier=2.99, posts=2, z=.455, over=0.0, pulls=0.5, strip='blue'):
@@ -492,7 +493,7 @@ def tree_pier(g, F, H, rng, dirs=(0, 90, 180), crown=1.0, arch=8.6, roots=3, col
     """三区的节点：书架长成的树。树干盖住墙缝，枝条拱过走廊，枝头是书页叶。"""
     o = F.p(0, 0, 0); lean = np.array([rng.uniform(-.10, .10), rng.uniform(-.10, .10), 0]); hs = [0, .4, 1.4, 4.2, H + .3]; rs = [.98, .70, .58, .55, .50]
     g.tube([o + lean * (h / H) + np.array([0, 0, h]) for h in hs], [r * rng.uniform(.95, 1.05) for r in rs], 7, 'bark', ao=(.62, .85, 1, .9), ulen=5); a0 = rng.uniform(0, 6.283)
-    for k in range(roots): a = a0 + k * 6.283 / roots + rng.uniform(-.4, .4); L = rng.uniform(1.45, 1.85); d = np.array([math.cos(a), math.sin(a), 0]); s = np.array([-d[1], d[0], 0]) * rng.uniform(-.22, .22); g.tube([o + d * .30 + [0, 0, 1.15], o + d * .60 + [0, 0, .56], o + d * .98 + s * .4 + [0, 0, .20], o + d * L + s * 1.6 + [0, 0, -.05]], [.27, .26, .19, .05], 5, 'bark', ao=(.95, .85, .7), ulen=5)
+    for k in range(roots): a = a0 + k * 6.283 / roots + rng.uniform(-.4, .4); L = rng.uniform(1.45, 1.85); d = np.array([math.cos(a), math.sin(a), 0]); s = np.array([-d[1], d[0], 0]) * rng.uniform(-.22, .22); g.tube([o + d * .22 + [0, 0, 1.30], o + d * .60 + [0, 0, .52], o + d * 1.00 + s * .5 + [0, 0, .14], o + d * L + s * 2.0 + [0, 0, -.04]], [.20, .21, .135, .03], 5, 'bark', ao=(.9, .8, .7), ulen=5, rot=18)
     if roots and collar: g.box(F, -.73, .73, H - .64, H + .05, -.73, .73, 'wood', 'fblrtd', (.86, .97), rng, over={'d': 'wood_d'})
     top = o + lean + np.array([0, 0, H - .1])
     for yaw in dirs:
@@ -618,9 +619,9 @@ def grille_leaf(g, F, w, h, rng, mirror=1, t=.05):
 
 def guide_lamp(g, F, static=True, R=.36):
     """地上的引路灯：黄铜圈（静态）和点亮后的光花（放在 A_Guide_ 对象里）。"""
-    if static: g.lathe(F, [(R + .06, .002), (R + .04, .050), (R, .050)], 12, 'brass', ao=(.8, 1)); g.disc(F, R, .041, 12, strip='iron', ao=(.6, .6))
-    else:
-        u = g.uvr('glow', 'guide'); m = ((u[0] + u[2]) / 2, (u[1] + u[3]) / 2); g.disc(F, R * .97, .054, 12, 'M_Glow', uvfn=lambda x, z: (m[0] + x / (R * .97) * (u[2] - m[0]) * .96, m[1] - z / (R * .97) * (u[3] - m[1]) * .96))
+    def face(u, r, y, mat, kx, ky, ao): m = ((u[0] + u[2]) / 2, (u[1] + u[3]) / 2); g.disc(F, r, y, 16, mat, uvfn=lambda x, z: (m[0] + x / r * (u[2] - u[0]) * kx, m[1] - z / r * (u[3] - u[1]) * ky), ao=(ao, ao))
+    if static: g.lathe(F, [(R + .055, .002), (R + .040, .040), (R + .008, .048), (R, .036)], 16, 'brass', ao=(.8, 1, 1, .8)); face(g.art('banner'), R, .036, 'M_Trim', .43, .30, .86)      # 没亮时是一片珐琅菊花
+    else: face(g.uvr('glow', 'guide'), R * .97, .054, 'M_Glow', .48, .48, 1.0)
 
 def cross_arch(g, A, B, h0, h1, rng, strip='wood', lamp=True, n=9, w=.34, t=.34, brass=True):
     """跨过走廊的木拱：A、B 是两侧柱顶的世界坐标（同高），拱心抬到 h1（相对 A 的高度）。"""
@@ -637,7 +638,7 @@ def balustrade(g, A, B, rng, h=1.08, gap=.42, style='wood', ends=(True, True), p
     """栏杆：扶手、地梁、方栏杆带菱形节，端头立柱。A、B 是地面上的世界坐标，可以有高差。"""
     A, B = np.asarray(A, float), np.asarray(B, float); d = B - A; L = math.hypot(d[0], d[1]); x = np.array([d[0], d[1], 0]) / L; F = Frame(A, x, UPV, np.cross(x, UPV)); sl = d[2] / L; Y = lambda q: sl * q; hr, body, foot = {'wood': ('edge', 'wood_l', 'wood'), 'brass': ('brass', 'brass', 'iron'), 'stone': ('stone', 'stone', 'stone')}[style]
     for (y0, y1, w, s) in ((h - .09, h, .085, hr), (.04, .14, .06, foot)):
-        P = lambda q, y, z: (q, y + Y(q), z)
+        P = lambda q, y, z: (q + (.015 if q else -.015), y + Y(q), z)                      # 两头各多伸一点，弯道上相邻两段不露豁口
         g.face(F, P(0, y0, w), P(L, y0, w), P(L, y1, w), P(0, y1, w), s, 1, rng); g.face(F, P(L, y0, -w), P(0, y0, -w), P(0, y1, -w), P(L, y1, -w), s, 1, rng); g.face(F, P(0, y1, w), P(L, y1, w), P(L, y1, -w), P(0, y1, -w), 'wood_l' if style == 'wood' else s, 1, rng); g.face(F, P(0, y0, -w), P(L, y0, -w), P(L, y0, w), P(0, y0, w), s, .65, rng)
     n = max(1, round(L / gap)); w = .022
     for i in range(n):

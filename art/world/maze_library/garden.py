@@ -34,17 +34,18 @@ def beam_len(x, y, z0):
         if max(px, py) > 17.0 or z > 0 and math.hypot(px, py) ** 2 / 17.2 ** 2 + (z / 8.6) ** 2 > .97: break
         h += .25
     return h
-def beam(g, x, y, z0, h, r, rng):
-    """月光柱：五片一层比一层窄的淡光叠在一起，中间亮、边上淡，顺着月光斜下来。"""
-    d = np.array([-.42, -.50, .76]) / .76 * h; s = np.array([.77, -.64, 0]); q = np.array([.64, .77, 0])
-    for o, w0, w1, off in ((0, 1.0, .55, 0), (rng.uniform(-.06, .06), .80, .44, .10), (rng.uniform(-.12, .12), .60, .33, -.10), (rng.uniform(-.25, .25), .38, .20, .20), (rng.uniform(-.4, .4), .18, .10, -.20)): b = np.array([x, y, z0]) + s * o * r + q * off; wq(g, [b - s * r * w0, b + s * r * w0, b + s * r * w1 + d, b - s * r * w1 + d], (0, 0, 1, 1), 'M_Beam')
+def beam(g, x, y, z0, h, r):
+    """月光柱：两层斜着的淡光筒套在一起，从哪边看都一样宽，中间亮、边上淡。"""
+    d = np.array([-.42, -.50, .76]) / .76 * h; n = 12; c = np.array([x, y, z0]); T = [np.array([math.cos(2 * math.pi * i / n), math.sin(2 * math.pi * i / n), 0]) for i in range(n + 1)]
+    for f in (1.0, .60):
+        for p, q in zip(T, T[1:]): wq(g, [c + p * r * f, c + q * r * f, c + q * r * f * .66 + d, c + p * r * f * .66 + d], (0, 0, 1, 1), 'M_Beam')
 def letter(g, F, w, key=None, rng=None, two=False, b=0.0, ao=1.0):
     """一封信：平放或插着的信封，中心在原点，面朝 +z。"""
     h = w * .64; r = g.uvr('glow', key or rng.choice(('letter', 'letter', 'letter2'))); g.quad(F, (-w / 2, -h / 2, 0), (w / 2, -h / 2, 0), (w / 2, h / 2, 0), (-w / 2, h / 2, 0), r, 'M_Glow', ao, 0, b)
     if two: g.quad(F, (w / 2, -h / 2, -.008), (-w / 2, -h / 2, -.008), (-w / 2, h / 2, -.008), (w / 2, h / 2, -.008), r, 'M_Glow', ao * .97, 0, b)
 def heap(g, F, r, h, n, rng):
     """信堆：矮丘上压着一封封信。"""
-    g.lathe(F, [(r, 0), (r * .74, h * .42), (r * .36, h * .84), (0, h)], 9, 'cream', ao=(.66, .9, 1)); sl = math.degrees(math.atan2(h, r))
+    g.lathe(F, [(r, 0), (r * .74, h * .42), (r * .36, h * .84), (0, h)], 9, 'pages', ao=(.70, .95, 1), vert=False); sl = math.degrees(math.atan2(h, r))
     for _ in range(n):
         a = rng.uniform(0, 360); q = math.sqrt(rng.random()); y = float(np.interp(q, (0, .36, .74, 1.0, 1.3), (h, h * .84, h * .42, 0, 0))); G = F.at(yaw=a).at(0, y + rng.uniform(.012, .05), r * q * 1.06, pitch=90 - sl * .9 * (q < .98)).at(roll=rng.uniform(0, 360)); letter(g, G.at(pitch=rng.uniform(-9, 9), yaw=rng.uniform(-9, 9)), rng.uniform(.26, .36) * (1 if r < .5 else 1.22), None, rng, b=rng.random())
 
@@ -65,7 +66,7 @@ def big_tree(w):
     ends = []
     for k in range(8):                                                                       # 根 → 干 → 枝，一根管子长到头
         a = 45 * k; j, e = rng.uniform(-6, 6), rng.uniform(-1, 1); t = a + tw(8.2); pts = [PT(C, a - 18, 4.75, U - .06), PT(C, a - 11, 3.85, U + .20), PT(C, a - 4, 3.15, U + .68)] + [P(a, rd(h) + .05, h) for h in (1.6, 3.2, 4.9, 6.6, 8.2)] + [PT(C, t + 6, 3.6, U + 9.9), PT(C, t + 12 + j, 5.7, U + 11.5 + .4 * e), PT(C, t + 15 + j, 8.3, U + 12.9 + .8 * e), PT(C, t + 12 + 2 * j, 11.0, U + 14.3 + 1.3 * e)]
-        g.tube(pts, [.09, .27, .42, .41, .37, .35, .35, .40, .48, .38, .26, .09], 7, 'bark', ao=(.68, .9, 1, .95, 1, 1), ulen=5); ends.append((pts, k)); g.tube([PT(C, a + 14, 4.45, U - .05), PT(C, a + 8, 3.6, U + .16), PT(C, a + 2, 3.0, U + .75)], [.07, .20, .22], 5, 'bark', ao=(.66, .85))
+        g.tube(pts, [.09, .27, .42, .41, .37, .35, .35, .40, .48, .38, .26, .09], 7, 'bark', ao=(.68, .9, 1, .95, 1, 1), ulen=5); ends.append((pts, k)); g.tube([PT(C, a + 14, 4.45, U - .05), PT(C, a + 8, 3.6, U + .16), PT(C, a + 2, 3.0, U + .75)], [.07, .20, .22], 5, 'bark', ao=(.66, .85), rot=18)
     F = facing(*C, U, 180); g.lathe(F, [(2.9, 9.2), (2.3, 10.4), (1.2, 11.8), (.5, 13.4)], 10, 'bark', ao=(.8, 1), vert=True); balls = []
     for pts, k in ends:
         a = 45 * k + tw(8.2) + 15; balls += [(pts[-1] + [0, 0, .3], 2.7), (pts[-2] + [0, 0, 1.4], 2.5)]
@@ -76,7 +77,7 @@ def big_tree(w):
     for i, (p, r) in enumerate(balls): K.leafball(g, p, r, rng, 8, ('leafA', 'leafB') if i % 3 else ('leafA', 'leafB', 'leafC'), down=i % 2 == 1)
     for pts, k in ends:                                                                      # 枝上挂灯
         p = pts[-2] if k % 2 else pts[-3]; dr = rng.uniform(4.8, 6.2); K.hang_lantern(g, facing(*p, 0), dr, 1.25, rng); w.lamp(p - [0, 0, dr - .3], 10, WARM, 'lantern')
-        for _ in range(2): q = pts[-1] * .6 + pts[-2] * .4 + [rng.uniform(-1, 1), rng.uniform(-1, 1), 0]; d2 = rng.uniform(2.0, 4.6); g.tube([q, q - [0, 0, d2]], .008, 3, 'brass'); g.page(facing(*(q - [0, 0, d2 + .2]), rng.uniform(0, 360)), .34, .44, f'note{rng.randrange(8)}', .1, b=rng.random())
+        for t in (rng.uniform(.12, .38), rng.uniform(.55, .85)): q = pts[-2] + (pts[-1] - pts[-2]) * t; d2 = rng.uniform(2.0, 4.6); g.tube([q, q - [0, 0, d2]], .008, 3, 'brass'); g.page(facing(*(q - [0, 0, d2 + .2]), rng.uniform(0, 360)), .34, .44, f'note{rng.randrange(8)}', .1, b=rng.random())
     w.ccyl(*C, 3.55, U, U + 12, 14, False)
 
 def glass_dome(g, C, z, r, h, rng, n=16):
@@ -120,14 +121,14 @@ def tree_hall(w):
     term(w, 'term3', facing(cx, 95.75, U, 180))
     for x, y, yw, cl in ((cx - 13.6, cy + 13.6, 135, 'wine'), (cx + 13.6, cy - 13.6, 315, 'blue'), (cx - 13.6, cy - 13.6, 45, 'blue')): F = facing(x, y, U, yw); medallion(g, x + F.z[0] * .7, y + F.z[1] * .7, U + .014, 2.1, 12); K.armchair(g, F, rng, cl); K.floor_lamp(g, F.at(.85, 0, -.05), rng); K.side_table(g, F.at(-.85, 0, .1), rng); K.book_stack(g, F.at(-.85, .62, .1), 3, rng); w.fbox(F, -1.15, 1.1, 0, 1.0, -.45, .5); w.lamp(F.p(.85, 1.8, .2), 6.5); w.spot(f'sit_tree_n{int(yw)}', 'sit', '树下扶手椅', F.p(0, .52, .1), yw)
     K.globe(g, facing(cx + 13.4, cy + 13.4, U, 225), .8, rng); w.ccyl(cx + 13.4, cy + 13.4, 1.0, U, U + 2, 8); K.spill(g, facing(cx + 10.2, cy + 15.2, U, 0), .9, 11, rng); w.ccyl(cx + 10.2, cy + 15.2, .6, U, U + .7, 6)
-    for x, y in ((cx - 9.6, cy + 1.5), (cx + 8.8, cy - 6.4), (cx + 4.8, cy + 10.4), (cx - 6.0, cy - 10.6)): beam(g, x, y, U + .02, beam_len(x, y, U), rng.uniform(1.1, 1.6), rng); flat_glow(g, x, y, U + .02, 1.25)
+    for x, y in ((cx - 9.6, cy + 1.5), (cx + 8.8, cy - 6.4), (cx + 4.8, cy + 10.4), (cx - 6.0, cy - 10.6)): r = rng.uniform(1.2, 1.7); beam(g, x, y, U + .02, beam_len(x, y, U), r); flat_glow(g, x, y, U + .02, r * 1.08)
     page_ring(w, 'A_Pages_Tree', C, 6.5, 13.5, U + 3.2, U + 13.0, 40, 120, 1); drift(g, rng, C, 14, U + 2.6, U + 9, 14); w.spot('look_tree', 'look', '巨大的书树', (cx, 88.2, U), 0); w.lamp((cx, cy - 6.5, U + 3.0), 11, MOON); w.lamp((cx, cy + 6.5, U + 3.0), 11, MOON)
     for x, y in ((cx - 4.2, 85.2), (cx + 4.2, 85.2), (cx - 4.2, 117.8), (cx + 4.2, 117.8)): K.pot_mums(g, facing(x, y, U, 0), rng, 1.25, .75); w.ccyl(x, y, .34, U, U + 1.4, 6)
 
 def flat_glow(g, x, y, z, r):
     """光柱落在地上的一小片亮。"""
     for k, f in enumerate((1.0, .72, .46)):
-        Q = [(x + r * f * math.cos(t), y + r * f * .7 * math.sin(t), z + .003 * k) for t in np.linspace(0, 2 * math.pi, 17)[:-1]]; [wq(g, [(x, y, z + .003 * k), Q[i], Q[i + 1], Q[(i + 2) % 16]], (0, 0, 1, 1), 'M_Beam') for i in range(0, 16, 2)]
+        Q = [(x + r * f * math.cos(t), y + r * f * math.sin(t), z + .003 * k) for t in np.linspace(0, 2 * math.pi, 17)[:-1]]; [wq(g, [(x, y, z + .003 * k), Q[i], Q[i + 1], Q[(i + 2) % 16]], (0, 0, 1, 1), 'M_Beam') for i in range(0, 16, 2)]
 
 def grove(w):
     """三区的实心格：书架顶上长出一片小树林。"""
@@ -209,7 +210,7 @@ def envelope_gate(w, F):
             for i in range(n): a, b = A[i], A[i + 1]; v = [(sg * b[0], b[1], .07), (sg * b[0], b[1], -.07), (sg * a[0], a[1], -.07), (sg * a[0], a[1], .07)]; g.quad(F, *(v if sg > 0 else [v[1], v[0], v[3], v[2]]), g.suv('edge', .14, .7, rng))
             g.box(F, *X(.0, r), ys - .10, ys + .10, -.10, .11, 'brass', 'fbtd', 1, rng); g.box(F, *X(r - .16, r), .04, ys, .07, .11, 'wine', 'fblrt', 1, rng); g.box(F, *X(.012, r - .16), .04, .24, .07, .11, 'wine', 'ft', 1, rng)
             m = ys * .52; T = [(sg * .012, m - .55, .125), (sg * (r - .16), ys - .1, .10), (sg * .012, ys - .1, .10)]; g.tri(F, *(T if sg > 0 else [T[0], T[2], T[1]]), ((.1, g.st['cream'][0]), (.8, g.st['cream'][1]), (.1, g.st['cream'][1])), ao=(1, .9, .9))   # 信封舌
-            g.tube([F.p(sg * .012, m - .55, .12), F.p(sg * (r - .16), ys - .1, .10)], .028, 4, 'edge'); g.tube([F.p(sg * (r - .16), .24, .075), F.p(sg * .95, m - .62, .075)], .020, 4, 'edge')
+            g.tube([F.p(sg * .012, m - .55, .12), F.p(sg * (r - .16), ys - .1, .10)], .028, 4, 'edge'); g.tube([F.p(sg * (r - .16), .24, .075), F.p(sg * .56, m - .73, .075)], .020, 4, 'edge')
             for y0, y1 in ((.35, 1.95), (2.2, ys - .3)): g.cbox(F.at(yaw=180), *sorted((-sg * .22, -sg * (r - .22))), y0, y1, .07, .10, .02, 'panel', bottom=True, rng=rng, back=False, edge='edge')
             q = .74; c = m - .30; S = [(sg * q * math.sin(t), c + q * math.cos(t)) for t in np.linspace(0, math.pi, 8)]        # 半枚蜡封
             for (x0, y0), (x1, y1) in zip(S, S[1:]): v = [(x0, y0, .13), (x1, y1, .13), (x1 * .86, c + (y1 - c) * .86, .22), (x0 * .86, c + (y0 - c) * .86, .22)]; g.quad(F, *(v[::-1] if sg > 0 else v), g.suv('wine', .3, .15, rng), ao=.95); v = [(0, c, .20), (x1 * .86, c + (y1 - c) * .86, .22), (x0 * .86, c + (y0 - c) * .86, .22)]; g.tri(F, *(v if sg > 0 else [v[0], v[2], v[1]]), g.suv('wine', .3, .3, rng), ao=1)
@@ -238,10 +239,11 @@ def boss_wall(w):
         for y in (3.98, 7.93):
             if north and y > 5: continue
             g.quad(F, (-hw, y, .42), (hw, y, .42), (hw * .953, y, 1.12), (-hw * .953, y, 1.12), g.suv('wood_d', LN, .7, rng), ao=(.55, .55, .75, .75)); w0 = hw * .953; g.quad(F, (-w0, y, 1.12), (w0, y, 1.12), (w0, y + .20, 1.16), (-w0, y + .20, 1.16), g.suv('frieze', LN, .22, rng)); g.quad(F, (-w0, y + .20, 1.16), (w0, y + .20, 1.16), (hw, y + .20, .42), (-hw, y + .20, .42), g.suv('wood_l', LN, .7, rng), ao=(1, 1, .7, .7))
+            if not north: g.quad(F, (-hw, y + .20, .42), (hw, y + .20, .42), (hw, y + .47, .42), (-hw, y + .47, .42), g.suv('panel', LN, .27, rng), ao=(.6, .6, .9, .9))          # 挑廊和上一层邮格之间的墙裙
             for h0, h1, s in ((.88, .98, 'edge'), (.30, .36, 'brass')): g.box(F, -w0, w0, y + h0, y + h1, 1.04, 1.12, s, 'fbtd', 1, rng)
             for q in np.linspace(-w0 + .16, w0 - .16, 5): g.box(F, q - .018, q + .018, y + .2, y + .90, 1.06, 1.10, 'brass', 'flr', 1, rng)
             G, _ = panel(C, a - DA / 2 - .01, a - DA / 2 + .01, 15.0 + .02, U); g.box(G, -.07, .07, y - .55, y + 1.06, .42, 1.18, 'wood', 'flrtd', (.85, 1), rng)
-        G, _ = panel(C, a - DA / 2 - .01, a - DA / 2 + .01, 15.0 + .05, U); top = 12.0 if not (north and k != -15) else 4.0; K.pilaster(g, G, 0, .30, 0, top, 'pilaster', .30, .64, (.8, .95), .04, rng)
+        G, _ = panel(C, a - DA / 2 - .01, a - DA / 2 + .01, 15.0 + .05, U); top = 12.0 if not (north and k != -15) else 4.0; K.pilaster(g, G, 0, .30, 0, top, 'pilaster', .30, .64, (.8, .95), .04, rng); w.fbox(G, -.17, .17, 0, top, .2, .66, 'flr')
         g.quad(F, (-hw, 11.9, .42), (hw, 11.9, .42), (hw, 11.9, .62), (-hw, 11.9, .62), g.suv('wood_d', LN, .2, rng), ao=.6); g.quad(F, (-hw, 11.9, .62), (hw, 11.9, .62), (hw, 12.5, .62), (-hw, 12.5, .62), g.suv('frieze', LN, .6, rng), ao=.9); g.quad(F, (-hw, 12.5, .62), (hw, 12.5, .62), (hw, 12.95, .95), (-hw, 12.95, .95), g.suv('crown', LN, .5, rng), ao=(.75, .75, .95, .95)); g.quad(F, (-hw, 12.95, .95), (hw, 12.95, .95), (hw, 12.95, -.4), (-hw, 12.95, -.4), g.suv('edge', LN, .5, rng))
         if k % 4 == 2: K.sconce(g, panel(C, a - DA / 2 - .01, a - DA / 2 + .01, 15.05, U)[0], 3.1, .66); w.lamp(PT(C, a - DA / 2, 13.7, U + 3.3), 7)
         w.fbox(F, -hw - .1, hw + .1, 0, 3.5, -.3, .66, 'f'); w.fbox(F, -hw - .1, hw + .1, 3.5, 13, -.3, 1.16, 'fd')

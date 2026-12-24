@@ -10,7 +10,7 @@ from kit import facing, Frame, UPV
 import world as W
 from world import wq, vw, flat, ground, runner, medallion, drift, page_ring, portal, leaves, sliding_shelf, lever, term, note_stand, upper, R, H, MOON, COOL, WARM, yaw_of
 
-COUNT = ('drum', 'ramps', 'columns', 'well_floor', 'bridge', 'lift', 'orrery', 'moat', 'streets', 'cabinet', 'skirt')
+COUNT = ('drum', 'banners', 'ramps', 'columns', 'well_floor', 'bridge', 'lift', 'orrery', 'moat', 'streets', 'cabinet', 'skirt')
 CX, CY = L.WELL; RV, RI, RO = 12.0, 17.5, 18.9; ZB = -2.37; Z0, Z1 = -8.0, 14.0
 def P(a, r, z): t = math.radians(a); return np.array([CX + r * math.cos(t), CY + r * math.sin(t), z])
 def P2(a, r): t = math.radians(a); return (CX + r * math.cos(t), CY + r * math.sin(t))
@@ -39,7 +39,7 @@ def drum(w):
         rng = R('drum', i); F, LN = panel(a0, a1, 18.0); G, LO = panel(a0, a1, 18.4, False); m = (a0 + a1) / 2; zr = min(ramp(a0), ramp(a1)) if a0 >= 465 else 0.0 if kind == 'S' else -8.0; k0 = max(0, int((zr + 8.0) / 2.75)); fade = (1.0, .82)
         lo = {'S': 8.4, 'E': .4}.get(kind, -8 + 2.75 * k0); hi = {'arc': 5.75, 'N': 7.45}.get(kind, 12.75); zo = zout(m); zo = max(zo, lo) if kind in 'SE' else zo
         K.tall_cards(g, F, LN, lo, hi, rng, fade, tier=2.75, posts=0, pulls=.55)
-        if hi - zo > .5: K.tall_rows(g, G, LO, zo, hi, rng, ('cool', 'cool', 'warm'), (.96, .8), pitch=.5, posts=3, strip='blue', tier=4.4 if hi - zo > 7 else 6, crown=False)
+        if hi - zo > .5: K.tall_rows(g, G, LO, zo, hi, rng, ('cool', 'cool', 'warm'), (.96, .8), pitch=.5, posts=3, strip='blue', tier=4.4 if hi - zo > 7 else 6, crown=False, ext=.09, below=zo + 5 if zo < 5 else 11)
         if kind == 'arc':                                                                  # 拱廊：从外面也望得见天球仪
             for Q, ln in ((F.at(0, 5.75, 0), LN), (G.at(0, 5.75, 0), LO)):
                 K.arch_frame(g, Q.at(0, .35, 0), 3.3, 5.55, -.20, .50, 'brass', 8, rng, t=.17); K.spandrel(g, Q.at(0, .35, 0), 3.3, 5.55, ln + .08, 6.65, .46, 'blue', rng, 8, .17); g.box(Q, -ln / 2, ln / 2, 0, .35, -.20, .62, 'wood_l', 'ft', (.8, 1), rng)
@@ -69,6 +69,19 @@ def band(g, a0, a1, r0, r1, zf, n, uvf, mat, ao=(1, 1), up=True, off=0.0):
         V = [P(p, r0, zf(p) + off), P(p, r1, zf(p) + off), P(q, r1, zf(q) + off), P(q, r0, zf(q) + off)]; U = [uvf(p, r0), uvf(p, r1), uvf(q, r1), uvf(q, r0)]; O = (ao[0], ao[1], ao[1], ao[0])
         if not up: V, U, O = V[::-1], U[::-1], O[::-1]
         wq(g, V, U, mat, O)
+
+def banners(w):
+    """井壁上垂下的菊花长幡，两边各一盏暖灯：一片蓝里隔一段有一处暖色。"""
+    g = w.g; k = 160 / 11
+    for a0, a1, z0, z1 in ((370, 384, 8.1, 12.4), (398, 412, 9.3, 12.4), (384, 398, -3.4, 3.4), (412, 426, -3.4, 4.4), (294, 308, -5.0, -.9), (322, 336, -4.8, .4), *((460 + k * i, 460 + k * (i + 1), b, 4.9) for i, b in ((2, -2.6), (4, -1.5), (6, -.3), (8, 1.4)))):
+        rng = R('幡', a0); F, _ = panel(a0, a1, 18.0); u = g.art('banner'); n = 6; hw = .92; ym = z0 + 2.62
+        for i in range(n):
+            x = [-hw + 2 * hw * j / n for j in (i, i + 1)]; z = [.60 + (.05 if j % 2 else 0) for j in (i, i + 1)]; ua, ub = [u[0] + (u[2] - u[0]) * j / n for j in (i, i + 1)]; g.quad(F, (x[0], z0, z[0]), (x[1], z0, z[1]), (x[1], min(ym, z1), z[1]), (x[0], min(ym, z1), z[0]), (ua, u[1], ub, u[3])); g.tri(F, (x[0], z0, z[0]), ((x[0] + x[1]) / 2, z0 - .22, z[0]), (x[1], z0, z[1]), g.suv('brass', .1, .1, rng))
+            if z1 > ym + .2: g.quad(F, (x[0], ym, z[0]), (x[1], ym, z[1]), (x[1], z1, z[1]), (x[0], z1, z[0]), g.suv('wine', z1 - ym, x[1] - x[0], rng), ao=(1, 1, .84, .84))
+        if z1 > ym + .2: [g.box(F, *sorted((s * hw, s * (hw - .07))), ym, z1, .60, .67, 'brass', 'flr', .95, rng) for s in (-1, 1)]
+        g.tube([F.p(-hw - .16, z1 + .03, .63), F.p(hw + .16, z1 + .03, .63)], .045, 6, 'brass')
+        for s in (-1, 1): K.sconce(g, F.at(s * 1.50, 0, 0), (z0 + z1) / 2, .455)
+        w.lamp(F.p(0, (z0 + z1) / 2 + .3, 1.5), 6.5, WARM)
 
 def ramps(w):
     g = w.g; rng = R('ramps'); k = FS = 2.8; arc = lambda a: math.radians(a) * 15.0; uw = lambda a, r: (r / FS, arc(a) / FS); u0, u1 = g.a['carpet']['cool']; uc = lambda a, r: (u0 + (u1 - u0) * (.003 + .994 * (r - 13.8) / 2.4), -arc(a) / 6.4)
@@ -114,7 +127,9 @@ def ramps(w):
     # 坡道碰撞面
     for a0, a1, n in ((254, 286, 4), (285, 435, 20), (434, 466, 4), (465, 615, 20)):
         A = np.linspace(a0, a1, n + 1); zf = (lambda a: L.DEEP * (615 - a) / 150) if a0 == 465 else (lambda a: 0.0) if a0 == 254 else (lambda a: 8.0) if a0 == 434 else ramp
-        for p, q in zip(A, A[1:]): w.cq([P(p, 11.9, zf(p)), P(p, 18.3, zf(p)), P(q, 18.3, zf(q)), P(q, 11.9, zf(q))])
+        for p, q in zip(A, A[1:]):
+            w.cq([P(p, 11.9, zf(p)), P(p, 18.3, zf(p)), P(q, 18.3, zf(q)), P(q, 11.9, zf(q))])
+            if a0 in (285, 434): w.cq([P(p, 11.9, zf(p) - .6), P(q, 11.9, zf(q) - .6), P(q, 18.3, zf(q) - .6), P(p, 18.3, zf(p) - .6)])      # 坡底也要挡住镜头
     A = np.linspace(465, 645, 25)
     for p, q in zip(A, A[1:]): zp, zq = [(L.DEEP * (615 - a) / 150 if a < 615 else 0.0) for a in (p, q)]; w.cq([(*P2(q, 11.95), -8.1), (*P2(p, 11.95), -8.1), (*P2(p, 11.95), zp), (*P2(q, 11.95), zq)])
     a, b = P2(285.3, 11.9), P2(285.3, 18.0); w.cq([(*a, -8), (*b, -8), (*b, 0), (*a, 0)])
@@ -126,7 +141,7 @@ def columns(w):
         a = 15 + 45 * k; aa = a if a >= 255 else a + 360; x, y = P2(a, 11.98); z0 = -8.0; F = facing(x, y, 0, 0); top = 13.3
         g.lathe(F, [(.55, -8), (.55, -7.5), (.36, -7.2), (.30, -6.9), (.27, top - .9)], 8, 'pilaster', ao=(.65, .95, 1, 1), vert=True); g.lathe(F, [(.27, top - .9), (.36, top - .8), (.32, top - .65), (.56, top)], 8, 'brass', ao=(1, .9))
         for z in (-5.2, 5.6, 9.0): g.lathe(F, [(.29, z), (.36, z + .08), (.29, z + .16)], 8, 'brass')
-        w.ccyl(x, y, .42, -8, 13, 6, False); A_ = facing(*P2(a, 14.9), 13.45, 90 - a); g.box(A_, -.16, .16, 0, .45, -2.8, 2.8, 'wood', 'lrtd', (.85, 1), rng)
+        w.ccyl(x, y, .42, -8, 14.1, 6, False); A_ = facing(*P2(a, 14.9), 13.45, 90 - a); g.box(A_, -.16, .16, 0, .45, -2.8, 2.8, 'wood', 'lrtd', (.85, 1), rng)
         T = [P(a, 12.0 * math.cos(t * math.pi / 2) + 1.2 * (1 - math.cos(t * math.pi / 2)), 14.0 + 5.4 * math.sin(t * math.pi / 2)) for t in np.linspace(0, 1, 8)]; g.tube(T, [.20, .18, .16, .15, .14, .13, .12, .12], 5, 'brass')
         if a not in (285, 240): K.sconce(g, facing(x, y, 0, (90 - a) % 360).at(0, 0, 0), {0: 0}.get(k, (ramp(aa) if aa < 465 else L.DEEP * (615 - aa) / 150)) + 2.9, .27); w.lamp(P(a, 13, (ramp(aa) if aa < 465 else L.DEEP * (615 - aa) / 150) + 2.9), 6.5, COOL)
     C_ = facing(CX, CY, 0, 0); g.lathe(C_, [(11.62, 14.1), (11.62, 13.3)], 32, 'frieze', ao=(1, .85)); g.lathe(C_, [(11.62, 13.3), (12.36, 13.3)], 32, 'wood_d', ao=(.7, .7)); g.lathe(C_, [(12.36, 13.3), (12.36, 14.1)], 32, 'frieze', ao=(.85, 1)); g.lathe(C_, [(12.36, 14.1), (11.62, 14.1)], 32, 'brass')
@@ -156,7 +171,7 @@ def bridge(w):
     g.lathe(facing(*S, -8, 0), [(.42, 0), (.40, .10), (.17, .22), (.16, 7.0), (.24, 7.1), (0, 7.5)], 8, 'brass')
     for i in range(n):
         a, b = -90 + da * i, -90 + da * (i + 1); z = -8 + dz * (i + 1); wq(g, [Q(a, r0, z), Q(a, r1, z), Q(b, r1, z), Q(b, r0, z)], g.suv('wood_l', 2.0, .6, rng), 'M_Trim', (.85, 1, 1, .85)); wq(g, [Q(a, r0, z - dz - .05), Q(a, r1, z - dz - .05), Q(a, r1, z), Q(a, r0, z)], g.suv('wood', 2.0, .2, rng), 'M_Trim', .8)
-        wq(g, [Q(a, r1, z - .34), Q(b, r1, z - .20), Q(b, r1, z + .03), Q(a, r1, z + .03)], g.suv('brass', .6, .3, rng), 'M_Trim'); wq(g, [Q(a, r0, z - .16), Q(b, r0, z - .06), Q(b, r1, z - .06), Q(a, r1, z - .16)], g.suv('wood_d', 2.0, .6, rng), 'M_Trim', .7)
+        wq(g, [Q(a, r1, z - .34), Q(b, r1, z - .20), Q(b, r1, z + .03), Q(a, r1, z + .03)], g.suv('brass', .6, .3, rng), 'M_Trim'); wq(g, [Q(a, r0, z - .16), Q(b, r0, z + dz - .16), Q(b, r1, z + dz - .16), Q(a, r1, z - .16)], g.suv('wood', 2.0, .6, rng), 'M_Trim', .78)     # 底面首尾相接，从下面看不到缝
         g.tube([Q(a + da / 2, r1 - .05, z), Q(a + da / 2, r1 - .05, z + 1.0)], .016, 3, 'brass')
     g.tube([Q(a, r1 - .05, -8 + (a + 90) / 540 * (ZB + 8) + 1.05) for a in np.linspace(-90, 450, 38)], .04, 5, 'brass')
     for a in (-90, 450): z = -8 if a < 0 else ZB; F = facing(*Q(a, r1 - .05, z), 0); g.lathe(F, [(.10, 0), (.07, .08), (.055, 1.05), (.10, 1.14), (0, 1.26)], 7, 'brass')
@@ -176,7 +191,7 @@ def bridge(w):
     for i in range(m):
         a, b = pt(T[i], (ya + yb) / 2), pt(T[i + 1], (ya + yb) / 2); wq(g, [(b[0], ya, b[2] - .12), (b[0], yb, b[2] - .12), (a[0], yb, a[2] - .12), (a[0], ya, a[2] - .12)], g.suv('wood_d', 2.4, .6, rng), 'M_Trim', .65)
     for y, sg in ((ya, -1), (yb, 1)):
-        for i in range(0, m, 2): a, b = pt(T[i], y), pt(T[min(m, i + 2)], y); a, b = (a, b) if sg > 0 else (b, a); vw(g, (b[0], b[1] + sg * .04), (a[0], a[1] + sg * .04), b[2] - .42, b[2] + .03, 'wood', rng, (.8, .8, 1, 1), z0b=a[2] - .42, z1b=a[2] + .03)
+        for i in range(0, m, 2): a, b = pt(T[i], y), pt(T[min(m, i + 2)], y); a, b = (a, b) if sg > 0 else (b, a); vw(g, (b[0], b[1] + sg * .04), (a[0], a[1] + sg * .04), b[2] - .42, b[2] + .03, 'wood', rng, (.8, .8, 1, 1), z0b=a[2] - .42, z1b=a[2] + .03); vw(g, (a[0], a[1]), (b[0], b[1]), a[2] - .42, a[2] - .11, 'wood_d', rng, .7, z0b=b[2] - .42, z1b=b[2] - .11)
         K_ = [0.02, .28, .54, .80, .97]
         for i, (s, t) in enumerate(zip(K_, K_[1:])): K.balustrade(g, pt(s, y - sg * .08) + [0, 0, .02], pt(t, y - sg * .08) + [0, 0, .02], rng, gap=.5, style='wood', ends=(True, i == 3))
         g.tube([pt(t, y) + [0, -sg * .35, -.35 - 1.7 * math.sin(math.pi * min(1, t / .97))] for t in np.linspace(0, .97, 11)], .11, 5, 'wood', ao=(.8, .8))
@@ -212,7 +227,7 @@ def orrery(w):
     g = w.g; C_ = (CX, CY, 6.5); rng = R('orrery'); B = facing(*C_, 0)
     def ring(name, r, wd, tilt, sec, sgn, strip, axis):
         with g.on(name, C_):
-            G = B.at(pitch=tilt[0], roll=tilt[1]); n = 40; h = wd / 2; t = .12; k = max(1, wd / g.st['blue'][2]); T = 2 * math.pi * r / 4 / k
+            G = B.at(pitch=tilt[0], roll=tilt[1]); n = 56; h = wd / 2; t = .12; k = max(1, wd / g.st['blue'][2]); T = 2 * math.pi * r / 4 / k
             v0, v1, _ = g.st['blue']; g.lathe(G, [(r, -h + .07), (r, h - .07)], n, uv=(0, v0, round(T * 4) / 4 or .5, v1)); g.lathe(G, [(r - t, h - .07), (r - t, -h + .07)], n, uv=(0, v0, round(T * 4) / 4 or .5, v1), ao=(.9, .9))
             for s in (-1, 1): g.lathe(G, [(r - t, s * h - .07), (r + .05, s * h - .07), (r + .05, s * h + .07), (r - t, s * h + .07), (r - t, s * h - .07)], n, 'brass', crease=1)
             for i in range(12): a = i * math.pi / 6; g.lathe(G.at(math.cos(a) * (r + .03), 0, math.sin(a) * (r + .03)), [(0, -.13), (.13, 0), (0, .13)], 6, 'brass')
@@ -327,4 +342,4 @@ def signs(w):
     w.spot('look_orrery', 'look', '黄铜天球仪', P(262.5, 13.3, 0), 0.0)
 
 def build(w):
-    drum(w); ramps(w); columns(w); well_floor(w); bridge(w); lift(w); orrery(w); streets(w); moat(w); signs(w)
+    drum(w); banners(w); ramps(w); columns(w); well_floor(w); bridge(w); lift(w); orrery(w); streets(w); moat(w); signs(w)
