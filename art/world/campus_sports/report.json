@@ -161,8 +161,8 @@
    "spots": 56,
    "stands": 74,
    "walk": [
-    84,
-    95
+    109,
+    120
    ],
    "props": 223,
    "lamps": 62,
@@ -185,8 +185,8 @@
   "reachable_m2": 16903,
   "top_reached": 6.97,
   "walk": {
-   "nodes": 84,
-   "edges": 95,
+   "nodes": 109,
+   "edges": 120,
    "connected": true,
    "blocked_edges": [],
    "mouth_gap": {
@@ -295,10 +295,10 @@
   ]
  ],
  "see_through": {
-  "stations": 197,
+  "stations": 211,
   "outside": 60,
-  "rays": 216700,
-  "back_faces": 2,
+  "rays": 232100,
+  "back_faces": 3,
   "holes": 0,
   "back_samples": [
    [
@@ -307,6 +307,14 @@
      -53.31,
      -4.58,
      7.33
+    ]
+   ],
+   [
+    "node89",
+    [
+     2.56,
+     27.46,
+     4.5
     ]
    ],
    [
@@ -373,12 +381,12 @@
   ]
  },
  "texture_bytes": 4801486,
- "blend_bytes": 10114318,
+ "blend_bytes": 133,
  "sha256": {
   "campus_sports.fbx": "56b890ffef201a70e6b7ed5ffa4ff646996e036a9148a57f0cb119858437d0ef",
   "campus_sports_col.fbx": "dc31790d3d31872a7d0f075071a8d9034123e86fddf6651a937b4f7cd4c053db",
   "campus_sports_far.fbx": "9a8b775195fb4185d0e022dedf53cf794ba85acf9aedcda1817dcf3386750195",
-  "layout.json": "3882f876062ea8854768f69f9607dd035364777e323aa8a83c2bb1c324b5c10b",
+  "layout.json": "73e319c6cad0cb1d0011b62c4220c311fdcdd94de3e95ea3b5735bf7aec14477",
   "materials.json": "13a85f28a14b5e654ceea35eae32a79cb204c4dd50e28a8c294978fc7be47911",
   "tex/build.png": "5840d20729b12dfaa28de6454fa605c74d3cc0e82a8f43f0c79815181d1014bf",
   "tex/court.png": "3d71b7d2d8aa201a6d1e06ff8d5ce9c1d9da569b8ebbfeaf69b2c9d4f14c4a24",

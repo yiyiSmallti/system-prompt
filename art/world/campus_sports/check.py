@@ -205,9 +205,9 @@ def layout_checks(rep, L, bvh, fail):
     while q:
         for b in adj[q.pop()]:
             if b not in seen: seen.add(b); q.append(b)
-    bad = []
+    bad = []; drop = lambda p: (lambda h: p if h is None else [p[0], h.z, p[2]])(bvh.ray_cast(Vector((p[0], p[2], p[1] + .55)), Vector((0, 0, -1)), 1.2)[0])      # 线是直的，地面有台阶：取线正下方的地面
     for a, b, w in E:
-        A, B = np.array(N[a]), np.array(N[b]); l = np.linalg.norm(B - A); m = max(2, int(l / .5)); miss = sum(not near((A + (B - A) * t).tolist(), .32) for t in np.linspace(0, 1, m))
+        A, B = np.array(N[a]), np.array(N[b]); l = np.linalg.norm(B - A); m = max(2, int(l / .5)); miss = sum(not near(drop((A + (B - A) * t).tolist()), .32) for t in np.linspace(0, 1, m))
         if miss: bad.append([a, b, round(miss / m, 2), [round(float(v), 1) for v in (A[0], A[2], B[0], B[2])]])
     ends = {k: min(math.hypot(p[0] - n[0], p[2] - n[2]) for n in N) for k, p in mouths.items()}; r['walk'] = dict(nodes=len(N), edges=len(E), connected=len(seen) == len(N), blocked_edges=bad, mouth_gap={k: round(v, 2) for k, v in ends.items()})
     w = [s for s in L['spots'] if s['kind'] == 'wifi']; r['wifi_clear'] = len(w) == 1 and bvh.find_nearest(Vector((w[0]['pos'][0], w[0]['pos'][2], w[0]['pos'][1] + 1.2)), 1.1)[0] is None and not blocked(S, np.array([w[0]['pos'][0]]), np.array([w[0]['pos'][2]]), .2, 1.)[0]
