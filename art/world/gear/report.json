@@ -1605,5 +1605,10 @@
   "tex/wear.png": "56535a11e49f60e2",
   "materials.json": "fd8a9986dfabb80c",
   "catalog.json": "0f1e1a6cbb10db8e"
+ },
+ "repeat": {
+  "same": 99,
+  "different": [],
+  "seconds": 270
  }
 }
