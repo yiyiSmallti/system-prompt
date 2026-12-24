@@ -26,7 +26,7 @@
     "03_gym_door.jpg",
     "04_gym_onstage.jpg",
     "05_club_music_door.jpg",
-    "06_club_music_tea.jpg",
+    "06_club_music_drums.jpg",
     "07_club_ai_door.jpg",
     "08_club_ai_beanbag.jpg",
     "09_canteen_door_night.jpg",
@@ -64,7 +64,7 @@
    {
     "name": "blend 大小",
     "ok": true,
-    "detail": "5.79 MB，上限 20 MB"
+    "detail": "6.24 MB，上限 20 MB"
    }
   ]
  },
@@ -495,7 +495,7 @@
   "club_music": {
    "ok": true,
    "stats": {
-    "tris": 46525,
+    "tris": 57369,
     "objects": {
      "A_ClockHour": 12,
      "A_ClockMin": 50,
@@ -503,7 +503,7 @@
      "A_Record": 86,
      "A_Steam_Tea": 168,
      "Ceiling": 3369,
-     "V_0_0": 42576
+     "V_0_0": 53420
     },
     "materials": [
      "M_back",
@@ -548,7 +548,7 @@
     {
      "name": "面数",
      "ok": true,
-     "detail": "46525 个三角面，上限 60000，已三角化"
+     "detail": "57369 个三角面，上限 60000，已三角化"
     },
     {
      "name": "材质",
@@ -558,12 +558,12 @@
     {
      "name": "坐标（重新导入）",
      "ok": true,
-     "detail": "和建模源文件比，顶点最大偏差 0.0046 毫米"
+     "detail": "和建模源文件比，顶点最大偏差 0.0061 毫米"
     },
     {
      "name": "坐标（按 Unity 规则直接解析）",
      "ok": true,
-     "detail": "Unity (x,y,z) = Blender (x,z,y)，最大偏差 0.0026 毫米"
+     "detail": "Unity (x,y,z) = Blender (x,z,y)，最大偏差 0.0033 毫米"
     },
     {
      "name": "活动件原点",

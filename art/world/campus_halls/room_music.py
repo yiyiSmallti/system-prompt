@@ -94,6 +94,53 @@ def teru(k=1.):
 def blackboard(w):
     h = w * aspect('pr:board'); return framed('pr:board', w, fr='tr:honey', bw=.055, th=.04) + box(w * .96, .08, .02, 'tr:honey', .005, True).at(0, -.07, -.06) + cat([box(.055, .012, .012, m, 0, True).at(x, -.075, -.039, rnd(-25, 25)) for x, m in ((-.7, 'white'), (-.62, 'sakura'), (-.5, 'lemon'), (.1, 'white'), (.75, 'sky'))]) + box(.13, .05, .035, 'azure', .006).at(.42, -.075, -.04, 6)
 
+# ---------- 窗外 ----------
+def twig(p, ang, s=.9, yaw=0.):
+    """一根花枝：枝根在 p，朝 ang 方向伸（0 向右，90 向上，-90 垂下）。"""
+    q = skylit(quad(s, s, 'cut:sprig').at(.396 * s, 0, -.0625 * s).at(ry=45 - ang).at(*p, yaw)); q.g = np.clip(np.linalg.norm(q.p - np.array(p, float), axis=-1) / s, 0, 1) ** 1.5 * .45; return q  # 枝根不动，越往梢越摆
+def cherry(limbs, clumps, twigs, nb=14, ns=34):
+    """开满花的樱花树。limbs 是 [(折线, 根部粗, 梢部粗)]，第一条是树干；clumps 是大花团 (x, y, z, 宽, 深, 高)；twigs 是 (第几根枝, 位置 0–1, 方向, 大小, 转角)。"""
+    from mathutils.bvhtree import BVHTree
+    L = [np.array(curve(q, 4)) for q, *_ in limbs]; o = [tube(l, np.linspace(1, 0, len(l)) ** .8 * (r0 - r1) + r1, 8 if i == 0 else 6, 'umber') for i, (l, (_, r0, r1)) in enumerate(zip(L, limbs))]
+    x0, y0, z0 = L[0][0]; o += [tube([(x0 + .05 * math.cos(a), y0 + .05 * math.sin(a), .34), (x0 + .24 * math.cos(a), y0 + .24 * math.sin(a), .07), (x0 + .5 * math.cos(a + .2), y0 + .5 * math.sin(a + .2), -.1)], [.1, .085, .03], 6, 'umber') for a in (.4, 1.9, 3.3, 4.4, 5.6)]
+    away = lambda a, e: np.array([math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)]); ball_ = lambda x, y, z, w, d, h, m: puff(w, d, h, 'cloth:' + m, 3, 2.2).at(x, y, z - h / 2, rnd(0, 90)); P = [ball_(*c, 'sakura') for c in clumps]
+    for i, (x, y, z, w, d, h) in enumerate(clumps):  # 每个大花团朝屋里的一面再鼓出几个小的
+        for j, (a, e) in enumerate(((200, -28), (262, 24), (325, -30), (285, -52))[:0 if y > 11.6 else 2 if z > 4.4 else 4]): u = away(math.radians(a + rnd(-14, 14)), math.radians(e + rnd(-10, 10))); k = rnd(.46, .62); P.append(ball_(x + u[0] * w * .4, y + u[1] * d * .4, z + u[2] * h * .42, w * k, d * k, h * k * 1.05, 'blush' if (i + j) % 3 else 'sakura'))
+    P = [skylit(q, .75) for q in P]; A = cat(P); T = BVHTree.FromPolygons(A.p.reshape(-1, 3).tolist(), np.arange(len(A) * 3).reshape(-1, 3).tolist(), all_triangles=True); u0, v0, u1, v1 = U('cut:sprig').r; sub = lambda x, y, r: K.Src('M_cut', 'pr', [u0 + (u1 - u0) * (x - r) / 192, v1 - (v1 - v0) * (y + r) / 192, u0 + (u1 - u0) * (x + r) / 192, v1 - (v1 - v0) * (y - r) / 192]); F = [sub(60, 62, 24), sub(146, 130, 17)]; on = {}
+    def stick(c, s, m, up_, roll):
+        d = away(math.radians(rnd(178, 362)), math.radians(rnd(-72, 30))); hit, nn, *_ = T.ray_cast(tuple(np.array(c[:3]) + d * 2.5), tuple(-d)); nn = np.array(nn); nn = nn if nn @ d > 0 else -nn; kk = tuple(np.round(nn, 1)); on[kk] = on.get(kk, 0) + 1; q = np.array(hit) + nn * (up_ + .0021 * on[kk])  # 朝向相近的逐片垫高，不叠在同一平面
+        o.append(skylit(quad(s, s, m).at(0, 0, -s / 2).at(ry=roll).at(*q, math.degrees(math.atan2(nn[1], nn[0])) + 90, -math.degrees(math.asin(np.clip(nn[2], -1, 1))))))
+    for c in clumps:
+        for j in range(nb): stick(c, rnd(.15, .23), F[j % 2], .01, rnd(0, 72))
+    for j in range(ns): stick(clumps[j % len(clumps)], rnd(.55, .8), 'cut:sprig', .05, rnd(0, 360))
+    nl = len(limbs) + 5; crown = cat(o[nl:] + P); crown.g = np.full(crown.g.shape, .12); return cat(o[:nl] + [crown] + [twig(L[i][int(round(f * (len(L[i]) - 1)))], ang, s, yaw) for i, f, ang, s, yaw in twigs])
+def satchel():
+    """立着的书包，袋口斜插着两根鼓棒。"""
+    return cat([box(.36, .13, .27, 'navy', .03, True), box(.365, .02, .17, 'blue', .012, True, fm={'k': None}).at(0, -.066, .1), box(.05, .012, .035, 'gold', .004, True).at(0, -.08, .115), tube([(-.07, 0, .26), (-.06, 0, .325), (.06, 0, .325), (.07, 0, .26)], .012, 5, 'umber')] + [beam((a, .01, .2), (b, .03, .6), .024, .024, 'birch', caps=True) for a, b in ((-.1, -.2), (-.04, -.06))] + [ball(.02, 'birch', 6, 4).at(b, .03, .605) for b in (-.2, -.06)])
+def outside(R):
+    """一层窗外：花坛、樱花树、对着窗口的长椅、小路，再远是操场边那排树。随机数单独一份，改窗外不会牵动屋里。"""
+    keep, K.RNG = K.RNG, np.random.default_rng(31); g = -.1; vista(R, 'N', -18, 22, 14., -1.4, gz=g); R.soft.append(((-40, 8.3, -3), (40, 40, 12), .4))
+    # 花坛和矮灌木，贴着外墙
+    lay = lambda xs, ys, z, m, t=.7: R.add(surf(np.array([[(x, y, z) for y in ys] for x in xs]), m, t=np.full((1, 1), t)))
+    lay(np.linspace(-3.4, 7.6, 9), (8.42, 8.7, 9.35, 9.62), g + .03, 'umber', .5); R.add(box(11.1, .1, .16, 'beige', .02).at(2.1, 9.67, g))
+    for i in range(11): R.add(skylit(bouquet((.44, .39, .47, .41)[i % 4], 40, (('bloom1', 'bloom1', 'bloom2'), ('bloom2', 'bloom2', 'bloom1'))[i % 3 == 1], (.56, .5, .58, .52)[i % 4], .165, ('leaf', 'leafd')[i % 2], 0, .92, 3), .9).sway(.1, 1., .12).at(-2.85 + i * .95 + rnd(-.06, .06), 9.04 + rnd(-.06, .06), g + .02))
+    for i, x in enumerate(c + d for c, D in ((-2.35, (0, .16, .3)), (-1.3, (0, .2)), (-.35, (0, .13, .33)), (1.22, (0, .17)), (2.2, (0, .15, .27)), (3.0, (0,)), (4.15, (0, .18)), (4.95, (0, .14)), (5.6, (0, .2, .31))) for d in D):  # 灌木后面三两枝高的，花头刚好探过窗台
+        h = rnd(.88, 1.22); o = beam((0, 0, 0), (rnd(-.05, .05), rnd(-.04, .04), h), .014, .014, 'leafd'); q = o.p.reshape(-1, 3); q = q[q[:, 2] > h - .01].mean(0); s = rnd(.13, .18); R.add(skylit(cat([o, quad(s, s, 'cut:' + ('bloom2', 'bloom1', 'bloom3')[i % 3]).at(0, 0, -s / 2).at(q[0], q[1] - .012, q[2], rnd(-25, 25), -28)] + [leaf(rnd(.3, .42), .05, .3, 'leafl', 2, 70).at(0, 0, h * .3, a) for a in (rnd(20, 70), rnd(190, 250))]), .8).sway(0, 1.25, .4).at(x, 9.4 + rnd(-.06, .1), g + .02))
+    # 樱花树：一根长枝伸过中间那扇窗，一根垂在右边窗前
+    tx, ty = 5.45, 10.9; f = (tx - .06, ty - .06, 1.62)
+    limbs = [([(tx, ty, g - .05), (tx - .05, ty + .02, .45), (tx + .07, ty - .02, 1.05), f], .2, .125), ([f, (4.95, 10.55, 2.02), (4.1, 10.2, 2.4), (3.3, 9.85, 2.46), (2.55, 9.55, 2.64), (1.9, 9.38, 2.62), (1.4, 9.28, 2.47)], .095, .014), ([f, (6.05, 10.6, 2.2), (6.9, 10.4, 2.75)], .09, .035), ([f, (4.7, 11.5, 2.4), (3.9, 11.9, 3.0)], .085, .03), ([f, (6.3, 11.6, 2.6), (6.9, 12.0, 3.1)], .085, .03), ([f, (5.6, 10.95, 2.6), (5.4, 10.9, 3.5)], .1, .05), ([f, (5.35, 10.1, 2.15), (5.0, 9.35, 2.42)], .07, .018)]
+    clumps = [(4.0, 10.5, 3.1, 1.35, 1.15, .85), (4.95, 9.95, 3.05, 1.3, 1.05, .8), (6.15, 10.05, 3.08, 1.4, 1.15, .9), (7.15, 10.8, 3.2, 1.35, 1.35, .95), (3.85, 11.75, 3.3, 1.35, 1.25, .9), (6.75, 12.05, 3.3, 1.5, 1.25, .95), (5.35, 12.2, 3.2, 1.5, 1.15, .9), (2.85, 10.05, 3.05, 1.1, .9, .62),
+              (4.6, 10.95, 3.7, 1.65, 1.4, 1.05), (5.95, 10.75, 3.85, 1.7, 1.5, 1.1), (5.3, 11.7, 3.9, 1.6, 1.3, 1.05), (6.75, 11.25, 3.9, 1.4, 1.3, .95), (5.2, 11., 4.5, 1.6, 1.4, .95), (6.15, 11.2, 4.55, 1.3, 1.2, .85)]
+    R.add(cherry(limbs, clumps, [(1, 1., 205, .78, 8), (1, 1., -80, .82, -14), (1, .92, -124, .84, 10), (1, .83, -62, .8, -8), (1, .75, -106, .78, 14), (1, .67, -42, .78, 4), (1, .58, -112, .72, -10), (1, .46, -66, .72, 8), (1, .87, 122, .6, -6), (1, .71, 64, .58, 8), (1, .79, 150, .56, 6), (6, 1., -128, .84, -6), (6, 1., -66, .9, 10), (6, .8, -30, .7, -12), (6, .7, -150, .72, 12), (2, .8, -80, .8, 6), (2, 1., -40, .8, -10), (2, .6, -120, .66, 10), (4, .7, -70, .7, 20), (3, .8, -110, .7, -20)]))
+    R.add(prism(circ(.72, 14) + [tx, ty], .05, 'umber', .015).at(z=g - .01)); R.add(petals([(tx + rnd(-2.6, 2.2), ty + rnd(-1.1, 1.6)) for _ in range(50)]).at(z=g + .002))
+    # 小路和对着窗口的长椅；书包里插着两根鼓棒，人不在
+    lay(np.linspace(-17, 21, 9), (13.5, 13.75, 15.05, 15.3), g + .04, 'sand', .85); bx, by, bz = 1.9, 12.75, g + .04; lay((bx - 1.15, bx - .4, bx + .4, bx + 1.15), (12.2, 12.6, 13.1, 13.5), bz, 'sand', .85)
+    R.add(cat([box(38, .08, .09, 'beige', .012).at(2, 15.34, g)] + [box(.08, 1.3, .09, 'beige', .012).at(bx + s * 1.19, 12.85, g) for s in (-1, 1)] + [box(2.46, .08, .09, 'beige', .012).at(bx, 12.16, g)] + [box(17.84, .08, .09, 'beige', .012).at(bx + s * (1.23 + 8.92), 13.46, g) for s in (-1, 1)]))
+    sl = lambda y, z, rx=0, h=.034, d=.115: box(1.6, d, h, 'tr:honey', .008, True).at(0, y, z, 0, rx)
+    R.add(cat([sl(-.15, .42), sl(-.02, .42), sl(.11, .42), sl(.215, .6, 80), sl(.24, .745, 80)] + [cat([beam((x, -.16, 0), (x, -.16, .42), .045, .045, 'slate', (0, 1, 0)), beam((x, .16, 0), (x, .235, .86), .045, .045, 'slate', (0, 1, 0), caps=True), beam((x, -.16, .4), (x, .19, .4), .04, .04, 'slate')]) for x in (-.62, .62)]).at(bx, by, bz))
+    R.add(satchel().at(bx - .38, by - .02, bz + .454, 8)); R.add(petals([(bx + rnd(-1, 1), 12.3 + rnd(0, 3)) for _ in range(16)]).at(z=bz + .002))
+    K.RNG = keep
+
 def build():
     R = Room('club_music', '轻音部', -2.4, 6.6, .12, 8.12, 3.2, 303); x0, x1, y0, y1 = R.x0, R.x1, R.y0, R.y1; W0, HR, C = .95, 2.7, 'Ceiling'
     WN = [(-1.7, .5, W0, 2.6), (1.0, 3.2, W0, 2.6), (3.7, 5.9, W0, 2.6)]; DR = [(-.65, .65, 0, 2.15)]
@@ -107,8 +154,7 @@ def build():
         cx = (a + b) / 2; R.hang(win(b - a, d - c, 2, (.66,), 'tr:honey', .055, .13, .07, sillm='tr:honey'), 'N', cx, c); R.hang(rail(b - a + .42, 'brass', .013), 'N', cx, 2.655, .1)
         for s, w in ((-1, (.72, .62, .8)[i]), (1, (.66, .78, .6)[i])): R.hang(curtain(w, 1.66, 5, .04, 'cloth:peach', tie=.36 if (i, s) != (1, 1) else None, side=s, rows=6).two(), 'N', cx + s * ((b - a) / 2 + .06 - w / 2), .985, .1)
         R.lamp(cx, 7.4, 2.0, '#FFF1D8', 3)
-    vista(R, 'N', -12, 16, 9., -3.9, 14.)
-    for x, y, z, s, q in ((-1.9, 9.0, .75, 1.3, 0), (.9, 9.5, 1.5, 1.5, 0), (3.3, 9.1, .6, 1.2, 0), (5.6, 9.3, 1.2, 1.5, 0), (6.4, 9.0, .5, 1.1, 0)): R.add(skylit(quad(s, s, 'cut:sprig').at(x, y, z, q)))
+    outside(R)
     # ---- 天花板 ----
     ceiling(R, 3.2, 'wall:cream', 6, 6); R.add(cat([box(9.0, .16, .17, 'ceilw:honey', .012, True, fm={'t': None, 'l': None, 'r': None}).at(2.1, y, 3.03) for y in (.2, 2.1, 4.1, 6.1, 8.04)] + [box(.13, 7.9, .1, 'ceilw:oak', .01, True, fm={'t': None, 'f': None, 'k': None}).at(x, 4.12, 3.1) for x in (-.9, 2.1, 5.1)]), to=C)
     for x, y in ((-.9, 5.6), (.9, 2.9), (3.4, 2.9), (3.1, 5.3)): R.add(globe(.65).at(x, y, 2.42), to=C); R.lamp(x, y, 2.4, '#FFDDA6', 4.2)

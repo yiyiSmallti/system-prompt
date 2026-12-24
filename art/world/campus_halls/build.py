@@ -11,7 +11,7 @@ import kit as K, tex
 ROOMS = ['canteen', 'gym', 'club_music', 'club_ai']; HERE, OUT, TMP = K.HERE, K.OUT, K.TMP; PV = HERE / 'preview'
 ENV = dict(os.environ, PYTHONHASHSEED='0', PYTHONDONTWRITEBYTECODE='1', CAMPUS_TMP=str(TMP), CAMPUS_OUT=str(OUT))
 # 最终预览：白天 8 张、夜景 2 张、白模 1 张、俯视 1 张（四间拼在一起）
-DAY = {'canteen': 'door,seat', 'gym': 'door,onstage', 'club_music': 'door,tea', 'club_ai': 'door,beanbag'}; NIGHT = {'canteen': 'door', 'club_ai': 'door'}; WHITE = {'gym': 'door'}
+DAY = {'canteen': 'door,seat', 'gym': 'door,onstage', 'club_music': 'door,drums', 'club_ai': 'door,beanbag'}; NIGHT = {'canteen': 'door', 'club_ai': 'door'}; WHITE = {'gym': 'door'}
 
 def run(*a):
     r = subprocess.run([sys.executable, *map(str, a)], cwd=HERE, env=ENV, capture_output=True, text=True)

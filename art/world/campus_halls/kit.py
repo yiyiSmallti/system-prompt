@@ -330,7 +330,7 @@ def ring3(poly, z): poly = np.asarray(poly, float); return np.c_[poly, np.full(l
 def upos(x, y, z=0.): return [round(float(x), 3), round(float(z), 3), round(float(y), 3)]
 class Room:
     def __init__(s, rid, name, x0, x1, y0, y1, h, seed):
-        setup(rid, seed); s.id, s.name, s.x0, s.x1, s.y0, s.y1, s.h = rid, name, x0, x1, y0, y1, h; s.parts = {'V_0_0': [], 'Ceiling': []}; s.anim = {}; s.cols = {'C_static': []}; s.feet = []; s.J = dict(key=rid, version=1, **{k: [] for k in ('spawns', 'doors', 'spots', 'stands')}, walk=dict(nodes=[], edges=[]), **{k: [] for k in ('props', 'lamps', 'sounds', 'movers', 'areas')}); s.notes = {}
+        setup(rid, seed); s.id, s.name, s.x0, s.x1, s.y0, s.y1, s.h = rid, name, x0, x1, y0, y1, h; s.parts = {'V_0_0': [], 'Ceiling': []}; s.anim = {}; s.cols = {'C_static': []}; s.feet = []; s.soft = []; s.J = dict(key=rid, version=1, **{k: [] for k in ('spawns', 'doors', 'spots', 'stands')}, walk=dict(nodes=[], edges=[]), **{k: [] for k in ('props', 'lamps', 'sounds', 'movers', 'areas')}); s.notes = {}
     def add(s, soup, *a, to='V_0_0', **k): s.parts.setdefault(to, []).append(soup.at(*a, **k) if (a or k) else soup)
     def wall_at(s, side, a, z=0., off=0.):
         return {'N': dict(x=a, y=s.y1 - off, z=z, rz=0), 'S': dict(x=a, y=s.y0 + off, z=z, rz=180), 'E': dict(x=s.x1 - off, y=a, z=z, rz=-90), 'W': dict(x=s.x0 + off, y=a, z=z, rz=90)}[side]
@@ -465,6 +465,7 @@ class Room:
                             if not buried(o4, ds): val[a] = min(val[a], sum(1 - h / D for h in (casts[0](o4, d, D)[3] for d in ds) if h is not None)); break
                 R[use] = np.clip(1 - k * val / rays, low, 1)[inv].reshape(-1, 3)
             for mm, k_ in SOFT.items(): q = o.m == mm; R[q] = 1 - (1 - R[q]) * k_
+            for lo_, hi_, k_ in s.soft: c_ = o.p.mean(1); q = ((c_ > lo_) & (c_ < hi_)).all(1); R[q] = 1 - (1 - R[q]) * k_  # 露天的花木遮蔽减弱，免得发灰
             s.ao[n] = flip_quads(objs[n], R)
         s.nao = tot
     def tris(s): return {n: sum(map(len, L)) for n, L in s.parts.items()}
