@@ -464,18 +464,20 @@ def decal():
     a[m, :3] = (200, 190, 170); return Image.fromarray(a), R, q
 
 def sludge():
-    """数据泥：8 米一格可平铺，波纹是 0.25 米的像素块，里面漂着没删干净的 0 和 1。沿 u 滚动就能流。"""
-    n = 32; c = C(512, 512, '#7ECFB6', 2); rng = random.Random(77); T = 2*math.pi/n; tone = ['#4C9C8A', '#64B59F', None, '#ABE6D0', '#FFFFFF']
-    f = lambda i, j: math.sin(T*3*j+1.5*math.sin(T*i)+.8*math.sin(T*(2*i+j)))+.45*math.sin(T*(2*j-3*i)+1.2*math.sin(T*2*i+1))
+    """数据泥：8 米一格可平铺。沿 u 拉长的流线分四层色，边缘是 0.125 米的像素台阶，里面漂着没删干净的 0 和 1。沿 u 滚动就能流。"""
+    n = 64; c = C(512, 512, '#7CCDB4', 2); rng = random.Random(77); T = 2*math.pi/n
+    f = lambda i, j: math.sin(T*5*j+1.25*math.sin(T*i+.6)+.5*math.sin(T*(2*i+j)))*.8+.42*math.sin(T*(2*j-i)+1.0*math.sin(T*2*i))+.22*math.sin(T*(9*j+i))
     for j in range(n):
-        i = 0
+        k = lambda i_: (lambda v: 0 if v < -.98 else 1 if v < -.52 else 3 if v > .86 else 2)(f(i_ % n, j)); i = 0
         while i < n:
-            k = lambda i_: 0 if f(i_, j) < -1.12 else 1 if f(i_, j) < -.72 else 4 if f(i_, j) > 1.2 else 3 if f(i_, j) > .78 else 2
             a = i; t = k(i)
             while i < n and k(i) == t: i += 1
-            if tone[t]: c.rr(a*16, j*16, i*16, j*16+16, 0, tone[t])
-    for _ in range(26): x, y = rng.randrange(n)*16, rng.randrange(n)*16; c.rr(x, y, x+16, y+16, 0, rng.choice(tone[:2]+tone[3:]))
-    for _ in range(9): c.text(rng.uniform(40, 470), rng.uniform(40, 470), rng.choice('01'), 40, '#3F8F7C', mono=True)
+            if t != 2: c.rr(a*8, j*8, i*8, j*8+8, 0, ['#3E8F80', '#5FB09B', None, '#A3E2CC'][t])
+    for _ in range(15):                                      # 高光：细长的亮条，两头断成像素
+        x, y, w = rng.randrange(n), rng.randrange(n), rng.randint(5, 13)
+        for a, b in ((x, x+w), (x-2, x-1), (x+w+1, x+w+2)):
+            for d in (0, n): c.rr((a-d)*8, y*8, (b-d)*8, y*8+8, 0, '#EFFFF6')
+    for _ in range(10): c.text(rng.uniform(40, 470), rng.uniform(40, 470), rng.choice('01'), 34, '#327C6E', mono=True)
     return c.out().convert('RGB').quantize(32)
 
 def build(out):

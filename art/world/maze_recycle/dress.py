@@ -130,6 +130,18 @@ def hung_sign(r, name, w):
 def drip(r, x, z, len_=.5):
     w = r.uniform(.06, .11); return join([quad([(x-w*.35, -.44, z-len_), (x+w*.35, -.44, z-len_), (x+w, -.42, z), (x-w, -.42, z)], P('grn2')), disc(r.uniform(.22, .38), 0, 8, P('grn2')).at(x, -.42, .015, r.uniform(0, 90), s=(1.3, .8, 1))])
 
+def z2_mini(r, av, H):
+    """窄开间的小件：立管、配电盒、爬梯、告示。原点在开间中线、墙脚。"""
+    k = r.choice(['riser', 'box', 'riser', 'note', 'ladder' if av > 1.0 else 'box', 'riser']); q = []
+    if k == 'riser':
+        n = 2 if av < 1.25 else 3; c = r.randrange(3)
+        q += [pipe([(((i-(n-1)/2)*.36), .15, .40), ((i-(n-1)/2)*.36, .15, H-.15)], (.12, .085, .14)[i], ('pipeR', 'pipeC', 'pipeT')[(i+c) % 3], 7, 0, False) for i in range(n)]+[box(n*.36+.16, .16, .11, P('teal5'), P('teal6'), b=.02, skip='k').at(0, -.03, z) for z in np.arange(1.1, H-.6, 1.7)]
+        if r.random() < .6: q.append(wheel(.24).at((c-1)*.18, -.12, 1.55))
+    elif k == 'box': q += [box(.72, .24, .95, P('cream2'), P('cream4'), b=.05, skip='k').at(0, .10, 1.15), quad([(-.26, .095, 1.62), (.26, .095, 1.62), (.26, .095, 1.98), (-.26, .095, 1.98)], D('tally')), box(.12, .03, .12, G(r.choice(['glowG', 'glowR', 'glowO'])), b=0, skip='k').at(-.18, .08, 1.32), box(.12, .03, .12, G('glowG'), b=0, skip='k').at(.06, .08, 1.32), pipe([(-.18, .22, 2.08), (-.18, .22, H-.15)], .06, 'pipeC', 6, 0, False), pipe([(.16, .22, .42), (.16, .22, 1.16)], .06, 'pipeR', 6, 0, False)]
+    elif k == 'ladder': q += [ladder(H-.1, min(.6, av-.3)).at(0, .14)]
+    else: q += [sign(r.choice(['dlg_link', 'dlg_404', 'dlg_disk', 'dlg_undo']), min(av, 1.7), r.random(), light=False).at(0, .22, 1.35, 0, 0, r.uniform(-6, 6)), lamp_cage('glowG').at(0, .18, 2.75)]
+    return join(q)
+
 Z2 = ['culvert', 'hung', 'valve', 'fan', 'dlg', 'gauge', 'hung', 'vent', 'valve', 'culvert', 'dlg', 'ladder', 'fan', 'hung', 'vent']
 def z2_wall(r, L, H, feats=True, big=None):
     """混凝土墙：脚线、壁柱、压顶、管排。墙面本身是墙芯。"""
@@ -147,7 +159,9 @@ def z2_wall(r, L, H, feats=True, big=None):
     if feats and L > 3.4 and H > 3.6:
         for i in range(n):
             x = (i+.5)*bay; k = Z2[(deck_+i) % len(Z2)]; av = bay-.9
-            if av < 1.9: continue
+            if av < 1.9:
+                if av > .7: q.append(z2_mini(r, av, H))
+                continue
             if k == 'culvert': q.append(culvert(r, .82, r.random() < .8, 1.35).at(x, .02, 0))
             elif k == 'hung': q.append(hung_sign(r, r.choice(['url0', 'url1', 'url2', 'dlg_link', 'dlg_404', 'dlg_link']), min(av-.7, 2.5)).at(x, .10, 3.0)); q.append(quad([(x-.62, .30, .62), (x+.62, .30, .62), (x+.62, .30, 1.12), (x-.62, .30, 1.12)], D('stamp')))
             elif k == 'dlg': q.append(sign(r.choice(['dlg_link', 'dlg_404', 'dlg_disk', 'dlg_hang']), min(av, 2.3), r.random(), light=False).at(x, .20, 1.25, 0, 0, r.uniform(-5, 5)))
@@ -158,6 +172,7 @@ def z2_wall(r, L, H, feats=True, big=None):
             elif k == 'ladder': q.append(ladder(H-.1).at(x, .12)); q.append(lamp_cage('glowG').at(x+.9, .16, 2.35))
             else: q.append(box(1.7, .12, 1.2, P('teal2'), P('teal5'), b=.04, skip='k').at(x, .22, 1.2)); q += [box(1.5, .05, .07, P('teal0'), b=0, skip='kud').at(x, .19, 1.34+.16*j) for j in range(6)]; q.append(lamp_cage('glowG').at(x, .14, 2.3))
             if r.random() < .34 and k != 'culvert': q.append(heap(r, r.randint(2, 4), 1.1, .16, .3, (.42, .72), ['link', 'photo', 'doc', 'mail', 'cry', 'brk', 'ques', 'cloud', 'heart', 'chat']).at(x+r.choice([-1, 1])*bay*.27, .04, .02))
+    elif feats and L > 1.0 and H > 3.0: q.append(z2_mini(r, L-.7 if L > 1.6 else L-.2, H).at(L/2 if L <= 1.6 or n > 1 else L*.5, .02 if L > 1.6 else -.34)) if L > 1.7 else None
     return join(q)
 
 # ───────────────────────── 三区 ─────────────────────────
@@ -206,10 +221,30 @@ def phone_wall(r, L, H, w=1.24):
     n = int(L/(w*1.13)); st = L/n; h = 2*w*1.44+.14; rows = max(1, int((H-.3)/h)); q = [quad([(0, .8, 0), (L, .8, 0), (L, .8, H), (0, .8, H)], P('teal1')), box(L, .9, .25, P('pink'), P('pinkL'), b=.05, skip='dk').at(L/2, .06)]
     for j in range(rows):
         for i in range(n):
-            if r.random() < .05: continue
+            if r.random() < .05:                             # 空格子：机主连手机一起删了
+                x, z_ = (i+.5)*st, .25+j*(h+.12); a, b = x-w*.42, x+w*.42; q += [quad([(a, .78, z_+u), (b, .78, z_+u), (b, .78, z_+u+.07), (a, .78, z_+u+.07)], P('pinkL')) for u in (.12, h-.2)]+[quad([(e, .78, z_+.12), (e+.07, .78, z_+.12), (e+.07, .78, z_+h-.13), (e, .78, z_+h-.13)], P('pinkL')) for e in (a, b-.07)]
+                q.append(quad([(-w*.4, 0, -w*.145), (w*.4, 0, -w*.145), (w*.4, 0, w*.145), (-w*.4, 0, w*.145)], D('stamp')).at(0, 0, 0, 0, 0, 14).at(x, .77, z_+h*.52)); continue
             q.append(flip_phone(r.randrange(6), (i*7+j*5) % 16, w, r.random(), r.uniform(2, 9)).at((i+.5)*st, .32+r.uniform(-.05, .05), .25+j*(h+.12), r.uniform(-4, 4), 0, r.uniform(-2.5, 2.5)))
         q.append(box(L, .5, .1, P('teal3'), P('teal5'), b=.02, skip='k').at(L/2, .3, .2+(j+1)*(h+.12)-.1))
     q.append(box(L, .95, .3, P('pink'), P('pinkL'), b=.06, skip='k').at(L/2, .02, H-.3)); return join(q)
+
+def upper(r, L, z0, H):
+    """压缩仓外墙高出机柜的半截：立肋、横管、压顶，中间换着放进度条、百叶、舷窗、爬梯。y=0 是墙面。"""
+    q = [box(L+.3, .72, .42, P('rust2'), P('rust3'), b=.07, skip='k').at(L/2, -.46, H-.42), box(L, .34, .34, T('hazard', r.random()), P('amber'), b=0, base=False, skip='kud').at(L/2, -.34, H-.76), box(L, .40, .24, P('teal2'), P('teal5'), b=.05, skip='kd').at(L/2, -.38, z0+.1)]
+    n = max(1, int(round(L/4.7))); bay = L/n; lay = r.randrange(6); xs = [min(L-.24, max(.24, i*bay)) for i in range(n+1)] if L > 1.4 else [L/2]
+    q += [box(.46, .5, H-z0-.5, P('teal3'), P('teal6'), b=.06, skip='dku').at(x, -.30, z0+.2) for x in xs]
+    if L > 3:
+        q += [pipe([(0, -.66, z0+1.15), (L, -.66, z0+1.15)], .28, 'pipeR', 10, 6.5, False), pipe([(0, -.44, z0+.62), (L, -.44, z0+.62)], .11, 'pipeC', 6, 0, False)]+[box(.2, .8, .16, P('teal1'), P('teal4'), b=.03, skip='k').at(x, -.96, z0+.72) for x in xs]
+    for i in range(n):
+        x = (i+.5)*bay; av = bay-.9; k = ('prog', 'port', 'vent', 'port', 'warn', 'ladder')[(i+lay) % 6]; zc = z0+1.7
+        if av < 1.6: continue
+        if k == 'prog': q.append(sign(f'prog{r.randrange(3)}', min(av, 3.5), r.random()).at(x, -.14, zc+.9))
+        elif k == 'warn': q.append(sign('s_press', min(av, 3.0), r.random()).at(x, -.14, zc+.7))
+        elif k == 'port':
+            for e in ((-.95, .95) if av > 3 else (0,)): q += [tube([(0, .02, 0), (0, -.18, 0)], .72, 12, P('rust1'), smooth=False).at(x+e, 0, zc+1.3), disc(.72, 0, 12, P('rust3'), r0=.5).at(rx=90).at(x+e, -.18, zc+1.3), disc(.51, 0, 12, G('glowO')).at(rx=90).at(x+e, -.12, zc+1.3), box(1.02, .05, .07, P('rust1'), b=0, skip='klr').at(x+e, -.17, zc+1.27)]
+        elif k == 'vent': q.append(box(av*.82, .2, 2.0, P('teal2'), P('teal6'), b=.05, skip='k').at(x, -.18, zc+.3)); q += [box(av*.82-.24, .08, .10, P('teal0'), P('teal4'), b=0, skip='klr').at(x, -.24, zc+.5+.24*j) for j in range(7)]
+        else: q += [ladder(H-z0-1.2, .7).at(x, -.22, z0+.9), lamp_cage('glowG').at(x+1.0, -.10, zc+1.0)]
+    return join(q)
 
 # ───────────────────────── 逐段铺 ─────────────────────────
 def low_wall(r, L, H, zone):
@@ -293,7 +328,7 @@ def dress_all(sc, R):
     """返回各段墙的统计，零件直接加进场景。"""
     for idx, run in enumerate(runs(R)):
         if run['zone'] == 4 or run['ramp']: continue
-        r = rg('run', idx); L = run['L']; H = run['top']-run['y0']; z = run['zone']; d3 = (*run['d'], 0); i3 = (-run['n'][0], -run['n'][1], 0); m = run['p0']+run['d']*L/2
+        r = rg('run', *(round(float(v)) for v in (*run['p0'], *(run['n']*2)))); L = run['L']; H = run['top']-run['y0']; z = run['zone']; d3 = (*run['d'], 0); i3 = (-run['n'][0], -run['n'][1], 0); m = run['p0']+run['d']*L/2
         F = lambda s: frame((*(run['p0']+run['d']*s), run['y0']), d3, i3)
         a = .46 if run['cl'] > 60 else -.36 if run['cl'] < -20 else 0; b = L-.46 if run['cr'] > 60 else L+.36 if run['cr'] < -20 else L
         if z == 2: a, b = (0 if run['cl'] > 60 else -.12 if run['cl'] < -20 else 0), (L if run['cr'] > 60 else L+.12 if run['cr'] < -20 else L)
@@ -317,3 +352,8 @@ def dress_all(sc, R):
             else:
                 h = min(H, 5.2); p = z3(r, w, h, AISLE[aisle(*m)], *m)
             sc.add(p.xf(F(s0)))
+    for idx, run in enumerate(runs(Region(patches('core')))):      # 压缩仓外墙：机柜以上还有五米多
+        if run['zone'] != 3 or run['ramp'] or run['top']-run['y0'] < 8: continue
+        r = rg('upper', *(round(float(v)) for v in run['p0'])); d3 = (*run['d'], 0); i3 = (-run['n'][0], -run['n'][1], 0)
+        for s0, s1 in free_spans(run, 0, run['L']):
+            if s1-s0 > .8: sc.add(upper(r, s1-s0, run['y0']+5.2, run['top']).xf(frame((*(run['p0']+run['d']*s0), 0), d3, i3)))

@@ -1,10 +1,13 @@
 """回收站迷宫（maze_recycle）一条命令重建：python build.py
 步骤：画贴图 → 搭几何 → 烘 AO 到顶点色 → 导 FBX → 写 layout/materials → 存 .blend → 验收 → 预览图。
   --draft 目录   只搭几何和 AO，存成 目录/draft.blend，改图时用
+  --out 目录     只把游戏产物写到别处（验收时核对重跑是否一致）
   --no-preview   不渲预览
 随机数全部来自固定种子，重跑结果一致。"""
+import os, sys
+if os.environ.get('PYTHONHASHSEED') != '0': os.environ['PYTHONHASHSEED'] = '0'; os.execv(sys.executable, [sys.executable, *sys.argv])     # FBX 里的对象编号来自 hash，固定住
 import bpy                                                       # 必须先于 mathutils
-import sys, json, math, time, pathlib
+import json, math, time, pathlib
 import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent; sys.path.insert(0, str(HERE))
 KEY = 'maze_recycle'; ROOT = HERE.parents[2]; OUT = ROOT/'game/Assets/SystemPrompt/Resources/World'/KEY
@@ -59,7 +62,7 @@ def bake_ao(p, samples=48, dist=3.2):
     bpy.ops.object.select_all(action='DESELECT'); B.select_set(True); bpy.context.view_layer.objects.active = B; bpy.ops.object.bake(type='AO', target='VERTEX_COLORS'); a = np.empty(n*12, np.float32); B.data.color_attributes['Col'].data.foreach_get('color', a); ao = np.clip(a.reshape(-1, 4)[:, 0], 0, 1).astype(float)
     for o in (A, B): me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
     s.world = old; bpy.data.worlds.remove(w); bpy.data.materials.remove(pm); m = np.repeat(p.m, 3)
-    edge = np.linalg.norm(P-np.roll(P, 1, 1), axis=2).max(1); seen = (ao.reshape(-1, 3).max(1) > 0) | (edge > 2.6) | np.isin(p.m, [G.MI[k] for k in THIN])
+    edge = np.linalg.norm(P-np.roll(P, 1, 1), axis=2).max(1); seen = (ao.reshape(-1, 3).max(1) > 1.5/samples) | (edge > 2.6) | np.isin(p.m, [G.MI[k] for k in THIN])
     # 同一顶点（平滑面按顶点号，平面按位置+法线+材质）取平均，相邻三角之间不出接缝
     I = np.concatenate([np.round(P.reshape(-1, 3)*500), np.round(np.repeat(nn, 3, 0)*40), m[:, None]], 1).astype(np.int64); h = (I*np.array([73856093, 19349663, 83492791, 2654435761, 1640531527, 97531, 1000003])).sum(1); sm = np.repeat(p.s, 3); h[sm] = -1-p.f.ravel()[sm]
     ok = np.repeat(seen, 3); _, inv = np.unique(h, return_inverse=True); ao = (np.bincount(inv, ao*ok)/np.maximum(1, np.bincount(inv, ok.astype(float))))[inv]
@@ -84,6 +87,14 @@ def colliders(sc):
     for n, c in sc.col.items(): a, b = LY.mover_collider(c); out['C_'+n] = plain('C_'+n, a, b, tuple(sc.mv[n]['o']))
     return out
 
+def steady():
+    """FBX 头里写着导出时刻，钉死它，重跑就逐字节一致。"""
+    import datetime as D, types, io_scene_fbx.export_fbx_bin as X
+    class Fixed(D.datetime):
+        @classmethod
+        def now(cls, tz=None): return cls(2026, 4, 1, 3, 0)
+    X.datetime = types.SimpleNamespace(datetime=Fixed, timedelta=D.timedelta, timezone=D.timezone)
+
 def export(path, root, objs):
     """根是原点处的 Empty；网格直接挂在下面，180° 预转写进顶点，物体自身没有旋转缩放。"""
     r = bpy.data.objects.new(root, None); bpy.context.scene.collection.objects.link(r); old = {}
@@ -96,16 +107,17 @@ def export(path, root, objs):
     bpy.data.objects.remove(r); bpy.context.view_layer.update()
 
 def main():
-    draft = pathlib.Path(sys.argv[sys.argv.index('--draft')+1]) if '--draft' in sys.argv else None; out = draft/'out' if draft else OUT; out.mkdir(parents=True, exist_ok=True)
+    draft = pathlib.Path(sys.argv[sys.argv.index('--draft')+1]) if '--draft' in sys.argv else None; alt = pathlib.Path(sys.argv[sys.argv.index('--out')+1]) if '--out' in sys.argv else None; out = draft/'out' if draft else alt or OUT; steady(); out.mkdir(parents=True, exist_ok=True)
     R, _ = tex.build(out/'tex') if not (draft and (draft/'atlas.json').exists() and '--tex' not in sys.argv) else (json.loads((draft/'atlas.json').read_text()), 0)
     if draft: (draft/'atlas.json').write_text(json.dumps(R))
     kit.init(R); say('贴图'); V.reset(); mats = V.materials(out/'tex'); sc = scene(); st, mv = objects(sc, mats); say('网格和 AO')
     tris = {o.name: len(o.data.polygons) for o in [*st.values(), *mv.values()]}; say('三角面', sum(tris.values()), {k: v for k, v in tris.items() if k[0] == 'V'}, 'A_', sum(v for k, v in tris.items() if k[0] == 'A'))
     col = colliders(sc); say('碰撞体', {k: len(o.data.polygons) for k, o in col.items() if k == 'C_static'}, sum(len(o.data.polygons) for o in col.values()))
-    L, names = LY.layout(sc); (out/'layout.json').write_text(json.dumps(L, ensure_ascii=False, indent=None, separators=(',', ':')).replace('],"', '],\n"').replace('},{', '},\n{'), encoding='utf-8'); (out/'materials.json').write_text(json.dumps(V.MATERIALS, ensure_ascii=False, indent=1), encoding='utf-8')
-    rig = {n: dict(kind=m['kind'], axis=m['axis'].tolist(), amount=m['amount'], o=m['o'].tolist(), on=m['on'], ao=m['ao']) for n, m in sc.mv.items()}; bpy.context.scene['rig'] = json.dumps(rig)
+    L, names = LY.layout(sc); (out/'layout.json').write_text(json.dumps(L, ensure_ascii=False, indent=None, separators=(',', ':')).replace('],"', '],\n"').replace('},{', '},\n{'), encoding='utf-8'); used = {s.material.name for o in [*st.values(), *mv.values()] for s in o.material_slots}; (out/'materials.json').write_text(json.dumps({k: v for k, v in V.MATERIALS.items() if k in used}, ensure_ascii=False, indent=1), encoding='utf-8')
+    rig = {n: dict(kind=m['kind'], axis=m['axis'].tolist(), amount=m['amount'], o=m['o'].tolist(), on=m['on'], ao=m['ao']) for n, m in sc.mv.items()}; bpy.context.scene['rig'] = json.dumps(rig); bpy.context.scene['atlas'] = json.dumps(R)
     if not draft:
         export(out/f'{KEY}.fbx', KEY, [*st.values(), *mv.values()]); export(out/f'{KEY}_col.fbx', KEY+'_col', list(col.values())); say('FBX')
+        if alt: return
     c = bpy.data.collections.new('Colliders'); bpy.context.scene.collection.children.link(c)
     for o in col.values(): bpy.context.scene.collection.objects.unlink(o); c.objects.link(o)
     c.hide_render = c.hide_viewport = True; blend = (draft/'draft.blend') if draft else HERE/f'{KEY}.blend'

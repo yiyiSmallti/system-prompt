@@ -90,7 +90,7 @@ chain('o1 o7 o8 o9 o10 o11 o12'); edge('o12', 'o13', kind='stair', s=(3.6, 11.2)
 edge('o22', 'i2'); chain('i2 i1 i0', kind='room'); edge('i1', 'i3', kind='room')
 edge('k3', 'i0', w=5.0, kind='gap', gate='A_BridgeAxis')
 edge('o22', 'j1'); edge('j1', 'j2', kind='stair', s=(2.4, 10.0), gate='A_StairEast'); chain('j2 j3 j4 j5 j6 j7 j8 j9 j10 j11 j12 j13')
-edge('j13', 'l1', w=5.0, kind='bridge'); chain('l1 l1b l2 l3 l4 l5 l6 l7 l9 l10 l11 l12 l13')
+edge('j13', 'l1', w=5.0, kind='bridge'); chain('l1 l1b l2 l3 l4 l5 l6 l7 l9 l10 l11 l12 l13'); edge('l7', 'l11', kind='room')
 edge('l13', 'y1', w=5.0, kind='gap', gate='A_Bridge2'); chain('y1 y2 y3 y4 y5 y6'); edge('y4', 'y7', w=5.0); chain('y7 y8', w=5.0); edge('y7', 'y9', w=5.0)
 # 三区东
 edge('y6', 'z1'); edge('z1', 'z2', kind='stair', s=(3.4, 11.0)); chain('z2 z2b z2c z3 z4 z4b z4c z5 z6 z6b z6c z7 z8'); chain('z8 z9'); edge('z9', 'z10', kind='room')
@@ -117,6 +117,7 @@ ROOMS = [
  dict(id='tower', zone=1, y=4, poly=[(-53, 32.3), (-44.7, 32.3), (-44.7, 39.0), (-53, 39.0)]),
  dict(id='pocket', zone=1, y=0, poly=octo(-50.4, 12, 3.4, 2.6, 1.0)),
  dict(id='southhead', zone=2, y=0, poly=[(-8, 42.4), (8, 42.4), (10, 44.4), (10, 54.8), (-10, 54.8), (-10, 44.4)]),
+ dict(id='eastbank', zone=2, y=4, poly=[(54.6, 42.2), (66.2, 42.2), (67.8, 43.8), (67.8, 53.2), (66.2, 54.8), (54.6, 54.8)]),
  dict(id='northhead', zone=2, y=0, poly=[(-9, 65.2), (9, 65.2), (9, 78.4), (6.8, 80.6), (-6.8, 80.6), (-9, 78.4)]),
  dict(id='crt', zone=3, y=0, poly=octo(28.75, 109.5, 7.0, 12.2, 2.4)),
  dict(id='l3', zone=3, y=0, poly=octo(29.0, 131.0, 7.4, 4.8, 1.6)),
@@ -149,7 +150,7 @@ CHESTS = [
  ('ch_sewer_end', 'o6', (-55.6, 84.2), 270, 2), ('ch_pump', 'y8', (65.0, 85.2), 180, 1), ('ch_canal_view', 'y9', (65.2, 67.4), 0, 2),
  ('ch_overlook', 'l2', (14.6, 53.0), 135, 1), ('ch_mainframe', 'z10', (25.4, 134.2), 180, 2), ('ch_phone_nook', 'e5', (-57.6, 109.2), 270, 3), ('ch_tree', 'aN', (-41.5, 126.0), 180, 3),
 ]
-BEACONS = [('bc_plaza', 'pse', (10.4, 23.0)), ('bc_northhead', 'i2', (-6.9, 76.4)), ('bc_eastbank', 'l9', (62.4, 47.0)), ('bc_crt', 'tN', (33.6, 119.0)), ('bc_ante', 'g3', (-8.2, 94.6))]
+BEACONS = [('bc_plaza', 'pse', (11.2, 25.4)), ('bc_northhead', 'i2', (-6.9, 76.4)), ('bc_eastbank', 'l9', (61.6, 48.6)), ('bc_crt', 'tN', (33.6, 119.0)), ('bc_ante', 'g3', (-8.2, 94.6))]
 ENEMIES = [
  ('en_z1_belt', 1, 'a2 a3 a4 a3'), ('en_z1_long', 1, 'b3 b3b b4 b4b b4 b3b'), ('en_z1_west', 1, 'b4c b4d b5 b4d'), ('en_z1_north', 1, 'c2 c3 c4 c5 c4 c3'),
  ('en_z1_bin', 1, 'pw pnw pn pne pe pse ps psw'), ('en_z1_valley_a', 1, 'v2 v3 v4 v5 v6 v5 v4 v3'), ('en_z1_valley_b', 1, 'u6 u5 u4 u3 u4 u5'),
@@ -255,9 +256,19 @@ def cycles(static=True):
         else: par[ra] = rb
     return c
 
+def walk():
+    """给 layout 的路网。道岔中心被转闸占着，不放节点：换成四个口子上的点，两两之间写明转闸要在哪个状态。返回 (节点, [(a, b, 宽, 机关, 状态)])。"""
+    cx, cz, y = N['X1']; P = {n: p for n, p in N.items() if n != 'X1'}; P.update({'X_'+a: (cx+4.2*u, cz+4.2*v, y) for a, (u, v) in dict(a4=(0, -1), b1=(-1, 0), c1=(0, 1), f1=(1, 0)).items()}); out, seen = [], set()
+    for e in E:
+        a, b = e['a'], e['b'] if e['kind'] != 'div' else 'X_'+e['a']; k = frozenset((a, b))
+        if k not in seen: seen.add(k); out.append((a, b, e['w'], e['gate'], None))
+    return P, out+[('X_'+a, 'X_'+b, 3.6, 'A_Diverter1', v) for a, b, v in DIV]
+
 def dead_ends():
+    """真正的死胡同：只连一条路、又不是房间里的站位。"""
     deg = defaultdict(set)
     for e in E:
+        if e['kind'] == 'room': deg[e['a']].add(None); deg[e['b']].add(None)
         deg[e['a']].add(e['b']); deg[e['b']].add(e['a'])
     return sorted(n for n, s in deg.items() if len(s) == 1 and n not in ('spawn', 'boss'))
 

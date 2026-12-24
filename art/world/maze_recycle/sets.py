@@ -230,6 +230,13 @@ def canal(sc):
     for x, y, z, yaw, R_ in ((-7.0, 55.1, -5.0, 0, 1.15), (7.0, 55.1, -5.0, 0, 1.15), (-6.6, 64.9, -5.0, 180, 1.15), (6.6, 64.9, -5.0, 180, 1.15), (24, 55.1, -4.6, 0, 1.5), (52, 55.1, -4.6, 0, 1.5), (22, 64.9, -4.6, 180, 1.5), (55, 64.9, -4.6, 180, 1.5), (62, 55.1, -.6, 0, 1.0), (17, 64.9, -.4, 180, 1.0)):
         sc.add(at(culvert(r, R_, True, R_*1.55).at(0, -.36), x, y, z, yaw))
         if z > -2: sc.add(at(box(R_*.9, .06, z-WATER+.1, P('grn2'), P('grn3'), b=0, skip='kud').at(0, -.60, WATER-z-.05), x, y, z, yaw))
+    # 贴岸的像素泡沫：一眼能看出这是液体
+    for y0, s in ((55.0, 1), (65.0, -1)):
+        x = -69.5; ph = r.uniform(0, 6)
+        while x < 69.5:
+            w = .125*max(1, round(2.6+1.7*math.sin(x*.9+ph)+1.1*math.sin(x*2.3+ph*2)+r.uniform(-.7, .7))); d_ = r.choice([.5, .5, .75, 1.0]); a, b = sorted((y0, y0+s*w)); sc.add(quad([(x, a, 0), (x+d_, a, 0), (x+d_, b, 0), (x, b, 0)], P('mintL' if w < .5 else 'mint')).at(0, 0, WATER+.02))
+            if r.random() < .16: c = y0+s*(w+r.uniform(.3, .9)); sc.add(quad([(x, c, 0), (x+.5, c, 0), (x+.5, c+.125, 0), (x, c+.125, 0)], P('mintL')).at(0, 0, WATER+.02))
+            x += d_
     # 漂着的东西
     for i in range(26):
         x = -64+128*(i+r.random())/26; y = r.uniform(56.6, 63.4)

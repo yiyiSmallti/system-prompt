@@ -40,7 +40,9 @@ def patches(ex=0.0):
         a, b = P.N[e['a']], P.N[e['b']]; zn = e['zone'] or zone_of((a[1]+b[1])/2); h = e['w']/2+exz(zn)
         if e['kind'] in ('gap', 'bridge'):
             r, u, L = rect(a, b, e['w']/2)
-            out.append(dict(poly=r, kind='bridge', y=a[2], zone=2, id=e['gate'] or 'bridge', pr=2)); continue
+            out.append(dict(poly=r, kind='bridge', y=a[2], zone=2, id=e['gate'] or 'bridge', pr=2)); c = P.CANAL; k = exz(2); h = e['w']/2+k
+            for z0, z1 in ((c['z0']-2.4, c['z0']+k), (c['z1']-k, c['z1']+2.4)): out.append(dict(poly=[(a[0]-h, z0), (a[0]+h, z0), (a[0]+h, z1), (a[0]-h, z1)], kind='flat', y=a[2], zone=2, id='mouth:'+e['a'], pr=1))     # 桥头补方，切角处不留三角洞
+            continue
         for q in (e['a'], e['b']): rad[q] = max(rad[q], e['w']/2)
         if e['kind'] == 'stair' and e['gate'] == 'A_StairEast':      # 东梯是活动件：地面照平地铺，台阶另做
             r, u, L = rect(a, b, h, 0, e['s'][1]); out.append(dict(poly=r, kind='flat', y=a[2], zone=zn, id=e['a'], pr=0))
@@ -303,6 +305,8 @@ def tube(path, r, seg, skin, cap=False, closed=False, s0=0.0, phase=0.0, smooth=
     p = np.asarray(path, float); n = len(p); r = np.full(n, r, float) if np.isscalar(r) else np.asarray(r, float)
     if closed: t = np.roll(p, -1, 0)-np.roll(p, 1, 0)
     else: t = np.gradient(p, axis=0)
+    for i in range(1, n):                                    # 重复点没有方向，沿用前一段的
+        if np.linalg.norm(t[i]) < 1e-9: t[i] = t[i-1]
     t /= np.linalg.norm(t, axis=1)[:, None]+1e-12
     ref = np.array(up if up is not None else ((0, 0, 1.) if abs(t[0][2]) < 0.9 else (1., 0, 0)), float); N = np.zeros_like(p); B = np.zeros_like(p)
     x = ref-t[0]*np.dot(ref, t[0]); x /= np.linalg.norm(x)

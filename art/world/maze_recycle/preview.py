@@ -44,14 +44,13 @@ def materials(texdir, night=False, clay=False, fog=1.0, fogc='#2F6468', dens=(26
         if clay: mx.inputs[6].default_value = lin('#9AA3C0'); mx.inputs[7].default_value = lin('#F3F1EC')
         vc = node('ShaderNodeVertexColor', layer_name='Col'); sep = N('ShaderNodeSeparateColor'); L(vc.outputs['Color'], sep.inputs[0])
         if d['kind'] not in ('lamp', 'glass') or clay:
-            gm = node('ShaderNodeMath', operation='POWER'); gm.inputs[1].default_value = 2.2; L(sep.outputs[0], gm.inputs[0])     # 游戏是 Gamma 空间，乘法换到线性要开方
-            ao = node('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); ao.inputs[0].default_value = 1; L(col, ao.inputs[6]); L(gm.outputs[0], ao.inputs[7]); col = ao.outputs[2]
+            ao = node('ShaderNodeMix', data_type='RGBA', blend_type='MULTIPLY'); ao.inputs[0].default_value = 1; L(col, ao.inputs[6]); L(sep.outputs[0], ao.inputs[7]); col = ao.outputs[2]   # 顶点色节点读出来已经是线性值，直接乘就等于游戏里的 Gamma 空间乘法
         if night and d.get('night') and not clay:
             em = node('ShaderNodeMix', data_type='RGBA', blend_type='ADD'); em.inputs[0].default_value = 1; L(col, em.inputs[6]); sc = node('ShaderNodeVectorMath', operation='SCALE'); k = min(1.15, .55+.28*d['night']); sc.inputs[3].default_value = k
             if texn: L(texn.outputs['Color'], sc.inputs[0])
             else: sc.inputs[0].default_value = lin(d['color'])[:3]
             if d['kind'] == 'sign':                            # B 随机：少数屏幕夜里是灭的
-                th = node('ShaderNodeMath', operation='LESS_THAN'); th.inputs[1].default_value = .9; L(sep.outputs[2], th.inputs[0]); ml = node('ShaderNodeMath', operation='MULTIPLY'); ml.inputs[1].default_value = k; L(th.outputs[0], ml.inputs[0]); L(ml.outputs[0], sc.inputs[3])
+                th = node('ShaderNodeMath', operation='LESS_THAN'); th.inputs[1].default_value = .79; L(sep.outputs[2], th.inputs[0]); ml = node('ShaderNodeMath', operation='MULTIPLY'); ml.inputs[1].default_value = k; L(th.outputs[0], ml.inputs[0]); L(ml.outputs[0], sc.inputs[3])
             L(sc.outputs[0], em.inputs[7]); col = em.outputs[2]
         if fog:                                              # 距离雾，横向扫描线
             cam = N('ShaderNodeCameraData'); mr = node('ShaderNodeMapRange', interpolation_type='SMOOTHSTEP'); mr.inputs[1].default_value = dens[0]*.35; mr.inputs[2].default_value = dens[1]; mr.inputs[4].default_value = .86*fog; L(cam.outputs['View Distance'], mr.inputs[0])
@@ -144,11 +143,28 @@ def sheet(files, out, cols=3, w=880):
     for k, i in enumerate(ims): S.paste(i, ((k % cols)*w, (k//cols)*h))
     S.save(out, quality=90)
 
+FINAL = [('01_entry', 'entry', ''), ('02_plaza', 'plaza', ''), ('03_valley', 'valley', ''), ('04_canal404', 'canal', ''), ('05_tapes', 'tapes', ''), ('06_crt', 'crt', ''), ('07_tree', 'tree', ''), ('08_boss', 'boss', ''),
+         ('09_night_plaza', 'plaza', 'night'), ('10_night_crt', 'crt', 'night'), ('11_top', None, 'top'), ('12_clay', 'canal', 'clay')]
+def final(here, out, dst, part=None):
+    """终稿图：白天人眼高度 8 张、夜景 2 张、俯视 1 张、白模 1 张，再画平面图。分两个进程渲。"""
+    import subprocess, sys
+    if part is None:
+        dst.mkdir(exist_ok=True); ps = [subprocess.Popen([sys.executable, str(here/'preview.py'), 'final', str(k)]) for k in (0, 1)]; bad = [p.wait() for p in ps]; assert not any(bad), bad
+        import drawplan; drawplan.main(dst/'plan.png'); return
+    bpy.ops.wm.open_mainfile(filepath=str(here/f'{here.name}.blend')); R = json.loads(bpy.context.scene['atlas']); rig = json.loads(bpy.context.scene['rig']); lay = json.loads((out/'layout.json').read_text()); bpy.context.scene.render.use_persistent_data = True; last = None
+    for nm, shot, look in FINAL[part::2] if part < 2 else FINAL:
+        if look != last or last is None: mats = materials(out/'tex', night=look == 'night', clay=look == 'clay', fog=0 if look == 'top' else 1.0)
+        if last is None: stand_ins(lay, R, mats)
+        last = look; sky(night=look == 'night')
+        if look == 'top': pose(rig, {}); render(dst/f'{nm}.jpg', (0, 67.5, 200), (0, 67.5, 0), res=(1440, 1440), samples=16, ortho=143); continue
+        p, l, f, ov = SHOTS[shot]; pose(rig, ov); render(dst/f'{nm}.jpg', p, l, f, (1280, 720), 24)
+
 def main():
     import sys, pathlib, time
     a = sys.argv[1:]; here = pathlib.Path(__file__).resolve().parent
+    if a[0] == 'final': return final(here, here.parents[2]/'game/Assets/SystemPrompt/Resources/World'/here.name, here/'preview', int(a[1]) if len(a) > 1 else None)
     if a[0] == 'draft':                                          # draft 目录 联系表名 机位,机位… [night] [back]
-        d = pathlib.Path(a[1]); bpy.ops.wm.open_mainfile(filepath=str(d/'draft.blend')); out = d/'out'; dst = d/'shots'; dst.mkdir(exist_ok=True); atlas = json.loads((d/'atlas.json').read_text())
+        d = pathlib.Path(a[1]); real = 'main' in a; bpy.ops.wm.open_mainfile(filepath=str(here/f'{here.name}.blend' if real else d/'draft.blend')); out = here.parents[2]/'game/Assets/SystemPrompt/Resources/World'/here.name if real else d/'out'; dst = d/('shots_'+a[2].split('.')[0]); dst.mkdir(parents=True, exist_ok=True); atlas = json.loads(bpy.context.scene['atlas'])      # main：看正式产物
         night = 'night' in a; mats = materials(out/'tex', night=night, clay='clay' in a, backface='back' in a); stand_ins(json.loads((out/'layout.json').read_text()), atlas, mats); rig = json.loads(bpy.context.scene['rig']); sky(night=night); fs = []; bpy.context.scene.render.use_persistent_data = True
         names = a[3].split(',')
         if names[0] == 'walk':                               # 沿主路线走一遍：walk 起始序号 张数
