@@ -27,7 +27,15 @@
    "fbx": {"phish_lure.fbx": {"tris": 3788, "objects": 15, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.034264, "rot": 0.0}}},
    "pose_error": 0.00032,
    "geometry": {"groups": 1, "rest": {"backfaces": []}, "attack": {"backfaces": []}, "open": {"backfaces": []}, "stretch": {"ratio": 1.2, "part": "A_Lid", "region": "lid", "px_per_m": [541, 648]}, "pose_hits": {"attack": 0, "open": 72, "peek": 0}},
-   "slivers": {"pixels": 0, "top": []}
+   "slivers": {
+    "pixels": 33,
+    "top": [
+     {"pose": "attack", "piece": "A_FinL/GlowA", "through": "A_FinL/Ribbon", "spots": 4, "pixels": 14, "at": [0.7, 0.0, 0.0]},
+     {"pose": "attack", "piece": "A_Tongue5/Tongue", "through": "A_Tongue4/Tongue", "spots": 3, "pixels": 6, "at": [0.21, -0.25, 0.2]},
+     {"pose": "open", "piece": "A_Tongue3/Tongue", "through": "A_Tongue4/Tongue", "spots": 5, "pixels": 5, "at": [0.06, -0.08, 0.06]},
+     {"pose": "attack", "piece": "A_Hook/Steel", "through": "A_Hook/Steel", "spots": 2, "pixels": 4, "at": [0.41, -0.51, 0.03]}
+    ]
+   }
   },
   "mirage": {
    "name": "幻觉型",
@@ -40,7 +48,14 @@
    "fbx": {"mirage.fbx": {"tris": 3302, "objects": 11, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.039565, "rot": 0.0}}},
    "pose_error": 9e-05,
    "geometry": {"groups": 7, "rest": {"backfaces": []}, "attack": {"backfaces": []}, "stretch": {"ratio": 1.01, "part": "A_Tag4", "region": "t3", "px_per_m": [956, 949]}, "pose_hits": {"attack": 61}},
-   "slivers": {"pixels": 0, "top": []}
+   "slivers": {
+    "pixels": 23,
+    "top": [
+     {"pose": "attack", "piece": "A_ShellC/GlowB", "through": "A_ShellA/GlassA", "spots": 5, "pixels": 21, "at": [-0.1, -0.43, 0.39]},
+     {"pose": "attack", "piece": "Body/GlowA", "through": "Body/Trim", "spots": 1, "pixels": 1, "at": [0.0, -0.22, -0.51]},
+     {"pose": "rest", "piece": "Body/GlowA", "through": "Body/Trim", "spots": 1, "pixels": 1, "at": [-0.0, -0.22, -0.51]}
+    ]
+   }
   },
   "popup": {
    "name": "弹窗型",
@@ -66,7 +81,7 @@
    "fbx": {"captcha.fbx": {"tris": 3994, "objects": 19, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.034264, "rot": 0.0}}},
    "pose_error": 0.00015,
    "geometry": {"groups": 1, "rest": {"backfaces": []}, "attack": {"backfaces": []}, "stretch": {"ratio": 1.12, "part": "Body", "region": "footer", "px_per_m": [926, 1042]}, "pose_hits": {"attack": 0}},
-   "slivers": {"pixels": 0, "top": []}
+   "slivers": {"pixels": 1, "top": [{"pose": "attack", "piece": "A_Key/Brass", "through": "A_Key/Brass", "spots": 1, "pixels": 1, "at": [-0.02, 0.05, 0.3]}]}
   },
   "buffer": {
    "name": "缓冲型",
@@ -79,7 +94,7 @@
    "fbx": {"buffer.fbx": {"tris": 3974, "objects": 12, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.034264, "rot": 0.0}}},
    "pose_error": 0.00016,
    "geometry": {"groups": 20, "rest": {"backfaces": []}, "attack": {"backfaces": []}, "stretch": {"ratio": 1.04, "part": "Body", "region": "patch", "px_per_m": [978, 938]}, "pose_hits": {"attack": 0}},
-   "slivers": {"pixels": 0, "top": []}
+   "slivers": {"pixels": 1, "top": [{"pose": "attack", "piece": "A_ArmR/Body", "through": "A_ArmR/Body", "spots": 1, "pixels": 1, "at": [-0.53, -0.43, 0.18]}]}
   },
   "boss_queue": {
    "name": "无限排队",
@@ -92,7 +107,15 @@
    "fbx": {"boss_queue.fbx": {"tris": 21582, "objects": 44, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.039565, "rot": 0.0}}, "boss_queue_far.fbx": {"tris": 298, "objects": 1, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.027976, "rot": 0.0}}},
    "pose_error": 0.00102,
    "geometry": {"groups": 1, "rest": {"backfaces": [], "core_visible": {"min": 1.0, "mean": 1.0}}, "attack": {"backfaces": [], "core_visible": {"min": 0.8, "mean": 0.98}}, "stretch": {"ratio": 1.1, "part": "Body", "region": "stub", "px_per_m": [748, 824]}, "pose_hits": {"attack": 0, "windup": 0}},
-   "slivers": {"pixels": 0, "top": []}
+   "slivers": {
+    "pixels": 45,
+    "top": [
+     {"pose": "rest", "piece": "Body/Strip", "through": "Body/Strip", "spots": 1, "pixels": 9, "at": [1.24, -0.5, -2.81]},
+     {"pose": "windup", "piece": "Body/Strip", "through": "Body/Strip", "spots": 1, "pixels": 9, "at": [1.25, -0.28, -2.53]},
+     {"pose": "attack", "piece": "Body/Strip", "through": "Body/Navy", "spots": 1, "pixels": 4, "at": [-0.07, -1.45, -0.56]},
+     {"pose": "rest", "piece": "Body/GlowA", "through": "Body/Strip", "spots": 3, "pixels": 4, "at": [-1.09, -0.92, -2.7]}
+    ]
+   }
   },
   "boss_index": {
    "name": "目录守卫",
@@ -105,7 +128,15 @@
    "fbx": {"boss_index.fbx": {"tris": 21390, "objects": 41, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.034264, "rot": 0.0}}, "boss_index_far.fbx": {"tris": 285, "objects": 1, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.034264, "rot": 0.0}}},
    "pose_error": 0.00126,
    "geometry": {"groups": 1, "rest": {"backfaces": [], "core_visible": {"min": 1.0, "mean": 1.0}}, "attack": {"backfaces": [], "core_visible": {"min": 0.6, "mean": 0.95}}, "stretch": {"ratio": 1.21, "part": "Body", "region": "sh7", "px_per_m": [566, 468]}, "pose_hits": {"attack": 0, "windup": 10}},
-   "slivers": {"pixels": 0, "top": []}
+   "slivers": {
+    "pixels": 336,
+    "top": [
+     {"pose": "rest", "piece": "A_Head/Print", "through": "A_Head/Paper", "spots": 137, "pixels": 216, "at": [0.47, -0.52, 1.35]},
+     {"pose": "windup", "piece": "A_Head/Print", "through": "A_Head/Paper", "spots": 49, "pixels": 56, "at": [0.47, 0.01, 1.46]},
+     {"pose": "windup", "piece": "Body/Brass", "through": "A_LegL/CovE", "spots": 2, "pixels": 10, "at": [0.64, 0.66, -1.63]},
+     {"pose": "attack", "piece": "A_ShinL/WoodDark", "through": "A_LegL/CovE", "spots": 3, "pixels": 8, "at": [0.81, -0.75, -1.84]}
+    ]
+   }
   },
   "boss_compactor": {
    "name": "压缩巨兽",
@@ -118,7 +149,15 @@
    "fbx": {"boss_compactor.fbx": {"tris": 16534, "objects": 19, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.034264, "rot": 0.0}}, "boss_compactor_far.fbx": {"tris": 297, "objects": 1, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.027976, "rot": 0.0}}},
    "pose_error": 0.00045,
    "geometry": {"groups": 1, "rest": {"backfaces": [], "core_visible": {"min": 0.89, "mean": 0.97}}, "attack": {"backfaces": [], "core_visible": {"min": 0.8, "mean": 0.97}}, "stretch": {"ratio": 1.11, "part": "A_EyeR", "region": "eyeR", "px_per_m": [403, 446]}, "pose_hits": {"attack": 0, "gulp": 0, "slam": 0}},
-   "slivers": {"pixels": 0, "top": []}
+   "slivers": {
+    "pixels": 93,
+    "top": [
+     {"pose": "attack", "piece": "Body/Steel", "through": "Body/Hazard", "spots": 6, "pixels": 23, "at": [-1.32, -2.93, 0.34]},
+     {"pose": "attack", "piece": "A_Fluke/GlowA", "through": "A_Fluke/BinD", "spots": 3, "pixels": 15, "at": [0.24, 3.22, 2.1]},
+     {"pose": "attack", "piece": "A_Beacon/SteelLight", "through": "A_Beacon/GlowB", "spots": 2, "pixels": 12, "at": [-0.17, -2.8, 1.88]},
+     {"pose": "gulp", "piece": "A_Beacon/SteelLight", "through": "A_Beacon/GlowB", "spots": 2, "pixels": 8, "at": [0.03, -2.57, 1.67]}
+    ]
+   }
   },
   "elite_loop": {
    "name": "死循环",
@@ -131,7 +170,14 @@
    "fbx": {"elite_loop.fbx": {"tris": 12778, "objects": 36, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.039565, "rot": 0.0}}, "elite_loop_far.fbx": {"tris": 298, "objects": 1, "max_error": {"pos": 0.0, "pivot": 0.0, "uv": 0.0, "col": 0.0, "nor": 0.027976, "rot": 0.0}}},
    "pose_error": 0.00117,
    "geometry": {"groups": 28, "rest": {"backfaces": [], "core_visible": {"min": 1.0, "mean": 1.0}}, "attack": {"backfaces": [], "core_visible": {"min": 0.08, "mean": 0.9}}, "stretch": {"ratio": 1.07, "part": "A_Seg17", "region": "c7", "px_per_m": [748, 801]}, "pose_hits": {"attack": 24}},
-   "slivers": {"pixels": 0, "top": []}
+   "slivers": {
+    "pixels": 3,
+    "top": [
+     {"pose": "attack", "piece": "A_Head/Edge", "through": "A_Seg02/PlateDark", "spots": 1, "pixels": 1, "at": [1.03, -2.87, 2.0]},
+     {"pose": "attack", "piece": "A_Head/Edge", "through": "A_Tag1/GlowB", "spots": 1, "pixels": 1, "at": [1.87, -2.24, 2.46]},
+     {"pose": "attack", "piece": "A_Jaw/Plate", "through": "A_Seg02/PlateDark", "spots": 1, "pixels": 1, "at": [1.25, -1.92, 1.36]}
+    ]
+   }
   }
  },
  "textures": {
@@ -152,8 +198,8 @@
  },
  "texture_bytes": 2810014,
  "materials": 96,
- "blend_bytes": 0,
- "rebuild": {},
+ "blend_bytes": 2986064,
+ "rebuild": {"compared": 30, "identical": true, "different": []},
  "sha256": {
   "boss_compactor.fbx": "380aa71380d53acb",
   "boss_compactor_far.fbx": "a2df28570ae41033",
@@ -185,15 +231,15 @@
   "tex/phish_lure.png": "4b78cfb4a6608884",
   "tex/popup.png": "9b411e148874aad1",
   "tex/spam_ghost.png": "880e6b2de304b71e",
-  "icons/boss_compactor.png": "aa0b239630c75085",
-  "icons/boss_index.png": "5c64bc9fa932016f",
-  "icons/boss_queue.png": "3ff49fd6cde7e8d7",
-  "icons/buffer.png": "e8ea716a8922cb2a",
-  "icons/captcha.png": "ffa56e91d473d412",
-  "icons/elite_loop.png": "35f21e30522170e2",
-  "icons/mirage.png": "41e0c53ed8b570af",
-  "icons/phish_lure.png": "25dd8078329ef29c",
-  "icons/popup.png": "150cea7aaae8fa0c",
-  "icons/spam_ghost.png": "e34e6f79b484ed53"
+  "icons/boss_compactor.png": "2e27904db9d870f4",
+  "icons/boss_index.png": "744f6e7ba8b593e2",
+  "icons/boss_queue.png": "70bb6d542e9bb841",
+  "icons/buffer.png": "afea21f4c7540dd5",
+  "icons/captcha.png": "41276387afbbc475",
+  "icons/elite_loop.png": "00a08ab3390507a9",
+  "icons/mirage.png": "d66d3a7e6c5a0aab",
+  "icons/phish_lure.png": "9dc3f6e0d7fb4da2",
+  "icons/popup.png": "334930b4e0a937ea",
+  "icons/spam_ghost.png": "ef6abfc9acad15e7"
  }
 }

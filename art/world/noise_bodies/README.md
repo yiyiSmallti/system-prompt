@@ -40,7 +40,7 @@
 git lfs pull --include="game/Assets/SystemPrompt/Resources/Fonts/NotoSansSC-Black.ttf"
 git lfs pull --include="game/Assets/SystemPrompt/Resources/Fonts/JetBrainsMono-Bold.ttf"
 pip install bpy==5.2.3 numpy==2.5.5 scipy==1.18.1 pillow==13.0.0      # Python 3.13
-python art/world/noise_bodies/build.py            # 全部，四核约 6 分钟
+python art/world/noise_bodies/build.py            # 全部，四核约 4 分钟
 python art/world/noise_bodies/build.py --fast     # 不渲图，约半分钟
 ```
 
