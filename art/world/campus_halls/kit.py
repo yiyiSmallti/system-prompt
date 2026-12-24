@@ -29,7 +29,7 @@ MATS = {
     'M_lamp': dict(kind='lamp', color='#FFFFFF', shade='#FFF6E6', tex='paint.png', night=2.4),
     'M_glass': dict(kind='glass', color='#F2FAFF', shade='#DDE6F6', tex='paint.png', night=0, alpha=.2),
     'M_haze': dict(kind='glass', color='#FFFFFF', shade='#F3F0FA', tex='paint.png', night=0, alpha=.34),
-    'M_beam': dict(kind='glass', color='#FFF4D2', shade='#FFF4D2', tex='paint.png', night=0, alpha=.06),
+    'M_beam': dict(kind='glass', color='#FFF4D2', shade='#FFF4D2', tex='paint.png', night=-1, alpha=.06),  # night=-1：太阳光柱，外面有多少太阳就有多实
     'M_cut': dict(kind='cutout', color='#FFFFFF', shade='#BDB4DA', tex='cut.png', night=0),
     'M_back': dict(kind='opaque', color='#FFFFFF', shade='#FFFFFF', tex='back.png', night=0),
 }

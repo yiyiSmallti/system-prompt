@@ -132,7 +132,7 @@
   "color": "#FFF4D2",
   "shade": "#FFF4D2",
   "tex": "paint.png",
-  "night": 0,
+  "night": -1,
   "alpha": 0.06
  },
  "M_cut": {
