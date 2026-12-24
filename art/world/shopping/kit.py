@@ -410,10 +410,12 @@ def showbox(x0, x1, z0, z1, d, card, floor='d:floorwood', side='sh:gcream', ceil
     yb = y0 + d
     k.quad((x0, y0, z0), (x1, y0, z0), (x1, yb, z0), (x0, yb, z0), floor)
     k.quad((x0, yb, z1), (x1, yb, z1), (x1, y0, z1), (x0, y0, z1), ceil)
-    k.quad((x0, y0, z0), (x0, yb, z0), (x0, yb, z1), (x0, y0, z1), side)
-    k.quad((x1, yb, z0), (x1, y0, z0), (x1, y0, z1), (x1, yb, z1), side)
-    a = k.asp(card) if card[:3] == 'sh:' and not k.reg[card].flat else 99
+    art = card[:3] == 'sh:' and not k.reg[card].flat
+    a = k.asp(card) if art else 99
     n = reps or max(1, round((x1 - x0) / (z1 - z0) / a))
+    f = min(1., d / ((x1 - x0) / n))                      # 两侧接着画背景的货架，不留一块纯色
+    k.quad((x0, y0, z0), (x0, yb, z0), (x0, yb, z1), (x0, y0, z1), card if art else side, (1 - f, 0, 1, 1) if art else None)
+    k.quad((x1, yb, z0), (x1, y0, z0), (x1, y0, z1), (x1, yb, z1), card if art else side, (0, 0, f, 1) if art else None)
     for i in range(n):
         p, q = lerp(x0, x1, i / n), lerp(x0, x1, (i + 1) / n)
         k.quad((p, yb, z0), (q, yb, z0), (q, yb, z1), (p, yb, z1), card)
@@ -730,7 +732,7 @@ def crate(x, y, z, w=.46, d=.34, h=.3, t='d:crate', yaw=0, fill=None):
         if fill == 'bottle':
             for i in range(4):
                 for j in range(3):
-                    k.lathe(lerp(-w / 2, w / 2, (i + .5) / 4), lerp(-d / 2, d / 2, (j + .5) / 3), [(.03, q), (.03, h + .03), (.013, h + .08)], 'c:brown' if (i + j) % 2 else 'c:deepgreen', 4, 't')
+                    k.lathe(lerp(-w / 2, w / 2, (i + .5) / 4), lerp(-d / 2, d / 2, (j + .5) / 3), [(.03, q), (.03, h + .03), (.013, h + .08)], 'c:brown' if (i + j) % 2 else 'c:deepgreen', 3, 't')
         elif fill:
             fruits(-w / 2 + .05, w / 2 - .05, -d / 2 + .05, d / 2 - .05, h * .78, fill)
 
@@ -771,7 +773,7 @@ def festoon(p0, p1, n=9, sag=.5, cols=('l:warm',), flags=None, r=.045):
     k.tube([pt(i / m) for i in range(m + 1)], .009, 'c:charcoal', 3)
     for i in range(n):
         x, y, z = pt((i + .5) / n)
-        k.lathe(x, y, [(.001, z - r * 2.5), (r, z - r * 1.3), (.012, z)], cols[i % len(cols)], 5)
+        k.lathe(x, y, [(.001, z - r * 2.5), (r * 1.08, z - r * 1.3), (.012, z)], cols[i % len(cols)], 4)
     if flags:
         dx, dy = p1[0] - p0[0], p1[1] - p0[1]
         l = math.hypot(dx, dy)
@@ -986,7 +988,11 @@ def roof(poly, z, h=.75, wt='c:cream', cop='c:white', floor='c:roofgreen', w=.18
     """屋面、女儿墙内侧、压顶。"""
     poly = ccw(poly)
     inn = inset(poly, w)
-    k.prism(inn, z - .1, z, None, floor)
+    mid = inset(inn, .9)                                  # 中间一块、四周一圈：女儿墙脚下的暗部不会糊到整个屋面
+    k.poly([(*p, z) for p in mid], floor)
+    for q in range(len(inn)):
+        r = (q + 1) % len(inn)
+        k.quad((*inn[q], z), (*inn[r], z), (*mid[r], z), (*mid[q], z), floor)
     o, i2 = inset(poly, -.045), inset(poly, w + .035)
     zc = z + h
     for q in range(len(poly)):
@@ -1043,7 +1049,7 @@ def condensers(x, y, z, n=3, yaw=0):
 def stairhouse(x, y, z, w=2.8, d=3.2, h=2.5, t='c:cream', cop='c:white', door='d:door_steel', face=0):
     with k.at(x, y, z, face):
         k.box(-w / 2, -d / 2, 0, w / 2, d / 2, h, t, 'fblr')
-        k.box(-w / 2 - .14, -d / 2 - .2, h, w / 2 + .14, d / 2 + .14, h + .16, cop, 'fblrtd')
+        k.box(-w / 2 - .14, -d / 2 - .2, h, w / 2 + .14, d / 2 + .14, h + .16, {'t': 'c:gray1', '*': cop}, 'fblrtd')
         k.box(-.5, -d / 2 - .04, .1, .5, -d / 2, 2.15, {'f': door, '*': 'c:gray2'}, 'flrt')
         k.box(-.6, -d / 2 - .4, 0, .6, -d / 2, .1, 'c:gray2', 'flrt')
         k.box(-.62, -d / 2 - .5, 2.3, .62, -d / 2, 2.36, cop, 'flrtd')

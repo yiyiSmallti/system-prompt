@@ -1,7 +1,7 @@
 {
- "M_Wall": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C8BEDD", "tex": "wall.png", "night": 0},
- "M_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C4B9D9", "tex": "paint.png", "night": 0},
- "M_Ground": {"kind": "ground", "color": "#FFFFFF", "shade": "#B7ADD0", "tex": "ground.png", "night": 0},
+ "M_Wall": {"kind": "opaque", "color": "#FFFFFF", "shade": "#D0C7E2", "tex": "wall.png", "night": 0},
+ "M_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#CDC4E0", "tex": "paint.png", "night": 0},
+ "M_Ground": {"kind": "ground", "color": "#FFFFFF", "shade": "#C2B9D8", "tex": "ground.png", "night": 0},
  "M_Window": {"kind": "window", "color": "#FFFFFF", "shade": "#B4BADC", "tex": "window.png", "night": 1.1},
  "M_Glass": {"kind": "glass", "color": "#DDF1FB", "shade": "#A9C2E0", "tex": "glass.png", "night": 0, "alpha": 0.15},
  "M_Roof": {"kind": "glass", "color": "#E9F5FB", "shade": "#B9CDE6", "tex": "roof.png", "night": 0, "alpha": 0.42},

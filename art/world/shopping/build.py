@@ -43,9 +43,9 @@ SETTINGS = dict(axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_U
                 bake_anim=False, use_mesh_modifiers=True, path_mode='STRIP', use_custom_props=True)
 
 MATERIALS = {
-    'M_Wall': dict(kind='opaque', shade='#C8BEDD', tex='wall.png'),
-    'M_Paint': dict(kind='opaque', shade='#C4B9D9', tex='paint.png'),
-    'M_Ground': dict(kind='ground', shade='#B7ADD0', tex='ground.png'),
+    'M_Wall': dict(kind='opaque', shade='#D0C7E2', tex='wall.png'),
+    'M_Paint': dict(kind='opaque', shade='#CDC4E0', tex='paint.png'),
+    'M_Ground': dict(kind='ground', shade='#C2B9D8', tex='ground.png'),
     'M_Window': dict(kind='window', shade='#B4BADC', tex='window.png', night=1.1),
     'M_Glass': dict(kind='glass', color='#DDF1FB', shade='#A9C2E0', tex='glass.png', alpha=.15),
     'M_Roof': dict(kind='glass', color='#E9F5FB', shade='#B9CDE6', tex='roof.png', alpha=.42),

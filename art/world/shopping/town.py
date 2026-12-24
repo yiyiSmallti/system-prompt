@@ -12,8 +12,12 @@ BLD = []
 
 
 # ---------------------------------------------------------------- 楼的登记
+RED = {'crepe', 'hotel', 'florist', 'teahouse', 'pet', 'karaoke', 'toy', 'photo', 'music', 'ne_e2', 'nw_w1', 'nw_n2', 'se_e1', 'se_s2', 'sw_w2', 'sw_s2', 'ne_i2', 'sw_i1'}      # 砖红屋面的楼
+
+
 def add(name, poly, nf, fronts, wallp='pl:cream', cop='c:white', floor='c:roofgray', want=(), par=.75, alley=None):
     poly = ccw(poly)
+    floor = 'c:roofred' if name in RED else floor
     BLD.append(dict(name=name, raw=poly, poly=inset(poly, .04), nf=nf, top=H1 + nf * HU, fronts=fronts, wall=wallp, cop=cop, floor=floor, want=want, par=par))
 
 
@@ -195,7 +199,11 @@ def side(b, i):
             else:
                 b.setdefault('open', []).append((i, a, c))
                 with k.at(a), k.detail(0 if kind == 'alley' else 2):
-                    (alleywall if kind == 'alley' else backwall)(c - a, zt, b)
+                    if kind == 'alley':                   # 乙巷尽头那面墙留给涂鸦和猫窝，不发牌
+                        m0 = (a + c) / 2
+                        alleywall(c - a, zt, b, hypot(P[0] + d[0] * m0 + 34.5, P[1] + d[1] * m0 + 56) < 1.6)
+                    else:
+                        backwall(c - a, zt, b)
 
 
 def party(w, z0, zt, b):
@@ -241,7 +249,7 @@ DECK = ['door', 'acs', 'poster', 'win', 'bar', 'vent', 'pipes', 'graf', 'door', 
 DEAL = [0]
 
 
-def alleywall(w, zt, b):
+def alleywall(w, zt, b, bare=False):
     """后巷的墙。一层按 3 米多一个开间，轮着发牌：后门、铁栏窗、外机组、海报、小酒馆、排风、管线、涂鸦、卷帘。"""
     r = k.rng
     base = r.choice(['st:tilesand', 'st:tile', 'st:ribbeige', 'st:brickdark', 'st:brick', 'st:tileteal'])
@@ -253,7 +261,7 @@ def alleywall(w, zt, b):
         DEAL[0] += 1
         if w / n < 2.6 and q in ('bar', 'shut', 'poster'):
             q = 'vent'
-        bays.append((q, w * (i + .5) / n))
+        bays.append(('bare' if bare else q, w * (i + .5) / n))
     hs = [(c - .55, 1.2, 1.1, 1.0, .1) for q, c in bays if q == 'win']
     hs += [(c - .5, 0, 1.0, 2.2, .22) for q, c in bays if q == 'bar']
     hs += [(c - 1.1, 0, 2.2, 2.3, .14) for q, c in bays if q == 'shut']
@@ -602,6 +610,15 @@ def bout_bay(i):
             k.box(-.02, -.33, z0 - .1, W + .02, -.29, z0 - .06, 'l:warm', 'fd')
         else:
             band(-.02, W + .02, 3.72, .16, .14, 'c:coral', .02)
+        if i:                                             # 二三楼之间一圈挑出来的布旗，顺着街两头都看得见
+            key = 's:ban_spring' if i % 2 else 's:ban_sakura'
+            w, z1 = .86, 8.15
+            z0 = z1 - w / k.asp(key)
+            with k.at(0, 0, 0, -90):
+                for z in (z1 + .02, z0 - .02):
+                    k.rod((-.02, 0, z), (w + .2, 0, z), .02, 'c:brass', 5, '1')
+                k.ball(w + .22, 0, z1 + .02, .045, 'c:brass', 6, 4)
+                k.cloth(.14, .14 + w, z0, z1, 0, key, 1, 3, .35, .03)
         if i == ARC_N // 2:
             spot('boutique_shop', 'shop', '换季 WARDROBE', W / 2, -1.3)
         return zt
@@ -826,7 +843,7 @@ def arcade():
     for a, b in zip(Y, Y[1:]):
         for sx in (-1, 1):
             u, v = sorted((sx * .62, sx * .56))
-            k.box(u, a, zc + .02, v, b, zc + .38, 'c:gray1', 'lr')
+            k.box(u, a, zc + .02, v, b, zc + .38, 'c:gray1', 'lrd')
         k.box(-.75, a, zc + .38, .75, b, zc + .44, 'c:rose', 'lrtd')
     for y, f in ((15, 0), (65, 1)):
         k.box(-.75, y - .02 if f else y - .04, zc + .1, .75, y + .04 if f else y + .02, zc + .44, 'c:rose', 'fblrtd')
@@ -1050,7 +1067,7 @@ def plaza():
     prop('vending_b', 13.05, -5.9, face=(-.7, .7))
     spot('plaza_wifi', 'wifi', '广场信标', 7.4, 1.2, face=(-1, 0))
     prop('mailbox', -4.35, 12.4, face=(1, 0))
-    signpost(4.2, -9.8)
+    signpost(-4.25, -13.1)
     stand(6.0, -5.4, (-1, .3), 'chat', 'student')
     stand(5.2, -5.0, (1, -.3), 'chat', 'student')
     stand(-6.2, -3.6, (1, .8), 'phone', 'adult')
@@ -1224,6 +1241,8 @@ def alleys():
     spot('alley_a_look', 'look', '后巷尽头的墙画', 27.5, 56.6, face=(0, 1))
     spot('alley_a_seat', 'sit', '啤酒箱凳子', 28.55, 55.4, .38, (-1, 0))
     spot('alley_a_cat', 'cat', '啤酒箱上的猫', 27.0, 39.7, face=(1, 0))
+    k.box(26.13, 40.04, .7, 26.6, 40.56, .73, 'd:carton', 'fblrtd')      # 瓶口上垫一块纸板
+    S.alleycat(26.38, 40.3, .73, 90, 'c:orange', 'c:cream')
     stand(28.7, 48.8, (-1, 0), 'lean', 'staff')
     stand(12.8, 45.6, (0, -1), 'phone', 'staff')
     # 乙巷（猫巷）
@@ -1267,9 +1286,12 @@ def alleys():
             k.solid(x - .36, -.78, 0, x + .36, 0, .7)
         k.lathe(2.3, -.5, [(.12, .0), (.15, .05), (.13, .055), (.1, .02)], 'c:coral', 10)
         k.lathe(2.65, -.42, [(.12, .0), (.15, .05), (.13, .055), (.1, .02)], 'c:sky', 10)
+        S.alleycat(2.02, -.62, 0, 14, 'c:charcoal', 'c:white')
+        S.alleycat(.7, -.7, 0, 0, 'c:gray2', 'c:white', 'peek')
         spot('alley_b_cat', 'cat', '猫窝前', 2.3, -1.1, face=(0, 1))
         spot('alley_b_look', 'look', '猫巷尽头的涂鸦', 1.5, -1.6, face=(0, 1))
     spot('alley_b_cat2', 'cat', '花盆边的猫', -34.9, -33.2, face=(1, 0))
+    S.alleycat(-35.5, -32.55, 0, 70, 'c:ivory', 'c:white', 'loaf')
     stand(-34.2, -47.0, (-1, .2), 'stand', 'child')
     stand(-30.0, -44.7, (0, 1), 'lean', 'staff')
 
@@ -1306,13 +1328,85 @@ def rooftops():
         mover('A_coin', 'turn', (0, 0, 1), 360, 5, 'loop')
         k.lathe(2.9, .3, [(.4, 0), (.4, .3), (.1, .4), (.08, 1.3)], 'c:plum', 12)
         k.lamp(.5, -1.4, 3.4, '#FF6BD0', 9, 'neon')
-    # 天井里的绿化（只从高处看得到）
-    for x, y in ((45, 24), (52, 33), (46, 44), (53, 52), (-46, 24), (-52, 36), (-44, 48), (-31, 49), (44, -26), (52, -38), (46, -52), (31, -50), (-52, -28), (-53, -44), (-51, -54)):
-        prop(k.rng.choice(['tree_green_a', 'tree_green_b', 'sakura_b']), x, y)
-        k.lathe(x, y, [(1.5, 0), (1.5, .3), None, (1.3, .3), (1.3, .2)], 'c:ivory', 12)
-        k.poly([(x + 1.32 * cos(tau * i / 12), y + 1.32 * sin(tau * i / 12), .22) for i in range(12)], 'c:turf')
-    for r in ((42, 19.5, 56, 22), (-56, 40, -46, 44), (41, -46, 55, -42)):
-        k.box(r[0], r[1], 0, r[2], r[3], .16, 'c:turf', 'fblrt')
+
+
+def yards():
+    """四个天井：球场和停车位、菜地和鱼池、小游乐场、自行车棚。路人进不去，从楼上和俯视图看得到。"""
+    def flat(x0, y0, x1, y1, t, z=.03):
+        k.quad((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z), t)
+
+    def hoop(x, y, r, t, z=.05, w=.1, n=20, a0=0, a1=360):
+        p = [(x + q * cos(a), y + q * sin(a), z) for a in [math.radians(lerp(a0, a1, i / n)) for i in range(n + 1)] for q in (r, r - w)]
+        for i in range(n):
+            k.quad(p[2 * i], p[2 * i + 2], p[2 * i + 3], p[2 * i + 1], t)
+
+    def frame(x0, y0, x1, y1, t='c:white', w=.1, z=.05):
+        for r in ((x0, y0, x1, y0 + w), (x0, y1 - w, x1, y1), (x0, y0, x0 + w, y1), (x1 - w, y0, x1, y1)):
+            flat(*r, t, z)
+
+    def tree(kind, x, y):
+        prop(kind, x, y)
+        k.lathe(x, y, [(1.5, 0), (1.5, .3), None, (1.3, .3), (1.3, .2)], 'c:ivory', 8)
+        k.poly([(x + 1.32 * cos(tau * i / 8), y + 1.32 * sin(tau * i / 8), .22) for i in range(8)], 'c:turf')
+
+    def lawn(x0, y0, x1, y1):
+        k.box(x0, y0, 0, x1, y1, .16, 'c:turf', 'fblrt')
+        k.box(x0 - .12, y0 - .12, 0, x1 + .12, y1 + .12, .1, 'c:ivory', 'fblr')
+    # 东北：半场篮球和停车位
+    lawn(42, 19, 56, 22)
+    flat(42, 25, 56, 39, 'c:teal')
+    frame(42, 25, 56, 39)
+    flat(47, 33.4, 51, 38.9, 'c:coral', .04)
+    frame(47, 33.4, 51, 39)
+    hoop(49, 33.4, 1.8, 'c:white', a0=180)
+    hoop(49, 37.8, 5.6, 'c:white', a0=180, n=16)
+    k.rod((49, 40.2, 0), (49, 39.6, 3.0), .07, 'c:charcoal', 6)
+    k.box(48.1, 39.1, 2.7, 49.9, 39.2, 3.8, 'c:white', 'flrtbd')
+    flat(41, 43, 57, 57.4, 'c:gray3')
+    for x0, x1 in ((41.4, 46), (52, 56.6)):
+        for i in range(6):
+            flat(x0, 43.6 + i * 2.6, x1, 43.72 + i * 2.6, 'c:white', .05)
+    for i in range(3):
+        flat(48.8, 45 + i * 4.2, 49.2, 47 + i * 4.2, 'c:yellow', .05)
+    # 西北：菜地、晾衣场、鱼池
+    for i in range(6):
+        x = -56 + i * 2.5
+        k.box(x, 19.6, 0, x + 1.7, 30.5, .22, 'c:soil', 'fblrt')
+        for j in range(2):
+            k.box(x + .3 + j * .75, 20, .2, x + .65 + j * .75, 30.1, .46, ('c:leaf', 'c:turf', 'c:green')[(i + j) % 3], 'fblrt', .08)
+    for i in range(3):
+        clothesline(-52.5 + i * 4.2, 35.5, 0, 3.4, 90)
+    k.lathe(-49, 49, [(3.0, 0), (3.0, .38), (2.6, .42), (2.6, .2)], 'c:ivory', 20)
+    k.poly([(-49 + 2.62 * cos(tau * i / 20), 49 + 2.62 * sin(tau * i / 20), .26) for i in range(20)], 'c:sky')
+    for x, y, t in ((-50, 49.8, 'c:turf'), (-47.7, 48.2, 'c:leaf'), (-48.6, 50.3, 'c:sakura')):
+        k.lathe(x, y, [(.42, .28), (.01, .3)], t, 9)
+    lawn(-36, 43, -28, 55)
+    # 东南：小游乐场
+    flat(41, -33, 56, -19, 'c:peach')
+    for x, y, r, t in ((44.5, -23, 2.6, 'c:sky'), (51.8, -28.5, 3.2, 'c:mint'), (46.5, -29.6, 1.7, 'c:sakura')):
+        k.poly([(x + r * cos(tau * i / 20), y + r * sin(tau * i / 20), .045) for i in range(20)], t)
+    k.box(50, -24.4, 0, 54.6, -20.4, .3, 'c:yellow', 'fblrt')
+    k.box(50.3, -24.1, .28, 54.3, -20.7, .32, 'c:cream', 't')
+    for x in (43.1, 45.9):                                # 秋千架
+        for s in (-1, 1):
+            k.rod((x, -23 + s * .8, 0), (x, -23, 2.3), .05, 'c:coral', 6)
+    k.rod((43.0, -23, 2.3), (46.0, -23, 2.3), .05, 'c:coral', 6)
+    for x in (43.9, 45.1):
+        for s in (-.2, .2):
+            k.rod((x + s, -23, .5), (x + s, -23, 2.3), .015, 'c:steel', 4)
+        k.box(x - .25, -23.12, .44, x + .25, -22.88, .5, 'c:blue', 'fblrt')
+    k.box(51.2, -29.4, 0, 52.2, -28.2, 1.5, 'c:coral', 'fblrt', .04)
+    k.quad((52.2, -29.2, 1.45), (54.8, -29.2, .12), (54.8, -28.4, .12), (52.2, -28.4, 1.45), 'c:yellow')
+    lawn(41, -47, 55, -42)
+    lawn(27, -57, 36, -44)
+    # 西南：自行车棚和草坪
+    k.box(-57.6, -42, 2.2, -54.6, -21, 2.3, 'c:sky', 'fblrtd', .03)
+    for y in (-41.5, -35, -28, -21.5):
+        k.rod((-54.9, y, 0), (-54.9, y, 2.2), .05, 'c:white', 6)
+    lawn(-52, -54, -48.6, -19.5)
+    for kind, x, y in (('tree_green_a', 45, 20.5), ('sakura_b', 53, 20.5), ('tree_green_b', -40.5, 34), ('sakura_b', -44, 54), ('tree_green_a', -32, 49.4), ('sakura_b', 44.5, -44.5), ('tree_green_a', 51.5, -44.5), ('tree_green_b', 47, -54),
+                       ('sakura_b', 31.5, -50), ('tree_green_a', -50.3, -24), ('sakura_b', -50.3, -37), ('tree_green_b', -50.3, -50)):
+        tree(kind, x, y)
 
 
 # ---------------------------------------------------------------- 路网、区域、声音
@@ -1479,7 +1573,7 @@ def build(only=None):
             collide(b)
     if only:
         return
-    for name, fn in (('arch', arcade), ('gate', gate), ('openings', openings), ('plaza', plaza), ('street', street), ('alleys', alleys), ('rooftops', rooftops)):
+    for name, fn in (('arch', arcade), ('gate', gate), ('openings', openings), ('plaza', plaza), ('street', street), ('alleys', alleys), ('rooftops', rooftops), ('yards', yards)):
         with k.tag(name), k.at(z=GROUND):
             fn()
     with k.at(z=GROUND):

@@ -1482,6 +1482,28 @@ def kitten(x, y, z, t, face=0):
         k.tube([(.12, .12, .05), (.22, .06, .05), (.24, -.05, .1)], .025, t, 5, cap=True)
 
 
+def alleycat(x, y, z, face=0, t='c:charcoal', t2='c:white', pose='sit'):
+    """后巷的猫：sit 坐着，loaf 揣着手，peek 只从洞里露个头。"""
+    with k.at(x, y, z, face):
+        hy, hz = {'sit': (-.04, .4), 'loaf': (-.19, .22), 'peek': (0, .24)}[pose]
+        if pose == 'sit':
+            k.lathe(0, .07, [(.13, 0), (.165, .06), (.15, .17), (.1, .3), (.02, .38)], t, 9, sy=1.1)
+            k.ball(0, -.045, .2, .085, t2, 8, 4, 1.35)
+            for s in (-1, 1):
+                k.ball(s * .055, -.09, .025, .04, t2, 6, 3)
+            k.tube([(.1, .16, .03), (.22, .1, .03), (.2, -.03, .035), (.1, -.1, .05)], .026, t, 5, cap=True)
+        elif pose == 'loaf':
+            k.ball(0, .04, .11, .15, t, 9, 5, .8, sy=1.5)
+            k.tube([(.05, .26, .05), (.17, .2, .04), (.19, .04, .04), (.15, -.08, .05)], .026, t, 5, cap=True)
+        k.ball(0, hy, hz, .115, t, 9, 5, .88)
+        k.ball(0, hy - .085, hz - .035, .05, t2, 7, 3, .75)
+        k.ball(0, hy - .132, hz - .02, .012, 'c:rose', 4, 2)
+        for s in (-1, 1):
+            k.lathe(s * .07, hy + .01, [(.045, hz + .06), (.002, hz + .16)], t, 4)
+            k.ball(s * .047, hy - .096, hz + .02, .02, 'c:yellow', 6, 3)
+            k.ball(s * .048, hy - .113, hz + .02, .009, 'c:black', 4, 2)
+
+
 def udon(W, nf):
     shell(W, 2.72, 'st:woodlight', 'st:woodlight', .4, 'c:gray3', .4, band_t='c:brown')
     showbox(.4, W - .4, .015, 2.72, 1.6, 'sh:udon', 'd:floorwood', 'sh:gwood')
@@ -1768,16 +1790,35 @@ def lobby(W, nf, wallp='pl:cream', tile='st:tilesand', trim='c:white', style='sa
         planter(c + s * 1.75 - .45, c + s * 1.75 + .45, -.36, 0, .4, .45, 'c:gray2', 'bush', .5)
     band(-.02, W + .02, H1 - .1, .16, .1, trim)
     k.lamp(c, -.5, 2.6, '#FFE9C8', 5, 'street')
+    for s in (-1, 1):                                     # 住户的自行车和花盆，顺着墙停
+        x = c + s * 5.2
+        if 1.2 < x < W - 1.2:
+            prop('bike_a' if s > 0 else 'pots', x, -.42, face=(1, 0) if s > 0 else (0, -1))
     return upper(W, H1, nf, style, wallp, trim, 'c:white', **kw)
 
 
 def garage(W, nf, wallp='pl:bluegray', trim='c:white', style='ribbon', acc='c:teal', **kw):
     """卷帘车库加侧门。"""
-    wall(0, W, 0, H1, wallp, [(.8, 0, W * .5, 2.7, .12)], 'c:gray2')
+    n = 2 if W > 12 else 1
+    g = (W * .5 - .7 * (n - 1)) / n
+    hs = [(.8 + i * (g + .7), 0, g, 2.7, .12) for i in range(n)]
+    wall(0, W, 0, H1, wallp, hs, 'c:gray2')
     k.box(0, -.04, 0, .75, 0, .4, 'c:gray3', 'flrt', .012)
     k.box(.85 + W * .5, -.04, 0, W, 0, .4, 'c:gray3', 'flrt', .012)
-    shutter(.8, .8 + W * .5, 2.4, .1)
+    for a, _, w, _, _ in hs:
+        shutter(a, a + w, 2.4, .1)
+        k.box(a - .1, -.1, 2.72, a + w + .1, 0, 2.84, trim, 'flrtd', .015)
+    if n == 2:                                            # 两扇门中间的墙垛：防撞条、壁灯
+        a = .8 + g + .35
+        k.box(a - .3, -.05, 0, a + .3, 0, .9, 'c:yellow', 'flrt', .015)
+        walllamp(a, 1.95, rng=4)
     x = .8 + W * .5 + 1.1
+    q = x + 2.75
+    if q + 1.2 < W:
+        prop(k.rng.choice(['vending_a', 'vending_b']), q + .6, -.46)
+    if q + 2.9 < W:
+        poster(k.rng.choice(['p_fes', 'p_job', 'p_movie', 'p_live']), q + 1.9, 1.1, .82)
+        prop('planter', q + 1.95, -.32)
     if x < W - .7:
         k.box(x - .6, -.05, 0, x + .6, 0, 2.3, 'c:gray2', 'flrt', .01)
         k.quad((x - .48, -.06, .02), (x + .48, -.06, .02), (x + .48, -.06, 2.2), (x - .48, -.06, 2.2), 'd:door_steel')

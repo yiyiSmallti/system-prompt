@@ -66,8 +66,9 @@ def _mat(name, spec, tex, white=False):
             im.image = bpy.data.images.load(str(tex), check_existing=True)
             alpha = math_('GREATER_THAN', im.outputs[1], .5)
     else:
-        base = N('ShaderNodeRGB').outputs[0]
-        base.node.outputs[0].default_value = (1, 1, 1, 1)
+        base = N('ShaderNodeRGB').outputs[0]                  # 没有贴图的占位体：物体的颜色当底色，日夜都带着
+        base.node.outputs[0].default_value = (*col[:3], 1)
+        col = (1, 1, 1)
     dif = N('ShaderNodeBsdfDiffuse')
     dif.inputs[0].default_value = (1, 1, 1, 1)
     s2r = N('ShaderNodeShaderToRGB')
@@ -190,6 +191,9 @@ def dome(night):
 
 
 def setup(materials, texdir, night=False, white=False, lamps=(), res=(1280, 720), samples=8, sun=SUN_DAY):
+    MODE['white'] = white
+    for m in [m for m in bpy.data.materials if m.name.startswith('PV_')]:
+        bpy.data.materials.remove(m)
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
     sc.eevee.taa_render_samples = samples
@@ -234,13 +238,13 @@ PV = dict(pink='#F6C9D8', pink2='#F0B4C8', pink3='#FBDCE6', leaf2='#B4CF98', lea
           road='#A3A5B7', walk='#D9D2D6', b1='#EFE8E4', b2='#E3E6EE', b3='#F0E2DE', roofy='#AEB6C6', sea='#8FC1DF')
 
 
+MODE = dict(white=False)
+
+
 def _pm(name):
     n = 'PV_' + name
     if n not in bpy.data.materials:
-        c = PV[name]
-        cool = (.79, .74, .88)                                # 没有贴图，背光色要自己乘上物体的颜色
-        shade = '#' + ''.join(f'{round(int(c[i:i + 2], 16) * q):02X}' for i, q in zip((1, 3, 5), cool))
-        _mat(n, dict(kind='lamp' if name == 'lamp' else 'opaque', color=c, shade=shade, night=2.2 if name == 'lamp' else 0), None)
+        _mat(n, dict(kind='lamp' if name == 'lamp' else 'opaque', color=PV[name], shade='#CFC6E2', night=2.2 if name == 'lamp' else 0), None, MODE['white'])
         bpy.data.materials[n].node_tree.nodes['NIGHT'].outputs[0].default_value = 0
     return bpy.data.materials[n]
 
@@ -386,9 +390,19 @@ def _proxy(id_):
                 box(-.58 + i * .6, -.22, .1 + j * .6, -.02 + i * .6, .22, .66 + j * .6, ('red', 'blue', 'yellow', 'green')[i + j * 2])
                 box(-.52 + i * .6, .2, .34 + j * .6, -.08 + i * .6, .235, .62 + j * .6, 'glassy')
     elif id_ == 'claw_machine':
-        box(-.5, -.5, 0, .5, .5, .75, 'pink2')
-        box(-.47, -.47, .75, .47, .47, 1.7, 'glassy')
-        box(-.5, -.5, 1.7, .5, .5, 1.95, 'red')
+        box(-.5, -.5, 0, .5, .5, .72, 'pink2')
+        box(-.42, .5, .12, .02, .52, .5, 'white')
+        box(.12, .5, .2, .4, .52, .5, 'dark')
+        box(-.5, .5, .72, .5, .62, .82, 'white')
+        box(-.5, -.5, .72, .5, -.45, 1.7, 'blue')
+        for x in (-.5, .45):
+            for y in (-.5, .45):
+                box(x, y, .72, x + .05, y + .05, 1.7, 'white')
+        for i in range(9):
+            ball(-.32 + (i % 3) * .32, -.3 + (i // 3) * .3, .84 + .07 * (i % 2), .15, ('yellow', 'pink', 'green', 'white', 'red')[i % 5])
+        box(-.02, -.02, 1.35, .02, .02, 1.7, 'gray')
+        box(-.52, -.52, 1.7, .52, .52, 1.95, 'red')
+        box(-.44, .52, 1.75, .44, .54, 1.9, 'yellow')
     elif id_.startswith('vending'):
         box(-.575, -.375, 0, .575, .33, 1.83, 'red' if id_.endswith('a') else 'blue')
         box(-.5, .33, .75, .5, .375, 1.7, 'glassy')
@@ -484,7 +498,7 @@ def batch(views, folder, lamps=(), night=False, bloom=.5, limit=64, reach=46, su
             for i, o in enumerate(pool):
                 if i < len(near) and math.dist(near[i][0], eye) < reach:
                     p, c, r, _ = near[i]
-                    o.location, o.data.energy, o.data.color = p, .95 * r * r, lin(c)
+                    o.location, o.data.energy, o.data.color = p, 1.45 * r * r, lin(c)
                 else:
                     o.location, o.data.energy, o.data.color = (0, 0, -90), 0, (0, 0, 0)
                 o.keyframe_insert('location', frame=f)

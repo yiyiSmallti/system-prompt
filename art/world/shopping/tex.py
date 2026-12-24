@@ -16,7 +16,7 @@ PALETTE = dict(
     lavender='#CDBCEB', violet='#8E74C8', silver='#DCE1EC', sky='#9CC8EE', blue='#4F8FD6', navy='#2A3A66', teal='#2FA09B', mint='#BDE5D3',
     green='#1E9E62', leaf='#6FB25F', deepgreen='#2E5A4E', olive='#93A05C', yellow='#FFD34E', orange='#F58A1F', brick='#C0614A', red='#E2473F',
     brown='#8A5A3A', wood='#B98352', darkwood='#5A3D31', charcoal='#3C4152', black='#23252F', gray1='#E6E9EE', gray2='#BCC4D0', gray3='#8791A3',
-    gold='#E2B455', brass='#C99A44', iron='#5C6577', steel='#A9B5C6', concrete='#C8C8CF', roofgreen='#8FA99C', roofgray='#AEB6C2', roofblue='#7D92B4',
+    gold='#E2B455', brass='#C99A44', iron='#5C6577', steel='#A9B5C6', concrete='#C8C8CF', roofgreen='#8FA99C', roofgray='#AEB6C2', roofblue='#7D92B4', roofred='#CC8E7A',
     terracotta='#CC7A5C', soil='#7A5A48', turf='#8DBE6C', magenta='#E6328F', cyan='#27C4D6', night='#1B1838', skin='#F1CDB4', plum='#5B3A66')
 PLASTER = dict(cream='#F8EBD2', white='#FAF7F0', ivory='#F3E9D9', bluegray='#D3DEEA', sky='#BEDCF1', mint='#CFE9DD', pink='#F8D9DF', lavender='#DCD0F1',
                yellow='#FBE3A4', peach='#F8D8C2', sand='#E6D6BB', gray='#D9DCE3', slate='#8C9AB3', navy='#33406B', brick='#CF8468', plum='#5A4080', green='#A9C9B0', black='#2C2A3C')

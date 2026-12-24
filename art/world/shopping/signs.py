@@ -391,16 +391,16 @@ def _(c):
     c.text('KITCHEN & HOME', 500, 150, 20, 'fredoka', '#8A4312', sp=8)
 
 
-@sign('sign', 'acc_main', 736, 144, '#CDBCEB', text='星屑饰品 STARDUST')
+@sign('sign', 'acc_main', 736, 144, '#9580D2', text='星屑饰品 STARDUST')
 def _(c):
-    c.grad(0, 0, 736, 144, '#D9CBF2', '#BBA6E2')
-    c.ring(7, 7, 729, 137, '#F2F4FA', 4, r=20)
-    c.ring(14, 14, 722, 130, '#8F86B8', 1.4, r=15, a=.6)
-    moon(c, 84, 72, 34, '#F7F8FD', mix('#D9CBF2', '#BBA6E2', .45))
+    c.grad(0, 0, 736, 144, '#A794E0', '#7F69C4')
+    c.ring(7, 7, 729, 137, '#F2F4FA', 5, r=20)
+    c.ring(15, 15, 721, 129, '#D9D0F2', 1.6, r=14, a=.7)
+    moon(c, 84, 72, 34, '#F7F8FD', mix('#A794E0', '#7F69C4', .45))
     for x, y, r in ((108, 56, 13), (128, 92, 8), (56, 108, 6), (640, 40, 10), (690, 72, 18), (652, 104, 8), (600, 28, 5)):
         c.star(x, y, r, '#FFFFFF')
-    c.text('星屑饰品', 366, 62, 78, 'xiaowei', '#FFFFFF', sp=14, sh=(0, 3), shc='#7C68B0', ow=1.6, oc='#8E7CC3')
-    c.text('S T A R D U S T', 366, 114, 21, 'songm', '#6B589F', sp=3)
+    c.text('星屑饰品', 366, 62, 82, 'xiaowei', '#FFFFFF', sp=14, sh=(0, 3), shc='#54428F', ow=2, oc='#6450A8')
+    c.text('S T A R D U S T', 366, 115, 22, 'songm', '#F3EFFF', sp=3)
 
 
 @sign('sign', 'bout_main', 832, 128, '#FBF3E6', text='换季 WARDROBE')
