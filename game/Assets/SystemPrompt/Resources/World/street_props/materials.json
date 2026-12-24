@@ -4,5 +4,7 @@
   "M_SP_Sign": {"kind": "sign", "color": "#FFFFFF", "shade": "#CFC8E8", "tex": "street_print.png", "night": 1.4},
   "M_SP_Lamp": {"kind": "lamp", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "street_surface.png", "night": 2.4},
   "M_SP_Glass": {"kind": "glass", "color": "#DDF1FB", "shade": "#B9C6E8", "alpha": 0.2, "night": 0},
-  "M_SP_Leaf": {"kind": "cutout", "color": "#FFFFFF", "shade": "#A9A8D6", "tex": "street_leaf.png", "night": 0}
+  "M_SP_Leaf": {"kind": "cutout", "color": "#FFFFFF", "shade": "#A9A8D6", "tex": "street_leaf.png", "night": 0},
+  "M_SP_Story": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B7ACD8", "tex": "street_story.png", "night": 0},
+  "M_SP_StorySign": {"kind": "sign", "color": "#FFFFFF", "shade": "#CFC8E8", "tex": "street_story.png", "night": 1.4}
 }

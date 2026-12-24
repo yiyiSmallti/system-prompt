@@ -1,7 +1,7 @@
 {
  "key": "street_props",
  "passed": true,
- "items_count": 47,
+ "items_count": 53,
  "errors": {},
  "textures": {
   "files": {
@@ -23,6 +23,15 @@
     "bytes": 1562076,
     "ok": true
    },
+   "street_story.png": {
+    "size": [
+     2048,
+     2048
+    ],
+    "mode": "RGB",
+    "bytes": 3772774,
+    "ok": true
+   },
    "street_surface.png": {
     "size": [
      2048,
@@ -33,7 +42,7 @@
     "ok": true
    }
   },
-  "total_mb": 2.7,
+  "total_mb": 6.3,
   "ok": true
  },
  "catalog_ok": true,
@@ -2822,6 +2831,312 @@
     },
     "errors": []
    }
+  },
+  "photo_easel": {
+   "near": {
+    "tris": 3512,
+    "size": [
+     1.2,
+     1.6,
+     0.611
+    ],
+    "materials": [
+     "M_SP_Paint",
+     "M_SP_Story"
+    ],
+    "objects": [
+     "photo_easel_mesh"
+    ],
+    "ao": [
+     0.55,
+     0.75
+    ],
+    "wind": 0.0,
+    "bytes": 163180,
+    "geometry": {
+     "degenerate": 0,
+     "bad_normals": 0,
+     "bad_normals_at": [],
+     "coplanar": 0,
+     "coplanar_at": [],
+     "islands": 140,
+     "floating": 0,
+     "floating_at": [],
+     "backface": 0.0,
+     "backface_hits": 0,
+     "backface_at": []
+    },
+    "stretch": {
+     "faces": 196,
+     "over": 0,
+     "worst": {}
+    },
+    "errors": []
+   },
+   "far": {
+    "tris": 184,
+    "size": [
+     1.2,
+     1.6,
+     0.611
+    ],
+    "materials": [
+     "M_SP_Paint",
+     "M_SP_Story"
+    ],
+    "objects": [
+     "photo_easel_far_mesh"
+    ],
+    "ao": [
+     0.55,
+     0.87
+    ],
+    "wind": 0.0,
+    "bytes": 24812,
+    "errors": []
+   }
+  },
+  "clock_small": {
+   "near": {
+    "tris": 1449,
+    "size": [
+     0.099,
+     0.14,
+     0.057
+    ],
+    "materials": [
+     "M_SP_Paint",
+     "M_SP_Story"
+    ],
+    "objects": [
+     "clock_small_mesh"
+    ],
+    "ao": [
+     0.55,
+     0.87
+    ],
+    "wind": 0.0,
+    "bytes": 68412,
+    "geometry": {
+     "degenerate": 0,
+     "bad_normals": 0,
+     "bad_normals_at": [],
+     "coplanar": 0,
+     "coplanar_at": [],
+     "islands": 13,
+     "floating": 0,
+     "floating_at": [],
+     "backface": 0.0,
+     "backface_hits": 0,
+     "backface_at": []
+    },
+    "stretch": {
+     "faces": 26,
+     "over": 0,
+     "worst": {}
+    },
+    "errors": []
+   }
+  },
+  "clock_cloth": {
+   "near": {
+    "tris": 1396,
+    "size": [
+     0.13,
+     0.127,
+     0.114
+    ],
+    "materials": [
+     "M_SP_Paint",
+     "M_SP_Story"
+    ],
+    "objects": [
+     "clock_cloth_mesh"
+    ],
+    "ao": [
+     0.55,
+     0.8
+    ],
+    "wind": 0.0,
+    "bytes": 73932,
+    "geometry": {
+     "degenerate": 0,
+     "bad_normals": 0,
+     "bad_normals_at": [],
+     "coplanar": 0,
+     "coplanar_at": [],
+     "islands": 6,
+     "floating": 0,
+     "floating_at": [],
+     "backface": 0.00013,
+     "backface_hits": 1,
+     "backface_at": [
+      "Story@-0.05,0.00,0.04（1）"
+     ]
+    },
+    "stretch": {
+     "faces": 904,
+     "over": 8,
+     "worst": {
+      "tea_towel": 4.7
+     }
+    },
+    "errors": []
+   }
+  },
+  "slate_rice": {
+   "near": {
+    "tris": 212,
+    "size": [
+     0.9,
+     0.55,
+     0.03
+    ],
+    "materials": [
+     "M_SP_Paint",
+     "M_SP_Story"
+    ],
+    "objects": [
+     "slate_rice_mesh"
+    ],
+    "ao": [
+     0.55,
+     0.77
+    ],
+    "wind": 0.0,
+    "bytes": 23356,
+    "geometry": {
+     "degenerate": 0,
+     "bad_normals": 0,
+     "bad_normals_at": [],
+     "coplanar": 0,
+     "coplanar_at": [],
+     "islands": 9,
+     "floating": 0,
+     "floating_at": [],
+     "backface": 0.0,
+     "backface_hits": 0,
+     "backface_at": []
+    },
+    "stretch": {
+     "faces": 2,
+     "over": 0,
+     "worst": {}
+    },
+    "errors": []
+   }
+  },
+  "paper_box": {
+   "near": {
+    "tris": 2236,
+    "size": [
+     0.7,
+     0.8,
+     0.5
+    ],
+    "materials": [
+     "M_SP_Paint",
+     "M_SP_Story"
+    ],
+    "objects": [
+     "paper_box_mesh"
+    ],
+    "ao": [
+     0.55,
+     0.72
+    ],
+    "wind": 0.0,
+    "bytes": 93532,
+    "geometry": {
+     "degenerate": 0,
+     "bad_normals": 0,
+     "bad_normals_at": [],
+     "coplanar": 0,
+     "coplanar_at": [],
+     "islands": 145,
+     "floating": 0,
+     "floating_at": [],
+     "backface": 0.00023,
+     "backface_hits": 3,
+     "backface_at": [
+      "Paint@0.32,0.15,0.65（1）",
+      "Paint@0.34,0.06,0.64（1）",
+      "Paint@0.34,-0.06,0.64（1）"
+     ]
+    },
+    "stretch": {
+     "faces": 144,
+     "over": 0,
+     "worst": {}
+    },
+    "errors": []
+   },
+   "far": {
+    "tris": 236,
+    "size": [
+     0.7,
+     0.8,
+     0.5
+    ],
+    "materials": [
+     "M_SP_Paint",
+     "M_SP_Story"
+    ],
+    "objects": [
+     "paper_box_far_mesh"
+    ],
+    "ao": [
+     0.55,
+     0.78
+    ],
+    "wind": 0.0,
+    "bytes": 26412,
+    "errors": []
+   }
+  },
+  "phone_tripod": {
+   "near": {
+    "tris": 1465,
+    "size": [
+     0.157,
+     0.35,
+     0.161
+    ],
+    "materials": [
+     "M_SP_Paint",
+     "M_SP_StorySign"
+    ],
+    "objects": [
+     "phone_tripod_mesh"
+    ],
+    "ao": [
+     0.55,
+     0.88
+    ],
+    "wind": 0.0,
+    "bytes": 73772,
+    "geometry": {
+     "degenerate": 0,
+     "bad_normals": 0,
+     "bad_normals_at": [],
+     "coplanar": 0,
+     "coplanar_at": [],
+     "islands": 52,
+     "floating": 0,
+     "floating_at": [],
+     "backface": 0.00047,
+     "backface_hits": 1,
+     "backface_at": [
+      "StorySign@0.01,-0.02,0.26（1）"
+     ]
+    },
+    "stretch": {
+     "faces": 2,
+     "over": 0,
+     "worst": {}
+    },
+    "errors": []
+   }
   }
  },
  "texts": {
@@ -3006,6 +3321,21 @@
    "猫咪食堂",
    "每天 17:00",
    "请不要喂牛奶"
+  ],
+  "ck_face": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10",
+   "11",
+   "12",
+   "滴答"
   ],
   "cl_head": [
    "抓抓乐",
@@ -3206,6 +3536,9 @@
    "公用电话",
    "PHONE"
   ],
+  "pb_label": [
+   "旧纸"
+  ],
   "pb_note": [
    "使用方法",
    "1",
@@ -3218,6 +3551,9 @@
    "说完轻轻挂好",
    "凌晨 3:00 网络维护时",
    "这部电话照样打得通"
+  ],
+  "ph_plaque": [
+   "镜原八景"
   ],
   "pl_head": [
    "镜原速运 智能快递柜",
@@ -3397,6 +3733,16 @@
    "请绕行",
    "给您添麻烦了　镜原市政"
   ],
+  "slate": [
+   "今",
+   "晚",
+   "的",
+   "今",
+   "晚",
+   "的",
+   "新",
+   "菜"
+  ],
   "stk_new": [
    "新品",
    "NEW"
@@ -3491,7 +3837,7 @@
   ]
  },
  "rebuild": {
-  "files": 87,
+  "files": 96,
   "identical": true,
   "diff": []
  }

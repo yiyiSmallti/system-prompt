@@ -51,6 +51,19 @@ CLOSE = {  # 贴脸的机位，只用来自查
     "c_fount": ((5.0, -2.45, 1.6), (5.35, -1.6, 0.75), 62),
 }
 TOP = ((-1.0, -11.5, 16.0), (-1.0, 2.0, 0.3), 62)
+STORY = {  # 剧情道具合影：墙前的机器先收起来，摆上这六件和一张小桌
+    "story": ((-5.12, -1.62, 1.50), (-5.12, 1.90, 0.84), 58),
+    "story_table": ((-5.34, -0.66, 1.06), (-5.26, 0.34, 0.865), 46),
+}
+STORY_HIDE = ("notice_board", "vending_a", "vending_b", "gacha", "claw_machine", "umbrella_stand")
+STORY_PLACE = [
+    ("photo_easel", -4.12, 1.74, -16),
+    ("paper_box", -6.62, 2.50, 16),
+    ("slate_rice", -5.62, 3.184, 0, 1.05),
+    ("phone_tripod", -5.54, 0.36, 18, 0.72),
+    ("clock_cloth", -5.24, 0.27, 4, 0.72),
+    ("clock_small", -4.99, 0.36, -10, 0.72),
+]
 
 
 def _ids():
@@ -302,10 +315,35 @@ def finish(raw, dst, cam, night):
     im.save(dst)
 
 
+def story_set():
+    """剧情道具合影的临时布景，只在这个机位出现。"""
+    import bpy, kit
+    from mathutils import Matrix
+
+    s = bpy.context.scene
+    for o in list(s.collection.objects):
+        if o.name.startswith("at:") and o.name[3:].split(":")[0] in STORY_HIDE:
+            bpy.data.objects.remove(o)
+    for i, x, y, a, *z in STORY_PLACE:
+        M = Matrix.Translation((x, y, z[0] if z else 0)) @ Matrix.Rotation(math.radians(a), 4, "Z")
+        for o in [o for o in s.collection.children["lib"].objects if o.name.split(":")[0] == i]:
+            c = bpy.data.objects.new("at:" + o.name, o.data.copy())
+            c.matrix_world = M @ o.matrix_world
+            s.collection.objects.link(c)
+    k = kit.Kit("story_table")
+    with k.at(-5.27, 0.38, 0):
+        k.rbox(0, 0, 0.692, 0.96, 0.50, 0.028, kit.T("t_wood_l"), 0.05, 4, 0.006)
+        k.box(0, 0, 0.632, 0.84, 0.38, 0.060, kit.T("t_wood"), 0.006, "t")
+        [k.box(a * 0.40, b * 0.17, 0, 0.045, 0.045, 0.640, kit.T("t_wood"), 0.006) for a in (-1, 1) for b in (-1, 1)]
+    kit.to_objects(k)
+
+
 def view(names, mode="", w=1920, h=1080, spp=16):
     import bpy, stage
 
     bpy.ops.wm.open_mainfile(filepath=str(WORK / "scene.blend"))
+    if STORY.keys() & set(names):
+        story_set()
     bpy.context.scene.collection.children["lib"].hide_render = True
     night = mode == "night"
     materials(night, mode == "white")
@@ -318,7 +356,7 @@ def view(names, mode="", w=1920, h=1080, spp=16):
     s.render.film_transparent = True
     s.render.image_settings.color_mode = "RGBA"
     for n in names:
-        e, t, fov = {**VIEWS, **CLOSE, "top": TOP}[n]
+        e, t, fov = {**VIEWS, **CLOSE, "top": TOP, **STORY}[n]
         c = stage.camera(e, t, fov)
         bpy.context.view_layer.update()
         raw = WORK / f"raw_{n}{mode}.png"
@@ -354,8 +392,9 @@ def tile(ids, px=440, spp=12):
         P = [o.matrix_world @ Vector(c) for o in lib[i] for c in o.bound_box]
         lo, hi = [min(p[a] for p in P) for a in range(3)], [max(p[a] for p in P) for a in range(3)]
         g.location.z = -0.002 if hi[2] > 0.05 else lo[2] - 0.3
-        yaw = dict(string_lights=14, flag=12, lamp_street=40, utility_pole=34, ac_unit=26).get(i, 28)
-        stage.frame(lo, hi, yaw, 11 if hi[2] > 0.3 or hi[2] < 0.05 else 32, 26, 0.90)
+        yaw = dict(string_lights=14, flag=12, lamp_street=40, utility_pole=34, ac_unit=26, photo_easel=20, slate_rice=-14, clock_cloth=-20).get(i, 28)
+        pitch = dict(clock_small=13, clock_cloth=16, paper_box=26, slate_rice=6).get(i, 11 if hi[2] > 0.3 or hi[2] < 0.05 else 32)
+        stage.frame(lo, hi, yaw, pitch, 26, 0.90)
         stage.render(WORK / f"tile_{i}.png")
         [s.collection.objects.unlink(o) for o in lib[i]]
 
@@ -375,7 +414,7 @@ def compose():
     d.text((M, 38), "镜原市 · 公共街道道具", font=font("smiley", 62), fill="#2B3150")
     d.text(
         (M + 700, 66),
-        f"key = street_props    {len(ids)} 件（清单 34 件 + 氛围小件 12 件 + 追加 {len(ids) - 46} 件）    近景共 {sum(e['tris'][0] for e in cat.values()):,} 三角面    6 个材质 · 3 张图集",
+        f"key = street_props    {len(ids)} 件（清单 34 件 + 氛围小件 12 件 + 追加 {len(ids) - 46} 件）    近景共 {sum(e['tris'][0] for e in cat.values()):,} 三角面    {len(build.MATERIALS)} 个材质 · 4 张图集",
         font=font("bold", 27),
         fill="#66708F",
     )
@@ -401,7 +440,7 @@ def compose():
     sh.save(DST / "catalog.jpg", quality=88, subsampling=0)
     for f in sorted(WORK.glob("*.png")):
         n = f.stem
-        if n.split("_")[0] in {*VIEWS, "top"}:
+        if n.split("_")[0] in {*VIEWS, "top", "story"}:
             Image.open(f).convert("RGB").save(DST / f"{n}.jpg", quality=88, subsampling=0)
 
 
@@ -413,7 +452,8 @@ STEPS = [
     ("布景", [("prep",)]),
     (
         "合影",
-        [("view", ",".join(g)) for g in _deal([n for n in VIEWS] + ["top"], 4)] + [("view", "corner,beacon", "night"), ("view", "corner", "white")],
+        [("view", ",".join(g)) for g in _deal([n for n in VIEWS] + ["top"], 4)]
+        + [("view", "corner,beacon", "night"), ("view", "corner", "white"), ("view", "story,story_table")],
     ),
     ("目录小图", [("tile", ",".join(g)) for g in _deal(_ids(), 4)]),
     ("拼图", [("compose",)]),

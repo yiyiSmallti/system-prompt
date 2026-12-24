@@ -45,5 +45,11 @@
   "cat_bowl": {"name": "猫粮碗", "size": [0.62, 0.265, 0.376], "collider": "none", "sits": [], "lamps": [], "far": false, "tris": [1487]},
   "folding_chair": {"name": "折叠椅", "size": [0.457, 0.819, 0.512], "collider": "box", "sits": [{"pos": [0.0, 0.464, 0.042], "yaw": 0.0}], "lamps": [], "far": false, "tris": [1244]},
   "old_tv_stack": {"name": "旧电视堆", "size": [1.285, 1.693, 0.576], "collider": "box", "sits": [], "lamps": [{"pos": [-0.003, 0.75, 0.606], "color": "#BFD8FF", "range": 2.6}], "far": true, "tris": [3912, 160]},
-  "stool_small": {"name": "小板凳", "size": [0.36, 0.42, 0.36], "collider": "none", "sits": [{"pos": [0.0, 0.42, 0.0], "yaw": 0.0}], "lamps": [], "far": false, "tris": [1178]}
+  "stool_small": {"name": "小板凳", "size": [0.36, 0.42, 0.36], "collider": "none", "sits": [{"pos": [0.0, 0.42, 0.0], "yaw": 0.0}], "lamps": [], "far": false, "tris": [1178]},
+  "photo_easel": {"name": "镜原八景展架", "size": [1.2, 1.6, 0.611], "collider": "box", "sits": [], "lamps": [], "far": true, "tris": [3512, 184]},
+  "clock_small": {"name": "黄铜小座钟", "size": [0.099, 0.14, 0.057], "collider": "none", "sits": [], "lamps": [], "far": false, "tris": [1449]},
+  "clock_cloth": {"name": "盖着茶巾的座钟", "size": [0.13, 0.127, 0.114], "collider": "none", "sits": [], "lamps": [], "far": false, "tris": [1396]},
+  "slate_rice": {"name": "小黑板（新菜）", "size": [0.9, 0.55, 0.03], "collider": "none", "sits": [], "lamps": [], "far": false, "tris": [212]},
+  "paper_box": {"name": "旧纸回收箱", "size": [0.7, 0.8, 0.5], "collider": "box", "sits": [], "lamps": [], "far": true, "tris": [2236, 236]},
+  "phone_tripod": {"name": "三脚架上的旧手机", "size": [0.157, 0.35, 0.161], "collider": "none", "sits": [], "lamps": [{"pos": [0.0, 0.272, 0.117], "color": "#CFE6FF", "range": 0.9}], "far": false, "tris": [1465]}
 }

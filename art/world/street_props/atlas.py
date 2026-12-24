@@ -1,4 +1,4 @@
-"""三张图集：A 颜色带、材质和不发光的印刷面；B 招牌、标签、海报；C 叶片和铁丝网（带透明）。
+"""图集：A 颜色带、材质和不发光的印刷面；B 招牌、标签、海报；C 叶片和铁丝网（带透明）；E 剧情小道具，画在 atlas_e.py。
 规则：颜色带的上端是棱边高光，下面是由亮到暗、偏冷的渐变；所有 UV 都落在自己的格子里，不平铺。"""
 
 import math
@@ -7,9 +7,10 @@ import numpy as np
 from scipy import ndimage
 from PIL import Image, ImageFilter
 from paint import Canvas, SS, dark, lite, mix, rgb, spline
+import atlas_e
 
-SIZE = {"A": (2048, 2048), "B": (2048, 2048), "C": (1024, 1024)}
-FILES = {"A": "street_surface.png", "B": "street_print.png", "C": "street_leaf.png"}
+SIZE = {"A": (2048, 2048), "B": (2048, 2048), "C": (1024, 1024), "E": atlas_e.SIZE}
+FILES = {"A": "street_surface.png", "B": "street_print.png", "C": "street_leaf.png", "E": atlas_e.FILE}
 PAD = 4
 Reg = namedtuple("Reg", "name atlas w h fn meta")
 REG = OrderedDict()
@@ -1980,6 +1981,8 @@ def layout():
     return out
 
 
+for _n, _w, _h, _f, _m in atlas_e.CELLS:
+    REG[_n] = Reg(_n, "E", _w, _h, _f, _m)
 RECT = layout()
 
 

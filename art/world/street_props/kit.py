@@ -13,7 +13,10 @@ import atlas
 TAU = math.tau
 Skin = namedtuple("Skin", "mat mode name sub")
 PAINT, PRINT, SIGN, LAMP, GLASS, LEAF = "M_SP_Paint", "M_SP_Print", "M_SP_Sign", "M_SP_Lamp", "M_SP_Glass", "M_SP_Leaf"
-MATS = (PAINT, PRINT, SIGN, LAMP, GLASS, LEAF)
+STORY, GLOW = "M_SP_Story", "M_SP_StorySign"  # 剧情小道具：印刷面、夜里发光的印刷面
+MATS = (PAINT, PRINT, SIGN, LAMP, GLASS, LEAF, STORY, GLOW)
+LIT = (SIGN, LAMP, GLOW)
+SHEET = {"A": PAINT, "B": PRINT, "C": LEAF, "E": STORY}
 
 
 def C(n):
@@ -29,11 +32,11 @@ def T(n):
 
 
 def P(n, sub=None):
-    return Skin(PAINT if atlas.REG[n].atlas == "A" else PRINT, "print", n, sub)  # 印刷面
+    return Skin(SHEET[atlas.REG[n].atlas], "print", n, sub)  # 印刷面
 
 
 def S(n, sub=None):
-    return Skin(SIGN, "print", n, sub)  # 夜里发光的印刷面
+    return Skin(GLOW if atlas.REG[n].atlas == "E" else SIGN, "print", n, sub)  # 夜里发光的印刷面
 
 
 def SW(n):
@@ -280,7 +283,7 @@ class Kit:
                     s = sk.sub or (0, 0, 1, 1)
                     q = [(s[0] + (s[2] - s[0]) * a, s[1] + (s[3] - s[1]) * b) for a, b in st]
                 uv = [(r[0] + (r[2] - r[0]) * a, r[1] + (r[3] - r[1]) * b) for a, b in q]
-            if mat in (SIGN, LAMP) and glow is None:
+            if mat in LIT and glow is None:
                 glow = round(self.rb.uniform(0.62, 0.98), 3)  # 每块招牌、每盏灯一个随机数，都落在亮的那一段
             ii = [base + i for i in idx]
             nn = [nrm(p).normalized() for p in pts] if nrm else None
@@ -289,7 +292,7 @@ class Kit:
                 ii, uv = ii[::-1], uv[::-1]
                 nn = nn[::-1] if nn else None
                 aa = aa[::-1] if aa else None
-            buf.F.append(Face(tuple(ii), tuple(uv), mat, glow if mat in (SIGN, LAMP) else 0.0, nn, aa, self.aomin, self.pid, sm or self.sm))
+            buf.F.append(Face(tuple(ii), tuple(uv), mat, glow if mat in LIT else 0.0, nn, aa, self.aomin, self.pid, sm or self.sm))
 
     @staticmethod
     def _st(pts, letter, lo, hi):

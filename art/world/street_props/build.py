@@ -24,11 +24,13 @@ MATERIALS = {
     "M_SP_Lamp": dict(kind="lamp", color="#FFFFFF", shade="#FFFFFF", tex="street_surface.png", night=2.4),
     "M_SP_Glass": dict(kind="glass", color="#DDF1FB", shade="#B9C6E8", alpha=0.2, night=0),
     "M_SP_Leaf": dict(kind="cutout", color="#FFFFFF", shade="#A9A8D6", tex="street_leaf.png", night=0),
+    "M_SP_Story": dict(kind="opaque", color="#FFFFFF", shade="#B7ACD8", tex="street_story.png", night=0),
+    "M_SP_StorySign": dict(kind="sign", color="#FFFFFF", shade="#CFC8E8", tex="street_story.png", night=1.4),
 }
 
 
 def props():
-    import props_a, props_b, props_c  # noqa: F401  注册全部道具
+    import props_a, props_b, props_c, props_e  # noqa: F401  注册全部道具
 
     return props_a.PROPS
 
@@ -234,7 +236,7 @@ def main():
     if not o.only:
         for f in [*OUT.glob("*.fbx"), *OUT.glob("tex/*.png")]:
             f.unlink()  # 只清自己生成的
-        run([(me, "--job", "atlas", "--ids", q) for q in "ABC"], "图集")
+        run([(me, "--job", "atlas", "--ids", q) for q in "ABCE"], "图集")
     tmp = Path(tempfile.mkdtemp(prefix="street_props_"))
     try:
         groups = spread(some)
