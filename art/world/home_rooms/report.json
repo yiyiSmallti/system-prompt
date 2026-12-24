@@ -8,8 +8,8 @@
      2048
     ],
     "mode": "RGB",
-    "bytes": 1653391,
-    "sha256": "de8163f7aee1f97dd476ba712c323d1c73932e5a040fef414b9dd693cf0081f2"
+    "bytes": 1659691,
+    "sha256": "b5a155c9f8602ddb46b4bc34246ba869712198dc64350e9f1ea0cf774c79ea6d"
    },
    "city.png": {
     "size": [
@@ -35,8 +35,8 @@
      2048
     ],
     "mode": "RGB",
-    "bytes": 985854,
-    "sha256": "2ce434ae4c2edcac994d8c393ae305c0cf60628c770a53c1c934c1ad6b705296"
+    "bytes": 985872,
+    "sha256": "8064733699e698dee8b5132d7085362894a82cc13fbd4f5390e1392d6a6ee257"
    },
    "screen.png": {
     "size": [
@@ -84,7 +84,7 @@
     "sha256": "93b7a677db7bd0b8e94c5bde4ccebcf1be0afa383d238d66ed7a27c0e561c463"
    }
   },
-  "total_bytes": 6272014
+  "total_bytes": 6278332
  },
  "rooms": [
   {
@@ -1113,16 +1113,16 @@
  "rebuild": {
   "identical": true,
   "different": [],
-  "seconds": 123,
+  "seconds": 117,
   "files": {
    "materials.json": "ff3349d8a25b09c735201a74f1deee9788b4278e09fc7eee5c8580bcf4afff36",
    "player_home.fbx": "3762bf5c868aab926211790743e73c25382f2ff23e434ff9ff8e73f3d6debd8c",
    "player_home.json": "49577beccc9acacae1b007eb7b7862867298c06459f27dfb6f40166322dfb403",
    "player_home_col.fbx": "f7d063bd47b08720050e584f14966324b4a5be0cd12a57918e4fde6378f2bfd3",
-   "tex/ads.png": "de8163f7aee1f97dd476ba712c323d1c73932e5a040fef414b9dd693cf0081f2",
+   "tex/ads.png": "b5a155c9f8602ddb46b4bc34246ba869712198dc64350e9f1ea0cf774c79ea6d",
    "tex/city.png": "934369b2179e81cb37daf70958f74b934f620d37fdeee29c24438c3cfab64087",
    "tex/floor.png": "4e36e26e925864b93b2dbdcfca472511483521ea043e4640e7abe041ece6abc4",
-   "tex/home.png": "2ce434ae4c2edcac994d8c393ae305c0cf60628c770a53c1c934c1ad6b705296",
+   "tex/home.png": "8064733699e698dee8b5132d7085362894a82cc13fbd4f5390e1392d6a6ee257",
    "tex/screen.png": "cd939be48fa4b94cafb6d2eebbe556deeede0f9ee40657d2bc5fa092e9fde49a",
    "tex/surf.png": "db7372e8ba3ce84f49e8e52dcf1d9813d847993f8c654c86a8f97d46d8379b7a",
    "tex/train.png": "3b6d3641dc14565d3b2c84b7ef27ad87f00ae25b00f50d46a7fa833180fae140",
