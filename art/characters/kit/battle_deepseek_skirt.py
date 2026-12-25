@@ -13,8 +13,8 @@ import wear_deepseek_battle as WR
 
 # 裙子外轮廓：高度、半宽、前沿 y、后沿 y（厘米），照设定图正面和侧面的剪影量的
 ENV = np.array([
-    [120, 11.2, -9.8, 9.3], [110.9, 11.2, -9.8, 9.3], [107.5, 13.8, -11.4, 10.8], [104.8, 16.0, -12.4, 11.6], [102.2, 17.8, -12.8, 11.8], [98.9, 20.0, -13.5, 12.4], [95.7, 22.9, -14.9, 14.1],
-    [92.5, 25.4, -16.9, 16.4], [88.3, 28.4, -19.5, 19.4], [84.0, 30.6, -21.9, 21.9], [80.8, 31.2, -23.0, 22.9], [76.5, 30.2, -22.4, 22.2], [71.2, 26.4, -19.6, 19.6], [66, 23.0, -17.0, 17.2]])
+    [120, 9.4, -8.7, 8.5], [112.4, 9.6, -9.0, 8.7], [111.0, 10.2, -9.5, 9.2], [109.4, 12.2, -10.6, 10.2], [107.5, 13.9, -11.4, 10.8], [104.8, 16.0, -12.4, 11.6], [102.2, 17.8, -12.8, 11.8], [98.9, 20.0, -13.5, 12.4],
+    [95.7, 22.9, -14.9, 14.1], [92.5, 25.4, -16.9, 16.4], [88.3, 28.4, -19.5, 19.4], [84.0, 30.6, -21.9, 21.9], [80.8, 31.4, -23.0, 22.9], [76.5, 31.4, -23.2, 23.0], [71.2, 30.6, -22.6, 22.4], [66, 29.4, -21.6, 21.6]])
 TOP = 112.2
 CHAIN = SK.Style(waist=(1.040, 1.110), hem=.740, shorts_hem=.790)
 
@@ -31,13 +31,17 @@ class Env:
         c = mix(yf, yb, .48)
         return w, c - yf, yb - c, c
 
-    def at(self, phi, z, off=0.0):
+    def at(self, phi, z, off=0.0, slot=False):
+        """slot：后中压出一道凹槽，尾巴嵌在里面，侧面看过去裙子才盖得住它。"""
         phi, z, off = np.broadcast_arrays(np.radians(phi), np.asarray(z, float), np.asarray(off, float))
         w, f, b, c = self.axes(z)
         s, k = np.sin(phi), np.cos(phi)
         d = np.where(k > 0, f, b)
         n = unit(np.stack([s / w, -k / d], -1))
-        return np.stack([w * s + n[..., 0] * off, c - d * k + n[..., 1] * off, z], -1)
+        P = np.stack([w * s + n[..., 0] * off, c - d * k + n[..., 1] * off, z], -1)
+        if slot:
+            P[..., 1] -= np.interp(z, [80, 86, 90.4, 94.7, 98.9, 103.2, 107.5], [8.6, 7.6, 6.4, 4.8, 3.2, 1.6, 0]) * ramp(np.abs(P[..., 0]), 7.6, 4.2) * (k < 0)
+        return P
 
     def phi(self, x, z, back=False):
         w = self.axes(np.asarray(z, float))[0]
@@ -126,8 +130,7 @@ def over_panel(p, key):
         off = mix(q["off"][0], q["off"][1], ramp(V_, 0, .5))
         for n, ph, a in q["waves"]:
             off = off + k * a * np.cos(2 * np.pi * (n * U + ph)) * (ramp(U, 0, .35) if key == "front" else 1 - ramp(U, .8, 1) if key == "back" else 1)
-        P = E.at(phi, z)
-        return E.at(phi, z, off), P
+        return E.at(phi, z, off, key == "back"), E.at(phi, z)
     G, P = surf(np.linspace(0, 1, q["cols"] + 1), ROWS)
     ln = np.linalg.norm(np.diff(G, axis=0), axis=-1).sum(0)
     A, Bb = np.linspace(0, q["w"], q["cols"] + 1)[None], OVER_H - (1 - ROWS[:, None]) * ln
@@ -166,34 +169,34 @@ def plaid(p):
         d += [-.55, -.10, .30, .05]
     x, d = np.array(x + [n]) / n, np.array(d + [-.55])
     v = np.array([0, .3, .6, .85, 1])[:, None]
-    phi = mix(0, 44, x)[None]
+    phi = mix(0, 27, x)[None]
     z = mix(97.0, 79.2, v)
     G = E.at(phi, z, mix(-1.0, .55, v) + d * ramp(v, -.2, 1))
-    A = x[None] * 22 * np.ones_like(v)
+    A = x[None] * 14 * np.ones_like(v)
     p.sheet(G, skw(E.at(phi, z)), "plaid", A, v * 18, back=("blue", x[None], v), th=.12, rims=(1, 1, 0, 1), sym=(1, 0))
 
 
 def petti_hem(phi):
     """两层白荷叶边的下沿：前面高、两侧和后面低，腿和袜口才露得出来。"""
     a = np.abs((np.asarray(phi) + 180) % 360 - 180)
-    return np.interp(a, [0, 32, 60, 90, 140, 180], [76.6, 76.0, 77.6, 78.4, 77.2, 76.8]), np.interp(a, [0, 25, 34, 60, 95, 140, 180], [75.4, 74.8, 69.0, 70.2, 72.0, 69.8, 69.0])
+    return np.interp(a, [0, 25, 40, 65, 90, 130, 180], [76.4, 75.6, 75.4, 77.0, 80.0, 76.6, 75.8]), np.interp(a, [0, 22, 30, 45, 65, 80, 90, 100, 120, 150, 166, 172, 180], [75.4, 74.8, 68.8, 69.0, 71.0, 74.0, 75.4, 74.4, 71.2, 69.2, 69.2, 74.5, 75.5])
 
 
 def petti(p, navy):
-    for k, (z0, folds, amp, seed) in enumerate(((90.0, 24, 1.75, 3), (85.0, 24, 1.9, 8))):
+    for k, (z0, folds, amp, seed) in enumerate(((90.0, 32, 1.35, 3), (85.0, 32, 1.55, 8))):
         def place(s, r):
             phi = s * 360
             z = mix(z0, petti_hem(phi)[k], r)
             a = np.abs((phi + 180) % 360 - 180)
-            tuck = np.interp(z, [66, 74, 78, 82, 86, 92], [-.4, -.3, -.6, -1.9, -2.9, -3.0]) - (.0 if k == 0 else np.interp(a, [0, 40, 80], [1.6, 1.3, .8]))
+            tuck = np.interp(z, [66, 74, 78, 82, 86, 92], [-.6, -.6, -.9, -1.9, -2.9, -3.0]) - (.0 if k == 0 else np.interp(a, [0, 40, 80], [1.6, 1.3, .8]))
             tuck = tuck - 1.5 * np.interp(a, [0, 40, 58], [1, 1, 0]) * np.interp(z, [77, 79.5, 84, 90], [0, 1, 1, 0])
-            return E.at(phi, z, tuck), E.at(phi, z, tuck + 1) - E.at(phi, z, tuck)
+            return E.at(phi, z, tuck, True), E.at(phi, z, tuck + 1) - E.at(phi, z, tuck)
         rows = (0, .40, .60, .80, 1) if k == 0 else (0, .45, .72, 1)
-        p.ruffle(place, skw, "petti", folds, lambda r: amp * ramp(r, .22, 1.0), rows=rows, cols=8, omega=.42, th=.12, seed=seed, close=True, hem=.25, dip=.28, wild=.30, puff=.5, back="petti_in" if k else None, inner=True)
+        p.ruffle(place, skw, "petti", folds, lambda r: amp * ramp(r, .22, 1.0), rows=rows, cols=7, omega=.62, th=.12, seed=seed, close=True, hem=.85, dip=.85, wild=.45, puff=.15, back="petti_in", inner=True)
     # 里子：从裙撑收进安全裤，从下往上看不到里面
     b = B.Body()
     phi = np.linspace(0, 360, 49)
-    G = [E.at(phi, 84.6, -4.4), E.at(phi, 89, -5.2)]
+    G = [E.at(phi, 84.6, -4.4, True), E.at(phi, 89, -5.2, True)]
     for z in (94.6,):
         q = E.at(phi, z)
         y0 = b._t(z)[3]
@@ -244,19 +247,19 @@ def apron(p):
 # ---- 挂件 --------------------------------------------------------------------------------------------
 def tabs(cloth, metal):
     """四条尖头的皮带牌：前后各两条，从金饰底下垂到荷叶边外面。只做左边，右边镜像。"""
-    for phi0, phi1 in ((20.5, 26.0), (158.0, 153.0)):
+    for phi0, phi1, z0 in ((20.5, 24.0, 86.2), (156.0, 152.5, 87.6)):
         q, t = np.linspace(-1, 1, 5), np.linspace(0, 1, 8)
         Q, T = np.meshgrid(q, t)
         phi = mix(phi0, phi1, T)
-        z = mix(89.2, 78.6, T) - ramp(T, .86, 1) * (1 - np.abs(Q)) * 2.0
+        z = mix(z0, 77.6, T) - ramp(T, .80, 1) * (1 - np.abs(Q)) * 1.6
         off = np.interp(z, [76, 82, 90], [3.7, 3.0, 2.0])
         c = E.at(phi, z, off)
         r = unit(E.at(phi + 1, z, off) - c)
-        G = c + r * (Q * 1.55)[..., None]
+        G = c + r * (Q * 1.32)[..., None]
         W = skw(E.at(phi, z))
         cloth.sheet(G, W, "tab", Q * .5 + .5, T, th=.20)
         # 金饰：菱形框、横着的一对叶子、蓝宝石
-        z0, phi = 89.6, phi0
+        z0, phi = z0 + .4, phi0
         o = E.at(phi, z0, 2.55)
         n = unit(E.at(phi, z0, 3.5) - E.at(phi, z0, 2.5))
         up = unit(E.at(phi, z0 + 1, 2) - E.at(phi, z0 - 1, 2))
@@ -269,15 +272,15 @@ def tabs(cloth, metal):
             metal.dome(at(s * 2.2, .2, .02, s * .30), diamond(2.6, .95), w, "gold2", h=.28)
         metal.dome(at(0, 2.9, .02), diamond(.75, 2.4), w, "gold2", h=.26)
         metal.dome(at(0, 0, .05), diamond(1.35, 2.4), w, "gem", h=.34)
-        o = E.at(phi, 80.0, np.interp(80, [76, 82, 90], [3.7, 3.0, 2.0]) + .12)
+        o = E.at(mix(phi0, phi1, .72), 80.0, np.interp(80, [76, 82, 90], [3.7, 3.0, 2.0]) + .12)
         W1 = skw(o[None])[0]
         metal.dome((o, R, up, n), diamond(.85, 1.6), W1, "pearl", h=.22)
 
 
 def hips(cloth, metal):
     """围裙两角：黑蝴蝶结、心形蓝宝石扣、斜挂的金边吊牌。左边。"""
-    x, z = 10.0, 110.9
-    fr = E.frame(x + 2.3, z - .1, 1.6, tip=-12)
+    x, z = 7.7, 110.6
+    fr = E.frame(x + 2.0, z + .1, 2.9, tip=-14)
     w = skw(E.face(x + 1.5, z)[None])[0]
     cloth.bow(fr, w, (4.4, 2.1, .75), tails=(), knot=(1.2, 1.4, .5), cells=("bow", "bowtail", "bowknot"), th=.12, pinch=.2, steps=11, rows=6)
     p, r, u, n = E.frame(x, z, 3.05, tip=0)
@@ -300,9 +303,9 @@ def waist_bow(p):
         return float(E.face(x, z0 + dz, 0, back=True)[1] - O[1]) + 2.7
     tails = []
     for s in (1, -1):
-        c = [(.9, -.6), (3.6, -7.0), (6.4, -13.5), (8.2, -18.2)]
-        tails.append(([(s * x, d, out(x, d) if i else .0) for i, (x, d) in enumerate(c)], (2.8, 8.6), s * 2.6))
-    p.bow(at, torso_w(z0)[0], (10.2, 4.5, 2.6), tails, knot=(2.7, 3.1, 1.1), sweep=.42, cells=("bigloop", "bigtail", "bigknot"), wt=lambda P, t, s: skw(P), th=.16, tilt=.06, pinch=.45, rows=9, steps=15)
+        c = [(.9, -.6), (4.0, -7.0), (7.2, -13.5), (9.4, -18.8)]
+        tails.append(([(s * x, d, out(x, d) if i else .0) for i, (x, d) in enumerate(c)], (3.0, 9.8), s * 2.6))
+    p.bow(at, torso_w(z0)[0], (13.0, 4.9, 2.6), tails, knot=(2.9, 3.6, 1.1), sweep=.34, droop=.34, cells=("bigloop", "bigtail", "bigknot"), wt=lambda P, t, s: skw(P), th=.16, tilt=.06, pinch=.45, rows=9, steps=15)
 
 
 # ---- 贴图 --------------------------------------------------------------------------------------------
@@ -382,6 +385,25 @@ def paint_frill(st, w, h, deep=1.0, trim=None, inside=False, seed=2):
             k.lay(st.navy_light, ramp(np.abs(Bb - .945), .022, .010) * .7)
         else:
             k.lay(st.white_deep, ramp(np.abs(Bb - .925), .010, .004) * .65)
+    return paint
+
+
+def paint_petti(st, seed=5):
+    """衬裙：画里有一半是淡紫的褶影，影子的边是硬的，褶谷两侧各压一道线，下摆上面一圈缉线。"""
+    def paint(k):
+        A, Bb = k.A, k.B
+        c = (A - .25) % 1                                                      # 0 褶峰，.5 褶谷
+        w = 1 + .22 * np.sin(2.1 * np.floor(A - .25) + 1)                          # 每道褶宽窄不一
+        d = np.abs(c - .5) / w
+        k.fill(st.white)
+        k.lay("#E6DCF3", ramp(d, .30, .28) * .95)
+        k.lay("#CFC2E7", ramp(d + .05 * np.sin(5 * Bb + 3 * A), .17, .155) * ramp(Bb, 1.02, .93))
+        k.lay("#BBAADD", ramp(d, mix(.10, .055, Bb) + .012, mix(.10, .055, Bb)) * ramp(Bb, .97, .80))
+        k.lay("#E6DCF3", ramp(np.abs(d - .43), .022, .010) * ramp(Bb, .75, .45) * .9)
+        k.lay("#A08FC4", ramp(np.abs(d - .20), .012, .004) * ramp(Bb, .92, .70) * .8)
+        k.lay("#CFC2E7", ramp(Bb, .58, .30) * .45)                                  # 上半截压在外裙的影子里
+        k.lay("#A995C8", ramp(np.abs(Bb - .905), .011, .004) * .75)
+        k.lay("#A995C8", ramp(Bb, .975, .992) * .55)
     return paint
 
 
@@ -492,11 +514,11 @@ def cells(navy, white, st):
     navy.cell("bow", 4.4 * 2.3, 4.2, 30, paint_loop(st, *n, 4.4, 2.1, True))
     navy.cell("bowtail", 1, 1, 90, paint_tail(st, *n, True), 200)
     navy.cell("bowknot", 1, 1, 170, paint_knot(st, *n), 70)
-    white.cell("petti", 8, 1, 120, paint_frill(st, 32, 13), 300)
+    white.cell("petti", 8, 1, 120, paint_petti(st), 300)
     white.cell("petti_in", 8, 1, 60, paint_frill(st, 32, 13, inside=True), 150)
     white.cell("frill", 8, 1, 78, paint_frill(st, 16, 4, seed=6), 150)
     white.cell("apron", 20, 22.6, 38, paint_apron(st))
-    white.cell("bigloop", 10.2 * 2.3, 9.0, 24, paint_loop(st, *w, 10.2, 4.5))
+    white.cell("bigloop", 13.4 * 2.3, 11.2, 19, paint_loop(st, *w, 13.4, 5.6))
     white.cell("bigtail", 1, 1, 230, paint_tail(st, *w), 520)
     white.cell("bigknot", 1, 1, 240, paint_knot(st, *w), 100)
 

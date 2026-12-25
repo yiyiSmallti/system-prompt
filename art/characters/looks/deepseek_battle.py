@@ -4,13 +4,12 @@ import battle_deepseek
 import charms_deepseek
 import closet
 import stage
-import whale
 import who_deepseek
 from person import Look
 
 
 def make():
-    w = closet.outfit(cut_deepseek_battle={}, charms_deepseek={}, battle_deepseek={}, whale=dict(st=whale.BATTLE_TAIL),
+    w = closet.outfit(cut_deepseek_battle={}, charms_deepseek={}, battle_deepseek={}, battle_deepseek_tail={},
                       hands=dict(mats=dict(tone=who_deepseek.TONE)))
     # 剪掉看不见的面会误删斗篷底下露出来的薄金边，这一身的里层在部件里已经裁好了
     return Look("deepseek_battle", battle_deepseek.bare(w.parts), w.mats, fingers=w.joints, sex="f", style=who_deepseek.FACE,

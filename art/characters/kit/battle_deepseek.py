@@ -64,7 +64,7 @@ class Style:
         (22.95, -2.6, 0.05, -3.4, -3))
     head_off: float = .45                # 头箍离外壳多高（厘米），头发做得厚就加大
     band: tuple = (-3.9, .45)            # 头箍两端在耳朵上方多深、从侧面看往前斜多少
-    bow_off: float = -.10               # 脑后白蝴蝶结离头发外壳多高（厘米）
+    bow_off: float = -.35               # 脑后白蝴蝶结离头发外壳多高（厘米）
     headwear: bool = True
     hair_bow: bool = True
 
