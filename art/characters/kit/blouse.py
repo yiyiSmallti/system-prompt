@@ -25,6 +25,7 @@ from shirt import along, arclen, drop, offset, rgb, step, unit
 @dataclass
 class Style(SH.Style):
     sleeve: str = "long"              # long 长袖；short 短袖；apart 无袖衣身配一对分开的长袖
+    throat: float = 0.0               # 领口里再立一截扣好的门襟，顶上小缺口的高度（厘米）；0 不做
     puff: tuple = ((12, .75), (15, .85), (20, 1.0), (26, 1.15), (31, 1.05), (35, 1.45), (39, 2.3), (43, 3.0), (45.4, 2.7), (47.2, 1.8), (48.4, 1.0), (49.4, .45), (52, .3))
     #                                   袖子离手臂多远：(离身体中线, 厘米)
     under: float = .5                 # 袖子朝下那一面少鼓几成，手臂垂下来不顶着身体
@@ -50,6 +51,9 @@ class Style(SH.Style):
 Fold = SH.Fold
 _P = [f for f in SH.FOLDS if f.at == "p"]
 # 无袖款：布贴身。前身的折影都从两处放射出来：领结底下往两边斜着散，裙腰上往上散成一把。坐标按抬高后的腰线（111.5）给
+# 衬衫前面的几道亮：从 (x, z) 到 (x, z)，圆头那端半宽往哪边、多宽，弯多少
+GLEAM = ((-2.3, 130.0, -11.6, 124.6, (.42, .80), .32), (-2.4, 127.2, -9.4, 118.6, (.66, .60), .22), (-8.6, 112.3, -10.4, 121.0, (.70, 0), .32), (-6.2, 112.3, -7.4, 121.4, (.72, 0), .30), (-4.2, 112.3, -5.2, 118.6, (.52, 0), .1), (-2.6, 112.3, -3.2, 119.0, (.50, 0), .1),
+         (2.4, 129.8, 11.6, 123.8, (-.44, .78), -.30), (2.5, 126.8, 9.2, 118.8, (-.66, .58), -.22), (8.3, 112.3, 10.2, 121.4, (-.70, 0), .32), (6.0, 112.3, 7.0, 121.8, (-.72, 0), .30), (4.0, 112.3, 5.0, 118.8, (-.52, 0), .1), (2.4, 112.3, 3.0, 119.4, (-.50, 0), .1))
 NEAT = [
     Fold("f", drop((-2.0, 131.0), (-9.6, 127.6), (.20, .66), .35), .62, .10, 3.0, .12),
     Fold("f", drop((-2.6, 128.9), (-10.8, 121.6), (.52, .66), .30), .66, .10, 3.6, .12),
@@ -546,10 +550,10 @@ class Make(SH.Make):
         self._skin(nm)
 
     def _open(self, sh, v, w, q):
-        """分体袖的上口：肩头盖到肩线，前后和腋下退出去一点，露出一圈皮肤；口子收紧贴着手臂，往下三排慢慢松开。"""
+        """分体袖的上口：肩头掖在肩线底下，正面看是连着的；往腋下、往后退出去一点，露出一圈皮肤；口子收紧贴着手臂，往下三排慢慢松开。"""
         n = v.shape[1]
         c = np.arange(n)
-        t = PchipInterpolator([0, 50, 95, 140, 180, 220, 265, 310, 360], [1.0, 1.0, .75, -.1, -.95, -.1, .75, 1.0, 1.0])(c * 360 / (n - 1))
+        t = PchipInterpolator([0, 50, 95, 140, 180, 220, 265, 310, 360], [1.0, 1.0, .75, -.1, -.95, -.1, .35, .85, 1.0])(c * 360 / (n - 1))
         out = [[], [], []]
         for f, o in ((0, .16), (.22, .24), (.48, .38), (.75, .54)):
             y = t + (2 - t) * f
@@ -603,6 +607,8 @@ class Make(SH.Make):
         if cuffs:
             for (_, _, _, q, nn), sd in zip(cuffs[0], (1, -1)):
                 S.add(SH._frame(q - nn * .01, nn, np.array([1., 0, 0]))(bv * [.82, .82, .9]), bf, C["button"].uv(bu), cuffs[1](q[None], sd)[0], thin=trim)
+        if st.throat:
+            self._throat(g, bv, bf, bu, trim)
         surf = self.surf = SH.Surf(sh.q, sh.f, sh.v[sh.src], sh.w[sh.src])
         if st.with_pocket:
             v, f, u, w, c, rt, up = SH._pocket(sh, surf)
@@ -610,6 +616,23 @@ class Make(SH.Make):
             g.add(v, f, C["pocket"].uv(u), w, thin=trim)
             self.cloth["pocket"] = u, v, f
             self.info["pocket"] = (c, rt, up)
+
+    def _throat(self, g, bv, bf, bu, trim):
+        """结的上方、两片领子之间那一小截：立起来的领口扣着第一颗扣子，把敞着的脖子收成一个小缺口。"""
+        sh, top = self.sh, self.st.throat
+        a, b = np.meshgrid(np.linspace(-1, 1, 11), np.linspace(0, 1, 7))
+        z = 132.0 + (top - 132.0 + 1.25 * np.abs(a) ** 1.2) * b
+        x = a * np.interp(z, (132.0, 133.4, 135.25, 136.6), (1.5, 1.95, 3.1, 4.5))
+        y = np.interp(z, (132.0, 133.0, 134.0, 135.0, 136.0, 136.6), (-5.0, -4.65, -3.55, -2.6, -1.95, -1.65)) + .035 * x ** 2      # 顺着脖子前面立着，离皮肤六七毫米
+        P = np.stack([x, y, z], -1).reshape(-1, 3)
+        u, f = np.stack([x, z - 132.0], -1).reshape(-1, 2), SH._quads(np.arange(a.size).reshape(a.shape))
+        N = SH.normals(P, f)
+        if N[:, 1].mean() > 0:
+            f, N = [q[::-1] for q in f], -N
+        self.cells["throat"] = SH.Cell(1250, 1640, 17., u)
+        g.add(P, f, self.cells["throat"].uv(u), SH._nearest_weights(sh, P), thin=trim)
+        i = int(np.argmin(np.hypot(u[:, 0] + .1, u[:, 1] - (top - 132.0 - .85))))
+        g.add(SH._frame(P[i], N[i], np.array([0., 0, 1]))(bv * .72), bf, self.cells["button"].uv(bu), np.repeat(SH._nearest_weights(sh, P[i:i + 1]), len(bv), 0), thin=trim)
 
     def _skin(self, nm):
         st = self.st
@@ -661,6 +684,10 @@ def _paint_body(mk, tree):
     w = 105.4 + st.lift
     c.lay(SH.SOFT, .70 * (1 - step(w - .5, w + 9, z)) + .40 * np.exp(-((deg - 92) / 24) ** 2) * (1 - step(120, 131, z)))
     cast, ao = c.cast(mk.cloth["body"], tree, lambda p: (p[..., 2] > 113) & (p[..., 1] < 6))
+    if bare:                                                             # 整片铺一层淡影，折与折之间留出几道亮的，都从领结、腰头往外散
+        c.lay(SH.SOFT, .85)
+        for x0, z0, x1, z1, u, k in GLEAM:
+            c.shape([sh.poly("f", drop((x0, z0), (x1, z1), u, k))], SH.HI, .9, .55)
     c.lay(SH.FOLD, .85 * step(.30, .70, cast))
     c.lay(SH.DEEP, .7 * ao)
     c.lay(SH.FOLD, .60 * step(4.95, 4.2, r))                             # 鼓包底下往里收的斜面
@@ -794,6 +821,19 @@ def _paint_trim(mk):
     return c
 
 
+def _paint_throat(mk):
+    """领口里那一截：两边压在领子底下的暗一点，左右两片叠着一道边。"""
+    c, top = SH.Canvas(mk.cells["throat"], "#FBFBFE"), mk.st.throat - 132.0
+    c.lay(SH.SOFT, .8)
+    c.lay(SH.FOLD, .9 * step(.9, 2.3, np.abs(c.U)))
+    c.lay(SH.DEEP, .55 * step(1.9, 3.2, np.abs(c.U)))
+    c.line([np.array([(.62, 0.), (.62, top)])], SH.FOLD, .34, .8, .06)
+    c.line([np.array([(.62, 0.), (.62, top + .4)])], SH.LINE, .11, .85)
+    e = np.linspace(-1, 1, 41)
+    c.line([np.stack([e * np.interp(top + 1.25 * np.abs(e) ** 1.2, (0, 1.4, 3.25, 4.6), (1.5, 1.95, 3.1, 4.5)), top + 1.25 * np.abs(e) ** 1.2 - .03], -1)], SH.LINE, .13, .9)
+    return c
+
+
 CREST = ((907, 347), (923.5, 418), 32)                                  # 设定图正面（mid_f.jpg）袖章外沿那条斜线的两头，校徽从这条线往里占多少像素
 
 
@@ -806,7 +846,7 @@ def _crest():
     t, u = np.meshgrid(np.linspace(0, 1, 8 * (y1 - y0)), np.linspace(-w, -3, 8 * (w - 3)), indexing="ij")
     y = y0 + (y1 - y0) * t + u * (x1 - x0) / (y1 - y0)
     m = map_coordinates(a.min(2), [y, x0 + (x1 - x0) * t + u], order=3)
-    m = np.clip((m - .50) / .22, 0, 1) * ((t > .14) | (u > -11))                 # 左上角是袖章上沿的蓝线，不要
+    m = np.clip((m - .50) / .22, 0, 1) * ((t > .30) | (u > -11))                 # 左上角是袖章上沿的蓝线，不要
     lab, n = label(m > .5)
     big = np.bincount(lab.ravel(), minlength=n + 1)
     m = gaussian_filter(np.where(np.isin(lab, np.flatnonzero(big < 260)[0:]) & (lab > 0), 0, m), .8)
@@ -868,7 +908,7 @@ def _paint(mk, path):
     r = mk.info["roll"]
     todo = [body, _paint_sleeve(mk), SH._paint_placket(mk, tree), SH._paint_button(mk), SH._paint_collar(mk), _paint_trim(mk),
             SH._paint_inside(mk.cells["collar_in"], "#C4C6E0", "#9A9FC6", (r - .2, r - 2.5)), SH.Canvas(mk.cells["dark"], "#B4B7D4")]
-    todo += [paint(mk) for k, paint in (("cuff", SH._paint_cuff), ("pocket", SH._paint_pocket)) if k in mk.cells]
+    todo += [paint(mk) for k, paint in (("cuff", SH._paint_cuff), ("pocket", SH._paint_pocket), ("throat", _paint_throat)) if k in mk.cells]
     for c in todo:
         c.put(img)
     img = _ramp(st)(img)
@@ -935,8 +975,8 @@ def mats(texdir, st=None, b=None):
 SHORT = ((12, .75), (15, 1.0), (18, 1.45), (21, 1.95), (24, 2.45), (28, 3.0))
 BALLOON = ((12, .9), (14, 1.45), (18, 1.75), (24, 2.0), (30, 2.7), (35, 3.7), (39, 4.6), (42.5, 5.0), (45, 4.5), (47, 3.1), (48.4, 1.6), (49.4, .5), (52, .3))
 FULL = ((12, .8), (15, .95), (20, 1.15), (26, 1.4), (31, 1.6), (35, 2.2), (39, 3.1), (42.5, 3.7), (45, 3.4), (47, 2.4), (48.4, 1.3), (49.4, .5), (52, .3))
-CHATGPT = Style(sleeve="apart", with_pocket=False, with_badge=False, darts=True, armband=True, lift=7.0, ease=.66, pouch=.34, fold=.6, shoulder=.25, tail=1.06, vee=133.5, bow_z=132.4,
-                strap=((120.5, 15.2), (122.5, 14.5), (124.5, 13.8), (127.0, 13.0), (130.0, 12.0), (133.0, 10.6), (137.0, 8.4)), back=1.2,
+CHATGPT = Style(sleeve="apart", with_pocket=False, with_badge=False, darts=True, armband=True, lift=7.0, ease=.66, pouch=.34, fold=.6, shoulder=.25, tail=1.06, vee=133.5, throat=135.3, bow_z=132.4,
+                strap=((120.5, 15.2), (122.5, 14.5), (124.5, 13.8), (127.0, 13.2), (130.0, 12.7), (132.0, 12.5), (133.5, 12.1), (135.0, 10.6), (137.0, 9.0)), back=1.2,
                 cuff_end=53.6, cuff_len=4.6, buttons=(127.6, 122.9, 118.2, 114.4), bow_size=.93,
                 cloth="#FBFAFF", crease="#B3A9DA", seam="#7D74A6", white_shade="#D3CEEC", white_ink="#4E4870",
                 bow="#B2D7F7", bow_deep="#97C5F4", bow_shade="#B4C2F0")

@@ -5,11 +5,28 @@ import blouse
 import closet
 import dragon
 import legs
+import numpy as np
+import person
 import shoes
 import skirt
 import stage
 import who_chatgpt
 from person import Look
+
+
+def _whole(trim):
+    """person.trim 剪掉藏着的面时漏了 drawn、inner 这两样逐点的数据，脖子被领子盖住一截就对不上数；照留下的点补上。"""
+    def cut(p, w, keep):
+        q, w = trim(p, w, keep)
+        ids = np.unique(np.concatenate([f for f, k in zip(p.f, keep) if k]))
+        for k in ("drawn", "inner"):
+            if getattr(p, k, None) is not None and len(getattr(q, k)) != len(q.v):
+                setattr(q, k, np.asarray(getattr(p, k))[ids])
+        return q, w
+    return cut
+
+
+person.trim = _whole(person.trim)
 
 SLIM = who_chatgpt.slim()                # 腰比母版细的素体，衬衫和裙子都照它裁
 

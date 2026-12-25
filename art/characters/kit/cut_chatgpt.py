@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
-from scipy.ndimage import binary_closing, binary_dilation, distance_transform_edt, gaussian_filter1d
+from scipy.ndimage import binary_closing, binary_dilation, distance_transform_edt, gaussian_filter, gaussian_filter1d, zoom
 
 import art_chatgpt as ART
 import hair as HR
@@ -45,7 +45,7 @@ SIDE = np.array([[-8, 5.2, 3.0], [-4, 5.0, 1.6], [0, 5.0, .4], [4, 4.8, -.7], [6
 TUCK = ((5, 7, 9, 11, 13), (.8, .5, .1, -.2, 0))      # 刘海中间比头发的大形往里收多少：梢子弯回鼻梁前面
 # 立绘里歪着头，头发照样往下垂，落到头上两边就都往一边斜；扶正以后两条边在哪（照设定图正面量的）：高度、靠脸那条边、外缘
 STAND = dict(r=np.array([[-6, 5.6, 8.2], [-4, 5.0, 8.5], [-2, 4.8, 8.9], [0, 4.7, 9.3], [2, 4.8, 9.5], [4, 5.2, 9.6], [6, 5.8, 9.7], [8, 6.0, 9.7], [10, 5.9, 9.7], [12, 5.7, 9.5], [14, 5.4, 9.1], [16, 4.9, 8.3]]),
-             l=np.array([[-6, 5.8, 8.2], [-4, 5.2, 8.4], [-2, 5.0, 8.7], [0, 5.1, 9.0], [2, 5.5, 9.3], [4, 5.9, 9.6], [6, 6.3, 9.8], [8, 6.4, 9.9], [10, 6.3, 9.9], [12, 6.0, 9.8], [14, 5.6, 9.5], [16, 5.0, 8.9]]))
+             l=np.array([[-6, 5.7, 8.2], [-4, 5.1, 8.4], [-2, 4.8, 8.7], [0, 4.8, 9.0], [2, 5.1, 9.3], [4, 5.4, 9.6], [6, 5.8, 9.8], [8, 5.9, 9.9], [10, 5.8, 9.9], [12, 5.6, 9.8], [14, 5.3, 9.5], [16, 4.8, 8.9]]))
 
 
 @contextlib.contextmanager
@@ -96,11 +96,11 @@ def front(sk, base):
 
     def edge(P):
         x0, d0 = (np.where(P[..., 0] > 0, *(np.interp(P[..., 2], e[:, 2], np.abs(e[:, k])) for e in rim)) for k in (0, 1))
-        return np.maximum(x0, .5), d0 - .35
+        return np.maximum(x0, .5), d0 - .6
 
     def fringe(P, T):
         x, (x0, d0), f = np.abs(P[:, 0]), edge(P), np.interp(P[:, 2], CROWN[:, 0], CROWN[:, 1]) - np.interp(P[:, 2], *TUCK)
-        return np.where(x < x0, d0 + (np.maximum(f, d0) - d0) * (1 - (x / x0) ** 1.8), d0 - np.clip(x - x0, 0, 1) * 1.6)
+        return np.where(x < x0, d0 + (np.maximum(f, d0) - d0) * (1 - (x / x0) ** 1.6), d0 - np.clip(x - x0, 0, 1) * 1.6)
 
     def fold(G, T):
         x, x0 = np.abs(G[..., 0]), edge(G)[0]
@@ -132,7 +132,7 @@ def temple(side):
 
 def hang(P, T):
     """胸前那一绺的侧面：从鬓发底下出来，顺着领子搭到肩头前面。"""
-    return np.interp(P[:, 2], (-13, -10, -7, -4, 0, 3), (9.9, 9.8, 9.4, 8.9, 8.6, 8.4)) + .3 * (1 - (2 * T - 1) ** 2)
+    return np.interp(P[:, 2], (-13, -10, -7, -4, 0, 3), (9.3, 9.1, 8.6, 8.1, 7.8, 7.6)) + .3 * (1 - (2 * T - 1) ** 2)
 
 
 HEADS = [(ART.FRONT, ["top_l", "top_r"], 1.0), (ART.HEAD_L, ["hair"], 1.0), (ART.HEAD_R, ["hair"], 1.0), (ART.HEAD_B, ["hair"], 1.0), (ART.SWEPT_L, ["hair"], .8), (ART.SWEPT_R, ["hair"], .8), (ART.SWEPT_B, ["hair"], .8)]
@@ -146,6 +146,12 @@ def crown():
     a = m["piece"].img[..., :3]                                                       # 发旋周围哪张画都是斜着看的，一块深一块浅：横着抹匀，往下慢慢放开
     k = smooth((.17 - np.linspace(0, 1, len(a))) / .10)[:, None, None]
     a[:] = a + (gaussian_filter1d(gaussian_filter1d(a, 90, axis=1, mode="wrap"), 6, axis=0, mode="nearest") - a) * k
+    P = zoom(m["v"].reshape(*m["grid"], 3), (a.shape[0] / m["grid"][0], a.shape[1] / m["grid"][1], 1), order=1, grid_mode=False)      # 背面那张画里旋以上的一小截是横着看的，铺平了成一排竖道：拿旁边的颜色盖掉
+    w = smooth((P[..., 2] - 21.75) / .5) * smooth((3.2 - np.abs(P[..., 0])) / 1.0) * smooth((-2.0 - P[..., 1]) / 1.0)
+    w = np.maximum(w, k[..., 0] * (np.abs(P[..., 0]) < 3.2) * (P[..., 1] < 0))[..., None]
+    wide = lambda q: gaussian_filter(np.pad(q, ((0, 0), (300, 300), (0, 0)), mode="wrap"), (12, 60, 0))[:, 300:-300]
+    q = 1 - .98 * w                                                                   # 正顶上整圈都要盖，留一点自己的颜色垫底
+    a[:] = a + (wide(a * q) / wide(q) - a) * w
     return m
 
 
@@ -257,22 +263,24 @@ def curls():
             foot = gaussian_filter1d(q[np.arange(len(q)), on.argmax(1)], 3, axis=0, mode="nearest")
             foot += go * (gaussian_filter1d(on.max(1), 1.5, mode="nearest") - foot @ go)[:, None]
             ext = (far0[0] * (1 - mix) + far0[1] * mix)[r]
-            ext = np.minimum(ext, 7) * smooth((z - low) / 7 + .1) * smooth((top - z) / 6 + (.35 if top > 0 else .1))
+            ext = np.minimum(ext, 7) * smooth((z - low) / 7 + .1) * smooth((top - z) / 6 + (.06 if top > 0 else .1))
+            ext = ext - .7 * (1 - smooth((top - z) / 4 - .05))                            # 上头那一截轮廓线埋在大面里，慢慢探出来
+            foot[:, 0] = np.maximum(foot[:, 0], .3)                                           # 背后正中左右各一片，错开一点，不叠在一起
             out.append(dict(PJ.curls(*source[kind, k], np.stack([s * foot[:, 0], foot[:, 1], z], -1), np.tile([s * go[0], go[1], 0], (len(z), 1)), ext, z, wave=(1.1 * (-1) ** i, 19.0, 1.7 * i),
                                      rows=max(int(round((z[0] - z[-1]) / 3)), 4), name=f"curl{i}_{sd}", key=f"curl{i}_{sd}")))
     return out
 
 
 # 穿好衬衫以后胸前的表面（领子、衬衫，不算领结）：高度，|x| 在 3、4.5 … 12 厘米处的深度
-CHEST = np.array([[-18, 11.2, 9.2, 8.7, 7.9, 7.0, 5.6, 3.0], [-16, 10.8, 8.9, 8.4, 7.7, 6.8, 4.9, 2.6], [-14, 9.8, 9.0, 7.6, 7.0, 6.2, 4.3, 2.6], [-12, 9.8, 8.4, 6.6, 6.0, 5.2, 3.5, 2.5], [-10, 8.6, 7.0, 5.2, 4.6, 3.3, 2.2, 1.2],
-                  [-8, 5.2, 5.6, 4.8, 2.8, .6, -4, -6], [-6, 4.5, 3.8, 2.8, -1, -5, -6, -6], [-4, -1, -1, -2, -5, -6, -6, -6], [0, -6, -6, -6, -6, -6, -6, -6]])
+CHEST = np.array([[-18, 11.2, 9.2, 8.7, 8.0, 7.0, 5.6, 3.0], [-16, 10.9, 8.9, 8.5, 7.8, 6.8, 5.6, 2.6], [-14, 10.2, 9.0, 7.6, 7.0, 6.2, 5.0, 2.6], [-12, 9.8, 8.5, 6.6, 6.0, 5.3, 4.2, 2.5], [-10, 8.6, 7.7, 5.2, 4.7, 3.9, 3.1, 1.2],
+                  [-8, 7.2, 6.3, 4.8, 2.8, 1.8, .7, -6], [-6, 4.5, 3.8, 2.8, -1, -5, -6, -6], [-4, -1, -1, -2, -5, -6, -6, -6], [0, -6, -6, -6, -6, -6, -6, -6]])
 _chest = RegularGridInterpolator((CHEST[:, 0], np.arange(3, 12.1, 1.5)), CHEST[:, 1:])
 
 
 def chest(P, T):
     """胸前那两绺：从鬓发底下出来，搭在领子和衬衫上；中间鼓，两边贴着。"""
     x, z = np.abs(P[:, 0]), P[:, 2]
-    low = _chest(np.stack([np.clip(z, -18, 0), np.clip(x, 3, 12)], -1)) + .45
+    low = _chest(np.stack([np.clip(z, -18, 0), np.clip(x, 3, 12)], -1)) + .45 + .7 * smooth((-z - 7) / 4)      # 歪头的时候会往旁边滑两厘米，多留点空
     free = np.interp(z, (-16, -12, -8, -4, 0, 3, 7), (3.8, 3.6, 3.4, 3.2, 2.9, 2.2, 1.0))
     return np.logaddexp(1.8 * free, 1.8 * low) / 1.8 + .45 * (1 - (2 * T - 1) ** 2)
 
@@ -301,6 +309,14 @@ def sway(m):
     return {f"{k}_{q}": v / total * share for k, v in w.items() for q, share in (("l", left), ("r", 1 - left))}
 
 
+def faint(m, cm):
+    """从鬓发底下钻出来的那一头：墨线提成淡紫，往下 cm 厘米慢慢回来，断口上不留一截黑边。"""
+    a, G = m["piece"].img, m["grid"][0]
+    tall = np.linalg.norm(np.diff(G, axis=0), axis=2).mean(1).sum()
+    k = 1 - smooth(np.linspace(0, tall, len(a)) / cm - .15)[:, None, None]
+    a[..., :3] += (np.maximum(a[..., :3], (.80, .77, .93)) - a[..., :3]) * k
+
+
 def long():
     """底帽以下：左右各一圈的一大蓬、外轮廓上的卷、胸前左右各一绺。"""
     with cf.ThreadPoolExecutor(3) as ex:                                              # 三样各算各的，一起跑快一倍
@@ -308,22 +324,24 @@ def long():
         bells = list(ex.map(bell, "lr"))
     for m in bells:                                                                   # 从背面看见的（隔着空当看到对面的里子）压暗一点
         m["inner"] = np.full(len(m["v"]), .5)
-    out = bells + ends.result() + [ART.FORE.skin(s, chest, rows=18, cols=6, wide=12, soft=8, cut=dict(ink=ART.INK), layer="fore", key="fore_" + s) for s in "lr"]
-    out += [a.skin("hang", hang, rows=14, cols=4, wide=8, soft=5, cut=dict(inset=0, line=2.2, ink=ART.SOFT), layer="fore", key="hang_" + s) for a, s in ((ART.HANG_L, "l"), (ART.HANG_R, "r"))]
+    out = bells + ends.result() + [ART.FORE.skin(s, chest, rows=18, cols=6, wide=12, soft=8, cut=dict(inset=0, line=0), layer="fore", key="fore_" + s) for s in "lr"]
+    out += [a.skin("hang", hang, rows=14, cols=4, wide=8, soft=5, cut=dict(inset=0, line=1.6, ink=ART.SOFT), layer="fore", key="hang_" + s) for a, s in ((ART.HANG_L, "l"), (ART.HANG_R, "r"))]
     for m in out[-4:]:
         m["name"] = m["key"]
+        faint(m, 5.0)
     return drape(), [dict(m, key="long_" + m["key"], chain=sway(m)) for m in out]
 
 
 # 耳朵边上往外、往后甩的几缕（左边的，右边镜过去）：走线、宽、名字
 FLICKS = ((((10.2, -6.6, 15.2), (11.5, -9.2, 13.9), (13.2, -11.8, 11.8), (14.8, -13.9, 9.9), (16.4, -15.8, 8.8), (18.4, -17.6, 9.1)), 1.7), (((10.6, -8.4, 13.6), (12.6, -11.6, 11.0), (14.2, -14.0, 7.6), (15.0, -15.4, 4.4), (14.7, -15.6, 1.4), (13.8, -15.0, -.6)), .7),
-          (((10.8, -7.4, 7.4), (12.2, -9.4, 4.4), (14.2, -11.0, 2.2), (16.4, -12.0, 1.2), (18.8, -12.6, 2.0)), 1.7))
+          (((9.6, -6.6, 8.6), (12.0, -9.2, 4.6), (14.2, -11.0, 2.2), (16.4, -12.0, 1.2), (18.8, -12.6, 2.0)), 1.7))
 AHOGE_D = (4.3, 5.05, 5.7, 6.1, 6.0, 5.4, 4.7, 3.8, 2.9, 2.1, 1.5, 1.0, .7)      # 呆毛的正中在每个点多深，照设定图侧面量的
 
 
 def flyaway(sh):
     """实心的细带：头顶弯成月牙的呆毛；耳朵边上往外翘的几缕，从角和花的后面出来。"""
     P = mesh.catmull(ART.VIEW.at(ART.AHOGE[:, :2] / ART.K + ART.AT, np.array(AHOGE_D)), 200)
+    P[:14] += (1 - np.arange(14) / 14)[:, None] ** 1.4 * [0, -1.0, -.8]                     # 根扎进头顶的头发里
     flat = np.linalg.svd(P - P.mean(0), full_matrices=False)[2][2]
     flat, half = flat * np.sign(flat[1]), ART.AHOGE[:, 2] / ART.K / ART.VIEW.s                      # 宽面差不多朝前，侧过来看还有厚度
     face = unit(flat + .3 * np.cross(flat, unit(np.gradient(P, axis=0))))
@@ -331,7 +349,7 @@ def flyaway(sh):
     for i, (q, w) in enumerate(FLICKS):
         for s, sd in ((1, "l"), (-1, "r")):
             p = mesh.catmull(np.array(q, float) * [s, 1, 1], 120)
-            out.append(dict(ribbon(f"flick{i}_{sd}", p, w, np.tile(unit(np.array([.55 * s, .75, .35])), (len(p), 1)), None, 0, key="wisp1", prof=(.5, 1, .9, .7, .42), curl=.8, tail=1.3, thick=.26, step=2.2), chain={}))
+            out.append(dict(ribbon(f"flick{i}_{sd}", p, w, np.tile(unit(np.array([.55 * s, .75, .35])), (len(p), 1)), None, 0, key="wisp1", prof=(.10, .85, 1, .86, .66, .40), curl=.8, tail=1.3, thick=.26, step=2.2), chain={}))
     return out
 
 
@@ -359,7 +377,7 @@ def compose(st):
     wisp = flyaway(sh)
     base["n"], base["inner"] = LK.face_out(sh, base), 1.0
     LK.bury([base], [(m["v"], m["f"]) for m in head])                                  # 压在刘海、鬓发底下的暗一点
-    base["dim"] = 1 - .5 * (1 - base["dim"])
+    base["dim"] = 1 - .3 * (1 - base["dim"])
     for m in head:
         m["inner"], m["n"], m["dim"] = 1.0, unit(sh.sd(m["v"])[1] + [0, .9, .3]), m.get("dim", np.ones(len(m["v"])))      # 脸旁边的头发朝前多转一点：画里两边都是亮的
     for m in tail:
@@ -378,7 +396,7 @@ def compose(st):
 
 def paint_wisp(i):
     """呆毛、往外翘的几缕，都是画里那一条拉直了。"""
-    return opaque(ART.strip(*((("ahoge", ART.AHOGE), ("sides", ART.FLICK, 96, 640, .78))[i])))
+    return opaque(ART.strip(*((("ahoge", ART.AHOGE), ("sides", ART.FLICK[:-2], 96, 640, .60))[i])))
 
 
 # ---- 飘动 ---------------------------------------------------------------------------------------------

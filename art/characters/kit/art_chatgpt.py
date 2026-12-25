@@ -119,9 +119,9 @@ MID = lambda f, r, c, kind=TR.Flat: kind(f, r, ((-40, c - 40 * 16.532), (40, c +
 LOW = lambda f, r, c: TR.Flat(f, r, ((-40, c - 40 * 16.532), (40, c + 40 * 16.532)), ((-120, 980.6), (-60, -11.3)))
 FACE, BACK, LEFT, RIGHT = (0, 1, 0), (0, -1, 0), (1, 0, 0), (-1, 0, 0)
 
-BANGS = Layer("bangs", VIEW, "#76BD80", AREAS_BANGS, k=K, at=AT)
-SIDES = Layer("sides", VIEW, "#76BC7D", AREAS_SIDES, k=K, at=AT)
-FRONT = Layer("front", VIEW, "#78BC7B", AREAS_FRONT, pale=.72, k=K, at=AT, inset=5)
+BANGS = Layer("bangs", VIEW, "#76BD80", AREAS_BANGS, pale=.82, k=K, at=AT)
+SIDES = Layer("sides", VIEW, "#76BC7D", AREAS_SIDES, pale=.86, k=K, at=AT)
+FRONT = Layer("front", VIEW, "#78BC7B", AREAS_FRONT, pale=.50, k=K, at=AT, inset=5)
 UP, NECK, HEM = ((3, 1), (-1.5, 0)), ((3, 0), (-1.5, 1), (-61.5, 1), (-67, 0)), ((-61.5, 0), (-67, 1))      # 头、长发、发尾三张画各管哪一段高度
 HEAD_L = Layer("head_l", HEAD(LEFT, BACK, 502.2), "#7BBF83", AREAS_HEAD_L, zs=UP, inset=9)
 HEAD_R = Layer("head_r", HEAD(RIGHT, FACE, 754.7), "#78BF7F", AREAS_HEAD_R, zs=UP, inset=9)

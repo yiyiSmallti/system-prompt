@@ -34,9 +34,9 @@ EYE = H.Eye(inner=(2.13, 7.62), outer=(6.02, 7.90),
             closed=((0, 7.52), (.22, 7.24), (.52, 7.10), (.80, 7.24), (1.0, 7.62)))
 PAINT = EY.Paint(
     lash=((0, "#C98474"), (.09, "#96534A"), (.24, "#4E2C36"), (.50, "#38202E"), (.78, "#2C1826"), (.92, "#4E2A32"), (1, "#8E4C46")), glint="#8A748E", lash_grow=1.62, spike=.50,
-    brow=("#8C7FB6", "#A398C8", "#B5ABD6", "#CFC7E8"), lower=("#B9766E", "#CB8C82", "#DBA498", "#ECC2B6"), lip=("#9A4A46", "#E29A92"),
-    tones=((-1, "#FBF6FE"), (-.74, "#EEE5FD"), (-.50, "#D6C9F8"), (-.28, "#B7A7EB"), (-.08, "#8F7ED3"), (.10, "#6B59B4"), (.40, "#6553AF"), (1, "#54489E")),
-    hole=(.15, .27, .02), iris_rim="#3A2E72", pupil="#56408A")
+    brow=("#8C7FB6", "#A398C8", "#B5ABD6", "#CFC7E8"), lower=("#B9766E", "#CB8C82", "#DBA498", "#ECC2B6"), lip=("#8E3E3C", "#C06C66"),
+    tones=((-1, "#FDF9FF"), (-.74, "#F1E8FE"), (-.50, "#DCCDFA"), (-.28, "#BDACEF"), (-.08, "#9988DA"), (.10, "#7C6CC7"), (.40, "#7060BA"), (1, "#5B4B9E")),
+    hole=(.15, .27, .02), iris_rim="#3A2E72", pupil="#5E4688")
 
 
 
@@ -48,12 +48,12 @@ def _rings():
 
 
 FACE = Pointed(
-    face=H.Face(rings=_rings(), eye=EYE, mouth=H.Mouth(half=1.15, z=2.86, curve=.23), brow_z=11.3), paint=PAINT,
+    face=H.Face(rings=_rings(), eye=EYE, mouth=H.Mouth(half=1.22, z=2.86, curve=.26), brow_z=11.3), paint=PAINT,
     iris_at=(3.95, 7.82), iris_r=(1.19, 1.22), sclera="#FCFAFC", sclera_shade="#CDC3DC",
-    lash_w=(.22, .38, .46, .48, .50, .54), wing=(.60, .30), wing_shut=(.56, .28), spikes=(),
+    lash_w=(.30, .54, .64, .67, .68, .70), wing=(.70, .32), wing_shut=(.56, .28), spikes=(),
     crease=.22, crease_color="#D9998E",
     brow=((1.70, 11.34), (2.50, 11.48), (3.45, 11.52), (4.50, 11.38), (5.50, 11.13), (6.55, 10.78)), brow_w=(.02, .19, .17, .11, .008), brow_color="#A597C6",
-    skin="#FFF5F1", skin_shade="#F4CDCA", ink="#7A3B3C", line="#A8544E", blush=.24, blush_at=(4.3, 6.0, 1.6, .95), hatch=.12, lip="#EBA5A2", lid=.30, edge=.42,
+    skin="#FFF5F1", skin_shade="#F4CDCA", ink="#5E2E35", line="#A8544E", blush=.16, blush_at=(4.3, 6.0, 1.6, .95), hatch=.12, lip="#EBA5A2", lid=.30, edge=.42,
     # 平时嘴角就带一点笑，笑起来要比平时再宽、再弯一截
     expr={"Smile": ({}, dict(curve=.40, half=1.34), (.06, .02, 0)), "BlinkSmile": (dict(close=1.0, smile=1.0), {}, (.10, .06, 0))})
 

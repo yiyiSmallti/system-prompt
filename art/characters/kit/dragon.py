@@ -61,7 +61,7 @@ class Style:
     wings: bool = True
     tail: bool = True
     skin: str = "#FFF5F1"                # 耳朵的肤色、背光色、墨线，和脸的 Style 保持一致
-    skin_shade: str = "#EFCFD0"
+    skin_shade: str = "#FDEDE8"
     skin_ink: str = "#84464A"
     pale: str = "#F8F5FE"                # 角、刺的本色，往下依次是转过去的地方、环沟和暗处、线，都是从画上取的
     lilac: str = "#D6CCF7"
@@ -195,7 +195,7 @@ def horns(st):
     g = [0, *RINGS]
     rows = [(0, 0), (.08, 0)]
     for lo, hi in zip(g[1:], [*g[2:], 1.0]):
-        rows += [(lo - .0008, .045), (lo + .0008, -.02), (lo + (hi - lo) * .14, .008)] + ([(lo + (hi - lo) * u, h) for u, h in ((.48, .03), (.84, .045))] if hi < 1 else [(.93, 0), (.965, 0), (.99, 0)])
+        rows += [(lo - .0008, .034), (lo + .0008, .0), (lo + (hi - lo) * .14, .008)] + ([(lo + (hi - lo) * u, h) for u, h in ((.48, .022), (.84, .034))] if hi < 1 else [(.93, 0), (.965, 0), (.99, 0)])
     t, lift = np.array(rows).T
     a = np.linspace(0, 2 * np.pi, seg + 1)
     r = np.interp(t * L, s, C[:, 3])
@@ -454,8 +454,9 @@ def outline(edge, step=11.0):
 
 
 def span(name):
-    """一片翅膀照画铺成的薄壳：(像素坐标, 面, 离正中的面多厚, 前几个点是边)。骨头鼓起来，膜是薄薄一层，边上收到零。"""
+    """一片翅膀照画铺成的薄壳：(像素坐标, 面, 离正中的面多厚, 前几个点是边)。骨头鼓起来，膜是薄薄一层，边上最薄。"""
     from scipy.spatial import Delaunay
+    from skimage.measure import points_in_poly
     w = WINGS[name]
     rim = outline(w["edge"])
     m = inside(rim)
@@ -475,15 +476,14 @@ def span(name):
             kept.append(p)
     P = np.array(kept)
     F = Delaunay(P).simplices
-    c = np.round(P[F].mean(1)[:, ::-1]).astype(int)
     a = np.cross(np.column_stack([P[F[:, 1]] - P[F[:, 0]], np.zeros(len(F))]), np.column_stack([P[F[:, 2]] - P[F[:, 0]], np.zeros(len(F))]))[:, 2]
-    F = [list(map(int, f if s > 0 else f[::-1])) for f, s, ok in zip(F, a, m[c[:, 0], c[:, 1]] & (np.abs(a) > 1)) if ok]
+    F = [list(map(int, f if s > 0 else f[::-1])) for f, s, ok in zip(F, a, points_in_poly(P[F].mean(1), rim)) if ok]
     thick = .09 * np.clip(far[tuple(np.round(P[:, ::-1]).astype(int).T)] / 6, 0, 1)
     for b in w["bones"]:
         q = along(np.column_stack([np.array(b)[:, :2], np.zeros(len(b)), np.array(b)[:, 2]]), 160)[0]
         d = np.linalg.norm(P[:, None] - q[None, :, :2], axis=2)
         thick = np.maximum(thick, (np.sqrt(np.clip(q[None, :, 3] ** 2 - d ** 2, 0, None)) / GRAIN).max(1))
-    thick[:len(rim)] = 0
+    thick[:len(rim)] = .03
     return P, F, thick, len(rim)
 
 
@@ -499,9 +499,10 @@ def wing(st):
         d, e = deep(xz), .1
         N = unit(np.stack([-(deep(xz + [e, 0]) - deep(xz - [e, 0])) / (2 * e), np.ones(n), -(deep(xz + [0, e]) - deep(xz - [0, e])) / (2 * e)], -1))
         C = np.stack([xz[:, 0], d, xz[:, 1]], -1)
-        v = np.concatenate([C + N * thick[:, None], (C - N * thick[:, None])[nb:]])                 # 朝前一层，朝后一层，边上共用
-        back = [[i if i < nb else i - nb + n for i in q] for q in f]
-        q = [list(k) for k in f] + [k[::-1] for k in back]
+        v = np.concatenate([C + N * thick[:, None], C - N * thick[:, None]])                        # 朝前一层，朝后一层，边上一条窄带接起来
+        loop = np.sum(P[:nb, 0] * np.roll(P[:nb, 1], -1) - np.roll(P[:nb, 0], -1) * P[:nb, 1])
+        turn = np.arange(nb) if loop > 0 else np.arange(nb)[::-1]                                      # 和正面那些三角绕得一致
+        q = [list(k) for k in f] + [[i + n for i in k][::-1] for k in f] + [[int(b), int(a), int(a) + n, int(b) + n] for a, b in zip(turn, np.roll(turn, -1))]
         (sv, sf), _, _, _ = tube(np.column_stack([bezier(w["stalk"][0], (np.array(w["stalk"][0]) + w["stalk"][1]) / 2, w["stalk"][1], 4), np.full(4, .62)]), 4, 6, (0, 0, 1), (0, 0, 1, 1), cap=(True, True))
         J = np.array([[x, float(deep([[x, z]])[0]), z] for x, z in w["joints"]])
         bone = J[1] - J[0]
@@ -511,9 +512,12 @@ def wing(st):
         at = np.array(SHEET[name]) - np.array(w["box"][:2]) * ZOOM
         uv = lambda p: np.stack([(p[:, 0] * ZOOM + at[0]) / 1024, 1 - (p[:, 1] * ZOOM + at[1]) / 1024], -1)
         V += [v, sv]
-        S.append(np.concatenate([np.tile([0, 1.0 if name == "small" else -1.0, 0], (nb, 1)), N[nb:], -N[nb:], unit(sv - sv.mean(0))]))
+        e = np.roll(xz[:nb], -1, 0) - np.roll(xz[:nb], 1, 0)
+        e = np.stack([e[:, 1], -e[:, 0]], -1) * np.sign(np.sum(xz[:nb, 0] * np.roll(xz[:nb, 1], -1) - np.roll(xz[:nb, 0], -1) * xz[:nb, 1]))
+        e = unit(np.stack([e[:, 0], np.zeros(nb), e[:, 1]], -1)) * .8
+        S.append(np.concatenate([e + [0, .6, 0], N[nb:], e - [0, .6, 0], -N[nb:], unit(sv - sv.mean(0))]))      # 边上往外张一点，描边才包得住
         F += [[i + o for i in k] for k in outward(v, q)[1]] + [[i + o + len(v) for i in k] for k in outward(sv, sf)[1]]
-        U += [uv(np.concatenate([P, P[nb:]])), uv(np.repeat(np.array(w["bones"][2][-2])[None, :2], len(sv), 0))]
+        U += [uv(np.concatenate([P, P])), uv(np.repeat(np.array(w["bones"][2][-2])[None, :2], len(sv), 0))]
         spine.append(1 - w0 - w1), chains.append((name, J, w0, w1))
     V, U = np.concatenate(V), np.concatenate(U)
     sizes = np.cumsum([0] + [len(s) for s in spine])
@@ -755,7 +759,7 @@ def mats(texdir, st=None):
     if st.ears:
         out["dragon_ear"] = Mat(st.skin, st.skin_shade, paint_ear(st, texdir + "/dragon_ear.png"), kind="skin")
     if st.wings:
-        out["dragon_wing"] = Mat("#FFFFFF", st.shade, paint_wing(st, texdir + "/dragon_wing.png"), kind="leather")
+        out["dragon_wing"] = Mat("#FFFFFF", "#F0EBFB", paint_wing(st, texdir + "/dragon_wing.png"), kind="leather")
     if st.tail:
         out["dragon_tail"] = Mat("#FFFFFF", st.shade, paint_tail(st, texdir + "/dragon_tail.png"), kind="leather")
     return out

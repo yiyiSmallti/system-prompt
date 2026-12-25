@@ -29,8 +29,8 @@ class Style:
     rose: bool = True
     earrings: bool = True
     bracelet: bool = True
-    at: tuple = (10.5, -1.0, 13.3)         # 花的中心 (x, d, z)，厘米，头的坐标；要露在头发外面
-    face: tuple = (.60, .80, .03)         # 花朝哪边
+    at: tuple = (11.1, -.2, 13.3)         # 花的中心 (x, d, z)，厘米，头的坐标；要露在头发外面
+    face: tuple = (.70, .71, .03)         # 花朝哪边
     pierce: float = 8.3                  # 耳洞在耳朵下沿离耳甲腔多远
     wrist: float = 55.3                  # 手链离身体中线多少厘米：袖口（54.0）外面一点，套在手腕最细的地方
     silver: str = "#F2F0F7"
@@ -89,7 +89,7 @@ def flower():
     """(图, 花占的地方)，像素都是 rose.jpg 的；底下垂的珠链不算。"""
     a = np.asarray(Image.open(ART.HERE + "/rose.jpg").convert("RGB"), np.float32) / 255
     on = a[..., 1] - np.maximum(a[..., 0], a[..., 2]) < .08
-    on[689:] = False
+    on[693:] = False
     lab, _ = label(on)
     on = lab == np.bincount(lab.ravel())[1:].argmax() + 1
     return a, distance_transform_edt(gaussian_filter(on.astype(np.float32), 1.5) > .5) > 0
@@ -102,6 +102,7 @@ def rose(st):
     a, on = flower()
     c = np.array([(BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2])
     rim = approximate_polygon(max(find_contours(gaussian_filter(on.astype(float), 2), .5), key=len), 1.6)[:-1, ::-1]
+    rim = rim if np.sum(rim[:, 0] * np.roll(rim[:, 1], -1) - np.roll(rim[:, 0], -1) * rim[:, 1]) < 0 else rim[::-1]      # 绕的方向和正面那些三角一致
     gx, gy = np.meshgrid(np.arange(BOX[0], BOX[2], 15.0), np.arange(BOX[1], BOX[3], 13.0))
     gx[1::2] += 7.5
     far = distance_transform_edt(on)
@@ -126,10 +127,11 @@ def rose(st):
     e2 = unit(np.array([0, 0, 1.0]) - n * n[2])
     M = np.stack([np.cross(e2, n), e2, n])
     v = np.concatenate(rows)
-    p = np.concatenate([P, rim, c + (rim - c) * .55, c[None]])
+    p = np.concatenate([c + (rim - c) * .97, P[nb:], c + (rim - c) * .88, c + (rim - c) * .55, c[None]])      # 侧壁和背面取绳子上的颜色，别取到画里的描边
     uv = np.stack([ROSE[0] + (p[:, 0] - BOX[0]) / (BOX[2] - BOX[0]) * (ROSE[2] - ROSE[0]), ROSE[3] - (p[:, 1] - BOX[1]) / (BOX[3] - BOX[1]) * (ROSE[3] - ROSE[1])], -1)
     v = np.array(st.at) + v @ M
-    out = np.concatenate([np.tile(n, (len(P), 1)) * .8 + np.column_stack([xy, np.zeros(len(P))]) @ M * .09, np.tile(-n, (len(p) - len(P), 1))])      # 明暗照整朵花的朝向，不一格一格地碎
+    ring = np.where(np.arange(len(P)) < nb, .30, .09)[:, None]                         # 最外一圈多往外张，描边才包得住
+    out = np.concatenate([np.tile(n, (len(P), 1)) * .8 + np.column_stack([xy, np.zeros(len(P))]) @ M * ring, np.tile(-n, (len(p) - len(P), 1))])      # 明暗照整朵花的朝向，不一格一格地碎
     return (*outward(v, f), uv, unit(out))
 
 
@@ -273,8 +275,8 @@ def paint(st, path, n=1024):
     a, on = flower()                                                            # 花：画里那一朵，外形以外接着用边上的颜色
     i = distance_transform_edt(~binary_erosion(on, iterations=2), return_distances=False, return_indices=True)
     c = ART.Layer.clean(a[tuple(i)])
-    hole = np.clip((gaussian_filter(a[..., 1] - np.maximum(a[..., 0], a[..., 2]), 1.2) - .015) / .03, 0, 1)[tuple(i)][..., None]      # 绳子之间透出来的绿底：补成底下的暗紫
-    c = (c * (1 - hole) + rgb(st.under) * hole)[BOX[1]:BOX[3], BOX[0]:BOX[2]]
+    hole = np.clip((gaussian_filter(a[..., 1] - a[..., 0], 1.0) + .004) / .02, 0, 1)[tuple(i)][..., None]      # 绳子之间透出来的绿底：补成后面头发的淡紫
+    c = (c * (1 - hole) + rgb("#B6AADD") * hole)[BOX[1]:BOX[3], BOX[0]:BOX[2]]
     x0, y0, w = round(ROSE[0] * n), round((1 - ROSE[3]) * n), round((ROSE[2] - ROSE[0]) * n)
     img[y0:y0 + w, x0:x0 + w] = np.asarray(Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype("uint8")).resize((w, w), Image.LANCZOS), np.float32) / 255
     Image.fromarray((np.clip(img, 0, 1) * 255 + .5).astype("uint8"), "RGB").save(path)
