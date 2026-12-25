@@ -33,16 +33,24 @@ class Style:
     ink_w: float = .0009
     out: float = 0.0                     # 整套往外挪多少厘米：帽子、发箍厚的时候用
     up: float = 0.0
+    knot: tuple = (11.3, -3.3, 12.3)     # 蝴蝶结的结在哪 (x, d, z)，丝带从这里垂下去
+    knot_size: float = 1.0
+    root: tuple = (9.3, -3.6)            # 鳍耳根的 (x, d)
+    span: tuple = (10.6, -10.2)          # 整只耳朵伸出去多少
+    tall: float = 1.0                    # 鳍耳高矮的倍数，尖的高度不变
+    belly: float = .75                   # 中间往前外侧拱多少
+    wide: float = 1.0                    # 丝带宽窄的倍数
+    slim: float = .62                    # 交出去前减到几成
     has_bow: bool = True
     has_ribbon: bool = True
     size: int = 1024
 
 
-HOODED = Style(out=1.3, up=-.3)
+# 照鲸鱼帽子的帽口：蝴蝶结压在帽檐上，耳朵根藏在结后头，从帽檐前面绕出来往后斜着伸
+HOODED = Style(out=1.7, up=.6, knot=(11.5, -2.4, 10.8), knot_size=.95, root=(9.5, -1.9), span=(10.7, -11.0), tall=1.1, belly=1.1, wide=1.3, slim=.85)
 
 # 鳍耳沿长度 s（0 根部 1 尖）的三条边高：深色上缘、深色下缘、白边下缘。照正面图量的，侧面图同一组数也对得上
 EDGE = np.array([[0, 12.0, 7.5, 5.7], [.12, 11.35, 7.3, 4.75], [.28, 10.25, 6.95, 4.05], [.45, 8.95, 6.45, 3.75], [.62, 7.55, 5.85, 3.8], [.80, 6.1, 5.2, 4.1], [.93, 5.1, 4.72, 4.35], [1, 4.6, 4.5, 4.44]])
-ROOT, SPAN = np.array([9.3, -3.6]), np.array([10.6, -10.2])                      # 根的 (x, d) 和整只耳朵伸出去多少
 FEEL_EAR = dict(kind="tail", stiff=.80, drag=.50, gravity=.04, radius=.008, limit=22)
 FEEL_RIBBON = dict(kind="ribbon", stiff=.50, drag=.40, gravity=.30, radius=.006, limit=40)
 # 图集四格：u0 v0 宽 高
@@ -75,14 +83,14 @@ def outward(p):
 
 def fin(st):
     """左边一只鳍耳：深色厚叶子，底下夹着一片波浪边。返回 (深色, 白边, 链上三个点)。"""
-    e = [PchipInterpolator(EDGE[:, 0], EDGE[:, j]) for j in (1, 2, 3)]
+    e = [PchipInterpolator(EDGE[:, 0], EDGE[-1, j] + (EDGE[:, j] - EDGE[-1, j]) * st.tall) for j in (1, 2, 3)]
     n0 = np.array([.70, .71, 0.0])                                                # 耳朵平面的法线，朝前外侧
     base = np.array([st.out, 0, st.up])
 
     def at(s, z, bend=0.0):
         s = np.asarray(s, float)
-        q = np.stack([ROOT[0] + SPAN[0] * s, ROOT[1] + SPAN[1] * s, np.broadcast_to(z, s.shape)], -1) + base
-        belly = .75 * np.sin(np.pi * np.clip(s, 0, 1) ** .8)                      # 中间往前拱一点，尖往后收
+        q = np.stack([st.root[0] + st.span[0] * s, st.root[1] + st.span[1] * s, np.broadcast_to(z, s.shape)], -1) + base
+        belly = st.belly * np.sin(np.pi * np.clip(s, 0, 1) ** .8)                      # 中间往前拱一点，尖往后收
         return q + n0 * (belly + bend)[..., None]
     s = np.linspace(0, 1, 17) ** 1.0
     top, low = e[0](s), e[1](s)
@@ -109,7 +117,7 @@ def fin(st):
 
 def bow(st):
     """蝴蝶结：两只鼓起来的环、两根短尾、中间一个结。"""
-    c = np.array([ROOT[0] + 2.0 + st.out, ROOT[1] + .3, 12.3 + st.up])
+    c = np.array(st.knot) + [st.out, 0, st.up]
     n = np.array([.72, .66, .20])
     n /= np.linalg.norm(n)
     e2 = np.array([0, 0, 1.0]) - n * n[2]
@@ -141,6 +149,8 @@ def bow(st):
     r = np.maximum(1 - np.abs(a) ** 3.2, .06) ** .5
     q = leaf(c + e2 * (.52 * a)[:, None] + n * .22, np.tile(e1, (7, 1)), np.tile(n, (7, 1)), .40 * r, .36 * r, .10 + .06 * (a + 1), "bow", 6, .45)
     out.append(outward(q))
+    for q in out:
+        q[0] = c + (q[0] - c) * st.knot_size
     return out, c, n, e1
 
 
@@ -153,7 +163,7 @@ def ribbons(st, c, n, e1):
         turn = .30 * np.sin(4.2 * s + ph)                                         # 垂着微微拧
         o = np.stack([.86 * np.cos(turn) + .50 * np.sin(turn), .50 * np.cos(turn) - .86 * np.sin(turn), 0 * s], -1)
         w = np.cross(o, [0, 0, 1.0])
-        q = leaf(P, w, o, w0 + (w1 - w0) * s ** .7, np.full(15, .075), s, "ribbon", 3, .4)
+        q = leaf(P, w, o, (w0 + (w1 - w0) * s ** .7) * st.wide, np.full(15, .075), s, "ribbon", 3, .4)
         t = np.array([-1, -1 / 3, 1 / 3, 1, 1 / 3, -1 / 3])
         q[0][14 * 6:15 * 6, 2] += .62 * t
         q[0][13 * 6:14 * 6, 2] += .20 * t
@@ -202,7 +212,7 @@ def build(b=None, st=None):
                 x["w"] = {j: np.concatenate([w, 0 * w] if k > 0 else [0 * w, w]) for j, w in x["w"].items()}
                 sp.append(x)
         out.append(Part(name, np.concatenate(V), F, "charms_deepseek", np.concatenate([uv, uv]), st.ink_w * ink, st.ink, bones={"Head": np.ones(2 * N)}, springs=sp))
-    return [slim(p, .62) for p in out]
+    return [slim(p, st.slim) for p in out]
 
 
 # ---- 贴图 ---------------------------------------------------------------------------------------------
