@@ -55,7 +55,7 @@ CHATGPT, CHATGPT_ARMS = SH.Shape("chatgpt", 1.66), None
 DEEPSEEK, DEEPSEEK_ARMS = SH.Shape("deepseek", 1.51, 1.04, .99, .96, limb=(.98, .98)), None
 
 # DeepSeek，战斗服
-DEEPSEEK_BATTLE, DEEPSEEK_BATTLE_ARMS = DEEPSEEK, None
+DEEPSEEK_BATTLE, DEEPSEEK_BATTLE_ARMS = SH.Shape("deepseek_battle", 1.51, 1.04, .99, .835, (.88, .92), (.62, .74), (.91, .95), arm=.875, limb=(.67, .93), neck=(.80, 1.0), hand=.91, foot=.80, high=1.0), (7, 59.3, -10.8, 2.0)
 
 WHO = {
     "player_female": Who("protagonist-female/1-uniform", 148.3, 838, (193, 193), GIRL, GIRL_ARMS),
