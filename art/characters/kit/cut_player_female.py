@@ -346,7 +346,7 @@ def under():
         i = np.maximum(len(r) - 1 - (d[:, ::-1] < 0).argmax(1), 1)                    # 最外面那一次穿过去的地方
         hang = PchipInterpolator((-4, -3, -2, -1, 1, 3, 5, 6.2, 8), (9.3, 8.8, 8.0, 7.1, 6.2, 5.7, 5.6, 5.4, 0))(np.clip(z, -4, 8)) * smooth((np.abs(np.degrees(az)) - 105) / 25)      # 贴着领子外面走，再往外就从侧面片和背后片之间的缺口里鼓出来
         deg = np.abs(np.degrees(az))
-        full = np.linalg.norm(hull(deg, np.maximum(z, 1))[0][:, :2] - [0, MID], axis=1) - 1.3 - .5 * smooth((3 - z) / 4)      # 离外面的大形一厘米多：缝里看见的是它，不塌下去
+        full = np.linalg.norm(hull(deg, np.maximum(z, 1))[0][:, :2] - [0, MID], axis=1) - 1.7 - .5 * smooth((3 - z) / 4)      # 离外面的大形一厘米半多：缝里看见的是它，不塌下去；再近就和里排那几绺互相穿
         return np.stack([0 * z, 0 * z - 1.5, z], -1) + go * np.maximum(np.maximum(np.where((d < 0).any(1), r[i], 0), hang), full * smooth((deg - 78) / 24))[:, None]
 
     def tips(P, s, t):                                                                # 下沿剪成一排尖梢
