@@ -4,7 +4,6 @@
 
 模块后面写 =参数 的那一项整个替掉默认的。headwear（发夹、符纸）按真的发面对位，gear（书包、相机、耳机）贴着穿好的衣服量，都放在最后做。
 """
-import colorsys
 import hashlib
 import importlib
 import os
@@ -34,11 +33,6 @@ KEEP = (("face_skin", .46), ("ear_", .50), ("face_sclera", .55), ("face_iris", .
 # ---- 脸 -----------------------------------------------------------------------------------------------
 def _mul(c, *k):
     return "#%02X%02X%02X" % tuple(int(round(255 * min(max(v * q, 0), 1))) for v, q in zip(EY.rgb(c), k if len(k) == 3 else k * 3))
-
-
-def _hsl(c, light, sat=1.0):
-    h, l, s = colorsys.rgb_to_hls(*EY.rgb(c))
-    return "#%02X%02X%02X" % tuple(int(round(255 * v)) for v in colorsys.hls_to_rgb(h, light, min(s * sat, 1)))
 
 
 # 三视图里量的虹膜中段的颜色；没写的照 faces.py
