@@ -43,7 +43,7 @@ class Who:
 GIRL, GIRL_ARMS = SH.Shape(), None
 
 # 男主角
-BOY, BOY_ARMS = SH.SHAPES["boy"], None
+BOY, BOY_ARMS = replace(SH.SHAPES["boy"], shoulder=1.12, limb=(1.08, 1.04), arm=1.045, hand=.95, foot=1.05), (7, 65, -1, -2.4)
 
 # Claude
 CLAUDE, CLAUDE_ARMS = SH.Shape("claude", 1.68, .95, 1.01, .88, (.90, .92), (.62, .66), (.99, .96), arm=1.045, limb=(.88, .96), neck=(.78, .90), hand=.92, high=1.0), (7, 67.5, -2)
