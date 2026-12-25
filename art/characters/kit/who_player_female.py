@@ -3,7 +3,7 @@
 眼睑、睫毛、眉、嘴的位置是把立绘（Resources/Art/Portraits/player_female）那张脸按反推的朝向摊平以后量的，两只眼取平均：
 眼睛窄长，睫毛又厚又黑，压住虹膜的上沿，眼尾平平地挑出去；虹膜上半近黑的褐，往下化成灰粉，瞳孔是中间细细一圈。
 """
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 
 import numpy as np
 from PIL import Image
@@ -38,6 +38,23 @@ FACE = FC.Style(
 TONE = HD.Tone(skin=FACE.skin, shade=FACE.skin_shade, cast=1.0, edge=(4.85, .34, .63, .6), cords=0)
 HANDS = dict(build=dict(neck=HD.Neck(drawn=True)), mats=dict(tone=TONE))    # 给 closet.outfit(hands=…)
 SKIN = dict(skin=FACE.skin, skin_shade="#F3D2C8", cast="#E6B3AB")           # 给 legs.Style(**SKIN, …)
+
+
+class Neck(PT.Part):
+    """脖子。person.trim 剪掉藏在衣服里的面时没有跟着裁 drawn，长短对不上，组装会报错；这里每次按贴图坐标现查，剪掉多少都对得上。"""
+    table = None
+    drawn = property(lambda s: None if s.table is None else s.table[1][s.table[0].query(s.uv)[1]], lambda s, v: None)
+
+
+def mended(parts):
+    """画死了下巴影子的脖子换成上面那种。"""
+    out = []
+    for p in parts:
+        if p.name == "neck" and p.drawn is not None:
+            Neck.table = cKDTree(p.uv), np.asarray(p.drawn, float)
+            p = Neck(**{f.name: getattr(p, f.name) for f in fields(p) if f.name != "drawn"})
+        out.append(p)
+    return out
 
 
 @dataclass(frozen=True)

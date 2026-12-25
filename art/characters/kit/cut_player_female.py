@@ -216,6 +216,8 @@ def swirl(m, flat=.56, turn=70, dark=.62):
     """头顶平的那一块四张画都是斜着擦过去的，拉成了放射的花。换掉：在坡度够的那一圈取发丝的颜色，顺着往发旋收，越近越暗，带一点旋。"""
     img = m["piece"].img
     h, w = img.shape[:2]
+    q = m["v"].reshape(*m["grid"], 3)
+    q[:, 0] = q[:, -1] = (q[:, 0] + q[:, -1]) / 2 * [0, 1, 1]                             # 后中的接缝两边对齐
     n = np.asarray(grown(.30).sd(m["v"])[1]).reshape(*m["grid"], 3)
     r, c = np.linspace(0, 1, n.shape[0]), np.linspace(0, 1, n.shape[1])
     V, U = np.linspace(0, 1, h), np.linspace(0, 1, w)
@@ -232,9 +234,9 @@ def swirl(m, flat=.56, turn=70, dark=.62):
 
 
 def under():
-    """贴着头皮的底子：各片之间的缝里看见的是它，不是皮肤。"""
+    """贴着头皮的底子：各片之间的缝里看见的是它，不是皮肤。脑后往下离开脖子，罩在衬衫领子外面，梢子之间不露白领子。"""
     sk, _ = solids()
-    low = PchipInterpolator((0, 35, 55, 70, 82, 95, 108, 122, 150, 180), (15.0, 14.2, 12.6, 11.2, 10.6, 10.4, 8.6, 4.8, 2.6, 2.4))
+    low = PchipInterpolator((0, 35, 55, 70, 82, 95, 108, 122, 150, 180), (15.0, 14.2, 12.6, 11.2, 10.6, 10.4, 8.6, 2.4, -3.4, -3.6))
     r = np.linspace(0, 13, 261)
 
     def grid(s, t):
@@ -244,8 +246,17 @@ def under():
         P = np.stack([0 * z, 0 * z - 1.5, z], -1)[:, None] + go[:, None] * r[None, :, None]
         d = sk.sd(P.reshape(-1, 3))[0].reshape(len(z), -1) - .30
         i = np.maximum(len(r) - 1 - (d[:, ::-1] < 0).argmax(1), 1)                    # 最外面那一次穿过去的地方
-        return P[np.arange(len(z)), i]
-    return PJ.band(grid, [(a, ["hair"], 1.0) for a in ART.SWEPT], "under", rows=14, cols=48, size=(960, 320), layer="base")
+        hang = PchipInterpolator((-4, -3, -2, -1, 1, 3, 5, 6.2, 8), (9.3, 8.8, 8.0, 7.1, 6.2, 5.7, 5.6, 5.4, 0))(np.clip(z, -4, 8)) * smooth((np.abs(np.degrees(az)) - 105) / 25)      # 贴着领子外面走，再往外就从侧面片和背后片之间的缺口里鼓出来
+        return np.stack([0 * z, 0 * z - 1.5, z], -1) + go * np.maximum(np.where((d < 0).any(1), r[i], 0), hang)[:, None]
+
+    def tips(P, s, t):                                                                # 下沿剪成一排尖梢
+        az = s * 360 - 180
+        w = np.abs(2 * np.mod((az + 5 * np.sin(np.radians(az * 2.6))) / 15, 1) - 1)
+        return np.where(np.abs(az) > 112, P[:, 2] + 3.6 - 1.9 * w ** .8 - .6 * np.sin(np.radians(az * 5)) ** 2, 9.0), 0 * s + .12
+    m = PJ.band(grid, [(a, ["hair"], 1.0) for a in ART.SWEPT], "under", rows=18, cols=48, size=(1280, 420), keep=tips, layer="base")
+    img = m["piece"].img
+    img[..., :3] = np.minimum(img[..., :3] @ PJ.LUM, .30)[..., None] * [1.0, .985, 1.12]      # 只要深浅：底层画里混着脖子的红
+    return m
 
 
 AHOGE = ((0, 4.6, 21.0), (-.55, 5.9, 22.8), (-1.05, 7.0, 24.6), (-.75, 7.3, 26.4), (.75, 6.7, 27.7), (2.9, 5.4, 28.05), (4.7, 4.0, 27.3), (5.6, 3.0, 26.1), (5.75, 2.5, 25.0))      # 从发旋往前上方竖起来，再往她左边弯过去
@@ -295,8 +306,8 @@ def collared(m):
 # ---- 汇总 ---------------------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Style:
-    shade: str = "#CFC8D8"               # 背光面，乘在贴图上
-    under: str = "#8F88A4"               # 压在底下的地方再乘上这个
+    shade: str = "#DCDAE3"               # 背光面，乘在贴图上：原画的黑发上下一样深，只比亮面暗一点
+    under: str = "#9C98AC"               # 压在底下的地方再乘上这个
     ink: str = "#14111A"
     ramp: tuple = ("#211D28", "#3B3644", "#4A4554", "#7A7396")      # 呆毛：墨线、暗面、本色、亮部
     size: tuple = (4096, 2048)
@@ -392,7 +403,7 @@ def clip(cards):
     top = [(np.array(h[0]) - c) @ n for i in (-.8, 0, .8) for j in (-.8, 0, .8) for h in [ray(Vector(c + (rt * i + up * j) * CLIP_HALF + n * 4), Vector(-n), 6)] if h[0] is not None]
     o = c + n * (np.sort(top)[-3:].mean() + .02)
     (v, f), uv = WEAR.plate(o, n, up, np.array([1.08, 1.0]) * CLIP_HALF, .16)
-    return Part("player_clip", H.world(v, CHIN), f, "player_clip", uv, .0006, "#0F3A26", bones={"Head": np.ones(len(v))})
+    return Part("player_clip", H.world(v, CHIN), [q[::-1] for q in f], "player_clip", uv, .0006, "#0F3A26", bones={"Head": np.ones(len(v))})
 
 
 # ---- 飘动 ---------------------------------------------------------------------------------------------

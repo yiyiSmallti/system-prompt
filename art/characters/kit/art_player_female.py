@@ -18,6 +18,8 @@ from hair import smooth, unit
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "art/player_female/")
 SCALE = 32.31                                       # 一厘米几个像素
 CHIN_ROW = 965.6                                    # 下巴尖在哪一行（按眼睛和鼻子对的，侧面那张下半张脸画长了一点）
+GREY = np.array([.995, 1.03, .995], np.float32)      # 剪下来的几张都比设定图偏紫，拉回中性的黑
+SHEEN = .13                                         # 头发亮部压暗几成：贴到弯面上以后亮块比画里显眼
 LEAN = 2.2                                          # 正面、背面那两张头是歪的，往她右手边倒这么多度
 
 
@@ -87,7 +89,7 @@ class Layers(PJ.Art):
 
     def __init__(self, path, view, areas, rest=(), glow=.8, slack=9, plain=None, tint=(1, 1, 1), hem=15, wisps=0, **k):
         super().__init__(HERE + path, view, areas=areas, rest=rest, hair=lambda a: dark(a) > .5, fade=dark, **k)
-        self.glow, self.slack, self.plain, self.tint, self.hem, self.wisps = glow, slack, plain, np.array(tint, np.float32), hem, wisps
+        self.glow, self.slack, self.plain, self.tint, self.hem, self.wisps = glow, slack, plain, np.array(tint, np.float32) * GREY, hem, wisps
 
     @functools.cached_property
     def img(self):
@@ -96,7 +98,7 @@ class Layers(PJ.Art):
         lum = a @ PJ.LUM
         k = smooth((a[..., 2] - a[..., 0] - .06) / .08) * smooth((lum - .42) / .12) * self.glow
         a = a * (1 - k * (1 - .27 / np.maximum(lum, .1)))[..., None]
-        a = a * (1 - (1 - self.tint) * dark(a)[..., None])
+        a = a * (1 - (1 - self.tint * (1 - SHEEN * smooth((lum - .25) / .12))[..., None]) * dark(a)[..., None])
         if self.plain:                                                              # 领子整个刷成底色，梢子边上才抠得干净
             m = self._fill(self.plain)
             hair = binary_opening(dark(a, 0) > .6, iterations=3)                    # 领子的墨线细，梢子粗
@@ -104,8 +106,13 @@ class Layers(PJ.Art):
             a[m] = np.median(a[:6].reshape(-1, 3), 0)
         if self.patch:
             for q, lean in self.patch:
-                a = self._comb(a, q, lean)
+                a = self._comb(a, q, lean) if np.isscalar(lean) else self._clone(a, q, lean)
         return a
+
+    def _clone(self, a, q, by):
+        """框里那块东西贴着轮廓边，上下接不过来：从旁边 by 个像素的地方照搬一块头发。"""
+        w = gaussian_filter(binary_dilation(self._fill(q), iterations=5).astype(np.float32), 2)[..., None]
+        return a + (np.roll(a, (-by[1], -by[0]), (0, 1)) - a) * w
 
     def _comb(self, a, q, lean):
         """框里那块东西抹掉：顺着发丝（往下 1 往右 lean）从上沿、下沿两头接过来。"""
@@ -148,6 +155,8 @@ class Layers(PJ.Art):
     def labels(self):
         from skimage.segmentation import watershed
         raw = np.asarray(Image.open(self.path).convert("RGB"), np.float32) / 255
+        for q, by in self.patch:
+            raw = raw if np.isscalar(by) else self._clone(raw, q, by)
         self.names = names = list(self.areas)
         im = Image.new("I", raw.shape[1::-1], 0)
         for i, n in enumerate(names):
@@ -219,7 +228,7 @@ BACK_UP = _b([(60, 330), (170, 352), (165, 370), (130, 440), (80, 490), (-12, 51
               (372, 0), (372, 100), (386, 212), (428, 292), (500, 364), (545, 398), (618, 430), (632, 400), (605, 444), (572, 466), (655, 450), (705, 418), (765, 350), (800, 388), (850, 434), (955, 484), (905, 436), (870, 386),
               (830, 332), (850, 250), (890, 180), (925, 95), (965, 0), (1000, -60), (1046, 40), (1058, 150), (1056, 270), (1000, 345), (950, 390), (890, 444), (965, 404), (1050, 345), (1110, 300), (1172, 222), (1206, 120), (1212, 250),
               (1204, 410), (1250, 280), (1280, 160), (1284, 220), (1312, 352), (1370, 444), (1450, 516), (1560, 556), (1580, 500), (1700, 300), (1700, -726), (-60, -726), (-60, 330)])
-CLIP_B = [(280, 520), (360, 516), (364, 592), (282, 594)]
+CLIP_B = [(276, 514), (362, 512), (366, 594), (276, 598)]
 AHOGE_B = [(590, 185), (668, 185), (668, 262), (650, 276), (632, 262)]
 CLOTH_B = [(60, 1195), (140, 1166), (287, 1120), (371, 1088), (395, 1063), (409, 1048), (452, 1044), (700, 1042), (802, 1051), (852, 1069), (909, 1097), (965, 1120), (1015, 1138), (1130, 1177), (1200, 1200), (1200, 1254), (60, 1254)]
 # 压在开衫上的尖
@@ -229,8 +238,12 @@ BACK_TIPS = [_b(q) for q in ([(396, 620), (408, 690), (385, 730), (340, 766), (2
 # 头顶两边的轮廓归头顶那张弯片画，这一片到这条线为止：(高度, 离正中多远)
 SKY = ((14.0, 11.2), (15, 10.45), (16, 9.8), (17, 9.15), (18, 8.45), (19, 7.55), (20, 6.55), (21, 5.3), (22, 3.85), (22.8, 2.4), (23.2, .6))
 SKY_B = {f"sky+{i}": [tuple(BACK.px(np.array([s * x, 0, z]))) for z, x in SKY] + [tuple(BACK.px(np.array([s * x, 0, z]))) for z, x in ((25, .6), (25, 15), (14.0, 15))] for i, s in enumerate((-1, 1))}
+# 两边离开大片一厘米、和它平行着往下绕的细丝：正后面看是飘丝，从正面看就成了悬空的钩子
+LOOSE_B = [[(150, 440), (308, 465), (300, 481), (293, 505), (288, 540), (283, 575), (276, 612), (269, 650), (262, 690), (256, 730), (252, 800), (246, 850), (236, 885), (150, 900)],
+           [(994, 505), (1180, 505), (1180, 665), (1040, 668), (1028, 640), (1017, 600), (1009, 570), (1002, 545), (998, 525)], [(1024, 730), (1180, 736), (1180, 900), (1024, 900), (1020, 800)]]
+SKY_B |= {f"sky+{i + 2}": q for i, q in enumerate(LOOSE_B)}
 HEAD_B = Layers("head_b.jpg", BACK, dict(low=[(60, 560), (1200, 560), (1200, 1200), (60, 1200)], up=BACK_UP, cloth=CLOTH_B, **{f"low+{i}": q for i, q in enumerate(BACK_TIPS)}, ahoge=AHOGE_B, sky=[(60, 0), (1200, 0), (1200, 216), (60, 216)], **SKY_B), rest=("cloth", "ahoge", "sky"), wisps=430,
-                plain=[(380, 960), (870, 960), (870, 1080), (380, 1080)], patch=[(CLIP_B, .1)], tint=(1.01, 1.0, 1.0))
+                plain=[(380, 960), (870, 960), (870, 1080), (380, 1080)], patch=[(CLIP_B, (88, 0))], tint=(1.01, 1.0, 1.0))
 
 # ---- 正面 ---------------------------------------------------------------------------------------------
 # 正面只要中间几绺；最外面那两绺在太阳穴上拐过去了，用侧面那张画
@@ -243,4 +256,4 @@ TEMPLE = Layers("bangs.jpg", Short((0, 1, 0), (1, 0, 0), 627, lean=LEAN), dict(
     l=[(625, 290), (700, 295), (770, 330), (830, 400), (868, 490), (896, 600), (900, 740), (870, 856), (800, 850), (780, 820), (786, 768), (812, 700), (810, 610), (800, 510), (765, 420), (700, 355), (660, 315)]), rest=("side",), slack=2, hem=0, tint=(.96, .94, .94))
 SIDES = Layers("sides.jpg", FRONT, dict(l=[(640, 620), (1254, 620), (1254, 1254), (640, 1254)], r=[(0, 620), (640, 620), (640, 1254), (0, 1254)]), slack=2, hem=9, tint=(.84, .84, .79))      # 耳朵后面垂到胸前的那两绺，上半截在别的头发底下
 HEAD_F = Layers("head_f.jpg", FRONT, dict(top=[(250, 520), (250, 215), (590, 215), (600, 290), (612, 290), (622, 215), (960, 215), (960, 520)]), slack=2)      # 只借头顶
-SWEPT = [Layers(f"swept_{k}.jpg", v, dict(hair=[(0, 190), (1254, 190), (1254, 1060), (0, 1060)]), slack=2) for k, v in (("l", LEFT), ("r", RIGHT), ("b", BACK))]      # 贴着头皮的底层
+SWEPT = [Layers(f"swept_{k}.jpg", v, dict(hair=[(0, 190), (1254, 190), (1254, 1130), (0, 1130)]), slack=2, patch=[([(0, 950), (1254, 950), (1254, 1134), (0, 1134)], (0, -190))]) for k, v in (("l", LEFT), ("r", RIGHT), ("b", BACK))]      # 贴着头皮的底层

@@ -31,13 +31,13 @@ def plate(o, n, up, half, thick, bevel=.10, r=.22):
         P.append(o + (rt * c[:, :1] * w + up * c[:, 1:] * h_) * s + n * h)
         uv.append(c * [.5, -.5] * q + .5)
     v, f = mesh.loft(P, closed=True, caps=(True, True))
-    return _outward(v, f, n), np.concatenate([*uv, [[.5, .5]], [[.5, .5]]])
+    return _outward(v, f), np.concatenate([*uv, [[.5, .5]], [[.5, .5]]])
 
 
-def _outward(v, f, n):
-    """面朝外：盖子（最后一圈）的法线要朝 n。"""
-    a = np.mean([np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]]) for q in f[-8:]], 0)
-    return (v, f) if a @ n > 0 else (v, [list(q)[::-1] for q in f])
+def _outward(v, f):
+    """面一律朝外，朝里的组装时会被当成看不见剔掉。"""
+    o = v.mean(0)
+    return (v, f) if sum(np.cross(v[q[1]] - v[q[0]], v[q[2]] - v[q[0]]) @ (v[q[0]] - o) for q in f) > 0 else (v, [list(q)[::-1] for q in f])
 
 
 def paint_plate(path, color, n=256):

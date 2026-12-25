@@ -173,11 +173,16 @@ class Style:
     # 下面几项默认不起作用，和原来一模一样
     sleeve: tuple = ()                  # 袖管粗细另给一张表（行同 SLEEVE）
     wrist: tuple = ()                   # 袖口罗纹的四个半径另给（同 CUFF）
+    back: tuple = ()                    # 前襟往后收，贴近衬衫：((高度, 几厘米), …)，侧面才看得见里面的衬衫和裙子
+    pile: tuple = ()                    # 堆褶的控制线另给一张表（同 PILE），画的影子跟着挪
     slide: float = 0.0                  # 堆褶整个往袖口挪多少厘米（朝外、前后那大半圈；手心那面不动）
     heap: float = 1.0                   # 堆褶一鼓一陷的倍数
+    fade: tuple = (7, 10, 8, 8, 3.5, 3)  # 衣身、袖子隔袖窿多远就不跟、全跟手臂，见 follow。肩头那两个（第四、第六）太窄，回到 T 姿肩头的面会折过来，侧面看是一块黑
+    near: float = .22                   # 垂手站着时袖子手心侧离衣身至少多远；负的是许它陷进去几厘米，手臂张开时布才坠得下来
     tilt: float = 0.0                   # 罗纹垂得比手臂直：朝外那侧的缝往手那边、手心那侧往回各多少厘米
     tone: float = 1.0                   # 衣身折影深浅的倍数
-    drape: tuple = ()                   # 再加几条折痕（Fold）
+    melt: float = 0.0                   # 衣身折影的齐边化开多宽（软边宽度的几成），0 是原来的齐边
+    knit: float = 1.0                   # 针织纹理深浅的倍数
     puff: float = 1.0                   # 贴袋鼓出来的倍数
 
 
@@ -347,14 +352,26 @@ def section(z):
 _PL = CubicSpline(PILE[:, 0], np.concatenate([PILE[:-1, 1:], PILE[:1, 1:]]), axis=0, bc_type="periodic")
 
 
+@lru_cache(8)
+def _line(rows):
+    t = np.array(rows, float)
+    return CubicSpline(t[:, 0], np.concatenate([t[:-1, 1:], t[:1, 1:]]), axis=0, bc_type="periodic")
+
+
 def slide(st, phi):
     return given(st, "slide") * step(np.abs((np.asarray(phi, float) + 180) % 360 - 180), 178, 118)
 
 
 def pile(phi, st):
     """堆褶的控制线在角度 phi 处的 (唇, 窝, 棱, 唇鼓, 窝深, 棱鼓)。"""
-    q = np.moveaxis(_PL((np.asarray(phi, float) + 180) % 360 - 180), -1, 0)
+    rows = given(st, "pile")
+    q = np.moveaxis((_line(rows) if rows else _PL)((np.asarray(phi, float) + 180) % 360 - 180), -1, 0)
     return np.concatenate([q[:3] + slide(st, phi), q[3:] * given(st, "heap")])
+
+
+def moved(st, phi):
+    """角度 phi 处的窝比原来挪了多少。"""
+    return pile(phi, st)[1] - _PL((phi + 180) % 360 - 180)[1]
 
 
 def heap(phi, s, st):
@@ -771,7 +788,7 @@ def shell(st, g, X, N, sink):
     """在外层 X（底形 + 折痕）上接门襟、下摆、袖口、圆边和里层。N 是底形法线，sink 是每点折痕往里陷了多深。"""
     G, R = g.body, g.slv
     Nx, cap = shading(g, g.X, X)
-    X = apart(g, X, st)
+    X = apart(g, X, st, st.near)
     # 下摆收口上下的法线别一会儿朝天一会儿朝地，不然明暗交界会在那儿打折
     for i in range(5):
         q = G[i]
@@ -1044,7 +1061,7 @@ def weights(g, P, src):
     G, R = g.body, g.slv
     s = np.zeros(g.n)
     s[R] = g.ring_s
-    a, s = follow(g, g.X)[src], s[src]
+    a, s = (follow(g, g.X, fade=g.fade) if hasattr(g, "fade") else follow(g, g.X))[src], s[src]
     cuff = src >= R[RINGS].min()
     t = ((P[cuff] - ARM0) * np.array([np.cos(A1), 0, -np.sin(A1)])).sum(-1) + ELBOW * (1 - np.cos(A1 - A0))
     s[cuff] = t
@@ -1181,8 +1198,10 @@ def design(st, side=1):
     N = unit(N)
     cloth = Cloth(g, X, N)
     other = lambda f: replace(f, nodes=tuple((-n[0], *n[1:]) for n in f.nodes), hard=-f.hard) if f.chart == "k" else f
-    dark = lambda f: f if f.chart == "s" or st.tone == 1 else replace(f, nodes=tuple((*n[:5], min(n[5] * st.tone, .95)) for n in f.nodes))
-    folds = tuple(dark(f) for f in FOLDS) + st.drape
+    soft = st.melt > 0
+    high = lambda f, z: 1 - soft * (f.chart in "fb") * float(step(z, 127.5, 131.5))         # 肩头那两滴翻过肩线就成了侧面上的一块黑，化开的时候让它在肩线前面淡完
+    cast = lambda f: f if f.chart == "s" or (st.tone, st.melt) == (1, 0) else replace(f, hard=0 if soft else f.hard, line=0. if soft else f.line, nodes=tuple((n[0], n[1], n[2] + st.melt * n[3], n[3], n[4] * high(f, n[1]), min(n[5] * st.tone, .95) * high(f, n[1])) for n in f.nodes))
+    folds = tuple(cast(f) for f in FOLDS)
     both = [folds, tuple(other(f) for f in folds)][::side]
     lines = [[cloth.lift(f) for f in q] for q in both]
     h, h2 = [press(g, X, N, a, b) for a, b in zip(lines, both)]
@@ -1191,7 +1210,7 @@ def design(st, side=1):
     near = g.body[:, :3]
     sink[near] = np.maximum(h, h2)[near]
     h[g.slv[1:]] -= heap(g.phi, g.ring_t[1:], st)
-    g.lines, g.folds, g.X, g.N = lines[0], both[0], X, N
+    g.lines, g.folds, g.X, g.N, g.fade = lines[0], both[0], X, N, given(st, "fade")
     net = shell(st, g, X - N * h[:, None], N, np.maximum(sink, 0))
     if side < 0:
         knobs(st, g, net)
@@ -1216,6 +1235,14 @@ def even_armhole(V, N, bones, reach=2.2):
         w = np.exp(-((V[j] - V[i]) ** 2).sum(1) / (2 * reach ** 2)) * (N[j] @ N[i] > .2)
         out[i] = N[i] * (1 - k[i]) + unit((N[j] * w[:, None]).sum(0)) * k[i]
     return unit(out)
+
+
+def settle(st, V, N):
+    """敞开的前襟往后收：门襟附近收满，到侧面收成 0；袖子和后背不动。"""
+    z, d = np.array(sorted(st.back), float).T
+    lag = lambda p: PchipInterpolator(z, d)(np.clip(p[:, 2], z[0], z[-1])) * step(np.abs(p[:, 0]), 17.5, 12) * step(p[:, 1], -1, -6)
+    g = np.stack([(lag(V + e) - lag(V - e)) / .2 for e in np.eye(3) * .1], -1)
+    return V + lag(V)[:, None] * [0, 1, 0], unit(N - g * (N[:, 1] / np.maximum(1 + g[:, 1], .3))[:, None])
 
 
 def build(b=None, st=None):
@@ -1245,6 +1272,8 @@ def build(b=None, st=None):
         for i, bone in enumerate(BONES):
             W.setdefault(bone if side > 0 else other(bone), []).append((o, w[src, i][new]))
     V, N, U, K = [np.concatenate(v) for v in (V, N, U, K)]
+    if st.back:
+        V, N = settle(st, V, N)
     U = np.stack([U[:, 0] / TEX, 1 - U[:, 1] / TEX], -1)
     bones = {}
     for bone, q in W.items():
@@ -1366,7 +1395,7 @@ def crease(I, sleeve, P, N, hit, g):
 def heaps(I, phi, s, st):
     """堆褶里的影子。"""
     for c, half, base, h, soft, tone in ARCH:
-        base = base + (slide(st, c) if base < CUFF_S else 0)
+        base = base + (moved(st, c) if base < CUFF_S else 0)
         t = ((phi - c + 180) % 360 - 180) / half
         k = np.clip(1 - t * t, 0, None)
         top = base - h * k ** .75
@@ -1374,7 +1403,7 @@ def heaps(I, phi, s, st):
         I.cover(tone * m)
         I.add(.30, step(k, .1, .5) * step(top - s, 0, .1) * np.exp(-((top - s) / .4) ** 2) * (s < top))
     for c, top, a, b, base in DELTA:
-        top, base = top + slide(st, c), base + slide(st, c)
+        top, base = top + moved(st, c), base + moved(st, c)
         t = (phi - c) * np.sign(c)                              # 正的朝里侧
         edge = top + np.where(t < 0, -t * a, t * b)
         I.cover(.72 * step(s, edge - .05, edge + .08) * (1 - step(s, base - .1, base + .1)))
@@ -1417,7 +1446,7 @@ def paint(st, path):
             A, hit = raster(q, np.array(tri), A, w, h)
             P, Nn, s = A[..., :3].astype(float), A[..., 3:6].astype(float), A[..., 8]
             Pl = np.where(hit[..., None], np.abs(P[..., :1]) * [1, 0, 0] + P * [0, 1, 1], 0).reshape(-1, 3)
-            I.add(.20, knit(a, b)), I.add(.045, wale[np.floor(a / WALE).astype(int) % 400])
+            I.add(.20 * st.knit, knit(a, b)), I.add(.045 * st.knit, wale[np.floor(a / WALE).astype(int) % 400])
             I.add(.14, step(P[..., 2], 84, 128) * 2 - 1)
             crease(I, k == "sleeve", P, Nn, hit, g)
             hole, i = cKDTree(C).query(Pl, distance_upper_bound=9)
