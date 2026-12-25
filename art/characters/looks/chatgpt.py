@@ -43,3 +43,38 @@ def make():
     w = closet.outfit(cut_chatgpt={}, dragon=dict(build=dict(face=who_chatgpt.FACE)), charms_chatgpt={}, hands=who_chatgpt.HANDS,
                       blouse=dict(st=SHIRT, build=dict(b=SLIM), mats=dict(b=SLIM)), skirt=dict(st=SKIRT, build=dict(b=SLIM)), legs=dict(st=SOCKS), shoes=dict(mats=dict(colors={"loafer": LOAFERS})))
     return Look("chatgpt", w.parts, w.mats, fingers=w.joints, arms=24, sex="f", style=who_chatgpt.FACE, shape=stage.WHO["chatgpt"].shape)
+
+
+def seated(arm):
+    """坐姿静帧用：尾巴拖到身后的地上；裙子一节一节往外折，搁在大腿上。游戏里这些由飘动链和碰撞来做。"""
+    import bpy
+    from mathutils import Matrix, Vector
+    import rig as R
+    dragon.pose_tail(arm)
+    bones = arm.pose.bones
+    J = lambda n: np.array(bones[R.bone(n)].head)
+    legs = [q for s in ("Left", "Right") for q in ((J(s + "UpLeg"), J(s + "Leg"), .088), (J(s + "Leg"), J(s + "Foot"), .062))]
+
+    def gap(p):
+        """离最近的腿面还有多远。"""
+        out = []
+        for a, b, r in legs:
+            t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
+            out.append(np.linalg.norm(p - a - (b - a) * t) - r)
+        return min(out)
+    n, k = skirt.CHAINS, 3
+    top = np.array([bones[f"skirt{j:02d}_0"].head for j in range(n)])
+    for j in range(n):
+        o = (top[j] - top.mean(0)) * [1, 1, 0]
+        o /= np.linalg.norm(o)
+        axis, turn, limit = Vector(np.cross([0, 0, -1.0], o)), 0.0, 3.0
+        for i in range(k):
+            b = bones[f"skirt{j:02d}_{i}"]
+            h, d, m = b.head.copy(), b.tail - b.head, b.matrix.copy()                 # 已经跟着上一节转过 turn 度
+            for a in np.arange(-limit if turn > limit else 0.0, 92 - turn, 1.0):
+                q = Matrix.Rotation(np.radians(a), 3, axis) @ d
+                if min(gap(np.array(h + q * t)) for t in (.5, .8, 1.0)) > 0:
+                    break
+            b.matrix = Matrix.Translation(h) @ Matrix.Rotation(np.radians(a), 4, axis) @ Matrix.Translation(-h) @ m
+            turn += a
+            bpy.context.view_layer.update()

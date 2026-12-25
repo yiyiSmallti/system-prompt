@@ -83,6 +83,15 @@ def upright(side):
     return bend
 
 
+def soften(m, hi, lo, ink=(.62, .56, .82)):
+    """梢子叠在衣服上的那一段，剪口的墨线提淡：hi 往上不动，到 lo 全换成画里碎发线条的淡紫，几层叠着也不毛。"""
+    a, (G, p) = m["piece"].img, m["grid"]
+    y = p[..., 1].mean(1)
+    z = np.interp(np.linspace(0, 1, len(a)), y[np.argsort(y)], G[..., 2].mean(1)[np.argsort(y)])
+    k = smooth((hi - z) / max(hi - lo, .1))[:, None] * (distance_transform_edt(a[..., 3] > .5) < 6)
+    a[..., :3] += (np.maximum(a[..., :3], ink) - a[..., :3]) * k[..., None]
+
+
 def front(sk, base):
     """正面：刘海一整片，两边的鬓发各一片压在外面，外缘往里卷，接到底帽上。"""
     top, ink = Cover(base), dict(inset=0, line=2.2, ink=ART.SOFT)
@@ -114,6 +123,9 @@ def front(sk, base):
     wraps = [a.skin("lock", temple(k), rows=24, cols=6, wide=30, soft=14, cut=ink, clear=clear, key="lock_" + s) for a, k, s in ((ART.LOCK_L, 1, "l"), (ART.LOCK_R, -1, "r"))]
     for m in wraps:
         m["name"] = m["key"]
+        soften(m, 3, -1)
+    for m in (L, R):
+        soften(m, 5, 0)
     return [PJ.seam(L, 1, top, 20, 8.5), PJ.seam(R, 0, top, 20, 8.5), bangs, R, L, *wraps]
 
 
@@ -268,6 +280,8 @@ def curls():
             foot[:, 0] = np.maximum(foot[:, 0], .3)                                           # 背后正中左右各一片，错开一点，不叠在一起
             out.append(dict(PJ.curls(*source[kind, k], np.stack([s * foot[:, 0], foot[:, 1], z], -1), np.tile([s * go[0], go[1], 0], (len(z), 1)), ext, z, wave=(1.1 * (-1) ** i, 19.0, 1.7 * i),
                                      rows=max(int(round((z[0] - z[-1]) / 3)), 4), name=f"curl{i}_{sd}", key=f"curl{i}_{sd}")))
+            if top > 0:
+                faint(out[-1], 9.0, 20)
     return out
 
 
@@ -309,10 +323,10 @@ def sway(m):
     return {f"{k}_{q}": v / total * share for k, v in w.items() for q, share in (("l", left), ("r", 1 - left))}
 
 
-def faint(m, cm):
-    """从鬓发底下钻出来的那一头：墨线提成淡紫，往下 cm 厘米慢慢回来，断口上不留一截黑边。"""
-    a, G = m["piece"].img, m["grid"][0]
-    tall = np.linalg.norm(np.diff(G, axis=0), axis=2).mean(1).sum()
+def faint(m, cm, res=None):
+    """从别的头发底下钻出来的那一头：墨线提成淡紫，往下 cm 厘米慢慢回来，断口上不留一截黑边。res 是一厘米几行像素，不给就从网格上量。"""
+    a = m["piece"].img
+    tall = len(a) / res if res else np.linalg.norm(np.diff(m["grid"][0], axis=0), axis=2).mean(1).sum()
     k = 1 - smooth(np.linspace(0, tall, len(a)) / cm - .15)[:, None, None]
     a[..., :3] += (np.maximum(a[..., :3], (.80, .77, .93)) - a[..., :3]) * k
 
@@ -329,12 +343,16 @@ def long():
     for m in out[-4:]:
         m["name"] = m["key"]
         faint(m, 5.0)
+        soften(m, 9, 8)
     return drape(), [dict(m, key="long_" + m["key"], chain=sway(m)) for m in out]
 
 
 # 耳朵边上往外、往后甩的几缕（左边的，右边镜过去）：走线、宽、名字
 FLICKS = ((((10.2, -6.6, 15.2), (11.5, -9.2, 13.9), (13.2, -11.8, 11.8), (14.8, -13.9, 9.9), (16.4, -15.8, 8.8), (18.4, -17.6, 9.1)), 1.7), (((10.6, -8.4, 13.6), (12.6, -11.6, 11.0), (14.2, -14.0, 7.6), (15.0, -15.4, 4.4), (14.7, -15.6, 1.4), (13.8, -15.0, -.6)), .7),
           (((9.6, -6.6, 8.6), (12.0, -9.2, 4.6), (14.2, -11.0, 2.2), (16.4, -12.0, 1.2), (18.8, -12.6, 2.0)), 1.7))
+# 角底下、耳朵上面往后拢的三股（左边的，右边镜过去）：从鬓发后沿底下出来，收到耳后那几缕的根上。画里这块被角、花、耳朵挡着，贴图是空的；最后一股垫在鬓发里面，堵住画里两绺之间透出皮肤的缝
+SWEEP = ((((8.7, -1.0, 13.0), (9.6, -3.0, 13.3), (10.0, -5.0, 13.9), (9.7, -7.0, 14.7), (9.0, -8.6, 15.2), (7.4, -9.8, 15.5)), 2.5, (1, 0, .25)), (((8.9, -1.0, 11.2), (9.7, -3.0, 11.5), (10.25, -5.0, 12.4), (10.2, -6.9, 13.7), (9.4, -8.5, 14.8), (7.6, -9.8, 15.3)), 2.6, (1, 0, .1)),
+         (((8.9, -1.0, 9.5), (9.75, -3.0, 9.7), (10.4, -5.0, 10.6), (10.6, -6.8, 12.3), (9.8, -8.3, 14.0), (8.0, -9.6, 15.0)), 2.7, (1, 0, 0)), (((7.3, 1.3, 12.6), (7.65, 1.3, 9.0), (7.75, 1.4, 5.0), (7.8, 1.6, 1.0), (7.6, 1.8, -2.0)), 3.2, (1, .42, 0)))
 AHOGE_D = (4.3, 5.05, 5.7, 6.1, 6.0, 5.4, 4.7, 3.8, 2.9, 2.1, 1.5, 1.0, .7)      # 呆毛的正中在每个点多深，照设定图侧面量的
 
 
@@ -350,6 +368,10 @@ def flyaway(sh):
         for s, sd in ((1, "l"), (-1, "r")):
             p = mesh.catmull(np.array(q, float) * [s, 1, 1], 120)
             out.append(dict(ribbon(f"flick{i}_{sd}", p, w, np.tile(unit(np.array([.55 * s, .75, .35])), (len(p), 1)), None, 0, key="wisp1", prof=(.10, .85, 1, .86, .66, .40), curl=.8, tail=1.3, thick=.26, step=2.2), chain={}))
+    for i, (q, w, face) in enumerate(SWEEP):
+        for s, sd in ((1, "l"), (-1, "r")):
+            p = mesh.catmull(np.array(q, float) * [s, 1, 1], 120)
+            out.append(dict(ribbon(f"sweep{i}_{sd}", p, w, np.tile(unit(np.array(face, float) * [s, 1, 1]), (len(p), 1)), None, 0, key="wisp1", prof=(.8 if i < 3 else .1, 1, 1, .92, .75), curl=.7, tail=1.6, thick=.24, step=2.0, cap=1.0), chain={}))
     return out
 
 

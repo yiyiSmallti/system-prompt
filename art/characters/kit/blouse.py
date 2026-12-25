@@ -13,7 +13,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, replace
 
 import numpy as np
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
 
 import body as B
 import hands as HD
@@ -618,21 +618,24 @@ class Make(SH.Make):
             self.info["pocket"] = (c, rt, up)
 
     def _throat(self, g, bv, bf, bu, trim):
-        """结的上方、两片领子之间那一小截：立起来的领口扣着第一颗扣子，把敞着的脖子收成一个小缺口。"""
-        sh, top = self.sh, self.st.throat
-        a, b = np.meshgrid(np.linspace(-1, 1, 11), np.linspace(0, 1, 7))
-        z = 132.0 + (top - 132.0 + 1.25 * np.abs(a) ** 1.2) * b
-        x = a * np.interp(z, (132.0, 133.4, 135.25, 136.6), (1.5, 1.95, 3.1, 4.5))
-        y = np.interp(z, (132.0, 133.0, 134.0, 135.0, 136.0, 136.6), (-5.0, -4.65, -3.55, -2.6, -1.95, -1.65)) + .035 * x ** 2      # 顺着脖子前面立着，离皮肤六七毫米
-        P = np.stack([x, y, z], -1).reshape(-1, 3)
+        """结的上方、两片领子之间：领子前头收拢，在结上面碰成一个 V 形小缺口，缺口底下露一颗扣子。贴着脖子前面立着，离皮肤半厘米。"""
+        sh, low = self.sh, self.st.throat
+        a, b = np.meshgrid(np.linspace(-1, 1, 15), np.linspace(0, 1, 8))
+        x = a * 3.75
+        z = 132.0 + (low + NOTCH(np.abs(x)) - 132.0) * b
+        q = np.stack([np.abs(x), z], -1)
+        e = .05
+        dx, dz = (THROAT(q + [e, 0]) - THROAT(q)) / e * np.sign(x), (THROAT(q + [0, e]) - THROAT(q)) / e
+        n = unit(np.stack([dx, -np.ones_like(dx), dz], -1))
+        P = (np.stack([x, THROAT(q), z], -1) + n * (.55 + .12 * np.exp(-(x / 1.2) ** 2))[..., None]).reshape(-1, 3)
         u, f = np.stack([x, z - 132.0], -1).reshape(-1, 2), SH._quads(np.arange(a.size).reshape(a.shape))
         N = SH.normals(P, f)
         if N[:, 1].mean() > 0:
             f, N = [q[::-1] for q in f], -N
-        self.cells["throat"] = SH.Cell(1250, 1640, 17., u)
+        self.cells["throat"] = SH.Cell(1410, 1490, 32., u)                       # 没有口袋的款式，口袋那一格空着
         g.add(P, f, self.cells["throat"].uv(u), SH._nearest_weights(sh, P), thin=trim)
-        i = int(np.argmin(np.hypot(u[:, 0] + .1, u[:, 1] - (top - 132.0 - .85))))
-        g.add(SH._frame(P[i], N[i], np.array([0., 0, 1]))(bv * .72), bf, self.cells["button"].uv(bu), np.repeat(SH._nearest_weights(sh, P[i:i + 1]), len(bv), 0), thin=trim)
+        i = int(np.argmin(np.hypot(u[:, 0] + .1, u[:, 1] - (low - 132.0 - 1.0))))
+        g.add(SH._frame(P[i], N[i], np.array([0., 0, 1]))(bv * .66), bf, self.cells["button"].uv(bu), np.repeat(SH._nearest_weights(sh, P[i:i + 1]), len(bv), 0), thin=trim)
 
     def _skin(self, nm):
         st = self.st
@@ -822,17 +825,25 @@ def _paint_trim(mk):
 
 
 def _paint_throat(mk):
-    """领口里那一截：两边压在领子底下的暗一点，左右两片叠着一道边。"""
-    c, top = SH.Canvas(mk.cells["throat"], "#FBFBFE"), mk.st.throat - 132.0
-    c.lay(SH.SOFT, .8)
-    c.lay(SH.FOLD, .9 * step(.9, 2.3, np.abs(c.U)))
-    c.lay(SH.DEEP, .55 * step(1.9, 3.2, np.abs(c.U)))
-    c.line([np.array([(.62, 0.), (.62, top)])], SH.FOLD, .34, .8, .06)
-    c.line([np.array([(.62, 0.), (.62, top + .4)])], SH.LINE, .11, .85)
-    e = np.linspace(-1, 1, 41)
-    c.line([np.stack([e * np.interp(top + 1.25 * np.abs(e) ** 1.2, (0, 1.4, 3.25, 4.6), (1.5, 1.95, 3.1, 4.5)), top + 1.25 * np.abs(e) ** 1.2 - .03], -1)], SH.LINE, .13, .9)
+    """缺口往两边斜下去的是领子的前边：线上面是领面，白的；线底下是里头的门襟，暗一点。"""
+    c, low = SH.Canvas(mk.cells["throat"], "#FBFBFE"), mk.st.throat - 132.0
+    x = np.linspace(-3.8, 3.8, 81)
+    edge = low - .12 - .62 * np.abs(x) ** 1.1
+    under = step(-.05, .10, np.interp(c.U, x, edge) - c.V)
+    c.lay(SH.SOFT, .95 * under)
+    c.lay(SH.FOLD, .8 * under * step(.5, 1.6, np.abs(c.U)))
+    c.lay(SH.SOFT, .7 * (1 - under) * step(2.4, 3.6, np.abs(c.U)))
+    c.line([np.array([(.52, 0.), (.52, low - .3)])], SH.LINE, .09, .8)
+    c.line([np.stack([x, edge], -1)], SH.LINE, .15, .95)
+    c.line([np.stack([x, low + NOTCH(np.abs(x)) - .04], -1)], SH.LINE, .13, .9)
     return c
 
+
+NOTCH = lambda x: .80 * x + .02 * x * x                                  # 领口缺口：离中线 x 厘米的地方比缺口底高多少
+# 脖子前面的曲面：行是高度 132–139，列是离中线 0、0.6 … 3.6 厘米，值是前后位置（往前是负）
+THROAT = RegularGridInterpolator((np.arange(0, 3.7, .6), np.arange(132, 139.1)), np.array([
+    [-4.67, -4.66, -4.65, -4.63, -4.59, -4.55, -4.50], [-3.77, -3.76, -3.75, -3.76, -3.72, -3.67, -3.58], [-2.80, -2.84, -2.88, -2.87, -2.78, -2.69, -2.59], [-1.92, -1.96, -2.00, -1.90, -1.74, -1.54, -1.33],
+    [-1.31, -1.31, -1.30, -1.10, -.87, -.52, -.04], [-.89, -.86, -.78, -.52, -.07, .58, 1.87], [-.72, -.66, -.51, -.22, .37, 1.43, 2.75], [-.74, -.67, -.48, -.17, .41, 1.82, 3.2]]).T, bounds_error=False, fill_value=None)
 
 CREST = ((907, 347), (923.5, 418), 32)                                  # 设定图正面（mid_f.jpg）袖章外沿那条斜线的两头，校徽从这条线往里占多少像素
 
@@ -975,7 +986,7 @@ def mats(texdir, st=None, b=None):
 SHORT = ((12, .75), (15, 1.0), (18, 1.45), (21, 1.95), (24, 2.45), (28, 3.0))
 BALLOON = ((12, .9), (14, 1.45), (18, 1.75), (24, 2.0), (30, 2.7), (35, 3.7), (39, 4.6), (42.5, 5.0), (45, 4.5), (47, 3.1), (48.4, 1.6), (49.4, .5), (52, .3))
 FULL = ((12, .8), (15, .95), (20, 1.15), (26, 1.4), (31, 1.6), (35, 2.2), (39, 3.1), (42.5, 3.7), (45, 3.4), (47, 2.4), (48.4, 1.3), (49.4, .5), (52, .3))
-CHATGPT = Style(sleeve="apart", with_pocket=False, with_badge=False, darts=True, armband=True, lift=7.0, ease=.66, pouch=.34, fold=.6, shoulder=.25, tail=1.06, vee=133.5, throat=135.3, bow_z=132.4,
+CHATGPT = Style(sleeve="apart", with_pocket=False, with_badge=False, darts=True, armband=True, lift=7.0, ease=.66, pouch=.34, fold=.6, shoulder=.25, tail=1.06, vee=133.5, throat=135.5, bow_z=132.4,
                 strap=((120.5, 15.2), (122.5, 14.5), (124.5, 13.8), (127.0, 13.2), (130.0, 12.7), (132.0, 12.5), (133.5, 12.1), (135.0, 10.6), (137.0, 9.0)), back=1.2,
                 cuff_end=53.6, cuff_len=4.6, buttons=(127.6, 122.9, 118.2, 114.4), bow_size=.93,
                 cloth="#FBFAFF", crease="#B3A9DA", seam="#7D74A6", white_shade="#D3CEEC", white_ink="#4E4870",
