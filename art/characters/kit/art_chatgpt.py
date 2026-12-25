@@ -76,6 +76,15 @@ class Layer(PJ.Art):
         return c, k * w, m
 
 
+class Cool(Layer):
+    """旁边挨着皮肤的一绺：沾上的肉色去掉，红的不许比蓝的多。"""
+
+    @staticmethod
+    def clean(a, near=None):
+        a = Layer.clean(a, near)
+        return np.stack([np.minimum(a[..., 0], a[..., 2] - .02), a[..., 1], a[..., 2]], -1)
+
+
 class Side(TR.Flat):
     """对着侧面的画，给 skin 用：各点的深浅是离正中多远，不是往前多少。"""
 
@@ -110,7 +119,7 @@ AREAS_LOCK_L = {"lock": ((536, 640), (545, 690), (578, 704), (588, 750), (592, 7
 AREAS_LOCK_R = {"lock": ((700, 560), (690, 631), (683, 703), (677, 774), (673, 846), (672, 903), (674, 960), (677, 1017), (686, 1060), (704, 1103), (726, 1153), (754, 1203), (778, 1248), (784, 1204), (796, 1182), (814, 1250), (822, 1196), (832, 1180), (848, 1240),
                          (842, 1180), (824, 1120), (800, 1056), (778, 990), (757, 920), (743, 864), (731, 800), (723, 735), (720, 660), (712, 560))}
 # 胸前那两绺的侧面：mid_l 上从领子搭到肩头前面的几缕，她右边镜过去用
-AREAS_HANG = {"hang": ((484, 70), (506, 98), (497, 133), (480, 164), (461, 195), (449, 224), (455, 262), (443, 240), (437, 262), (433, 295), (446, 318), (432, 308), (430, 280), (429, 240), (429, 205), (425, 180), (426, 150), (430, 120), (446, 90))}      # 再往左就是领结了
+AREAS_HANG = {"hang": ((484, 70), (506, 98), (497, 133), (480, 164), (461, 195), (452, 212), (448, 222), (442, 246), (434, 222), (429, 205), (425, 180), (426, 150), (430, 120), (446, 90))}      # 只取到肩头上面，再往下画里压着皮肤和袖窿的线
 
 AREAS_FORE = {n: tuple((627 + k * x, y) for x, y in ((122, 46), (111, 72), (97, 98), (63, 118), (13, 126), (13, 1254), (627, 1254), (627, 126), (149, 118), (141, 90), (131, 68))) for n, k in (("l", 1), ("r", -1))}      # 上头收成尖，藏在鬓发底下
 
@@ -133,9 +142,9 @@ LONG_L = Layer("long_l", MID(LEFT, BACK, 479.2), "#78BF7D", dict(hair=ALL), pale
 LONG_R = Layer("long_r", MID(RIGHT, FACE, 776.3), "#74BB80", dict(hair=ALL), pale=.46, zs=NECK)
 LONG_B = Layer("long_b", MID(BACK, RIGHT, 627), "#7DBD81", dict(hair=ALL), pale=.74, zs=NECK, core=NECK[:2])
 LONG_IN = Layer("long_in", MID(FACE, LEFT, 627), "#7ABC82", HALF, pale=.80, zs=NECK[1:])
-LOCK_L = Layer("head_l", HEAD(LEFT, BACK, 502.2, Side), "#7BBF83", AREAS_LOCK_L)
-LOCK_R = Layer("head_r", HEAD(RIGHT, FACE, 754.7, Side), "#78BF7F", AREAS_LOCK_R)
-HANG_L, HANG_R = (Layer("mid_l", MID(f, r, 479.2, Side), "#79BD7E", AREAS_HANG, pale=.65) for f, r in ((LEFT, BACK), (RIGHT, BACK)))
+LOCK_L = Cool("head_l", HEAD(LEFT, BACK, 502.2, Side), "#7BBF83", AREAS_LOCK_L)
+LOCK_R = Cool("head_r", HEAD(RIGHT, FACE, 754.7, Side), "#78BF7F", AREAS_LOCK_R)
+HANG_L, HANG_R = (Cool("mid_l", MID(f, r, 479.2, Side), "#79BD7E", AREAS_HANG, pale=.65) for f, r in ((LEFT, BACK), (RIGHT, BACK)))
 FORE = Layer("fore", MID(FACE, LEFT, 627), "#77BF80", AREAS_FORE, pale=.65)
 LOW_F, LOW_B, LOW_L, LOW_R = (Layer("low_in", LOW(f, r, 627), "#75BF82", HALF, pale=1.0, zs=HEM, core=c) for f, r, c in ((FACE, LEFT, None), (BACK, LEFT, ((0, 0),)), (LEFT, BACK, None), (RIGHT, FACE, None)))
 AHOGE = np.array(((565, 314, 2.7), (578, 293, 6.0), (596, 263, 12.7), (609, 232, 20.7), (616, 199, 28.5), (608, 168, 30.0), (583, 146, 22.6), (549, 138, 18.8), (515, 143, 15.9), (484, 160, 12.0), (460, 186, 7.7), (448, 219, 4.2), (449, 245, 1.8)))      # 呆毛：正中的像素，那里半宽多少像素

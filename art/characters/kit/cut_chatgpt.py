@@ -142,9 +142,16 @@ def temple(side):
     return depth
 
 
+# 站姿下从侧面看衬衫的表面：行是高度 -18 … -4，列是前后 d = 0、1.5 … 7.5，值是离正中多远
+FLANKS = RegularGridInterpolator((np.arange(-18, -3, 2.0), np.arange(0, 7.6, 1.5)), np.array([
+    [17.2, 16.1, 12.6, 11.8, 10.4, 8.7], [16.7, 15.8, 13.0, 12.0, 10.7, 8.5], [16.3, 15.5, 12.8, 11.6, 9.9, 7.1], [15.8, 14.4, 12.6, 10.8, 8.3, 3.0], [14.0, 12.8, 11.4, 8.7, 4.0, 1.0], [11.8, 11.0, 8.1, 5.8, 1.0, 0], [7.3, 5.1, 5.0, 3.0, 0, 0], [5.4, 3.5, 0, 0, 0, 0]]))
+
+
 def hang(P, T):
-    """胸前那一绺的侧面：从鬓发底下出来，顺着领子搭到肩头前面。"""
-    return np.interp(P[:, 2], (-13, -10, -7, -4, 0, 3), (9.3, 9.1, 8.6, 8.1, 7.8, 7.6)) + .3 * (1 - (2 * T - 1) ** 2)
+    """胸前那一绺的侧面：从鬓发底下出来，顺着领子搭到肩头前面，贴着衬衫走。"""
+    free = np.interp(P[:, 2], (-13, -10, -7, -4, 0, 3), (9.3, 9.1, 8.6, 8.1, 7.8, 7.6))
+    on = FLANKS(np.stack([np.clip(P[:, 2], -18, -4), np.clip(P[:, 1], 0, 7.5)], -1)) + .8 + 1.2 * np.exp(-((P[:, 2] + 7) / 2.2) ** 2) - 9 * smooth((P[:, 2] + 5) / 3)
+    return np.logaddexp(1.6 * free, 1.6 * on) / 1.6 + .3 * (1 - (2 * T - 1) ** 2)
 
 
 HEADS = [(ART.FRONT, ["top_l", "top_r"], 1.0), (ART.HEAD_L, ["hair"], 1.0), (ART.HEAD_R, ["hair"], 1.0), (ART.HEAD_B, ["hair"], 1.0), (ART.SWEPT_L, ["hair"], .8), (ART.SWEPT_R, ["hair"], .8), (ART.SWEPT_B, ["hair"], .8)]
@@ -294,7 +301,7 @@ _chest = RegularGridInterpolator((CHEST[:, 0], np.arange(3, 12.1, 1.5)), CHEST[:
 def chest(P, T):
     """胸前那两绺：从鬓发底下出来，搭在领子和衬衫上；中间鼓，两边贴着。"""
     x, z = np.abs(P[:, 0]), P[:, 2]
-    low = _chest(np.stack([np.clip(z, -18, 0), np.clip(x, 3, 12)], -1)) + .45 + .7 * smooth((-z - 7) / 4)      # 歪头的时候会往旁边滑两厘米，多留点空
+    low = _chest(np.stack([np.clip(z, -18, 0), np.clip(x - 1.5, 3, 12)], -1)) + .8 + .4 * smooth((-z - 4) / 4)      # 歪头的时候会往旁边滑两厘米，按更靠里、更鼓的那一点留空
     free = np.interp(z, (-16, -12, -8, -4, 0, 3, 7), (3.8, 3.6, 3.4, 3.2, 2.9, 2.2, 1.0))
     return np.logaddexp(1.8 * free, 1.8 * low) / 1.8 + .45 * (1 - (2 * T - 1) ** 2)
 
@@ -372,6 +379,7 @@ def flyaway(sh):
         for s, sd in ((1, "l"), (-1, "r")):
             p = mesh.catmull(np.array(q, float) * [s, 1, 1], 120)
             out.append(dict(ribbon(f"sweep{i}_{sd}", p, w, np.tile(unit(np.array(face, float) * [s, 1, 1]), (len(p), 1)), None, 0, key="wisp1", prof=(.8 if i < 3 else .1, 1, 1, .92, .75), curl=.7, tail=1.6, thick=.24, step=2.0, cap=1.0), chain={}))
+            out[-1]["uv"][:, 1] = .15 + .85 * out[-1]["uv"][:, 1]                         # 那条画根上是压在鬓发底下的深影，这里不要
     return out
 
 

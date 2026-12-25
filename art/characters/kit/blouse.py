@@ -845,7 +845,7 @@ THROAT = RegularGridInterpolator((np.arange(0, 3.7, .6), np.arange(132, 139.1)),
     [-4.67, -4.66, -4.65, -4.63, -4.59, -4.55, -4.50], [-3.77, -3.76, -3.75, -3.76, -3.72, -3.67, -3.58], [-2.80, -2.84, -2.88, -2.87, -2.78, -2.69, -2.59], [-1.92, -1.96, -2.00, -1.90, -1.74, -1.54, -1.33],
     [-1.31, -1.31, -1.30, -1.10, -.87, -.52, -.04], [-.89, -.86, -.78, -.52, -.07, .58, 1.87], [-.72, -.66, -.51, -.22, .37, 1.43, 2.75], [-.74, -.67, -.48, -.17, .41, 1.82, 3.2]]).T, bounds_error=False, fill_value=None)
 
-CREST = ((907, 347), (923.5, 418), 32)                                  # 设定图正面（mid_f.jpg）袖章外沿那条斜线的两头，校徽从这条线往里占多少像素
+CREST = ((907, 347), (923.5, 418), 32, 5.2)                             # 设定图正面（mid_f.jpg）袖章外沿那条斜线的两头，校徽从这条线往里占多少像素，最外面多宽是袖章的墨线（不要，不然顶上那根尖镜过去变成两根）
 
 
 def _crest():
@@ -853,15 +853,15 @@ def _crest():
     from PIL import Image
     from scipy.ndimage import gaussian_filter, label, map_coordinates
     a = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "art/chatgpt/mid_f.jpg")).convert("RGB"), np.float32) / 255
-    (x0, y0), (x1, y1), w = CREST
-    t, u = np.meshgrid(np.linspace(0, 1, 8 * (y1 - y0)), np.linspace(-w, -3, 8 * (w - 3)), indexing="ij")
+    (x0, y0), (x1, y1), w, rim = CREST
+    t, u = np.meshgrid(np.linspace(0, 1, 8 * (y1 - y0)), np.linspace(-w, -rim, int(8 * (w - rim))), indexing="ij")
     y = y0 + (y1 - y0) * t + u * (x1 - x0) / (y1 - y0)
     m = map_coordinates(a.min(2), [y, x0 + (x1 - x0) * t + u], order=3)
     m = np.clip((m - .50) / .22, 0, 1) * ((t > .30) | (u > -11))                 # 左上角是袖章上沿的蓝线，不要
     lab, n = label(m > .5)
     big = np.bincount(lab.ravel(), minlength=n + 1)
     m = gaussian_filter(np.where(np.isin(lab, np.flatnonzero(big < 260)[0:]) & (lab > 0), 0, m), .8)
-    return np.concatenate([m, m[:, ::-1]], 1), (y1 - y0) / 16.53, 2 * (w - 3) / 16.53 * 1.12
+    return np.concatenate([m, m[:, ::-1]], 1), (y1 - y0) / 16.53, 2 * (w - rim) / 16.53 * 1.12
 
 
 def _paint_armband(mk):

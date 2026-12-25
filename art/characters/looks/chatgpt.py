@@ -31,7 +31,7 @@ person.trim = _whole(person.trim)
 SLIM = who_chatgpt.slim()                # 腰比母版细的素体，衬衫和裙子都照它裁
 
 # 裙腰跟着衬衫抬高 7.5 厘米；后摆要给尾巴根留出地方，再窄会被顶穿
-SKIRT = skirt.Style(waist=(1.095, 1.129), hem=.774, shorts_hem=.795, hem_r=(.232, .194), hem_y=.010, flare=(.42, 2.2), thigh_z=(.945, .782),
+SKIRT = skirt.Style(pleats=18, waist=(1.095, 1.129), hem=.774, shorts_hem=.795, hem_r=(.232, .194), hem_y=.010, flare=(.42, 2.2), thigh_z=(.945, .782),
                     lines=((.0330, .0415),), line="#8FC2F0", main="#4D4F62", light="#595B70", dark="#3B3C4E", deep="#282937", edge="#737690")
 SHIRT = replace(blouse.WEAR["chatgpt"], lift=7.5)
 SOCKS = legs.Style(shape=who_chatgpt.leg_shape(), top=.812, sock=.727, hem_shadow=.759, main="#5B5056", dark="#463C44", deep="#352D36", sheer="#8A7375", glint="#A8979A", skin=who_chatgpt.FACE.skin, skin_shade=who_chatgpt.FACE.skin_shade)
