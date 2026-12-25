@@ -51,7 +51,7 @@ SKIRT = skirt.Style(pleats=18, waist=(1.095, 1.129), hem=.774, shorts_hem=.795, 
 SHIRT = replace(blouse.WEAR["chatgpt"], lift=7.5)
 SOCKS = legs.Style(shape=who_chatgpt.leg_shape(), top=.812, sock=.727, hem_shadow=.759, main="#5B5056", dark="#463C44", deep="#352D36", sheer="#8A7375", glint="#A8979A", skin=who_chatgpt.FACE.skin, skin_shade=who_chatgpt.FACE.skin_shade)
 
-LOAFERS = shoes.dye(shoes.Leather(), base="#76565A", sole="#5A4144")
+LOAFERS = shoes.dye(shoes.Leather(), base="#735256", sole="#5A4144")
 
 
 def make():

@@ -989,7 +989,7 @@ FULL = ((12, .8), (15, .95), (20, 1.15), (26, 1.4), (31, 1.6), (35, 2.2), (39, 3
 CHATGPT = Style(sleeve="apart", with_pocket=False, with_badge=False, darts=True, armband=True, lift=7.0, ease=.66, pouch=.34, fold=.6, shoulder=.25, tail=1.06, vee=133.5, throat=135.5, bow_z=132.4,
                 strap=((120.5, 15.2), (122.5, 14.5), (124.5, 13.8), (127.0, 13.2), (130.0, 12.7), (132.0, 12.5), (133.5, 12.1), (135.0, 10.6), (137.0, 9.0)), back=1.2,
                 cuff_end=53.6, cuff_len=4.6, buttons=(127.6, 122.9, 118.2, 114.4), bow_size=.93,
-                cloth="#FBFAFF", crease="#B3A9DA", seam="#7D74A6", white_shade="#E3DDF2", white_ink="#4E4870",
+                cloth="#FBFAFF", crease="#B3A9DA", seam="#7D74A6", white_shade="#DED8F0", white_ink="#4E4870",
                 bow="#B2D7F7", bow_deep="#97C5F4", bow_shade="#B4C2F0")
 SUMMER = Style(sleeve="short", puff=SHORT, under=.35, shoulder=1.2)
 WEAR = {
