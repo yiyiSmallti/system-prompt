@@ -53,7 +53,7 @@ FACE = Pointed(
     lash_w=(.30, .54, .64, .67, .68, .70), wing=(.70, .32), wing_shut=(.56, .28), spikes=(),
     crease=.22, crease_color="#D9998E",
     brow=((1.70, 11.34), (2.50, 11.48), (3.45, 11.52), (4.50, 11.38), (5.50, 11.13), (6.55, 10.78)), brow_w=(.02, .19, .17, .11, .008), brow_color="#A597C6",
-    skin="#FFF5F1", skin_shade="#F4CDCA", ink="#5E2E35", line="#A8544E", blush=.16, blush_at=(4.3, 6.0, 1.6, .95), hatch=.12, lip="#EBA5A2", lid=.30, edge=.42,
+    skin="#FFF5F1", skin_shade="#F4CDCA", ink="#4A2230", line="#A8544E", blush=.16, blush_at=(4.3, 6.0, 1.6, .95), hatch=.12, lip="#EBA5A2", lid=.30, edge=.42,
     # 平时嘴角就带一点笑，笑起来要比平时再宽、再弯一截
     expr={"Smile": ({}, dict(curve=.40, half=1.34), (.06, .02, 0)), "BlinkSmile": (dict(close=1.0, smile=1.0), {}, (.10, .06, 0))})
 

@@ -493,7 +493,7 @@ class Make(SH.Make):
                 N = SH.normals(v.reshape(-1, 3), f if sd > 0 else [x[::-1] for x in f]).reshape(v.shape)
                 N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
                 t = _edge(v[0, :-1], v[1, :-1], N[0, :-1], w[0, :-1], ((.47, -.05), (.45, .06), (.38, .09), (.08, .09), (-.07, .05), (-.09, -.03), (-.02, -.08), (.30, -.12)))
-                S.add(t[0], t[1], C["trim"].uv(t[2]) if st.rim is None else dark(len(t[2])), t[3], thin=.8)
+                S.add(t[0], t[1], C["trim"].uv(t[2]) if st.rim is None else dark(len(t[2])), t[3], thin=.4)
             if st.sleeve == "short":
                 self._hem(S, v, w, f, sd, dark)
         if st.sleeve != "short":
@@ -515,7 +515,7 @@ class Make(SH.Make):
                 ids = np.concatenate([[k["low"][J][SH.NF]], k["FU"][1:, SH.NF], k["BU"][1:SH.NR, 0][::-1]])
                 inn = np.concatenate([[k["low"][J - 1][SH.NF]], k["FU"][1:-1, SH.NF - 1], [k["FU"][-1, SH.NF - 1]], k["BU"][1:SH.NR, 1][::-1]])
                 t = _binding(sh, ids, inn, sh.w[ids])
-                g.add(t[0], t[1], C["trim"].uv(t[2]), t[3], thin=.8)
+                g.add(t[0], t[1], C["trim"].uv(t[2]), t[3], thin=.4)
         self._front(g, S, None if st.sleeve == "short" else (cf, arm))
         if st.armband:                                                    # 和袖子并成一件：分开的话组装时会把它的里衬当成被袖子盖住，剪掉一半
             v, f, u, w, self.info["armband"] = _armband(full, st)
@@ -688,7 +688,7 @@ def _paint_body(mk, tree):
     c.lay(SH.SOFT, .70 * (1 - step(w - .5, w + 9, z)) + .40 * np.exp(-((deg - 92) / 24) ** 2) * (1 - step(120, 131, z)))
     cast, ao = c.cast(mk.cloth["body"], tree, lambda p: (p[..., 2] > 113) & (p[..., 1] < 6))
     if bare:                                                             # 整片铺一层淡影，折与折之间留出几道亮的，都从领结、腰头往外散
-        c.lay(SH.SOFT, .85)
+        c.lay(SH.SOFT, .35)                                              # 再深就比袖子暗一截，像背心套衬衫
         for x0, z0, x1, z1, u, k in GLEAM:
             c.shape([sh.poly("f", drop((x0, z0), (x1, z1), u, k))], SH.HI, .9, .55)
     c.lay(SH.FOLD, .85 * step(.30, .70, cast))
@@ -989,7 +989,7 @@ FULL = ((12, .8), (15, .95), (20, 1.15), (26, 1.4), (31, 1.6), (35, 2.2), (39, 3
 CHATGPT = Style(sleeve="apart", with_pocket=False, with_badge=False, darts=True, armband=True, lift=7.0, ease=.66, pouch=.34, fold=.6, shoulder=.25, tail=1.06, vee=133.5, throat=135.5, bow_z=132.4,
                 strap=((120.5, 15.2), (122.5, 14.5), (124.5, 13.8), (127.0, 13.2), (130.0, 12.7), (132.0, 12.5), (133.5, 12.1), (135.0, 10.6), (137.0, 9.0)), back=1.2,
                 cuff_end=53.6, cuff_len=4.6, buttons=(127.6, 122.9, 118.2, 114.4), bow_size=.93,
-                cloth="#FBFAFF", crease="#B3A9DA", seam="#7D74A6", white_shade="#D3CEEC", white_ink="#4E4870",
+                cloth="#FBFAFF", crease="#B3A9DA", seam="#7D74A6", white_shade="#E3DDF2", white_ink="#4E4870",
                 bow="#B2D7F7", bow_deep="#97C5F4", bow_shade="#B4C2F0")
 SUMMER = Style(sleeve="short", puff=SHORT, under=.35, shoulder=1.2)
 WEAR = {

@@ -77,12 +77,15 @@ class Layer(PJ.Art):
 
 
 class Cool(Layer):
-    """旁边挨着皮肤的一绺：沾上的肉色去掉，红的不许比蓝的多。"""
+    """旁边挨着皮肤的一绺：沾上的肉色按亮度换成头发自己的淡紫。只压红的话会剩一条灰绿。"""
+    TONE = np.array([[.42, .39, .63], [.72, .66, .91], [.85, .81, .97], [.92, .89, .99], [.96, .95, 1.0], [1, 1, 1]])
 
     @staticmethod
     def clean(a, near=None):
         a = Layer.clean(a, near)
-        return np.stack([np.minimum(a[..., 0], a[..., 2] - .02), a[..., 1], a[..., 2]], -1)
+        light = Cool.TONE.mean(1)
+        hair = np.stack([np.interp(a.mean(-1), light, Cool.TONE[:, c]) for c in range(3)], -1)
+        return a + (hair - a) * np.clip((a[..., :1] - a[..., 2:3] + .035) / .04, 0, 1)
 
 
 class Side(TR.Flat):
@@ -149,6 +152,7 @@ FORE = Layer("fore", MID(FACE, LEFT, 627), "#77BF80", AREAS_FORE, pale=.65)
 LOW_F, LOW_B, LOW_L, LOW_R = (Layer("low_in", LOW(f, r, 627), "#75BF82", HALF, pale=1.0, zs=HEM, core=c) for f, r, c in ((FACE, LEFT, None), (BACK, LEFT, ((0, 0),)), (LEFT, BACK, None), (RIGHT, FACE, None)))
 AHOGE = np.array(((565, 314, 2.7), (578, 293, 6.0), (596, 263, 12.7), (609, 232, 20.7), (616, 199, 28.5), (608, 168, 30.0), (583, 146, 22.6), (549, 138, 18.8), (515, 143, 15.9), (484, 160, 12.0), (460, 186, 7.7), (448, 219, 4.2), (449, 245, 1.8)))      # 呆毛：正中的像素，那里半宽多少像素
 
+FALL = np.array(((726, 640, 44), (726, 840, 44), (726, 1040, 44)), float)      # 后脑右边一段垂直的长发，发丝最顺：耳朵上下几股用它
 FLICK = np.array(((270, 625, 3), (266, 650, 6), (258, 700, 11), (249, 735, 12), (234, 772, 12), (208, 810, 11), (187, 833, 8.5), (163, 851, 7), (139, 861, 5), (106, 856, 1)))      # 鬓发外侧往外翘的一绺，sides.jpg 的像素
 
 

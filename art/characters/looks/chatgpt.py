@@ -4,6 +4,7 @@ from dataclasses import replace
 import blouse
 import closet
 import dragon
+import face
 import legs
 import numpy as np
 import person
@@ -27,6 +28,20 @@ def _whole(trim):
 
 
 person.trim = _whole(person.trim)
+
+
+def _firm(build):
+    """脸的描边加粗：公共的 0.7 毫米到立绘取景里只剩一层淡影，下颌线发虚。只认她这一张脸，别人的照旧。"""
+    def make(b=None, st=None, *a, **k):
+        out = build(b, st, *a, **k)
+        for p in out:
+            if p.name == "face_skin" and st == who_chatgpt.FACE:
+                p.ink = .0012
+        return out
+    return make
+
+
+face.build = _firm(face.build)
 
 SLIM = who_chatgpt.slim()                # 腰比母版细的素体，衬衫和裙子都照它裁
 
