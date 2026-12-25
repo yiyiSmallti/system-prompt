@@ -41,6 +41,7 @@ class Who:
 # 体型和设定图里的站姿（肩、上臂、小臂各往里转几度，两腿往里并几度；最后一个不写是 2.4，负的是分开）。各管各的一段，改自己那个人的，别动别人的
 # 女主角：手臂比母版长一点，胳膊往外张着（开衫的袖子宽），两腿分开站
 GIRL, GIRL_ARMS = SH.Shape(arm=1.03), (7, 58, -1, -3.4)
+GIRL_BATTLE_ARMS = (7, 53, -1, -.8)          # 战斗装那张手臂张得更开，两腿并得更拢
 
 # 男主角
 BOY, BOY_ARMS = SH.SHAPES["boy"], None
@@ -63,7 +64,7 @@ WHO = {
     "claude": Who("claude/1-uniform", 152, 975, (195.5, 284), CLAUDE, CLAUDE_ARMS),
     "chatgpt": Who("chatgpt/1-uniform", 184, 987, (178.5, 266), CHATGPT, CHATGPT_ARMS),
     "deepseek": Who("deepseek/1-uniform", 189, 860, (208, 244), DEEPSEEK, DEEPSEEK_ARMS),
-    "player_female_battle": Who("protagonist-female/5-battle", 148, 864, (190, 270), GIRL, GIRL_ARMS),
+    "player_female_battle": Who("protagonist-female/5-battle", 148, 864, (190, 270), GIRL, GIRL_BATTLE_ARMS),
     "player_male_battle": Who("protagonist-male/5-battle", 142, 858, (184, 241), BOY, BOY_ARMS),
     "deepseek_battle": Who("deepseek/4-battle", 187, 924, (176.5, 269.5), DEEPSEEK_BATTLE, DEEPSEEK_BATTLE_ARMS),
 }

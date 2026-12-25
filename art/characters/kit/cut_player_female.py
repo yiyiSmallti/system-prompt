@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
-from scipy.ndimage import gaussian_filter
+from scipy.ndimage import gaussian_filter, label
 
 import art_player_female as ART
 import hair as HR
@@ -209,7 +209,26 @@ def crown():
     """头顶一整张，盖住各片的上沿；下沿往里收，钻到各片底下去。"""
     e = PchipInterpolator(*zip(*RIM))
     arts = [(ART.HEAD_F, ["top"], 1.0), (ART.HEAD_L, ["up", "rear"], 1.0), (ART.HEAD_R, ["up", "rear"], 1.0), (ART.HEAD_B, ["up"], 1.0)]
-    return PJ.dome(grown(.30), arts, RIM, name="crown", rows=20, cols=64, size=(1536, 512), whorl=(1.3, 1.0), hug=(grown(-1.0), 0.0, lambda a, z: smooth((e(a) + 2.4 - z) / 2.4)))
+    return swirl(PJ.dome(grown(.30), arts, RIM, name="crown", rows=20, cols=64, size=(1536, 512), whorl=(1.3, 1.0), hug=(grown(-1.0), 0.0, lambda a, z: smooth((e(a) + 2.4 - z) / 2.4))))
+
+
+def swirl(m, flat=.56, turn=70, dark=.62):
+    """头顶平的那一块四张画都是斜着擦过去的，拉成了放射的花。换掉：在坡度够的那一圈取发丝的颜色，顺着往发旋收，越近越暗，带一点旋。"""
+    img = m["piece"].img
+    h, w = img.shape[:2]
+    n = np.asarray(grown(.30).sd(m["v"])[1]).reshape(*m["grid"], 3)
+    r, c = np.linspace(0, 1, n.shape[0]), np.linspace(0, 1, n.shape[1])
+    V, U = np.linspace(0, 1, h), np.linspace(0, 1, w)
+    side = RegularGridInterpolator((r, c), np.hypot(n[..., 0], n[..., 1]))(np.stack(np.meshgrid(V, U, indexing="ij"), -1))
+    at = gaussian_filter((np.maximum.accumulate(side, 0) < flat).sum(0).astype(float), 40, mode="wrap")           # 每个方位从第几行起坡度够
+    ring = np.stack([img[np.clip(at + k, 0, h - 1).astype(int), np.arange(w), :3] for k in range(2, 40, 2)]).mean(0)
+    ring = ring + (gaussian_filter(ring, (60, 0), mode="wrap") - ring) * .25
+    y, x = np.mgrid[0:h, 0:w]
+    t = np.clip((at + 26 - y) / 26, 0, None)                                             # 0 还是画，1 以上全换
+    up = np.clip((at - y) / np.maximum(at, 1), 0, 1)
+    new = ring[(x + turn / 360 * w * up ** 1.5).astype(int) % w]
+    img[..., :3] += (new * (1 - (1 - dark) * up ** 1.3)[..., None] - img[..., :3]) * smooth(np.clip(t, 0, 1))[..., None]
+    return m
 
 
 def under():
@@ -229,7 +248,7 @@ def under():
     return PJ.band(grid, [(a, ["hair"], 1.0) for a in ART.SWEPT], "under", rows=14, cols=48, size=(960, 320), layer="base")
 
 
-AHOGE = ((0, 4.6, 21.0), (-.55, 5.9, 23.2), (-1.05, 7.0, 25.4), (-.75, 7.3, 27.6), (.75, 6.7, 29.2), (2.9, 5.4, 29.6), (4.7, 4.0, 28.7), (5.6, 3.0, 27.2), (5.75, 2.5, 25.9))      # 从发旋往前上方竖起来，再往她左边弯过去
+AHOGE = ((0, 4.6, 21.0), (-.55, 5.9, 22.8), (-1.05, 7.0, 24.6), (-.75, 7.3, 26.4), (.75, 6.7, 27.7), (2.9, 5.4, 28.05), (4.7, 4.0, 27.3), (5.6, 3.0, 26.1), (5.75, 2.5, 25.0))      # 从发旋往前上方竖起来，再往她左边弯过去
 
 
 def ahoge():
@@ -238,6 +257,39 @@ def ahoge():
     face = np.cross(flat, np.gradient(P, axis=0))
     face = unit(unit(face) * .55 + flat * np.sign(flat[1]) * .85)                   # 宽面斜着：正面、侧面都有粗细
     return dict(ribbon("ahoge", P, 1.3, face, None, 0, key="ahoge", prof=(.60, .95, 1, .80, .45), curl=.8, tail=1.3, thick=.34, step=2.2), chain={"ahoge": 1.0})
+
+
+# ---- 高立领 ------------------------------------------------------------------------------------------
+# 战斗装风衣的领子，在头的坐标里量的。方位 0 脸前、180 脑后；上沿多高；四个高度上领子里面离中轴多远
+AZ = (30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180)
+RIDGE = (-9.7, -3.8, .8, 1.5, 2.4, 2.5, 2.5, 2.3, 2.1, 1.9, 1.8)
+INSIDE = {2.5: (20, 18, 14.6, 12.4, 12.2, 11.3, 11.3, 12.0, 11.9, 11.8, 11.6), 1: (18, 15, 13.3, 11.8, 10.2, 10.1, 10.3, 10.4, 10.4, 10.2, 10.2), -1: (16, 13.5, 11.5, 9.2, 9.1, 8.1, 8.5, 9.5, 9.7, 9.5, 9.5),
+          -3: (14, 12, 8.6, 7.4, 7.3, 7.2, 7.6, 8.3, 8.7, 8.6, 8.6), -5: (12, 9.1, 7.7, 7.1, 7.0, 7.1, 7.6, 8.1, 8.5, 8.4, 8.4)}
+
+
+def ridge(v):
+    return np.interp(np.degrees(np.arctan2(np.abs(v[:, 0]), v[:, 1] - MID)), AZ, RIDGE)
+
+
+def collared(m):
+    """头发收进立领：离领口三厘米就开始往里拢，外层在外、里层在里；往后翘的大尖不拢，压平了搁在领口上。"""
+    v = m["v"].copy()
+    r, az = np.hypot(v[:, 0], v[:, 1] - MID), np.degrees(np.arctan2(np.abs(v[:, 0]), v[:, 1] - MID))
+    z = np.array(sorted(INSIDE))
+    inside = RegularGridInterpolator((z, AZ), np.array([INSIDE[k] for k in z]))(np.stack([np.clip(v[:, 2], z[0], z[-1]), np.clip(az, AZ[0], AZ[-1])], -1))
+    top_ = ridge(v)
+    if m["layer"] == "fin":
+        e = top_ + 1.3
+        v[:, 2] = np.where(v[:, 2] < e, e - (e - v[:, 2]) * (1 - .78 * smooth((r - 8.5) / 2)), v[:, 2])
+        return v
+    zs, a, R = rings()
+    full = RegularGridInterpolator((zs, np.degrees(a)), R)(np.stack([np.clip(v[:, 2], zs[0], zs[-1]), az], -1))
+    want = inside - .55 - .3 * np.clip(full + .4 - r, 0, 2.5)
+    k = smooth((top_ + 3.4 - v[:, 2]) / 3.4)
+    r1 = np.where(r > want, r + (want - r) * k, r)
+    v[:, 0] *= r1 / r
+    v[:, 1] = MID + (v[:, 1] - MID) * r1 / r
+    return v
 
 
 # ---- 汇总 ---------------------------------------------------------------------------------------------
@@ -249,6 +301,8 @@ class Style:
     ramp: tuple = ("#211D28", "#3B3644", "#4A4554", "#7A7396")      # 呆毛：墨线、暗面、本色、亮部
     size: tuple = (4096, 2048)
     clip: str = WEAR.GREEN                # 发夹
+    main: str = "#FDFFF3"                 # 乘在整张贴图上：原画头像比设定图偏紫一点，拉回去
+    collar: bool = False                  # 穿高立领的风衣：后面和两边的头发收进领子里，翘出去的梢子搁在领口上
 
 
 def shade(cards, reach=3.2):
@@ -284,6 +338,13 @@ def compose(st):
         list(go.map(lambda a: a.labels, [ART.HEAD_L, ART.HEAD_R, ART.HEAD_B, ART.BANGS, ART.SIDES, ART.HEAD_F] + ART.SWEPT))
         base, top, head, flanks, rear, tuft = [q.result() for q in [go.submit(f) for f in (under, crown, front, sides, back, ahoge)]]
     cards = [base, top] + head + flanks + rear
+    for m in head + flanks + rear:                                                      # 剪下来以后和大片断开的小碎块不要
+        a = m["piece"].img[..., 3]
+        n, _ = label(a > .3, np.ones((3, 3)))
+        a[(n > 0) & (np.bincount(n.ravel())[n] < 1500)] = 0
+    if st.collar:
+        for m in flanks + rear + [q for q in head if q["layer"] == "lock"]:
+            m["v"] = collared(m)
     for m in cards:
         m["n"] = unit(sh.sd(m["v"])[1] * [1, 1, .55] + [0, 0, .12])                    # 明暗跟着大形走
         m["inner"] = .45 if m["name"] == "bangs" else .7
@@ -324,13 +385,13 @@ def clip(cards):
     e = .3
     a, b = (np.array([flank(np.array([d + i]), np.array([z + j]))[0], d + i, z + j]) for i, j in ((e, 0), (0, e)))
     n = np.cross(a - c, b - c)
-    n = unit(unit(n * np.sign(n[0])) + [0, .55, 0])
-    up = unit(np.array([.0, .16, 1.0]))
+    n = unit((unit(n * np.sign(n[0])) + [0, .55, 0]) * [1, 1, 0])
+    up = np.array([0, 0, 1.0])                                                       # 立正：正面、侧面看都是方的
     rt = unit(np.cross(up, n))
     ray = BVHTree.FromPolygons(*(lambda v, f: (v.tolist(), f))(*mesh.join([(m["v"], m["f"]) for m in cards]))).ray_cast
     top = [(np.array(h[0]) - c) @ n for i in (-.8, 0, .8) for j in (-.8, 0, .8) for h in [ray(Vector(c + (rt * i + up * j) * CLIP_HALF + n * 4), Vector(-n), 6)] if h[0] is not None]
     o = c + n * (np.sort(top)[-3:].mean() + .02)
-    (v, f), uv = WEAR.plate(o, n, up, CLIP_HALF, .16)
+    (v, f), uv = WEAR.plate(o, n, up, np.array([1.08, 1.0]) * CLIP_HALF, .16)
     return Part("player_clip", H.world(v, CHIN), f, "player_clip", uv, .0006, "#0F3A26", bones={"Head": np.ones(len(v))})
 
 
@@ -340,7 +401,7 @@ CHAINS = {"hair_c": [(0, -13.6, 9), (0, -13.6, 4), (0, -12.8, -1), (0, -12.4, -6
 CHAINS = {**CHAINS, **{k[:-1] + "r": [(-x, d, z) for x, d, z in q] for k, q in CHAINS.items() if k.endswith("l")}}
 
 
-def springs(ms, tuft=None):
+def springs(ms, tuft=None, held=False):
     """每条链管附近的点，越往下跟得越多；根部归头。"""
     if tuft is not None:
         C, u = tuft["frame"].C, tuft["frame"].u
@@ -364,6 +425,8 @@ def springs(ms, tuft=None):
         share = near[name] / total
         w = np.array([np.clip(q - j + (.5 if j else 0), 0, 1) * share for j in range(n)] + [0 * q])
         if w.max() > .05:
+            if held and not name.startswith("bang"):                                 # 梢子掖在领子里：越靠近领口越不动
+                w = w * np.where(np.concatenate([np.full(len(m["v"]), m["layer"] == "fin") for m in ms]), 1, smooth((v[:, 2] - ridge(v) - .5) / 5))
             out.append(dict(name=name, parent="Head", points=[tuple(map(float, p)) for p in H.world(P, CHIN)], w={j: w[j] - w[j + 1] for j in range(n)}))
     return out
 
@@ -372,7 +435,7 @@ def springs(ms, tuft=None):
 def build(b=None, st=None):
     st = st or Style()
     c = compose(st)
-    part = lambda name, ms, move=True: LK.part(name, ms, c.atlas, "player_hair", 0, st.ink, springs=springs(ms) if move else [])
+    part = lambda name, ms, move=True: LK.part(name, ms, c.atlas, "player_hair", 0, st.ink, springs=springs(ms, held=st.collar) if move else [])
     m = c.tuft
     v = m["v"]
     tuft = HR.Strands("player_hair_ahoge", H.world(v, CHIN), m["f"], "player_hair", c.atlas.uv("ahoge", *m["uv"].T), .0006, st.ink, bones={"Head": np.ones(len(v))}, springs=springs([m], m), normals=HR.world_n(solid_normals(m)), thin=m["thin"])
@@ -382,5 +445,5 @@ def build(b=None, st=None):
 def mats(texdir, st=None):
     st = st or Style()
     os.makedirs(texdir, exist_ok=True)
-    return {"player_hair": Mat("#FFFFFF", st.shade, compose(st).atlas.paint(texdir + "/player_hair.png"), alpha=True, kind="hair", edge=.42, blend="cutout", under=st.under),
+    return {"player_hair": Mat(st.main, st.shade, compose(st).atlas.paint(texdir + "/player_hair.png"), alpha=True, kind="hair", edge=.42, blend="cutout", under=st.under),
             "player_clip": Mat("#FFFFFF", "#A6B9CF", WEAR.paint_plate(texdir + "/player_clip.png", st.clip), kind="metal", near=.05)}

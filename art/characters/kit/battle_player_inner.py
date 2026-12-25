@@ -37,6 +37,7 @@ class Style:
     glove: str = "#2B2A31"
     glove_light: str = "#4D4C57"
     hand: tuple = ()                    # 手套照哪只手做：hands.Hand 的参数 ((名, 值), …)，要和 hands 用的同一只
+    edge: tuple = ()                    # 白衬衫领面外沿另给一条线（后中到领尖）
     neon: str = "#35E892"
     shade: str = "#C6C1D0"
     ink: str = "#15141A"
@@ -182,13 +183,14 @@ def shirt(st, suit):
     S.SEAM = ((0, 8.2, 136.2), (3.0, 7.4, 136.5), (4.85, 4.7, 136.5), (5.05, 2.0, 136.1), (4.5, -.5, 135.3), (2.9, -2.9, 134.0), (.45, -4.1, 133.2))
     S.ROLL = ((0, 7.4, 140.0), (2.5, 6.6, 139.9), (4.15, 4.2, 139.6), (4.45, 1.5, 138.9), (4.05, -1.2, 137.7), (2.7, -3.6, 136.0), (.75, -4.9, 134.9))
     S.EDGE = ((0, 10.1, 135.7), (3.5, 9.3, 135.9), (6.0, 6.6, 136.1), (6.9, 3.2, 136.0), (6.8, .1, 135.1), (6.1, -3.6, 133.4), (4.0, -7.0, 131.4))
+    S.EDGE = st.edge or S.EDGE
     F = S.Form(BODY)
     zz = np.linspace(128, 141, 14)
     th = np.linspace(0, 2 * np.pi, 25)[:-1]
     ref = np.concatenate([BODY.neck_at(th, np.full(24, z * .01)) * 100 for z in zz])
     w = torso_w(ref)
     keys = list(w)
-    sh = SimpleNamespace(F=F, b=BODY, v=ref, w=np.stack([w[k] for k in keys], 1))
+    sh = SimpleNamespace(st=S.Style(), F=F, b=BODY, v=ref, w=np.stack([w[k] for k in keys], 1))
     v, f, uv, back, W, _ = S._collar(sh, .26)
     m = Mesh(v, None, f, dict(a=uv[:, 0], b=uv[:, 1], back=np.asarray(back, float)), T.few({k: W[:, i] for i, k in enumerate(keys)}))
     import parts as PT
