@@ -5,6 +5,7 @@ from dataclasses import replace
 import battle_player as BP
 import closet
 import stage
+import wear_player_male as WEAR
 import who_player_male as WHO
 from person import Look
 
@@ -16,4 +17,4 @@ FACE = replace(WHO.FACE, iris_arc="#E2FFF6", iris_rim="#17302F", pupil="#0F2526"
 
 def make():
     w = closet.outfit(**{**BP.wear("m"), "hands": WHO.HANDS}, cut_boy={}, who_player_male=dict(mats=dict(st=AWAKE)))
-    return Look("player_male_battle", w.parts, w.mats, fingers=w.joints, style=FACE, shape=stage.WHO["player_male_battle"].shape, **BP.LOOK["m"])
+    return Look("player_male_battle", WEAR.neck(w.parts), w.mats, fingers=w.joints, style=FACE, shape=stage.WHO["player_male_battle"].shape, **BP.LOOK["m"])

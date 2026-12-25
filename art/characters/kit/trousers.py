@@ -1210,7 +1210,7 @@ TUCKED = dict(cut="tucked", hem=.240, tilt=0, sock="#2E2E36", sock_top=.250)
 SCHOOL = Style()                                                            # 校服裤的省面版，配角用；换小处的用 replace(SCHOOL, …)
 
 WEAR = {
-    "player_male": wear("#34394C", fine=True, cut="uniform", trim=.105, iron=.105, sock="#2B2F40", waist=(1.000, 1.026),
+    "player_male": wear("#34394C", fine=True, cut="uniform", trim=.105, iron=.105, hem=.0920, sock="#2B2F40", waist=(1.000, 1.026),
                         belt="#38312F", belt_deep="#211E22", belt_light="#544A46"),
     # 校园
     "teacher_homeroom": wear("#4B4C55", hem=.080, sock="#2B2B31", **BLACK_BELT),

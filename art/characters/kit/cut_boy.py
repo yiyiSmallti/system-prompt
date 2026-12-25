@@ -6,6 +6,7 @@
 under   贴着头皮的底层，贴 swept_* 那几张又平又服帖的画，压暗，只在发尖之间露一点
 dome    蓬起来的整张外壳，左、右、后各贴 head_l / head_r / head_b，下沿照画里的发尖剪开，耳朵那里是空的
 bangs   垂在额前的刘海，照立绘的 bangs 剪，离额头三厘米，风一吹会动
+locks   两鬓各四根，从刘海外侧垂下来贴着太阳穴，颜色照立绘里那几根取
 flicks  往外翘的尖梢，设定图侧面、背面剪影上量到的几个照原位，其余方位补齐，从哪边看轮廓都是乱的；每一根自己的一块贴图
 wisps   头顶几根细飞丝；ahoge 呆毛
 """
@@ -16,7 +17,7 @@ from dataclasses import dataclass
 from types import SimpleNamespace
 
 import numpy as np
-from scipy.interpolate import PchipInterpolator
+from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
 from scipy.ndimage import gaussian_filter
 
 import art_player_male as ART
@@ -53,7 +54,7 @@ def skull():
 def dome():
     """外壳：正面到发际线为止，两鬓、耳后、后颈照画里的发尖剪。"""
     side = [(ART.HEAD_L, ["hair"], 1.0), (ART.HEAD_R, ["hair"], 1.0), (ART.HEAD_B, ["hair"], 1.0)]
-    low = ((0, 14.6), (28, 14.4), (38, 12.6), (48, 6.0), (92, 5.4), (106, 3.2), (120, 1.0), (180, .7))
+    low = ((0, 14.6), (28, 14.4), (38, 12.8), (50, 11.6), (59, 10.8), (67, 6.4), (92, 5.4), (106, 3.2), (120, 1.0), (180, .7))      # 太阳穴前面那一段交给鬓发
     whole = ((0, 0), (28, 0), (36, 12.4), (110, 12.4), (125, 7.5), (180, 7.0))      # 这条线以上不剪
     return PJ.dome(shell(), side + [(bangs_art(), ["top", "bangs"], 1.0)], low, rows=20, cols=56, size=(2048, 760), whorl=(1.2, .62), edge=(side, whole))
 
@@ -70,52 +71,132 @@ ROWS = PchipInterpolator(SHELL_BOY[:-1, 0], SHELL_BOY[:-1, 1:])
 
 @functools.lru_cache(None)
 def bangs_art():
-    side = [(-56, 1), (-56, 5), (-58, 9), (-63, 13), (-64, 17.8), (64, 17.8), (63, 13), (58, 9), (56, 5), (56, 1)]
-    ring = side[:5] + [(a, 19.8 - 1.9 * (abs(a) / 70) ** 2) for a in np.linspace(-56, 56, 15)] + side[5:]
-    return ART.bangs(np.array([shell().at(a, z, 0) for a, z in ring]))
+    """额前的刘海：顶上到发旋前面，他左边到 64 度、右边到 51 度，下沿两侧剪成尖，停在眼睛上面。"""
+    top = [(-50, 13), (-51, 17.8)] + [(a, TOP(a)) for a in np.linspace(-44, 56, 14)] + [(64, 17.8), (63, 13)]          # 立绘的头往他右边转，那一侧的画侧过去就拉开了，早点交给侧面图
+    return ART.fringe(bangs=ART.SPLIT_R[::-1] + ART.TEETH_R + ART.px(np.array([shell().at(a, z, 0) for a, z in top])) + ART.TEETH_L + ART.SPLIT_L)
 
 
-def fore(P, T):
-    """刘海每一点多深：浮在外壳外面两毫米，两边剪口沉到外壳底下，看不到边；外壳立起来的地方改成顺着切线走。"""
+def TOP(a):
+    return 19.8 - 1.9 * (np.abs(a) / 70) ** 2
+
+
+def rim(P, out=.22):
+    """外壳正面有多深，浮出去 out；外壳立起来的地方改成顺着切线走。"""
     f, w, _, m = ROWS(np.clip(P[:, 2], -6, 23.1)).T
-    f = f - .50 * sink(P)
     a = np.abs(P[:, 0]) / (w + .22)
     c, e = np.minimum(a, .90), 2.2
     arc = (1 - c ** e) ** (1 / e)
-    return m + (f + .22 - m) * (arc - np.clip(a - .90, 0, .2) * c ** (e - 1) * (1 - c ** e) ** (1 / e - 1))
+    return m + (f + out - m) * (arc - np.clip(a - .90, 0, .2) * c ** (e - 1) * (1 - c ** e) ** (1 / e - 1))
 
 
 def sink(P):
-    """0–1：离两边的剪口多近。发尖那一截（十厘米以下）底下没有外壳，不沉。"""
-    return smooth((np.abs(np.degrees(np.arcsin(np.clip(P[:, 0] / (ROWS(np.clip(P[:, 2], -6, 23.1))[:, 1] + .25), -1, 1)))) - 50) / 9) * smooth((P[:, 2] - 9) / 2)
+    """0–1：离两边和顶上的剪口多近，这一圈沉到外壳底下，看不到边。发尖那一截（十厘米以下）底下没有外壳，不沉。"""
+    az = np.degrees(np.arcsin(np.clip(P[:, 0] / (ROWS(np.clip(P[:, 2], -6, 23.1))[:, 1] + .25), -1, 1)))
+    return np.maximum(smooth((np.abs(az) - np.where(az < 0, 39, 50)) / 9) * smooth((P[:, 2] - 9) / 2), smooth((P[:, 2] - TOP(az) + 1.0) / .8))
+
+
+def fore(P, T):
+    """刘海每一点多深：浮在外壳外面两毫米。"""
+    return rim(P, .22 - .50 * sink(P))
 
 
 def over(P):
     """下面还有外壳的地方，刘海要浮在它外面多少。"""
     az = np.degrees(np.arctan2(np.abs(P[:, 0]), P[:, 1] + 1.3))
-    return np.where((P[:, 2] > 14.2) | (az > 44), .16 - .50 * sink(P), -9.0)
+    return np.where((P[:, 2] > 14.2) | ((az > 44) & (P[:, 2] > 12.0)), .16 - .50 * sink(P), -9.0)
+
+
+def lay(art, name, depth, wide, soft, **kw):
+    """铺一束，另外记下每个像素离真正的底色多远：圈出来的剪口两边都是头发，不该描边。"""
+    from scipy.ndimage import distance_transform_edt
+    cut = dict(inset=0, line=0, ink=ART.INK)
+    m = art.skin(name, depth, wide=wide, soft=soft, cut=cut, **kw)
+    Y, lo, _ = art.rim(art.cut(name, 0, None, **cut)[2], wide, soft, 4)
+    (h, w), y, x = m["piece"].img.shape[:2], int(Y[0]), max(int(lo.min()), 0)
+    m["bare"] = distance_transform_edt(art.fade(art.img) > .5)[y:y + h, x:x + w]
+    return m
 
 
 def bangs():
-    return bangs_art().skin("bangs", fore, rows=24, cols=26, clear=((skull(), .45), (shell(), over)), wide=40, soft=26, cut=dict(inset=0, line=0, ink=ART.INK))
+    return lay(bangs_art(), "bangs", fore, 40, 26, rows=24, cols=26, clear=((skull(), .45), (shell(), over)))
 
+
+# ---- 鬓发 ---------------------------------------------------------------------------------------------
+@functools.lru_cache(None)
+def temple():
+    """头面外面四毫米有多深，(左右, 高低) 查；脸边往外继续往耳朵前面退。"""
+    x, z = np.linspace(0, 11, 45), np.linspace(-2, 14, 33)
+    P = np.stack([*np.meshgrid(x, [11.0], z, indexing="ij")], -1).reshape(-1, 3)
+    for _ in range(40):                                                              # 从正前方往里走，碰到头面停
+        P[:, 1] = np.maximum(P[:, 1] - np.maximum(skull().sd(P)[0] - .40, 0), 2.2 - 1.3 * np.maximum(P[:, 0] - 7.2, 0))
+    return RegularGridInterpolator((x, z), P[:, 1].reshape(len(x), len(z)))
+
+
+# 每边四根：宽、多鼓、宽面往前转多少；先从外壳里钻出来的几点（方位、高度、浮出外壳多少）；再贴着太阳穴往下的几点（离正中多远、高度）；
+# 颜色照立绘里这一根取：它在刘海那张画里的走线、宽（像素）。立绘里梢子甩到脸颊上，侧面图里直着垂，两边各让一步。
+LOCK = ((1.7, .20, .25, ((46, 14.6, -.9), (47, 13.0, -.15), (49, 11.5, .12)), ((6.35, 9.5), (6.15, 7.7), (5.45, 5.9)), ((765, 425), (783, 480), (810, 563), (830, 640), (833, 697), (823, 747), (800, 778)), 30),
+        (2.6, .22, .25, ((53, 15.2, -.9), (55, 13.6, -.15), (56, 11.6, .22)), ((6.90, 9.2), (6.62, 7.3), (5.70, 5.0)), ((795, 420), (817, 480), (843, 563), (863, 640), (867, 713), (847, 767), (805, 808)), 40),
+        (2.3, .34, .45, ((61, 15.0, -.9), (63, 13.4, -.15), (64, 11.2, .24), (65, 9.0, .18)), ((7.25, 7.2), (6.55, 5.5)), ((825, 420), (850, 480), (887, 580), (903, 647), (900, 707), (887, 747), (862, 782)), 33),
+        (1.8, .42, .60, ((70, 14.6, -.9), (72, 13.0, -.1), (73, 10.6, .24), (73, 8.4, .18), (70, 6.3, .10)), (), ((850, 420), (877, 480), (907, 563), (917, 630), (923, 687), (927, 735)), 20),
+        (1.8, .20, .25, ((-46, 14.6, -.9), (-47, 13.0, -.15), (-49, 11.5, .12)), ((-6.35, 9.4), (-6.10, 7.6), (-5.30, 6.0)), ((345, 540), (357, 600), (380, 733), (403, 800), (433, 843), (460, 863), (488, 869)), 30),
+        (2.7, .24, .30, ((-53, 15.2, -.9), (-55, 13.6, -.15), (-56, 11.6, .22)), ((-6.95, 9.1), (-6.65, 7.2), (-5.55, 5.1)), ((315, 540), (327, 600), (357, 733), (387, 817), (427, 867), (460, 890), (493, 894)), 37),
+        (2.4, .50, .80, ((-61, 15.0, -.9), (-63, 13.4, -.15), (-64, 11.2, .24), (-65, 9.0, .18)), ((-7.35, 7.3), (-6.60, 5.7)), ((288, 540), (300, 600), (333, 750), (367, 840), (400, 883), (433, 902)), 27),
+        (2.1, .55, .95, ((-71, 14.6, -.9), (-73, 13.0, -.1), (-75, 10.6, .26), (-76, 8.4, .20), (-73, 6.3, .10)), (), ((272, 540), (283, 600), (310, 760), (333, 830), (357, 867), (378, 902)), 23))
+
+
+def chord(Q, n):
+    """过这几点的顺滑走线，按长度匀开 n 点。"""
+    Q = np.asarray(Q, float)
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))])
+    return PchipInterpolator(s / s[-1], Q)(np.linspace(0, 1, n))
+
+
+def locks():
+    out, sh = [], shell()
+    for i, (wide, fat, front, up, low, path, w) in enumerate(LOCK):
+        P = chord([sh.at(*q) for q in up] + [(x, float(temple()([[abs(x), z]])[0]) + .10, z) for x, z in low], 60)
+        P = gaussian_filter(P, (3, 0), mode="nearest")
+        n, (g, m) = sh.sd(P)[1], skull().sd(P)
+        P = P + m * np.clip(.42 - g, 0, None)[:, None]
+        k = smooth((1.6 - g) / 1.0)[:, None] * .8                                    # 贴到脸上以后宽面跟着脸走
+        n = unit(n * (1 - k) + m * k + np.array([0, front, 0]) * smooth((np.linspace(0, 1, 60) - .30) / .35)[:, None])      # 稍微朝前，正面侧面都有宽度
+        r = ribbon(f"lock{i}", P, wide, n, None, 1.0, prof=(.70, 1, 1, .92), curl=.52, thick=fat, tail=1.25, step=1.0, cap=.6, key=f"lock{i}")
+        r["path"], r["px"] = path, w
+        out.append(r)
+    return out
+
+
+def copy(st, path, w, W=110, Hh=420):
+    """顺着立绘里这一根的走线把颜色拉直取下来，两边收一道墨线。"""
+    from scipy.ndimage import binary_erosion, distance_transform_edt, map_coordinates
+    art = bangs_art()
+    img = art.img[..., :3]
+    j = distance_transform_edt(~binary_erosion(art.fade(art.img) > .95, iterations=4), return_distances=False, return_indices=True)
+    C = chord(path, Hh)
+    t = unit(np.gradient(C, axis=0))
+    x = (np.arange(W) + .5) / W
+    q = C[:, None] + np.stack([-t[:, 1], t[:, 0]], -1)[:, None] * ((.5 - x) * w * 1.15)[None, :, None]
+    at = [q[..., 1], q[..., 0]]
+    c = np.stack([map_coordinates(img[..., k][tuple(j)], at, order=1, mode="nearest") for k in range(3)], -1)
+    edge = np.maximum(smooth((.070 - x) / .035), smooth((x - .930) / .035))[None, :, None] * smooth((np.arange(Hh) / Hh - .40) / .15)[:, None, None]
+    c = hue(c, .84)
+    return np.concatenate([c + (np.array(LK.rgb(st.ramp[0])) - c) * edge, np.ones((Hh, W, 1))], -1).astype(np.float32)
 
 
 # ---- 翘起来的尖梢 -------------------------------------------------------------------------------------
 # 剪影上量到的：方位（0 正前，90 他的左边，180 正后）、尖的高度、伸出外壳多远、从多高的地方长出来（比尖高多少）、宽、尖往上翘多少
 SEEN = ((180, 18.2, 3.0, 4.6, 2.3, .45), (180, 13.0, 3.7, 6.0, 2.9, .30), (180, 9.0, 3.1, 5.6, 2.6, .15), (178, 5.9, 2.2, 4.6, 2.0, -.05), (184, 4.3, 1.4, 4.0, 1.6, -.20),
-        (92, 18.0, 3.2, 4.4, 2.2, .35), (90, 12.8, 3.6, 6.2, 2.9, .30), (96, 8.4, 2.6, 5.6, 2.4, .10),
-        (-90, 18.7, 3.0, 4.2, 2.0, .40), (-90, 14.2, 3.8, 6.0, 2.8, .45), (-94, 9.0, 3.0, 5.8, 2.5, .30),
-        (24, 15.4, 2.8, 5.2, 1.5, .10), (-27, 14.8, 2.4, 5.0, 1.4, .10), (54, 8.8, 2.0, 6.0, 1.8, -.10), (-56, 8.4, 2.0, 6.0, 1.8, -.10))
+        (92, 16.8, 2.9, 4.6, 2.0, .20), (90, 12.8, 3.6, 6.2, 2.9, .30), (108, 8.4, 3.0, 5.6, 2.4, .10),
+        (-90, 18.7, 3.0, 4.2, 2.0, .40), (-90, 14.2, 3.8, 6.0, 2.8, .45), (-107, 9.0, 3.3, 5.8, 2.5, .30),
+        (24, 15.4, 2.8, 5.2, 1.5, .10), (-27, 14.8, 2.4, 5.0, 1.4, .10), (63, 10.0, 1.9, 5.6, 1.7, -.05), (-64, 9.8, 1.9, 5.6, 1.7, -.05))
 # 其余方位：(从哪到哪, 几根, 尖的高度, 伸出多远, 长, 宽, 翘)
 FILL = ((46, 314, 6, 17.4, 1.7, 5.0, 2.3, .15), (66, 294, 8, 13.4, 2.4, 6.2, 2.8, .25), (112, 248, 6, 9.6, 2.1, 5.8, 2.5, .15), (118, 242, 6, 6.2, 1.5, 5.0, 2.1, -.10))
-# 不翘的几绺。鬓角：从外壳里出来，往下收到贴着太阳穴，正面看得见耳朵；侧面那张画只画到十一厘米高，下面归刘海，所以要补
-SIDE = ((44, 5.6, .15, 8.6, 1.7, 0), (51, 6.6, .20, 8.0, 1.6, 0), (57, 5.9, .10, 8.4, 1.6, 0), (64, 7.4, .20, 7.2, 1.6, 0), (71, 6.6, .10, 7.6, 1.5, 0), (78, 8.4, .15, 6.0, 1.4, 0),
-        (-45, 5.2, .15, 8.8, 1.7, 0), (-52, 6.7, .20, 7.8, 1.6, 0), (-59, 5.8, .10, 8.2, 1.6, 0), (-66, 7.3, .20, 7.2, 1.6, 0), (-73, 6.4, .10, 7.6, 1.5, 0), (-80, 8.2, .15, 6.0, 1.4, 0))
-# 前四根盖住刘海和外壳的接缝，停在耳朵上面；后面是后颈长短不齐的碎发
+# 不翘的几绺。前四根盖住刘海和外壳的接缝，停在耳朵上面；后面是后颈长短不齐的碎发
 DOWN = ((70, 11.2, .45, 9.6, 2.8, .1), (60, 11.6, .50, 9.0, 2.4, .2), (-70, 11.0, .45, 9.8, 2.8, .1), (-60, 11.4, .50, 9.2, 2.4, .2),
         (124, 2.0, .60, 4.6, 1.5, .1), (136, 1.0, .40, 4.8, 1.4, 0), (149, 1.7, .70, 4.4, 1.3, .1), (162, .7, .45, 5.0, 1.5, 0), (174, 1.5, .60, 4.6, 1.2, .1),
-        (-173, .6, .40, 5.0, 1.4, 0), (-160, 1.4, .65, 4.4, 1.3, .1), (-147, .8, .45, 5.0, 1.5, 0), (-134, 1.8, .55, 4.6, 1.4, 0), (-122, 2.4, .60, 4.4, 1.5, .1))
+        (-173, .6, .40, 5.0, 1.4, 0), (-160, 1.4, .65, 4.4, 1.3, .1), (-147, .8, .45, 5.0, 1.5, 0), (-134, 1.8, .55, 4.6, 1.4, 0), (-122, 2.4, .60, 4.4, 1.5, .1),
+        (113, 4.0, 1.0, 5.0, 1.6, 0), (117, 2.7, 1.2, 5.0, 1.6, -.1),
+        (-106, 5.2, 2.6, 5.4, 2.1, -.05), (-110, 3.3, 1.9, 5.2, 2.0, -.1), (-115, 1.8, 1.4, 5.2, 1.9, -.1), (-124, .3, .9, 5.0, 1.7, -.1), (-81, 7.7, .32, 5.8, 2.1, 0), (-105, 7.4, .95, 6.0, 2.7, 0))      # 最后六绺：立绘左下角从耳朵上面到脖子那一片
 
 
 def table():
@@ -127,36 +208,30 @@ def table():
             if min(math.hypot(((q[0] - s[0] + 180) % 360 - 180) * .17, q[1] - s[1]) for s in SEEN) > 2.2:
                 out.append(q)
     out += [[a + (5 if i % 2 else -5), z - 1.1, ext * .80, long * .9, wide * .45, hook * .5] for i, (a, z, ext, long, wide, hook) in enumerate(out) if z < 17]      # 每根大的旁边跟一根细的
-    return out + [list(q) for q in SIDE + DOWN]
+    return out + [list(q) for q in DOWN]
 
 
 def flicks():
     g, sh, out = np.random.default_rng(5), shell(), []
     rows = table()
     for i, (az, z, ext, long, wide, hook) in enumerate(rows):
-        down, side = i >= len(rows) - len(SIDE + DOWN), len(SIDE + DOWN) >= len(rows) - i > len(DOWN)
+        down = i >= len(rows) - len(DOWN)
         turn = g.uniform(7, 17) * (1 if g.random() < .5 else -1) * (.35 if i < len(SEEN) or down else 1)
         step = ((0, 1.0, -1.0), (.24, .74, -.60), (.46, .48, -.02), (.68, .22, .27 * ext + .04), (.86, .06, .63 * ext), (1.0, 0, ext))
-        if side:
-            turn, step = turn * .5, ((0, 1.0, -.9), (.20, .78, -.35), (.36, .60, .16), (.60, .36, .30), (.82, .13, .24), (1.0, 0, ext))
         P = [sh.at(az + turn * a, min(z + long * h, 22.6), o) for a, h, o in step]
         P[-1][2] += hook
         P = PchipInterpolator([0, .24, .48, .70, .87, 1], np.array(P))(np.linspace(0, 1, 60))
         n = sh.sd(P)[1]
-        if side:
-            d, k = skull().sd(P)
-            w = smooth((np.linspace(0, 1, 60) - .28) / .50)[:, None] * .94
-            P, n = P - k * np.maximum(d - .40, 0)[:, None] * w, unit(n + (k - n) * w)
         t = unit(np.gradient(P, axis=0))
         n = unit(n - t * (n * t).sum(1, keepdims=True))
-        out.append(ribbon(f"flick{i}", P, wide, n, None, 1.0, prof=(.55, .95, 1), curl=.46, thick=.26 if down else .58, tail=.95, step=1.25, cap=.4, key=f"flick{i}"))
+        out.append(ribbon(f"flick{i}", P, wide * (1 if down else .88), n, None, 1.0, prof=(.55, .95, 1), curl=.46, thick=.26 if down else .58, tail=.82, step=1.25, cap=.4, key=f"flick{i}"))
     return out
 
 
 def wisps():
     """头顶那几根细飞丝：从发旋出来，离外壳几毫米顺着轮廓往下，梢上才离开一点。"""
     g, sh, out = np.random.default_rng(8), shell(), []
-    for i, (az, z, up) in enumerate(((34, 15.4, .7), (-30, 16.6, .8), (76, 14.8, .7), (-72, 13.6, .8), (128, 15.6, .8), (-122, 16.6, .8), (172, 14.6, .7))):
+    for i, (az, z, up) in enumerate(((34, 15.4, .7), (-30, 16.6, .8), (76, 14.8, .7), (-72, 13.6, .8), (128, 15.6, .8), (-122, 16.6, .8))):
         s = np.linspace(0, 1, 40)
         P = np.array([sh.at(az * (.55 + .45 * a ** .7) + 5 * a * (-1) ** i, 22.6 + (z - 22.6) * a ** 1.4, .04 + up * math.sin(math.pi * min(a * .92, 1)) + .16 * a) for a in s])
         n = unit(np.cross(np.gradient(P, axis=0), [0, 0, 1.0]) + 1e-6)
@@ -174,7 +249,7 @@ def ahoge():
     face = np.cross(flat, np.gradient(P, axis=0))
     face *= np.sign(face[len(P) // 2, 2])
     face = unit(unit(face) + flat * .55)                                              # 斜过来一点，正面侧面看都有宽度
-    return ribbon("ahoge", P, 1.75, face, None, 1.0, prof=(.50, .92, 1, .84, .60, .36), curl=.80, thick=.95, tail=1.1, step=1.5, key="ahoge", cap=.8)
+    return ribbon("ahoge", P, 1.75, face, None, 1.0, prof=(.42, .80, .92, .74, .46, .20), curl=.80, thick=.95, tail=1.1, step=1.5, key="ahoge", cap=.8)
 
 
 # ---- 贴图、汇总 ---------------------------------------------------------------------------------------
@@ -213,18 +288,21 @@ def paint(st, seed, w, h, glow, fine=False):
     return np.concatenate([np.clip(c, 0, 1), np.ones((h, w, 1))], -1).astype(np.float32)
 
 
-def bleed(img, ink):
-    """刘海的剪边收拾干净：细得只剩一两个像素的碎线去掉；靠边五个像素改用里面的颜色，立绘的底色、亮边、断断续续的旧墨线都不留；
-    再沿着剪边匀匀地描一道细墨线。上面三分之一贴着外壳，不描。"""
-    from scipy.ndimage import binary_dilation, binary_erosion, binary_opening, distance_transform_edt, gaussian_filter
+def bleed(img, ink, bare, top=.30):
+    """刘海的剪边收拾干净：细得只剩一两个像素的碎线、断开的小块去掉；靠边五个像素改用里面的颜色，立绘的底色、亮边、断断续续的旧墨线都不留；
+    再沿着剪边匀匀地描一道细墨线；圈出来的剪口（bare：离真正的底色远）和最上面 top 那么多贴着外壳，不描。"""
+    from scipy.ndimage import binary_dilation, binary_erosion, binary_opening, distance_transform_edt, gaussian_filter, label
     ball = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.3
     on = img[..., 3] > .5
     keep = binary_dilation(binary_opening(on, ball), ball) & on
+    lab, _ = label(keep, np.ones((3, 3)))
+    size = np.bincount(lab.ravel())
+    keep &= size[lab] > .03 * size[1:].max()
     a = np.where(gaussian_filter(keep.astype(np.float32), .8) > .35, img[..., 3], 0)
     j = distance_transform_edt(~binary_erosion(keep, iterations=5), return_distances=False, return_indices=True)
     c = img[..., :3][tuple(j)]
     y = np.linspace(0, 1, len(img))[:, None]
-    k = smooth((3.4 - distance_transform_edt(a > .5)) / 1.8) * smooth((y - .30) / .15) * .85
+    k = smooth((3.4 - distance_transform_edt(a > .5)) / 1.8) * smooth((y - top) / .15) * smooth((9 - bare) / 4) * .85
     return np.concatenate([c + (np.array(LK.rgb(ink)) - c) * k[..., None], a[..., None]], -1).astype(np.float32)
 
 
@@ -255,27 +333,32 @@ def lift(st, out, tips):
         at = lambda A: np.stack([np.interp(y, v, A[:, k]) for k in range(3)], -1)[:, None]
         q = at(L) + (at(R) - at(L)) * x[None, :, None]
         j = tree.query(q.reshape(-1, 3), workers=-1)[1]
-        own = paint(st, i, W, Hh, False)
-        k = smooth((y - .40) / .38)[:, None, None]
+        lock = "path" in m
+        own = copy(st, m["path"], m["px"], W, Hh) if lock else paint(st, i, W, Hh, False)
+        k = smooth((y - (.26 if lock else .40)) / (.28 if lock else .38))[:, None, None]
         own[..., :3] = img.reshape(-1, 3)[j].reshape(Hh, W, 3) * (1 - k) + own[..., :3] * k
         imgs.append(own)
-        m["n"], m["thin"] = N.reshape(-1, 3)[tree.query(m["v"])[1]], np.asarray(m["thin"]) * smooth((m["uv"][:, 1] - .44) / .22)
+        m["n"], m["thin"] = N.reshape(-1, 3)[tree.query(m["v"])[1]], np.asarray(m["thin"]) * smooth((m["uv"][:, 1] - (.36 if lock else .44)) / .22)
     return imgs
 
 
 @functools.lru_cache(2)
 def compose(st):
     sh = shell()
-    out, low, fringe, tips, fly, curl = dome(), under(), bangs(), flicks(), wisps(), ahoge()
+    out, low, fringe, tips, fly, curl = dome(), under(), bangs(), flicks() + locks(), wisps(), ahoge()
     for m in (out, low):
+        a, b = m["grid"]                                                              # 脑后正中那条缝，左右两列点对齐
+        q = m["v"].reshape(a, b, 3)
+        q[:, 0] = q[:, -1] = (q[:, 0] + q[:, -1]) / 2
+        m["v"] = q.reshape(-1, 3)
         m["n"], m["inner"] = LK.face_out(sh, m, 0), 1.0
-    fringe["n"], fringe["inner"] = sh.sd(fringe["v"])[1], 1.0
-    fringe["piece"].img = hue(bleed(fringe["piece"].img, st.ramp[0]), .84)
+    fringe["n"], fringe["inner"], fringe["dim"] = sh.sd(fringe["v"])[1], 1.0, np.ones(len(fringe["v"]))
+    fringe["piece"].img = hue(bleed(fringe["piece"].img, st.ramp[0], fringe["bare"]), .84)
     out["piece"].img = hue(out["piece"].img, 1, .30)
     LK.bury([out], [(fringe["v"], fringe["f"])])
-    out["dim"] = np.maximum(out["dim"], smooth((out["v"][:, 2] - 16.5) / 2.5))        # 和刘海接缝的地方两边一样亮
+    az = np.degrees(np.arctan2(np.abs(out["v"][:, 0]), out["v"][:, 1] + 1.3))
+    out["dim"] = np.maximum(out["dim"], np.maximum(smooth((out["v"][:, 2] - 16.5) / 2.5), smooth((az - 42) / 8)))      # 和刘海接缝的地方两边一样亮
     low["dim"] = np.full(len(low["v"]), .25)
-    fringe["dim"] = np.ones(len(fringe["v"]))
     at = LK.Atlas(st.size)
     at.add(out["key"], out["piece"].img).add(low["key"], low["piece"].img, .7).add(fringe["key"], fringe["piece"].img, 1.15)
     for m, q in zip(tips, lift(st, out, tips)):

@@ -44,6 +44,7 @@ GIRL, GIRL_ARMS = SH.Shape(), None
 
 # 男主角
 BOY, BOY_ARMS = replace(SH.SHAPES["boy"], shoulder=1.12, limb=(1.08, 1.04), arm=1.045, hand=.95, foot=1.05), (7, 65, -1, -2.4)
+BOY_BATTLE_ARMS = (7, 57, -1, -4.2)                                      # 战斗服那张手张得更开，两脚也站得更开
 
 # Claude
 CLAUDE, CLAUDE_ARMS = SH.Shape("claude", 1.68, .95, 1.01, .88, (.90, .92), (.62, .66), (.99, .96), arm=1.045, limb=(.88, .96), neck=(.78, .90), hand=.92, high=1.0), (7, 67.5, -2)
@@ -64,7 +65,7 @@ WHO = {
     "chatgpt": Who("chatgpt/1-uniform", 184, 987, (178.5, 266), CHATGPT, CHATGPT_ARMS),
     "deepseek": Who("deepseek/1-uniform", 189, 860, (208, 244), DEEPSEEK, DEEPSEEK_ARMS),
     "player_female_battle": Who("protagonist-female/5-battle", 148, 864, (190, 270), GIRL, GIRL_ARMS),
-    "player_male_battle": Who("protagonist-male/5-battle", 142, 858, (184, 241), BOY, BOY_ARMS),
+    "player_male_battle": Who("protagonist-male/5-battle", 142, 858, (184, 241), BOY, BOY_BATTLE_ARMS),
     "deepseek_battle": Who("deepseek/4-battle", 187, 924, (176.5, 269.5), DEEPSEEK_BATTLE, DEEPSEEK_BATTLE_ARMS),
 }
 

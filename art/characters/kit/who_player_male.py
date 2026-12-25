@@ -33,15 +33,15 @@ EYE = H.Eye(inner=(1.84, 8.00), outer=(5.62, 8.22),
 
 FACE = face.Style(
     face=H.Face(rings=_rings(), eye=EYE, mouth=H.Mouth(half=.94, z=3.20, curve=-.10), nose=1.0, cheek=.35),
-    paint=EY.Paint(lash=((0, "#7A3A34"), (.07, "#3F1F22"), (.16, "#1C1116"), (.55, "#120C11"), (.84, "#170D12"), (.93, "#3A1C1F"), (1, "#7A3F3A")),
-                   glint="#5A505C", lash_grow=1.62, spike=.40, tail=(-.14, -.08), shut_grow=1.30,
+    paint=EY.Paint(lash=((0, "#8A4A42"), (.08, "#4A2627"), (.18, "#1C1116"), (.60, "#120C11"), (.74, "#1A0F13"), (.86, "#43211F"), (.94, "#74403A"), (1, "#A8685E")),
+                   glint="#5A505C", lash_grow=1.40, spike=.30, tail=(-.14, -.08), shut_grow=1.30,
                    brow=("#1D171D", "#2B232B", "#40353F", "#675761"), brow_grow=1.30,
-                   lower=("#8A4844", "#A25E58", "#B97A72", "#D3A399"), lower_grow=1.15, lower_at=(.30, .12), lip=("#6A2426", "#A8605A")),
+                   lower=("#7A3834", "#95504A", "#B06E66", "#CF9C92"), lower_grow=1.50, lower_at=(.30, .12), lip=("#6A2426", "#A8605A")),
     iris_at=(3.68, 8.37), iris_r=(1.14, .96), sclera="#FBF6F6", sclera_shade="#BCADC6",
-    wing=(.92, .10), wing_shut=(.70, .06), spikes=(), crease=.30, crease_color="#A4645C",
+    wing=(.74, .06), wing_shut=(.70, .06), spikes=(), crease=.36, crease_color="#8E4C46",
     brow=((1.62, 10.22), (2.30, 10.38), (3.10, 10.46), (4.00, 10.44), (4.95, 10.28), (6.10, 9.98)), brow_w=(.06, .31, .29, .19, .01), brow_color="#2B232B",
     skin="#FDEDE4", skin_shade="#ECC0B9", ink="#6A3230", line="#7A302E", blush=.17, blush_at=(3.95, 6.55, 1.55, .80), lid=.26, lip="#E3A59C", edge=.42,
-    ear=dict(at=(6.92, -2.6, 7.60), wide=1.12, flare=31, size=1.02))
+    ear=dict(at=(6.92, -2.6, 7.60), wide=1.12, flare=39, size=1.02))
 
 # 下巴的影子：正中在下巴底下一厘米，往他右手边斜下去（量自设定图正面）
 TONE = hands.Tone(skin=FACE.skin, shade=FACE.skin_shade, rosy=.85, cast=1.0, edge=(5.7, .46, .50, .5), cords=.05)
@@ -100,11 +100,27 @@ def _shine(path, n=512):
     return path
 
 
+def _skin(path):
+    """脸皮照公共的画，只把耳窝调淡：耳窝背光，暗面再一乘就成了一块橙色，画里只比脸深一点。深色的线留着。"""
+    import ear
+    k = face._layout(H.Surface(FACE.face.rings))[-1]
+    a = np.asarray(EY.Image.open(face.paint_skin(FACE, path)).convert("RGB"), np.float32) / 255
+    h, w = a.shape[:2]
+    q = ear._place(k, False)(np.array(ear.BOX[:2]), np.array(ear.BOX[2:]))
+    (x0, x1), (y0, y1) = sorted(int(v) for v in q[:, 0] * w), sorted(int(v) for v in (1 - q[:, 1]) * h)
+    ys, xs = slice(max(y0, 0), min(y1, h)), slice(max(x0, 0), min(x1, w))
+    deep = (1 - a[ys, xs]).max(-1, keepdims=True)
+    a = a.copy()
+    a[ys, xs] = 1 - (1 - a[ys, xs]) * (.60 + .40 * H._step(.42, .60, deep))
+    return face._save(a, path)
+
+
 def build():
     return []
 
 
 def mats(texdir, st=None):
     import parts as PT
-    return {"face_iris": PT.Mat("#FFFFFF", kind="flat", image=_iris(texdir + "/iris.png", st or Eyes()), alpha=True),
+    return {"face_skin": PT.Mat(FACE.skin, FACE.skin_shade, _skin(texdir + "/face_skin.png"), kind="skin", edge=FACE.edge),
+            "face_iris": PT.Mat("#FFFFFF", kind="flat", image=_iris(texdir + "/iris.png", st or Eyes()), alpha=True),
             "face_shine": PT.Mat("#FFFFFF", kind="flat", image=_shine(texdir + "/shine.png"), alpha=True)}
