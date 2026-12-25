@@ -16,7 +16,7 @@ from types import SimpleNamespace
 
 import numpy as np
 from scipy.interpolate import PchipInterpolator, RegularGridInterpolator
-from scipy.ndimage import binary_closing, binary_erosion, gaussian_filter, gaussian_filter1d, map_coordinates, zoom
+from scipy.ndimage import binary_closing, binary_erosion, gaussian_filter, gaussian_filter1d, map_coordinates, median_filter, zoom
 
 import art_deepseek as ART
 import hair as HR
@@ -105,7 +105,7 @@ def base():
     j = (rows // 2) * (cols + 1) + cols // 2
     fr = HR.Frame(sh, np.stack([np.interp(np.linspace(0, 1, 12), np.linspace(0, 1, rows + 1), p[cols // 2::cols + 1][:, k]) for k in range(3)], -1))
     m = dict(name="base", key="base", piece=LK.Piece("base", img, np.zeros(97), np.ones(97), own=True), v=p, f=LK.lattice(rows, cols, p, sh.sd(p[j][None])[1][0]), xv=np.stack([.02 + .96 * u, .02 + .96 * v], -1), u=v, frame=fr, width=30.0,
-             grid=(rows + 1, cols + 1), layer="top", inner=1.0, dim=np.full(len(p), .55))
+             grid=(rows + 1, cols + 1), layer="top", inner=np.interp(p[:, 2], (3, 9), (.1, 1)), dim=np.interp(p[:, 2], (3, 9), (1, .55)))      # 脖子两边露得出来，和长发一样亮；往上才是帽子里的暗处
     m["n"] = sh.sd(p)[1]
     return m
 
@@ -142,7 +142,9 @@ def tidy(m, far=3.2, below=10.5, top=99):
     """眼睛以下轮廓忽然变宽、变窄的地方，两行点之间会拉出又长又斜的面，横在脸前面像飘着一根丝：去掉。top 以上的面整个不要（压在刘海底下）。"""
     v = m["v"]
     keep = [f for f in m["f"] if v[f, 2].mean() < top and (v[f, 2].mean() > below or max(np.linalg.norm(v[a] - v[b]) for a, b in zip(f, [*f[1:], f[0]])) < far)]
-    return dict(m, f=keep)
+    used = np.unique(np.concatenate(keep))
+    new = np.cumsum(np.isin(np.arange(len(v)), used)) - 1
+    return dict(m, f=[[int(new[i]) for i in f] for f in keep], **{k: m[k][used] for k in ("v", "xv", "u", "side")})
 
 
 def covered(m):
@@ -161,11 +163,11 @@ def covered(m):
 
 
 def tuck(m, hat, gap=.5):
-    """铺完再一个点一个点地查一遍：帽口后面的点离帽布不到 gap 的往里收。"""
+    """铺完再一个点一个点地查一遍：帽口后面的点离帽布不到 gap 的往里收。下巴以下已经在帽子外面，不动。"""
     def into(v):
         for _ in range(4):
             d, n = hat.sd(v)
-            v = v + n * np.clip(gap - d, 0, 1.5)[:, None]
+            v = v + n * (np.clip(gap - d, 0, 1.5) * smooth((v[:, 2] - .5) / 3))[:, None]
         return v
     G, q = m["grid"]
     return dict(m, v=into(m["v"]), grid=(into(G.reshape(-1, 3)).reshape(G.shape), q))
@@ -286,12 +288,14 @@ def bell():
             tip = P[:, 2] + np.interp(s, (0, AT[0] - .1, AT[0], AT[1], 1), (90, 64, 59, 57, 55))
             stop = np.interp(-P[:, 2], -OUT[:, 0], OUT[:, 6])
             return np.minimum(np.where(s > AT[1], np.abs(P[:, 0]) - stop - 1.0, 9), tip), np.where(s > AT[1], np.where(tip < 6, 2.4, 1.0), 2.4)
-        out.append(PJ.band(grid, arts, name, rows=44, cols=34, size=(1180, 1300), up=lambda s: np.full_like(s, .12), keep=keep))
+        m = PJ.band(grid, arts, name, rows=44, cols=34, size=(1180, 1300), up=lambda s: np.full_like(s, .12), keep=keep)
+        m["piece"].img[:, :6] = m["piece"].img[:, 6:7]                                # 背后那张画正中有一道暗线，左右两半各取到半道
+        out.append(m)
     return out
 
 
-# 立着的卷，一边几片：朝哪个方向（0 正后方，90 正侧面，再大就偏前），取哪张画的哪一头，长在哪一段上（|x| 占半宽几成，从 到），从多高到多高
-CURLS = ((0, "own_side", (0, .45), (-7, -60)), (28, "far_back", (.3, .8), (-6, -58)), (58, "own_back", (.6, 1), (-5, -56)), (90, "own_back", (.7, 1), (-4, -56)), (112, "own_in", (.8, 1), (-5, -60)))
+# 立着的卷，一边几片：朝哪个方向（0 正后方，90 正侧面，再大就偏前；不放在 0 上，不然从背后看是一条竖线），取哪张画的哪一头，长在哪一段上（|x| 占半宽几成，从 到），从多高到多高
+CURLS = ((17, "own_side", (.12, .45), (-7, -60)), (28, "far_back", (.3, .8), (-6, -58)), (58, "own_back", (.6, 1), (-5, -56)), (90, "own_back", (.7, 1), (-4, -56)), (112, "own_in", (.8, 1), (-5, -60)))
 
 
 def curls():
@@ -315,10 +319,11 @@ def curls():
 
 
 def ends():
-    """连帽衫下摆底下露出来的那几绺：从背后那一大片里接下来，靠外的一头往前收。"""
+    """连帽衫下摆底下露出来的那几绺：从背后那一大片里接下来，靠外的一头往前收；上头多留一截藏在大片里面，卷和卷之间的空当露出来的也是头发。"""
     def depth(P, T):
         return np.interp(np.abs(P[:, 0]), (5, 10, 16, 24, 30), (-21.4, -21.0, -18.6, -13.6, -11.0))
-    return [tidy(ART.LOW.skin(f"low_{s}", depth, rows=12, cols=7, wide=30, soft=10, layer="low", key=f"low_{s}", cut=dict(inset=0, line=0)), 5) for s in "lr"]
+    out = [tidy(ART.LOW.skin(f"low_{s}", depth, rows=15, cols=7, wide=30, soft=10, layer="low", key=f"low_{s}", cut=dict(inset=0, line=0)), 5) for s in "lr"]
+    return [dict(m, f=[f[::-1] for f in m["f"]]) for m in out]                      # 画是从正面取的，面却是从背后看的
 
 
 def drape():
@@ -381,6 +386,21 @@ def blue(img):
     return out
 
 
+# 长发里层最深能有多深：高度 -> 颜色。拆层画里发丝之间的空当涂得比整张设定图里暗，成片的暗处抬到这个颜色，墨线不动
+DEEP = ((5, 70, 84, 150), (-15, 72, 92, 168), (-30, 74, 106, 188), (-45, 84, 130, 212), (-60, 96, 150, 226))
+
+
+def lift(m):
+    img = m["piece"].img
+    h = len(img)
+    z = np.interp(np.linspace(0, 1, h), *(lambda o: (m["xv"][o, 1], gaussian_filter1d(m["v"][o, 2], 20)))(np.argsort(m["xv"][:, 1])))
+    low = np.stack([np.interp(-z, [-q[0] for q in DEEP], [q[k] / 255 for q in DEEP]) for k in (1, 2, 3)], -1)[:, None]
+    flat = np.stack([gaussian_filter(median_filter(img[::3, ::3, k], 7), 2) for k in range(3)], -1)
+    flat = zoom(flat, (h / flat.shape[0], img.shape[1] / flat.shape[1], 1), order=1)
+    m["piece"].img = np.concatenate([np.clip(img[..., :3] + np.clip(low - flat, 0, 1), 0, 1), img[..., 3:]], -1).astype(np.float32)
+    return m
+
+
 # ---- 汇总、贴图、飘动 ---------------------------------------------------------------------------------
 @functools.lru_cache(2)
 def compose(st):
@@ -388,7 +408,7 @@ def compose(st):
     top, sh = base(), HR.Shell(SCALP)
     with navy():
         head = front(sk)
-        tail = [dict(m, chain=sway(m), inner=.2) for m in bell() + curls() + ends()]
+        tail = [dict(lift(m), chain=sway(m), inner=.2) for m in bell() + curls() + ends()]
     for m in head:
         m["n"], m["inner"] = unit(sh.sd(m["v"])[1] + [0, .35, .1]), 1.0
         m["dim"] = np.interp(m["v"][:, 2] - np.interp(np.abs(m["v"][:, 0]), *rim_top()), (-1.6, .1), (1, .45))      # 帽檐的影子
@@ -400,7 +420,7 @@ def compose(st):
         ahead = np.tile([.35 * np.sign(m["v"][:, 0].mean()), 1.0, .25], (len(m["v"]), 1))
         k = smooth((m["side"] - AT[1] + .04) / .08) if m["name"].startswith("bell") else np.zeros(len(m["v"]))
         m["n"] = unit(unit(ahead) * k[:, None] + LK.face_out(low, m, 0) * (1 - k[:, None]))
-        m["dim"] = np.interp(m["v"][:, 2], (-5, 6), (1, .75))                          # 帽子底下
+        m["dim"] = np.interp(m["v"][:, 2], (-5, 6), (1, .9))                          # 帽子底下
     at = LK.Atlas(st.size)
     for m in [top] + head + tail:
         at.add(m["key"], blue(m["piece"].img), dict(long=.60, top=.5).get(m["layer"], 1.0))

@@ -41,13 +41,14 @@ class Style:
     belly: float = .75                   # 中间往前外侧拱多少
     wide: float = 1.0                    # 丝带宽窄的倍数
     slim: float = .62                    # 交出去前减到几成
+    scallop: float = 0.0                 # 深色下缘做成一片片扇贝形，往下鼓多少厘米；0 是直的
     has_bow: bool = True
     has_ribbon: bool = True
     size: int = 1024
 
 
 # 照鲸鱼帽子的帽口：蝴蝶结压在帽檐上，耳朵根藏在结后头，从帽檐前面绕出来往后斜着伸
-HOODED = Style(out=1.7, up=.6, knot=(11.5, -2.4, 10.8), knot_size=.95, root=(9.5, -1.9), span=(10.7, -11.0), tall=1.1, belly=1.1, wide=1.3, slim=.85)
+HOODED = Style(out=1.7, up=.6, knot=(11.5, -2.4, 10.8), knot_size=.95, root=(9.5, -1.9), span=(10.7, -11.0), tall=1.1, belly=1.1, wide=1.3, slim=1.0, scallop=.62)
 
 # 鳍耳沿长度 s（0 根部 1 尖）的三条边高：深色上缘、深色下缘、白边下缘。照正面图量的，侧面图同一组数也对得上
 EDGE = np.array([[0, 12.0, 7.5, 5.7], [.12, 11.35, 7.3, 4.75], [.28, 10.25, 6.95, 4.05], [.45, 8.95, 6.45, 3.75], [.62, 7.55, 5.85, 3.8], [.80, 6.1, 5.2, 4.1], [.93, 5.1, 4.72, 4.35], [1, 4.6, 4.5, 4.44]])
@@ -92,12 +93,17 @@ def fin(st):
         q = np.stack([st.root[0] + st.span[0] * s, st.root[1] + st.span[1] * s, np.broadcast_to(z, s.shape)], -1) + base
         belly = st.belly * np.sin(np.pi * np.clip(s, 0, 1) ** .8)                      # 中间往前拱一点，尖往后收
         return q + n0 * (belly + bend)[..., None]
-    s = np.linspace(0, 1, 17) ** 1.0
+    s = np.linspace(0, 1, 41 if st.scallop else 17)
     top, low = e[0](s), e[1](s)
     a, b = at(s, top, -.18 * (1 - s)), at(s, low, .30 * (1 - s))
     d = (a - b) / 2
     half = np.linalg.norm(d, axis=1)
     dark = leaf((a + b) / 2, d / half[:, None], np.tile(n0, (len(s), 1)), half, .52 * np.sqrt(np.sin(np.pi * np.clip(s * .86 + .14, 0, 1))) * (1 - .55 * s) + .03, s, "fin", 7, .55)
+    if st.scallop:                                                                # 只挪下缘那两排点，往前搭在白边上
+        t = np.linspace(-1, 1, 8)
+        w = np.clip((-np.concatenate([t, t[-2:0:-1]]) - .3) / .7, 0, 1) * np.minimum(1, (1 - s) * 5)[:, None]
+        lobe = np.abs(np.sin(np.pi * 5 * s ** .85)) ** .6
+        dark[0][:w.size] += ((-d / half[:, None])[:, None] * ((.28 + st.scallop * lobe)[:, None] * w)[..., None] + n0 * (.36 * w)[..., None]).reshape(-1, 3)
     # 波浪边：下沿按扇贝起伏，同时前后打褶
     s2 = np.linspace(.015, .955, 49)
     k = s2 * 6.0 % 1.0

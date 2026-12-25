@@ -64,7 +64,7 @@ SIDE_R = [(600, 180), (632, 217), (663, 362), (687, 482), (699, 579), (684, 651)
 FRONT_AXIS = [(1045, 740), (1012, 690), (968, 600), (928, 500), (896, 400), (868, 300), (850, 205)]
 BACK_AXIS = [(209, 745), (238, 690), (283, 600), (323, 500), (352, 400), (375, 320), (392, 225)]
 SIDE_AXIS = [(572, 684), (580, 560), (578, 450), (572, 330), (566, 200)]
-SIDE_FIN = [(530, 282), (590, 282), (650, 340), (674, 430), (668, 516), (630, 516), (560, 440), (534, 370)]
+SIDE_FIN = [(496, 246), (604, 246), (664, 335), (674, 430), (668, 516), (630, 516), (560, 440), (534, 370)]
 
 
 def edges(a, ok, start, stop, step=1):
@@ -126,7 +126,7 @@ def hoodie(S, base, path):
     left = lambda pts: line(pts, r_)[:, None]
     zone = (cols > left(IN) + 5) & (cols < left(OUTER) - 5) & (r_[:, None] > 222) & ~W.polygon(al.shape, CUFF)
     zone_b = (cols < left(BACK_IN) - 5) & (cols > left(BACK_OUT) + 5) & (r_[:, None] > 290) & ~W.polygon(bl.shape, BACK_CUFF)
-    zone_c = (cols > left(SIDE_L) + 6) & (cols < left(SIDE_R) - 6) & (r_[:, None] > 215) & (r_[:, None] < 684)
+    zone_c = (cols > left(SIDE_L) + 6) & (cols < left(SIDE_R) - 6) & (r_[:, None] > 245) & (r_[:, None] < 684)
     pics = []
     for img_, on, z_, fin, axis, face, both in ((a, al, zone, FIN, FRONT_AXIS, (0, -1, 0), False), (b, bl, zone_b, None, BACK_AXIS, (0, 1, 0), False), (c, cl, zone_c, SIDE_FIN, SIDE_AXIS, (1, 0, 0), True)):
         ok = on & z_
