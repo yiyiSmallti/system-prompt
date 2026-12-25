@@ -230,7 +230,7 @@ def curls():
 
 
 # ---- 胸前两绺、呆毛 -----------------------------------------------------------------------------------
-LOCK = PchipInterpolator((-14, -11, -8, -5, -2, 0, 2, 5, 9), (8.4, 7.1, 6.0, 5.3, 4.2, 2.9, 1.6, .9, .4))      # 胸前两绺在每个高度多深：从鬓角底下出来，贴着脖子两边、领子，搭到胸口
+LOCK = PchipInterpolator((-14, -11, -8, -5, -2, 0, 2, 5, 9), (8.6, 7.6, 6.8, 6.1, 4.7, 3.1, 1.6, .9, .4))      # 胸前两绺在每个高度多深：从鬓角底下出来，贴着脖子两边、领子，搭到胸口
 ASIDE = np.array([(-13, 0, .3), (-9, -.4, .2), (-6, -.8, 0), (-3, -1.3, .3), (0, -.7, .6), (3, -.2, .3), (7, .6, 0)])      # 立绘歪着头，扶正以后两绺各横着挪多少：高度，右手边，左手边
 HANG = PchipInterpolator((-14, -9, -6, -2, 2, 5, 9), (8.6, 7.9, 6.9, 6.6, 7.6, 8.7, 9.2))      # 侧着看的那一片离正中多远
 SLIDE = PchipInterpolator((-14, -9, -6, -2, 1, 4, 9), (5.6, 4.2, 3.0, 1.7, .7, .3, 0))      # 侧面图里这一绺直直垂在肩头，搭到胸前要往前挪多少
@@ -412,7 +412,7 @@ def chains(c):
 
 def springs(c, ms):
     """按高度算走到第几节；权重在每节正中到 1，往两头线性过渡，第一节上半截渐渐归头。
-    搭在斗篷背上的那层跟着上身走：身子前倾时不陷进斗篷，转头时发根转、发身留在背上。"""
+    搭在斗篷背上的那层和垂在胸前的两绺跟着上身走：身子前倾、转头歪头时不陷进斗篷，发根跟头转、发身留在身上。"""
     o = np.concatenate([[0], np.cumsum([len(m["v"]) for m in ms])])
     out = []
     for name, P in chains(c).items():
@@ -424,8 +424,10 @@ def springs(c, ms):
                 continue
             q = np.interp(m["u"], np.linspace(.05, 1, n + 1), np.arange(n + 1)) if name == "ahoge" else np.interp(-m["v"][:, 2], -P[:, 2], np.arange(n + 1))
             w[:n, o[k]:o[k + 1]] = [np.clip(q - j + (.5 if j else 0), 0, 1) * share for j in range(n)]
+            if name.startswith("side"):                                              # 胸前两绺：从太阳穴到胸口慢慢从跟头变成跟身子
+                w[:n, o[k]:o[k + 1]] = np.maximum(w[:n, o[k]:o[k + 1]] * smooth((3 - m["v"][:, 2]) / 9), 0)
         if w.any():
-            out.append(dict(name=name, parent="Spine2" if name.startswith("hair_c") else "Head", points=[tuple(map(float, p)) for p in H.world(P, CHIN)], w={j: w[j] - w[j + 1] for j in range(n)}))
+            out.append(dict(name=name, parent="Spine2" if name.startswith(("hair_c", "side")) else "Head", points=[tuple(map(float, p)) for p in H.world(P, CHIN)], w={j: w[j] - w[j + 1] for j in range(n)}))
     return out
 
 

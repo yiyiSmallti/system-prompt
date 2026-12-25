@@ -372,7 +372,7 @@ def neck_bow(trim, metal, bl, st):
         W[:, AT[k + ":0"]] = ramp(t, .05, .4) * (1 - ramp(t, .4, .8))
         W[:, AT[k + ":1"]] = ramp(t, .4, .8)
         return W
-    trim.bow(at, w, (5.6, 2.4, 1.0), tails, knot=(1.7, 2.0, .7), cells=("neckloop", "bowtail", "bowknot"), wt=wt, th=.14, tilt=.05, pinch=.3, rows=8, steps=13)
+    trim.bow(at, w, (4.5, 2.3, .9), tails, knot=(1.6, 2.0, .7), cells=("neckloop", "bowtail", "bowknot"), wt=wt, th=.14, tilt=.05, pinch=.3, rows=8, steps=13)
     o = at[0] + n * 1.0
     metal.frame((o, *at[1:]), oval(2.9, 3.6, 20), w, width=.55, h=.42)
     metal.dome((o, *at[1:]), oval(2.5, 3.2, 20), w, "gem", prof=((1, 0), (1, .5), (.84, .85), (.5, 1)), h=.62)
