@@ -39,8 +39,8 @@ class Who:
 
 
 # 体型和设定图里的站姿（肩、上臂、小臂各往里转几度，两腿往里并几度；最后一个不写是 2.4，负的是分开）。各管各的一段，改自己那个人的，别动别人的
-# 女主角
-GIRL, GIRL_ARMS = SH.Shape(), None
+# 女主角：手臂比母版长一点，胳膊往外张着（开衫的袖子宽），两腿分开站
+GIRL, GIRL_ARMS = SH.Shape(arm=1.03), (7, 58, -1, -3.4)
 
 # 男主角
 BOY, BOY_ARMS = SH.SHAPES["boy"], None
