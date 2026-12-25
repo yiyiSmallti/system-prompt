@@ -1707,10 +1707,10 @@ WEAR = {
     "clocksmith": Style("loupe", main="#5A3C32", metal="#B98B45", glow="#2C4666", rim=(13.4, 8.8), room=(.55, 1.0, 1.15, 1.2), at=(-9, 0)),
     "mask_seller": Style("mask", main="#F6F3F0", trim="#C22F38", has=("cord",), at=(56, 15.0), spin=-12, tip=10, lift=-.1, scale=1.05, shell="short"),
     "lost_child": Style("mask", main="#F6F3F0", trim="#C22F38", has=("chip",), who="lost_child", away=(2.2, 1.3), scale=1.5),
-    "band_vocal": Style("star", main="#F7C92F", metal="#C9A24A", at=(43, 13.2), spin=-10),
-    "astro": Style("moon", main="#F0C964", metal="#C9A24A", at=(47, 13.0), spin=18, scale=.95),
+    "band_vocal": Style("star", main="#F7C92F", metal="#C9A24A", at=(50, 14.8), spin=-10, scale=1.35),
+    "astro": Style("moon", main="#F0C964", metal="#C9A24A", at=(50, 14.4), spin=18, scale=1.25),
     "cafe_owner": Style("clock", metal="#B8895A", dark="#3A2A2A", glow="#FBF7EE", at=(47, 14.2), spin=0),
-    "occult_head": Style("paper", main="#F3C93B", trim="#C2352F", at=(58, 15.2), spin=-4, scale=.88),
+    "occult_head": Style("paper", main="#F6D84E", trim="#C2352F", at=(56, 16.8), spin=-4, scale=1.5),
 }
 """每个人戴的。crowd_ 开头的另有换色在 COLORS。"""
 COLORS = {

@@ -1671,10 +1671,10 @@ CLERK = Style(main="#417A88", deep="#235063", stripe="#B4D0D3", collar="fold", c
 WEAR = {
     # 芥末黄，敞着，袖子推到肘下，堆在胳膊上
     "band_vocal": Style(bottom=84.0, hem=4.6, wide=1.6, bulk=.8, flare=1.7, blouse=.9, drop=.75, arm=.7, puff=1.3, end=27.0, cuff=3.6, crush=1.35, edge=OPEN(8.6, 7.2), pull=86.2, kangaroo=True, fall=1.0,
-                        main="#EDB146", deep="#B8722F", inside="#CF8F35", metal="#D9DAE2"),
+                        main="#F8C464", deep="#C98A3C", inside="#D9A04A", metal="#D9DAE2"),
     # 宽大的黑色；三视图里是敞开的拉链款，套头的见 ALT
-    "band_bass": Style(bottom=82.0, hem=4.8, wide=2.6, bulk=1.6, flare=.2, blouse=1.1, drop=1.0, spread=24, arm=1.7, puff=2.1, end=43.0, cuff=5.6, crush=1.3, edge=OPEN(7.2, 6.8), pull=84.4, kangaroo=True, fall=1.05,
-                       main="#46454E", deep="#2A2935", inside="#3A3942", cord_c="#8A8A96", metal="#C3C5CF"),
+    "band_bass": Style(bottom=82.0, hem=4.8, wide=2.6, bulk=1.6, flare=.2, blouse=1.1, drop=1.0, spread=24, arm=1.7, puff=2.1, end=46.4, cuff=5.6, crush=1.3, edge=OPEN(7.2, 6.8), pull=84.4, kangaroo=True, fall=1.05,
+                       main="#36353C", deep="#201F28", inside="#2C2B33", cord_c="#8A8A96", metal="#C3C5CF"),
     "clerk_day": replace(CLERK, bottom=90.0, hem=4.2, wide=.3, blouse=.8, raglan=True, trim="#2A737C", end=41.8, cuff=4.6, arm=.2, puff=1.0,
                          edge=((86, .4), (118, .4), (123, .55), (126, 2.0), (129, 4.4), (131.4, 6.2)), pull=123.0, pockets=(("slim", 4.6, 22.0, 6.8, 7.6, 1),), welts=(("cut", (8.6, 3.0), (5.8, 11.4)),)),
     "clerk_night": replace(CLERK, bottom=85.5, hem=2.6, hem_kind="plain", wide=.7, blouse=0, flare=.3, drop=.4, end=41.6, cuff=2.6, cuff_kind="elastic", arm=.5, puff=1.1, edge=OPEN(5.5, 6.2), pull=87.0, yoke=130.4, tag=36.0,

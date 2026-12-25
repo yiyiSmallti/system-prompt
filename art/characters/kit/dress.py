@@ -22,6 +22,8 @@ import person as PS
 import stage
 from person import Look
 
+# 腰线：母版坐标里 (原来多高, 挪到多高)，厘米。衣服照女生母版做的，裤腰高、裆低；男生按三视图把裤腰放低 7 厘米、裆提高 3 厘米，衬衫、领带、外衣下摆跟着走
+LOW = ((60, 60), (78, 81), (104, 97), (122, 121), (130, 130))
 TEX = 1024                                          # 同屏会有很多个学生，脸皮也只用 1024
 # 每件留几成面（按名字开头认，先写的先算）。零件是照主角的疏密做的，直接拼起来一个人六万面
 KEEP = (("face_skin", .46), ("ear_", .50), ("face_sclera", .55), ("face_iris", .55), ("face_mouth", .55), ("face_", 1), ("hair", 1), ("nail", .42), ("hand", .46), ("neck", .45),
@@ -212,6 +214,46 @@ def _attach():
     PS.face_with_shapes, PS.lods, PS._with_dress = face_with_shapes, lods, True
 
 
+STAY = ("hair", "headwear", "hand", "nail", "neck", "leg", "footwear", "gear", "glasses", "jewel", "blanket", "cape")      # 腰线挪动时不跟着走的
+
+
+# ---- 改尺寸 -------------------------------------------------------------------------------------------
+def shifted(p, line):
+    """衣服的一件照 line 上下挪，法线、飘动链一起变。胳膊在 T 姿里比 1.3 米还高，碰不着。"""
+    from scipy.interpolate import PchipInterpolator
+    a, b = np.array(line, float).T / 100
+    a, b = np.concatenate([[a[0] - 1], a, [a[-1] + 1]]), np.concatenate([[b[0] - 1], b, [b[-1] + 1]])
+    f = PchipInterpolator(a, b)
+    v = np.array(p.v, float)
+    n = np.array(p.normals if p.normals is not None else PT.normals(p.v, p.f), float)
+    n[:, 2] /= np.maximum(f.derivative()(v[:, 2]), .2)
+    v[:, 2] = f(v[:, 2])
+    return replace(p, v=v, normals=n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9), springs=[dict(c, points=[(x, y, float(f(z))) for x, y, z in c["points"]]) for c in p.springs])
+
+
+def straight(p, top=12.9, low=15.3):
+    """裤腰挪低以后落在胯上，皮带勒进去、胯鼓出来：两边改成从胯到腰一条直线。"""
+    v = np.array(p.v, float)
+    z = v[:, 2] * 100
+    at = np.arange(76, 101, 1.0)
+    w = np.array([np.abs(v[np.abs(z - a) < 1.6, 0]).max(initial=0) * 100 for a in at])
+    w = np.convolve(np.pad(w, 2, "edge"), np.ones(5) / 5, "valid")
+    k = np.clip(np.interp(at, [80, 98], [low, top]) / np.maximum(w, 1), .84, 1.16)
+    v[:, 0] *= np.interp(z, np.concatenate([[72], at[3:]]), np.concatenate([[1], k[3:]]))
+    return replace(p, v=v, normals=None)
+
+
+def armless(p, x):
+    """剪掉离中线 x 厘米以外的袖子：整只藏在外衣袖子里的，留着只会顶出来。"""
+    f = [q for q in p.f if np.abs(np.mean([p.v[i][0] for i in q])) < x / 100]
+    ids = np.unique(np.concatenate([np.asarray(q) for q in f]))
+    at = np.full(len(p.v), -1)
+    at[ids] = np.arange(len(ids))
+    get = lambda a: None if a is None else np.asarray(a)[ids]
+    return replace(p, v=get(p.v), f=[[int(at[i]) for i in q] for q in f], uv=get(p.uv), normals=get(p.normals), bones=p.bones and {k: get(w) for k, w in p.bones.items()},
+                   springs=[dict(c, w={i: get(w) for i, w in c["w"].items()}) for c in p.springs], **{k: get(getattr(p, k)) for k in ("thin", "gloss", "dim", "inner", "drawn")})
+
+
 # ---- 一整个人 ------------------------------------------------------------------------------------------
 def _shrunk(path, out):
     """贴图缩到 1024 以内，存成 256 色的 PNG：体积只剩三四成，平涂的画看不出差别。"""
@@ -327,7 +369,8 @@ def _by(a, b):
     return "#%02X%02X%02X" % tuple(int(round(255 * x * y)) for x, y in zip(EY.rgb(a), EY.rgb(b)))
 
 
-def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), face=None, shape=None, drop=(), keep=None, **give):
+def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), face=None, shape=None, drop=(), keep=None, tint=None, line=None, cut=None, **give):
+    """tint 是 {材质名: 颜色}：贴图画成浅色，乘上这个才是本来的颜色，换色就能往亮处换。line 是腰线怎么挪，写法同 LOW，男生不写就用 LOW；cut 是 {部件名: 袖子留到离中线几厘米}。"""
     import footwear
     import gear
     import headwear
@@ -345,10 +388,16 @@ def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), 
         w.mats.update(hat.mats)
     if "gear" in late:
         gear.wear(w, give.get("gear") or who)
+    line = line or (LOW if cast.sex(who) == "m" else None)
+    if line:
+        w.parts = [p if p.name.startswith(STAY) else straight(shifted(p, line)) if p.name == "trousers" else shifted(p, line) for p in w.parts]
+    w.parts = [armless(p, cut[p.name]) if p.name in (cut or {}) else p for p in w.parts]
     st = face or face_of(who)
     st = replace(st, ear=_Ear(st.ear))
     w.parts = [slim(p, keep_of(p.name, keep))[0] for p in w.parts]
     w.mats = {k: small(m) for k, m in w.mats.items()}
+    for k, c in (tint or {}).items():
+        w.mats[k] = replace(w.mats[k], base=_by(w.mats[k].base, c), shade=_by(w.mats[k].shade, c))
     return Look(who, w.parts, w.mats, fingers=w.joints, sex=cast.sex(who), style=st, shape=shape or cast.SHAPE[who], arms=arms, tuck=tuple(tuck), ride=tuple(ride), tags=tuple(tags), variants=list(variants))
 
 

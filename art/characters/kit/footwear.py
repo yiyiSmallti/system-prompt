@@ -1351,6 +1351,6 @@ SOCKS = {
     "homeware_boss": knit("#55525C", MID), "baker": BARE, "canteen_aunt": knit(WHITE, MID), "boutique_staff": BARE, "fortune": BARE,
     "lost_child": knit(WHITE, .185, .020), "cat_granny": knit("#DDD3C8", .24), "crowd_granny": knit("#CFC4BC", MID), "crowd_grandpa": knit("#8A8690", MID),
     # 穿校服乐福鞋的
-    "occult_head": tights("#302C34", .20), "astro": knit(WHITE, KNEE, .022), "crowd_girl_a": legs.Style(), "crowd_girl_b": knit(WHITE, .195, .018), "crowd_girl_c": knit(NAVY, KNEE, .022),
+    "occult_head": tights("#413C43", .20), "astro": knit(WHITE, KNEE, .022), "crowd_girl_a": legs.Style(), "crowd_girl_b": knit(WHITE, .195, .018), "crowd_girl_c": knit(NAVY, KNEE, .022),
     "crowd_boy_a": knit(WHITE, MID), "crowd_boy_b": knit(NAVY, MID),
 }

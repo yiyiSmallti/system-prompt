@@ -46,6 +46,7 @@ class Style:
     side: float = 1.0                    # 只把两边撑开
     taper: float = 0.0                   # 耳朵以下往脖子收多少：0 直直垂着，1 贴住后颈（男生）
     tight: bool = False                  # 头皮上梳紧
+    shell: tuple = ()                    # 整张外壳自己给，行同 hair.SHELL；男生的短发用
     drape: tuple = ()                    # 垂到背后的面：(高度, 离身体中线往后多深, 半宽)
     hairline: tuple = HAIRLINE
     tie: tuple = ()                      # 发圈：((中心, 朝向, 半径, 粗, 褶子起伏), …)
@@ -95,10 +96,11 @@ class Core:
 
 
 def shell_of(st):
-    t = (TIGHT if st.tight else HR.SHELL).copy()
-    k = np.interp(t[:, 0], [14, 17.5, 19.8, 21.5, 23.3], [1, 1.05, 1.11, 1.26, 1.32])            # 头顶撑圆，发旋那里才不是一个尖
-    t[:, 1], t[:, 2], t[:, 3] = (t[:, 1] - t[:, 4]) * k + t[:, 4], t[:, 2] * k, (t[:, 3] - t[:, 4]) * k + t[:, 4]
-    t[:, 2] *= np.interp(t[:, 0], [11.5, 13.3, 15.3, 17.3, 19.3, 20.3], [1, 1.05, 1.09, 1.12, 1.13, 1.15])      # 正面看头顶是圆的：照三视图的轮廓量的
+    t = np.array(st.shell if st.shell else TIGHT if st.tight else HR.SHELL, float)
+    if not st.shell:
+        k = np.interp(t[:, 0], [14, 17.5, 19.8, 21.5, 23.3], [1, 1.05, 1.11, 1.26, 1.32])        # 头顶撑圆，发旋那里才不是一个尖
+        t[:, 1], t[:, 2], t[:, 3] = (t[:, 1] - t[:, 4]) * k + t[:, 4], t[:, 2] * k, (t[:, 3] - t[:, 4]) * k + t[:, 4]
+        t[:, 2] *= np.interp(t[:, 0], [14.5, 17.3, 19.3, 20.3], [1, 1.06, 1.12, 1.15]) if st.tight else np.interp(t[:, 0], [11.5, 13.3, 15.3, 17.3, 19.3, 20.3], [1, 1.05, 1.09, 1.12, 1.13, 1.15])      # 正面看头顶是圆的：照三视图的轮廓量的
     v = 1 + (st.volume - 1) * smooth((t[:, 0] + 6) / 8)
     t[:, 1], t[:, 3], t[:, 2] = (t[:, 1] - t[:, 4]) * v + t[:, 4], (t[:, 3] - t[:, 4]) * v + t[:, 4], t[:, 2] * v * (1 + (st.side - 1) * smooth((20 - t[:, 0]) / 8))
     k = t[:, 0] > 18
@@ -224,7 +226,8 @@ class Comb:
             P = P + self.sh.sd(P)[1] * g
             d, n = self.sk.sd(P)
             return P - n * (d - .22)[:, None] * h * k
-        return self.put(LK.sheet(self.sh, p, rest(A + side, hug[0]), rest(B - side, hug[1]), self.name(name), cup=cup, rows=rows, cols=cols, skull=self.sk, near=.16, **k))
+        m = LK.sheet(self.sh, p, rest(A + side, hug[0]), rest(B - side, hug[1]), self.name(name), cup=cup, rows=rows, cols=cols, skull=self.sk, near=.16, **k)
+        return self.put(m, dim=np.ones(len(m["v"])))                                    # 梳紧的片一样高，不分谁压着谁
 
     def bangs(self, strips, top=19.0, lift=.15, ring=17.0, root=True, bow=1.25, **k):
         """一排刘海：(画, 上面左右两边的 x, 下面左右两边的 x, 左右两边垂到多高)。"""
@@ -238,11 +241,11 @@ class Comb:
         for p, a, b, z, top in rows:
             self.fall(p, a, b, z, top=top, lift=lift, flip=(L, deg, bend), name="flick", rows=9, cols=3, **k)
 
-    def temple(self, s, p, low, inner=(8.0, 7.0, 6.6, 6.5), outer=(10.4, 10.6, 10.0, 8.4), d=(5.0, 1.4), top=13.0, lift=-.5, rows=10, cols=4, **k):
+    def temple(self, s, p, low, inner=(7.2, 7.0, 6.6, 6.5), outer=(10.4, 10.6, 10.0, 8.4), d=(6.6, 1.4), top=15.0, lift=-.5, rows=10, cols=4, root=False, **k):
         """一边的鬓发（s 是 1 左 -1 右）：inner、outer 是靠脸、靠外两条边从上到下的 |x|。"""
         z = np.linspace(top, low, 4)
         a, b = [(s * x, d[0], h) for x, h in zip(inner, z)], [(s * x, d[1], h) for x, h in zip(outer, z)]
-        return self.over(p, *((a, b) if s > 0 else (b, a)), root=False, lift=lift, name="temple", rows=rows, cols=cols, **k)
+        return self.over(p, *((a, b) if s > 0 else (b, a)), root=root, lift=lift, name="temple", rows=rows, cols=cols, **k)
 
     def lock(self, p, path, width, name="lock", rows=14, cols=4, part="hair", shell=None, **k):
         """单独一绺。"""
@@ -288,12 +291,12 @@ class Comb:
         l, rr = np.interp(v, g, P.left) + .03, np.interp(v, g, P.right) - .03
         self.cards.append(dict(name=self.name("bun"), key=p, piece=P, v=V, f=F, xv=np.stack([l + (rr - l) * (.5 + (q * np.cos(Q)).ravel()), v], -1), u=np.zeros(len(V)), n=n.reshape(-1, 3), dim=np.ones(len(V)), part="hair", home=self.sh, whole=True))
 
-    def loop(self, path, width, name="ahoge", rows=22, up=(0, 0, 1)):
+    def loop(self, path, width, name="ahoge", rows=22, taper=3.5, shine=True):
         """呆毛：细细一条实心的带子，两头收尖，哪边看都有粗细。"""
         C = mesh.catmull(np.array(path, float), rows + 1)
         T = unit(np.gradient(C, axis=0))
         s = np.linspace(0, 1, rows + 1)
-        w = width / 2 * np.minimum(.55 + .45 * smooth(s / .25), 1) * (1 - s ** 3.5 * .96)
+        w = width / 2 * np.minimum(.55 + .45 * smooth(s / .25), 1) * (1 - s ** taper * .96)
         flat = np.linalg.svd(C - C.mean(0), full_matrices=False)[2][2]
         N = unit(np.cross(T, flat))
         B = np.cross(T, N)
@@ -304,7 +307,7 @@ class Comb:
             F = mesh.flip(F)
         n = unit(V - np.repeat(C, 4, 0) + 1e-9)
         lit = np.tile([.5, .2, .5, .8], rows + 1)
-        self.cards.append(dict(name=self.name(name), key="swatch", v=V, f=F, xv=np.stack([np.where(np.repeat((s > .12) & (s < .34), 4), .9, .5), np.full(len(V), .5)], -1), u=np.repeat(s, 4), n=n, dim=np.ones(len(V)),
+        self.cards.append(dict(name=self.name(name), key="swatch", v=V, f=F, xv=np.stack([np.where(np.repeat((s > .12) & (s < .34) & shine, 4), .9, .5), np.full(len(V), .5)], -1), u=np.repeat(s, 4), n=n, dim=np.ones(len(V)),
                                part="hair_ahoge", home=self.sh, solid=True, lit=lit))
         return self
 
@@ -417,10 +420,22 @@ def paint_tie(st, path, n=128):
     return path
 
 
+def dusted(path, least=160):
+    """发梢最细的地方缩小以后会断成一粒一粒，远看像灰：和整片不相连的小块擦掉。"""
+    from PIL import Image
+    from scipy.ndimage import label
+    a = np.asarray(Image.open(path)).copy()
+    lab, n = label(a[..., 3] > 60, np.ones((3, 3)))
+    size = np.bincount(lab.ravel())
+    a[..., 3] = np.where((size[lab] < least) & (lab > 0), 0, a[..., 3])
+    Image.fromarray(a, "RGBA").save(path)
+    return path
+
+
 def mats(texdir, st=None):
     st = st or WEAR["crowd_girl_a"]
     os.makedirs(texdir, exist_ok=True)
-    out = {"hair_drawn": Mat(st.tint, _by(st.tint, st.shade), compose(st)[2].paint(texdir + "/hair_drawn.png"), alpha=True, kind="hair", edge=.36, blend="cutout", under=st.under)}
+    out = {"hair_drawn": Mat(st.tint, _by(st.tint, st.shade), dusted(compose(st)[2].paint(texdir + "/hair_drawn.png")), alpha=True, kind="hair", edge=.36, blend="cutout", under=st.under)}
     if st.tie:
         out["hair_tie"] = Mat("#FFFFFF", "#BDB6D6", paint_tie(st, texdir + "/hair_tie.png"))
     return out
@@ -442,7 +457,7 @@ _CAPE = ((5, -14.3, 11.9), (3, -14.3, 11.9), (0, -14.3, 12.0), (-4, -14.6, 12.2)
 
 
 SOFT = dict(kind="hair", stiff=.66, drag=.46, gravity=.24, radius=.016, limit=24)
-_EAR = ((0, 16.6), (30, 16.2), (46, 14.6), (58, 12.2), (70, 10.5), (84, 10.4), (96, 9.0), (108, 6.0), (126, 3.8), (145, 3.2), (180, 3.2))      # 扎起来露出耳朵：底帽下沿绕着耳朵走
+_EAR = ((0, 16.6), (30, 16.2), (46, 14.6), (58, 12.2), (70, 10.5), (84, 10.4), (96, 9.0), (108, 5.6), (126, 2.8), (145, 1.9), (180, 1.8))      # 扎起来露出耳朵：底帽下沿绕着耳朵走
 
 
 def swing(c, name, P, reach, parts=("hair",), feel=None):
@@ -454,6 +469,37 @@ def skirting(c, az, z0, z1, n, reach, feel=None):
     """贴着外壳往下，几个方位各一条。"""
     for i, a in enumerate(az):
         swing(c, f"hair_{i}", [c.sh.at(a, z) for z in np.linspace(z0, z1, n + 1)], reach, ("hair",), feel)
+
+
+def shag(c, bits, **k):
+    """支棱的一圈：(画, 正中在哪个方位, 多宽（度）, 尖在多高, 从多高起（None 是发旋）, 垫高, 翘多长, 翘多少度)。"""
+    for p, a, w, z, top, lift, L, d in bits:
+        c.fall(p, a - w / 2, a + w / 2, z, top=top, lift=lift, flip=(L, d, .72), name="shag", **{**dict(rows=12, cols=3, cup=.16, near=.3), **k})
+
+
+def waves(c, bits, p=("fringe7", "tuft4", "bang7", "tuft5", "fringe3", "fringe4"), rows=11, cols=3, cup=.18, name="wave"):
+    """弯着往下的大绺：(方位, 从多高起, 尖在多高, 先往哪边弯 1 或 -1, 垫高, 梢上翘出去几厘米, 宽)。左右、里外都在晃，盖住谁由垫高定。"""
+    t = np.linspace(0, 1, 11)
+    for i, (a, top, low, s, l, r, w) in enumerate(bits):
+        k = 60 / max(math.pi * 10.0, 1)                                              # 一厘米大约几度
+        az = a + s * (1.9 * np.sin(t * 2 * math.pi * .95) * (.35 + .65 * t)) * k * 3
+        z = top + (low - top) * t ** .95
+        off = l * smooth(t / .22) - .7 * (1 - smooth(t / .22)) + .35 * np.sin(t * 2 * math.pi * 1.4 + i) * smooth(t / .3) + r * smooth((t - .62) / .38) ** 1.3
+        c.lock(p[i % len(p)], [c.sh.at(x, h, o) for x, h, o in zip(az, z, off)], w, name, rows=rows, cols=cols, near=.3, cup=cup)
+
+
+def spikes(c, bits, width=2.3, at=None):
+    """支出来的实心小尖：(方位, 根在多高, 尖在多高, 伸出去几厘米, 往旁边歪几度)。发片侧着对镜头只剩一条线，正面、侧面的剪影靠它。"""
+    at = at or c.sh.at
+    for a, z, tip, r, s in bits:
+        c.loop([at(a + s * q ** 1.5, z + (tip - z) * h, o) for q, h, o in ((0, -.45, -.9), (.3, .1, .2), (.62, .62, r * .45), (1, 1, r))], width, "spike", rows=6, taper=1.7, shine=False)
+
+
+def hooks(c, bits, width=1.6):
+    """带钩的小卷：(方位, 根在多高, 伸出去几厘米, 梢往上勾 1 还是往下勾 -1, 往旁边歪几度)。"""
+    for a, z, r, u, s in bits:
+        line = ((2.3, -.9), (.9, .5), (-.3, r * .62), (-.4, r * .98), (.7, r * 1.12), (1.5, r * .8)) if u > 0 else ((2.3, -.9), (1.2, .6), (.7, r * .66), (-.4, r), (-1.6, r * .92), (-2.2, r * .55))
+        c.loop([c.sh.at(a + s * k / 5, z + h, o) for k, (h, o) in enumerate(line)], width, "hook", rows=9, taper=1.8, shine=False)
 
 
 def mid_long(c):
@@ -476,6 +522,12 @@ def mid_long(c):
     skirting(c, (84, 130, 180, 230, 276), 0, low, 4, 6.5, SOFT)
 
 
+def wisps(c):
+    """梳起来的头发，后颈发际线上散下来的一层碎发，不然像推出来的一条边。"""
+    for p, a, b, z in (("tuft9", 122, 184, -.6), ("tuft9", 176, 238, -.8)):
+        c.fall(p, a, b, z, top=5.6, lift=-.55, flip=(2.4, 8), sink=.2, name="wisp", rows=7, cols=5, near=.18, wide=11)
+
+
 def pony(c, tie, axis, girth, tail, wave=0.0):
     """往后梳紧、扎一把：一片片从发圈散开拉到发际线，马尾绕着芯铺一圈。"""
     line = PchipInterpolator(*np.array(c.st.hairline, float).T)
@@ -492,16 +544,18 @@ def pony(c, tie, axis, girth, tail, wave=0.0):
         core.t = cKDTree(core.C)
     for p, a, b, u1, k1 in tail:
         c.tail(core, p, a, b, 0.0, u1, 1.0, k1, inner=.7)
+    wisps(c)
     swing(c, "hair_tail", core.C[np.linspace(12, 159, 6).astype(int)], 9.0, ("hair_tail",), SOFT)
     return core
 
 
 def high_tail(c):
-    """路人乙：高马尾，薄刘海，耳前两小绺，大肠发圈。"""
-    pony(c, (0, -10.8, 16.6), ((0, -11.4, 16.8), (0, -13.4, 18.2), (0, -15.9, 17.6), (0, -17.2, 14.2), (0, -17.0, 8.6), (0, -16.2, 3.0), (0, -15.2, -3.4), (0, -15.2, -9.5)), (1.2, 2.2, 3.0, 3.4, 3.4, 3.1, 2.6, 1.8),
+    """路人乙：高马尾，从头顶后面翘起来再落下，正面也看得见；薄刘海，脸两边各一绺到下巴，大肠发圈。"""
+    pony(c, (0, -9.4, 18.8), ((0, -10.0, 19.2), (.3, -12.4, 21.8), (1.0, -15.4, 22.0), (2.0, -17.6, 18.8), (3.2, -18.2, 13.0), (4.2, -17.6, 6.6), (4.8, -16.8, .4), (5.0, -16.4, -5.4), (4.8, -16.6, -11.0)), (1.3, 2.7, 3.8, 4.3, 4.3, 4.0, 3.3, 2.1),
          (("sleek1", 200, 290, .97, 1), ("sleek2", 70, 160, .98, 1), ("sleek4", 250, 340, .94, 1.05), ("sleek4", 20, 110, .95, 1.05), ("sleek1", 135, 225, 1.0, 1.05), ("sleek2", 312, 408, 1.0, 1.05)))
-    c.bangs((("bang8", (-5.4, -1.6), (-7.4, -3.4), (8.6, 9.4)), ("bang5", (-2.6, 1.4), (-3.4, .8), (9.0, 8.8), .1), ("bang8", (.4, 3.4), (1.2, 4.2), (9.4, 8.8)), ("bang6", (2.4, 6.4), (3.6, 8.4), (9.2, 8.0), .1)), top=18.6, lift=.45, ring=16.4, rows=13, cols=4)
-    c.temple(1, "crown8", 1.6, (7.6, 7.2, 6.9, 6.6), (9.2, 9.2, 8.8, 7.6), (4.4, 2.2), 12.6, -.2), c.temple(-1, "crown8", 1.2, (7.6, 7.2, 6.9, 6.6), (9.2, 9.2, 8.8, 7.6), (4.4, 2.2), 12.6, -.2)
+    c.bangs((("bang2", (-6.8, -2.2), (-8.4, -3.8), (6.8, 8.4)), ("bang5", (-3.0, 1.4), (-3.8, .8), (8.2, 8.0), .1), ("bang8", (.4, 3.4), (.8, 4.0), (8.6, 8.2)), ("bang3", (2.0, 6.8), (3.4, 8.4), (8.4, 6.6), .1)), top=18.6, lift=.45, ring=16.4, rows=13, cols=4)
+    for s, p in ((1, "bang6"), (-1, "bang2")):
+        c.temple(s, p, .4, (6.2, 7.5, 7.1, 6.9), (8.2, 9.9, 9.4, 8.2), (5.6, 2.0), 17.4, .35, rows=15, root=True, ring=16.4)
 
 
 def braids(c):
@@ -522,69 +576,81 @@ def braids(c):
         c.lock("tuft1", [end + [0, -.2, 1.4], end + [0, .2, -.6], end + [s * .1, .3, -3.0], end + [s * .1, .2, -5.6]], 3.0, "brush", rows=6, up=(0, 1, 0), part="hair_tail")
         c.lock("tuft1", [end + [0, .2, 1.4], end + [0, -.2, -.6], end + [s * .1, -.3, -3.0], end + [s * .1, -.2, -5.4]], 3.0, "brush", rows=6, up=(0, -1, 0), part="hair_tail")
         swing(c, "hair_braid_" + n, np.concatenate([P[2:], [end - [0, 0, 5]]])[::2], 5.0, ("hair_tail",), SOFT)
+    wisps(c)
     c.bangs((("fringe5", (-6.6, -1.4), (-8.6, -2.4), (8.0, 9.0)), ("bang1", (-3.0, 3.0), (-3.4, 3.4), (8.7, 8.7), -.1), ("fringe3", (1.4, 6.6), (2.4, 8.6), (9.0, 8.0))), top=18.8, lift=.45, ring=16.6, rows=13)
     c.temple(1, "tuft2", 2.4, (7.6, 7.1, 6.8, 6.6), (9.3, 9.3, 8.7, 7.6), (4.6, 2.0), 12.6, -.2), c.temple(-1, "tuft3", 2.4, (7.6, 7.1, 6.8, 6.6), (9.3, 9.3, 8.7, 7.6), (4.6, 2.0), 12.6, -.2)
 
 
 def flipped(c):
-    """夏鸣：蓬松的短发，两层，到下巴收一下再往外翘；头顶弯一根呆毛。"""
+    """夏鸣：蓬松的短发，从腮边起一层层往外翘，后颈贴着脖子收成一排尖；头顶弯一根呆毛。"""
     c.base()
-    for p, a, b, z in (("bob3", 64, 112, -1.6), ("bob6", 104, 152, -3.0), ("bob1", 146, 184, -3.6), ("bob3", 178, 216, -3.4), ("bob6", 208, 256, -2.8), ("bob1", 248, 296, -1.4)):
-        c.fall(p, a, b, z, top=10.5, lift=-.4, flip=(9.0, 112, 1.0), name="nape", rows=16)
-    for p, a, b, z, L, d in (("crown7", 58, 104, 1.4, 8.5, 104), ("crown6", 98, 146, 2.4, 7.0, 52), ("crown5", 138, 186, .6, 7.0, 40), ("crown7", 178, 224, 2.0, 7.0, 48), ("crown6", 216, 262, 1.2, 7.0, 54), ("crown5", 256, 302, 1.6, 8.5, 104)):
-        c.fall(p, a, b, z, flip=(L, d, 1.3), ring=16.8, rows=20, wide=11, cup=.10)
-    c.flicks((("tuft8", 84, 112, 4.6, 13.0), ("tuft2", 248, 276, 5.0, 13.0)), L=6.5, deg=100)
-    c.bangs((("bang9", (-8.4, -3.4), (-9.4, -4.8), (4.6, 7.0)), ("bang3", (2.6, 8.4), (4.0, 9.4), (7.0, 4.6)), ("bang1", (-5.0, .8), (-5.2, .8), (6.6, 6.6), .1), ("bang4", (-.6, 3.6), (-1.0, 3.4), (6.4, 7.0), .25), ("bang6", (2.0, 5.8), (2.6, 6.8), (6.6, 6.2), .2)), rows=15)
-    c.temple(1, "tuft5", -1.6, (8.0, 6.9, 6.7, 7.4), (10.6, 10.8, 10.2, 10.6)), c.temple(-1, "tuft4", -1.6, (8.0, 6.9, 6.7, 7.4), (10.6, 10.8, 10.2, 10.6))
+    for p, a, b, z in (("bob6", 98, 148, -4.8), ("tuft9", 140, 184, -6.6), ("bob6", 176, 222, -6.2), ("bob6", 212, 262, -4.6)):
+        c.fall(p, a, b, z, top=9.0, lift=-.2, flip=(4.0, 58, 1.1), name="nape", rows=13, near=.3)
+    for p, a, b, z, L, d in (("bob3", 56, 104, -2.4, 6.5, 100), ("bob3", 94, 142, -3.4, 6.0, 82), ("bob1", 218, 266, -3.2, 6.0, 82), ("bob1", 256, 304, -2.2, 6.5, 100)):
+        c.fall(p, a, b, z, top=11.0, lift=-.1, flip=(L, d, .8), name="nape", rows=16, near=.3)
+    for p, a, b, z, L, d in (("crown7", 56, 102, 3.8, 7.5, 118), ("crown7", 96, 142, 2.6, 7.0, 96), ("crown6", 136, 184, .2, 6.5, 60), ("crown5", 178, 226, .4, 6.5, 60), ("crown6", 220, 264, 2.6, 7.0, 96), ("crown5", 258, 304, 4.0, 7.5, 118)):
+        c.fall(p, a, b, z, flip=(L, d, .75), ring=16.8, rows=20, wide=14, cup=.10)
+    shag(c, (("tuft8", 74, 26, 8.6, None, .5, 5.0, 96), ("tuft3", 108, 32, 6.4, None, .45, 5.5, 84), ("tuft6", 146, 30, 4.4, None, .4, 5.0, 56), ("tuft1", 180, 30, 5.2, None, .5, 5.0, 50), ("tuft6", 212, 30, 4.0, None, .4, 5.0, 56), ("tuft2", 250, 32, 6.2, None, .45, 5.5, 84), ("tuft4", 286, 26, 9.0, None, .5, 5.0, 96)), ring=16.8, rows=17)
+    c.bangs((("bang9", (-8.4, -3.4), (-9.2, -4.8), (4.6, 7.0)), ("bang3", (2.6, 8.4), (4.0, 9.2), (7.0, 4.6)), ("bang1", (-5.0, .8), (-5.2, .8), (6.4, 6.4), .1), ("bang4", (-.6, 3.6), (-1.0, 3.4), (6.2, 6.8), .25), ("bang6", (2.0, 5.8), (2.6, 6.8), (6.4, 6.0), .2)), rows=15)
+    spikes(c, ((78, 5.2, 3.4, 4.2, 10), (96, 2.4, .4, 4.0, 12), (110, -.4, -2.6, 3.0, 8), (282, 5.6, 3.8, 4.2, -10), (264, 2.0, .2, 4.0, -12), (250, -.6, -2.8, 3.0, -8), (150, 2.6, .2, 3.0, 8), (184, 4.0, 1.4, 3.0, -6), (212, 2.2, -.2, 3.0, -8)))
+    c.temple(1, "bang6", -1.2, (6.7, 6.0, 5.6, 6.6), (10.4, 10.4, 10.0, 10.6), (7.5, 1.4)), c.temple(-1, "bang2", -1.2, (6.7, 6.0, 5.6, 6.6), (10.4, 10.4, 10.0, 10.6), (7.5, 1.4))
     c.loop(((-.2, .6, 23.0), (-.2, 1.2, 25.6), (1.0, 3.2, 28.0), (3.4, 5.8, 28.6), (5.4, 7.8, 27.0), (6.0, 8.8, 25.0)), .8)
     skirting(c, (80, 135, 180, 225, 280), 6, -2.5, 2, 6.0)
 
 
 def sleepy(c):
-    """沈望舒：蓬蓬的短发，两边支棱着，到脖子收拢，发尾软软地外翘；后脑勺睡翘一撮。"""
+    """沈望舒：蓬蓬的短发，耳朵上面两边支着翅膀，往下一层层收到脖子上；后脑勺睡翘一撮。"""
     c.base()
-    for p, a, b, z in (("bob5", 62, 110, -2.4), ("bob6", 102, 150, -3.8), ("bob2", 144, 184, -4.4), ("bob5", 178, 218, -4.2), ("bob6", 210, 258, -3.6), ("bob2", 250, 298, -2.2)):
-        c.fall(p, a, b, z, top=10.5, lift=-.3, flip=(6.0, 62, 1.2), name="nape", rows=15)
-    for p, a, b, z, d in (("crown6", 58, 106, 1.8, 62), ("crown5", 98, 146, .4, 40), ("crown6", 138, 186, -.8, 30), ("crown5", 178, 224, .8, 36), ("crown7", 216, 262, -.2, 44), ("crown6", 254, 302, 2.2, 62)):
-        c.fall(p, a, b, z, flip=(6.0, d, 1.4), ring=16.8, rows=20, wide=11, cup=.12)
-    c.flicks((("tuft8", 68, 96, 8.4, 15.5), ("tuft2", 262, 290, 8.2, 15.5), ("tuft8", 106, 128, 6.6, 15.0), ("tuft2", 232, 256, 6.4, 15.0)))
-    c.bangs((("fringe5", (-8.4, -3.2), (-9.2, -4.0), (4.4, 6.4)), ("fringe3", (2.4, 8.4), (3.4, 9.2), (6.6, 4.4)), ("bang1", (-4.8, .8), (-5.0, .6), (6.2, 6.0), .1), ("fringe4", (-1.0, 3.8), (-1.0, 4.2), (5.8, 6.4), .2)), rows=15)
-    c.temple(1, "tuft2", -2.6, (8.0, 6.9, 6.5, 6.5)), c.temple(-1, "tuft3", -2.6, (8.0, 6.9, 6.5, 6.5))
+    for p, a, b, z in (("bob3", 60, 108, -4.4), ("bob6", 102, 150, -6.0), ("bob2", 144, 184, -7.0), ("bob5", 178, 218, -6.8), ("bob6", 210, 258, -5.8), ("bob1", 252, 300, -4.2)):
+        c.fall(p, a, b, z, top=10.5, lift=-.2, flip=(4.0, 46, 1.2), name="nape", rows=15)
+    for p, a, b, z, d in (("crown7", 58, 106, 2.0, 88), ("crown5", 98, 146, -.4, 66), ("crown6", 138, 186, -2.2, 40), ("crown5", 178, 224, -1.4, 44), ("crown7", 216, 262, -.6, 66), ("crown6", 254, 302, 2.4, 88)):
+        c.fall(p, a, b, z, flip=(6.0, d, .8), ring=16.8, rows=20, wide=13, cup=.12)
+    shag(c, (("tuft8", 72, 28, 8.4, None, .5, 6.0, 98), ("tuft3", 106, 32, 5.2, None, .45, 5.5, 84), ("tuft6", 146, 30, 3.6, None, .4, 4.5, 50), ("tuft6", 212, 30, 4.2, None, .4, 4.5, 50), ("tuft2", 252, 32, 5.6, None, .45, 5.5, 84), ("tuft4", 288, 28, 8.0, None, .5, 6.0, 98)), ring=16.8, rows=17)
+    shag(c, (("tuft8", 84, 26, 4.4, 12.0, .3, 5.0, 100), ("tuft4", 276, 26, 4.8, 12.0, .3, 5.0, 100)))
+    c.bangs((("fringe5", (-8.4, -3.2), (-9.0, -4.0), (4.4, 6.4)), ("bang3", (2.4, 8.4), (3.4, 9.0), (6.6, 4.4)), ("bang1", (-4.8, .8), (-5.0, .6), (6.2, 6.0), .1), ("fringe4", (-1.0, 3.8), (-1.0, 4.2), (5.8, 6.4), .2)), rows=15)
+    spikes(c, ((76, 9.6, 8.0, 3.8, 10), (92, 5.4, 3.6, 3.4, 10), (106, 1.6, -.6, 2.6, 8), (284, 9.4, 7.8, 3.8, -10), (268, 5.6, 3.8, 3.4, -10), (254, 1.4, -.8, 2.6, -8), (150, 4.0, 1.6, 2.4, 8), (184, 5.4, 3.0, 2.4, -6), (214, 3.4, 1.0, 2.4, -8)))
+    c.temple(1, "bang6", -5.0, (6.9, 6.3, 6.0, 6.4), (10.4, 10.4, 9.6, 8.6), (7.2, 1.4)), c.temple(-1, "bang2", -5.0, (6.9, 6.3, 6.0, 6.4), (10.4, 10.4, 9.6, 8.6), (7.2, 1.4))
     c.loop(((-.2, -7.4, 20.4), (.0, -10.6, 22.0), (.8, -12.6, 24.6), (2.6, -12.9, 27.4), (5.2, -12.2, 28.6), (7.2, -11.2, 27.4), (7.7, -10.6, 25.6)), 1.7)
     c.loop(((-.6, -7.8, 20.4), (-.6, -11.4, 21.6), (.2, -14.0, 23.6), (1.4, -14.8, 26.0)), 1.2, rows=9)
     skirting(c, (80, 135, 180, 225, 280), 6, -3, 2, 6.0)
 
 
 def hime(c):
-    """殷半夏：黑直长发到腰，齐刘海，两颊公主切，耳后各一束垂到胸前，发尾一刀齐。"""
+    """殷半夏：黑直长发过腰，发尾中间长两边短；齐刘海，两颊公主切到腮边，下面接一束细的，扎白绳，垂到斗篷前面。"""
     c.base()
-    low = -45
-    for p, a, b, z, l in (("crown2", 104, 146, low, -.2), ("crown3", 214, 256, low, -.2), ("crown1", 140, 182, low, 0), ("crown4", 178, 220, low, 0), ("crown3", 62, 110, low + .4, .1), ("crown2", 250, 298, low + .4, .1)):
+    low = -48
+    for p, a, b, z, l in (("crown2", 104, 146, (-41, -45.5), -.2), ("crown3", 214, 256, (-45.5, -41), -.2), ("crown1", 140, 182, (-45, low), 0), ("crown4", 178, 220, (low, -45), 0), ("crown3", 62, 110, (-34, -41), .1), ("crown2", 250, 298, (-41, -34), .1)):
         c.fall(p, a, b, z, lift=l, ring=17.0, rows=30, cols=5)
     c.bangs((("bob4", (-8.4, -2.6), (-9.6, -3.0), (8.4, 8.7)), ("bob4", (2.6, 8.4), (3.0, 9.6), (8.7, 8.4)), ("bob2", (-3.4, 3.4), (-3.8, 3.8), (8.5, 8.5), .1)), rows=14, bow=1.0, lift=.3)
     for s, n in ((1, "side_l"), (-1, "side_r")):
-        c.temple(s, "sleek3", 1.4, (7.8, 6.7, 6.3, 6.3), (9.3, 10.4, 10.2, 9.2), (5.6, .8), 14.6, .0, rows=12)
-        P = [(s * x, d, z) for x, d, z in ((9.0, .6, 10.0), (8.9, 1.0, 6.0), (8.4, 1.6, 2.0), (8.0, 2.8, -2.0), (7.6, 4.8, -6.0), (7.2, 6.8, -10.0), (7.0, 8.0, -14.0))]
-        c.lock("sleek1", P, 3.6, "front", free=2.0, near=.4)
+        c.temple(s, "sleek3", 3.0, (7.2, 6.6, 6.2, 6.2), (9.3, 10.4, 10.2, 9.2), (6.4, .8), 15.0, .0, rows=12)
+        P = [(s * x, d, z) for x, d, z in ((8.7, .8, 8.0), (8.5, 1.4, 4.6), (8.2, 2.6, 1.6), (7.9, 5.0, -1.4), (7.5, 8.2, -4.6), (7.1, 10.4, -8.4), (6.9, 11.2, -12.6))]
+        c.lock("sleek1", P, 4.2, "front", free=2.0, near=.4)
         swing(c, n, P[2:], 4.0)
-    skirting(c, (84, 130, 180, 230, 276), 0, low, 6, 6.5, SOFT)
+    skirting(c, (84, 130, 180, 230, 276), 0, low + 6, 6, 6.5, SOFT)
 
 
 def wavy_tail(c):
-    """闻风：扎得很高的大马尾，盖过头顶再落下来，带点波浪；眼前碎刘海，鬓边两绺长的。"""
-    pony(c, (.4, -8.2, 20.4), ((.4, -8.6, 21.0), (.6, -10.0, 23.6), (1.0, -13.2, 25.0), (1.6, -16.8, 22.8), (2.3, -18.8, 17.4), (2.9, -19.2, 11.0), (3.3, -18.6, 4.4), (3.4, -17.8, -2.0), (3.2, -17.4, -8.0), (2.8, -17.6, -13.0)), (1.4, 3.0, 4.2, 4.8, 4.9, 4.6, 3.9, 2.6),
-         (("crown7", 190, 285, .95, 1), ("crown6", 75, 170, .97, 1), ("crown6", 250, 345, .98, 1.1), ("crown7", 15, 110, .92, 1.1), ("perm6", 130, 230, 1.0, 1.1), ("crown5", 310, 410, 1.0, 1.1)), wave=1.0)
+    """闻风：扎得很高的大马尾，盖过头顶甩到左肩后面，发梢散着；眼前碎刘海，鬓边两绺长的。"""
+    core = pony(c, (.4, -8.2, 20.4), ((.4, -8.6, 21.0), (1.0, -10.4, 23.0), (2.4, -12.8, 23.4), (4.6, -14.6, 20.4), (6.4, -15.0, 14.8), (7.2, -15.1, 9.0), (7.2, -15.2, 3.0), (6.8, -15.6, -3.0), (6.0, -16.3, -8.6), (5.0, -17.0, -13.6)), (1.4, 2.8, 4.0, 4.8, 5.1, 4.8, 4.0, 2.6),
+                (("crown7", 190, 285, .95, 1), ("crown6", 75, 170, .97, 1), ("crown6", 250, 345, .98, 1.1), ("crown7", 15, 110, .90, 1.1), ("tuft3", 130, 230, 1.0, 1.1), ("crown5", 310, 410, 1.0, 1.1)), wave=1.0)
+    for u, a, r in ((.34, 95, 2.0), (.52, 80, 2.6), (.66, 110, 2.6), (.80, 70, 2.4), (.46, 265, 2.2), (.62, 285, 2.6), (.76, 250, 2.4), (.58, 0, 2.4), (.72, 185, 2.4)):      # 马尾边上散出来的
+        c.loop([core.at(np.array([u + k]), a, 1 + q / 4.6)[0] for k, q in ((-.07, -.9), (-.03, .1), (.03, r * .5), (.075, r))], 2.0, "wisp", rows=6, taper=1.7, shine=False)
+        c.cards[-1].update(part="hair_tail", home=core)
     c.bangs((("bang9", (-7.6, -3.0), (-8.8, -4.6), (4.4, 7.2)), ("bang3", (1.8, 7.4), (3.0, 8.8), (7.2, 4.6)), ("bang2", (-4.6, .4), (-5.2, .2), (6.4, 7.2), .1), ("bang5", (-.6, 3.6), (-1.0, 3.8), (6.8, 6.6), .25)), top=18.6, lift=.5, ring=16.4, rows=15)
-    c.temple(1, "crown8", -3.0, (7.8, 7.3, 6.9, 6.8), (10.0, 10.2, 9.6, 8.4), (4.8, 2.0), 13.0, .2), c.temple(-1, "crown8", -2.4, (7.8, 7.3, 6.9, 6.8), (10.0, 10.2, 9.6, 8.4), (4.8, 2.0), 13.0, .2)
+    for s, p, q, z in ((1, "bang6", "bang8", .6), (-1, "bang2", "bang8", 1.0)):
+        c.temple(s, p, z, (6.4, 7.6, 7.2, 7.0), (8.4, 10.0, 9.6, 8.2), (5.6, 2.0), 17.4, .35, rows=15, root=True, ring=16.4)
+        c.temple(s, q, z - 3.6, (7.4, 8.4, 7.8, 7.4), (8.6, 10.2, 9.8, 8.6), (3.8, 1.6), 17.0, .25, rows=15, root=True, ring=16.4)
+    spikes(c, ((64, 15.6, 14.4, 2.0, 8), (296, 15.0, 13.8, 2.0, -8)), 1.7)
 
 
 WEAR = {
-    "band_vocal": Style(flipped, ("#4F1526", "#772A3C", "#8E394E", "#A5495F", "#B3526A", "#C6677D", "#E093A2"), volume=1.05, taper=.5, shade="#D6B9CF", under="#C79DB2"),
-    "astro": Style(sleepy, ("#564D63", "#7F7686", "#968C9D", "#B1A6B9", "#BFB3C7", "#CDC3D3", "#E4DDE9"), volume=1.05, taper=.5, shade="#D4CCDF", under="#BEB2CB"),
-    "occult_head": Style(hime, ("#1B1922", "#2A2732", "#34313C", "#3B3742", "#423F4A", "#4C4856", "#6A6578"), volume=1.0, drape=_CAPE, shade="#CFCADF"),
+    "band_vocal": Style(flipped, ("#4F1526", "#772A3C", "#8E394E", "#A5495F", "#B3526A", "#C6677D", "#E093A2"), volume=1.09, side=1.06, taper=.36, shade="#D6B9CF", under="#C79DB2"),
+    "astro": Style(sleepy, ("#564D63", "#7F7686", "#968C9D", "#B1A6B9", "#BFB3C7", "#CDC3D3", "#E4DDE9"), volume=1.03, taper=.72, shade="#D4CCDF", under="#BEB2CB"),
+    "occult_head": Style(hime, ("#1B1922", "#2A2732", "#34313C", "#3B3742", "#423F4A", "#4C4856", "#6A6578"), volume=1.0, drape=_CAPE, tie=(((8.15, 2.5, 2.2), (0, .06, -1), 1.5, .24, 0), ((-8.15, 2.5, 2.2), (0, .06, -1), 1.5, .24, 0)), tie_color="#F4F2F6", shade="#CFCADF"),
     "reporter": Style(wavy_tail, ("#43301F", "#634834", "#7D604A", "#9E7E65", "#B9977B", "#CBAC90", "#F0DAC2"), volume=1.03, tight=True, hairline=_EAR, tie=(((.5, -9.2, 22.0), (0, -.5, .87), 1.9, .6, 0),), tie_color="#33313A", shade="#CFC0DC", under="#C0A6B0"),
     "crowd_girl_a": Style(mid_long, NEUTRAL, BROWN, drape=_BACK),
-    "crowd_girl_b": Style(high_tail, NEUTRAL, BLACK, tight=True, hairline=_EAR, tie=(((0, -12.2, 17.4), (0, -1.0, .75), 1.7, .85, .20),), tie_color="#5C86C8"),
+    "crowd_girl_b": Style(high_tail, NEUTRAL, BLACK, tight=True, hairline=_EAR, tie=(((0, -10.6, 20.0), (0, -.8, .8), 1.8, .95, .20),), tie_color="#5C86C8"),
     "crowd_girl_c": Style(braids, NEUTRAL, CHESTNUT, tight=True, hairline=_EAR, tie=(((7.4, -4.0, 1.2), (.4, .3, -1), 1.35, .34, 0), ((-7.4, -4.0, 1.2), (-.4, .3, -1), 1.35, .34, 0), ((8.2, 11.1, -23.2), (0, .15, -1), 1.0, .32, 0), ((-8.2, 11.1, -23.2), (0, .15, -1), 1.0, .32, 0)),
                           tie_color="#2E4A86"),
 }

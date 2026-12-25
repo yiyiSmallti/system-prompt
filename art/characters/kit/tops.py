@@ -1727,9 +1727,9 @@ _DRESS = ("dress", 1, 8.0, 121.4, 7.2, 8.0)
 WEAR = {
     "teacher_homeroom": replace(ROLLED, main="#C9DAF6", button="#EEF3FC", end=40.2, roll=4.6, slack=.92, spread=0., vee=134.6, pleat="side", pockets=(_DRESS,), fold=.8),
     "librarian": replace(LONG, vary=2, neck="crew", scoop=-.5, collar="band", vee=134.5, buttons=(131.6, 127.4, 123.2, 119.0, 114.8, 110.6), pockets=()),
-    "band_guitar": replace(ROLLED, vary=2, end=39.4, roll=5.0, mess=.9, spread=1.35, vee=127.6, boxy=.8, hem="half", hem_z=94., tail=2.4, pockets=(_DRESS,), buttons=(125.4, 120.4, 115.4, 110.4),
+    "band_guitar": replace(ROLLED, vary=2, end=39.4, roll=5.0, mess=.9, spread=1.35, vee=127.6, boxy=.8, hem="half", hem_z=86., tail=2.8, pockets=(_DRESS,), buttons=(125.4, 120.4, 115.4, 110.4),
                            ease=1.1),
-    "club_ai_head": replace(LONG, hem="out", hem_z=94.2, tail=3.2, boxy=.55, spread=.8, vee=132.0, pockets=(), buttons=(127.4, 122.4, 117.4, 112.4, 107.4, 102.0)),
+    "club_ai_head": replace(LONG, hem="out", hem_z=82.6, tail=3.2, boxy=.55, spread=.8, vee=132.0, pockets=(), buttons=(127.4, 122.4, 117.4, 112.4, 107.4, 102.0)),
     "gardener": replace(ROLLED, vary=3, end=27.6, roll=5.2, mess=.35, slack=.8, spread=.5, vee=133.0, pockets=(_DRESS,), brawn=1.,
                         tone=HD.Tone(skin="#D9A077", shade="#B87A62", flush="#E08A66", line="#8F5238", nail="#E9BFA0")),
     "cafe_owner": replace(ROLLED, vary=1, end=38.6, roll=4.6, mess=.35, spread=.75, vee=131.9, ease=.95, boxy=.2),
@@ -1739,7 +1739,7 @@ WEAR = {
                                        pockets=(("cargo", 1, 9.4, 121.2, 7.0, 8.4), ("cargo", -1, 9.4, 121.2, 7.0, 8.4), ("cargo", 1, 10.6, 101.4, 8.8, 9.6), ("cargo", -1, 10.6, 101.4, 8.8, 9.6),
                                                 ("tab", 1, 11.0, 102.0, 5.4, 1.9), ("tab", -1, 11.0, 102.0, 5.4, 1.9)),
                                        zips=((10.2, 112.2, 7.0),))),
-    "reporter": replace(CARGO, vary=1, gap=((94, 0), (119.6, 0), (122, .95), (130, 5.0), (137, 7.4)), vee=131.0, front="placket", buttons=(117.0, 111.4, 105.8, 100.6), hem_z=95.4, notch=2.8,
+    "reporter": replace(CARGO, main="#BBA982", vary=1, gap=((94, 0), (119.6, 0), (122, .95), (130, 5.0), (137, 7.4)), vee=131.0, front="placket", buttons=(117.0, 111.4, 105.8, 100.6), hem_z=94.0, notch=2.8,
                         pockets=(("cargo", 1, 8.4, 120.2, 7.0, 7.8), ("cargo", -1, 8.4, 120.2, 7.0, 7.8), ("cargo", 1, 9.2, 103.2, 8.4, 8.8), ("cargo", -1, 9.2, 103.2, 8.4, 8.8),
                                  ("tab", 1, 11.0, 104.0, 5.2, 1.9), ("tab", -1, 11.0, 104.0, 5.2, 1.9))),
     # 里面的 T 恤不做袖子：反正看不见，抬手时还会从腋下露出来
