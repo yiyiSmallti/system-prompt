@@ -9,11 +9,12 @@ import body as B
 import legs
 import skirt as SK
 from battle_deepseek_tool import *
+import wear_deepseek_battle as WR
 
 # 裙子外轮廓：高度、半宽、前沿 y、后沿 y（厘米），照设定图正面和侧面的剪影量的
 ENV = np.array([
-    [120, 10.5, -9.2, 8.9], [111, 10.5, -9.2, 8.9], [108, 11.3, -10.1, 9.6], [105, 13.2, -11.3, 10.7], [100, 17.4, -13.4, 12.6],
-    [95, 21.4, -15.6, 14.5], [90, 24.6, -17.5, 16.3], [85, 27.0, -19.1, 17.9], [80, 28.6, -20.4, 19.2], [75, 29.4, -21.2, 20.1], [66, 30.0, -21.8, 20.8]])
+    [120, 11.2, -9.8, 9.3], [110.9, 11.2, -9.8, 9.3], [107.5, 13.8, -11.4, 10.8], [104.8, 16.0, -12.4, 11.6], [102.2, 17.8, -12.8, 11.8], [98.9, 20.0, -13.5, 12.4], [95.7, 22.9, -14.9, 14.1],
+    [92.5, 25.4, -16.9, 16.4], [88.3, 28.4, -19.5, 19.4], [84.0, 30.6, -21.9, 21.9], [80.8, 31.2, -23.0, 22.9], [76.5, 30.2, -22.4, 22.2], [71.2, 26.4, -19.6, 19.6], [66, 23.0, -17.0, 17.2]])
 TOP = 112.2
 CHAIN = SK.Style(waist=(1.040, 1.110), hem=.740, shorts_hem=.790)
 
@@ -107,9 +108,9 @@ def chains():
 ROWS = np.array([0, .10, .26, .43, .59, .73, .85, .94, 1.0])
 OVER_H = 32.0
 PANEL = dict(                                   # 上沿和下摆的左右角度、下摆高低（从前往后）、离轮廓多远、褶、贴图多宽
-    front=dict(a=(9, 11.5), b=(66, 65), hem=((0, 81.6), (.18, 82.6), (.42, 86.0), (.68, 88.0), (.86, 87.6), (1, 85.4)), off=(.35, 1.1), waves=((1.5, .15, 1.0), (3.2, .55, .45)), w=27.0, cols=22),
-    side=dict(a=(56, 55), b=(124, 126), hem=((0, 84.6), (.14, 83.6), (.32, 81.6), (.5, 82.4), (.68, 81.4), (.86, 83.4), (1, 84.6)), off=(.05, -.10), waves=((2.5, .5, .95), (4.6, .2, .35)), w=34.0, cols=26),
-    back=dict(a=(114, 115), b=(180, 180), hem=((0, 85.6), (.14, 87.6), (.34, 88.0), (.60, 85.6), (.84, 82.8), (1, 82.2)), off=(.35, 1.1), waves=((1.5, .35, 1.0), (3.5, .0, .40)), w=28.0, cols=22))
+    front=dict(a=(9, 11.5), b=(66, 65), hem=((0, 81.6), (.18, 82.6), (.42, 86.0), (.68, 88.0), (.86, 87.6), (1, 85.4)), off=(.35, 1.1), waves=((1.5, .15, 1.5), (3.2, .55, .75)), w=27.0, cols=22),
+    side=dict(a=(56, 55), b=(124, 126), hem=((0, 84.6), (.14, 83.6), (.32, 81.6), (.5, 82.4), (.68, 81.4), (.86, 83.4), (1, 84.6)), off=(.05, -.10), waves=((2.5, .5, 1.5), (4.6, .2, .6)), w=34.0, cols=26),
+    back=dict(a=(114, 115), b=(180, 180), hem=((0, 85.6), (.14, 87.6), (.34, 88.0), (.60, 85.6), (.84, 82.8), (1, 82.2)), off=(.35, 1.1), waves=((1.5, .35, 1.5), (3.5, .0, .65)), w=28.0, cols=22))
 
 
 def over_panel(p, key):
@@ -175,7 +176,7 @@ def plaid(p):
 def petti_hem(phi):
     """两层白荷叶边的下沿：前面高、两侧和后面低，腿和袜口才露得出来。"""
     a = np.abs((np.asarray(phi) + 180) % 360 - 180)
-    return np.interp(a, [0, 40, 90, 140, 180], [76.4, 76.8, 75.2, 74.6, 74.8]), np.interp(a, [0, 32, 62, 95, 140, 180], [75.4, 75.0, 72.4, 70.6, 68.6, 68.2])
+    return np.interp(a, [0, 32, 60, 90, 140, 180], [76.6, 76.0, 77.6, 78.4, 77.2, 76.8]), np.interp(a, [0, 25, 34, 60, 95, 140, 180], [75.4, 74.8, 69.0, 70.2, 72.0, 69.8, 69.0])
 
 
 def petti(p, navy):
@@ -184,7 +185,7 @@ def petti(p, navy):
             phi = s * 360
             z = mix(z0, petti_hem(phi)[k], r)
             a = np.abs((phi + 180) % 360 - 180)
-            tuck = np.interp(z, [66, 74, 78, 82, 86, 92], [1.3, .6, -.1, -1.2, -2.3, -2.6]) - (.0 if k == 0 else np.interp(a, [0, 40, 80], [1.6, 1.3, .8]))
+            tuck = np.interp(z, [66, 74, 78, 82, 86, 92], [-.4, -.3, -.6, -1.9, -2.9, -3.0]) - (.0 if k == 0 else np.interp(a, [0, 40, 80], [1.6, 1.3, .8]))
             tuck = tuck - 1.5 * np.interp(a, [0, 40, 58], [1, 1, 0]) * np.interp(z, [77, 79.5, 84, 90], [0, 1, 1, 0])
             return E.at(phi, z, tuck), E.at(phi, z, tuck + 1) - E.at(phi, z, tuck)
         rows = (0, .40, .60, .80, 1) if k == 0 else (0, .45, .72, 1)
@@ -213,7 +214,7 @@ def apron_off(z):
 def bib(u, v):
     """围裙的 (x, z)：上窄下宽，底边是圆的。"""
     u, v = np.broadcast_arrays(np.asarray(u, float), np.asarray(v, float))
-    w = PchipInterpolator([0, .2, .5, .8, 1], [6.9, 7.8, 9.0, 9.3, 8.5])(v)
+    w = PchipInterpolator([0, .2, .5, .8, 1], [9.5, 9.5, 8.9, 8.6, 8.0])(v)
     return u * w, TOP - v * 21.6 + ramp(v, .25, 1) * np.abs(u) ** 2.6 * 6.2
 
 
@@ -243,9 +244,10 @@ def apron(p):
 # ---- 挂件 --------------------------------------------------------------------------------------------
 def tabs(cloth, metal):
     """四条尖头的皮带牌：前后各两条，从金饰底下垂到荷叶边外面。只做左边，右边镜像。"""
-    for phi in (26.0, 151.0):
+    for phi0, phi1 in ((20.5, 26.0), (158.0, 153.0)):
         q, t = np.linspace(-1, 1, 5), np.linspace(0, 1, 8)
         Q, T = np.meshgrid(q, t)
+        phi = mix(phi0, phi1, T)
         z = mix(89.2, 78.6, T) - ramp(T, .86, 1) * (1 - np.abs(Q)) * 2.0
         off = np.interp(z, [76, 82, 90], [3.7, 3.0, 2.0])
         c = E.at(phi, z, off)
@@ -254,7 +256,7 @@ def tabs(cloth, metal):
         W = skw(E.at(phi, z))
         cloth.sheet(G, W, "tab", Q * .5 + .5, T, th=.20)
         # 金饰：菱形框、横着的一对叶子、蓝宝石
-        z0 = 89.6
+        z0, phi = 89.6, phi0
         o = E.at(phi, z0, 2.55)
         n = unit(E.at(phi, z0, 3.5) - E.at(phi, z0, 2.5))
         up = unit(E.at(phi, z0 + 1, 2) - E.at(phi, z0 - 1, 2))
@@ -274,7 +276,7 @@ def tabs(cloth, metal):
 
 def hips(cloth, metal):
     """围裙两角：黑蝴蝶结、心形蓝宝石扣、斜挂的金边吊牌。左边。"""
-    x, z = 7.0, 110.3
+    x, z = 10.0, 110.9
     fr = E.frame(x + 2.3, z - .1, 1.6, tip=-12)
     w = skw(E.face(x + 1.5, z)[None])[0]
     cloth.bow(fr, w, (4.4, 2.1, .75), tails=(), knot=(1.2, 1.4, .5), cells=("bow", "bowtail", "bowknot"), th=.12, pinch=.2, steps=11, rows=6)
@@ -304,46 +306,6 @@ def waist_bow(p):
 
 
 # ---- 贴图 --------------------------------------------------------------------------------------------
-def almond(k, a, b, deg, l, w, c):
-    """一片柳叶：从 (a, b) 朝 deg 度（0 向右、90 向上）长 l。"""
-    t = np.linspace(0, 1, 12)
-    y = w / 2 * np.sin(np.pi * t ** .8)
-    q = np.radians(deg)
-    P = np.concatenate([np.stack([t * l, y], -1), np.stack([t * l, -y], -1)[::-1]])
-    k.poly(np.stack([a + P[:, 0] * np.cos(q) - P[:, 1] * np.sin(q), b - P[:, 0] * np.sin(q) - P[:, 1] * np.cos(q)], -1), c)
-
-
-def fleur(k, a, b, h, st, w=.17):
-    """十字花：底下一对卷草、两对叶子、竖梗，顶上四瓣尖花。b 是花脚，往上长 h。深色垫一层，像绣出来有厚度。"""
-    for d, c in ((.07, st.gold_deep), (0, st.gold)):
-        A, B_ = a + d, b + d
-        L = lambda q, ww=w, e=(.1, .35): k.stroke([(A + x * h, B_ - y * h) for x, y in q], ww, c, 1, e)
-        L([(0, -.02), (0, .70)], w * .95, (0, 0))
-        for s in (1, -1):
-            L([(0, .04), (s * .20, -.01), (s * .37, .08), (s * .36, .22), (s * .24, .25), (s * .22, .16)])
-            L([(0, .28), (s * .14, .30), (s * .27, .40), (s * .24, .52), (s * .15, .50)], w * .85)
-            almond(k, A, B_ - .14 * h, 90 - s * 48, .30 * h, .13 * h, c)
-            almond(k, A, B_ - .44 * h, 90 - s * 40, .20 * h, .10 * h, c)
-            almond(k, A, B_ - .74 * h, 90 - s * 90, .23 * h, .13 * h, c)
-            k.disc((A + s * .30 * h, B_ - .62 * h), w * .52, c)
-        almond(k, A, B_ - .74 * h, 90, .34 * h, .14 * h, c)
-        almond(k, A, B_ - .74 * h, -90, .16 * h, .10 * h, c)
-    k.disc((a, b - .74 * h), w * .62, st.gold_light)
-
-
-def vine(k, a0, a1, b, st, amp=.45, pitch=2.6, w=.16):
-    """花和花之间的卷藤，带小叶子和圆点。"""
-    x = np.arange(a0, a1 + .01, .2)
-    y = lambda q: b - amp - amp * np.sin((q - a0) / pitch * 2 * np.pi)
-    for d, c in ((.06, st.gold_deep), (0, st.gold)):
-        k.stroke(np.stack([x + d, y(x) + d], -1), w, c, 1, (.06, .06), curve=False)
-        for i, q in enumerate(np.arange(a0 + pitch * .25, a1, pitch * .5)):
-            s = 1 if i % 2 else -1
-            almond(k, q + d, y(q) + d, s * 62, .95, .34, c)
-            almond(k, q + d, y(q) + d, 180 - s * 38, .62, .24, c)
-            k.disc((q - .42 + d, y(q) - s * .78 + d), w * .62, c)
-
-
 def paint_over(key, st):
     q = PANEL[key]
     ks = {"front": (7.2, 14.8, 21.8), "side": (4.6, 11.4, 18.4, 26.2), "back": (4.2, 11.0, 18.4, 24.8)}[key]
@@ -366,9 +328,7 @@ def paint_over(key, st):
         for c in ks:                                                       # 下摆兜起来的阴影
             k.poly([(c - 3.2, H - 2.6), (c - 2.5, H - 8.6), (c - 1.6, H - 12.5), (c - 1.8, H - 7), (c - 1.5, H - 2.6)], st.navy_dark, .55)
         k.twill()
-        vine(k, .5, q["w"] - .5, H - 3.9, st)
-        for i, c in enumerate(ks):
-            fleur(k, c, H - 4.1, 4.7 if i % 2 == (key == "side") else 3.7, st)
+        WR.paste(k, WR.vines(), 0, q["w"], H - 3.3, 14.6)
         # 下摆：金线（另有立体的一道）、藏青、发亮的青线、蓝边
         k.lay(st.navy_dark, ramp(up, 2.9, 2.8) * .55)
         k.lay(st.blue_deep, ramp(up, 1.62, 1.55))
@@ -425,42 +385,13 @@ def paint_frill(st, w, h, deep=1.0, trim=None, inside=False, seed=2):
     return paint
 
 
-def whale(k, x, y, s, c, light="#FFFFFF"):
-    """围裙角上的小鲸鱼：圆身子、翘尾巴、喷三滴水。"""
-    q = lambda P: [(x + a * s, y - b * s) for a, b in P]
-    body = smooth([(-1.0, .10), (-.92, .48), (-.55, .78), (-.05, .80), (.42, .55), (.78, .22), (1.02, .26), (1.10, .55), (1.26, .58), (1.22, .20), (.98, -.18), (.60, -.44), (.05, -.60), (-.50, -.56), (-.86, -.30), (-1.0, .10)], 80)
-    k.poly(q(body), c)
-    for P in ([(1.12, .48), (.88, .72), (.72, 1.0), (1.02, .98), (1.18, .80)], [(1.16, .50), (1.24, .80), (1.44, 1.02), (1.56, .74), (1.40, .56)]):
-        k.poly(q(smooth(P + P[:1], 40)), c)
-    k.stroke(q([(-.93, -.06), (-.52, -.30), (.02, -.34), (.40, -.20)]), .07 * s, light, 1, (.2, .3))
-    k.disc(q([(-.46, .16)])[0], .075 * s, light)
-    k.disc(q([(.16, .10)])[0], .075 * s, light)
-    for a, b, r in ((-.42, 1.30, .11), (-.16, 1.62, .13), (.12, 1.28, .11)):
-        k.poly(q(smooth([(a, b + r * 1.6), (a + r, b - r * .2), (a, b - r), (a - r, b - r * .2), (a, b + r * 1.6)], 30)), c)
-
-
 def paint_apron(st):
+    """布面、褶子和小鲸鱼直接取自原画，再压一道腰上的影子和沿边的缉线。"""
     def paint(k):
-        k.fill(st.white)
-        F, D, S = st.white_fold, st.white_deep, st.white_soft
-        # 两角往中间扯出来的褶，底下兜着的软影
-        for s, seed in ((1, 0), (-1, 1)):
-            X = lambda a: 10 + s * a
-            k.poly(np.stack([X(np.array([6.8, 6.0, 4.6, 5.6, 6.9])), np.array([.4, 6.0, 12.5, 6.5, 3.0])], -1), S)
-            k.stroke([(X(6.4), .6), (X(5.0), 5.2), (X(3.3), 9.6)], .42, F, 1, (.1, .8))
-            k.stroke([(X(6.0), .5), (X(3.6), 3.2), (X(1.0), 4.6)], .34, F, 1, (.1, .8))
-            k.stroke([(X(7.4), 4.6), (X(7.6), 9.4), (X(6.9), 14.4)], .40, F, .9, (.3, .7))
-            k.stroke([(X(8.6), 9.0), (X(8.5), 13.0), (X(7.6), 16.0)], .30, F, .9, (.3, .7))
-            k.stroke([(X(3.2), 21.2), (X(3.6), 17.0), (X(3.0), 13.4)], .36, F, .8, (.1, .8))
-        k.poly(smooth([(9.2, 21.4), (9.0, 17), (9.6, 12.5), (10.2, 16.5), (10.5, 21.4)], 30), S)
-        k.stroke([(12.2, 21.4), (12.6, 18.4), (12.0, 15.8)], .30, F, .8, (.1, .8))
-        k.lay(D, ramp(k.B, .9, .2) * .7)
-        for a in np.arange(3.6, 16.6, .75):                                 # 腰上的碎褶
-            k.stroke([(a, 0), (a + .1 * np.sin(a * 7), 1.5 + .8 * np.sin(a * 3.3) ** 2)], .16, D, .75, (0, .9))
-        # 沿边一道缉线
-        e = np.concatenate([np.stack(bib(-.955, np.linspace(.05, .97, 40)), -1), np.stack(bib(np.linspace(-.955, .955, 41), .975), -1), np.stack(bib(.955, np.linspace(.97, .05, 40)), -1)])
-        k.stitch(np.stack([e[:, 0] + 10, TOP - e[:, 1]], -1), .07, D, .9)
-        whale(k, 15.0, 15.0, 1.75, st.whale)
+        WR.apron(k, TOP)
+        k.lay(st.white_deep, ramp(k.B, .9, .2) * .7)
+        e = np.concatenate([np.stack(bib(-.965, np.linspace(.05, .97, 40)), -1), np.stack(bib(np.linspace(-.965, .965, 41), .98), -1), np.stack(bib(.965, np.linspace(.97, .05, 40)), -1)])
+        k.stitch(np.stack([e[:, 0] + 10, TOP - e[:, 1]], -1), .07, st.white_deep, .9)
     return paint
 
 
