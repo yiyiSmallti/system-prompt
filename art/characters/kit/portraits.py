@@ -31,7 +31,7 @@ ART = {
     "deepseek": Portrait("deepseek_neutral", dict(iris_r=(449.5, 375), iris_l=(562, 353.8), nose=(501, 397.5), mouth=(512.3, 430), mouth_r=(505, 430.5), mouth_l=(519.5, 428.8), chin=(520.8, 474)),
                          (190, 0, 830, 640), (90, 0, 930, 840)),
     "deepseek_battle": Portrait("deepseek_battle", dict(iris_r=(424.4, 373), iris_l=(536, 341.3), nose=(475, 395.8), mouth=(489.3, 425), mouth_r=(481.3, 426), mouth_l=(497.5, 422.8), chin=(502.5, 466.5)),
-                                (175, 0, 835, 660), (60, 0, 960, 900)),
+                                (175, 0, 835, 660), (60, 0, 960, 900), (14.83, -15.83, 4.13, -11.87, 510.74, 384.11)),
     "player_female": Portrait("player_female", dict(iris_r=(456.3, 330), iris_l=(565.8, 289.3), nose=(510.8, 347), mouth=(527, 376.8), mouth_r=(519.5, 378.5), mouth_l=(534.5, 374), chin=(542, 420.3)),
                               (280, 0, 780, 500), (180, 0, 880, 700)),
     "player_male": Portrait("player_male", dict(iris_r=(461, 286.5), iris_l=(556.3, 255.5), nose=(513.8, 317), mouth=(528, 339.8), mouth_r=(515.5, 343.8), mouth_l=(541.5, 336.8), chin=(538, 383)),

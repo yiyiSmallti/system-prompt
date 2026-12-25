@@ -44,7 +44,7 @@ LOOP = np.array([
     [-12, -5.2, 17.6, -20.5, -13.2, -13.6], [-16, -5.2, 18, -21.1, -13.4, -13.8], [-20, -5.2, 18, -21.7, -13.6, -14], [-24, -5.2, 17.8, -22.3, -13.8, -14.2], [-28, -5.2, 17.4, -22.8, -14, -14.4], [-60, -5.2, 17, -23, -14, -14.4]])
 _loop = PchipInterpolator(LOOP[::-1, 0], LOOP[::-1, 1:])
 BAND = ((13.4, -2.9), (15, -2.2), (18.2, -.75), (21, .55), (22.95, 1.4))      # 发箍前沿在每个高度多深：侧面图里斜着的一条
-FREE = PchipInterpolator((-30, -5, -2, 1, 4, 8, 12, 24, 34, 41, 47, 52, 58), (0, 0, 1.2, 3.4, 5.2, 5.4, 4.6, 4.2, 4.4, 4.2, 3.6, 2.2, .4))      # 往下几厘米 -> 外轮廓上散开的卷伸出去几厘米
+FREE = PchipInterpolator((-30, -5, -2, 1, 4, 8, 12, 24, 34, 41, 47, 52, 58), (0, 0, 1.2, 3.4, 5.2, 5.4, 4.6, 4.2, 4.4, 4.6, 4.8, 3.8, .4))      # 往下几厘米 -> 外轮廓上散开的卷伸出去几厘米
 TOP, HEM = 22.9, -28.0
 # 斗篷两边的两大蓬：高度、里侧到 |x| 多少、外侧到多少、前面多深、后面多深。里侧让开斗篷的下摆角和裙子，从背后看得见它们
 WING = np.array([
@@ -108,6 +108,7 @@ def faced(out, *a, **k):
 
 # ---- 发箍前面 -----------------------------------------------------------------------------------------
 ROWS = 28
+WHORL = np.array([0, -3.0, 22.97])        # 发旋：前后几片的上沿都收到这一点，头顶不留小孔
 
 
 BULGE = .30                              # 前面这层比外壳再高出多少
@@ -154,9 +155,11 @@ def fringe():
         u = 2 - (2 - a) * np.abs(q)
         x, d = ring(h, u, BULGE)
         k = smooth((u - 1.0) / .12)
-        return np.stack([np.sign(q) * x, d + (beside(x, h) - d) * k, h], -1)
+        G = np.stack([np.sign(q) * x, d + (beside(x, h) - d) * k, h], -1)
+        return WHORL + (G - WHORL) * np.clip(t * ROWS, 0, 1)[:, None]
     arts = [(ART.FRINGE, None, 1.0, settle), (ART.TEMPLE_L, None, 1 / 1.42), (ART.TEMPLE_R, None, 1 / 2.0)]
-    return PJ.band(grid, arts, "front", rows=ROWS, cols=48, size=(1500, 940), layer="front")
+    keep = lambda P, s, t: (np.maximum(P[:, 1] - 2.8, P[:, 2] - 4.9), np.full(len(P), .5))      # 鬓角后面、耳朵底下那一截交给 drop_*
+    return PJ.band(grid, arts, "front", rows=ROWS, cols=48, size=(1500, 940), layer="front", keep=keep)
 
 
 def veil(side):
@@ -164,7 +167,7 @@ def veil(side):
     own = ART.TEMPLE_L if side > 0 else ART.TEMPLE_R
 
     def grid(s, t):
-        return np.stack([side * (.55 - .25 * s), 6.2 + 5.0 * s, 17.5 - 12.5 * t], -1)
+        return np.stack([side * (.55 - .25 * s), 6.2 + 5.0 * s, 17.5 - 10.9 * t], -1)
     return faced((side, 0, 0), grid, [(own, None, 1.0)], "veil_" + ("l" if side > 0 else "r"), rows=10, cols=5, size=(300, 740), layer="fore")
 
 
@@ -179,7 +182,8 @@ def behind(side):
     def grid(s, t):
         h, a = np.interp(t, T, z), np.interp(t, T, u1)
         x, d = ring(h, a * s, -.35 * smooth((s - .72) / .2) * smooth((h - 2) / 4) - .10)
-        return np.stack([side * x, d, h], -1)
+        G = np.stack([side * x, d, h], -1)
+        return WHORL + (G - WHORL) * np.clip(t * 40, 0, 1)[:, None]
     return PJ.band(grid, [(ART.TIER_L if side > 0 else ART.TIER_R, None, 1.0), (ART.TIER_B, None, 1.0)], "mane_l" if side > 0 else "mane_r", rows=40, cols=20, size=(1000, 1900), layer="long")
 
 
@@ -226,10 +230,19 @@ def curls():
 
 
 # ---- 胸前两绺、呆毛 -----------------------------------------------------------------------------------
-LOCK = PchipInterpolator((-14, -11, -8, -5, -2, 0, 2, 5, 9), (8.8, 8.4, 7.7, 6.6, 4.7, 3.0, 1.7, .9, .4))      # 胸前两绺在每个高度多深：从鬓角底下出来，贴着脖子两边、领子，搭到胸口
+LOCK = PchipInterpolator((-14, -11, -8, -5, -2, 0, 2, 5, 9), (8.4, 7.1, 6.0, 5.3, 4.2, 2.9, 1.6, .9, .4))      # 胸前两绺在每个高度多深：从鬓角底下出来，贴着脖子两边、领子，搭到胸口
 ASIDE = np.array([(-13, 0, .3), (-9, -.4, .2), (-6, -.8, 0), (-3, -1.3, .3), (0, -.7, .6), (3, -.2, .3), (7, .6, 0)])      # 立绘歪着头，扶正以后两绺各横着挪多少：高度，右手边，左手边
 HANG = PchipInterpolator((-14, -9, -6, -2, 2, 5, 9), (8.6, 7.9, 6.9, 6.6, 7.6, 8.7, 9.2))      # 侧着看的那一片离正中多远
-SLIDE = PchipInterpolator((-14, -9, -6, -2, 1, 4, 9), (6.6, 6.2, 4.8, 3.0, 2.3, 1.7, .6))      # 侧面图里这一绺直直垂在肩头，搭到胸前要往前挪多少
+SLIDE = PchipInterpolator((-14, -9, -6, -2, 1, 4, 9), (5.6, 4.2, 3.0, 1.7, .7, .3, 0))      # 侧面图里这一绺直直垂在肩头，搭到胸前要往前挪多少
+
+
+def rim(art, name):
+    """侧面图里某一块在每个高度的前沿、后沿，离中轴几厘米（往前为正）。"""
+    m, (c, y0) = art.region(name), art.px(np.zeros((1, 3)))[0]
+    y = np.flatnonzero(m.sum(1) > 8)
+    x = np.stack([m[y].argmax(1), m.shape[1] - 1 - m[y][:, ::-1].argmax(1)], -1)
+    d = np.sort((x - c) * art.view.r[1] / ART.HEAD, 1)
+    return [functools.partial(np.interp, xp=(y0 - y[::-1]) / ART.HEAD, fp=gaussian_filter1d(d[::-1, k], 14, mode="nearest")) for k in (1, 0)]
 
 
 def drops():
@@ -245,12 +258,24 @@ def drops():
     for s in "lr":
         out.append(ART.SIDES.skin("side_" + s, depth, rows=20, cols=6, bend=bend, wide=12, soft=8, under=24, above=lock, layer="fore", cut=dict(inset=0, line=0)))
     for k, sd, art in ((1, "l", ART.HEAD_L), (-1, "r", ART.HEAD_R)):
+        near, far = rim(art, "drop")                                                   # 画里这一绺的前沿、后沿
+        slide = lambda z: SLIDE(np.clip(z, -14, 9))
+        ahead = lambda z: near(z) + slide(z) + (4.8 - near(z) - slide(z)) * smooth((z - 2.6) / 1.4)      # 上头往前一直伸到鬓角底下，往后一直接到飘带
+        aback = lambda z: -2.5 + (far(z) + slide(z) + 2.5) * smooth((4.0 - z) / 3.2)
+
         def grid(s, t, k=k):
-            z = 9.2 - 18.6 * t
-            d = np.interp(z, (-9, -4, 1, 9), (2.8, 3.2, 2.9, .4)) - s * np.interp(z, (-9, -4, 1, 9), (3.6, 4.4, 6.2, 3.6))      # 画里这一绺前后到哪
-            return np.stack([k * (HANG(z) + .5 * np.sin(math.pi * s)), d + SLIDE(z), z], -1)
-        back = lambda P: P - np.stack([0 * P[:, 0], SLIDE(np.clip(P[:, 2], -14, 9)), 0 * P[:, 0]], -1)
-        out.append(faced((k, 0, 0), grid, [(art, ["drop"], 1.0, back)], "drop_" + sd, rows=16, cols=5, size=(200, 580), layer="fore"))
+            z = 9.0 - 18.2 * t
+            d = ahead(z) + .3 - s * (ahead(z) - aback(z) + .6)
+            x = HANG(z) + .5 * np.sin(math.pi * s)
+            return np.stack([k * (x + (np.minimum(x, 9.55 - d / 1.25) - x) * smooth((z - 1.5) / 2)), d, z], -1)
+
+        def back(P):                                                                   # 画外面的地方把画折回来接着用
+            z = np.minimum(P[:, 2], 17.0 - P[:, 2])
+            a, b, d = near(z), far(z), P[:, 1] - slide(P[:, 2])
+            d = np.where(d > a, np.maximum(2 * a - d, b + .15), np.where(d < b, np.minimum(2 * b - d, a - .15), d))
+            return np.stack([P[:, 0], d, z], -1)
+        keep = lambda P, s, t: (np.minimum(ahead(P[:, 2]) - P[:, 1], P[:, 1] - aback(P[:, 2])), np.full(len(P), .35))
+        out.append(faced((k, 0, 0), grid, [(ART.Over(art, back), None, 1.0)], "drop_" + sd, rows=18, cols=7, size=(280, 580), layer="fore", keep=keep))
     for k, sd in ((1, "l"), (-1, "r")):                                           # 鬓角底下、脖子旁边垫一截：两绺后面看进去也是头发
         def under(s, t, k=k):
             z = 4.2 - 10.4 * t
@@ -300,6 +325,12 @@ def crisp(c, much=1.0):
     return np.clip(c + much * (np.stack([r2, g2, b + .05 * smooth((g - .4) / .3) - .03 - .5 * dark], -1) - c), 0, 1)
 
 
+def airy(c):
+    """两边的大卷在设定图里是透着光的亮蓝：暗处、中间调提起来，梢上再往白里提。"""
+    r, g, b = np.moveaxis(c, -1, 0)
+    return np.clip(np.stack([r + np.interp(g, (0, .15, .3, .5, .7, .9), (0, .03, .06, .035, .01, .14)), g + np.interp(g, (0, .15, .3, .5, .62, .76, .9), (0, .06, .13, .15, .13, .06, 0)), b + .42 * (1 - b) * smooth((b - .3) / .2)], -1), 0, 1)
+
+
 def outward(v, mid=(-3.0, -9.0)):
     """明暗跟着整蓬头发的大形走：离中轴往外，稍微朝上。"""
     z = v[:, 2]
@@ -329,16 +360,19 @@ def compose(st):
         m["chain"] = sway(m)
     for m in lock:
         m["n"], m["inner"] = np.tile(unit(np.array([np.sign(m["v"][:, 0].mean()) * .3, 1.0, .25])), (len(m["v"]), 1)), 0.0
-        m["dim"] = np.interp(m["v"][:, 2], (1, 4), (1, .7))
+        m["dim"] = np.interp(m["v"][:, 2], (1, 4), (1, .95 if m["name"].startswith("drop") else .7))
         m["chain"] = {"side_" + m["name"][-1]: np.ones(len(m["v"]))}
     at = LK.Atlas(st.size)
     for m in head + lock + long_:
         img = m["piece"].img
         img[..., :3] = np.clip(img[..., :3] * st.tone[0] + st.tone[1], 0, 1)
         if m["name"][:4] in ("wing", "curl"):
-            img[..., :3] = crisp(img[..., :3])
+            z = np.polyval(np.polyfit(m["xv"][:, 1], m["v"][:, 2], 1), np.linspace(0, 1, len(img)))      # 肩膀以上和里面那层同色，不露上沿；越往下越亮
+            c = crisp(img[..., :3])
+            img[..., :3] = c + (airy(c) - c) * smooth((1 - z) / 9)[:, None, None]
         elif m["layer"] == "fore" and not m["name"].startswith("veil"):
             img[..., :3] = crisp(img[..., :3], .6)
+            img[..., 0] = np.clip(img[..., 0] + np.interp(img[..., 1], (.6, .75, .95), (0, .05, .14)), 0, 1)
         elif m["name"].startswith("mane"):
             img[..., :3] = np.clip(crisp(img[..., :3], .5) + (.02, 0, 0), 0, 1)
         at.add(m["key"], img, dict(front=1.0, fore=.9).get(m["layer"], dict(mane=.78, wing=.66).get(m["name"][:4], .7)))

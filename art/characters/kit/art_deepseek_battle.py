@@ -48,7 +48,10 @@ class Mended(PJ.Art):
             ImageDraw.Draw(m).polygon([tuple(p) for p in q], fill=255)
         m = np.asarray(m) > 0
         w = (self.hair(a) & ~binary_dilation(m, iterations=6))[..., None].astype(np.float32)
-        wide = gaussian_filter(a * w, (24, 24, 0)) / np.maximum(gaussian_filter(w, (24, 24, 0)), 1e-5)
+        y, x = np.flatnonzero(m.any(1))[0], np.flatnonzero(m.any(0))
+        w[y:, :x[-1] if self.view.r[1] < 0 else None][:, 0 if self.view.r[1] < 0 else x[0]:] *= .03      # 颜色照耳朵那边的鬓发取，不掺刘海尖上的灰紫
+        far = lambda q: gaussian_filter(q, (24, 24, 0)) + 1e-3 * gaussian_filter(q, (90, 90, 0))      # 缺口正中离头发远，再取一圈大的，不然是黑的
+        wide = far(a * w) / np.maximum(far(w), 1e-9)
         x = np.flatnonzero(m.any(0))
         top = m[:, x].argmax(0)
         line = np.mean([a[np.maximum(top - k, 0), x] for k in range(3, 10)], 0)                  # 缺口上沿每一列的颜色：一根根发丝
@@ -63,7 +66,7 @@ class Mended(PJ.Art):
 
 def art(name, view, bg, areas=None, rest=(), key=PJ.keyed, holes=None, **kw):
     if holes:
-        a = Mended(os.path.join(HERE, name + ".jpg"), view, areas=areas, rest=(*rest, "mended3"), **key(bg), **kw)
+        a = Mended(os.path.join(HERE, name + ".jpg"), view, areas=areas, rest=(*rest, "mended6"), **key(bg), **kw)
         a.holes = holes
         return a
     return PJ.Art(os.path.join(HERE, name + ".jpg"), view, areas=areas or dict(hair=ALL), rest=rest, **key(bg), **kw)
@@ -78,7 +81,7 @@ L, R, B, F = ((1, 0, 0), (0, -1, 0)), ((-1, 0, 0), (0, 1, 0)), ((0, -1, 0), (-1,
 # 侧面图：发箍前面垂下来的鬓发；发箍后面的头发，鳍耳和飘带挖掉
 TEMPLE = ((365, 270), (440, 278), (478, 300), (510, 350), (536, 410), (551, 470), (558, 520), (555, 545), (555, 640), (576, 690), (570, 738), (540, 778), (500, 800), (470, 818), (430, 842), (380, 850), (60, 870), (60, 420), (200, 330))
 EYE = ((260, 636), (312, 620), (372, 614), (448, 632), (448, 690), (406, 752), (292, 758), (260, 706))      # 画出来的眼睛、眉毛不算头发
-BROW = ((264, 596), (270, 552), (330, 544), (424, 562), (424, 604), (330, 590))
+BROW = ((262, 650), (264, 596), (270, 552), (330, 544), (424, 562), (440, 645), (330, 645))
 PART = ((313, 470), (292, 600), (336, 600))                                        # 额前的一道缝
 BEHIND = ((640, 240), (780, 240), (1000, 420), (1254, 1000), (1254, 1254), (1040, 1254), (940, 1124), (850, 1050), (762, 1008), (716, 1000), (716, 900), (690, 780), (668, 640), (722, 600), (724, 536), (706, 520), (714, 450), (700, 380), (680, 320), (650, 285))
 FIN = ((600, 588), (720, 582), (806, 628), (886, 690), (966, 752), (905, 784), (800, 806), (700, 780), (640, 700))
@@ -140,9 +143,22 @@ class Aside(Stack):
         c, k, m = super().look(P, N, names, trim)
         a, n, _, _ = self.layers[0]
         c2, _, m2 = a.look(P, N, ["drop"], trim)                                      # 耳朵前面那绺的上头接着画，底下收成几个尖，再往下由 drop_* 接
-        m2 = m2 * (P[:, 2] > 1.9 + 1.5 * np.abs(((P[:, 1] * .8) % 1) * 2 - 1)) * (m < .5)
+        m2 = m2 * (P[:, 2] > 4.4) * (m < .5)
         c, m = np.where(m2[:, None] > .5, c2, c), np.maximum(m, m2)
         return c, k * (1 - .99999 * smooth((P[:, 2] - 2.2) / 1.2) * (1 - m)), m
+
+
+class Over:
+    """耳朵前面那一片：上头照原样贴鬓发，底下是垂到胸前的那一绺，绺外面的地方由 back 折回画里取。"""
+
+    def __init__(self, art, back):
+        self.art, self.back, self.view = art, back, art.view
+
+    def look(self, P, N, names, trim=4):
+        c, k, m = self.art.look(self.back(P), N, ["drop"], trim)
+        c2, _, m2 = self.art.look(P, N, ["temple"], trim)
+        m2 = m2[:, None] * smooth((P[:, 2:] - 4.0) / 1.0)
+        return c * (1 - m2) + c2 * m2, k, np.maximum(m, m2[:, 0])
 
 
 class Mask:
