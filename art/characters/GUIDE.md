@@ -7,7 +7,7 @@
 ```bash
 git fetch origin characters-kit && git merge --ff-only origin/characters-kit     # 工具包在这个分支；你自己的分支是从 main 切出来的，能快进
 export GIT_LFS_SKIP_SMUDGE=1 && bash art/characters/setup.sh                       # 约两三分钟；以后用 ~/people-env/bin/python
-git lfs pull --include="art/characters/kit/sheets/**,art/characters/preview/claude-*,art/characters/kit/art/<你的 look>/**"   # 只取用得着的图，别整个拉
+git lfs pull --include="art/characters/kit/sheets/**,art/characters/preview/claude-*,art/characters/kit/art/<你的 look>/**,game/Assets/SystemPrompt/Resources/Art/Portraits/<人>*"   # 只取用得着的图，别整个拉
 git config user.name lcdt && git config user.email 75829890+yiyiSmallti@users.noreply.github.com
 ```
 
