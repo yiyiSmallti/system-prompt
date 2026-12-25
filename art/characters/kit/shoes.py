@@ -69,6 +69,7 @@ class Shape:
     ledge: tuple = (.54, .50, .42)            # 大底比鞋帮宽出多少：脚尖、中段、脚跟
     lean: tuple = (.10, .12, .20, .27, .27)   # 鞋帮根部往外鼓多少，y = -15 -9 -2 3 7
     close: tuple = (83, 80, 70)               # 鞋口往里收：离水平多少度，y = -2 3 7
+    full: tuple = (.60, .54, .34)             # 鞋头那圈鼓不鼓，y = -15 -13 -10；小就圆一点、斜着上去
     crown: tuple = (2.2, 2.7)                 # 横截面的饱满度：鞋面、鞋舌，越大越方
     join: float = -5.9                        # U 形缝和鞋口换手的 y，藏在横带底下
     tongue: tuple = (-3.0, -3.0, -3.08, -3.4, -4.3)      # 鞋舌后沿的 y，正中 -> 两侧（|w| = 0 .35 .65 .85 1）
@@ -126,7 +127,7 @@ class Last:
         T0 = unit(np.column_stack([-n0 * lean[:, None], np.ones(len(a))]))
         phi = np.radians(mix(np.interp(y, [-2, 3, 7], self.sp.close), np.interp(y, [-15.3, -13.5, -10], [25, 32, 47]), w))
         T1 = np.column_stack([n1 * np.cos(phi)[:, None], np.sin(phi)])
-        full = np.interp(y, [-15, -13, -10], [.60, .54, .34])                  # 鞋头鼓、两侧收
+        full = np.interp(y, [-15, -13, -10], self.sp.full)                     # 鞋头鼓、两侧收
         return F, F + T0 * (mix(.36, full, w) * L)[:, None], R - T1 * (mix(.36, .34, w) * L)[:, None], R
 
     def _bez(self, a, t):
@@ -766,6 +767,24 @@ def round_shape():
     return s
 
 
+def penny_shape():
+    """Claude 那双：照设定图侧面量的。跟高四厘米，鞋头微微翘起；U 形缝一直包到鞋头，正中高、两侧低；鞋口一条直线斜上去，鞋舌立着。"""
+    s = loafer_shape()
+    s.out[7:14] = [[4.56, -9.9], [3.95, -12.6], [2.55, -14.95], [-.32, -16.2], [-2.95, -15.05], [-4.12, -12.7], [-4.56, -9.9]]
+    s.rim[:] = [[0, 6.68, 10.65], [1.98, 5.98, 10.30], [3.12, 3.80, 9.40], [3.58, .90, 8.25], [3.62, -2.00, 7.10], [3.46, -4.80, 6.02],
+                [3.22, -7.50, 5.05], [2.98, -10.0, 4.66], [2.36, -12.10, 4.98], [1.24, -13.55, 5.46], [-.30, -14.15, 5.66], [-1.72, -13.60, 5.48],
+                [-2.66, -12.10, 5.02], [-3.02, -10.0, 4.74], [-3.22, -7.50, 5.15], [-3.32, -4.80, 6.12], [-3.42, -2.00, 7.20], [-3.36, .90, 8.32],
+                [-2.94, 3.80, 9.44], [-1.92, 5.98, 10.32]]
+    s.ridge = np.array([[-14.15, 5.66], [-13.2, 6.16], [-11.8, 6.52], [-10.0, 6.95], [-8.6, 7.48], [-7.3, 8.18], [-6.1, 8.95], [-4.8, 9.95], [-3.6, 10.92], [-2.4, 11.7]])
+    s.top = np.array([[-17.0, 3.0], [-16.2, 2.72], [-14.9, 2.30], [-13.5, 1.92], [-11.8, 1.58], [-10.0, 1.42], [-8.2, 1.40], [-6.5, 1.55], [-4.7, 1.95],
+                      [-2.9, 2.50], [-1.2, 3.00], [.6, 3.45], [2.4, 3.75], [5.0, 4.05], [7.5, 4.20]])
+    s.low = np.array([[-17.0, 1.70], [-16.2, 1.42], [-14.9, .95], [-13.5, .50], [-11.8, .14], [-10.0, 0], [-8.2, 0], [-6.5, .12], [-4.7, .60],
+                      [-2.9, 1.20], [-1.2, 1.75], [.6, 2.20], [2.4, 2.50], [5.0, 2.80], [7.5, 2.95]])
+    s.wing = ((3.12, 5.75), (3.06, 6.50), (2.92, 7.60), (2.7, 8.9))
+    s.lean, s.full = (.34, .24, .20, .27, .34), (.46, .46, .34)
+    return s
+
+
 @dataclass
 class Cut:
     """款式参数，厘米。"""
@@ -792,6 +811,8 @@ class Cut:
     side: int = 32
     snap: tuple = ()                          # 大底必须有一列的 y
     heel: tuple = (.35, .55, .35)             # 跟：前脸的 y、往下往后斜多少、凹多少
+    sewn: bool = True                         # 画不画针脚；抛光的皮面上只有缝，没有线
+    shine: tuple = ((-.1, 2.9, 1.0, 0), (-8.9, 3.4, .85, 0), (8.7, 3.2, .75, 0))      # 鞋帮上的亮片：沿缝的位置、半长、尖垂多少、离缝多远
 
     def cuff_at(self, y):
         """滚边在 y 处的宽，和鼓起来几成。"""
@@ -1081,6 +1102,7 @@ class Leather:
     tread: str = "#372C29"
     lining: str = "#302526"
     insole: str = "#4A3939"
+    sink: float = .34                         # 侧面往下沉多深
 
 
 def star(s, r, at, arm, drop, tail=2.4, thick=.30):
@@ -1107,13 +1129,13 @@ def loafer_brush(L, c, k):
     e, q = strap_edges(c, t), np.linspace(0, 1, 120)
     rim = cKDTree(np.concatenate([L.over(e[0], t), L.over(e[1], t)]))
     tail = cKDTree(np.concatenate([L.over(mix(e[0][i], e[1][i], q), t[i]) for i in (0, -1)]))
-    ink, base = rgb(k.ink), rgb(k.base)
+    ink, base, sewn = rgb(k.ink), rgb(k.base), float(c.sewn)
 
     def hide(a, low=0.0):
         """皮子的底色：朝上的面是固有色，越往侧面越深越红，设定图里就是这样沉下去的。low 是另外压暗多少。"""
         v = np.clip(.10 * a["N"][:, 0] + .42 * np.abs(a["N"][:, 1]) + .90 * a["N"][:, 2], 0, 1)          # 前后一样亮，后跟才不会黑下去
         x = lay(np.repeat(base[None], len(v), 0), k.light, .20 * soft(v, .25, 1.0) ** 1.6)
-        return lay(x, k.dark, np.clip(low + .34 * soft(v, .80, 0), 0, 1))
+        return lay(x, k.dark, np.clip(low + k.sink * soft(v, .80, 0), 0, 1))
 
     def under_strap(x, a):
         d, z = rim.query(a["P"], workers=-1)[0], tail.query(a["P"], workers=-1)[0]
@@ -1132,8 +1154,8 @@ def loafer_brush(L, c, k):
                 x = lay(x, k.light, .30 * soft(q, .95, .75) * soft(q, .3, .5) * soft(np.abs(s), 9.5, 6.5) * f)
                 for at in (-.1, -8.9, 8.7):
                     x = lay(x, k.light, .45 * np.exp(-((s - at) / .95) ** 2) * soft(q, .3, 1.0) * f)
-                for at, arm, drop in ((-.1, 2.9, 1.0), (-8.9, 3.4, .85), (8.7, 3.2, .75)):
-                    m, h = star(s, r - .44, at, arm, drop)
+                for at, arm, drop, far in c.shine:
+                    m, h = star(s, r - .44 - far, at, arm, drop)
                     x = lay(x, k.gleam, (.22 * line(s - at, .16, .05) * soft(q, .45, 1.4) + .75 * leaf((s - at) / 1.0 + .5, q - .44, .13)) * f)
                     x = lay(lay(x, k.gleam, m * f), k.core, h * f)
                 x = lay(x, ink, line(r - .38, .10) * f)
@@ -1152,8 +1174,8 @@ def loafer_brush(L, c, k):
                 d = a["e"]
                 x = lay(x, ink, soft(d, .12, .08))
                 x = lay(x, k.light, .75 * line(d - .165, .05))
-                x = lay(x, k.dark, .55 * stitch(q, d - .36, w=.085))
-                x = lay(x, k.thread, stitch(q, d - .36))
+                x = lay(x, k.dark, .55 * sewn * stitch(q, d - .36, w=.085))
+                x = lay(x, k.thread, sewn * stitch(q, d - .36))
             x = lay(x, ink, soft(q, .27, .21))
             return lay(x, k.dark, .35 * soft(q, .55, .25))
         if name == "ridge":
@@ -1165,8 +1187,8 @@ def loafer_brush(L, c, k):
             x = lay(x, ink, np.maximum(soft(r, .055, .02), soft(r, .42, .46)))
             d = ((s / .72 - (r - .23) * .35) % 1 - .5) * .72                      # 一针一针绕过去的线
             i = soft(np.abs(r - .235), .20, .15) * soft(np.abs(s), 10.4, 10.1)
-            x = lay(x, k.dark, .55 * i * line(d, .085))
-            return lay(x, k.light, .35 * i * line(d - .085, .06))
+            x = lay(x, k.dark, .55 * sewn * i * line(d, .085))
+            return lay(x, k.light, .35 * sewn * i * line(d - .085, .06))
         if name == "cuff":
             s, r = a["s"], a["r"]
             R = rows["cuff"]
@@ -1176,8 +1198,8 @@ def loafer_brush(L, c, k):
                 h = w * mix(.55, 1, soft(r, .14, R[2]))
                 f = soft(r, .13, .16) * soft(r, R[2] + .10, R[2] + .04)
                 x = lay(lay(x, k.gleam, soft(np.abs(s - at), h, h - .03) * f), k.core, soft(np.abs(s - at), h * .55, h * .55 - .03) * f * soft(r, .32, .36))
-            x = lay(x, k.dark, .55 * stitch(s, r - .24, w=.085))
-            x = lay(x, k.thread, stitch(s, r - .24))
+            x = lay(x, k.dark, .55 * sewn * stitch(s, r - .24, w=.085))
+            x = lay(x, k.thread, sewn * stitch(s, r - .24))
             x = lay(x, ink, soft(r, .10, .06))
             x = lay(x, k.lining, soft(r, R[3] + .05, R[3] + .14))
             return lay(x, "#1E1212", .8 * soft(r, R[4] + .3, R[5] + .5))
@@ -1214,10 +1236,10 @@ def loafer_brush(L, c, k):
             mid = (y - w[4])
             h, f = .11 + .10 * np.abs(mid), soft(np.abs(mid), .27, .30) * soft(e, .36, .40)
             x = lay(lay(x, k.gleam, soft(np.abs(s - .05), h + .015, h - .015) * f), k.core, soft(np.abs(s - .05), h * .5 + .015, h * .5 - .015) * f)
-            x = lay(x, k.light, .55 * np.exp(-((np.abs(s) - 3.1) / .55) ** 2) * soft(e, .30, .55))
-            x = lay(x, k.dark, .30 * soft(np.abs(s), 4.6, 6.3))
-            x = lay(x, k.dark, .55 * stitch(s, e - .27, w=.085) * (np.abs(s) < c.strap_half - .2))
-            x = lay(x, k.thread, stitch(s, np.minimum(e0, e1) - .27) * soft(np.abs(s), c.strap_half - .27, c.strap_half - .30))
+            x = lay(x, k.light, .55 * np.exp(-((np.abs(s) - .49 * c.strap_half) / .55) ** 2) * soft(e, .30, .55))
+            x = lay(x, k.dark, .30 * soft(np.abs(s), c.strap_half - 1.7, c.strap_half))
+            x = lay(x, k.dark, .55 * sewn * stitch(s, e - .27, w=.085) * (np.abs(s) < c.strap_half - .2))
+            x = lay(x, k.thread, sewn * stitch(s, np.minimum(e0, e1) - .27) * soft(np.abs(s), c.strap_half - .27, c.strap_half - .30))
             x = lay(x, k.light, .85 * line(e - .05, .07))
             x = lay(x, k.dark, soft(e, .0, -.04))
             x = lay(x, ink, soft(e, -.10, -.16))
@@ -1232,7 +1254,7 @@ def loafer_brush(L, c, k):
                 e = r - rows["ledge"](P[:, 1])                                    # 台面边沿处 0
                 x = lay(x, k.base, .55 * soft(e, .02, -.03))
                 x = lay(x, ink, soft(r, .30, .22))
-                x = lay(x, k.thread, stitch(s, e + .20, .46, .27, .07) * soft(r, .22, .30))
+                x = lay(x, k.thread, sewn * stitch(s, e + .20, .46, .27, .07) * soft(r, .22, .30))
                 x = lay(x, k.light, .9 * line(e - .06, .10))
                 x = lay(x, ink, line(e - .52, .075))
                 x = lay(x, k.base, .7 * line(e - .60, .06))

@@ -20,6 +20,7 @@ from scipy.spatial import cKDTree
 from scipy.ndimage import binary_closing, binary_dilation, distance_transform_edt, gaussian_filter, gaussian_filter1d, minimum_filter1d
 
 import art_claude as ART
+import charms_claude
 import ear as EAR
 import hair as HR
 import head as H
@@ -128,7 +129,7 @@ LOW = ((0, 14.2), (30, 13.2), (45, 11.0), (60, 8.0), (72, 6.2), (85, 5.4), (99, 
 BROW = ((0, 15.6), (35, 15.4), (48, 13.4), (56, 10.6), (64, 8.8), (73, 8.4), (80, 9.6), (95, 10.4), (108, 10.2), (180, 9.0))      # 这条线以上都是头发，不剪；太阳穴往下留一小截鬓角
 
 
-OUTER = ((-3, 2, 6, 9, 12, 15.5, 18, 19.5, 20.8, 21.8, 22.6), (2.2, 2.6, 3.3, 3.9, 4.5, 5.0, 5.4, 5.4, 4.9, 4.0, 2.4))      # 往外飘的那几缕：高度、深度
+OUTER = ((-3, 2, 6, 9, 12, 15.5, 18, 19.5, 20.8, 21.8, 22.6), (-6.2, -5.4, -4.6, -3.6, -1.8, 1.6, 4.0, 4.8, 4.9, 4.0, 2.4))      # 往外飘的那几缕：高度、深度
 
 
 TUCK = ((5, 7, 9, 11, 13), (.8, .5, .1, -.2, 0))      # 刘海中间比头发的大形往里收多少：梢子弯回鼻梁前面，额头那里鼓一点
@@ -145,14 +146,26 @@ def swoop(side):
     return depth
 
 
-def upright(side):
+def forward(G, sk, gap):
+    """往里挪过的地方沿着脸面往前绕：只加深浅，不往旁边顶，靠脸那条边才停在要它停的高低左右上。梢子搭在镜圈外面。"""
+    for _ in range(24):
+        G = G + np.clip(gap - sk.sd(G.reshape(-1, 3))[0], 0, None).reshape(G.shape[:2])[..., None] * [0, 1, 0]
+    g = charms_claude.WEAR["claude"].glasses
+    x, d, z = np.moveaxis(G, -1, 0)
+    r = np.hypot((x - g.at[0]) / g.half[0], (z - g.at[1]) / g.half[1])
+    over = charms_claude._seat(g)(x, z) + .14
+    return np.stack([x, d + np.maximum(over - d, 0) * (1 - smooth((r - 1.1) / .35)) * (1 - smooth((z - 6.1) / .9)), z], -1)
+
+
+def upright(side, sk):
     """立绘里歪着头，头发照样往下垂，落到头上两边就都往一边斜；这里扶成头不歪时的样子，宽窄照设定图的正面（正面那颗头也歪着 4.5°，扶正了再量）。
     两边的梢子都往里卷，搭在脸颊上：露出来的脸从眼睛往下越来越窄，这是她脸小的原因，别放宽。"""
     def bend(G, T):
         x, z, k = G[..., 0], G[..., 2], T if side > 0 else 1 - T                      # k：靠脸那边 0，外缘 1
         if side > 0:
-            a = np.interp(z, (2.4, 3.2, 4.1, 6.4, 7.6, 9.2), (-.3, -.35, -.5, -.5, -.25, 0))
+            a = np.interp(z, (2.4, 3.4, 5.0, 6.4, 8.0, 10.0, 12.0, 14.5), (.5, .4, .25, .1, -.15, -.35, -.25, 0))
             b = .3 * smooth((17 - z) / 3)
+            return forward(np.stack([x + a * (1 - k) + b * k, G[..., 1], z], -1), sk, .34)
         else:
             a = np.interp(z, (3.4, 4.7, 5.2, 6.3, 7.6, 8.9, 10.5), (1.8, 1.7, 1.45, 1.2, .85, .4, .1))
             b = x[:, :1] * (np.interp(z, (8, 10, 12.5, 14, 16, 18), (.83, .84, .89, .92, .97, 1)) - 1)
@@ -176,7 +189,7 @@ class Cover(HR.Field):
 def front(sk, base):
     """正面：刘海一整片，两边的鬓发、右边往外飘的几缕各一片压在外面。"""
     top = Cover(base)
-    L, R = (ART.SIDES.skin("side_" + s, swoop(k), rows=34, cols=14, bend=upright(k), clear=((top, .35), (sk, lambda G: np.interp(G[:, 2], (8, 10.5), (.3, .7)))), wide=40, soft=24) for s, k in (("l", 1), ("r", -1)))
+    L, R = (ART.SIDES.skin("side_" + s, swoop(k), rows=34, cols=14, bend=upright(k, sk), clear=((top, .35), (sk, lambda G: np.interp(G[:, 2], (8, 10.5), (.3, .7)))), root=(top, 2.2, .14), wide=40, soft=24) for s, k in (("l", 1), ("r", -1)))
     rim = [e[np.argsort(e[:, 2])] for e in (PJ.brim(L, 0)[1], PJ.brim(R, 1)[1])]        # 靠脸那条边：刘海到这里往后折，钻到底下
 
     def edge(P):
@@ -193,17 +206,19 @@ def front(sk, base):
     lie = LinearNDInterpolator(R["grid"][0][..., [0, 2]].reshape(-1, 2), R["grid"][0][..., 1].ravel())
 
     def loose(P, T):
-        """往外飘的几缕：从头顶弯出来，慢慢离开；经过右边那束的地方贴在它外面。"""
+        """往外飘的几缕：从头顶弯出来，上半截贴在右边那束外面，过了太阳穴就往后，落在耳朵后面、压着后面的长发：设定图的侧面看不见它横在脸上。"""
         a, b = np.interp(P[:, 2], *OUTER), lie(P[:, [0, 2]]) + .3
-        b = np.where(np.isnan(b), -9, b)
-        d = np.maximum(a, b).reshape(-1, 65)
-        return gaussian_filter(d, (5, 9), mode="nearest").ravel()
+        k = smooth((P[:, 2] - 10.5) / 8)
+        d = np.maximum(a, np.where(np.isnan(b), -9, b * k + a * (1 - k)))
+        d = gaussian_filter(d.reshape(-1, 65), (9, 9), mode="nearest").ravel()
+        return d + smooth((12 - P[:, 2]) / 9) * (.5 * (P[:, 0] + 9.5) + .7 * np.sin((P[:, 2] - 1) / 2.6))
+
     slim = lambda G, T: np.stack([G[..., 0] * np.interp(G[..., 2], (-3, 4, 10, 18, 22), (.80, .86, .87, .93, 1)), G[..., 1], G[..., 2]], -1)
     lock = ART.SIDES.region("side_l") | ART.SIDES.region("side_r")
     hid = binary_dilation(lock, iterations=24) & (distance_transform_edt(binary_closing(lock | ART.BANGS.region("bangs"), iterations=10)) > 20)      # 两张画之间差的那一线也垫上；离外轮廓近的地方不垫，免得从鬓发另一边露出来
     x = np.arange(hid.shape[1])
     hid &= np.indices(hid.shape)[0] < np.where(x < 797, 601 + (797 - x) * .187, 588 - (x - 797) * 1.6)      # 太阳穴以下也不垫；左边收成一个尖，转过去看是刘海自己的梢
-    return [PJ.seam(L, 1, top, 20, 7.5), PJ.seam(R, 0, top, 20, 7.5), ART.BANGS.skin("bangs", fringe, rows=34, cols=34, under=44, above=hid, cut=dict(inset=0, line=0), clear=((top, .12), (sk, .35)), bend=fold, firm=lambda G: 1 - smooth((edge(G)[1] - G[..., 1] - .5) / 1.0) * (np.abs(G[..., 0]) >= edge(G)[0]), wide=56, soft=10), R, L, ART.WISPS.skin("wisps", loose, rows=26, cols=12, wide=260, soft=110, bend=slim)]
+    return [PJ.seam(L, 1, top, 20, 7.5), PJ.seam(R, 0, top, 20, 7.5), ART.BANGS.skin("bangs", fringe, rows=34, cols=34, under=44, above=hid, cut=dict(inset=0, line=0), clear=((top, .12), (sk, .35)), root=(top, 1.6, .02), bend=fold, firm=lambda G: 1 - smooth((edge(G)[1] - G[..., 1] - .5) / 1.0) * (np.abs(G[..., 0]) >= edge(G)[0]), wide=56, soft=10), R, L, ART.WISPS.skin("wisps", loose, rows=44, cols=14, wide=260, soft=110, pad=72, bend=slim, clear=((top, .36),), firm=lambda G: smooth((G[..., 2] - 16) / 2), root=(top, 4.0, .40))]
 
 
 def snug(a, z):
@@ -223,7 +238,8 @@ def beside(P):
 def crown(st):
     """贴头往后梳的那一层：头顶到后脑勺一整张，铺到辫子底下、耳朵后面，前面照发际线剪。"""
     side = [(ART.SWEPT_L, ["hair"], 1.0), (ART.SWEPT_R, ["hair"], 1.0), (ART.SWEPT_B, ["hair"], 1.0)]
-    return PJ.dome(HR.Shell(DOME), [(ART.FRONT, ["dome", "band_l"], 1.0), (ART.SWEPT_T, ["hair"], .92)] + side, LOW, edge=(side, BROW), hug=(HR.Skull(), .15, snug), hole=beside)
+    first = lambda P, N: 40 * smooth((N @ VIEW.f - .12) / .14) * smooth((P[:, 2] - 16.5) / 2)      # 正面看得见的头顶全照立绘，那道白高光是她的样子；上面那圈墨线不要
+    return PJ.dome(HR.Shell(DOME), [(ART.FRONT, ["dome", "band_l"], first, None, 9), (ART.SWEPT_T, ["hair"], .92)] + side, LOW, edge=(side, BROW), hug=(HR.Skull(), .15, snug), hole=beside, mold=lambda p: press(p, .5, 1.3, .03)[0])
 
 
 BRAID = PchipInterpolator(*zip((58, 16.8), (80, 15.8), (99, 14.8), (112, 14.0), (128, 13.2), (144, 12.3), (159, 11.7), (180, 11.2)))      # 辫子的正中：方位（绕着 d = -5 转，0 是正前方，左右一样）-> 高度，照侧面、背面的画量的
@@ -242,17 +258,16 @@ def braid(base):
     return [m]
 
 
-def press(m, low=.28, wide=1.34, skin=.20):
-    """左耳上方那朵花压着的地方头发往里让，让到花瓣背后，再深也不进头皮；花的影子落在边上。"""
+def press(v, low=.28, wide=1.2, skin=.20):
+    """左耳上方那朵花压着的地方头发往里让，让到花瓣背后，再深也不进头皮。返回 (挪过的点, 花落在边上的影子)。"""
     D = who_claude.DAISY
     C, n, rt, up = D.frame()
-    q = m["v"] * [1, -1, 1] - C
+    q = v * [1, -1, 1] - C
     R = np.hypot(q @ rt / D.wide, q @ up) / D.r
     k = smooth((wide - R) / .34) * (q @ n > -6)
-    v = m["v"] - n * [1, -1, 1] * (np.maximum(q @ n - D.bloom(np.minimum(R, 1)) + low, 0) * k)[:, None]
+    v = v - n * [1, -1, 1] * (np.maximum(q @ n - D.bloom(np.minimum(R, 1)) + low, 0) * k)[:, None]
     d, u = HR.Skull().sd(v)
-    m["v"] = v + u * (np.maximum(skin - d, 0) * (k > 0))[:, None]
-    return 1 - .6 * smooth((1.22 - R) / .22) * (q @ n > -6)
+    return v + u * (np.maximum(skin - d, 0) * (k > 0))[:, None], 1 - .6 * smooth((1.22 - R) / .22) * (q @ n > -6)
 
 
 # ---- 辫子以下 -----------------------------------------------------------------------------------------
@@ -266,7 +281,7 @@ LOBE = np.array([
     [-61, 39.8, -25, -13.2, 11.8, 35.4, 7.3, 18.6, 17.4], [-65.5, 38.6, -25, -14, 12, 34.6, 7, 19.7, 18.5], [-70, 36.4, -24, -13.8, 12, 32.4, 6.5, 20.6, 19.2], [-75, 33, -21.6, -11.6, 12, 29.2, 6, 21, 19.4],
     [-79.5, 30, -19, -9.8, 11.5, 25, 5, 20.2, 18.8], [-84, 26, -17, -9, 11, 22, 4, 19, 17.6], [-89, 21.4, -15.6, -8.8, 10.5, 19, 3.2, 18, 16.6], [-94, 16.5, -14.6, -8.8, 10, 17.6, 2.5, 17.2, 15.8]])
 _lobe = PchipInterpolator(LOBE[::-1, 0], LOBE[::-1, 1:])
-FREE = PchipInterpolator((-20, 8, 10, 16, 24, 34, 48, 62, 74, 84, 91, 97), (0, 0, .1, 1.6, 3.6, 5.2, 6.4, 7.0, 6.4, 4.4, 1.0, 0))      # 往下几厘米 -> 外轮廓上散开的卷伸出去几厘米；大面要收进来这么多
+FREE = PchipInterpolator((-20, 8, 10, 16, 24, 34, 48, 60, 68, 75, 81, 87, 97), (0, 0, .1, 1.6, 3.6, 5.2, 6.4, 6.8, 5.6, 3.4, 1.4, .2, 0))      # 往下几厘米 -> 外轮廓上散开的卷伸出去几厘米；大面要收进来这么多
 
 
 def lobe(z):
@@ -308,22 +323,28 @@ def flank(d, z):
 AHEAD = ((15.5, -4.4), (12, -3.4), (8, -2.6), (4, -2.8), (0, -3.0), (-3, -3.5), (-6, -5.0), (-9, -6.2), (-14, -7.1), (-20, -7.2), (-37, -7.2), (-42, -7.8), (-47, -8.8), (-55, -11.4), (-63, -13.4), (-70, -13.8), (-75, -11.4), (-80, -9.6), (-86, -8.8), (-96, -8.6))      # 前沿停在多深：露出耳朵，贴着脖子收进去，从肩膀、手臂背后垂下来，到裙子那里再往后让
 LEVELS = np.arange(15.5, -97.1, -1.0)
 KNOT = (0, .52, .74, 1)                  # 一圈里：背后正中、后外角、前沿、折回里面到头
-INNER = PchipInterpolator((12, 14, 20, 28, 36, 44, 52, 60, 65, 69, 73, 77, 84, 97), (15.2, 15.6, 16.8, 18.8, 21.5, 24.6, 25.6, 26.6, 26.6, 23, 17, 13.5, 12, 11))      # 往下几厘米 -> 折回里面那层到 |x| 多少为止：手臂后面空着，从背后看得见袖子；手底下再往里长
+INNER = PchipInterpolator((12, 14, 20, 28, 36, 44, 52, 60, 65, 69, 73, 77, 84, 97), (12.6, 13.0, 14.4, 17.2, 20.5, 23.6, 24.6, 25.0, 23.6, 20.5, 15.5, 11, 8, 6))      # 往下几厘米 -> 折回里面那层到 |x| 多少为止：手臂后面空着，从背后看得见袖子；手底下再往里长
 
 
 SHOULDER = ((0, 5, 8, 11, 13, 14.5, 16, 17), (-4.0, -4.2, -5.2, -6.0, -6.8, -10.5, -13.2, -16.3))      # 穿好衣服以后肩膀顶上的线：|x| -> 高度
 
 
 def arch(x, z):
-    """里面那层的边：到肩膀顶上再低两厘米（头歪一点也不露缝），再往下留手臂外侧的，从背后看不挡肩头。大于 0 是留下的，厘米。"""
+    """里面那层的边：到肩膀顶上再低两厘米半，肩头外侧那段再长两厘米半，由 tuck 弯进肩膀里（头歪着也不露缝，从背后看还是停在肩线上），再往下留手臂外侧的，从背后看不挡肩头。大于 0 是留下的，厘米。"""
     x = np.abs(x)
-    return np.maximum(z - np.interp(x, *SHOULDER) + 2.6, x - INNER(np.clip(-z, 12, 97)))
+    return np.maximum(z - np.interp(x, *SHOULDER) + 2.6 + 2.6 * smooth((x - 6.5) / 2) * smooth((15 - x) / 2), x - INNER(np.clip(-z, 12, 97)))
+
+
+def tuck(p, z, s):
+    """里面那层到了肩线以下往前弯进肩膀里多少厘米。"""
+    x = np.abs(p[:, 0])
+    return 5.2 * smooth((np.interp(x, *SHOULDER) - .9 - z) / 2.6) * smooth((s - KNOT[2] - .02) / .05) * smooth((16 - x) / 2.5) * smooth((x - 4.5) / 2) * (z > -20)
 
 
 def lit(m):
-    """从背面看见时压暗多少：里面暗；肩膀上面那一段里层从背后的缝里露出来，和外面差不多亮；大腿旁边的几个卷没有东西挡光，也只暗一点。"""
+    """从背面看见时压暗多少：里面暗；肩膀上面那一段里层从背后的缝里露出来，和外面差不多亮；手臂往下的几个卷从背后也看得见，没有东西挡光，只暗一点。"""
     z, back = m["v"][:, 2], smooth((m["side"] - KNOT[2] + .04) / .08)
-    return (1 - .75 * back * smooth((z + 14) / 6)) * (1 - .6 * smooth((-z - 56) / 14))
+    return (1 - .75 * back * smooth((z + 14) / 6)) * (1 - .65 * smooth((-z - 24) / 12))
 
 
 @functools.lru_cache(None)
@@ -366,7 +387,7 @@ def bell():
 
     def fit(art, name, axis, lo, hi, mid=None):
         """画和模型的宽窄对不齐：每个高度把模型的两边 lo、hi 对到画里的两边，中间按比例挪；给了 mid 就两边各按各的比例，mid 不动。"""
-        e = np.sort(art.reach(name, LEVELS, .9 if mid is None else .25) * art.view.r[axis], 1) * np.interp(free, (0, 3), (.97, 1))[:, None]
+        e = np.sort(art.reach(name, LEVELS, .9 if mid is None else .25) * art.view.r[axis], 1) * np.interp(free, (0, 3), (.945, 1))[:, None]
         if mid is None:                                                             # 耳朵后面那一段前沿：画里凹进去的轮廓线不要落到面上来
             e[:, 1] = minimum_filter1d(e[:, 1], 7) - 1.2 * smooth((LEVELS + 10) / 6)
         e, m = (gaussian_filter1d(np.stack(q, -1), 2.5, axis=0, mode="nearest") for q in (e.T, (lo, hi)))
@@ -392,12 +413,12 @@ def bell():
             a = np.interp(s, np.linspace(0, 1, 65), top)
             z = a + (LEVELS[-1] - a) * t ** 1.25                                       # 靠头的地方密一点
             p = at(np.stack([-z, s], -1))
-            return np.stack([side * p[:, 0], p[:, 1], z], -1)
+            return np.stack([side * p[:, 0], p[:, 1] + tuck(p, z, s), z], -1)
         arts = [(art, ["back"], 1.0, fit(art, "back", 1, -back, ahead)), (ART.LONG_B, ["mane"], 1.0, fit(ART.LONG_B, "mane", 0, -wide, wide, 0)), (ART.LONG_IN, ["wing_l", "wing_r"], 1.0, fit(ART.LONG_IN, ("wing_l", "wing_r"), 0, -wide, wide, 0))]
 
         def keep(P, s, t):
             """里面那层让开手臂；最底下几个卷只留在背面和里面，侧面窄得放不下。离剪口多少厘米，剪口能挪几厘米：手底下那一段没有东西挡着，放宽了顺着一绺一绺的边走。"""
-            tip = P[:, 2] + np.interp(s, (KNOT[1] - .15, KNOT[1] - .02, KNOT[2], KNOT[2] + .03), (98, 82, 82, 98))      # 往背后那头斜着放长，收成圆的一蓬
+            tip = P[:, 2] + np.interp(s, (KNOT[1] - .15, KNOT[1] - .02, KNOT[2], KNOT[2] + .03), (104, 84, 84, 104))      # 往背后那头斜着放长，收成圆的一蓬
             return np.minimum(np.where(s > KNOT[2], arch(P[:, 0], P[:, 2]), 9), tip), 1.6 + 2.9 * smooth((-P[:, 2] - 60) / 8)
         out.append(PJ.band(grid, arts, name, rows=rows, cols=34, size=(1180, 1440), up=lambda s: np.where(s < KNOT[2] + .02, .06, 0), keep=keep))
     return out
@@ -519,11 +540,13 @@ def flyaway(sh):
     q = np.array([(x / 3 + 312, y / 3) for x, y in AHOGE])
     # 每个点多深，照设定图侧面的那一圈量的
     d = np.array([1.0, .8, .6, .6, 1.0, 1.9, 2.9, 4.0, 5.0, 5.9, 6.8, 7.5, 8.1, 8.6, 9.2, 10.1, 10.9, 11.4, 11.8, 11.8, 11.5, 10.9, 10.2, 9.4, 8.7, 8.2, 7.9])
-    P = mesh.catmull(VIEW.at(q, d), 220)
+    P = VIEW.at(q, d)
+    P[:3] = VIEW.on(HR.Shell(DOME), q[:3], .08)                                          # 根贴着头顶滑下来，到发缝收尖
+    P = mesh.catmull(P, 220)
     flat = np.linalg.svd(P - P.mean(0), full_matrices=False)[2][2]                       # 圈所在的平面；宽的那面朝圈外，哪边看都有粗细
     face = np.cross(flat, np.gradient(P, axis=0))
     face *= np.sign(face[len(P) // 6, 2])
-    return [dict(ribbon("ahoge", P, .66, unit(face), None, 0, fine=True, key="fine0", prof=(.55, 1, .85, .6, .55, .55), curl=.8, tail=1.3, thick=.9, step=1.3), chain={"ahoge": 1.0})]
+    return [dict(ribbon("ahoge", P, .66, unit(face), None, 0, fine=True, key="fine0", prof=(.1, .95, .85, .6, .55, .55), curl=.8, tail=1.3, thick=.9, step=.8), chain={"ahoge": 1.0})]
 
 
 # ---- 汇总、贴图 ---------------------------------------------------------------------------------------
@@ -531,7 +554,7 @@ def flyaway(sh):
 class Style:
     ramp: tuple = ("#5A1C10", "#A34A2C", "#DB6A3E", "#E9754A", "#F47C4C", "#FDAE84", "#FFD3B0")      # 墨线、最深、暗面、过渡、本色、亮部、高光，从设定图上取的
     shade: str = "#F4DCD2"               # 背光面（乘在贴图上），落到砖红
-    under: str = "#DDB3A4"               # 压在底下的地方再乘上这个
+    under: str = "#E4C0B2"               # 压在底下的地方再乘上这个
     ink_w: float = 0.0008
     has_ahoge: bool = True
     size: tuple = (4096, 2048)
@@ -548,17 +571,26 @@ def compose(st):
     head = front(sk, base)
     low, tail = long()
     plait, wisp = braid(base), [m for m in flyaway(sh) if st.has_ahoge or m["name"] != "ahoge"]
+    over = Cover(base)
+    for m in tail:
+        if m["name"].startswith("bell"):                                              # 后发顶上那一截盖在贴头那层外面，两层贴得太近会互相穿
+            g, u = over.sd(m["v"])
+            m["v"] = m["v"] + u * (np.clip(.35 - g, 0, .9) * (m["side"] < KNOT[2]))[:, None]
     base["n"], base["inner"] = LK.face_out(sh, base), 1.0
     for m in head:
         m["inner"] = float(m["name"] != "wisps")                                      # 刘海、鬓发的背面
-    shade = [press(base, .60, 1.52, .03)] + [press(m) if m["name"].startswith("side") else press(m, .36, 1.34, .12) for m in head + plait]      # 刘海在鬓发底下， 贴头那层压得更深更宽，不从刘海里翻出来
+    shade = [press(base["v"])[1]]
+    for m in head + plait:                                                            # 刘海在鬓发底下，压得深一点；贴头那层铺的时候压过了
+        m["v"], k = press(m["v"]) if m["name"].startswith("side") else press(m["v"], .36, 1.25, .12)
+        shade.append(k)
     LK.bury([base], [(m["v"], m["f"]) for m in plait + head])                             # 画里没有的影子只有贴头那层要补：压在刘海、鬓发、辫子底下的暗一点
     for m in head:
         m["n"], m["dim"] = sh.sd(m["v"])[1], m.get("dim", np.ones(len(m["v"])))
     for m, k in zip([base] + head + plait, shade):
         m["dim"] = m["dim"] * k
     for m in tail:
-        ahead = np.tile([.35 * np.sign(m["v"][:, 0].mean()), 1.0, .25], (len(m["v"]), 1))      # 朝前的地方照着前面来的光
+        s, k = np.sign(m["v"][:, 0].mean()), smooth((-m["v"][:, 2] - 24) / 12)[:, None] * (m["layer"] != "fore")
+        ahead = np.array([.35 * s, 1.0, .25]) * (1 - k) + np.array([.45 * s, .2, .85]) * k      # 朝前的地方照着前面来的光；手臂往下前后都看得见，照着上面来的光
         k = np.ones(len(m["v"])) if m["layer"] == "fore" else smooth((m["side"] - KNOT[2] + .04) / .08)
         m["n"] = unit(unit(ahead) * k[:, None] + LK.face_out(low, m, 0) * (1 - k[:, None]))
         m["dim"] = np.interp(m["v"][:, 2], (1, 5) if m["layer"] == "fore" else (7.5, 12), (1, .7))      # 辫子、耳朵、鬓发的影子

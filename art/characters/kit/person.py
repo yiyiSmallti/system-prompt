@@ -4,7 +4,7 @@
     p = assemble(look)          # Blender 场景里得到 Armature 和 Face / Hair / Body
     export(p, "<…>/Resources/World/People/player_female")
 
-json 的字段说明见 README.md「人物资产格式」。
+json 的字段说明见 README.md「人物资产格式」。头发丝、毛线（Look.strands）另写在 Resources/World/Strands/<名字>/，布的织纹在 Resources/World/Weave/，大家共用。
 """
 import json
 import os
@@ -60,7 +60,8 @@ class Look:
     cull: bool = True                 # 去掉被外衣完全盖住的面
     arms: float = 0                   # 垂手时上臂至少离开身体多少度，厚外套用；游戏动作里每帧补上
     ride: tuple = ()                  # ((外层, 里层, 从多高开始, 到多高全跟), …)：下摆跟着里面那件走，如开衫跟裙子
-    tuck: tuple = ()                  # ((里层, 外层[, 塞进裙腰的高度]), …)：盖在里面的部分按动作往里收，不会顶出外衣，如衬衫在开衫里
+    strands: dict = None              # {部件名的开头: splat.Style / yarn.Knit}：这几件表面长高斯细丝，见 kit/splat.py
+    tuck: tuple = ()                  # ((里层, 外层[, 塞进裙腰的高度[, 至少隔多远]]), …)：盖在里面的部分按动作往里收，不会顶出外衣，如衬衫在开衫里
 
 
 # ---- 表情 ------------------------------------------------------------------------------------------
@@ -213,8 +214,9 @@ def index(parts, *names):
     return [next(i for i, p in enumerate(parts) if p.name == n) for n in names]
 
 
-def ride(arm, parts, W, names, outer, inner, z0, z1):
-    """外层在 z0 以下逐渐改用里层最近处的权重（连同飘动链），两层一起被腿顶开、一起飘，不会互相穿。"""
+def ride(arm, parts, W, names, outer, inner, z0, z1, hold=True):
+    """外层在 z0 以下逐渐改用里层最近处的权重（连同飘动链），两层一起被腿顶开、一起飘，不会互相穿。z1 比 z0 高就是反过来，从 z0 往上逐渐跟。
+    hold=False：两层本来在 T 姿里是贴着的，手臂放下来也要一直贴着，就不去保持原来站姿的样子。"""
     from scipy.spatial import cKDTree
     a, b = index(parts, outer, inner)
     R.pose(arm, "stand")
@@ -223,13 +225,16 @@ def ride(arm, parts, W, names, outer, inner, z0, z1):
     w = 1 / (d + .004) ** 2
     near = (W[b][ix] * w[..., None]).sum(1) / w.sum(1)[:, None]
     # 站姿和 T 姿里都低才是下摆，垂下来的袖口不算
-    k = np.clip((z0 - np.maximum(P[:, 2], parts[a].v[:, 2])) / (z0 - z1), 0, 1)
+    k = np.clip((z0 - (parts[a].v[:, 2] if z1 > z0 else np.maximum(P[:, 2], parts[a].v[:, 2]))) / (z0 - z1), 0, 1)
     k = (k * k * (3 - 2 * k))[:, None]
     soft = blur(W[a] * (1 - k) + near * k, parts[a], 3)
     g = np.clip(blur(k, parts[a], 3) * 8, 0, 1)                                 # 只抹下摆，上面的权重一点不动
     W0 = W[a]
     W[a] = R.limit(W0 * (1 - g) + soft * g)
-    regrip(arm, parts, W, names, a, W0)
+    if hold:
+        regrip(arm, parts, W, names, a, W0)
+    else:
+        R.rest(arm)
 
 
 def regrip(arm, parts, W, names, a, old):
@@ -307,10 +312,10 @@ def share(arm, parts, W, names, inner, outer, m=14):
 SETTLE = ("stand", "idle", "idle_m", "walk0", "walk1", "walk2", "walk3", "run0", "run1", "run2", "run3", "sprint0", "sprint1", "guard", "item", "sit", "up")
 
 
-def settle(arm, parts, W, names, inner, outer, low=None, gap=.004, most=.03, poses=SETTLE, rounds=4, m=14, near=3):
+def settle(arm, parts, W, names, inner, outer, low=None, gap=.004, rim=None, most=.03, poses=SETTLE, rounds=4, m=14, near=3):
     """里层收在外层里面：手臂张开时记住每个点是哪几块外衣盖着它，到每个姿势里量它跟这几块布的距离，不够 gap 就往里收。
     只跟盖着自己的那块比：手臂贴住身体时，离腰侧最近的是袖子，按最近的算会把衬衫往袖子里推。露在外面的部分不动，越靠近边缘收得越少。
-    low 以下已经塞在裙腰里，也不动：往里收会从腰侧漏出一块。"""
+    low 以下已经塞在裙腰里，也不动：往里收会从腰侧漏出一块。rim：肩头靠近外层的边（袖窿、领口）时间隙收到这么小，不然从边上看两层之间空一道。"""
     a, b = index(parts, inner, outer)
     p, q = parts[a], parts[b]
     R.pose(arm, "open")
@@ -320,6 +325,10 @@ def settle(arm, parts, W, names, inner, outer, low=None, gap=.004, most=.03, pos
         hits[i].append((gone / c, j, way))
     k = np.clip((np.array([len(h) for h in hits]) / m - .35) / .3, 0, 1)
     k = blur(k[:, None], p, 5)[:, 0]
+    if rim is not None:
+        t = blur(np.clip((np.array([len(h) for h in hits]) / m - .5) / .5, 0, 1)[:, None], p, 6)[:, 0]
+        up = np.clip(PT.normals(p.v, p.f)[:, 2] / .5, 0, 1)                      # 只管朝上的肩头；腋下手臂一动就挤，照旧留足
+        gap = rim + (gap - rim) * (1 - (1 - t ** 2) * blur(up[:, None], p, 4)[:, 0])
     if low is not None:
         t = np.clip((p.v[:, 2] - low) / .035, 0, 1)
         k = k * t * t * (3 - 2 * t)
@@ -329,7 +338,7 @@ def settle(arm, parts, W, names, inner, outer, low=None, gap=.004, most=.03, pos
             J[i, n], w[i, n], side[i, n] = j, 1 / (d + .002), way
     w /= np.maximum(w.sum(1, keepdims=True), 1e-9)
     ids = np.nonzero((k > .02) & (w.sum(1) > 0))[0]
-    J, w, side = J[ids], w[ids], side[ids]
+    J, w, side, gap = J[ids], w[ids], side[ids], np.broadcast_to(gap, len(P))[ids][:, None]
     C = np.array([(f[0], f[1], f[2], f[-1]) for f in q.f])
 
     def cloth(Q):
@@ -493,7 +502,7 @@ def trim(p, w, keep):
     q = replace(p, v=p.v[ids], f=[[int(new[i]) for i in x] for x in f], uv=cut(p.uv), normals=cut(p.normals),
                 bones=None if p.bones is None else {k: v[ids] for k, v in p.bones.items()},
                 springs=[{**c, "w": {k: v[ids] for k, v in c["w"].items()}} for c in p.springs])
-    for k in ("thin", "gloss", "dim"):
+    for k in ("thin", "gloss", "dim", "inner", "cloth", "drawn"):
         if getattr(p, k, None) is not None:
             setattr(q, k, cut(getattr(p, k)))
     return q, w[ids]
@@ -513,7 +522,10 @@ def assemble(look, ao=True):
     """返回 dict：arm、obs {名字: 物体}、chains、mats（用到的材质，按槽顺序）。"""
     import look as LK
     LK.reset()
-    parts, shapes, specs = [], {}, dict(look.mats)
+    parts, shapes, specs, fur = [], {}, dict(look.mats), {}
+    if look.strands:                                                                 # 丝记的是长在哪个三角形，按母版尺寸长就行；毛线会把针脚印进贴图，要在做材质之前
+        import splat
+        fur = splat.grow(look.parts, specs, look.strands)
     if look.face:
         fp, shapes = face_with_shapes(look.style)
         parts += fp
@@ -551,6 +563,9 @@ def assemble(look, ao=True):
         was = {p.name: PT.tris([p]) for p in parts}
         for i in test:
             if ok[i].any() and not ok[i].all():
+                if parts[i].name in fur:
+                    import strands
+                    fur[parts[i].name] = strands.trim(fur[parts[i].name], parts[i].f, ok[i])
                 parts[i], W[i] = trim(parts[i], W[i], ok[i])
         gone = [i for i in test if not ok[i].any()]
         parts, W = [p for i, p in enumerate(parts) if i not in gone], [w for i, w in enumerate(W) if i not in gone]
@@ -578,7 +593,8 @@ def assemble(look, ao=True):
         m = used.setdefault(p.mat, dict(spec=specs[p.mat], ink=0, color=p.ink_color))
         m["ink"] = max(m["ink"], p.ink)
     bl = PT.materials({k: specs[k] for k in used})
-    obs, res = {}, dict(arm=arm, chains=ch, used=used, look=look, names=names, specs=specs, parts=parts, W=W)
+    tone = [_bias(shade[ofs[i]:ofs[i + 1]], p, specs) for i, p in enumerate(parts)]
+    obs, res = {}, dict(arm=arm, chains=ch, used=used, look=look, names=names, specs=specs, parts=parts, W=W, tone=tone, fur=fur)
     for g in ("Face", "Hair", "Body"):
         idx = [i for i, p in enumerate(parts) if group_of(p, specs[p.mat]) == g]
         if not idx:
@@ -596,13 +612,18 @@ def assemble(look, ao=True):
         me.polygons.foreach_set("material_index", np.concatenate([np.full(len(parts[i].f), slots.index(parts[i].mat)) for i in idx]).astype("i4"))
         col = np.ones((len(v), 4))
         col[:, 0] = np.concatenate([_ink_of(parts[i], used) for i in idx])
-        col[:, 1] = np.concatenate([np.maximum(_bias(shade[ofs[i]:ofs[i + 1]], parts[i], specs), .5 + .5 * _opt(parts[i], "drawn", 0.) if parts[i].drawn is not None else 0) for i in idx])
-        col[:, 2] = np.concatenate([_opt(parts[i], "gloss", 1.0) for i in idx])
+        col[:, 1] = np.concatenate([np.maximum(tone[i], .5 + .5 * _opt(parts[i], "drawn", 0.) if parts[i].drawn is not None else 0) for i in idx])
+        col[:, 2] = np.concatenate([_opt(parts[i], "inner", 0.) if specs[parts[i].mat].blend == "cutout" else _opt(parts[i], "gloss", 1.0) for i in idx])
         col[:, 3] = np.concatenate([_opt(parts[i], "dim", 1.0) for i in idx])
         if col[:, 3].min() < 1:
             me.attributes.new("sunk", "FLOAT", "POINT").data.foreach_set("value", (1 - col[:, 3]).astype("f4"))
         at = me.color_attributes.new("Col", "BYTE_COLOR", "POINT")
         at.data.foreach_set("color_srgb", col.ravel())
+        if any(parts[i].cloth is not None for i in idx):                             # 第二套 UV：摊平的布上的位置，米
+            li = np.empty(len(me.loops), "i4")
+            me.loops.foreach_get("vertex_index", li)
+            flat = np.concatenate([np.zeros((len(parts[i].v), 2)) if parts[i].cloth is None else np.asarray(parts[i].cloth) * [1, -1] for i in idx])
+            me.uv_layers.new(name="cloth").data.foreach_set("uv", flat[li].astype("f4").ravel())
         me.normals_split_custom_set_from_vertices(np.concatenate([N[i] for i in idx]))
         R.bind(ob, arm, np.concatenate([W[i] for i in idx]), names)
         if g == "Face" and shapes:
@@ -637,9 +658,9 @@ def _ink_of(p, used):
 
 
 def _bias(ao, p, specs):
-    """遮挡换成影子倾向：0.5 中性，越小越容易进影子。脸和眼睛不用。"""
+    """遮挡换成影子倾向：0.5 中性，越小越容易进影子。脸和眼睛不用；发片自己记着被压住多深（dim），也不用。"""
     k = specs[p.mat].kind
-    if p.name.startswith("face_") or k in ("eye", "flat", "face"):
+    if p.name.startswith("face_") or k in ("eye", "flat", "face") or p.dim is not None:
         return np.full(len(ao), .5)
     return np.clip(.5 - np.clip(.62 - ao, 0, 1) * .62, 0, .5)
 
@@ -692,8 +713,30 @@ def default_colliders(b):
     return out
 
 
+def torso(res, b):
+    """胸、腰两段拿什么挡头发：照穿好衣服以后的样子量，各一根横着的胶囊。人是扁的，衣服又有厚度，拿身子里的一个球去挡，胸前两绺会陷进毛衣里。"""
+    J, k = b.joints, b.height / 1.62
+    spine = [res["names"].index(full(n)) for n in ("Spine", "Spine1", "Spine2")]
+    P = np.concatenate([np.asarray(p.v, float)[w[:, spine].sum(1) > .6] for p, w in zip(res["parts"], res["W"]) if res["specs"][p.mat].kind != "hair"])
+    out, edge = [], np.linspace(-.145, .145, 16) * k
+    for n in ("Spine2", "Spine1"):
+        z = J[n][2] + .045 * k
+        q = P[(np.abs(P[:, 2] - z) < .015 * k) & (np.abs(P[:, 0]) < edge[-1])]
+        c = np.digitize(q[:, 0], edge) - 1
+        mid = [i for i in range(4, 11) if (c == i).any()]
+        if len(mid) < 4:
+            raise ValueError(f"{res['look'].name}：{n} 那么高的地方没有衣服，量不出胸腰多厚")
+        near, far = np.median([q[c == i, 1].min() for i in mid]), np.median([q[c == i, 1].max() for i in mid])
+        r = (far - near) / 2
+        x = np.abs(edge[:-1] + edge[1:]) / 2                                          # 往两边走，还有多厚：平的那一段多宽，胶囊就多长
+        flat = [x[i] - np.sqrt(max(r * r - (np.ptp(q[c == i, 1]) / 2) ** 2, 0)) for i in range(15) if (c == i).any() and .055 * k < x[i] < .105 * k]
+        half = max(np.median(flat), .01 * k)
+        out.append(dict(bone=n, at=(-half, (near + far) / 2, z), to=(half, (near + far) / 2, z), r=r))
+    return out
+
+
 def lods(res, ratio=(.35, .10)):
-    """减面版：Body_L1 保留材质，Body_L2 全身并成一张、每种材质一格颜色。"""
+    """减面版：Body_L1 保留材质，Body_L2 全身并成一张、每种材质一格颜色；镂空的头发在 L2 也留着自己的贴图，不然发尖会糊成方块。"""
     from PIL import Image
     obs, specs = res["obs"], res["specs"]
     keys = list(res["used"])
@@ -707,13 +750,25 @@ def lods(res, ratio=(.35, .10)):
         if m.image:
             im = np.asarray(Image.open(m.image).convert("RGBA").resize((64, 64), Image.BOX), float) / 255
             w = im[..., 3:]
+            if m.sheer:                                                              # 薄料子的 alpha 是透出底下多少
+                im, w = im[..., :3] * (1 - w) + np.array([int(m.sheer[j:j + 2], 16) for j in (1, 3, 5)]) / 255 * w, np.ones_like(w)
             c = base * (im[..., :3] * w).sum((0, 1)) / max(w.sum(), 1e-6)
         x, y = i % cells, i // cells
         pal.paste(tuple(int(round(q * 255)) for q in c), (x * 8, y * 8, x * 8 + 8, y * 8 + 8))
         at[k] = ((x + .5) / cells, 1 - (y + .5) / cells)
     path = os.path.join(bpy.app.tempdir, res["look"].name + "_flat.png")
     pal.save(path)
+    fm = bpy.data.materials.new("flat")
     out = {}
+
+    def fewer(ob, q):
+        bpy.context.view_layer.objects.active = ob
+        d = ob.modifiers.new("dec", "DECIMATE")
+        d.ratio = q
+        d.use_collapse_triangulate = True
+        while ob.modifiers[0].name != "dec":
+            bpy.ops.object.modifier_move_up(modifier="dec")
+        bpy.ops.object.modifier_apply(modifier="dec")
     for lv, q in enumerate(ratio, 1):
         src = [obs[k] for k in (("Body",) if lv == 1 else ("Face", "Hair", "Body")) if k in obs]
         bpy.ops.object.select_all(action="DESELECT")
@@ -733,24 +788,25 @@ def lods(res, ratio=(.35, .10)):
                 me.polygons.foreach_get("material_index", mi)
                 lt = np.empty(len(me.polygons), "i4")
                 me.polygons.foreach_get("loop_total", lt)
+                cut = [k for k in slots if specs[k].blend == "cutout" and specs[k].kind == "hair"]
+                own = np.array([slots[m] in cut for m in mi])[np.repeat(np.arange(len(mi)), lt)]
+                was = np.empty(len(own) * 2, "f4")
+                me.uv_layers[0].data.foreach_get("uv", was)
                 uv = np.array([at[slots[m]] for m in mi])[np.repeat(np.arange(len(mi)), lt)]
-                me.uv_layers[0].data.foreach_set("uv", uv.ravel())
+                me.uv_layers[0].data.foreach_set("uv", np.where(own[:, None], was.reshape(-1, 2), uv).astype("f4").ravel())
+                if "cloth" in me.uv_layers:
+                    me.uv_layers.remove(me.uv_layers["cloth"])
+                mats = {k: me.materials[slots.index(k)] for k in cut}
+                me.materials.clear()
+                for m in [fm, *mats.values()]:
+                    me.materials.append(m)
+                me.polygons.foreach_set("material_index", np.array([cut.index(slots[m]) + 1 if slots[m] in cut else 0 for m in mi], "i4"))
+            fewer(c, max(q, .4) if lv == 2 and cut else q)
         bpy.context.view_layer.objects.active = cp[0]
         if len(cp) > 1:
             bpy.ops.object.join()
         ob = bpy.context.view_layer.objects.active
         ob.name = ob.data.name = f"Body_L{lv}"
-        if lv == 2:
-            fm = bpy.data.materials.new("flat")
-            ob.data.materials.clear()
-            ob.data.materials.append(fm)
-            ob.data.polygons.foreach_set("material_index", np.zeros(len(ob.data.polygons), "i4"))
-        d = ob.modifiers.new("dec", "DECIMATE")
-        d.ratio = q
-        d.use_collapse_triangulate = True
-        while ob.modifiers[0].name != "dec":
-            bpy.ops.object.modifier_move_up(modifier="dec")
-        bpy.ops.object.modifier_apply(modifier="dec")
         bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)       # 减面时合并的点会攒下更多骨头
         bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
         out[ob.name] = ob
@@ -760,7 +816,10 @@ def lods(res, ratio=(.35, .10)):
 
 
 def export(res, folder, with_lods=True):
-    """写 <folder>/<look>.fbx、<look>.json、tex/*.png。"""
+    """写 <folder>/<look>.fbx、<look>.json、tex/*.png；folder 是 …/People/<look>，旁边的 …/Strands/<look>/ 放高斯丝，…/Weave/ 放织纹。"""
+    import strands
+    import weave
+    world = os.path.dirname(os.path.dirname(os.path.abspath(folder)))
     look, arm, specs = res["look"], res["arm"], res["specs"]
     os.makedirs(folder + "/tex", exist_ok=True)
     if with_lods:
@@ -775,10 +834,16 @@ def export(res, folder, with_lods=True):
         kind = m.kind if m.kind in KINDS else "cloth"
         if k.startswith("face_"):
             kind = "face" if k == "face_skin" else "eye" if k in ("face_sclera", "face_iris", "face_shine") else "flat"
-        blend = getattr(m, "blend", None) or ("blend" if m.alpha else "opaque")
+        blend = m.blend or ("blend" if m.alpha else "opaque")
         order += blend == "blend"
+        if m.weave and m.grain:
+            os.makedirs(world + "/Weave", exist_ok=True)
+            shutil.copyfile(weave.tile(m.weave), f"{world}/Weave/{m.weave}.png")
+        hue, much, narrow = m.sheen or ("#FFFFFF", 0.0, 1.0)
+        cloth = dict(sheer=m.sheer, weave=m.weave if m.grain else None, pitch=round(m.pitch * weave.THREADS, 6), grain=m.grain, sheen=hue, sheenPower=much, sheenNarrow=narrow, sheenAcross=m.along == "x")
         table.append(dict(name=k, kind=kind, tex=t, base=m.base, shade=m.base if m.kind == "flat" else m.shade, edge=m.edge, soft=m.soft,
-                          ink=u["color"], inkWidth=round(u["ink"] / BASE_INK, 3), blend=blend, gloss=getattr(m, "gloss", 0.0), order=order if blend == "blend" else 0))
+                          ink=u["color"], inkWidth=round(u["ink"] / BASE_INK, 3), blend=blend, gloss=getattr(m, "gloss", 0.0), order=order if blend == "blend" else 0,
+                          under=m.under, through=m.through, near=m.near, **(cloth if m.sheer or m.grain or m.sheen else {})))
     if with_lods:
         shutil.copyfile(res["flat"], folder + "/tex/flat.png")
         table.append(dict(name="flat", kind="cloth", tex="flat", base="#FFFFFF", shade="#B9AFCB", edge=.5, soft=.02, ink="#2A2230", inkWidth=0, blend="opaque", gloss=0, order=0))
@@ -789,10 +854,20 @@ def export(res, folder, with_lods=True):
         sp.append(dict(name=c["name"], parent=c["parent"], bones=c["bones"], **feel))
     inv = {}
     col = []
-    for c in look.colliders or default_colliders(look.body):
+    solid = {c["bone"]: c for c in torso(res, look.body)}
+    for c in look.colliders or [solid.get(c["bone"], c) for c in default_colliders(look.body)]:
         bn = full(c["bone"])
         # 骨头本地坐标在 Unity 里由导入后的变换决定，这里给世界坐标，读入时换算
         col.append(dict(bone=bn, world=_unity(c["at"]), to=_unity(c["to"]) if c.get("to") else None, radius=c["r"]))
+    fur, hold = [], {}
+    for p, w, tone in zip(res["parts"], res["W"], res["tone"]):                      # 同一种材质、同一种长法的几件一起画
+        if p.name in res["fur"]:
+            F = res["fur"][p.name]
+            hold.setdefault((p.mat, F.st), []).append((F, p, w, tone))
+    shutil.rmtree(f"{world}/Strands/{look.name}", ignore_errors=True)
+    for (mat, _), group in hold.items():
+        n = mat if mat not in [x["name"] for x in fur] else f"{mat}_{len(fur)}"
+        fur.append(strands.save(n, mat, group, res["names"], f"{world}/Strands/{look.name}/{n}.bytes"))
     J = look.body.joints
     top = max(max(v.co.z for v in o.data.vertices) for k, o in res["obs"].items() if not k.startswith("Body_L"))
     has = set(FC.EXPR)
@@ -800,7 +875,7 @@ def export(res, folder, with_lods=True):
                 eye=round(float(J["Head"][2] + (stage.CHIN + look.style.iris_at[1] * .01 - B.Body().joints["Head"][2]) * (look.shape.head if look.shape else 1)), 4), hip=round(float(J["Hips"][2]), 4), arms=look.arms, grips=grips(arm),
                 materials=table, springs=sp, colliders=col,
                 faces=[dict(name=k, keys=[q for q in f if q in has], weights=[w for q, w in f.items() if q in has]) for k, f in FACES.items()],
-                variants=look.variants, tags=list(look.tags))
+                variants=look.variants, tags=list(look.tags), strands=fur)
     with open(f"{folder}/{look.name}.json", "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
     bpy.ops.object.select_all(action="DESELECT")

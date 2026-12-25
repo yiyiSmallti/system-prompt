@@ -10,7 +10,7 @@
   ruler 图 out.jpg [x0,y0,x1,y1] [k=放大] [step=50]     给任意图画上像素刻度，量坐标、描切线用
   show  out.jpg 标题1,标题2,… in.jpg 每格宽 [two] [trim=.1]   交付用的对照图：把 full（或 port，加 two）的结果按方向排开、标上「原画 / 模型」
 
-选项：no=名字前缀,…（不画这些部件） pose=stand hand=relax face=smile（表情名或形态键） up=俯视角度 sun=0（光不跟着镜头转） ref=0（不要原画） blend（加叠影）
+选项：no=名字前缀,…（不画这些部件） pose=stand hand=relax face=smile（表情名或形态键） up=俯视角度 sun=0（光不跟着镜头转） splat=0（不长细丝） ref=0（不要原画） blend（加叠影）
 一条命令一般 10–60 秒，部件改过要重算才慢。贴图写在系统临时目录的 people/ 里。
 """
 import importlib
@@ -63,6 +63,12 @@ def scene(who, val):
             mix = PS.FACES.get(val["face"], {val["face"]: 1})
             face = [replace(p, v=p.v + sum(w * sh[k][i] for k, w in mix.items())) for i, p in enumerate(face)]
         parts = face + parts
+    furs = {}
+    if L.strands and val.get("splat") != "0":                                        # 毛线会把针脚印进贴图，要在做材质之前
+        import splat
+        t = time.time()
+        furs = splat.grow(L.parts, L.mats, L.strands)
+        print("细丝", sum(map(len, furs.values())), "节", round(time.time() - t, 1), "秒")
     specs = {**stage.face_mats(f"{TMP}/{who}", L.style), **L.mats}
     print("部件", round(time.time() - T0, 1), "秒", sum(PT.tris([p]) for p in parts), "面")
     look.reset()
@@ -91,10 +97,13 @@ def scene(who, val):
         arm = R.armature(fit.body(), fit.fingers(L.fingers), PS.chain_bones(ch))
     mats = PT.materials(specs)
     for p, w in zip(parts, W):
+        p, w = PT.sift(p, w, specs)
         R.bind(PT.to_object(p, mats), arm, w, names)
     q = stage.WHO.get(who)
     R.pose(arm, val.get("pose", "sheet"), q.arms if q else None)
     HD.pose(arm, val.get("hand", "relax"))                                           # rig.pose 把手指归零，手指后摆
+    if furs:
+        splat.WORN.update({p.name: furs[p.name] for p in parts if p.name in furs})
     return L, arm
 
 

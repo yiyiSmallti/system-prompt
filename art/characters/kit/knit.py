@@ -68,7 +68,7 @@ class Style:
     tex: int = 2048
 
 
-CLAUDE = Style(vee=123.6, hem=100.75, rib=3.4, dense=1.3, puff=1.0, side=((96, .6), (103, .6), (107, .5), (110, 1.1), (112, .9), (114, .3), (116, -.1), (118, -.5), (120, -.5), (123, 0), (130, 0)),
+CLAUDE = Style(vee=123.6, hem=100.75, rib=3.4, dense=1.3, puff=1.0, side=((96, .6), (103, .6), (107, .3), (110, .8), (112, .6), (113.5, -.2), (115, -1.1), (116.5, -1.4), (118, -1.2), (120, -.8), (123, -.1), (130, 0)),
                light="#FFF8EC", soft="#EED6C4", deep="#D8B4A6", line="#AD8579", shade="#EBDCD6", ink="#6B4A48")
 _CAST = Style(stitch="plain", dense=.8, tex=1024)
 _MAN = replace(_CAST, wide=.7, hem=96.6, rib=4.6, loose=.5, hang=.85, puff=.8, vee=121.5)

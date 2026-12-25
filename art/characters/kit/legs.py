@@ -89,6 +89,7 @@ class Style:
     pinch: float = 1.0                   # 袜口上面勒出来的那道红画几成
     warm: tuple = None                   # 袜子整圈透肉：(几成, 从多高开始, 到多高最透)，厘米
     rib: float = 1.0                     # 袜口罗纹的深浅
+    veil: tuple = None                   # 薄袜子：((离地多少厘米, 正对着看透几成), …)。main 是纱自己的颜色，sheer 是底下的腿色，见 parts.Mat.sheer
 
 
 def ramp(x, a, b):
@@ -271,6 +272,9 @@ def build(b=None, st=None, **kw):
     skin.normals = n / np.linalg.norm(n, axis=1, keepdims=True)
     v, f, uv, _ = build_sock(L, st)
     sock = pair(v, f, uv, "leg_sock", "leg_sock", ink=.0011, ink_color=st.sock_ink)
+    if st.veil:                                                           # 越透的地方那道反光越亮
+        z, k = np.array(sorted(st.veil)).T
+        sock.gloss = (np.interp(sock.v[:, 2] * 100, z, k) / k.max()) ** 2
     return [skin, sock]
 
 
@@ -371,6 +375,26 @@ def paint_sock(b, st, path, w=1024, h=2048, ss=2):
     return path
 
 
+def paint_veil(b, st, path, w=1024, h=2048):
+    """薄袜子：颜色是纱自己的，正对着看透几成写进 alpha。中间透、两边深不画，是看过去的角度算出来的。"""
+    _, _, _, info = build_sock(Leg(b, st), st)
+    y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+    u, s = ((x + .5) / w - .004) / .992, (1 - ((1 - (y + .5) / h) - .004) / .992) * info["total"]
+    Z = np.interp(s, info["s"], np.concatenate([info["z"], st.foot[:, 1:4:2].mean(1) * .01])) * 100
+    A = (TH0 + u * 2 * np.pi + np.pi) % (2 * np.pi) - np.pi
+    z, k = np.array(sorted(st.veil), np.float32).T
+    thin = np.interp(Z, z, k)
+    col = np.empty((h, w, 3), np.float32)
+    col[:] = rgb(st.main)
+    fold = creases(A, Z) * ramp(Z, 24, 20)                                           # 只留脚踝那几道
+    col = lay(col, rgb(st.deep), fold)
+    e = (s - info["s"][3]) / (info["s"][5] - info["s"][3])                           # 0 袜口上沿，1 收边的下沿
+    thin = thin * (1 - .16 * ramp(e, 1.03, .97)) * (1 - .55 * ramp(np.abs(e - 1.0), .055, .015)) * (1 - .8 * fold) * (1 - .8 * ramp(e, .06, -.02))
+    out = np.concatenate([col, thin[..., None]], -1)
+    Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype("uint8"), "RGBA").save(path)
+    return path
+
+
 def paint_skin(st, skin, shade, path, w=1024, h=512, ss=2):
     """乘在肤色上：裙摆的影子、袜口上面被勒出来的一道、膝盖的血色（袜子低于膝盖时才露出来）。"""
     W, H = w * ss, h * ss
@@ -412,5 +436,5 @@ def mats(texdir, st=None, b=None, **kw):
         skin, shade = skin or d.skin, shade or d.skin_shade
     return {
         "leg_skin": Mat(skin, shade, paint_skin(st, skin, shade, os.path.join(texdir, "leg_skin.png")), kind="skin"),
-        "leg_sock": Mat("#FFFFFF", st.sock_shade, paint_sock(b, st, os.path.join(texdir, "leg_sock.png")), kind="cloth"),
+        "leg_sock": Mat("#FFFFFF", st.sock_shade, (paint_veil if st.veil else paint_sock)(b, st, os.path.join(texdir, "leg_sock.png")), kind="cloth", sheer=st.sheer if st.veil else None),
     }

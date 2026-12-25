@@ -62,12 +62,15 @@ def rounded(poly, r=14.0, step=3.0):
 
 
 class Art:
-    def __init__(self, path, view, k=1.0, at=(0, 0), seeds=None, order=(), hair=hairy, rest=(), patch=(), areas=None, stray=None, fade=None, up=1):
+    def __init__(self, path, view, k=1.0, at=(0, 0), seeds=None, order=(), hair=hairy, rest=(), patch=(), areas=None, stray=None, fade=None, up=1, keep=()):
         """每束的地盘两种圈法：seeds {名字: [[(x, y), …], …]} 每束里画几笔，沿线稿分开；areas {名字: [(x, y), …]} 直接圈多边形，后写的压着先写的。
         order 从里到外；rest 是不要的那些（脸、背景、手链）；patch 是要抹掉的小块（盖在头发上的眉尾、睫毛），多边形。stray = (第几行, 多宽)：从这一行以上飘出去的、比这还细的丝不要。
-        fade(图) 给出每个像素有几成是头发（底色干净的图才给得出），剪边照它取。up：画得小的图先放大几倍再切，边才顺。"""
+        fade(图) 给出每个像素有几成是头发（底色干净的图才给得出），剪边照它取。up：画得小的图先放大几倍再切，边才顺。
+        keep 是几个多边形，圈里只要比底色暖就算头发：高光亮得发白，光看颜色认不出来。"""
         areas = {n: [(x * up, y * up) for x, y in q] for n, q in areas.items()} if areas else None
-        k, self.up = k * up, up
+        k, self.up, self.keep = k * up, up, keep
+        if keep:
+            hair = functools.partial(self._warm, hair)
         self.path, self.view, self.k, self.at0, self.seeds, self.order, self.hair, self.rest, self.patch, self.areas, self.stray, self.fade = path, view, k, np.array(at, float), seeds or areas, tuple(order), hair, tuple(rest), patch, areas, stray, fade
 
     @functools.cached_property
@@ -81,6 +84,13 @@ class Art:
                 ImageDraw.Draw(m).polygon([tuple(p) for p in q], fill=255)
             a = self._mend(a, np.asarray(m) > 0)
         return a
+
+    def _warm(self, hair, a):
+        from PIL import Image, ImageDraw
+        m = Image.new("L", a.shape[1::-1], 0)
+        for q in self.keep:
+            ImageDraw.Draw(m).polygon([(x * self.up, y * self.up) for x, y in q], fill=1)
+        return hair(a) | (np.asarray(m) > 0) & (gaussian_filter(a[..., 0] - a[..., 2], .6) > .03)
 
     @staticmethod
     def _mend(a, bad):
@@ -96,7 +106,7 @@ class Art:
     @functools.cached_property
     def labels(self):
         """每个像素属于哪一束（seeds 里的下标）；不要的和不是头发的地方是 -1。算一次存起来。"""
-        key = hashlib.sha1(open(self.path, "rb").read() + repr((self.seeds, self.rest, self.patch, self.up)).encode() + open(__file__, "rb").read()).hexdigest()[:16]
+        key = hashlib.sha1(open(self.path, "rb").read() + repr((self.seeds, self.rest, self.patch, self.up, self.keep)).encode() + open(__file__, "rb").read()).hexdigest()[:16]
         file = os.path.join(os.environ.get("SP_KIT_CACHE") or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".cache"), f"cut_{key}.npz")
         self.names = list(self.seeds)
         if os.path.exists(file):
@@ -160,7 +170,8 @@ class Art:
         Y = np.arange(max(y[0] - pad, 0), min(y[-1] + pad, M.shape[0] - 1) + 1)
         ok = M[Y].any(1)
         lo, hi = (np.interp(Y, Y[ok], v[ok]) for v in (M[Y].argmax(1), M.shape[1] - 1 - M[Y][:, ::-1].argmax(1)))
-        return Y.astype(float), gaussian_filter1d(minimum_filter1d(lo, wide), soft, mode="nearest") - pad, gaussian_filter1d(maximum_filter1d(hi, wide), soft, mode="nearest") + pad
+        lo, hi = gaussian_filter1d(minimum_filter1d(lo, wide), soft, mode="nearest") - pad, gaussian_filter1d(maximum_filter1d(hi, wide), soft, mode="nearest") + pad
+        return Y.astype(float), np.maximum(lo, 0), np.minimum(hi, M.shape[1] - 1)      # 铺到画外面，贴图就串到别的画上去了
 
     def reach(self, names, zs, thin=.9):
         """这几束在每个高度从多左到多右（沿画面往右，厘米）；比 thin 厘米还细的丝不算。"""
@@ -220,7 +231,7 @@ class Art:
             o[box] = q
         return out
 
-    def skin(self, name, depth, rows=20, cols=12, bend=None, clear=(), firm=None, under=0, above=None, wide=24, soft=16, pad=4, cut={}, layer="front", key=None, **info):
+    def skin(self, name, depth, rows=20, cols=12, bend=None, clear=(), firm=None, root=None, under=0, above=None, wide=24, soft=16, pad=4, cut={}, layer="front", key=None, **info):
         """沿这一束自己的轮廓铺一张弯片，贴图就是画里那一块原样搬过来：正对着画看，和画一模一样。每个高度从它的左边到右边是 T = 0–1，depth(P, T) 给出各点多深（P 只有 x 和高度可用）；
         bend(G, T) 把铺好的 (行, 列, 3) 再挪一挪；clear = ((表面, 离多远), …) 不许陷进去，firm(G) 给出各点守多严（0–1）。横着按展开的长度匀开。above 是压在它上面的发束占的地方，往底下多伸 under 个像素；cut 是给 cut() 的别的参数。
         贴图沿着画的方向贴，弯片侧过去超过六十来度花纹就拉开了，depth 的两边不要立得太陡。"""
@@ -240,6 +251,13 @@ class Art:
             g, n = field.sd(G.reshape(-1, 3))
             push = np.clip((gap(G.reshape(-1, 3)) if callable(gap) else gap) - g, 0, None).reshape(q.shape[:2]) * hold
             G = G + n.reshape(G.shape) * np.maximum(push, gaussian_filter(push, (6, 6), mode="nearest"))[..., None]
+        if root:                                                                        # 发根：(表面, 最上面几厘米[, 顶上离表面几厘米])，这一截贴回表面，不从侧面看出一个角；顶上不给就钻进去一点
+            sit = root[2] if len(root) > 2 else -.3
+            z = G[..., 2].ravel()
+            k = smooth((z - z.max()) / root[1] + 1)
+            for _ in range(4):
+                g, n = root[0].sd(G.reshape(-1, 3))
+                G = G - (n * (np.maximum(g - (.3 + (sit - .3) * k), 0) * k)[:, None]).reshape(G.shape)
         L = np.concatenate([np.zeros((len(G), 1)), np.cumsum(np.linalg.norm(np.diff(G, axis=1), axis=2), 1)], 1)
         s = np.linspace(0, 1, cols + 1)
         S = gaussian_filter1d(np.array([np.interp(s, l / l[-1], T) for l in L]), 5, axis=0, mode="nearest")
@@ -352,12 +370,12 @@ def normals(G, out=None, size=None):
 
 
 def blend(P, N, arts, trim=4):
-    """表面上的点从几张画里取色，谁正对谁说了算。arts 是 [(Art, [束名, …], 倍数, 画和模型宽窄不一样时先把点挪到画里的位置), …]。返回 (颜色 × 分量 的和, 分量的和, 落在束里的程度)。"""
+    """表面上的点从几张画里取色，谁正对谁说了算。arts 是 [(Art, [束名, …], 倍数（或者函数(点, 朝向) -> 分量，不看正不正对）, 画和模型宽窄不一样时先把点挪到画里的位置（没有给 None）, 这张画单独的 trim), …]。返回 (颜色 × 分量 的和, 分量的和, 落在束里的程度)。"""
     n = len(P)
     C, S, on, all_ = np.zeros((n, 3), np.float32), np.zeros(n, np.float32), np.zeros(n), np.full(n, 1e-9)
     for a, names, gain, *fit in arts:
-        c, k, m = a.look(fit[0](P) if fit else P, N, names, trim)
-        k = k * gain ** SHARP
+        c, k, m = a.look(fit[0](P) if fit and fit[0] else P, N, names, fit[1] if len(fit) > 1 else trim)
+        k = gain(P, N) if callable(gain) else k * gain ** SHARP
         C, S = C + c * (k * m)[:, None], S + k * m
         on, all_ = on + k * m, all_ + k
     return C, S, on / all_
@@ -512,11 +530,11 @@ def plait(shell, path, art, part, start, tall=.36, lift=.05, dive=(1.8, .7), nam
     return dict(name=name, piece=LK.Piece(name, crop, np.zeros(97), np.ones(97), own=True), key=name, v=np.concatenate(V), f=F, xv=np.concatenate(X), u=np.concatenate(U), frame=fr, width=float(f.max()), n=np.concatenate(N), dim=np.ones(sum(map(len, V))), layer=layer, **info)
 
 
-def dome(shell, arts, low, name="dome", rows=16, cols=48, size=(1792, 640), span=(-180, 180), whorl=(1.3, .7), rim=3, edge=None, hug=None, hole=None, layer="top", **info):
+def dome(shell, arts, low, name="dome", rows=16, cols=48, size=(1792, 640), span=(-180, 180), whorl=(1.3, .7), rim=3, edge=None, hug=None, hole=None, mold=None, layer="top", **info):
     """头顶到后脑勺一整张，从发旋铺到 low = ((方位, 高度), …)。arts 是 [(Art, [束名, …], 倍数), …]，谁正对谁说了算；画里看不到的地方顺着发丝方向接过去。
     edge = ([画, …], ((方位, 高度), …))：剪边照这几张画里的发际线，这条线以上的不剪。
     hug = (头面, 离多远, 函数(方位, 高度) -> 0–1)：太阳穴那一段收到贴着皮肤，让位给盖在外面的发束。
-    hole(点) -> 0–1：哪里不铺（0），比如耳朵底下。"""
+    hole(点) -> 0–1：哪里不铺（0），比如耳朵底下。mold(点) -> 点：最后再挪一挪（花压着的地方往里让），画照挪完的样子贴。"""
     e = PchipInterpolator(*zip(*low))
     rows_z = shell._q[:, 0]
 
@@ -532,7 +550,7 @@ def dome(shell, arts, low, name="dome", rows=16, cols=48, size=(1792, 640), span
             on = k > 0
             d, n = hug[0].sd(p[on])
             p[on] -= n * (np.clip(d - hug[1], 0, None) * k[on])[:, None]
-        return p
+        return mold(p) if mold else p
     W, Hh = size
     A, V = np.meshgrid(np.linspace(*span, W), np.linspace(0, 1, Hh))
     P = grid(A.ravel(), V.ravel())

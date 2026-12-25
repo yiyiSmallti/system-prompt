@@ -34,7 +34,7 @@ def _sources(name, seen=None):
     """这个模块和它引用到的 kit 模块。"""
     seen = {} if seen is None else seen
     path = f"{KIT}/{name}.py"
-    if name in seen or not os.path.exists(path):
+    if name in seen or name == "splat" or not os.path.exists(path):                  # 细丝是出图时才长的，部件不靠它
         return seen
     text = seen[name] = open(path, encoding="utf-8").read()
     for a, b in re.findall(r"^\s*(?:import\s+([\w, ]+)|from\s+(\w+)\s+import)", text, re.M):

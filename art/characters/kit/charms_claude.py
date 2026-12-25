@@ -9,7 +9,7 @@
 import functools
 import math
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 from PIL import Image
@@ -52,6 +52,7 @@ class Glasses:
     clear: float = .02                     # 镜片有多不透明
     glare: float = .26                     # 反光道多亮，0 不画
     push: tuple = None                     # 推在头顶：(镜片中心往前 d, 高 z, 仰起多少度)
+    over: float = 0                        # 鼻梁架和鼻托往镜头挪近多少米：刘海的尖正好垂在鼻梁上时不挡住它
     face: object = field(default_factory=FC.Style)
 
 
@@ -68,8 +69,8 @@ class Style:
     daisy: who_claude.Daisy = who_claude.DAISY
     room: float = .20                      # 头发比 ROOM 蓬出来多少厘米，丝带跟着往外让
     wrist: float = 53.6                    # 手链在左手腕的位置（离身体中线）；衬衫袖口要在它里侧
-    glasses: Glasses = field(default_factory=lambda: Glasses(at=(3.32, 6.84), half=(2.40, 2.38), ends=(18, -30), wire=(.070, .070), bridge=(176, .32), frame="#B57C42", shade="#7E502D", ink="#6E4020", ink_w=.0002,
-                                                             clear=0, glare=0, face=who_claude.FACE))
+    glasses: Glasses = field(default_factory=lambda: Glasses(at=(3.32, 6.84), half=(2.40, 2.38), ends=(18, -30), wrap=.38, wire=(.070, .070), bridge=(176, .32), frame="#B57C42", shade="#7E502D", ink="#6E4020", ink_w=.0002,
+                                                             clear=0, glare=0, over=.02, face=who_claude.FACE))
     with_flower: bool = True
     with_earrings: bool = True
     with_bracelet: bool = True
@@ -272,6 +273,7 @@ def glasses(g=None):
     out = unit(np.stack([q[:, 2], 0 * a, -q[:, 0]], -1))
     w, h = g.wire[0] / 2, g.wire[1] / 2
     bag, lens = Bag(), Bag()
+    nose = Bag() if g.over else bag
     ids = np.arange(len(k)) if g.ends else _arc(k)
     ring = lambda s: tube((rim if ids is None else rim[ids]) * [s, 1, 1], (out if ids is None else out[ids]) * [s, 1, 1],
                           w * (k if ids is None else k[ids]), h * (np.maximum(k, .5) if ids is None else np.maximum(k[ids], .5)), 5, ids is None, g.plastic)
@@ -285,7 +287,7 @@ def glasses(g=None):
     mid = max(-p0[1] + .06, float(FC.depth(S, g.face.face, .02, top)[0]) + .15 + h)
     C = mesh.catmull([p0, (p0[0] * .55, -(mid * .7 - p0[1] * .3), top - g.bridge[1] * .22), (0, -mid, top), (-p0[0] * .55, -(mid * .7 - p0[1] * .3), top - g.bridge[1] * .22), p0 * [-1, 1, 1]], 9)
     bw = w * (1.0 if g.plastic else .92)
-    bag.add(*tube(C, np.tile([0, 0, 1.0], (9, 1)), bw, h * .92, 5, False, g.plastic))
+    nose.add(*tube(C, np.tile([0, 0, 1.0], (9, 1)), bw, h * .92, 5, False, g.plastic))
     # 镜腿：从镜圈外侧上方接出去，搭过耳朵根，顺着耳后弯下来
     t = math.radians(g.ends[1] if g.ends else 24 if g.square < 2.4 else 38)
     ex, ez = _oval(g, np.array([t]))
@@ -319,12 +321,12 @@ def glasses(g=None):
             rx = cx - (g.half[0] * math.sqrt(max(1 - .06 ** 2, 0)))
             base = np.array([rx, -seat(rx, pz + .1), pz + .14])
             tip = np.array([px + .02, -pd, pz])
-            bag.add(*tube(np.array([base, (base + tip) / 2 + [0, .10, .10], tip]) * m, np.tile([0, 0, 1.0], (3, 1)), .032, .032, 4), thin=.4)
+            nose.add(*tube(np.array([base, (base + tip) / 2 + [0, .10, .10], tip]) * m, np.tile([0, 0, 1.0], (3, 1)), .032, .032, 4), thin=.12)
             v, f, u = ball([0, 0, 0], 1, 6, 4, uv=FULL)
             nrm = unit(np.array([.62, -.78, 0]))
             side = np.cross(nrm, [0, 0, 1.0])
             v = tip + nrm * v[:, :1] * .045 + side * v[:, 1:2] * .10 + np.array([0, 0, 1.0]) * v[:, 2:] * .20
-            bag.add(v * m, f, u, thin=.4)
+            nose.add(v * m, f, u, thin=.12)
         if not g.clear and not g.glare:                                        # 看不见的镜片不做
             continue
         rr = [0, .55, 1.0]
@@ -337,7 +339,7 @@ def glasses(g=None):
         c = np.cross(v[f[0][1]] - v[0], v[f[0][2]] - v[0])
         u = np.stack([.5 + (v[:, 0] - s_ * cx) / (2.1 * g.half[0]), .5 + (Z - cz) / (2.1 * g.half[1])], -1)
         lens.add(v, f if c[1] < 0 else mesh.flip(f), u, closed=False)
-    out = [bag.part("glasses", "glasses", g.ink_w, g.ink)] + ([lens.part("glasses_lens", "glasses_lens", 0, g.ink)] if lens.v else [])
+    out = [bag.part("glasses", "glasses", g.ink_w, g.ink)] + ([nose.part("glasses_nose", "glasses_nose", g.ink_w, g.ink)] if g.over else []) + ([lens.part("glasses_lens", "glasses_lens", 0, g.ink)] if lens.v else [])
     if g.push:
         d, zz, deg = g.push
         r = math.radians(deg)
@@ -372,7 +374,8 @@ def _glasses_mats(t, g):
     al = m + a * (1 - m)
     c = (np.ones(3) * m[..., None] + tint * (a * (1 - m))[..., None]) / np.maximum(al, 1e-3)[..., None]
     Image.fromarray((np.clip(np.dstack([c, al]), 0, 1) * 255 + .5).astype("uint8"), "RGBA").save(t + "/glasses_lens.png")
-    return {"glasses": Mat(g.frame, _mul(g.frame, g.shade), t + "/glasses.png", kind="leather" if g.plastic else "metal"),
+    frame = Mat(g.frame, _mul(g.frame, g.shade), t + "/glasses.png", kind="leather" if g.plastic else "metal")
+    return {"glasses": frame, **({"glasses_nose": replace(frame, near=g.over)} if g.over else {}),
             "glasses_lens": Mat("#FFFFFF", "#FFFFFF", t + "/glasses_lens.png", alpha=True, kind="flat")}
 
 

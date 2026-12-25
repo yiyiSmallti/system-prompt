@@ -21,6 +21,8 @@ def srgb(hexcolor):
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     _ink.clear(), _skin.clear()
+    import splat
+    splat.WORN.clear()
     s = bpy.context.scene
     s.render.engine = "BLENDER_EEVEE"
     s.view_settings.view_transform = "Standard"
@@ -36,7 +38,7 @@ def reset():
     return s
 
 
-def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=None, light_dir=None, cut=False, under=None):
+def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=None, light_dir=None, cut=False, under=None, cloth=None):
     """两段平涂材质。base / shade 是 sRGB 十六进制；image 给了就用贴图乘。
     cut：镂空（发片），透明的地方整个不画，背过去的面法线也不翻；under：被别的头发压住的地方（顶点属性 sunk 0..1）再乘上这个颜色，一蓬头发的里面（顶点属性 inner 0..1）只有从背面看见时才乘。"""
     m = bpy.data.materials.new(name)
@@ -73,6 +75,8 @@ def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=
         nt.links.new(color, mul.inputs["A"])
         nt.links.new(tex.outputs["Color"], mul.inputs["B"])
         color = mul.outputs["Result"]
+        if cloth and (cloth.sheer or cloth.weave or cloth.sheen):
+            color = _fabric(nt, cloth, tex, mul, geo, dot, ramp)
     if under:
         sunk, low = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeMix")
         sunk.attribute_name, low.data_type, low.blend_type = "sunk", "RGBA", "MULTIPLY"
@@ -110,6 +114,76 @@ def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=
     m["base"] = base
     m["shade"] = shade
     return m
+
+
+def _fabric(nt, c, tex, mul, geo, dot, ramp):
+    """料子：薄的按看过去的角度透出底下的颜色，织纹按实际尺寸铺，顺着纱的反光跟着镜头走。混色都在 sRGB 里做，和游戏一样。返回颜色的输出口。"""
+    def node(kind, op, *a, out=0, **kw):
+        n = nt.nodes.new("ShaderNode" + kind)
+        if op:
+            n.operation = op
+        for k, x in kw.items():
+            setattr(n, k, x)
+        for i, x in enumerate(a):
+            if hasattr(x, "links"):
+                nt.links.new(x, n.inputs[i])
+            elif x is not None:
+                n.inputs[i].default_value = x
+        return n.outputs[out]
+    M = lambda op, *a, **kw: node("Math", op, *a, **kw)
+    V = lambda op, *a, **kw: node("VectorMath", op, *a, **kw)
+    gamma = lambda x, g: node("Gamma", None, x, g)
+    raw = lambda h: tuple(int(h.lstrip("#")[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    N, I = geo.outputs["Normal"], geo.outputs["Incoming"]
+    if c.sheer:
+        tex.image.alpha_mode = "CHANNEL_PACKED"
+        face = M("ABSOLUTE", V("DOT_PRODUCT", N, I, out="Value"))
+        through = M("POWER", tex.outputs["Alpha"], M("DIVIDE", 1.0, M("MAXIMUM", face, .12)))
+        own = V("SCALE", gamma(tex.outputs["Color"], 1 / 2.2))
+        nt.links.new(M("SUBTRACT", 1.0, through), own.node.inputs["Scale"])
+        leg = V("SCALE", raw(c.sheer))
+        nt.links.new(through, leg.node.inputs["Scale"])
+        nt.links.new(gamma(V("ADD", own, leg), 2.2), mul.inputs["B"])
+    color = gamma(mul.outputs["Result"], 1 / 2.2)
+    if c.weave and c.grain:
+        import weave
+        uv = nt.nodes.new("ShaderNodeUVMap")
+        uv.uv_map = "cloth"
+        big = V("SCALE", uv.outputs[0])
+        big.node.inputs["Scale"].default_value = 1 / (c.pitch * weave.THREADS)
+        im = bpy.data.images.load(weave.tile(c.weave), check_existing=True)
+        im.colorspace_settings.name = "Non-Color"
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = im
+        nt.links.new(big, t.inputs[0])
+        k = V("SCALE", color)
+        nt.links.new(M("ADD", 1 - c.grain, M("MULTIPLY", t.outputs["Color"], 2 * c.grain)), k.node.inputs["Scale"])
+        color = k
+    if c.sheen:
+        hue, k, narrow = c.sheen
+        t = nt.nodes.new("ShaderNodeTangent")
+        t.direction_type, t.uv_map = "UV_MAP", "cloth"
+        t = t.outputs[0] if c.along == "x" else V("CROSS_PRODUCT", N, t.outputs[0])
+        L = nt.nodes.new("ShaderNodeVectorMath")
+        L.name, L.operation = "key2", "ADD"
+        L.inputs[1].default_value = dot.inputs[1].default_value
+        two = V("SCALE", I)
+        two.node.inputs["Scale"].default_value = 2.0
+        nt.links.new(two, L.inputs[0])
+        h = V("NORMALIZE", L.outputs[0])
+        s = V("DOT_PRODUCT", t, h, out="Value")
+        line = M("POWER", M("MAXIMUM", M("SUBTRACT", 1.0, M("MULTIPLY", s, s)), 0.0), float(narrow))
+        front = nt.nodes.new("ShaderNodeMapRange")
+        front.interpolation_type = "SMOOTHSTEP"
+        front.inputs["From Min"].default_value, front.inputs["From Max"].default_value = .35, .95
+        nt.links.new(V("DOT_PRODUCT", N, h, out="Value"), front.inputs["Value"])
+        at = nt.nodes.new("ShaderNodeAttribute")
+        at.attribute_name = "gloss"
+        amount = M("MULTIPLY", M("MULTIPLY", line, front.outputs["Result"]), M("MULTIPLY", at.outputs["Fac"], M("MULTIPLY_ADD", ramp.outputs["Result"], .6 * k, .4 * k)))
+        add = V("SCALE", raw(hue))
+        nt.links.new(amount, add.node.inputs["Scale"])
+        color = V("ADD", color, add)
+    return gamma(color, 2.2)
 
 
 def _clip(nt, tex, em, out):
@@ -256,6 +330,8 @@ def aim(yaw):
             x, y, z = m["key"] = tuple(m.get("key", k.inputs[1].default_value))
             x *= flip
             k.inputs[1].default_value = (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), z)
+            if "key2" in m.node_tree.nodes:
+                m.node_tree.nodes["key2"].inputs[1].default_value = k.inputs[1].default_value
 
 
 def ahead(cam):
@@ -322,13 +398,15 @@ def peek(cam, near=.055):
 
 
 def shoot(cam, path, w=900, h=900, samples=None):
+    import splat
     s = bpy.context.scene
     bpy.context.view_layer.update()
-    over, hid = ahead(cam)
-    over += peek(cam)
     s.camera = cam
     s.render.resolution_x, s.render.resolution_y = w, h
     s.render.resolution_percentage = 100
+    over = splat.draw(cam)
+    more, hid = ahead(cam)
+    over += more + peek(cam)
     if samples:
         s.eevee.taa_render_samples = samples
     s.render.filepath = path

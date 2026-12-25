@@ -50,6 +50,16 @@ def spread(img, ok, soft=0):
     return out
 
 
+def even(img, ok, wide=55, much=.85):
+    """大片的明暗抹平，只留花纹和细的折影。身上的明暗引擎会打光，画里再留一层，胸口就多出一道横着的硬影。wide 是多大一片算大（像素）。"""
+    w = ok.astype(np.float32)
+    k = gaussian_filter(w, wide)
+    goal = img[ok].mean(0)
+    low = np.stack([gaussian_filter(img[..., c] * w, wide) for c in range(3)], -1) / np.maximum(k, 1e-3)[..., None]
+    on = smooth((k - .01) / .1)[..., None] * much
+    return np.clip(img * (1 - on + on * goal / np.maximum(low, 1e-3)), 0, 1)
+
+
 def curve(img, ref, k=33):
     """按分位数把 img（n,3）的颜色一条通道一条通道地对到 ref（m,3），返回可以用到整张图上的函数。"""
     q = np.linspace(.02, .98, k)
@@ -258,8 +268,9 @@ def claude(out):
         z, a, b = P[:, 2], at(P[:, 2], xf[:, 0]), at(P[:, 2], xf[:, 1])
         t = np.clip((np.abs(P[:, 0]) - a) / (b - a), 0, 1)
         r = np.interp(z, (seam, tip, top), (936, 547, 235)) * (1 - t) + np.interp(z, (seam, pit, top), (942, 512, 246)) * t
+        r = r + np.interp(z - tip, (-13, -5, -1, 4), (0, 38, 38, 0))                    # 重画的这张，胸底下的影子比设定图低了一厘米多
         return 652 + np.where(P[:, 0] > 0, 1, -1) * (np.interp(r, r_, pin) * (1 - t) + np.interp(r, r_, pout) * t), r
-    pics.append(Pic(fit(spread(img, panel, 6)), (0, -1, 0), to_front))
+    pics.append(Pic(even(fit(spread(img, panel, 6)), panel), (0, -1, 0), to_front))
     img, al = load(art + "/vest_b.png")
     NB = np.array([(475, 214), (500, 235), (560, 247), (625, 251), (690, 247), (750, 235), (778, 214)], float)
     HB = np.array([(389, 238), (396, 300), (408, 370), (410, 420), (402, 470), (380, 522)], float)
@@ -273,7 +284,7 @@ def claude(out):
         t = np.clip(np.abs(P[:, 0]) / at(z, xb[:, 1]), 0, 1)
         r = np.interp(z, (seam, nape), (937, 251)) * (1 - t) + np.interp(z, (seam, pit, top), (937, 522, 232)) * t
         return 625.5 - np.where(P[:, 0] > 0, 1, -1) * np.interp(r, r_, back_out) * t, r
-    pics.append(Pic(fit(spread(img, panel, 6)), (0, 1, 0), to_back))
+    pics.append(Pic(even(fit(spread(img, panel, 6)), panel), (0, 1, 0), to_back))
     img, al = load(art + "/vest_l.png")
     hole = [(625, 237), (600, 262), (560, 340), (535, 420), (533, 470), (543, 532), (569, 577), (609, 607), (655, 623), (702, 615), (742, 583), (768, 540), (790, 480), (830, 400), (830, 100)]
     panel = polygon(al.shape, [(398, 489), (0, 700), (0, 942), (450, 934), (700, 934), (1250, 942), (1250, 200), *hole[::-1]])
@@ -285,7 +296,7 @@ def claude(out):
         r = np.interp(z, (seam, pit, top), (938, 622, 230))
         a, b = np.clip((P[:, 1] - a) / (b - a), 0, 1), (np.interp(r, r_, lo), np.interp(r, r_, hi))
         return b[0] * (1 - a) + b[1] * a, r
-    pics.append(Pic(fit(spread(img, panel, 6)), (1, 0, 0), to_side, both=True, gain=.92))
+    pics.append(Pic(even(fit(spread(img, panel, 6)), panel), (1, 0, 0), to_side, both=True, gain=.92))
     img, hit = bake(L.mats["knit"].image, [(v, n, uv, of(big))], pics)
     save(img, out + "/wear_vest.png")
 

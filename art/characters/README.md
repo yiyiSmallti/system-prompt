@@ -20,6 +20,9 @@ python art/characters/make.py player_female --sheet /tmp/a.jpg  # 只看多姿�
 | `project.py` `trace.py` `portraits.py` `art/<人>/` | 把原画一层层贴成头发、发饰；立绘的取景 |
 | `locks.py` `sheets/` | 没有原画的人用的手绘发片 |
 | `wear.py` | 把原画里的布纹、折影烘到衣服贴图上 |
+| `splat.py` `yarn.py` | 高斯丝：头发表面一根根的发丝，针织衣服上真按针法织的毛线 |
+| `weave.py` | 平整的料子：按实际尺寸铺的织纹、顺着纱的反光、透肉的薄料子 |
+| `strands.py` | 高斯丝写成引擎直接读的文件 |
 | `shirt.py` `cardigan.py` `skirt.py` `legs.py` `shoes.py` | 衣服和鞋，尺寸和颜色都是参数 |
 | `parts.py` `mesh.py` `look.py` | 部件和材质的定义、放样等网格工具、预览用的三渲二材质 |
 | `rig.py` `poses.json` | 骨架、自动权重、从游戏动作里取出来的姿势 |
@@ -37,9 +40,9 @@ python art/characters/make.py player_female --sheet /tmp/a.jpg  # 只看多姿�
 
 ## 人物资产格式
 
-`Resources/World/People/<look>/` 里有 `<look>.fbx`、`<look>.json`、`tex/*.png`。
+`Resources/World/People/<look>/` 里有 `<look>.fbx`、`<look>.json`、`tex/*.png`。有高斯丝的人另有 `Resources/World/Strands/<look>/*.bytes`；织纹放在 `Resources/World/Weave/<织法>.png`，大家共用。这两样不能放进 `People/`，那里的文字资源会被当成人物表整个读进来。
 
-FBX：骨头用 `mixamorig:` 前缀，手指 30 根；飘动链的骨头叫 `<链名>_0…n`，末端 `<链名>_end`。网格 `Face`（带表情形态键）、`Hair`、`Body`，远处用 `Body_L1`、`Body_L2`（全身一张 `flat` 贴图）。顶点色 r 描边粗细，g 多容易落进影子（.5 居中），b 高光多少。
+FBX：骨头用 `mixamorig:` 前缀，手指 30 根；飘动链的骨头叫 `<链名>_0…n`，末端 `<链名>_end`。网格 `Face`（带表情形态键）、`Hair`、`Body`，远处用 `Body_L1`、`Body_L2`（全身一张 `flat` 贴图）。顶点色 r 描边粗细，g 多容易落进影子（.5 居中），b 高光多少；发片（`cutout`）的 b 是被压在里面多深，越深越暗。第二套 UV 是把布摊平以后的横、竖坐标（米），织纹按它铺。
 
 json：
 
@@ -49,8 +52,9 @@ json：
 | `height` `top` `eye` `hip` | 身高、最高点（呆毛、角都算）、眼睛、胯，米 |
 | `arms` | 垂手时上臂至少离开身体几度；衣服厚的人用，每帧在动作之后补 |
 | `grips` | 手指姿势 `relax`、`fist`：左手拇指到小指每指三节，每节一个相对上一节的四元数 xyzw；右手取 (x,-y,-z,w) |
-| `materials[]` | `name` `kind`（skin face eye hair cloth leather metal flat）`tex` `base` `shade` `edge`（明暗交界）`soft` `ink` `inkWidth` `gloss` `blend`（opaque cutout blend）`order` |
-| `springs[]` | 飘动链：`name` `kind` `parent` `bones` `stiff` `drag` `gravity` `radius` `limit`（最多偏几度）；`hinge` 只在自己的竖直面里摆，`inner` 每节往身体里最多几度 |
+| `materials[]` | `name` `kind`（skin face eye hair cloth leather metal flat）`tex` `base` `shade` `edge`（明暗交界）`soft` `ink` `inkWidth` `gloss` `blend`（opaque cutout blend）`order`。`under` 压在里面的发片乘的颜色，`through` 隔着刘海透出几成（眉毛、睫毛），`near` 比前后时往镜头挪几米（花、丝带）。布另有 `weave` `pitch`（一块织纹多宽，米）`grain` 织纹，`sheen` `sheenPower` `sheenNarrow` `sheenAcross` 反光，`sheer` 薄料子底下的颜色 |
+| `strands[]` | 高斯丝：`name` 文件名、`material` 跟哪个材质的明暗走、`verts` `count` 顶点和节数、`wide` 最粗的一节、`soft` `relief` `yarn` `two` 怎么画、`bones` 骨头表。文件的格式写在 `kit/strands.py` 开头 |
+| `springs[]` | 飘动链：`name` `kind` `parent` `bones` `stiff` `drag` `gravity` `radius` `limit`（最多偏几度），头发和丝带的 `gravity` 是多快回到梳好的样子；`hinge` 只在自己的竖直面里摆，`inner` 每节往身体里最多几度 |
 | `colliders[]` | 飘动时要避开的身体：`bone` `world` `to`（空着是球）`radius`，T 姿的世界坐标 |
 | `faces[]` | 表情名 → 形态键和权重；眨眼 `Blink`、口型 `A I U E O` 单独驱动 |
 | `variants[]` | 换色：`name` 和要换的材质 `set[]` |
