@@ -3,11 +3,14 @@
     stage.show(..., who="deepseek", style=who_deepseek.FACE)      person.Look(..., style=who_deepseek.FACE)
     closet.outfit(hands=dict(mats=dict(tone=who_deepseek.TONE)), who_deepseek={})      # 后一个出衬衫、腿和袜子，代替 shirt、legs
 """
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 import numpy as np
+from PIL import Image, ImageDraw
+from scipy.ndimage import gaussian_filter
 
 import blouse
+import eyes as EY
 import face as FC
 import hands as HD
 import head as H
@@ -20,34 +23,146 @@ def _rings():
     t = H.RINGS.copy()
     r = np.arange(len(t)) - 3
     low = np.clip((8 - r) / 5, 0, 1) * (r >= -1)
-    t[:, 3] *= 1 + .035 * low                                      # 宽
-    t[:, 7] += .16 * low                                           # 正面更方圆，下颌不削尖
+    t[:, 3] *= 1 + .045 * low                                      # 宽
+    t[:, 7] += .06 * low                                           # 正面更方圆，下颌不削尖
     return t
 
 
+EYE = H.Eye(inner=(2.12, 7.42), outer=(6.12, 7.92),
+            upper=((.045, 7.92), (.12, 8.25), (.195, 8.49), (.32, 8.69), (.445, 8.78), (.62, 8.79), (.72, 8.72), (.82, 8.58), (.92, 8.31)),
+            lower=((.07, 7.02), (.1325, 6.82), (.2075, 6.64), (.295, 6.51), (.4575, 6.43), (.62, 6.45), (.77, 6.64), (.8825, 6.97), (.9575, 7.42)),
+            closed=((0, 7.22), (.22, 6.92), (.52, 6.79), (.80, 6.95), (1, 7.40)))
+
+
+@dataclass(frozen=True)
+class Paint(EY.Paint):
+    """手绘眉眼的画法。虹膜不用 sheets/eyes 里琥珀色那张：她的虹膜上半是一整块宝蓝，下半亮成一汪浅水，瞳孔中间透灰，见 _iris。"""
+    lash: tuple = ((0, "#C0674F"), (.09, "#8A4038"), (.20, "#532A32"), (.40, "#2C1B2A"), (.72, "#21121D"), (.88, "#43212B"), (1, "#9A4A3E"))
+    glint: str = "#6E5568"
+    lash_grow: float = 1.50
+    spike: float = .56
+    brow: tuple = ("#252658", "#2D3077", "#363C88", "#5560A8")
+    brow_grow: float = 1.62
+    lower: tuple = ("#C4695E", "#D27F74", "#E3A096", "#F0BFB5")
+    lower_grow: float = .85
+    lower_at: tuple = (.24, .04)
+    lip: tuple = ("#8A1712", "#A83A32")
+    gap: float = .52                               # 唇线从嘴角往中间画到几成就断开：原画只有左右两小撇
+
+
+EYES = Paint()
+_paint = EY.iris, EY.shine, EY.atlas              # 公共模块把虹膜的琥珀色、高光的位置写死了，只在画她的眼睛时换掉
+_mine = [False]
+
+
+def _iris(st, path, n=1024):
+    """虹膜。坐标以虹膜半径为 1，y 朝上；形状都是照立绘左眼（front 图层 729,689，半径 37.7 像素）量的。"""
+    if not isinstance(st.paint, Paint):
+        _mine[0] = False
+        return _paint[0](st, path, n)
+    _mine[0] = True
+    m = n * 2
+    y, x = np.mgrid[0:m, 0:m].astype(np.float32)
+    x, y = (x + .5) / m * 2 - 1, 1 - (y + .5) / m * 2
+    r, S = np.hypot(x, y), H._step
+    c = np.zeros((m, m, 3), np.float32)
+
+    def lay(k, a):
+        c[...] = c + (EY.rgb(k).astype(np.float32) - c) * np.clip(a, 0, 1).astype(np.float32)[..., None]
+    oval = lambda cx, cy, w, h, soft=.06: S(1 + soft, 1 - soft, np.hypot((x - cx) / w, (y - cy) / h))
+    t = y + .22 * x * x - .14 * x                                                 # 宝蓝压下来的边：中间高、两边低
+    tones = ((-1, "#EDEBEA"), (-.74, "#DCE6EF"), (-.55, "#B7DAF2"), (-.34, "#93CDF5"), (-.14, "#62AFEC"), (.04, "#3B88E0"), (.13, "#3566CC"), (.19, "#2A40AE"), (.50, "#2D46B6"), (1, "#26368F"))
+    for i in range(3):
+        c[..., i] = np.interp(t, [q for q, _ in tones], [EY.rgb(q)[i] for _, q in tones])
+
+    def patch(pts, k, a):                                                         # 笔触：几块有棱角的深浅，像玻璃珠里的折光
+        im = Image.new("L", (m, m))
+        ImageDraw.Draw(im).polygon([((px + 1) / 2 * m, (1 - py) / 2 * m) for px, py in pts], fill=255)
+        lay(k, a * gaussian_filter(np.asarray(im, np.float32) / 255, m * .003))
+    lay("#F4F1EA", .85 * oval(.02, -.92, .60, .44, .16))
+    patch(((-.86, .10), (-.58, .16), (-.68, -.02), (-.88, -.20)), "#2A3392", .75)
+    patch(((.62, .22), (.96, .32), (.96, .02), (.74, .13)), "#202E8C", .85)
+    patch(((-.78, -.22), (-.60, -.02), (-.44, -.08), (-.50, -.30), (-.68, -.40)), "#3C90E8", .85)
+    patch(((-.56, -.34), (-.36, -.20), (-.25, -.34), (-.42, -.52), (-.60, -.50)), "#86CBF8", .80)
+    patch(((.33, -.02), (.76, .07), (.86, -.10), (.74, -.28), (.50, -.13)), "#3A8CE6", .85)
+    patch(((.56, -.36), (.74, -.26), (.82, -.44), (.66, -.54)), "#92C8F4", .80)
+    patch(((-.24, -.40), (.05, -.30), (.34, -.42), (.20, -.52), (-.16, -.54)), "#A9DCF9", .60)
+    patch(((.24, .72), (.42, .62), (.62, .24), (.54, .22), (.33, .54)), "#4562D2", .60)
+    patch(((.74, .43), (.92, .40), (.90, .24), (.72, .28)), "#4468DA", .65)
+    patch(((-.60, .56), (-.34, .66), (-.76, .18), (-.84, .24)), "#3A50C4", .55)
+    lay("#A6DCFA", .60 * S(1.75, 1.05, np.hypot(x / .215, (y + .01) / .305)) * S(.25, -.15, y))
+    lay("#1B1B62", oval(0, -.01, .215, .305))
+    lay("#7F88C4", oval(0, .06, .100, .150, .10))
+    lay("#5B63AA", .8 * oval(0, .05, .045, .10, .3))
+    lay("#6C65A8", oval(0, -.195, .125, .085, .12))
+    side = S(-.80, -.10, y)                                                       # 外圈：上面、两边是近黑的深边，往下变蓝变细，正底下没有
+    lay("#2F56C4", .85 * S(.90, .97, r) * S(-.97, -.62, y))
+    lay("#12103A", S(.955 - .075 * side, 1.0 - .055 * side, r) * side)
+    lay("#1C2476", .45 * S(.62, .95, r) * S(.0, .55, y))
+
+    def glint(cx, cy, w, h, deg, k, a=1.0):
+        q = np.radians(deg)
+        u, v = (x - cx) * np.cos(q) + (y - cy) * np.sin(q), -(x - cx) * np.sin(q) + (y - cy) * np.cos(q)
+        lay(k, a * S(1.12, .88, np.maximum(np.abs(u) / w, np.abs(v) / h)))
+    glint(-.69, -.52, .075, .075, 22, "#FFFFFF"), glint(.78, -.42, .055, .065, -20, "#EEF1FA"), glint(.66, -.68, .035, .075, 28, "#FFFFFF")
+    lay("#DCC2F0", .9 * oval(-.79, .17, .042, .036, .2)), lay("#A79BE4", .9 * oval(-.65, .14, .052, .040, .2))
+    a = np.dstack([c, S(1.0, .985, r)])
+    a = a.reshape(n, 2, n, 2, 4).mean((1, 3))
+    Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype("uint8"), "RGBA").save(path)
+    return path
+
+
+def _shine(path, n=256):
+    """高光：瞳孔左上一大点，瞳孔顶上叠着两小点。"""
+    if not _mine[0]:
+        return _paint[1](path, n)
+    y, x = np.mgrid[0:n, 0:n]
+    x, y = (x + .5) / n * 2 - 1, 1 - (y + .5) / n * 2
+    d = lambda cx, cy, r: np.hypot(x - cx, y - cy) / r
+    a = np.maximum.reduce([H._step(1.12, .88, d(-.12, .54, .105)), H._step(1.2, .8, d(-.02, .355, .055)), H._step(1.25, .75, d(.035, .455, .036))])
+    edge = H._step(1.45, 1.0, d(-.12, .54, .105))                                 # 大的一点外面有一圈亮蓝
+    c = EY.rgb("#3F6BE0") + (1 - EY.rgb("#3F6BE0")) * a[..., None]
+    Image.fromarray((np.clip(np.dstack([c, np.maximum(a, .55 * edge)]), 0, 1) * 255 + .5).astype("uint8"), "RGBA").save(path)
+    return path
+
+
+def _atlas(st, path):
+    _paint[2](st, path)
+    if isinstance(st.paint, Paint):
+        a = np.asarray(Image.open(path)).copy()
+        (r0, r1), _ = EY.ROWS["lip"]
+        n = EY.SIZE // 2
+        a[r0:r1, :n, 3] = (255 * H._step(st.paint.gap + .16, st.paint.gap - .10, (np.arange(n) + .5) / n)).astype("uint8")
+        Image.fromarray(a, "RGBA").save(path)
+    return path
+
+
+EY.iris, EY.shine, EY.atlas = _iris, _shine, _atlas
+
 FACE = FC.Style(
-    face=H.Face(
-        rings=_rings(),
-        eye=H.Eye(inner=(1.90, 7.24), outer=(5.78, 7.60),
-                  upper=((.06, 7.86), (.17, 8.36), (.34, 8.70), (.56, 8.78), (.77, 8.60), (.91, 8.16)),
-                  lower=((.10, 6.84), (.30, 6.54), (.55, 6.46), (.78, 6.62), (.92, 7.02)),
-                  closed=((0, 7.16), (.22, 6.86), (.52, 6.72), (.80, 6.84), (1, 7.16))),
-        mouth=H.Mouth(half=.60, z=3.02, curve=-.03),
-        nose=.86, cheek=1.35, chin=.35),
-    iris=((.95, "#1B2C66"), (.45, "#2A57B4"), (.05, "#3A83E2"), (-.38, "#6DB9F6"), (-.80, "#B4E4FF")),
-    iris_arc="#E2F6FF", iris_rim="#1D2A62", pupil="#13204F", iris_at=(3.74, 7.66), iris_r=(1.42, 1.60),
-    sclera="#F7F8FD", sclera_shade="#AEB6DA",
-    lash="#1C1E3C", lash_tip="#5C3B56", lash_w=(.10, .18, .26, .31, .28, .17), wing=(.56, .10), wing_shut=(.50, .04),
-    lower=.044, crease=.20, crease_color="#B98A92",
-    brow=((1.66, 10.92), (2.50, 11.14), (3.52, 11.20), (4.62, 11.02), (5.60, 10.62)), brow_w=(.02, .15, .15, .10, .008), brow_color="#3A4488",
-    skin="#FEF0E9", skin_shade="#EFC9C6", ink="#8A5D66", line="#95525A", blush=.34, lip="#EE9F9C", lid=.30)
+    face=H.Face(rings=_rings(), eye=EYE, mouth=H.Mouth(half=.53, z=3.11, curve=-.10), nose=.86, cheek=1.35, chin=.60), paint=EYES,
+    iris_at=(3.93, 7.76), iris_r=(1.28, 1.31), sclera="#FCFAFC", sclera_shade="#C3BBD8",
+    lash_w=(.24, .40, .48, .50, .52, .56), wing=(.85, .46), wing_shut=(.60, .34), spikes=(),
+    crease=.28, crease_color="#DC8D84", brow=((2.05, 11.50), (3.00, 11.70), (3.90, 11.79), (5.00, 11.64), (5.90, 11.37), (6.60, 11.08)),
+    skin="#FEF0E9", skin_shade="#F0C3C1", ink="#6B2A2C", line="#8A1712", blush=.32, blush_at=(4.25, 5.68, 1.45, .90), hatch=.26, lip="#F2A8A2", lid=.30)
 
 TONE = HD.Tone(skin=FACE.skin, shade=FACE.skin_shade)
 
 
+def _slim():
+    """大腿外侧收一点、往前挪一点：设定图裙摆底下露出来的那截比母版细六七毫米，小腿本来就对得上。"""
+    t = legs.SHAPE.copy()
+    z, cut, fore = np.array([(46, 0, 0), (50.4, .20, 0), (52.5, .30, 0), (55, .48, .1), (59.3, .60, .2), (63.8, .82, .4), (66, .80, .6), (68.2, .40, .8), (72, 0, .8), (80, 0, .3), (84, 0, 0)]).T
+    d = np.interp(t[:, 0], z, cut) / 2
+    t[:, 1] -= d                                                    # 里侧不动，只收外侧
+    t[:, 3] -= d
+    t[:, 2] -= np.interp(t[:, 0], z, fore)
+    return t
+
+
 LIFT = 6.0                            # 裙腰比母版高几厘米，衬衫的腰线和 looks 里的裙子都按它抬
 SHIRT = blouse.Style(lift=LIFT, with_pocket=False, with_badge=False, bow="#7DB1F6", bow_deep="#5C8FE6", bow_shade="#9FB0EC", bow_ink="#2C4488")
-SOCKS = legs.Style(top=.800, sock=.427, band=.017, hem_shadow=.728, skin=FACE.skin, skin_shade=FACE.skin_shade,
+SOCKS = legs.Style(top=.800, sock=.427, band=.017, hem_shadow=.728, shape=_slim(), skin=FACE.skin, skin_shade=FACE.skin_shade,
                    main="#55474F", dark="#40343F", deep="#30273A", sheer="#7A625F", glint="#8E7674")
 FOLDS = tuple(replace(f, pts=tuple((x, float(blouse.raised(z, LIFT))) for x, z in f.pts)) if f.at in "fb" else f for f in shirt.FOLDS)
 

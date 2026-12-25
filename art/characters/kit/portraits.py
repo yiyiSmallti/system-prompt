@@ -28,8 +28,9 @@ ART = {
                        view=(13.47, -10.54, -3.56, -11.14, 521.89, 250.37)),
     "chatgpt": Portrait("chatgpt_neutral", dict(iris_r=(498.3, 360), iris_l=(610.5, 336.3), nose=(552, 389), mouth=(565, 419.5), mouth_r=(548, 418.3), mouth_l=(580.8, 411.8), chin=(571.8, 461.3)),
                         (300, 0, 800, 500), (150, 0, 950, 800)),
-    "deepseek": Portrait("deepseek_neutral", dict(iris_r=(449.5, 375), iris_l=(562, 353.8), nose=(501, 397.5), mouth=(512.3, 430), mouth_r=(505, 430.5), mouth_l=(519.5, 428.8), chin=(520.8, 474)),
-                         (190, 0, 830, 640), (90, 0, 930, 840)),
+    # 鼻尖那一点画在脸中线左边半厘米，照它反推头会多转十度，下颌线就对不上：不算它，取景是五官和下颌线一起反推的
+    "deepseek": Portrait("deepseek_neutral", dict(iris_r=(449.6, 372.1), iris_l=(561.9, 351.8), mouth=(512.3, 430), mouth_r=(505, 430.5), mouth_l=(519.5, 428.8), chin=(520.8, 474)),
+                         (190, 0, 830, 640), (90, 0, 930, 840), (14.6, -1.2, 3.1, -8.2, 510.0, 392.6)),
     "deepseek_battle": Portrait("deepseek_battle", dict(iris_r=(424.4, 373), iris_l=(536, 341.3), nose=(475, 395.8), mouth=(489.3, 425), mouth_r=(481.3, 426), mouth_l=(497.5, 422.8), chin=(502.5, 466.5)),
                                 (175, 0, 835, 660), (60, 0, 960, 900)),
     "player_female": Portrait("player_female", dict(iris_r=(456.3, 330), iris_l=(565.8, 289.3), nose=(510.8, 347), mouth=(527, 376.8), mouth_r=(519.5, 378.5), mouth_l=(534.5, 374), chin=(542, 420.3)),
