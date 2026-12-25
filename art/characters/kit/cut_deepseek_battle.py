@@ -411,7 +411,8 @@ def chains(c):
 
 
 def springs(c, ms):
-    """按高度算走到第几节；权重在每节正中到 1，往两头线性过渡，第一节上半截渐渐归头。"""
+    """按高度算走到第几节；权重在每节正中到 1，往两头线性过渡，第一节上半截渐渐归头。
+    搭在斗篷背上的那层跟着上身走：身子前倾时不陷进斗篷，转头时发根转、发身留在背上。"""
     o = np.concatenate([[0], np.cumsum([len(m["v"]) for m in ms])])
     out = []
     for name, P in chains(c).items():
@@ -424,7 +425,7 @@ def springs(c, ms):
             q = np.interp(m["u"], np.linspace(.05, 1, n + 1), np.arange(n + 1)) if name == "ahoge" else np.interp(-m["v"][:, 2], -P[:, 2], np.arange(n + 1))
             w[:n, o[k]:o[k + 1]] = [np.clip(q - j + (.5 if j else 0), 0, 1) * share for j in range(n)]
         if w.any():
-            out.append(dict(name=name, parent="Head", points=[tuple(map(float, p)) for p in H.world(P, CHIN)], w={j: w[j] - w[j + 1] for j in range(n)}))
+            out.append(dict(name=name, parent="Spine2" if name.startswith("hair_c") else "Head", points=[tuple(map(float, p)) for p in H.world(P, CHIN)], w={j: w[j] - w[j + 1] for j in range(n)}))
     return out
 
 
