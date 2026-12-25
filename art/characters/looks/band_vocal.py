@@ -5,4 +5,4 @@ import dress
 
 def make():
     return dress.person("band_vocal", "cuts_girl hands blouse jackets skirt footwear headwear", arms=20, blouse=dict(st=blouse.WEAR["student_summer_f"]),
-                        ride=(("jacket", "skirt", 1.02, .92),), tuck=(("blouse", "jacket", 1.05),), cut={"blouse": 17})
+                        ride=(("jacket", "skirt", 1.02, .92),), tuck=(("blouse", "jacket", 1.05),), cut={"blouse": 10.5})

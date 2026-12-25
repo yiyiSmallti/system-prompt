@@ -4,4 +4,4 @@ import dress
 
 
 def make():
-    return dress.person("occult_head", "cuts_girl hands blouse capes skirt footwear headwear", blouse=dict(st=blouse.WEAR["student_summer_f"]), tuck=(("blouse", "cape", 1.05),))
+    return dress.person("occult_head", "cuts_girl hands blouse capes skirt footwear headwear", blouse=dict(st=blouse.WEAR["student_summer_f"]), tuck=(("blouse", "cape", 1.05),), thin={"blouse": .8})

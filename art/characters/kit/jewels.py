@@ -402,7 +402,7 @@ def pick(bag, side):
     k = 56
     t = np.arange(k) / k * 2 * np.pi
     a = np.abs((t + np.pi) % (2 * np.pi) - np.pi)
-    z = np.interp(np.degrees(a), [0, 8, 16, 26, 38, 55, 80, 120, 180], [129.7, 130.5, 131.7, 133.0, 134.5, 136.0, 137.2, 138.2, 138.7])
+    z = np.interp(np.degrees(a), [0, 8, 16, 26, 38, 55, 80, 120, 180], [132.6, 133.0, 133.8, 134.7, 135.6, 136.6, 137.5, 138.3, 138.7])
     b, C = B.Body(), []
     for q, h in zip(t, z):
         d = np.array([np.sin(q), -np.cos(q), 0])

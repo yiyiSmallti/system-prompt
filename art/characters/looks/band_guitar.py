@@ -6,4 +6,4 @@ import tie
 
 
 def make():
-    return dress.person("band_guitar", "cuts_boys hands tops tie jewels trousers footwear", tie=dict(st=replace(tie.WEAR["band_guitar"], tip=98.0)))
+    return dress.person("band_guitar", "cuts_boys hands tops tie jewels trousers footwear", tie=dict(st=replace(tie.WEAR["band_guitar"], loose=8.5, tip=98.0)))

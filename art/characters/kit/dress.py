@@ -41,17 +41,36 @@ def _hsl(c, light, sat=1.0):
     return "#%02X%02X%02X" % tuple(int(round(255 * v)) for v in colorsys.hls_to_rgb(h, light, min(s * sat, 1)))
 
 
-def painted(st, iris, brow, lash=None, grow=1.7):
+# 三视图里量的虹膜中段的颜色；没写的照 faces.py
+IRIS = dict(band_vocal="#AE3C59", band_bass="#6A6765", band_guitar="#74524A", club_ai_head="#6C6B60", occult_head="#8673A8", astro="#8374A0", reporter="#93603E")
+# 眼睛比 faces.py 那张脸再睁大几成
+OPEN = dict(band_vocal=1.12, band_guitar=1.14, occult_head=1.08, reporter=1.08)
+
+
+def painted(st, iris, brow, lash=None, grow=2.3):
     """眼睛换成手绘的睫毛、眉毛、虹膜（eyes.Paint）；眼形、嘴、脸型还是 faces.py 那张脸。iris 是虹膜主色，brow 是眉毛（发色），lash 是睫毛最深处。"""
     lash = lash or _mul(brow, .34)
-    h, l, s = colorsys.rgb_to_hls(*EY.rgb(iris))
-    t = lambda k, q=1.0: _hsl(iris, float(np.clip(k, 0, 1)), q)
-    tones = ((-1, t(l + (1 - l) * .58, 1.2)), (-.74, t(l + (1 - l) * .66, 1.2)), (-.50, t(l + (1 - l) * .40, 1.2)), (-.30, t(l + (1 - l) * .16, 1.1)), (-.12, t(l * .92)), (.02, t(l * .72)),
-             (.16, t(l * .60, .9)), (.46, t(l * .46, .9)), (1, t(l * .30, .8)))
+    pale = lambda k: "#%02X%02X%02X" % tuple(int(round(255 * (v + (1 - v) * k))) for v in EY.rgb(iris))
+    dark = lambda k: _mul(iris, k)
+    tones = ((-1, pale(.52)), (-.74, pale(.60)), (-.50, pale(.38)), (-.30, pale(.20)), (-.12, pale(.06)), (.02, iris), (.16, dark(.92)), (.46, dark(.74)), (1, dark(.46)))
     p = EY.Paint(lash=((0, _mul(st.skin_shade, .82, .62, .60)), (.10, _mul(lash, 1.6)), (.26, _mul(lash, 1.15)), (.55, lash), (.80, _mul(lash, .7)), (.92, lash), (1, _mul(lash, 1.9))), glint=_mul(lash, 2.3),
                  lash_grow=grow, shut_grow=grow, spike=.55, brow=(_mul(brow, .72), brow, _mul(brow, 1.12), _mul(brow, 1.35)), brow_grow=1.25, lower=(_mul(st.line, .95), _mul(st.line, 1.1), _mul(st.line, 1.25), _mul(st.line, 1.45)),
-                 lip=(st.line, st.lip), tones=tones, iris_rim=t(l * .30, .8), pupil=t(l * .16, .7))
-    return replace(st, paint=p, spikes=())
+                 lip=(st.line, st.lip), tones=tones, hole=(.18, .31, .03), iris_rim=dark(.40), pupil=dark(.36))
+    return replace(st, paint=p, spikes=(), wing=(st.wing[0] * 1.2, st.wing[1] * 1.2))
+
+
+def _iris(old):
+    """eyes.py 画虹膜时瞳孔外圈和下缘的橙褐色是照琥珀色眼睛写死的，别的颜色的眼睛会跟着发橙：画的时候按这双眼睛的主色换掉。"""
+    def draw(st, *a, **k):
+        t = dict(st.paint.tones)
+        swap = {} if st.paint.iris_rim == EY.Paint.iris_rim else {"#6E3420": t[.46], "#C9774A": t[-.12]}
+        rgb = EY.rgb
+        EY.rgb = lambda h: rgb(swap.get(h, h))
+        try:
+            return old(st, *a, **k)
+        finally:
+            EY.rgb = rgb
+    return draw
 
 
 class _Ear(tuple):
@@ -96,22 +115,24 @@ def _corners(P, T, v, f, n):
     return tri[near[r, b]], w / w.sum(1, keepdims=True)
 
 
-def slim(p, keep):
+def slim(p, keep, moves=None, lock=None):
     """一件零件留 keep 成的面。接缝先缝上再减，减完从原来的面上把贴图坐标、法线、权重抄回来，接缝重新拆开：明暗和贴图都和减面前一样。
-    返回 (新部件, 原顶点, 权重)，后两个给表情位移用。"""
+    moves 是每个顶点在各个表情里的位移：闭着嘴时上下唇叠在一起，位移不同的不能缝，不然张嘴时中间连着皮。lock 标出不许减的顶点。
+    返回 (新部件, 原顶点, 权重, 减面后的点号)，后三个给表情位移用。"""
     import bpy
     import mesh
     if keep >= 1 or len(p.f) < 24:
-        return p, None, None
+        return p, None, None, None
     n = p.normals if p.normals is not None else PT.normals(p.v, p.f)
     key = hashlib.md5(b"4" + repr((p.name, keep)).encode() + np.asarray(p.v, float).tobytes() + np.concatenate([np.asarray(q) for q in p.f]).astype("i4").tobytes()
-                      + (np.asarray(p.uv, float).tobytes() if p.uv is not None else b"")).hexdigest()[:16]
+                      + (np.asarray(p.uv, float).tobytes() if p.uv is not None else b"") + (b"" if moves is None else b"m2" + moves.astype("f4").tobytes() + lock.tobytes())).hexdigest()[:16]
     path = f"{closet.CACHE}/slim_{key}.npz"
     if not os.path.exists(path):
-        k = PS.twins(p.v)
+        k = PS.twins(p.v if moves is None else np.concatenate([p.v, moves * .2], 1))
         k = np.arange(len(p.v)) if k is None else k
         P = PS.even(np.asarray(p.v, float), k)
-        P = P[np.unique(k, return_index=True)[1]]
+        one = np.unique(k, return_index=True)[1]
+        P = P[one]
         F = [[a for i, a in enumerate(q) if a != q[i - 1]] for q in ([int(k[i]) for i in q] for q in p.f)]
         F = [q for q in F if len(set(q)) == len(q) > 2]
         even = mirrored(P)
@@ -119,8 +140,10 @@ def slim(p, keep):
         d = ob.modifiers.new("d", "DECIMATE")
         d.ratio, d.use_collapse_triangulate = keep, True
         d.use_symmetry, d.symmetry_axis = even, "X"
+        rim = set(np.flatnonzero(lock[one]).tolist()) if lock is not None else set()
         if p.name.startswith("footwear"):                                         # 鞋是几块拼的，拼缝那一圈不减，不然露缝
             rim = {i for e, c in _edges(F).items() if c == 1 for i in e}
+        if rim:
             g = ob.vertex_groups.new(name="keep")
             g.add([i for i in range(len(P)) if i not in rim], 1.0, "REPLACE")
             d.vertex_group = "keep"
@@ -147,7 +170,7 @@ def slim(p, keep):
                 ids[c] = len(first)
                 seen[a].append(len(first)), first.append(c)
         first = np.array(first)
-        np.savez(path, v=P[T.ravel()[first]], f=ids.reshape(-1, 3), src=src[first], w=w[first])
+        np.savez(path, v=P[T.ravel()[first]], f=ids.reshape(-1, 3), src=src[first], w=w[first], at=T.ravel()[first])
     z = np.load(path)
     src, w = z["src"], z["w"]
     get = lambda a: None if a is None else (np.asarray(a, float)[src] * (w if np.ndim(a) == 1 else w[..., None])).sum(1)
@@ -155,7 +178,7 @@ def slim(p, keep):
     nn = get(n)
     q = replace(p, v=z["v"], f=z["f"].tolist(), uv=pos(p.uv), normals=nn / np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-9), bones=p.bones and {a: pos(b) for a, b in p.bones.items()},
                 springs=[dict(c, w={i: pos(b) for i, b in c["w"].items()}) for c in p.springs], **{a: pos(getattr(p, a)) for a in ("thin", "gloss", "dim", "inner", "drawn")})
-    return q, src, w
+    return q, src, w, z["at"] if "at" in z else None
 
 
 def _edges(F):
@@ -187,15 +210,18 @@ def _attach():
         base, shapes = make(st)
         if not isinstance(st.ear, _Ear):
             return base, shapes
-        got = [slim(p, keep_of(p.name)) for p in base]
+        m, got = st.face.mouth, []
+        for i, p in enumerate(base):
+            x, z = p.v[:, 0] * 100, (p.v[:, 2] - stage.CHIN) * 100
+            near = (np.abs(x) < m.half + .5) & (np.abs(z - m.z) < .7) & (p.v[:, 1] < 0) & (p.name in ("face_skin", "face_mouth"))
+            got.append(slim(p, keep_of(p.name), np.concatenate([ds[i] for ds in shapes.values()], 1), near))
         out = {}
         for k, ds in shapes.items():
             out[k] = []
-            for d, (q, src, w) in zip(ds, got):
+            for d, (q, src, w, at) in zip(ds, got):
                 e = d if src is None else (d[src] * w[..., None]).sum(1)
-                g = PS.twins(q.v, 1e-7) if src is not None else None
-                out[k].append(e if g is None else PS.even(e, g))
-        return [q for q, _, _ in got], out
+                out[k].append(e if at is None else PS.even(e, np.unique(at, return_inverse=True)[1]))
+        return [q[0] for q in got], out
     dye = stage.face_mats
     stage.face_mats = lambda tex, st=None: shade_of(st) if isinstance(getattr(st, "ear", None), _Ear) else dye(tex, st)
     thin = PS.lods
@@ -211,10 +237,10 @@ def _attach():
                     d.foreach_set("co", np.round(x * 32768) / 32768)
                 o.data.update()
         return out
-    PS.face_with_shapes, PS.lods, PS._with_dress = face_with_shapes, lods, True
+    PS.face_with_shapes, PS.lods, PS._with_dress, EY.iris = face_with_shapes, lods, True, _iris(EY.iris)
 
 
-STAY = ("hair", "headwear", "hand", "nail", "neck", "leg", "footwear", "gear", "glasses", "jewel", "blanket", "cape")      # 腰线挪动时不跟着走的
+STAY = ("hair", "headwear", "hand", "nail", "neck", "leg", "footwear", "gear", "glasses", "jewel", "blanket", "cape", "skirt_shorts")      # 腰线挪动时不跟着走的；安全裤跟着往下会从抬腿的裙口露出来
 
 
 # ---- 改尺寸 -------------------------------------------------------------------------------------------
@@ -252,6 +278,21 @@ def armless(p, x):
     get = lambda a: None if a is None else np.asarray(a)[ids]
     return replace(p, v=get(p.v), f=[[int(at[i]) for i in q] for q in f], uv=get(p.uv), normals=get(p.normals), bones=p.bones and {k: get(w) for k, w in p.bones.items()},
                    springs=[dict(c, w={i: get(w) for i, w in c["w"].items()}) for c in p.springs], **{k: get(getattr(p, k)) for k in ("thin", "gloss", "dim", "inner", "drawn")})
+
+
+def slender(p, k, a=11, b=17):
+    """袖子往胳膊上收到 k 倍粗：离中线 a 厘米开始，到 b 厘米收足。罩在斗篷底下的短袖用，肩头才不顶穿。"""
+    v = np.array(p.v, float)
+    x = np.abs(v[:, 0]) * 100
+    at = np.arange(a, x.max() + 1, 1.0)
+    mid = np.array([[(q.min() + q.max()) / 2 for q in (v[np.abs(x - t) < 1.2, 1], v[np.abs(x - t) < 1.2, 2])] if (np.abs(x - t) < 1.2).sum() > 3 else [np.nan] * 2 for t in at])
+    ok = ~np.isnan(mid[:, 0])
+    t = np.clip((x - a) / (b - a), 0, 1)
+    f = 1 + (k - 1) * t * t * (3 - 2 * t)
+    for i in (0, 1):
+        c = np.interp(x, at[ok], np.where(at[ok] < b, np.interp(b, at[ok], mid[ok, i]), mid[ok, i]))
+        v[:, i + 1] = c + (v[:, i + 1] - c) * f
+    return replace(p, v=v)
 
 
 # ---- 一整个人 ------------------------------------------------------------------------------------------
@@ -351,9 +392,9 @@ def _spec(who, mod, long, m):
 
 def face_of(who):
     """faces.py 给这个人定的脸，眼睛、眉毛换成手绘的。"""
-    st = faces.bearded(who)
-    c = faces._CAST[who][1]
-    return painted(st, c["iris"], c["hair"])
+    base, c = faces._CAST[who]
+    st = replace(faces.bearded(who), **{k: getattr(faces.mold(who, base, **{**c, "open": c.get("open", 1.0) * OPEN[who]}), k) for k in ("face", "iris_at")}) if who in OPEN else faces.bearded(who)
+    return painted(st, IRIS.get(who, c["iris"]), c["hair"], grow=2.1 if cast.sex(who) == "m" else 2.4)
 
 
 def recolored(hair, *more):
@@ -369,8 +410,8 @@ def _by(a, b):
     return "#%02X%02X%02X" % tuple(int(round(255 * x * y)) for x, y in zip(EY.rgb(a), EY.rgb(b)))
 
 
-def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), face=None, shape=None, drop=(), keep=None, tint=None, line=None, cut=None, **give):
-    """tint 是 {材质名: 颜色}：贴图画成浅色，乘上这个才是本来的颜色，换色就能往亮处换。line 是腰线怎么挪，写法同 LOW，男生不写就用 LOW；cut 是 {部件名: 袖子留到离中线几厘米}。"""
+def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), face=None, shape=None, drop=(), keep=None, tint=None, line=None, cut=None, thin=None, **give):
+    """tint 是 {材质名: 颜色}：贴图画成浅色，乘上这个才是本来的颜色，换色就能往亮处换。line 是腰线怎么挪，写法同 LOW，男生不写就用 LOW；cut 是 {部件名: 袖子留到离中线几厘米}，thin 是 {部件名: 袖子收到几倍粗}。"""
     import footwear
     import gear
     import headwear
@@ -391,7 +432,7 @@ def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), 
     line = line or (LOW if cast.sex(who) == "m" else None)
     if line:
         w.parts = [p if p.name.startswith(STAY) else straight(shifted(p, line)) if p.name == "trousers" else shifted(p, line) for p in w.parts]
-    w.parts = [armless(p, cut[p.name]) if p.name in (cut or {}) else p for p in w.parts]
+    w.parts = [armless(p, cut[p.name]) if p.name in (cut or {}) else slender(p, thin[p.name]) if p.name in (thin or {}) else p for p in w.parts]
     st = face or face_of(who)
     st = replace(st, ear=_Ear(st.ear))
     w.parts = [slim(p, keep_of(p.name, keep))[0] for p in w.parts]
