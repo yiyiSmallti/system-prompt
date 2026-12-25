@@ -49,7 +49,7 @@ BOY, BOY_ARMS = SH.SHAPES["boy"], None
 CLAUDE, CLAUDE_ARMS = SH.Shape("claude", 1.68, .95, 1.01, .88, (.90, .92), (.62, .66), (.99, .96), arm=1.045, limb=(.88, .96), neck=(.78, .90), hand=.92, high=1.0), (7, 67.5, -2)
 
 # ChatGPT
-CHATGPT, CHATGPT_ARMS = SH.Shape("chatgpt", 1.66), None
+CHATGPT, CHATGPT_ARMS = SH.Shape("chatgpt", 1.66, shoulder=.90, chest=(.86, .97), waist=(.80, .90), hips=(.95, .97), arm=.955, limb=(.95, .955), neck=(.82, .97), hand=.93, foot=.97, high=.6), (7, 65, -11, 1.1)
 
 # DeepSeek，校服
 DEEPSEEK, DEEPSEEK_ARMS = SH.Shape("deepseek", 1.51, 1.04, .99, .96, limb=(.98, .98)), None
