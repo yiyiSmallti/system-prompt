@@ -37,8 +37,15 @@ class Style:
     vee: float = 131.75               # 领口敞到多低
     cuff_end: float = 56.6            # 袖口到哪（沿手臂，离中线的距离）；开衫的袖口在 55.7
     cuff_len: float = 5.6
+    cuff: tuple = (3.33, .90)         # 袖口的前后半深：上口、往下口再张开多少
     buttons: tuple = (125.3, 120.7, 116.1, 111.6, 107.6)
     bow_size: float = 1.0
+    bow_z: float = 130.55             # 结心高度
+    bow_up: float = 0.0               # 两片翼往上抬几度
+    bow_tail: float = 1.0             # 两条垂带的长短
+    leaf: float = 1.0                 # 领面多长，1 是普通学生领
+    stand: float = 0.0                # 领口前面那头再高几厘米
+    sleeve_ease: tuple = ()           # 袖子的松量自己给：((离中线, 厘米), …)，不写用 Ease.SLEEVE 乘 ease
     with_bow: bool = True
     with_pocket: bool = True
     with_badge: bool = True
@@ -451,6 +458,7 @@ class Ease:
 
     def __init__(self, b, st):
         self.b, self.k, self.cap = b, st.ease, st.shoulder
+        self.arm = table(*zip(*st.sleeve_ease)) if st.sleeve_ease else lambda x: self.SLEEVE(x) * st.ease
 
     def angle(self, p):
         q = self.b._t(np.clip(p[..., 2], self.b.torso[:, 0].min(), self.b.torso[:, 0].max()))
@@ -466,12 +474,12 @@ class Ease:
         # 肩头和上臂外侧多给一点：手臂垂下来以后，肩是方的、外轮廓从肩头直直往下走。朝身体那一侧收紧，不去顶开衫的袖子
         cap = self.cap * step(5.0, 12.0, ax) * step(27.0, 13.5, ax) * step(124.0, 133.0, z) * np.exp(-((p[..., 1] - 1.6) / 4.2) ** 2)
         down = np.clip((128.5 - z) / 3.0, 0, 1) * step(24, 32, ax)
-        return (o * (1 - w) + self.SLEEVE(ax) * w * (1 - .5 * down)) * self.k + cap
+        return o * (1 - w) * self.k + self.arm(ax) * w * (1 - .5 * down) + cap
 
 
-def cuff_ring(t):
+def cuff_ring(t, wide=Style.cuff):
     """袖口外表面那一圈的 (中心 y, 中心 z, 前后半深, 上下半高)。t 0 是上口，1 是下口；往拇指那边张开，手掌根比手腕宽。"""
-    return 1.72 - .60 * t, 128.5 - .25 * t, 3.33 + .90 * t, 2.75
+    return 1.72 - .60 * t * wide[1] / .90, 128.5 - .25 * t, wide[0] + wide[1] * t, 2.75
 
 
 def _half(b, F, st, side):
@@ -552,6 +560,7 @@ def _half(b, F, st, side):
     a0 = np.unwrap(np.arctan2(-(A[:, 1] - cy), -(A[:, 2] - cz)))
     a1 = np.arange(M) * 2 * np.pi / M
     rings, pre, X = [loop], 5, np.array(SX)
+    X = np.where(X > 30, 30 + (X - 30) * (22 + st.cuff_end - Style.cuff_end) / 22, X)      # 袖子收在袖口里头，袖口短了跟着短，不从下沿露出来
     lim = b.arm[:, 0]
     for k in range(1, pre + len(X)):
         t = min(k / pre, 1.)
@@ -562,7 +571,7 @@ def _half(b, F, st, side):
         q = F.put(np.stack([x, y0 - r * np.sin(a), z0 - r * np.cos(a)], -1), off, 10, (0, 1, 1) if k >= pre else (.3, 1, 1))
         c = step(-1.0, -.02, x[0] - st.cuff_end + st.cuff_len)           # 末端收进袖口里
         if k >= pre and c > 0:
-            cy_, cz_, ry, rz = cuff_ring(0)
+            cy_, cz_, ry, rz = cuff_ring(0, st.cuff)
             r = -.24 - .06 * step(.1, .8, x[0] - st.cuff_end + st.cuff_len)
             q[:, 1:] += (np.stack([cy_ - (ry + r) * np.sin(a), cz_ - (rz + r) * np.cos(a)], -1) - q[:, 1:]) * c
         rings.append(add(q))
@@ -1004,12 +1013,12 @@ def _cuff(sh, sd):
     G, C = np.zeros((len(prof), n, 3)), []
     for i, (x, h) in enumerate(prof):
         t = x / L + 1
-        cy, cz, ry, rz = cuff_ring(t)
+        cy, cz, ry, rz = cuff_ring(t, sh.st.cuff)
         C.append((cy, cz))
         xx = e + x - .42 * np.sin(a) * max(t, 0)                         # 袖口斜一点：虎口那边短，小指那边长
         if 0 < i < 8:                                                     # 叠片的两个角斜掉一点
             xx[-1] += np.clip(x, -L + .55, -.55) - x
-        rr = h + lift * (h > -.20) + .32 * max(t, 0) * np.exp(-((np.degrees(a) % 360 - 62) / 27) ** 2)
+        rr = h + lift * (h > -.20) + .32 * sh.st.cuff[1] / .90 * max(t, 0) * np.exp(-((np.degrees(a) % 360 - 62) / 27) ** 2)
         G[i] = np.stack([xx, cy - (ry + rr) * np.sin(a), cz - (rz + rr) * np.cos(a)], -1)
     G[..., 0] *= sd
     s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(G[4], axis=0), axis=-1))])
@@ -1067,6 +1076,9 @@ def _collar(sh, th=.30):
     """翻领：领脚从领口立起来，翻过去，领面搭在肩和胸上。中面 (沿领子, 从领脚到领尖外沿)。"""
     F = sh.F
     A, R, E = [spline(c, CT) for c in (SEAM, ROLL, EDGE)]
+    st, fr = sh.st, step(.45, 1, CT)[:, None]
+    A, R = A + [0, 0, st.stand] * fr, R + [0, 0, st.stand] * fr
+    E = R + (E + [0, 0, st.stand] * fr - R) * (1 - (1 - st.leaf) * step(.2, .7, CT)[:, None])      # 领面短一截：沿着原来的方向往翻折线收
     A = F.put(A, .30, 4)                                                # 领脚藏进领口里面，前端才不露毛边
     E = F.put(E, 1.05 + .16 * step(.8, 1, CT), 4)
     nk = np.array([0, sh.b._n(137.)[2]])
@@ -1099,7 +1111,6 @@ def _collar(sh, th=.30):
 
 
 # ---- 蝴蝶结 -----------------------------------------------------------------------------------------
-KNOT = 130.55                        # 结心高度
 SPAN = 6.6                           # 翼尖离结心多远
 WU = ((0, 0), (.07, 0), (.16, 0), (.28, 0), (.41, 0), (.55, 0), (.70, 0), (.84, 0), (.95, 0), (1, .28), (1, .72), (.94, 1), (.74, 1), (.48, 1), (.22, 1), (0, 1))
 WV = np.array([-1, -.90, -.62, -.32, 0, .30, .60, .90, 1])
@@ -1110,7 +1121,7 @@ class Bow:
 
     def __init__(self, sh):
         self.sh, self.k = sh, sh.st.bow_size
-        self.z = KNOT
+        self.z = sh.st.bow_z
         self.y = float(self.chest(0., self.z))
 
     def chest(self, x, z):
@@ -1126,7 +1137,7 @@ class Bow:
 
     def wing(self, sd):
         """一片翼：前片从结出来，在外沿折回去，后片回到结里。(绕圈, 上下, 3)，按左边（+X）做。"""
-        a = np.radians(0 if sd > 0 else -2.5)
+        a = np.radians((0 if sd > 0 else -2.5) + self.sh.st.bow_up)
         top = ((.30, .46), (1.5, .98), (3.5, 1.15), (6.5, .30))
         bot = ((.30, -.52), (1.45, -1.62), (3.1, -2.85), (4.95, -3.95))
         u, bk = np.array(WU).T
@@ -1159,7 +1170,7 @@ class Bow:
         u = np.array([0, .10, .22, .35, .48, .61, .74, .86, .965, 1])
         v = np.array([0, .06, .28, .5, .72, .94, 1])
         I, X = [spline(np.c_[np.array(q), np.zeros(4)], u)[:, :2] for q in (inn, ext)]
-        xz = I[:, None] * (1 - v)[None, :, None] + X[:, None] * v[None, :, None]
+        xz = (I[:, None] * (1 - v)[None, :, None] + X[:, None] * v[None, :, None]) * self.sh.st.bow_tail
         U, V = u[:, None], v[None]
         c = .16 + .85 * step(.30, 1, U) + .30 * step(.1, .5, U) * np.sin(np.pi * V)
         c = c + .30 * step(.05, .3, U) * (1 - step(.5, 1.05, U)) * (np.exp(-((V - .70) / .16) ** 2) - np.exp(-((V - .42) / .16) ** 2))
@@ -1289,7 +1300,7 @@ class Make:
         sh, st, C = self.sh, self.st, self.cells
         bw, g = Bow(sh), Bag()
         one = 1024
-        p, _, w = self.surf.at(sh.map["f", 1]([[1.0, KNOT]]))
+        p, _, w = self.surf.at(sh.map["f", 1]([[1.0, st.bow_z]]))
         # 领结整体跟着胸口走，左右肩的权重取平均，免得抬手时歪
         w = w[0]
         nm = sh.names
@@ -1326,6 +1337,7 @@ class Make:
         a = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(G[2], axis=0), axis=1))])
         u = np.stack(np.broadcast_arrays(np.array([-1.3, -1.02, -.80, -.46, -.14, .18, .50, .80, 1.02, 1.3])[:, None], a[None]), -1).reshape(-1, 2)
         C["knot"] = Cell(880, 146, 48. * d, u, one)
+        self.cloth["knot"] = u, G.reshape(-1, 3), _quads(np.arange(G[..., 0].size).reshape(-1, n + 1))
         g.add(G.reshape(-1, 3), _quads(np.arange(G[..., 0].size).reshape(-1, n + 1)), C["knot"].uv(u), w)
         G = bw.band()
         m = _measure(G)
@@ -1682,9 +1694,8 @@ def _paint_cuff(mk):
     e = top - .50
     c.line([np.array([(t0 + .5, e), (t0 + L - .5, e)])], SOFT, .5, .6, .1)
     c.sew(np.stack([np.linspace(t0 + .45, t0 + L - .45, 30), np.full(30, e)], -1), .7)
-    c.lay(DEEP, .85 * step(t0 + L + .05, t0 + L + .25, U))              # 里面
-    c.lay(LINE, .55 * step(t0 + L + 1.2, t0 + L + 2.4, U))
     c.weave()
+    c.lay(LINE, .80 * step(t0 + L + .05, t0 + L + .25, U))              # 里面：背着光，比外面暗得多，才看得出是袖口里头
     return c
 
 

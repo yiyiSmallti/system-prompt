@@ -1,0 +1,65 @@
+{
+ "front": {
+  "src": "game/Assets/SystemPrompt/Resources/Art/Portraits/player_male.png",
+  "x": 282,
+  "y": 0,
+  "size": 460,
+  "scale": 2.7261
+ },
+ "head_f": {
+  "src": "assets/characters/turnarounds/protagonist-male/1-uniform/front.jpg",
+  "x": 113,
+  "y": 18,
+  "size": 190,
+  "scale": 6.6
+ },
+ "head_l": {
+  "src": "assets/characters/turnarounds/protagonist-male/1-uniform/left.jpg",
+  "x": 118,
+  "y": 18,
+  "size": 190,
+  "scale": 6.6
+ },
+ "head_b": {
+  "src": "assets/characters/turnarounds/protagonist-male/1-uniform/back.jpg",
+  "x": 113,
+  "y": 18,
+  "size": 190,
+  "scale": 6.6
+ },
+ "head_r": {
+  "src": "assets/characters/turnarounds/protagonist-male/1-uniform/right.jpg",
+  "x": 107,
+  "y": 18,
+  "size": 190,
+  "scale": 6.6
+ },
+ "mid_f": {
+  "src": "assets/characters/turnarounds/protagonist-male/1-uniform/front.jpg",
+  "x": -12,
+  "y": 160,
+  "size": 440,
+  "scale": 2.85
+ },
+ "mid_l": {
+  "src": "assets/characters/turnarounds/protagonist-male/1-uniform/left.jpg",
+  "x": -7,
+  "y": 160,
+  "size": 440,
+  "scale": 2.85
+ },
+ "mid_b": {
+  "src": "assets/characters/turnarounds/protagonist-male/1-uniform/back.jpg",
+  "x": -12,
+  "y": 160,
+  "size": 440,
+  "scale": 2.85
+ },
+ "mid_r": {
+  "src": "assets/characters/turnarounds/protagonist-male/1-uniform/right.jpg",
+  "x": -18,
+  "y": 160,
+  "size": 440,
+  "scale": 2.85
+ }
+}

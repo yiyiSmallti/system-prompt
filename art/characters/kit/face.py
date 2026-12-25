@@ -1,6 +1,7 @@
 """脸的全部部件：皮肤、口腔、眼白、虹膜、高光、睫毛、双眼皮、眉毛、唇线，外加表情和贴图。
 
 build(st=) -> [Part]，mats(texdir) -> {键: Mat}；shapes() 给每个表情的顶点位移（拓扑不变，直接做形态键）。
+Style.paint 给了 eyes.Paint，睫毛、眉毛、虹膜就用照原画画好的大图（见 eyes.py），不给就是这里用网格捏的。
 """
 import math
 import os
@@ -10,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.interpolate import PchipInterpolator
 
+import eyes as EY
 import head as H
 import mesh
 
@@ -47,12 +49,18 @@ class Style:
     ink: str = "#8A5A56"
     line: str = "#8E4A48"                                 # 唇线
     blush: float = .15
+    blush_at: tuple = (4.25, 5.70, 1.45, .80)             # 腮红的中心 (x, z) 和半宽、半高
     hatch: float = 0.0                                    # 腮红上的斜线，0 不画
     lip: str = "#E79C92"
     lid: float = .34                                      # 眼皮上的淡红
+    paint: EY.Paint = None                                # 手绘的睫毛、眉毛、虹膜
+    expr: dict = field(default_factory=dict)              # 这个人自己的表情，写法同 EXPR，盖过那里的同名项
+    through: float = .60                                  # 眉毛、睫毛被头发挡住时还透出几成
+    ear: dict = field(default_factory=dict)               # 耳朵哪里和母版不一样，ear.Ear 的几项
+    edge: float = .5                                      # 脸的明暗交界：0.5 是正侧着光的地方，小一点脸上更亮
 
 
-# 表情：名字 -> (Eye 的改动, Mouth 的改动, 眉毛 (内端 dz, 外端 dz, 内端 dx))
+# 表情：名字 -> (Eye 的改动, Mouth 的改动, 眉毛 (内端 dz, 外端 dz, 内端 dx[, 中段 dz, 眉头翘多少]))，眉毛的五个数见 eyes.lift
 EXPR = {
     "Blink": (dict(close=1.0), {}, (-.06, -.04, 0)),
     "BlinkSmile": (dict(close=1.0, smile=1.0), {}, (.10, .06, 0)),
@@ -70,6 +78,7 @@ EXPR = {
     "Grin": ({}, dict(curve=.32, open_up=.03, open_down=.66, half=1.22), (.08, .04, 0)),
     "Surprised": ({}, dict(open_up=.24, open_down=.56, half=.64, round=1.0, push=.06), (0, 0, 0)),
     "Pout": ({}, dict(curve=-.16, half=.58, push=.22, puff=.36), (0, 0, 0)),
+    "Ajar": ({}, dict(curve=-.20, open_up=.13, open_down=.35, half=.73), (0, 0, 0)),          # 担心、为难时微微张着的嘴
     "BrowUp": ({}, {}, (.46, .38, 0)),
     "BrowSad": ({}, {}, (.95, -.45, -.10)),
     "BrowAngry": ({}, {}, (-.60, .24, -.20)),
@@ -78,11 +87,11 @@ EXPR = {
 
 def expression(st, *names):
     """几个表情叠在一起 -> (Face, 眉毛)。张嘴自动带下巴。"""
-    e, m, b = {}, {}, np.zeros(3)
+    e, m, b = {}, {}, np.zeros(5)
     for n in names:
-        a = EXPR[n]
+        a = st.expr.get(n) or EXPR[n]
         e.update(a[0]), m.update(a[1])
-        b += a[2]
+        b[:len(a[2])] += a[2]
     f = replace(st.face, eye=replace(st.face.eye, **e), mouth=replace(st.face.mouth, **m))
     return replace(f, jaw_drop=.42 * f.mouth.open_down), tuple(b)
 
@@ -197,6 +206,8 @@ def _sheet(cols, tip):
 
 def _lash(S, f, st):
     """上睫毛：贴着眼睑、往前探出来的厚带，眼尾挑成尖，再搭几根弯尖。闭眼时带子翻到眼睑线下面。"""
+    if st.paint:
+        return EY.upper(S, f, st, skin_at)
     e, c = f.eye, f.eye.close
     a, b = _lash2d(st, e, False), _lash2d(st, e, True)
     mix = lambda p, q, c=c: p + (q - p) * c
@@ -245,6 +256,8 @@ def lw_shift(a, b, c, c2, sp):
 
 def _lower(S, f, st):
     """下睫毛：外侧六成一条细线，加四根短毛。闭眼时躲到上睫毛后面。"""
+    if st.paint:
+        return EY.lower(S, f, st, skin_at)
     x, _, lo, t = H.lid_curves(f.eye, 25)
     q = np.linspace(.36, .92, 14)
     X, Z = np.interp(q, t, x), np.interp(q, t, lo) - .012 - .10 * f.eye.close
@@ -273,7 +286,21 @@ def _lips(S, f, st):
         q = np.stack([x * (1 - .012 * o), z - k * .014 * o], -1)[::-1]            # 张嘴时线往里压一点，盖住唇边
         P, F = H.ribbon(S, f, q, w[::-1], lift=.012 + .003 * k, both=True, bulge=.012)
         out.append((H.pose(f, P), F))
-    return (*mesh.join(out), None)
+    P, F = mesh.join(out)
+    return P, F, (EY.uv("lip", .5 * (1 - np.clip(P[:, 0] / max(x[0], 1e-6), 0, 1)), .5) if st.paint else None)
+
+
+def _glow(S, f):
+    """鼻尖和下唇上两小点高光（右半）。"""
+    P, F, U = [], [], []
+    for z, rx, rz in ((5.44, .085, .19), (f.mouth.z - f.mouth.open_down - .21, .20, .045)):
+        a, k = np.linspace(-np.pi / 2, np.pi / 2, 9), sum(len(q) for q in P)
+        x, y = np.append(0, np.cos(a)), np.append(0, np.sin(a))
+        P.append(skin_at(S, f, x * rx, z + y * rz, .02))
+        F += [[k, k + i + 1, k + i] for i in range(1, 9)]
+        c = (EY.ROWS["glow"][0][1] - EY.ROWS["glow"][0][0]) / 2 / EY.SIZE
+        U.append(np.stack([c + x * c, 1 - EY.ROWS["glow"][0][0] / EY.SIZE - c + y * c], -1))
+    return np.concatenate(P), F, np.concatenate(U)
 
 
 def _teeth(S, f):
@@ -330,6 +357,8 @@ def compose(st: Style, face=None, brow=(0, 0, 0)):
     out["lash"] = _lash(S, f, st)
     if st.lower:
         out["lower"] = _lower(S, f, st)
+    if st.paint:
+        out["shut"], out["glow"] = EY.shut(S, f, st, skin_at), _glow(S, f)
     # 双眼皮线
     if st.crease:
         x, up, _, t = H.lid_curves(f.eye, 21)
@@ -338,20 +367,23 @@ def compose(st: Style, face=None, brow=(0, 0, 0)):
         w = PchipInterpolator(np.linspace(0, 1, len(st.lash_w)), st.lash_w)(q)
         s = (q - q[0]) / (q[-1] - q[0])
         zz = np.interp(q, t, up) + w * (1 - .5 * c) + st.crease * (.25 + .75 * np.sin(np.pi * np.clip(s * .94 + .06, 0, 1)) ** .7) * (1 + .5 * c)
-        P, F = H.ribbon(S, f, np.stack([np.interp(q, t, x) + .03, zz], -1), .042 * np.sin(np.pi * np.clip(s, .02, .98)) ** .6, lift=.03, both=True)
-        out["crease"] = (P, F, None)
+        P, F = H.ribbon(S, f, np.stack([np.interp(q, t, x) + .03, zz], -1), (.070 if st.paint else .042) * np.sin(np.pi * np.clip(s, .02, .98)) ** .6, lift=.03, both=True)
+        out["crease"] = (P, F, EY.uv("line", .5 + .5 * np.tile(s, 3), .5) if st.paint else None)
     # 眉
-    b = np.array(st.brow, float)
-    k = np.linspace(0, 1, len(b))
-    b[:, 1] += brow[0] * (1 - k) ** 1.2 + brow[1] * k
-    b[:, 0] += brow[2] * (1 - k)
-    L = mesh.catmull(b, 16)
-    P, F = H.ribbon(S, f, L, PchipInterpolator(k, st.brow_w)(np.linspace(0, 1, 16)), lift=.05, both=True)
-    out["brow"] = (P, F, None)
+    if st.paint:
+        out["brow"] = EY.brow(S, f, st, skin_at, brow)
+    else:
+        b = np.array(st.brow, float)
+        k = np.linspace(0, 1, len(b))
+        b[:, 1] += EY.lift(brow, k)
+        b[:, 0] += brow[2] * (1 - k)
+        L = mesh.catmull(b, 16)
+        out["brow"] = (*H.ribbon(S, f, L, PchipInterpolator(k, st.brow_w)(np.linspace(0, 1, 16)), lift=.05, both=True), None)
     out["lipline"] = _lips(S, f, st)
     return out, h
 
 
+PAINTED = {**dict.fromkeys(("lash", "shut", "brow"), "face_lash"), **dict.fromkeys(("lower", "crease", "lipline", "glow"), "face_line")}      # 手绘时这几件共用一张图集；face_lash 的会透过头发露出来
 EYEBOX = (1.5, 6.1, 6.3, 9.1)          # 眼白贴图对应的范围：x0 x1 z0 z1
 
 
@@ -446,7 +478,7 @@ def build(b=None, st=None, face=None, brow=(0, 0, 0), ears=True):
                 t = np.concatenate([t, np.stack([1 - t[:, 0], t[:, 1]], -1) if k in ("iris", "shine") else t])
         if t is None:                                       # 纯色的小件：正面投影凑一份贴图坐标，导出时格式才一致
             t = np.stack([.5 + v[:, 0] / 16, .05 + v[:, 2] / 16], -1)
-        q = PT.Part("face_" + k, H.world(v, CHIN), fc, "face_" + k, t, .0007 if k == "skin" else 0, st.ink,
+        q = PT.Part("face_" + k, H.world(v, CHIN), fc, PAINTED.get(k, "face_" + k) if st.paint else "face_" + k, t, .0007 if k == "skin" else 0, st.ink,
                     bones={"Head": np.ones(len(v))})
         if n is not None:
             q.normals = np.stack([n[:, 0], -n[:, 1], n[:, 2]], -1)
@@ -603,10 +635,14 @@ def paint_skin(st, path, n=2048):
         col = col * (1 + (_rgb(c) - 1).astype(np.float32) * np.clip(mask, 0, 1).astype(np.float32)[..., None])
     B = H.bump
     # 腮红
-    tint(front * st.blush * np.exp(-((ax - 4.25) / 1.45) ** 2 - ((Z - 5.70) / .80) ** 2), "#FFAA9C")
+    bx, bz, bw, bh = st.blush_at
+    tint(front * st.blush * np.exp(-((ax - bx) / bw) ** 2 - ((Z - bz) / bh) ** 2), "#FFAA9C")
+    thin = .020 if st.paint else .03
     for i in range(3):
-        d = (ax - 3.75 - i * .42) - (Z - 5.65) * .45
-        tint(front * st.hatch * np.exp(-(d / .03) ** 2) * _smooth(.34, .22, np.abs(Z - 5.65)), "#F08C80")
+        d = (ax - bx + .50 - i * .42) - (Z - bz + .05) * .45
+        tint(front * st.hatch * np.exp(-(d / thin) ** 2) * _smooth(.34, .22, np.abs(Z - bz + .05)), "#F08C80")
+    if st.paint:                                                                  # 眉头底下、鼻梁根旁边一抹淡红
+        tint(front * .42 * np.exp(-((ax - 2.35) / .75) ** 2 - ((Z - 9.95) / .38) ** 2), "#F6B4A2")
     # 眼皮：睫毛到双眼皮之间，眼尾最重
     e = st.face.eye
     lx, up, lo, lt = H.lid_curves(e, 40)
@@ -614,7 +650,8 @@ def paint_skin(st, path, n=2048):
     top, low = np.interp(ax, lx, up), np.interp(ax, lx, lo)
     over = Z - top
     side = _smooth(-.10, .12, t) * _smooth(1.18, .92, t)
-    fold = .17 + st.crease * (.25 + .75 * np.sin(np.pi * np.clip(t * .94 + .03, .001, 1)) ** .7)            # 双眼皮线离眼睑多高
+    rise = PchipInterpolator(np.linspace(0, 1, len(st.lash_w)), st.lash_w)(np.clip(t, 0, 1)) if st.paint else .17
+    fold = rise + st.crease * (.25 + .75 * np.sin(np.pi * np.clip(t * .94 + .03, .001, 1)) ** .7)            # 双眼皮线离眼睑多高
     tint(front * st.lid * side * _smooth(-.2, .0, over) * (.64 * _smooth(fold + .20, fold - .12, over) * _smooth(1.02, .74, t) + .30 * _smooth(.80, .20, over)), "#DFABA5")
     tint(front * st.lid * .5 * np.exp(-((ax - e.outer[0] + .05) / .42) ** 2 - ((Z - e.outer[1] + .10) / .40) ** 2), "#E58F84")
     tint(front * st.lid * .45 * side * np.exp(-((Z - low + .12) / .16) ** 2), "#F0A89C")
@@ -624,7 +661,7 @@ def paint_skin(st, path, n=2048):
     # 鼻尖下一小撇、鼻头一点红
     tint(front * .55 * np.exp(-(X / .42) ** 2 - ((Z - 5.32) / .34) ** 2) * .30, "#F2A294")
     q = (Z - 4.96) / .17
-    tint(front * .78 * np.exp(-np.abs((X - .03 * q) / (.050 * np.clip(1.2 - .55 * q, .3, 2))) ** 2.4) * np.exp(-np.abs(q) ** 3), "#B86A60")
+    tint(front * (.42 if st.paint else .78) * np.exp(-np.abs((X - .03 * q) / (.050 * np.clip(1.2 - .55 * q, .3, 2))) ** 2.4) * np.exp(-np.abs(q) ** 3), "#B86A60")
     # 嘴：下唇一抹，唇下一道短影
     mz = st.face.mouth.z
     tint(front * .34 * np.exp(-np.abs(X / .50) ** 3) * np.exp(-((Z - (mz - .24)) / .12) ** 2), st.lip)
@@ -641,13 +678,24 @@ def mats(texdir, st=None, size=2048):
     os.makedirs(texdir, exist_ok=True)
     M, t = PT.Mat, texdir
     flat = lambda c, **k: M(c, kind="flat", **k)
+    if st.paint:
+        return {
+            "face_skin": M(st.skin, st.skin_shade, paint_skin(st, t + "/face_skin.png", size), kind="skin", edge=st.edge),
+            "face_mouth": flat("#FFFFFF", image=paint_mouth(t + "/face_mouth.png")),
+            "face_teeth": flat("#F7F3F4"), "face_tongue": flat("#E08E89"),
+            "face_sclera": flat("#FFFFFF", image=paint_sclera(st, t + "/face_sclera.png")),
+            "face_iris": flat("#FFFFFF", image=EY.iris(st, t + "/face_iris.png"), alpha=True),
+            "face_shine": flat("#FFFFFF", image=EY.shine(t + "/face_shine.png"), alpha=True),
+            "face_line": flat("#FFFFFF", image=EY.atlas(st, t + "/face_lash.png"), alpha=True),
+            "face_lash": flat("#FFFFFF", image=t + "/face_lash.png", alpha=True, through=st.through),
+        }
     return {
-        "face_skin": M(st.skin, st.skin_shade, paint_skin(st, t + "/face_skin.png", size), kind="skin"),
+        "face_skin": M(st.skin, st.skin_shade, paint_skin(st, t + "/face_skin.png", size), kind="skin", edge=st.edge),
         "face_mouth": flat("#FFFFFF", image=paint_mouth(t + "/face_mouth.png")),
         "face_teeth": flat("#F7F3F4"), "face_tongue": flat("#E08E89"),
         "face_sclera": flat("#FFFFFF", image=paint_sclera(st, t + "/face_sclera.png")),
         "face_iris": flat("#FFFFFF", image=paint_iris(st, t + "/face_iris.png"), alpha=True),
         "face_shine": flat("#FFFFFF", image=paint_shine(t + "/face_shine.png"), alpha=True),
-        "face_lash": flat("#FFFFFF", image=paint_lash(st, t + "/face_lash.png")),
-        "face_lower": flat(st.lash_tip), "face_crease": flat(st.crease_color), "face_brow": flat(st.brow_color), "face_lipline": flat(st.line),
+        "face_lash": flat("#FFFFFF", image=paint_lash(st, t + "/face_lash.png"), through=st.through),
+        "face_lower": flat(st.lash_tip), "face_crease": flat(st.crease_color), "face_brow": flat(st.brow_color, through=st.through), "face_lipline": flat(st.line),
     }

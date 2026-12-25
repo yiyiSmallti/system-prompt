@@ -36,6 +36,7 @@ class Ear:
     flare: float = 25                   # 后缘往外张
     lean: float = 19                    # 上面往外、耳垂往里，跟着头侧的斜度
     size: float = 1.0
+    wide: float = 1.0                   # 前后再放宽多少
     relief: float = 1.0
     seg: int = 30
 
@@ -94,7 +95,7 @@ def grid(e):
         F += [[A + k, B + k, B + (k + 1) % n, A + (k + 1) % n] for k in range(n)]
     P = np.concatenate(P)
     P[:, 2] *= e.relief
-    return P * e.size, F, np.array(tag, float)
+    return P * [e.size * e.wide, e.size, e.size], F, np.array(tag, float)
 
 
 def axes(e):
@@ -103,6 +104,12 @@ def axes(e):
     back, up, out = np.array([np.sin(f), -np.cos(f), 0]), np.array([0, 0, 1.0]), np.array([np.cos(f), np.sin(f), 0])
     up, out = np.cos(l) * up + np.sin(l) * out, np.cos(l) * out - np.sin(l) * up
     return np.stack([np.cos(t) * back - np.sin(t) * up, np.cos(t) * up + np.sin(t) * back, out])
+
+
+def lobe(e=None):
+    """左耳耳垂外面，耳钉的位置 (x, d, z)。"""
+    e = e or Ear()
+    return np.array(e.at) + np.array([-.025 * e.size * e.wide, -1.855 * e.size, .542 * e.size]) @ axes(e)
 
 
 class Side:
@@ -174,10 +181,13 @@ def _place(k, flip):
 def build(b=None, st=None, ear=None):
     import face as FC
     import parts as PT
-    st, e = st or FC.Style(), ear or Ear()
+    st = st or FC.Style()
+    e = ear or Ear(**st.ear)
     p, F, n, tag = shape(e, st.face)
     L = grid(Ear(seg=e.seg))[0]
     k = FC.density(st)
+    w = _span(tag[:, 1])
+    edge = np.where((w[2] + w[3] > .5) | ((tag[:, 0] < .6) & (tag[:, 2] == 0)), 0, 1.0)
     # 正面背面在外缘分成两片贴图
     m = 1 + (len(RHO) - 2) * e.seg                                               # 外缘那一圈的起点
     cut = 1 + (len(RHO) - 1) * e.seg
@@ -190,6 +200,7 @@ def build(b=None, st=None, ear=None):
     for s, name in ((1, "ear_L"), (-1, "ear_R")):
         q = PT.Part(name, H.world(v * [s, 1, 1], CHIN), f2 if s > 0 else [g[::-1] for g in f2], "face_skin", uv.copy(), .0007, st.ink, bones={"Head": np.ones(len(v))})
         q.normals = np.stack([s * nn[:, 0], -nn[:, 1], nn[:, 2]], -1)
+        q.thin = np.append(edge, edge[m:m + e.seg])                              # 前半圈贴着脸长，描边会从皮肤里漏出来
         out.append(q)
     return out
 
@@ -241,14 +252,15 @@ def paint(st, col, k):
         tint(.42 * up(.74, 1.0, rho) * (helix + .85 * lobe), "#F6C3B7")                                              # 耳廓边上的红
         fold = _curve(FOLD, phi, False)
         tint(.60 * up(.60, .66, rho) * up(fold, fold - .05, rho) * up(20, 48, phi) * up(132, 104, phi), "#EFC6BC")   # 三角窝
+        tint(.62 * up(fold + .02, fold - .07, rho) * up(-70, -10, phi) * up(168, 120, phi), "#EFC4B8")                  # 耳轮里面整片背着光
         e = (_curve(HOLE, phi) - rho) * R
-        tint(.60 * np.clip(e / (2.5 * px) + .5, 0, 1), "#EDC1B7")                                                    # 耳甲腔
+        tint(.78 * np.clip(e / (2.5 * px) + .5, 0, 1), "#E8B0A3")                                                    # 耳甲腔
         tint(.22 * np.clip(e / (2.5 * px) + .5, 0, 1) * up(.95, .30, np.hypot((a + .62) / 1.0, (b + .22) / 1.25)), "#D3978B")       # 耳道口
         # 线：对耳轮的内沿、耳轮的内沿
         t = up(-85, -20, phi) * up(120, 62, phi)
-        tint(.85 * near(e, .012 + .024 * t, 2 * px) * (t > 0), "#B9776C")
+        tint(.95 * near(e, .012 + .030 * t, 2 * px) * (t > 0), "#A5615A")
         g = (fold - rho) * R
         t = up(-62, 10, phi) * up(166, 112, phi)
-        tint(.90 * near(g, .010 + .034 * t, 2 * px) * (t > 0), "#B9776C")
+        tint(.95 * near(g, .012 + .040 * t, 2 * px) * (t > 0), "#A5615A")
         tint(.45 * np.clip(g / .16, 0, 1) * up(.17, .02, g) * (g > 0) * t, "#EBB9AD")
     return col

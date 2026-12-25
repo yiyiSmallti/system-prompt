@@ -22,6 +22,9 @@ class Part:
     normals: np.ndarray = None        # (n,3) 自定义法线；不给就按形体算，UV 接缝两侧自动接上
     thin: np.ndarray = None           # (n,) 描边粗细的倍数，发梢、褶子边上收细用
     gloss: np.ndarray = None          # (n,) 高光强弱的倍数
+    dim: np.ndarray = None            # (n,) 露在外面多少，0–1：被别的头发压住的地方乘上材质的 under
+    inner: np.ndarray = None          # (n,) 镂空的发片从背面看见时压暗多少，0–1：一蓬头发的里面，乘的也是 under
+    drawn: np.ndarray = None          # (n,) 影子已经画在贴图里，0–1：1 不再收自己身上别处投来的影子（下巴投在脖子上的那块）
 
 
 def normals(v, f, weld=2e-5, keep=.25):
@@ -54,6 +57,10 @@ def to_object(p, mats):
     import look
     ob = mesh.make(p.name, p.v, p.f, mats[p.mat], uv=p.uv)
     ob.data.normals_split_custom_set_from_vertices(p.normals if p.normals is not None else normals(p.v, p.f))
+    if p.dim is not None:
+        ob.data.attributes.new("sunk", "FLOAT", "POINT").data.foreach_set("value", 1 - np.asarray(p.dim, "f4"))
+    if p.inner is not None:
+        ob.data.attributes.new("inner", "FLOAT", "POINT").data.foreach_set("value", np.asarray(p.inner, "f4"))
     if p.ink:
         look.outline(ob, p.ink, p.ink_color)
     return ob
@@ -84,6 +91,10 @@ class Mat:
     edge: float = 0.5                 # 明暗交界的位置，0.5 是 N·L=0
     soft: float = 0.015
     kind: str = "cloth"               # cloth / skin / hair / leather / metal / flat
+    blend: str = None                 # cutout 是镂空（发片：透明的地方整个不画，两面都看得见）；不写就按 alpha 分半透明和不透明
+    under: str = None                 # 被压在底下的地方再乘上这个颜色，深浅看部件的 dim
+    through: float = 0.0              # 被头发挡住时还透出几成（眉毛、睫毛）
+    near: float = 0.0                 # 往镜头方向提前几米画，位置大小不变：原画里总是压在头发上面的东西
 
 
 def materials(specs):
@@ -92,7 +103,8 @@ def materials(specs):
     out = {}
     for k, m in specs.items():
         img = bpy.data.images.load(m.image, check_existing=False) if m.image else None
-        out[k] = look.toon(k, m.base, m.base if m.kind == "flat" else m.shade, img, edge=m.edge, soft=m.soft, alpha=m.alpha)
-        if m.alpha:
+        out[k] = look.toon(k, m.base, m.base if m.kind == "flat" else m.shade, img, edge=m.edge, soft=m.soft, alpha=m.alpha, cut=m.blend == "cutout", under=m.under)
+        if m.alpha and m.blend != "cutout":
             out[k].surface_render_method = "BLENDED"
+        out[k]["through"], out[k]["near"] = m.through, m.near
     return out

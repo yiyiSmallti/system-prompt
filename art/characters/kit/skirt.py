@@ -29,6 +29,7 @@ class Style:
     ease: float = .0056                 # 腰口离身体多远，衬衫塞在里面
     hip: float = .0064                  # 胯上至少留这么多
     flare: tuple = (.50, 2.4)           # 侧影：多少成走弧线、弧线多急（其余是直的 A 字）
+    top: tuple = (0., 0.)               # 腰头一下来就往外撑多少（宽、厚），到下摆收完。上衣盖住腰头、裙子一露出来就是斜的那种
     pleats: int = 24
     lap: tuple = (.10, .42)             # 折进去多宽，占一道褶的比例：腰、下摆。腰那头藏着看不见，做窄了弯起来不互穿
     depth: tuple = (.0013, .0112)       # 褶深：腰、下摆
@@ -37,6 +38,8 @@ class Style:
     uneven: float = .16                 # 各道褶张开得不一样
     cloth: float = .0012                # 布厚
     lines: tuple = ((.0250, .0300), (.0350, .0400))   # 两条线，离下摆的距离
+    between: str = None                 # 两条线中间的颜色，不给就是裙子的颜色
+    cast: tuple = (.032, .100)          # 折边在褶面上投的影子多宽，占褶面几成：腰、下摆多出来的
     zip_at: int = None                  # 拉链藏在第几道折边底下；不给就在人物左侧正中
     lining_top: float = .9350           # 里子收口的高度，收进安全裤里
     shorts_hem: float = .7870           # 安全裤裤口，比下摆高 2 厘米
@@ -104,6 +107,7 @@ class Cone:
         k = ramp(f, 0, .25)
         lim = body + np.array([1, -1, 1]) * mix(st.ease, st.hip, k)
         s = np.array([1, -1, 1])
+        a = a + s * np.array([st.top[0], st.top[1], st.top[1]]) * ramp(f, 0, .08) * (1 - g)
         d = (a - lim) * s
         return a + s * .5 * (np.sqrt(d ** 2 + (.003 * k) ** 2) - d)      # 不够的地方撑到 lim，过渡是圆的
 
@@ -513,7 +517,7 @@ def paint(st, path, ss=2):
         v = v * (1 + .10 * r3)
         col = c["main"] + (c["light"] - c["main"]) * np.clip(v, 0, 1)[..., None] + (c["dark"] - c["main"]) * np.clip(-v, 0, 1)[..., None]
         # 折边在褶面上投的影子：上尖下宽，边是硬的
-        wide = .032 + .100 * o ** 1.2 * (1 + .35 * r1)
+        wide = st.cast[0] + st.cast[1] * o ** 1.2 * (1 + .35 * r1)
         soft = .012
         core = ramp(p, wide * .95, wide * .35)[..., None]
         col = lay(col, mix(c["dark"] * .90, c["deep"], .60 * core), ramp(p, wide + soft, wide - soft) * .95)
@@ -537,6 +541,10 @@ def paint(st, path, ss=2):
         col = lay(col, c["dark"] * .9, ramp(np.abs(h - .95), .05, .02) * .45 * gv)
         # 两条线：斜度只跟下摆的一半，褶和褶之间错得少，远看还是连着的两条
         hl = h + 50 * st.slant * (.70 - np.interp(x, SX, SECT)).astype(np.float32)
+        if st.between:
+            q = rgb(st.between)
+            m = ramp(hl, st.lines[0][1] * 100 - .02, st.lines[0][1] * 100 + .02) * ramp(hl, st.lines[-1][0] * 100 + .02, st.lines[-1][0] * 100 - .02)
+            col = lay(col, lay(np.broadcast_to(q, col.shape), q * .72, ramp(p, wide + soft, wide - soft)), m * gv)
         for a, b_ in st.lines:
             a, b_ = a * 100, b_ * 100
             m = ramp(hl, a - .018, a + .018) * ramp(hl, b_ + .018, b_ - .018)

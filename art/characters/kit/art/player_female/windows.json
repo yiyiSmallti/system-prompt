@@ -1,0 +1,65 @@
+{
+ "front": {
+  "src": "game/Assets/SystemPrompt/Resources/Art/Portraits/player_female.png",
+  "x": 250,
+  "y": 0,
+  "size": 540,
+  "scale": 2.3222
+ },
+ "head_f": {
+  "src": "assets/characters/turnarounds/protagonist-female/1-uniform/front.jpg",
+  "x": 98,
+  "y": 2,
+  "size": 190,
+  "scale": 6.6
+ },
+ "head_l": {
+  "src": "assets/characters/turnarounds/protagonist-female/1-uniform/left.jpg",
+  "x": 98,
+  "y": 2,
+  "size": 190,
+  "scale": 6.6
+ },
+ "head_b": {
+  "src": "assets/characters/turnarounds/protagonist-female/1-uniform/back.jpg",
+  "x": 98,
+  "y": 2,
+  "size": 190,
+  "scale": 6.6
+ },
+ "head_r": {
+  "src": "assets/characters/turnarounds/protagonist-female/1-uniform/right.jpg",
+  "x": 98,
+  "y": 2,
+  "size": 190,
+  "scale": 6.6
+ },
+ "mid_f": {
+  "src": "assets/characters/turnarounds/protagonist-female/1-uniform/front.jpg",
+  "x": -2,
+  "y": 140,
+  "size": 390,
+  "scale": 3.2154
+ },
+ "mid_l": {
+  "src": "assets/characters/turnarounds/protagonist-female/1-uniform/left.jpg",
+  "x": -2,
+  "y": 140,
+  "size": 390,
+  "scale": 3.2154
+ },
+ "mid_b": {
+  "src": "assets/characters/turnarounds/protagonist-female/1-uniform/back.jpg",
+  "x": -2,
+  "y": 140,
+  "size": 390,
+  "scale": 3.2154
+ },
+ "mid_r": {
+  "src": "assets/characters/turnarounds/protagonist-female/1-uniform/right.jpg",
+  "x": -2,
+  "y": 140,
+  "size": 390,
+  "scale": 3.2154
+ }
+}

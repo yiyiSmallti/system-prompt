@@ -7,6 +7,8 @@ python art/characters/make.py player_female                     # 导出到 Reso
 python art/characters/make.py player_female --sheet /tmp/a.jpg  # 只看多姿势检查图
 ```
 
+`compare.py` 拿模型和立绘、设定图对着比，做法见 `LIKENESS.md`；分工见 `GUIDE.md`、`REFINE.md`，配角的设计见 `CAST.md`。
+
 要一个装了 `bpy==5.2.*`、numpy、scipy、scikit-image、pillow 的 Python。部件算好后缓存在 `art/characters/.cache/`，改过源码的才重算。
 
 ## 工具包
@@ -15,6 +17,9 @@ python art/characters/make.py player_female --sheet /tmp/a.jpg  # 只看多姿�
 | --- | --- |
 | `body.py` `shape.py` | 身体尺寸表和曲面；别的体型由同一套部件变形得到 |
 | `head.py` `face.py` `ear.py` `hair.py` `hands.py` | 头、五官和表情、耳朵、头发、手和脖子 |
+| `project.py` `trace.py` `portraits.py` `art/<人>/` | 把原画一层层贴成头发、发饰；立绘的取景 |
+| `locks.py` `sheets/` | 没有原画的人用的手绘发片 |
+| `wear.py` | 把原画里的布纹、折影烘到衣服贴图上 |
 | `shirt.py` `cardigan.py` `skirt.py` `legs.py` `shoes.py` | 衣服和鞋，尺寸和颜色都是参数 |
 | `parts.py` `mesh.py` `look.py` | 部件和材质的定义、放样等网格工具、预览用的三渲二材质 |
 | `rig.py` `poses.json` | 骨架、自动权重、从游戏动作里取出来的姿势 |

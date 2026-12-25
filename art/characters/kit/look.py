@@ -36,8 +36,9 @@ def reset():
     return s
 
 
-def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=None, light_dir=None):
-    """两段平涂材质。base / shade 是 sRGB 十六进制；image 给了就用贴图乘。"""
+def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=None, light_dir=None, cut=False, under=None):
+    """两段平涂材质。base / shade 是 sRGB 十六进制；image 给了就用贴图乘。
+    cut：镂空（发片），透明的地方整个不画，背过去的面法线也不翻；under：被别的头发压住的地方（顶点属性 sunk 0..1）再乘上这个颜色，一蓬头发的里面（顶点属性 inner 0..1）只有从背面看见时才乘。"""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -46,7 +47,7 @@ def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=
     em = nt.nodes.new("ShaderNodeEmission")
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     dot = nt.nodes.new("ShaderNodeVectorMath")
-    dot.operation = "DOT_PRODUCT"
+    dot.name, dot.operation = "key", "DOT_PRODUCT"
     d = light_dir or (0.42, -0.62, 0.66)
     n = math.sqrt(sum(c * c for c in d))
     dot.inputs[1].default_value = tuple(c / n for c in d)
@@ -72,8 +73,32 @@ def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=
         nt.links.new(color, mul.inputs["A"])
         nt.links.new(tex.outputs["Color"], mul.inputs["B"])
         color = mul.outputs["Result"]
+    if under:
+        sunk, low = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeMix")
+        sunk.attribute_name, low.data_type, low.blend_type = "sunk", "RGBA", "MULTIPLY"
+        low.inputs["B"].default_value = srgb(under)
+        inner, back, deep = nt.nodes.new("ShaderNodeAttribute"), nt.nodes.new("ShaderNodeMath"), nt.nodes.new("ShaderNodeMath")
+        inner.attribute_name, back.operation, deep.operation = "inner", "MULTIPLY", "MAXIMUM"
+        nt.links.new(inner.outputs["Fac"], back.inputs[0])
+        nt.links.new(geo.outputs["Backfacing"], back.inputs[1])
+        nt.links.new(back.outputs[0], deep.inputs[0])
+        nt.links.new(sunk.outputs["Fac"], deep.inputs[1])
+        nt.links.new(deep.outputs[0], low.inputs["Factor"])
+        nt.links.new(color, low.inputs["A"])
+        color = low.outputs["Result"]
     nt.links.new(color, em.inputs["Color"])
-    if alpha and image is not None:
+    if cut and image is not None:
+        side, un = nt.nodes.new("ShaderNodeMapRange"), nt.nodes.new("ShaderNodeVectorMath")
+        un.name, un.operation = "unflip", "SCALE"
+        side.inputs["To Min"].default_value, side.inputs["To Max"].default_value = 1, -1
+        nt.links.new(geo.outputs["Backfacing"], side.inputs["Value"])
+        nt.links.new(geo.outputs["Normal"], un.inputs[0])
+        nt.links.new(side.outputs["Result"], un.inputs["Scale"])
+        nt.links.new(un.outputs[0], dot.inputs[0])
+        _clip(nt, tex, em, out)
+        m["cut"] = image.name
+        m.surface_render_method = "DITHERED"
+    elif alpha and image is not None:
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
         ms = nt.nodes.new("ShaderNodeMixShader")
         nt.links.new(tex.outputs["Alpha"], ms.inputs["Fac"])
@@ -85,6 +110,26 @@ def toon(name, base, shade, image=None, edge=0.5, soft=0.015, alpha=False, vcol=
     m["base"] = base
     m["shade"] = shade
     return m
+
+
+def _clip(nt, tex, em, out):
+    """贴图透明过半的地方整个不画；正好侧着对镜头的面（四度以内）也不画，不然一片头发会缩成一根细丝。"""
+    on, thin, both, tr, ms = (nt.nodes.new("ShaderNode" + k) for k in ("Math", "Math", "Math", "BsdfTransparent", "MixShader"))
+    on.operation, thin.operation, both.operation = "GREATER_THAN", "GREATER_THAN", "MULTIPLY"
+    on.inputs[1].default_value, thin.inputs[1].default_value = .5, .07
+    geo, face, size = nt.nodes.new("ShaderNodeNewGeometry"), nt.nodes.new("ShaderNodeVectorMath"), nt.nodes.new("ShaderNodeMath")
+    face.operation, size.operation = "DOT_PRODUCT", "ABSOLUTE"
+    nt.links.new(geo.outputs["True Normal"], face.inputs[0])
+    nt.links.new(geo.outputs["Incoming"], face.inputs[1])
+    nt.links.new(face.outputs["Value"], size.inputs[0])
+    nt.links.new(size.outputs[0], thin.inputs[0])
+    nt.links.new(tex.outputs["Alpha"], on.inputs[0])
+    nt.links.new(on.outputs[0], both.inputs[0])
+    nt.links.new(thin.outputs[0], both.inputs[1])
+    nt.links.new(both.outputs[0], ms.inputs["Fac"])
+    nt.links.new(tr.outputs[0], ms.inputs[1])
+    nt.links.new(em.outputs[0], ms.inputs[2])
+    nt.links.new(ms.outputs[0], out.inputs["Surface"])
 
 
 def flat(name, color):
@@ -105,23 +150,33 @@ def clay(name="clay"):
 _ink = {}
 
 
-def ink(color="#2A2230"):
-    if color not in _ink or _ink[color].name not in bpy.data.materials:
+def ink(color="#2A2230", image=None):
+    """描边的墨。image 给镂空材质的贴图名：墨壳照着透明的地方一起剪掉。"""
+    k = (color, image)
+    if k not in _ink or _ink[k].name not in bpy.data.materials:
         m = flat("ink_" + color.lstrip("#"), color)
+        if image:
+            nt = m.node_tree
+            tex = nt.nodes.new("ShaderNodeTexImage")
+            tex.image = bpy.data.images[image]
+            _clip(nt, tex, *(next(n for n in nt.nodes if n.type == t) for t in ("EMISSION", "OUTPUT_MATERIAL")))
+            m.surface_render_method = "DITHERED"
         m.use_backface_culling = True
-        _ink[color] = m
-    return _ink[color]
+        _ink[k] = m
+    return _ink[k]
 
 
 def outline(ob, width=0.0011, color="#2A2230", vgroup=None):
     """反壳描边：Solidify 往外翻一层、法线朝里、背面剔除。厚度取正才是布面不动、墨壳往外；取负会把布面压进去，接缝处裂出细线。"""
-    ob.data.materials.append(ink(color))
+    slots = list(ob.data.materials)
+    for m in slots or [None]:
+        ob.data.materials.append(ink(color, m.get("cut") if m else None))
     mod = ob.modifiers.new("ink", "SOLIDIFY")
     mod.thickness = width
     mod.offset = 1.0
     mod.use_flip_normals = True
     mod.use_rim = False
-    mod.material_offset = len(ob.data.materials) - 1
+    mod.material_offset = max(len(slots), 1)
     if vgroup:
         mod.vertex_group = vgroup
     return mod
@@ -142,6 +197,8 @@ def game_normals(obs, arm):
             long.operation, on.operation, mix.data_type = "LENGTH", "GREATER_THAN", "VECTOR"
             on.inputs[1].default_value = .5
             old, to = l.from_socket, l.to_socket
+            if l.to_node.name == "unflip":                                    # 发片背面不翻法线：gn 本来就不翻，接在翻回来之后
+                old, to = l.to_node.outputs[0], l.to_node.outputs[0].links[0].to_socket
             nt.links.new(att.outputs["Vector"], long.inputs[0])
             nt.links.new(long.outputs["Value"], on.inputs[0])
             nt.links.new(on.outputs["Value"], mix.inputs["Factor"])
@@ -189,8 +246,86 @@ def camera(name, target, dist, yaw=0.0, pitch=0.0, height=None, ortho=None, lens
     return ob
 
 
+def aim(yaw):
+    """主光跟着镜头绕到 yaw 那一侧：和设定图并排比的时候用。设定图的光总在脸朝着的那一侧：正面、右面从镜头右上来，左面从镜头左上来。"""
+    a = math.radians(yaw)
+    flip = -1 if 0 < yaw % 360 < 180 else 1
+    for m in bpy.data.materials:
+        k = m.node_tree.nodes.get("key") if m.use_nodes else None
+        if k:
+            x, y, z = m["key"] = tuple(m.get("key", k.inputs[1].default_value))
+            x *= flip
+            k.inputs[1].default_value = (x * math.cos(a) - y * math.sin(a), x * math.sin(a) + y * math.cos(a), z)
+
+
+def ahead(cam):
+    """材质的 near：这些部件顺着视线朝镜头挪近一点，画面上的位置大小不变，只是盖住了别的东西。返回 (临时物体, 先藏起来的原件)。"""
+    import numpy as np
+    deps, made, hid = bpy.context.evaluated_depsgraph_get(), [], []
+    at, back = np.array(cam.matrix_world.translation), np.array(cam.matrix_world.to_3x3().col[2])
+    for ob in [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.hide_render]:
+        near = max([m.get("near", 0) for m in ob.data.materials if m], default=0)
+        if not near:
+            continue
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(deps), depsgraph=deps)
+        v, n = np.empty(len(me.vertices) * 3, "f4"), np.empty(len(me.loops) * 3, "f4")
+        me.vertices.foreach_get("co", v), me.corner_normals.foreach_get("vector", n)
+        M = np.array(ob.matrix_world)
+        v = np.c_[v.reshape(-1, 3), np.ones(len(v) // 3)] @ M.T[:, :3]
+        to = np.broadcast_to(back, v.shape) if cam.data.type == "ORTHO" else (at - v) / np.linalg.norm(at - v, axis=1, keepdims=True)
+        me.vertices.foreach_set("co", (v + to * near).astype("f4").ravel())
+        me.normals_split_custom_set((n.reshape(-1, 3) @ M[:3, :3].T).tolist())
+        q = bpy.data.objects.new("ahead", me)
+        bpy.context.scene.collection.objects.link(q)
+        ob.hide_render = True
+        made.append(q), hid.append(ob)
+    return made, hid
+
+
+def peek(cam, near=.055):
+    """眉毛、睫毛被头发挡住的地方照游戏里那样淡淡透出来：把它们朝镜头挪五厘米半再画一遍，材质的 through 是透出几成；脸转开就淡掉。返回临时物体，出完图删。"""
+    import bmesh
+    import numpy as np
+    deps, made = bpy.context.evaluated_depsgraph_get(), []
+    at, back = np.array(cam.matrix_world.translation), np.array(cam.matrix_world.to_3x3().col[2])
+    for ob in [o for o in bpy.context.scene.objects if o.type == "MESH" and not o.hide_render]:
+        slot = [i for i, m in enumerate(ob.data.materials) if m and m.get("through", 0) > 0]
+        if not slot:
+            continue
+        arm, face = ob.find_armature(), np.array([0, -1.0, 0])
+        head = next((b for b in arm.pose.bones if b.name.endswith("Head")), None) if arm else None
+        if head:
+            face = np.array((arm.matrix_world @ head.matrix @ head.bone.matrix_local.inverted()).to_3x3()) @ face
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(deps), depsgraph=deps)
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index not in slot], context="FACES")
+        bm.to_mesh(me), bm.free()
+        v = np.empty(len(me.vertices) * 3, "f4")
+        me.vertices.foreach_get("co", v)
+        v = np.c_[v.reshape(-1, 3), np.ones(len(v) // 3)] @ np.array(ob.matrix_world).T[:, :3]
+        to = np.broadcast_to(back, v.shape) if cam.data.type == "ORTHO" else (at - v) / np.linalg.norm(at - v, axis=1, keepdims=True)
+        t = np.clip((float((to @ face).mean()) - .35) / .30, 0, 1)
+        me.vertices.foreach_set("co", (v + to * near).astype("f4").ravel())
+        for i in slot:
+            m = ob.data.materials[i].copy()
+            nt = m.node_tree
+            out = next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL")
+            tr, ms, was = nt.nodes.new("ShaderNodeBsdfTransparent"), nt.nodes.new("ShaderNodeMixShader"), out.inputs["Surface"].links[0].from_socket
+            ms.inputs["Fac"].default_value = m["through"] * t * t * (3 - 2 * t)
+            nt.links.new(tr.outputs[0], ms.inputs[1]), nt.links.new(was, ms.inputs[2]), nt.links.new(ms.outputs[0], out.inputs["Surface"])
+            m.surface_render_method, me.materials[i] = "BLENDED", m
+        q = bpy.data.objects.new("peek", me)
+        bpy.context.scene.collection.objects.link(q)
+        made.append(q)
+    return made
+
+
 def shoot(cam, path, w=900, h=900, samples=None):
     s = bpy.context.scene
+    bpy.context.view_layer.update()
+    over, hid = ahead(cam)
+    over += peek(cam)
     s.camera = cam
     s.render.resolution_x, s.render.resolution_y = w, h
     s.render.resolution_percentage = 100
@@ -199,6 +334,14 @@ def shoot(cam, path, w=900, h=900, samples=None):
     s.render.filepath = path
     os.makedirs(os.path.dirname(path), exist_ok=True)
     bpy.ops.render.render(write_still=True)
+    for ob in hid:
+        ob.hide_render = False
+    for q in over:
+        me = q.data
+        mats = [m for m in me.materials if m and m.users == 1]
+        bpy.data.objects.remove(q), bpy.data.meshes.remove(me)
+        for m in mats:
+            bpy.data.materials.remove(m)
     return path
 
 

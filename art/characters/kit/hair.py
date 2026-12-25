@@ -183,14 +183,16 @@ class Frame:
     def __init__(self, shell, pts, up=None, skull=None, hug=None, M=141):
         self.shell, self.skull = shell, skull
         C = mesh.catmull(np.array(pts, float), M)
-        d, n = shell.sd(C)
+        d, n = shell.sd(C) if up is None else (None, None)                          # 给了 up 就不看外壳
         s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
         self.s, self.u = s, s / s[-1]
         self.h = smooth((self.u - hug[0]) / (hug[1] - hug[0])) if hug else np.zeros(M)
+        self.loose = np.zeros(M)                                                  # 1 是自己垂着，不跟着外壳弯
         self.e = np.zeros(M)
         if hug:
             self.e, k = skull.sd(C)
-            n = unit(n * (1 - self.h[:, None]) + k * self.h[:, None])
+            if up is None:
+                n = unit(n * (1 - self.h[:, None]) + k * self.h[:, None])
         if up is not None:
             d, n = np.full(M, 99.0), np.tile(np.array(up, float), (M, 1))
         T = unit(np.gradient(C, axis=0))
@@ -221,7 +223,7 @@ class Frame:
         q = c + bb * b[..., None]
         nn = n
         a = np.interp(u, self.u, self.h)
-        for fld, d0, k in ((self.shell, d, np.clip((3.2 - np.abs(d)) / 1.4, 0, 1) * (1 - a)), (self.skull, np.interp(u, self.u, self.e), a)):
+        for fld, d0, k in ((self.shell, d, np.clip((3.2 - np.abs(d)) / 1.4, 0, 1) * (1 - a) * (1 - np.interp(u, self.u, self.loose))), (self.skull, np.interp(u, self.u, self.e), a)):
             if k.max() > 0:
                 dq, nq = fld.sd(q)
                 q = q - nq * ((dq - d0) * k)[..., None]                            # 宽的一片跟着头的弧度包过去

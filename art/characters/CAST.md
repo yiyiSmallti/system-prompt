@@ -2,6 +2,8 @@
 
 大世界里每个人的样子。主要角色照 `assets/characters/turnarounds/` 的四面设定图；配角的三视图在 `assets/characters/cast/<id>.jpg`，和下面文字有出入时以文字为准。身高是游戏里的身高。
 
+三视图里画得和文字不一致的地方：band_bass、band_guitar、club_ai_head 胸口的绿色校徽不要；guard 的钥匙只在右胯挂一串；astro 的毯子没有帽兜，披到腰就够；arcade_staff 的项链、袖袋、皮带不要；baker 脸颊上要有面粉；mask_seller 的面具和毛笔以正面、侧面图为准；lost_child 刘海要齐，面具左耳的缺角做明显；cap_kid 的创可贴只贴右膝；nurse 的痣在右眼下。图里多画、文字没写的内搭（guard 和 station_staff 的衬衫领带、cat_granny 的背心和衬衫、phone_master 的黑内搭）照图做。
+
 配色原则：主要角色占了黑发配水蓝、橙红、白紫、海蓝，配角的头发和大面衣服避开这几种组合。学生一律是同一套潜川学园校服（白衬衫、水蓝领结或领带、藏青百褶裙或长裤、棕色乐福鞋），每人只改一两处，让人远远就能认出来。
 
 ## 校园

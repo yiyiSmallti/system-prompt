@@ -4,8 +4,9 @@
     w.parts, w.mats, w.joints
 
 参数里的 st（或 style）同时给 build 和 mats；只给其中一个的写成 build=dict(...)、mats=dict(...)。
-缓存在 art/characters/.cache（不入库），部件自己、它引用的 kit 模块、参数里带的函数（发型的 cut）改过就重算。
+缓存在 art/characters/.cache（不入库），部件自己、它引用的 kit 模块和画、参数里带的函数（发型的 cut）改过就重算。
 """
+import glob
 import hashlib
 import importlib
 import inspect
@@ -42,6 +43,12 @@ def _sources(name, seen=None):
     return seen
 
 
+def _pictures(name):
+    """模块用到的画：locks 用 sheets/ 里的发束表，art_某某 用 art/某某/ 里的原画。"""
+    at = "sheets" if name == "locks" else "art/" + name[4:] if name.startswith("art_") else None
+    return sorted(glob.glob(f"{KIT}/{at}/**/*.png", recursive=True)) if at else []
+
+
 def _homes(x):
     """参数里带着的函数（如发型的 cut）写在哪些模块里。"""
     if callable(x) and not isinstance(x, type):
@@ -63,6 +70,8 @@ def _folder(name, spec):
         _sources(m, src)
     for k, text in sorted(src.items()):
         h.update(k.encode() + text.encode())
+        for f in _pictures(k):
+            h.update(open(f, "rb").read())
     h.update(re.sub(r" at 0x[0-9a-f]+", "", repr(sorted(spec.items(), key=lambda q: q[0]))).encode())      # 函数的内存地址每次都变
     return f"{CACHE}/{name}_{h.hexdigest()[:14]}"
 

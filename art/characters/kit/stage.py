@@ -35,21 +35,37 @@ class Who:
     foot: float
     axis: tuple
     shape: SH.Shape = field(default_factory=SH.Shape)
+    arms: tuple = None                                                               # 设定图里手臂的角度，见 rig.pose
 
 
-BOY = SH.SHAPES["boy"]
-CLAUDE = SH.Shape("claude", 1.68, .95, 1.01, 1.0)
-CHATGPT = SH.Shape("chatgpt", 1.66)
-DEEPSEEK = SH.Shape("deepseek", 1.51, 1.04, .99, .96, limb=(.98, .98))
+# 体型和设定图里的站姿（肩、上臂、小臂各往里转几度，两腿往里并几度；最后一个不写是 2.4，负的是分开）。各管各的一段，改自己那个人的，别动别人的
+# 女主角
+GIRL, GIRL_ARMS = SH.Shape(), None
+
+# 男主角
+BOY, BOY_ARMS = SH.SHAPES["boy"], None
+
+# Claude
+CLAUDE, CLAUDE_ARMS = SH.Shape("claude", 1.68, .95, 1.01, .88, (.90, .92), (.62, .66), (.99, .96), arm=1.045, limb=(.88, .96), neck=(.78, .90), hand=.92, high=1.0), (7, 67.5, -2)
+
+# ChatGPT
+CHATGPT, CHATGPT_ARMS = SH.Shape("chatgpt", 1.66), None
+
+# DeepSeek，校服
+DEEPSEEK, DEEPSEEK_ARMS = SH.Shape("deepseek", 1.51, 1.04, .99, .96, limb=(.98, .98)), None
+
+# DeepSeek，战斗服
+DEEPSEEK_BATTLE, DEEPSEEK_BATTLE_ARMS = DEEPSEEK, None
+
 WHO = {
-    "player_female": Who("protagonist-female/1-uniform", 148.3, 838, (193, 193)),
-    "player_male": Who("protagonist-male/1-uniform", 169, 979, (213, 202), BOY),
-    "claude": Who("claude/1-uniform", 152, 975, (195.5, 284), CLAUDE),
-    "chatgpt": Who("chatgpt/1-uniform", 184, 987, (178.5, 266), CHATGPT),
-    "deepseek": Who("deepseek/1-uniform", 189, 860, (208, 244), DEEPSEEK),
-    "player_female_battle": Who("protagonist-female/5-battle", 148, 864, (190, 270)),
-    "player_male_battle": Who("protagonist-male/5-battle", 142, 858, (184, 241), BOY),
-    "deepseek_battle": Who("deepseek/4-battle", 187, 924, (176.5, 269.5), DEEPSEEK),
+    "player_female": Who("protagonist-female/1-uniform", 148.3, 838, (193, 193), GIRL, GIRL_ARMS),
+    "player_male": Who("protagonist-male/1-uniform", 169, 979, (213, 202), BOY, BOY_ARMS),
+    "claude": Who("claude/1-uniform", 152, 975, (195.5, 284), CLAUDE, CLAUDE_ARMS),
+    "chatgpt": Who("chatgpt/1-uniform", 184, 987, (178.5, 266), CHATGPT, CHATGPT_ARMS),
+    "deepseek": Who("deepseek/1-uniform", 189, 860, (208, 244), DEEPSEEK, DEEPSEEK_ARMS),
+    "player_female_battle": Who("protagonist-female/5-battle", 148, 864, (190, 270), GIRL, GIRL_ARMS),
+    "player_male_battle": Who("protagonist-male/5-battle", 142, 858, (184, 241), BOY, BOY_ARMS),
+    "deepseek_battle": Who("deepseek/4-battle", 187, 924, (176.5, 269.5), DEEPSEEK_BATTLE, DEEPSEEK_BATTLE_ARMS),
 }
 
 
@@ -119,7 +135,9 @@ def show(parts, specs, out, pose="stand", yaws=(0, 90, 180, 270), center=(0, 0, 
     if shape != SH.Shape():
         fit = SH.Fit(shape, b)
         own = {x: c["parent"] for c in ch.values() for x in c["bones"] + [c["name"] + "_end"]}
-        parts = [replace(p, v=fit.verts(p.v, w_, names, own), normals=p.normals if p.name.startswith("face_") else None) for p, w_ in zip(parts, W)]
+        for i, (p, w_) in enumerate(zip(parts, W)):
+            v, n = fit.move(p, w_, names, own)
+            parts[i] = replace(p, v=v, normals=n)
         for c in ch.values():
             c["points"] = fit.points(c["points"], c["parent"])
         bpy.data.objects.remove(arm)
@@ -132,7 +150,7 @@ def show(parts, specs, out, pose="stand", yaws=(0, 90, 180, 270), center=(0, 0, 
         obs[p.name] = ob
     if extra:
         extra(arm, obs)
-    R.pose(arm, pose)
+    R.pose(arm, pose, q.arms)
     base, paths = os.path.splitext(out)[0], []
     for y in yaws:
         c = look.camera("cam%d" % y, center, 6, y, pitch, ortho=size)

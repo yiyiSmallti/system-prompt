@@ -82,6 +82,13 @@ class Style:
     sock_ink: str = "#1B181D"
     skin_ink: str = "#8A5A56"
     hem_shadow: float = .748             # 裙摆的影子落到大腿多低，0 不画
+    cast: str = None                     # 画在皮肤上的影子和血色用的颜色，不给就用 skin_shade
+    hem_k: tuple = None                  # 裙摆的影子从下沿往上：((离下沿几厘米, 几成), …)；不给是一道硬边、五成
+    rose: tuple = (.46, .62, 3.0)        # 膝盖的血色：几成、多宽（弧度）、多高（厘米）
+    crease: float = .75                  # 膝盖上的折痕画几成
+    pinch: float = 1.0                   # 袜口上面勒出来的那道红画几成
+    warm: tuple = None                   # 袜子整圈透肉：(几成, 从多高开始, 到多高最透)，厘米
+    rib: float = 1.0                     # 袜口罗纹的深浅
 
 
 def ramp(x, a, b):
@@ -325,6 +332,9 @@ def paint_sock(b, st, path, w=1024, h=2048, ss=2):
     col[:] = c["main"]
     col = lay(col, c["dark"], .14 * ramp(np.abs(A), 1.6, 2.7))
     col = lay(col, c["dark"], .60 * ramp(Z, 34, 11))
+    if st.warm:
+        k, lo, hi = st.warm
+        col = lay(col, c["sheer"], k * ramp(Z, lo, hi) * (.5 + .5 * bell(A, 0, .5)))
     # 撑薄透肉：膝盖、大腿前面、小腿外侧
     sh = .46 * bell(A, .05, .50) * bell(Z, 53.0, 3.6) + .26 * bell(A, .12, .60) * ramp(Z, 48, 60) * ramp(Z, 70.5, 64)
     sh = sh + .30 * bell(A, 1.20, .72) * bell(Z, 40.5, 7.0) + .15 * bell(A, 0, .55) * bell(Z, 38, 10)
@@ -344,7 +354,7 @@ def paint_sock(b, st, path, w=1024, h=2048, ss=2):
     e = (s - s0) / (s1 - s0)
     on = ramp(e, -.06, .0) * ramp(e, 1.02, .97)
     rib = np.sin(u * 2 * np.pi * 116) * .5 + .5
-    amp = mix(.20, .05, float(c["main"].mean()))                          # 浅色袜子的罗纹要淡
+    amp = mix(.20, .05, float(c["main"].mean())) * st.rib                 # 浅色袜子的罗纹要淡
     b_ = c["main"] * (1 - amp * .1 + amp * (2 * ramp(rib, .18, .72) - 1))[..., None]
     b_ = b_ * mix(1 + amp * .45, 1 - amp * .45, ramp(e, .1, .95))[..., None]
     img = img * (1 - on[..., None]) + b_ * on[..., None]
@@ -370,20 +380,24 @@ def paint_skin(st, skin, shade, path, w=1024, h=512, ss=2):
     Z = (zs[-1] + t * (zs[0] - zs[-1])) * 100
     A = (TH0 + u * 2 * np.pi + np.pi) % (2 * np.pi) - np.pi
     col = np.ones((H, W, 3), np.float32)
-    warm = np.clip(rgb(shade) / rgb(skin), 0, 1)
+    warm = np.clip(rgb(st.cast or shade) / rgb(skin), 0, 1)
     d = Z - st.sock * 100
-    col = lay(col, warm, .28 * ramp(d, 2.4, .3))
-    col = lay(col, warm * np.array([.98, .93, .92], np.float32), ramp(d, .55, .28) * .85)
+    col = lay(col, warm, .28 * st.pinch * ramp(d, 2.4, .3))
+    col = lay(col, warm * np.array([.98, .93, .92], np.float32), ramp(d, .55, .28) * .85 * st.pinch)
     if zs[-1] < .56:
         rose = warm * np.array([1.0, .95, .96], np.float32)
-        col = lay(col, rose, .46 * bell(A, .02, .62) * bell(Z, 51.6, 3.0) + .26 * bell(np.abs(A), 3.14, .7) * bell(Z, 50, 2.6))
-        col = lay(col, rose * np.array([.95, .84, .86], np.float32), creases(A, Z) * .75)
+        k, wide, tall = st.rose
+        col = lay(col, rose, k * bell(A, .02, wide) * bell(Z, 51.6, tall) + .26 / .46 * k * bell(np.abs(A), 3.14, .7) * bell(Z, 50, 2.6))
+        col = lay(col, rose * np.array([.95, .84, .86], np.float32), creases(A, Z) * st.crease)
         col = lay(col, np.ones(3, np.float32), .5 * bell(A, .10, .17) * bell(Z, 53.4, .7))
     if st.hem_shadow:
         # 画得淡：背光面和游戏里的投影会再乘一层，画重了发红
         edge = st.hem_shadow * 100 + .40 * np.sin(A * 2 + .6) + .20 * np.sin(A * 5 + 1.0) + .6 * ramp(np.abs(A), .9, 1.6)
-        col = lay(col, warm, ramp(Z, edge - .05, edge + .05) * .50)
-        col = lay(col, warm, ramp(Z, 76.4, 80.5) * .40)
+        if st.hem_k:
+            col = lay(col, warm, np.interp(Z - edge, *zip(*st.hem_k)).astype(np.float32))
+        else:
+            col = lay(col, warm, ramp(Z, edge - .05, edge + .05) * .50)
+            col = lay(col, warm, ramp(Z, 76.4, 80.5) * .40)
     Image.fromarray((np.clip(col, 0, 1) * 255 + .5).astype("uint8")).resize((w, h), Image.LANCZOS).save(path)
     return path
 

@@ -36,7 +36,7 @@ FEEL = {
 }
 FACES = {
     "neutral": {}, "smile": {"Smile": .85, "BrowUp": .15}, "grin": {"Grin": .8, "BrowUp": .2}, "pout": {"Pout": 1, "BrowAngry": .35},
-    "scared": {"Wide": .8, "BrowSad": .8, "O": .25}, "sleepy": {"Sleepy": 1, "BrowSad": .2}, "concerned": {"BrowSad": .7, "Frown": .5},
+    "scared": {"Wide": .8, "BrowSad": .8, "O": .25}, "sleepy": {"Sleepy": 1, "BrowSad": .2}, "concerned": {"BrowSad": .9, "Ajar": .9},
     "hurt": {"Blink": .75, "BrowSad": .9, "I": .5}, "down": {"Sleepy": .45, "BrowSad": .75, "Frown": .6}, "think": {"BrowAngry": .25, "Sleepy": .2, "Frown": .2},
     "surprised": {"Wide": 1, "BrowUp": .9, "Surprised": .8}, "angry": {"Angry": .9, "BrowAngry": 1, "Frown": .7},
     "shy": {"Sleepy": .3, "BrowSad": .45, "Smile": .35}, "laugh": {"BlinkSmile": 1, "Grin": 1, "BrowUp": .4},
@@ -493,7 +493,7 @@ def trim(p, w, keep):
     q = replace(p, v=p.v[ids], f=[[int(new[i]) for i in x] for x in f], uv=cut(p.uv), normals=cut(p.normals),
                 bones=None if p.bones is None else {k: v[ids] for k, v in p.bones.items()},
                 springs=[{**c, "w": {k: v[ids] for k, v in c["w"].items()}} for c in p.springs])
-    for k in ("thin", "gloss"):
+    for k in ("thin", "gloss", "dim"):
         if getattr(p, k, None) is not None:
             setattr(q, k, cut(getattr(p, k)))
     return q, w[ids]
@@ -537,6 +537,12 @@ def assemble(look, ao=True):
         if not parts[index(parts, inner)[0]].springs:
             share(arm, parts, W, names, inner, outer)
         settle(arm, parts, W, names, inner, outer, *low)
+    look = replace(look)
+    fit = SH.Fit(look.shape, look.body) if look.shape and look.shape != SH.Shape() else None
+    if fit:
+        # 法线也在剪面之前转到新体型上
+        own = {b: c["parent"] for c in ch.values() for b in c["bones"] + [c["name"] + "_end"]}
+        parts = [replace(p, normals=fit.move(p, w, names, own)[1]) for p, w in zip(parts, W)]
     if look.cull:
         test = [i for i in range(n_face, len(parts)) if group_of(parts[i], specs[parts[i].mat]) == "Body"]
         area = [sum(np.linalg.norm(np.cross(p.v[q[1]] - p.v[q[0]], p.v[q[-1]] - p.v[q[0]])) for q in p.f) for p in parts]
@@ -550,23 +556,20 @@ def assemble(look, ao=True):
         parts, W = [p for i, p in enumerate(parts) if i not in gone], [w for i, w in enumerate(W) if i not in gone]
         now = {p.name: PT.tris([p]) for p in parts}
         print("去掉藏在里面的三角面：", {k: n - now.get(k, 0) for k, n in was.items() if n != now.get(k, 0)}, flush=True)
-    look = replace(look)
-    if look.shape and look.shape != SH.Shape():
+    if fit:
         # 权重在母版上算，再把顶点、关节、飘动链搬到新体型，骨架按新关节重建
-        fit = SH.Fit(look.shape, look.body)
-        own = {b: c["parent"] for c in ch.values() for b in c["bones"] + [c["name"] + "_end"]}
         for i, p in enumerate(parts):
             if i < n_face:
                 for ds in shapes.values():
                     ds[i] = ds[i] * look.shape.head
-            parts[i] = replace(p, v=fit.verts(p.v, W[i], names, own), normals=p.normals if i < n_face else None)
+            parts[i] = replace(p, v=fit.verts(p.v, W[i], names, own))
         for c in ch.values():
             c["points"] = fit.points(c["points"], c["parent"])
         look.fingers, look.body = fit.fingers(look.fingers), fit.body()
         bpy.data.objects.remove(arm)
         arm = R.armature(look.body, look.fingers, chain_bones(ch), name="Armature")
         arm["arms"] = float(look.arms)
-    N = [p.normals if p.normals is not None else PT.normals(p.v, p.f) for p in parts]
+    N = [p.normals for p in parts]
     V, F = mesh.join([(p.v, p.f) for p in parts])
     shade = occlusion(V, None, F, V, np.concatenate(N)) if ao else np.ones(len(V))
     ofs = np.cumsum([0] + [len(p.v) for p in parts])
@@ -593,8 +596,11 @@ def assemble(look, ao=True):
         me.polygons.foreach_set("material_index", np.concatenate([np.full(len(parts[i].f), slots.index(parts[i].mat)) for i in idx]).astype("i4"))
         col = np.ones((len(v), 4))
         col[:, 0] = np.concatenate([_ink_of(parts[i], used) for i in idx])
-        col[:, 1] = np.concatenate([_bias(shade[ofs[i]:ofs[i + 1]], parts[i], specs) for i in idx])
+        col[:, 1] = np.concatenate([np.maximum(_bias(shade[ofs[i]:ofs[i + 1]], parts[i], specs), .5 + .5 * _opt(parts[i], "drawn", 0.) if parts[i].drawn is not None else 0) for i in idx])
         col[:, 2] = np.concatenate([_opt(parts[i], "gloss", 1.0) for i in idx])
+        col[:, 3] = np.concatenate([_opt(parts[i], "dim", 1.0) for i in idx])
+        if col[:, 3].min() < 1:
+            me.attributes.new("sunk", "FLOAT", "POINT").data.foreach_set("value", (1 - col[:, 3]).astype("f4"))
         at = me.color_attributes.new("Col", "BYTE_COLOR", "POINT")
         at.data.foreach_set("color_srgb", col.ravel())
         me.normals_split_custom_set_from_vertices(np.concatenate([N[i] for i in idx]))

@@ -246,18 +246,24 @@ def motion(arm, kind):
         spread(arm, arm["arms"])
 
 
-def pose(arm, kind):
-    """stand 设定图那样垂手站；open 手臂张开一些，袖子和衣身分得开；walk、run、sit、up（举手）、bow；或者 poses.json 里的游戏动作（idle、walk0–3、run0–3……）。"""
+def pose(arm, kind, arms=None):
+    """stand 垂手站；sheet 照设定图站，手臂收得更拢、两脚并近；open 手臂张开一些，袖子和衣身分得开；walk、run、sit、up（举手）、bow；或者 poses.json 里的游戏动作（idle、walk0–3、run0–3……）。"""
     rest(arm)
     if kind in motions():
         return motion(arm, kind)
     if kind == "tpose":
         return
-    down = {"stand": 64, "open": 34, "walk": 66, "run": 58, "sit": 62, "up": 66, "bow": 66}[kind]
+    down = {"stand": 64, "sheet": 67, "open": 34, "walk": 66, "run": 58, "sit": 62, "up": 66, "bow": 66}[kind]
+    shoulder, down, fore, *leg = arms if arms and kind == "sheet" else (7, down, 4)     # 设定图里手臂张开多少各人不一样：肩、上臂、小臂各往里转几度；第四个数是两腿往里并几度，负的是分开
+    leg = leg[0] if leg else 2.4
+    if kind == "sheet":
+        for s, k in (("Left", 1), ("Right", -1)):
+            turn(arm, s + "UpLeg", Y, leg * k)
+            turn(arm, s + "Foot", Y, -leg * k)
     for s, k in (("Left", 1), ("Right", -1)):
-        turn(arm, s + "Shoulder", Y, 7 * k)
+        turn(arm, s + "Shoulder", Y, shoulder * k)
         turn(arm, s + "Arm", Y, down * k)
-        turn(arm, s + "ForeArm", Y, 4 * k)
+        turn(arm, s + "ForeArm", Y, fore * k)
     if kind in ("walk", "run"):
         a = 24 if kind == "walk" else 42
         turn(arm, "LeftUpLeg", X, -a)

@@ -7,6 +7,7 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 
 import body as B
+import parts as PT
 
 TORSO = ("Hips", "Spine", "Spine1", "Spine2")
 
@@ -26,6 +27,7 @@ class Shape:
     neck: tuple = (1.0, 1.0)          # 脖子的粗细、长度
     hand: float = 1.0
     foot: float = 1.0
+    high: float = 0.0                 # 腰线往上提（只管宽窄）：0 照母版，1 最细的地方提高约 3 厘米，胸下面就收、胯上面就放
 
 
 SHAPES = {s.name: s for s in (
@@ -93,10 +95,10 @@ class Fit:
         H = s.height / J0["HeadTop"][2]
         r = lambda a, b_, i: (J1[b_][i] - J1[a][i]) / (J0[b_][i] - J0[a][i])
         S = {}
-        mid = lambda p, q, k: tuple(p[i] * (1 - k) + q[i] * k for i in (0, 1))
+        mid = lambda p, q, *k: tuple(p[i] * (1 - k[i]) + q[i] * k[i] for i in (0, 1))
         S["Hips"] = (*s.hips, r("Hips", "Spine", 2))
-        S["Spine"] = (*mid(s.hips, s.waist, .7), r("Spine", "Spine1", 2))
-        S["Spine1"] = (*mid(s.waist, s.chest, .4), r("Spine1", "Spine2", 2))
+        S["Spine"] = (*mid(s.hips, s.waist, .7 - .25 * s.high, .7), r("Spine", "Spine1", 2))
+        S["Spine1"] = (*mid(s.waist, s.chest, .4 - .2 * s.high, .4), r("Spine1", "Spine2", 2))
         S["Spine2"] = ((s.chest[0] + s.shoulder) / 2, s.chest[1], r("Spine2", "Neck", 2))
         S["Neck"] = (s.neck[0], s.neck[0], r("Neck", "Head", 2))
         S["Head"] = (s.head,) * 3
@@ -137,6 +139,17 @@ class Fit:
             q = (parent or {}).get(n, n)
             out += w[:, None] * self.points(v, q)
         return out
+
+    def move(self, p, W, names, parent=None):
+        """整个部件搬到新体型，返回 (顶点, 法线)。法线跟着面一起转，部件自己柔化过的明暗留得住。"""
+        v = self.verts(p.v, W, names, parent)
+        a, b = PT.normals(p.v, p.f), PT.normals(v, p.f)
+        if p.normals is None:
+            return v, b
+        n = np.asarray(p.normals, float)
+        t, c = np.cross(a, b), (a * b).sum(1, keepdims=True)
+        n = n * c + np.cross(t, n) + t * (t * n).sum(1, keepdims=True) / np.maximum(1 + c, 1e-6)
+        return v, n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
 
     def body(self):
         """给骨架和碰撞用的 Body（只有关节和身高是新的）。"""

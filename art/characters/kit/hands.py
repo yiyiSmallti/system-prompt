@@ -650,6 +650,7 @@ class Neck:
     side: float = 7.6                          # 肩上做到离中线多远
     back: float = .1
     relief: float = 1.0                        # 锁骨和胸锁乳突肌的起伏
+    drawn: bool = False                        # 下巴的影子照 Tone.edge 画死在贴图里，脖子自己不分明暗，也不再收头投下来的影子
 
 
 COLS = 36
@@ -867,8 +868,14 @@ def build(b=None, hand=None, neck=None, nails=True, ink_color=None):
             bones = {k: ((np.arange(n) >= a) & (np.arange(n) < e)).astype(float) for k, (a, e) in w.items()}
             out += _pair("nail", np.concatenate(V), G, np.concatenate(U), bones, normals=np.concatenate(M), ink=0)
     if neck is not False:
-        p, f = _neck_mesh(b, neck or Neck())
-        out.append(Part("neck", p * .01, f, "skin", _neck_uv() / ATLAS, only=("Spine2", "Neck", "Head", "LeftShoulder", "RightShoulder"), rounds=3, **ink))
+        neck = neck or Neck()
+        p, f = _neck_mesh(b, neck)
+        n, k = normals(p * .01, f), None
+        if neck.drawn:                                                        # 法线朝前上方：光从哪边来都是亮的
+            k = _step((p[:, 2] - Column(b, neck).root) / 1.6 + .5)
+            n = n * (1 - k[:, None]) + (n * .3 + np.array([0, -.45, .9])) * k[:, None]
+            n /= np.linalg.norm(n, axis=1, keepdims=True)
+        out.append(Part("neck", p * .01, f, "skin", _neck_uv() / ATLAS, only=("Spine2", "Neck", "Head", "LeftShoulder", "RightShoulder"), rounds=3, normals=n, drawn=k, **ink))
     return out
 
 
@@ -900,7 +907,9 @@ class Tone:
     line: str = "#C97F70"                      # 掌纹、指节褶、锁骨下的线
     nail: str = "#FFD2CF"
     rosy: float = 1.0                          # 血色深浅
-    cast: float = .32                          # 下巴投影深浅，0 不画。游戏里还有实时投影叠上来，再深就脏了
+    cast: float = .32                          # 下巴投影深浅，0 不画。游戏里还有实时投影叠上来，再深就脏了（Neck.drawn 的脖子不收实时投影，画足）
+    edge: tuple = (5.2, 0., 0., 3.0)           # 投影的下沿：正前方离颈根多高，往她右手边、左手边每厘米抬多少，边有多软（厘米）
+    cords: float = .15                         # 脖子上两条筋的线
 
 
 # 掌纹（手掌朝上看的 x、y），每条：点、粗细（厘米）、深浅
@@ -1069,11 +1078,12 @@ def paint_skin(path, tone=None, n=2048):
     c.tint(.42 * np.where(ax_[:, 2] < near[:, 2], g(dc, .50), g(dc, .10)) * np.interp(tc, [0, .06, .2, .55, .8], [0, .8, 1, .45, 0]), dusk)
     hd = np.array([12, 14, 17, 21, 26, 32, 40, 50, 60.]); hk, hn = col.path(hd, HOOK(hd))
     c.tint(.50 * _stroke(ax_, hk, .080, hn), line)
-    c.tint(.15 * _stroke(ax_, cord[0:21:4], .13, cn[0:21:4]), line)
+    c.tint(t_.cords * _stroke(ax_, cord[0:21:4], .13, cn[0:21:4]), line)
     # 下巴的投影：光从左前上方来，下沿往右边斜下去；过了耳根收到下颌里，颈后归头发和明暗管。右后侧本来就背光，减半，免得叠成两层
-    edge = 5.2 + 0 * X
+    e0, right, left, soft = t_.edge
+    edge = e0 + np.where(X < 0, right, left) * X
     edge = edge + (11.5 - edge) * _step((np.abs(np.degrees(th)) - 72) / 62)
-    c.tint(t_.cast * _step((z - edge) / 3.0), dusk)
+    c.tint(t_.cast * _step((z - edge) / soft), dusk)
     put(y, x, c.c)
     d, i = distance_transform_edt(~mask, return_indices=True)                  # 每块往外扩 12 像素，缩小时不漏白
     img = np.where((d < 12 * n / 2048)[..., None], img[i[0], i[1]], 1.0)
