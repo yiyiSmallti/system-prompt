@@ -1,18 +1,21 @@
-"""ChatGPT 的龙的部分：两只角、两只尖耳朵、一对半收的小蝠翼、一条长尾巴。
+"""ChatGPT 的龙的部分：两只角、两只尖耳朵、背后两大两小的蝠翼、一条长尾巴。
 
     closet.outfit(dragon={}, ...)                   # 全套
     dragon.ears(st=脸的 Style)                      # 单要耳朵，接口同 ear.build；换上它就不要再留 ear 的两只
 
-内部用厘米。角和耳朵用头的坐标 (x, d, z)（原点在下巴尖，d 朝前）；翅膀和尾巴用世界坐标 (x, y, z)，y 朝后。
+形状、线条、颜色都照 art/chatgpt/ 里的拆层图：角的中轴、粗细、环线是沿 horns、horn_side 量的；翅膀的边是照 wings 描的，贴图就是那张画；尾巴的鳞从 tail_l、tail_b 上拉直了贴。
+坐标一律是头的坐标 (x 人物左侧, d 朝前, z 从下巴尖往上)，厘米，量的是设定图上的成品。翅膀跟胸口、尾巴跟骨盆走，穿到她身上还要按体型放缩一次，onto() 先反着算回母版。
 """
+import functools
 import os
 from dataclasses import dataclass
 
 import numpy as np
 from PIL import Image, ImageDraw
-from scipy.interpolate import CubicSpline, PchipInterpolator
-from scipy.ndimage import distance_transform_edt, gaussian_filter
+from scipy.interpolate import CubicSpline, PchipInterpolator, RBFInterpolator
+from scipy.ndimage import binary_dilation, binary_erosion, distance_transform_edt, gaussian_filter, map_coordinates
 
+import art_chatgpt as ART
 import ear as E
 import head as H
 import mesh
@@ -20,16 +23,31 @@ import parts as PT
 from parts import Mat, Part
 
 CHIN = 1.409
-# 角的中轴：x, d, z, 前后左右的半径。根部埋进头里 2 厘米多
-HORN = np.array([(6.4, -3.2, 13.8, 2.0), (8.9, -3.8, 15.6, 2.45), (10.75, -4.25, 17.8, 2.70), (11.15, -4.75, 20.2, 2.30),
-                 (10.55, -5.35, 22.9, 1.85), (10.05, -6.05, 25.4, 1.42), (10.35, -7.0, 27.7, .95), (12.15, -8.6, 30.3, .0)])
-# 尾巴的中轴：y, z, 左右半径, 前后半径。根在骨盆里，最低处离地 7 厘米多；末段压扁变宽，是箭头形的尖
-TAIL = np.array([(3.0, 94.0, 2.7, 3.0), (6.8, 89.6, 3.7, 4.6), (10.6, 83.0, 4.3, 5.7), (14.8, 74.0, 4.7, 6.5), (18.8, 63.5, 4.9, 6.9), (21.4, 52.5, 4.95, 7.0),
-                 (22.4, 42.0, 4.9, 6.9), (21.0, 32.0, 4.8, 6.6), (17.8, 23.6, 4.5, 5.9), (15.2, 16.4, 4.0, 4.7), (16.8, 10.9, 3.3, 3.5), (22.0, 9.4, 2.8, 2.7),
-                 (27.4, 10.7, 2.2, 2.05), (30.8, 13.2, 3.85, 1.6), (33.6, 17.2, 2.5, 1.0), (34.2, 22.0, 0, 0)])
-# 左翅的骨点（世界坐标厘米）：肩胛上的根、肘、腕、四根指骨的尖
-WING = dict(root=(5.8, 7.4, 122.4), knob=(6.4, 12.0, 124.2), elbow=(12.0, 18.6, 135.6), wrist=(22.2, 18.6, 135.4),
-            f1=(9.4, 20.0, 107.0), f2=(17.8, 27.6, 103.4), f3=(24.0, 26.0, 112.6), f4=(28.4, 21.0, 119.4))
+# 左角的中轴：x, d, z, 半径。根埋在鬓发里
+HORN = np.array([(6.6, -.6, 14.4, 2.6), (7.9, -1.5, 15.9, 2.85), (9.1, -2.7, 17.1, 2.9), (10.1, -4.0, 18.5, 2.78), (10.6, -5.0, 20.1, 2.62), (10.4, -5.45, 21.6, 2.38),
+                 (9.75, -5.6, 23.1, 2.05), (8.95, -5.6, 24.8, 1.72), (8.55, -5.75, 26.5, 1.40), (8.95, -6.3, 28.2, 1.0), (9.95, -7.3, 29.6, .58), (11.4, -8.8, 30.7, .05)])
+RINGS = (.155, .267, .388, .484, .568, .658, .744, .828, .898)                  # 环线在全长的几成
+# 尾巴的中轴：d, z, 左右半径, 前后半径，和它在 tail_l.jpg 上对着的一处（像素 x, y, 半宽）。从裙子后面出来往后荡，到脚跟后面折向后，贴着地翘起尖
+TAIL = np.array([(-9.0, -57.0, 3.6, 4.0, 566, -30, 72), (-10.9, -61.0, 4.0, 4.5, 574, 5, 72), (-11.9, -66.7, 4.2, 5.1, 594, 100, 88), (-12.7, -72.8, 4.25, 5.5, 613, 200, 98), (-14.1, -78.8, 4.3, 5.5, 643, 300, 97),
+                 (-16.0, -84.9, 4.3, 5.3, 679, 400, 90), (-17.8, -90.9, 4.3, 5.15, 710, 500, 86), (-19.2, -97.0, 4.3, 5.0, 735, 600, 83), (-20.0, -103.0, 4.25, 4.9, 749, 700, 81), (-20.2, -109.0, 4.2, 4.85, 750, 800, 80),
+                 (-19.3, -115.1, 4.2, 4.8, 732, 900, 80), (-17.2, -120.8, 4.15, 4.8, 694, 995, 80), (-14.6, -125.2, 4.1, 4.7, 650, 1065, 80), (-12.5, -129.5, 4.0, 4.4, 600, 1105, 82), (-12.6, -133.6, 3.9, 3.9, 578, 1160, 70),
+                 (-15.4, -136.4, 3.6, 3.4, 640, 1190, 60), (-19.5, -137.2, 3.2, 2.9, 720, 1200, 50), (-24.0, -137.0, 2.7, 2.4, 800, 1204, 44), (-28.5, -135.7, 2.2, 1.9, 880, 1194, 36), (-32.0, -133.0, 1.6, 1.4, 945, 1152, 26),
+                 (-34.0, -129.2, 1.0, .8, 983, 1095, 9), (-34.0, -124.8, .05, .05, 979, 1066, 3)])
+TAIL[2:, 2:4] *= 1.07
+# 左边两片翅膀，像素都是 wings.jpg 的：edge 外形；bones 骨头的走线 (x, y, 半径)；depth 几处的 (x, z, d)，中间光滑地接过去；joints 飘动链的三个点 (x, z)；stalk 从翼根埋进背里的一截 (x, d, z)
+WINGS = {
+    "big": dict(edge=((460, 179), (453, 181), (438, 195), (420, 219), (404, 246), (384, 287), (364, 329), (352, 365), (343, 398), (334, 440), (327, 490), (323, 535), (323, 581), (327, 625), (332, 662), (340, 691), (345, 698), (347, 655), (352, 630), (358, 609), (367, 588),
+                      (378, 571), (387, 562), (397, 557), (409, 559), (419, 567), (429, 577), (451, 612), (474, 648), (489, 665), (483, 645), (477, 625), (472, 595), (472, 553), (478, 516), (489, 479), (498, 458), (508, 440), (521, 422), (545, 402), (550, 392), (550, 381),
+                      (546, 372), (538, 366), (523, 362), (506, 348), (491, 327), (480, 304), (469, 270), (467, 247), (463, 233), (462, 218), (466, 186)),
+                bones=(((459, 188, 3), (455, 222, 9), (444, 258, 13), (400, 330, 10), (364, 420, 9), (344, 520, 8), (337, 610, 7), (344, 690, 2)), ((446, 262, 9), (437, 350, 6), (437, 450, 6), (449, 560, 5), (486, 660, 1.5)),
+                       ((452, 252, 12), (476, 312, 9), (506, 360, 10), (533, 382, 15)), ((528, 398, 12), (527, 399, 12))),
+                depth=((5.0, -17.0, -25.2), (10.7, -5.0, -19.6), (11.5, -9.5, -20.4), (7.7, -33.6, -27.0), (16.6, -35.6, -23.4), (17.8, -25.0, -21.8), (12.0, -20.0, -23.6), (15.6, -14.0, -20.2)),
+                joints=((5.6, -17.0), (11.0, -9.0), (12.6, -34.0)), stalk=((5.6, -24.6, -17.0), (5.4, -9.0, -15.0)), box=(316, 172, 558, 704)),
+    "small": dict(edge=((290, 189), (282, 192), (266, 210), (251, 227), (227, 267), (204, 317), (191, 361), (186, 396), (186, 433), (188, 449), (191, 453), (194, 452), (201, 428), (210, 409), (216, 400), (229, 390), (237, 389), (246, 394), (255, 410), (263, 425),
+                        (271, 413), (280, 403), (296, 392), (315, 389), (343, 398), (372, 392), (396, 376), (402, 360), (396, 345), (382, 338), (364, 329), (339, 314), (323, 297), (311, 278), (304, 263), (301, 246), (297, 236), (295, 193)),
+                  bones=(((290, 196, 3), (292, 230, 7), (284, 256, 9), (238, 316, 7), (208, 390, 6), (192, 446, 2)), ((283, 262, 6), (264, 340, 4.5), (263, 418, 1.5)), ((290, 250, 9), (318, 302, 8), (362, 338, 8), (392, 356, 10))),
+                  depth=((14.0, -15.0, -7.4), (17.5, -13.0, -6.4), (20.4, -5.4, -5.0), (20.4, -9.0, -4.8), (22.0, -19.0, -4.8), (23.5, -12.0, -5.2), (26.3, -20.6, -6.6)),
+                  joints=((14.4, -15.2), (20.8, -9.2), (24.0, -20.0)), stalk=((14.4, -7.4, -15.2), (7.6, -6.6, -12.0)), box=(180, 182, 408, 462))}
 
 
 # 坐着时尾巴每节绕 X 轴再转多少度（正数往后抬）：不转的话尾巴会从椅面下插进地里。飘动链以这个姿势为静止位置
@@ -44,22 +62,17 @@ class Style:
     tail: bool = True
     skin: str = "#FFF5F1"                # 耳朵的肤色、背光色、墨线，和脸的 Style 保持一致
     skin_shade: str = "#EFCFD0"
-    skin_ink: str = "#8C5A66"
-    pale: str = "#F9F7FE"                # 鳞片、角、翼骨的本色
-    lilac: str = "#EAE4F9"               # 折进去、转过去的地方
-    deep: str = "#CDC2EA"                # 鳞缝、环沟
-    line: str = "#AEA2D6"
-    film: str = "#E7E0F8"                # 翼膜
-    film_low: str = "#F0EBFC"
+    skin_ink: str = "#84464A"
+    pale: str = "#F8F5FE"                # 角、刺的本色，往下依次是转过去的地方、环沟和暗处、线，都是从画上取的
+    lilac: str = "#D6CCF7"
+    deep: str = "#C0B1EF"
+    line: str = "#A294DA"
     shade: str = "#D8D0EF"               # 背光色（乘在贴图上）
-    ink: str = "#5B5392"
-    ridges: int = 10                     # 角上有几圈棱
-    ridge: float = .085                  # 棱多高，占半径的比例
-    spikes: int = 15                     # 背脊的刺
-    spike: float = 6.0                   # 最长的刺（厘米）
-    fins: float = 3.3                    # 背脊两侧那两排小刺的长度，0 不做
+    ink: str = "#3D3473"
+    spikes: int = 12                     # 背脊的刺
+    spike: float = 5.6                   # 最长的刺（厘米）
+    fins: float = 3.9                    # 背脊两侧那两排小刺的长度，0 不做
     chain: int = 8                       # 尾巴的飘动链几节
-    wing: float = 1.0                    # 翅膀大小
     size: int = 2048
 
 
@@ -153,32 +166,51 @@ def bezier(a, c, b, n):
     return (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t * t * b
 
 
+@functools.lru_cache(None)
+def _body():
+    import shape as SH
+    import stage
+    return SH.Fit(stage.WHO["chatgpt"].shape)
+
+
+def onto(bone, q):
+    """成品上的头坐标（厘米）-> 母版的世界坐标（厘米）。骨头那一节怎么放缩、挪到哪，这里反着来一遍。"""
+    f, q = _body(), np.asarray(q, float) * .01
+    S, a, b = f._affine(bone)
+    chin = f.points(np.array([0, 0, CHIN]), "Head")
+    return (a + (np.stack([q[..., 0], chin[1] - q[..., 1], chin[2] + q[..., 2]], -1) - b) / S) * 100
+
+
 # ---- 角 ----------------------------------------------------------------------------------------------
-HORN_END = .80                                                                  # 棱做到全长的几成，往上是光滑的尖
-
-
-def horn_rows(st):
-    """每圈棱四行：沟、鼓起、最高、沿。棱越往上越密。"""
-    g = np.linspace(0, 1, st.ridges + 1) ** .90 * (HORN_END - .10) + .10
-    rows, lift = [0, .05], [0, 0]
-    for a, b in zip(g[:-1], g[1:]):
-        for u, h in ((0, -.75), (.22, .35), (.62, 1.0), (.90, .80)):
-            rows.append(a + (b - a) * u), lift.append(h)
-    return np.array(rows + [g[-1], .85, .90, .94, .975, 1.0]), np.array(lift + [-.5, 0, 0, 0, 0, 0]), g
+@functools.lru_cache(None)
+def horn_line():
+    C, s = along(HORN, 400)
+    return (C, s, *frames(C[:, :3], (1, 0, 0)))
 
 
 def horns(st):
-    rows, lift, _ = horn_rows(st)
-    K = HORN.copy()
-    K[-1, 3] = .10
-
-    def bump(t, a):                                                             # 棱朝外、朝后那面高，贴着头那面平
-        side = .62 + .38 * np.cos(a - .35)
-        return 1 + (lift * ramp(t, 0, .16) * st.ridge * (1.15 - .4 * t))[:, None] * side[None]
-    (v, f), uv, _, _ = tube(K, rows, 16, (1, 0, 0), (0, 0, 1, 1), bump=bump)
+    """一节套一节：每节越往上越鼓一点，到环线收进去。环线朝外的那面高、贴着头的那面低，正面侧面看都是往上拱的弧。"""
+    C, s, T, N, B = horn_line()
+    L, seg = s[-1], 16
+    g = [0, *RINGS]
+    rows = [(0, 0), (.08, 0)]
+    for lo, hi in zip(g[1:], [*g[2:], 1.0]):
+        rows += [(lo - .0008, .045), (lo + .0008, -.02), (lo + (hi - lo) * .14, .008)] + ([(lo + (hi - lo) * u, h) for u, h in ((.48, .03), (.84, .045))] if hi < 1 else [(.93, 0), (.965, 0), (.99, 0)])
+    t, lift = np.array(rows).T
+    a = np.linspace(0, 2 * np.pi, seg + 1)
+    r = np.interp(t * L, s, C[:, 3])
+    S = np.clip((t * L)[:, None] + .40 * (r * ramp(t, 0, .12) * ramp(t, 1, .90))[:, None] * np.cos(a - np.pi / 4)[None], 0, L)
+    at = lambda A: np.stack([np.interp(S, s, A[:, k]) for k in range(A.shape[1])], -1)
+    c = at(C)
+    R = c[..., :3] + (at(N) * np.cos(a)[None, :, None] + at(B) * np.sin(a)[None, :, None]) * (c[..., 3] * (1 + lift[:, None]))[..., None]
+    R[:, -1] = R[:, 0]
+    v, f = skin_rings(R)
+    uv = np.stack(np.broadcast_arrays(a / (2 * np.pi), t[:, None]), -1).reshape(-1, 2)
+    v, f, uv = close(v, f, uv, len(t), seg, -1)
+    v, f = outward(v, f)
     q, g = mesh.mirror_x(v, f)
     V, F = mesh.join([(v, f), (q, g)])
-    return Part("dragon_horns", H.world(V, CHIN), flip_d(F), "dragon_horn", np.concatenate([uv, uv]), .0011, st.ink, bones={"Head": np.ones(len(V))})
+    return Part("dragon_horns", H.world(V, CHIN), flip_d(F), "dragon_horn", np.concatenate([uv, uv]), .0014, st.ink, bones={"Head": np.ones(len(V))})
 
 
 def flip_d(F):
@@ -187,46 +219,45 @@ def flip_d(F):
 
 
 def paint_horn(st, path, n=1024):
+    """横着绕一圈（0 朝外，1/4 朝前），竖着从根到尖。中间亮、两边转过去发紫；每节底下压着上一节的影子，环线一道细紫线，线底下是一道亮边。"""
     y, x = np.mgrid[0:n, 0:n].astype(np.float32)
-    a, t = (x + .5) / n * 2 * np.pi, 1 - (y + .5) / n
-    _, _, g = horn_rows(st)
-    rng = np.random.default_rng(3)
-    t = t + .006 * np.sin(a + .6) + .0025 * np.sin(3 * a)                       # 环线微微歪，不像车出来的
-    i = np.clip(np.searchsorted(g, t.ravel()).reshape(t.shape) - 1, 0, len(g) - 2)
-    u = (t - g[i]) / (g[i + 1] - g[i])
-    on = (t > g[0]) & (t < g[-1])
+    a, t, L = (x + .5) / n * 2 * np.pi, 1 - (y + .5) / n, horn_line()[1][-1]
+    g = np.array([0, *RINGS, 1.0])
+    i = np.clip(np.searchsorted(g, t.ravel(), side="right").reshape(t.shape) - 1, 0, len(g) - 2)
+    up, down, tall = (t - g[i]) * L, (g[i + 1] - t) * L, (g[i + 1] - g[i]) * L                      # 离下面、上面那道环线多少厘米，这一节多高
+    c, ring = np.maximum(np.cos(a - np.radians(66)), .92 * np.cos(a - np.radians(250))), i > 0
     col = np.ones((n, n, 3), np.float32) * rgb(st.pale)
 
-    def lay(m, c):
+    def lay(m, h):
         nonlocal col
-        col = col + (rgb(c) - col) * np.clip(m, 0, 1)[..., None]
-    lay(.75 * ramp(t, .22, .02), st.lilac)
-    lay(.85 * ramp(t, .74, 1.0), st.deep)
-    wave = .30 + .07 * np.sin(5 * a + i * 2.1) + .05 * np.sin(9 * a + i)
-    lay(on * .80 * ramp(u, wave, wave - .05), st.lilac)                         # 每圈下半截压在上一圈的影子里
-    lay(on * .55 * ramp(u, .12, .05), st.deep)
-    lay(on * .9 * np.clip(1.4 - np.minimum(u, 1 - u) * (g[i + 1] - g[i]) * n / 2.2, 0, 1), st.line)
-    lay(on * .45 * ramp(u, .60, .68) * ramp(u, .90, .84) * (np.sin(4 * a + i * 1.7) > .1), "#FFFFFF")
-    for _ in range(46):                                                         # 竖着的短裂纹
-        a0, t0, l = rng.uniform(0, 2 * np.pi), rng.uniform(.02, .9), rng.uniform(.02, .055)
-        d = np.abs(np.angle(np.exp(1j * (a - a0 - (t - t0) * 2)))) * n / 6.28
-        lay(.55 * np.clip(1.2 - d / 1.3, 0, 1) * (t > t0) * (t < t0 + l), st.line)
+        col = col + (rgb(h) - col) * np.clip(m, 0, 1)[..., None]
+    lay(.72 * ramp(c, .72, .10), st.lilac)
+    lay(.5 * ramp(c, .28, -.02), st.deep)
+    lay(.55 * ramp(c, .93, .985) * ramp(up / tall, .15, .5), "#FFFFFF")
+    lay(.34 * ring * ramp(up / tall, .40, .02), st.lilac)
+    lay(.30 * ring * ramp(up, .34, .06), st.deep)
+    lay(.5 * (i < len(g) - 2) * ramp(down, .60, .30) * ramp(down, .05, .14), "#FFFFFF")
+    lay((.40 + .45 * ramp(c, .85, .3)) * ring * ramp(up, .10, .05), st.line)
+    lay(.55 * ramp(t, .17, .02), st.deep)
+    lay(.55 * ramp(t, .90, 1.0), st.deep)
     return save(col, path)
 
 
 # ---- 尾巴 --------------------------------------------------------------------------------------------
-SCALES = 10                                                                     # 绕一圈几片鳞
+@functools.lru_cache(None)
+def tail_keys():
+    """TAIL 换到母版上：y, z, 左右半径, 前后半径。"""
+    P, S = onto("Hips", np.column_stack([np.zeros(len(TAIL)), TAIL[:, :2]])), _body()._affine("Hips")[0]
+    return np.column_stack([np.zeros(len(TAIL)), P[:, 1], P[:, 2], TAIL[:, 2] / S[0], TAIL[:, 3] * 2 / (S[1] + S[2])])
 
 
 def tail_curve(n=240):
-    K = np.column_stack([np.zeros(len(TAIL)), TAIL])
-    return along(K, n)
+    return along(tail_keys(), n)
 
 
 def tail_rows():
-    """网格的 76 圈，和贴图断开的那一圈。拐弯和箭头那段密一点。"""
-    n = 76
-    q, s = along(np.column_stack([np.zeros(len(TAIL)), TAIL]), n, lambda t: 1 + .7 * ramp(t, .60, .72) + .5 * ramp(t, .82, .95))
+    """网格的 70 圈，和贴图断开的那一圈。拐弯那段密一点。"""
+    q, s = along(tail_keys(), 70, lambda t: 1 + 1.1 * ramp(t, .56, .64) * ramp(t, .86, .78) + .5 * ramp(t, .84, .95))
     return q, s, int(np.argmin(np.abs(s / s[-1] - .5)))
 
 
@@ -244,9 +275,8 @@ def tail_weights(s, st):
 
 
 def tail_joints(st):
-    q, s = tail_curve()
-    a = np.interp(-88.5, -q[:100, 2], s[:100])                                  # 链子从裙子里、骨盆下沿起
-    return np.linspace(a, s[-1], st.chain + 1), s[-1]
+    s = tail_curve()[1]
+    return np.linspace(4.0, s[-1], st.chain + 1), s[-1]                         # 链子从裙子里起
 
 
 def tail(st):
@@ -258,13 +288,8 @@ def tail(st):
     X, D = np.array([1.0, 0, 0]), np.stack([0 * T[:, 0], -T[:, 2], T[:, 1]], -1)       # D：背脊那面
     a = np.linspace(-np.pi, np.pi, seg + 1)                                     # 0 是背脊，接缝在肚子上
     rx, ry = np.maximum(q[:, 3], .05), np.maximum(q[:, 4], .05)
-    flat = ramp(s / L, .86, .92)
-    sn, cs = np.sin(a), np.cos(a)
-    # 背脊微微起棱，肚子略平；箭头那段两侧收成薄刃
-    up = np.where(cs > 0, 1 + .07 * np.exp(-(a / .38) ** 2), .93)
-    side = np.repeat(sn[None], n, 0)
-    high = np.sign(cs) * np.abs(cs) ** (1 + .7 * flat[:, None])
-    R = P[:, None] + X * (rx[:, None] * side)[..., None] + D[:, None] * (ry[:, None] * high * up)[..., None]
+    up = np.where(np.cos(a) > 0, 1 + .06 * np.exp(-(a / .38) ** 2), .95)        # 背脊微微起棱，肚子略平
+    R = P[:, None] + X * (rx[:, None] * np.sin(a))[..., None] + D[:, None] * (ry[:, None] * np.cos(a) * up)[..., None]
     R[:, -1] = R[:, 0]
     g = tail_uv(st)
     V, F, U, S = [], [], [], []
@@ -333,22 +358,18 @@ def spikes(st, q, s, D):
         x0, y0, x1, y1 = SPIKE_UV
         uv = uv * [x1 - x0, y1 - y0] + [x0, y0]
         out.append((v, f, uv, np.full(len(v), at)))
-    z0 = np.interp(-74.6, -q[:40, 2], s[:40])                                   # 第一根刚好在裙摆上沿里面
-    z1 = L * .735
-    at = np.linspace(z0, z1, st.spikes)
-    big = PchipInterpolator([0, .12, .45, .75, 1], [.62, .95, 1.0, .72, .30])
+    keys = np.array([s[np.linalg.norm(q[:, 1:3] - k[1:3], axis=1).argmin()] for k in tail_keys()])
+    at = np.linspace(keys[2] + 1, keys[13], st.spikes)                          # 第一根刚好露在裙摆下面，最后一根在拐弯前
+    big = PchipInterpolator([0, .2, .55, .85, 1], [.85, 1.0, 1.0, .85, .6])
     for k, x in enumerate(at):
         g = float(big(k / (st.spikes - 1))) * (1 + .05 * np.sin(k * 2.3))
-        one(x, 0, st.spike * g, 2.35 * g ** .7, .62)
+        one(x, 0, st.spike * g, 2.2 * g ** .7, .34)
     if st.fins:
-        step = at[1] - at[0]
-        grow = PchipInterpolator([0, .35, .62, .85, 1], [.0, .40, 1.0, .90, .40])
-        for k, x in enumerate(at[:-1] + step / 2):
-            g = float(grow(k / (st.spikes - 2)))
-            if g < .5:                                                          # 太小的看着像沾上去的碎屑
-                continue
+        m = int(st.spikes * 1.35)
+        for k, x in enumerate(np.linspace(keys[2] + 3, keys[13] + 3, m)):
+            g = float(big(k / (m - 1))) * (1 + .06 * np.sin(k * 1.7))
             for e in (1, -1):
-                one(x, e * .92, st.fins * g, 1.6 * g ** .6, .42)
+                one(x, e * 1.28, st.fins * g, 1.6 * g ** .6, .30)
     n = np.cumsum([0] + [len(o[0]) for o in out])
     return (np.concatenate([o[0] for o in out]), [[i + k for i in x] for o, k in zip(out, n) for x in o[1]], np.concatenate([o[2] for o in out]),
             tail_weights(np.concatenate([o[3] for o in out]), st))
@@ -368,200 +389,164 @@ def tail_uv(st):
 
 
 def paint_tail(st, path):
-    n = st.size
-    g = tail_uv(st)
+    """两侧贴 tail_l 沿中轴拉直的那一条，背脊和肚子贴 tail_b 正中那一条；尾巴细下去的地方鳞跟着变小。"""
+    n, g = st.size, tail_uv(st)
     q, s = tail_curve(1200)
-    r = np.maximum((q[:, 3] + q[:, 4]) / 2, 1.1)
-    lat = np.concatenate([[0], np.cumsum(np.diff(s) / (r[1:] * .98))])          # 鳞的长度跟着粗细走，菱形的胖瘦才一致
+    side = ART.strip("tail_l", TAIL[:, 4:7], 220, 2400, .93)                    # 第一列是肚子，最后一列是背脊
+    keys = np.array([s[np.linalg.norm(q[:, 1:3] - k[1:3], axis=1).argmin()] for k in tail_keys()])
+    lat = np.concatenate([[0], np.cumsum(np.diff(s) / np.maximum(q[1:, 3], 1.0))]) * 4.3 * 16.53
+    back = np.asarray(Image.open(ART.HERE + "/tail_b.jpg").convert("RGB"), np.float32) / 255
+    take = lambda a, y, x: np.stack([map_coordinates(a[..., c], [y, x], order=1, mode="nearest") for c in range(3)], -1)
     img = np.ones((n, n, 3), np.float32) * rgb(st.lilac)
-    rng = np.random.default_rng(8)
-    tint = rng.uniform(0, 1, (64, 512)).astype(np.float32)
-    y = (np.arange(n, dtype=np.float32) + .5) / n
+    y = (np.arange(n) + .5) / n
     for two in (False, True):
         x0, x1 = int(g["u"](-np.pi, two) * n) - 5, int(g["u"](np.pi, two) * n) + 5
-        X = (np.arange(x0, x1) + .5) / n
-        a = ((X - g["u"](-np.pi, two)) / g["w"] * 2 * np.pi - np.pi)[None].astype(np.float32)
-        S = ((y - g["m"]) / (1 - 2 * g["m"]) * g["K"] + g["C"] * two) * g["L"]
-        S = np.clip(S, 0, g["L"])
-        A, Z = a / (2 * np.pi) * SCALES, np.interp(S, s, lat)[:, None].astype(np.float32)
-        rr = np.interp(S, s, r)[:, None]
-        wob = .035 * np.sin(A * 4.1 + Z * 2.7)
-        p, k = A + Z + wob, A - Z + wob
-        i, j = np.floor(p), np.floor(k)
-        fp, fk = p - i, k - j
-        cm = rr * .62                                                           # 一格大约多少厘米（垂直鳞边量）
-        e = np.minimum(np.minimum(fp, 1 - fp), np.minimum(fk, 1 - fk)) * cm      # 离鳞边多少厘米
-        down = np.minimum(1 - fp, fk) * cm                                      # 离这片鳞朝尾尖那两条边
-        top = np.minimum(fp, 1 - fk) * cm                                       # 离被上一片压住的那两条边
-        t = (S / g["L"])[:, None]
-        col = np.ones((n, x1 - x0, 3), np.float32) * rgb(st.pale)
-
-        def lay(m, c):
-            nonlocal col
-            m = np.broadcast_to(np.clip(m, 0, 1), col.shape[:2])
-            col = col + (rgb(c) - col) * m[..., None]
-        key = tint[(i.astype(int) % SCALES + 40) % 64, (i - j).astype(int) % 512]
-        lay(.55 * ramp(np.abs(a), 1.25, 2.6) * np.ones_like(t), st.lilac)       # 两侧往肚子转过去的地方
-        lay(.35 * (key > .62), st.lilac)
-        lay(.40 * (key < .16), "#FFFFFF")
-        lay(.62 * ramp(top, .42 + .22 * key, .36 + .22 * key), st.lilac)        # 上一片鳞压下来的影子，边是硬的
-        lay(.55 * ramp(down, .30, .24) * ramp(down, .09, .13), "#FFFFFF")       # 鳞尖内侧一线亮边
-        lay(.95 * ramp(e, .085, .030), st.deep)
-        lay(.55 * ramp(e, .040, .010) * ramp(down, .08, .04), st.line)
-        lay(.75 * ramp(np.abs(a), .50, .36) * ramp(np.abs(fp - .5) + np.abs(fk - .5), .52, .40) * (t < .70), "#FFFFFF")
-        lay(.42 * ramp(t, .16, .04), st.deep)                                   # 裙子里
-        lay(.30 * ramp(t, .84, 1.0), st.deep)
-        img[:, x0:x1] = col
+        a = np.clip(((np.arange(x0, x1) + .5) / n - g["u"](-np.pi, two)) / g["w"] * 2 * np.pi - np.pi, -np.pi, np.pi)[None]
+        S = np.clip(((y - g["m"]) / (1 - 2 * g["m"]) * g["K"] + g["C"] * two) * g["L"], 0, g["L"])[:, None]
+        S, A = np.broadcast_arrays(S, a)
+        c = np.cos(A)
+        one = take(side, np.interp(S, keys, np.arange(len(keys))) / (len(keys) - 1) * 2399, (1 + c) / 2 * 219)
+        z = 130 + np.abs((np.interp(S, s, lat) + 0) % 1900 - 950)                               # tail_b 从 130 行到 1080 行，来回地用
+        two_ = take(back, z, 641 + 58 * np.sin(A))
+        w = np.maximum(ramp(np.abs(A), 1.02, .84), ramp(np.abs(A), 2.12, 2.30))[..., None]
+        col = one * (1 - w) + two_ * w
+        for m, h in ((.40 * ramp(np.abs(A), 1.9, 2.8), st.lilac), (.45 * ramp(S / g["L"], .10, .03), st.deep)):      # 肚子、裙子里
+            col = col + (rgb(h) - col) * m[..., None]
+        img[:, x0:x1] = ART.Layer.clean(col)
     # 刺：根部浅，尖和两边深一点，中间一道脊
     x0, y0, x1, y1 = (int(v * n) for v in (SPIKE_UV[0], 1 - SPIKE_UV[3], SPIKE_UV[2], 1 - SPIKE_UV[1]))
     Y, X = np.mgrid[y0 - 6:y1 + 6, x0 - 6:x1 + 6]
     z, u = 1 - (Y + .5 - y0) / (y1 - y0), (X + .5 - x0) / (x1 - x0)
     c = np.ones((*z.shape, 3), np.float32) * rgb(st.pale)
-    for m, h in ((.8 * ramp(z, .30, .16), st.lilac), (.75 * ramp(z, .62, .95), st.deep), (.45 * (u > .5), st.lilac), (.8 * ramp(np.abs(u - .5), .05, .02) * ramp(z, .95, .5), "#FFFFFF")):
+    for m, h in ((.7 * ramp(z, .30, .10), st.lilac), (.7 * ramp(z, .60, 1.0), st.lilac), (.55 * ramp(u, .52, .60), st.lilac), (.8 * ramp(np.abs(u - .5), .05, .02) * ramp(z, .95, .5), "#FFFFFF")):
         c = c + (rgb(h) - c) * np.clip(m, 0, 1)[..., None]
     img[y0 - 6:y1 + 6, x0 - 6:min(x1 + 6, n)] = c[:, :min(x1 + 6, n) - x0 + 6]
     return save(img, path)
 
 
 # ---- 翅膀 --------------------------------------------------------------------------------------------
-PANEL = {"a": (.008, .508, .492, .992), "b": (.508, .508, .992, .992), "c": (.008, .008, .492, .492), "d": (.508, .128, .992, .492)}
-BONE = (.508, .008, .992, .110)
+GRAIN = 16.532                                                                  # wings.jpg 一厘米几个像素
+SHEET = {"big": (8, 8), "small": (500, 8)}                                      # 两片在贴图里的左上角（1024 见方），都放大 1.9 倍
+ZOOM = 1.9
 
 
-def wing_bones(st):
-    """左翅的骨点和指骨曲线。指骨都往后鼓，收着也有张力。"""
-    k = {n: np.array(v, float) for n, v in WING.items()}
-    r = k["root"]
-    k = {n: r + (v - r) * st.wing for n, v in k.items()}
-    e, w = k["elbow"], k["wrist"]
-    bow = dict(f1=(e, (9.8, 24.4, 125.0), k["f1"]), f2=(e, (20.2, 31.0, 125.0), k["f2"]), f3=(w, (25.6, 27.4, 126.0), k["f3"]), f4=(w, (30.4, 21.6, 129.5), k["f4"]))
-    return k, {n: (a, r + (np.array(c, float) - r) * st.wing, b) for n, (a, c, b) in bow.items()}
+def inside(edge, shape=(1254, 1254)):
+    im = Image.new("L", shape[::-1])
+    ImageDraw.Draw(im).polygon([tuple(p) for p in edge], fill=1)
+    return np.asarray(im) > 0
+
+
+def outline(edge, step=11.0):
+    """描的那圈点连成顺的边：拐得急的地方是尖，尖和尖之间走样条。"""
+    P = np.array(edge, float)
+    a, b = unit(P - np.roll(P, 1, 0)), unit(np.roll(P, -1, 0) - P)
+    sharp = np.flatnonzero((a * b).sum(1) < .62)
+    P = np.roll(P, -sharp[0], 0)
+    cut = [*(sharp - sharp[0]), len(P)]
+    out = []
+    for i, j in zip(cut, cut[1:]):
+        q = np.concatenate([P, P[:1]])[i:j + 1]
+        s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))])
+        n = max(int(np.ceil(s[-1] / step)), 1)
+        t = np.linspace(0, s[-1], n + 1)[:-1]
+        out.append(np.stack([PchipInterpolator(s, q[:, k])(t) if len(q) < 4 else CubicSpline(s, q[:, k])(t) for k in (0, 1)], -1))
+    return np.concatenate(out)
+
+
+def span(name):
+    """一片翅膀照画铺成的薄壳：(像素坐标, 面, 离正中的面多厚, 前几个点是边)。骨头鼓起来，膜是薄薄一层，边上收到零。"""
+    from scipy.spatial import Delaunay
+    w = WINGS[name]
+    rim = outline(w["edge"])
+    m = inside(rim)
+    far = distance_transform_edt(m)
+    lines = [along(np.column_stack([np.array(b)[:, :2], np.zeros(len(b)), np.array(b)[:, 2]]), max(int(np.linalg.norm(np.diff(np.array(b)[:, :2], axis=0), axis=1).sum() / 24) + 2, 2))[0][:, [0, 1, 3]] for b in w["bones"]]
+    want = []
+    for q in lines:
+        t = unit(np.gradient(q[:, :2], axis=0)) if len(q) > 2 else np.zeros((len(q), 2))
+        k = np.stack([-t[:, 1], t[:, 0]], -1) * q[:, 2:] * .8
+        want += [*(q[:, :2]), *(q[:, :2] + k), *(q[:, :2] - k)]
+    gx, gy = np.meshgrid(np.arange(170, 560, 27.0), np.arange(170, 710, 24.0))
+    gx[1::2] += 13
+    kept = list(rim)
+    for p in [*want, *np.stack([gx.ravel(), gy.ravel()], -1)]:
+        i = np.round(p[::-1]).astype(int)
+        if (i >= 0).all() and (i < 1254).all() and far[tuple(i)] > 4 and np.linalg.norm(np.array(kept) - p, axis=1).min() > 6.5:
+            kept.append(p)
+    P = np.array(kept)
+    F = Delaunay(P).simplices
+    c = np.round(P[F].mean(1)[:, ::-1]).astype(int)
+    a = np.cross(np.column_stack([P[F[:, 1]] - P[F[:, 0]], np.zeros(len(F))]), np.column_stack([P[F[:, 2]] - P[F[:, 0]], np.zeros(len(F))]))[:, 2]
+    F = [list(map(int, f if s > 0 else f[::-1])) for f, s, ok in zip(F, a, m[c[:, 0], c[:, 1]] & (np.abs(a) > 1)) if ok]
+    thick = .09 * np.clip(far[tuple(np.round(P[:, ::-1]).astype(int).T)] / 6, 0, 1)
+    for b in w["bones"]:
+        q = along(np.column_stack([np.array(b)[:, :2], np.zeros(len(b)), np.array(b)[:, 2]]), 160)[0]
+        d = np.linalg.norm(P[:, None] - q[None, :, :2], axis=2)
+        thick = np.maximum(thick, (np.sqrt(np.clip(q[None, :, 3] ** 2 - d ** 2, 0, None)) / GRAIN).max(1))
+    thick[:len(rim)] = 0
+    return P, F, thick, len(rim)
 
 
 def wing(st):
-    k, fing = wing_bones(st)
-    e, w = k["elbow"], k["wrist"]
-    z = st.wing
-    M = []                                                                      # (v, f, uv, 属于哪块：0 臂 1 肘以外)
-
-    def rod(keys, n, seg, first=(0, 1, 0), dens=None, cap=(True, True), part=1):
-        (v, f), uv, s, q = tube(keys, n, seg, first, BONE, dens, cap=cap)
-        M.append((v, f, uv, np.full(len(v), part)))
-    mid = (k["knob"] + e) / 2 + np.array([-.7, 1.5, .2]) * z
-    arm = [(*k["root"], 2.9 * z), (*(k["root"] * .5 + k["knob"] * .5), 2.25 * z), (*k["knob"], 1.62 * z), (*(k["knob"] * .7 + mid * .3), 1.30 * z), (*mid, 1.02 * z), (*(mid * .25 + e * .75), 1.0 * z), (*e, 1.20 * z), (*(e + (e - mid) * .16), .55 * z)]
-    rod(arm, 17, 10, part=0)
-    top = (e + w) / 2 + np.array([0, .6, -1.5]) * z
-    rod([(*(e - (w - e) * .05), .5 * z), (*(e * .9 + w * .1), .98 * z), (*top, .74 * z), (*(e * .14 + w * .86), .86 * z), (*w, 1.05 * z), (*(w + (w - top) * .13), .5 * z)], 12, 8)
-    for p, d, r in ((e, (-.4, .9, 3.6), .86), (w, (1.0, .3, 3.5), .80)):       # 肘和腕上各一只弯爪，根上带一圈节
-        d = np.array(d) * z
-        rod([(*(p - d * .10), r * z * .8), (*(p + d * .22), r * z * 1.05), (*(p + d * .34), r * z * .74), (*(p + d * .72 + np.array([.25, .0, 0])), r * z * .42), (*(p + d + np.array([1.0, .5, 0]) * z), .05)], 9, 7, first=(0, 1, 0))
-    for n, (a, c, b) in fing.items():
-        q = bezier(a, c, b, 9)
-        rad = np.interp(np.linspace(0, 1, 9), [0, .06, .16, .5, .9, 1], [.75, .74, .46, .34, .18, .05]) * z
-        rod(np.column_stack([q, rad]), 12, 7, first=(0, 1, 0))
-    # 翼膜：四片，每片在两根骨之间，下沿是往上拱的弧
-    armq = bezier(e, mid, k["knob"], 9)
-    side = {n: bezier(*v, 9) for n, v in fing.items()}
-    bar = bezier(e, top, w, 9)
-    apex = {"a": e, "b": e, "c": (e + w) / 2, "d": w}
-    for name, A, B, arch, topline, puff in (("a", armq, side["f1"], .36, None, .8), ("b", side["f1"], side["f2"], .30, None, 1.3), ("c", side["f2"], side["f3"], .30, bar, 1.1), ("d", side["f3"], side["f4"], .30, None, .7)):
-        M.append((*film(name, A, B, arch, topline, puff * z, apex[name]), None))
-    V = np.concatenate([m[0] for m in M])
-    n = np.cumsum([0] + [len(m[0]) for m in M])
-    F = [[i + o for i in x] for m, o in zip(M, n) for x in m[1]]
-    U = np.concatenate([m[2] for m in M])
-    # 权重：根埋在背里跟胸口，臂一节，肘以外一节；臂上那片膜跟着离哪根骨近
-    axis, a0 = e - k["knob"], k["knob"]
-    t = ((V - a0) @ axis) / (axis @ axis)
-    far = np.linalg.norm(V - (a0 + np.clip(t, 0, 1)[:, None] * axis), axis=1)
-    W1 = np.concatenate([np.full(len(m[0]), -1.0) if m[3] is None else m[3] for m in M])
-    loose = ramp(far, .8 * z, 7 * z)
-    W1 = np.where(W1 < 0, loose, np.where(W1 == 0, ramp(t, .90, 1.10), 1.0))
-    root = ramp(np.linalg.norm(V - k["root"], axis=1), 4.2 * z, 2.2 * z) * (W1 < .5)
+    """大翼搭在背后长发外面，小翼从手臂后面往两边伸出去；各有一条飘动链，翼根埋进背里跟胸口走。"""
+    V, F, U, S, spine, chains = [], [], [], [], [], []
+    for name, w in WINGS.items():
+        P, f, thick, nb = span(name)
+        n, o = len(P), sum(len(v) for v in V)
+        xz = np.stack([-(P[:, 0] - 627) / GRAIN, (101.5 - P[:, 1]) / GRAIN], -1)
+        K = np.array(w["depth"], float)
+        deep = RBFInterpolator(K[:, :2], K[:, 2], kernel="thin_plate_spline", smoothing=.2)
+        d, e = deep(xz), .1
+        N = unit(np.stack([-(deep(xz + [e, 0]) - deep(xz - [e, 0])) / (2 * e), np.ones(n), -(deep(xz + [0, e]) - deep(xz - [0, e])) / (2 * e)], -1))
+        C = np.stack([xz[:, 0], d, xz[:, 1]], -1)
+        v = np.concatenate([C + N * thick[:, None], (C - N * thick[:, None])[nb:]])                 # 朝前一层，朝后一层，边上共用
+        back = [[i if i < nb else i - nb + n for i in q] for q in f]
+        q = [list(k) for k in f] + [k[::-1] for k in back]
+        (sv, sf), _, _, _ = tube(np.column_stack([bezier(w["stalk"][0], (np.array(w["stalk"][0]) + w["stalk"][1]) / 2, w["stalk"][1], 4), np.full(4, .62)]), 4, 6, (0, 0, 1), (0, 0, 1, 1), cap=(True, True))
+        J = np.array([[x, float(deep([[x, z]])[0]), z] for x, z in w["joints"]])
+        bone = J[1] - J[0]
+        far = lambda x: np.linalg.norm(x - (J[0] + np.clip(((x - J[0]) @ bone) / (bone @ bone), 0, 1)[:, None] * bone), axis=1)
+        k0, k1 = ramp(np.linalg.norm(v - J[0], axis=1), 5.0, 2.0), ramp(far(v), 1.5, 9.0)
+        w0, w1 = np.concatenate([(1 - k0) * (1 - k1), np.zeros(len(sv))]), np.concatenate([(1 - k0) * k1, np.zeros(len(sv))])
+        at = np.array(SHEET[name]) - np.array(w["box"][:2]) * ZOOM
+        uv = lambda p: np.stack([(p[:, 0] * ZOOM + at[0]) / 1024, 1 - (p[:, 1] * ZOOM + at[1]) / 1024], -1)
+        V += [v, sv]
+        S.append(np.concatenate([np.tile([0, 1.0 if name == "small" else -1.0, 0], (nb, 1)), N[nb:], -N[nb:], unit(sv - sv.mean(0))]))
+        F += [[i + o for i in k] for k in outward(v, q)[1]] + [[i + o + len(v) for i in k] for k in outward(sv, sf)[1]]
+        U += [uv(np.concatenate([P, P[nb:]])), uv(np.repeat(np.array(w["bones"][2][-2])[None, :2], len(sv), 0))]
+        spine.append(1 - w0 - w1), chains.append((name, J, w0, w1))
+    V, U = np.concatenate(V), np.concatenate(U)
+    sizes = np.cumsum([0] + [len(s) for s in spine])
     out = []
     for sgn, tag in ((1, "l"), (-1, "r")):
-        v, f = (V, F) if sgn > 0 else mesh.mirror_x(V, F)
-        m = np.array([sgn, 1, 1])
-        pts = [tuple(map(float, x * m * .01)) for x in (k["root"], e, (k["f2"] + k["f3"]) / 2)]
-        sp = dict(name="wing_" + tag, parent="Spine2", points=pts, w={0: (1 - W1) * (1 - root), 1: W1 * (1 - root)},
-                  feel=dict(kind="ribbon", stiff=.93, drag=.55, gravity=.0, radius=.012, limit=12))
-        out.append(Part("dragon_wing_" + tag, v * .01, f, "dragon_wing", U.copy(), .0010, st.ink, bones={"Spine2": root}, springs=[sp]))
+        m, sp = np.array([sgn, 1, 1]), []
+        for i, (name, J, w0, w1) in enumerate(chains):
+            full = np.zeros((2, len(V)))
+            full[:, sizes[i]:sizes[i + 1]] = w0, w1
+            sp.append(dict(name=("wing_" if name == "big" else "wing2_") + tag, parent="Spine2", points=[tuple(map(float, x)) for x in onto("Spine2", J * m) * .01], w={0: full[0], 1: full[1]},
+                           feel=dict(kind="ribbon", stiff=.93, drag=.55, gravity=.0, radius=.012, limit=12)))
+        out.append(Part("dragon_wing_" + tag, onto("Spine2", V * m) * .01, flip_d(F) if sgn > 0 else F, "dragon_wing", U.copy(), .0010, st.ink, bones={"Spine2": np.concatenate(spine)}, springs=sp))
+        out[-1].normals = np.concatenate(S) * m * [1, -1, 1]
     return out
 
 
-def film(name, A, B, arch, topline, puff, apex, nu=8, nv=8, thick=.12):
-    """两根骨之间的一片膜，前后两层合成一个薄壳。A、B 从上到下；往身前那侧鼓，骨头因此凸在背后。"""
-    v = np.linspace(.05 if topline is None else 0, 1, nv + 1)
-    u = np.linspace(0, 1, nu + 1)
-    u = .5 + .5 * np.sign(2 * u - 1) * np.abs(2 * u - 1) ** .75      # 两头密，弧脚才利落
-    at = lambda C: np.stack([np.interp(v, np.linspace(0, 1, len(C)), C[:, i]) for i in range(3)], -1)
-    a, b = at(A), at(B)
-    P = a[:, None] * (1 - u)[None, :, None] + b[:, None] * u[None, :, None]
-    low = P[-1]
-    lift = (apex - (A[-1] + B[-1]) / 2) * (arch * np.clip(1 - (2 * u - 1) ** 2, 0, 1) ** .62)[:, None]
-    P = P + (v[:, None] ** 1.35)[..., None] * lift[None]
-    if topline is not None:
-        q = np.stack([np.interp(u, np.linspace(0, 1, len(topline)), topline[:, i]) for i in range(3)], -1)
-        P = P + (1 - v)[:, None, None] ** 1.5 * (q - (topline[:1] * (1 - u)[:, None] + topline[-1:] * u[:, None]))[None]
-    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
-    N *= np.sign((N * [0, 1.0, 0]).sum()) or 1
-    P = P - N * (puff * np.sin(np.pi * u)[None] ** .8 * np.sin(np.pi * np.clip(v, 0, 1) ** .8 * .93)[:, None])[..., None]
-    N = unit(np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)))
-    N *= np.sign((N * [0, 1.0, 0]).sum()) or 1
-    m, n = len(v), len(u)
-    V = np.concatenate([(P + N * thick / 2).reshape(-1, 3), (P - N * thick / 2).reshape(-1, 3)])
-    q = [[i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j] for i in range(m - 1) for j in range(n - 1)]
-    c = V[np.array(q)]
-    if (np.cross(c[:, 2] - c[:, 0], c[:, 3] - c[:, 1]) * N[:-1, :-1].reshape(-1, 3)).sum() < 0:
-        q = mesh.flip(q)
-    o = m * n
-    F = q + [[k + o for k in x][::-1] for x in q]
-    seen = {}
-    for x in q:
-        for i in range(4):
-            seen[(x[i], x[(i + 1) % 4])] = 1
-    F += [[b_, a_, a_ + o, b_ + o] for a_, b_ in seen if (b_, a_) not in seen]
-    x0, y0, x1, y1 = PANEL[name]
-    uv = np.stack(np.broadcast_arrays(x0 + (x1 - x0) * u[None], y1 - (y1 - y0) * v[:, None]), -1).reshape(-1, 2)
-    return V, F, np.concatenate([uv, uv])
-
-
 def paint_wing(st, path, n=1024):
-    img = np.ones((n, n, 3), np.float32) * rgb(st.film)
-    rng = np.random.default_rng(12)
-    for name, (x0, y0, x1, y1) in PANEL.items():
-        X0, X1, Y0, Y1 = int(x0 * n) - 5, int(x1 * n) + 5, int((1 - y1) * n) - 5, int((1 - y0) * n) + 5
-        Y, X = np.mgrid[Y0:Y1, X0:X1].astype(np.float32)
-        u, v = np.clip(((X + .5) / n - x0) / (x1 - x0), 0, 1), np.clip((y1 - 1 + (Y + .5) / n) / (y1 - y0), 0, 1)
-        col = np.ones((*u.shape, 3), np.float32) * rgb(st.film)
-
-        def lay(m, c):
-            nonlocal col
-            col = col + (rgb(c) - col) * np.clip(m, 0, 1)[..., None]
-        lay(ramp(v, .22, 1.0), st.film_low)
-        e = np.minimum(u, 1 - u)
-        w = .13 + .05 * np.sin(v * 9 + ord(name))
-        lay(.55 * ramp(e, w, w - .025) * ramp(v, 1.0, .55), st.deep)            # 骨头两侧往里凹的影子
-        lay(.60 * ramp(v, .20, .04), st.deep)
-        lay(.40 * ramp(np.abs(u - .47 - .10 * v), .16, .13) * ramp(v, .25, .45) * ramp(v, .95, .75), "#F6F2FD")       # 鼓起来的一片受光
-        for _ in range(5):                                                      # 细细的筋，从骨头往外斜着分出去
-            s0, v0, way = rng.choice([-1, 1]), rng.uniform(.18, .7), rng.uniform(.25, .5)
-            d = u if s0 > 0 else 1 - u
-            c = v0 + way * d + .03 * np.sin(d * 11)
-            lay(.50 * np.clip(1.3 - np.abs(v - c) * n * (y1 - y0) / 1.6, 0, 1) * ramp(d, .48, .05), st.line)
-        lay(.9 * ramp(v, .984, .994), st.line)
-        img[Y0:Y1, X0:X1] = col
-    x0, y0, x1, y1 = BONE
-    X0, X1, Y0, Y1 = int(x0 * n) - 5, int(x1 * n) + 5, int((1 - y1) * n) - 4, int((1 - y0) * n) + 5
-    Y, X = np.mgrid[Y0:Y1, X0:X1].astype(np.float32)
-    u, t = ((X + .5) / n - x0) / (x1 - x0), np.clip((1 - (Y + .5) / n - y0) / (y1 - y0), 0, 1)
-    a = u * 2 * np.pi                                                           # 0 朝后
-    col = np.ones((*u.shape, 3), np.float32) * rgb(st.pale)
-    for m, c in ((.8 * ramp(np.cos(a), .1, -.05), st.lilac), (.7 * ramp(np.abs(np.angle(np.exp(1j * (a - .25)))), .42, .34) * ramp(t, .02, .12), "#FFFFFF"),
-                 (.55 * ramp(np.abs(t - .19), .018, .010), st.deep), (.45 * ramp(np.abs(t - .27), .014, .007), st.deep), (.5 * ramp(t, .86, 1.0), st.deep)):
-        col = col + (rgb(c) - col) * np.clip(m, 0, 1)[..., None]
-    img[Y0:Y1, X0:X1] = col
-    return save(img, path)
+    """画上那一片原样搬过来，边外面接着用边上的颜色铺开；小翼被大翼挡住的一角照旁边补上。"""
+    a = np.asarray(Image.open(ART.HERE + "/wings.jpg").convert("RGB"), np.float32) / 255
+    big, small = (inside(WINGS[k]["edge"]) for k in ("big", "small"))
+    out = np.ones((n, n, 3), np.float32) * rgb(st.lilac)
+    for name, ok in (("big", big), ("small", small & ~binary_dilation(big, iterations=7))):
+        core = binary_erosion(ok, iterations=9)                                     # 画里的描边不要，边线由模型自己描
+        far, i = distance_transform_edt(~core, return_indices=True)
+        q, k = a[tuple(i)], np.clip(far / 6, 0, 1)[..., None]
+        q = q * (1 - k) + gaussian_filter(q, (7, 7, 0)) * k
+        x0, y0, x1, y1 = WINGS[name]["box"]
+        c = ART.Layer.clean(q[y0:y1, x0:x1])
+        c = np.asarray(Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype("uint8")).resize((round((x1 - x0) * ZOOM), round((y1 - y0) * ZOOM)), Image.LANCZOS), np.float32) / 255
+        X, Y = SHEET[name]
+        c = c[:n - Y, :n - X]
+        out[Y:Y + c.shape[0], X:X + c.shape[1]] = c
+    return save(out, path)
 
 
 # ---- 尖耳朵 ------------------------------------------------------------------------------------------
@@ -577,8 +562,8 @@ OUTER = ((.38, .87), (.72, .94), (1.0, 1.0))
 
 @dataclass(frozen=True)
 class Ear:
-    at: tuple = (6.74, -1.0, 6.62)       # 耳甲腔口的中心，同 ear.Ear
-    tilt: float = -2                     # 负数：耳尖往上翘
+    at: tuple = (6.74, -2.3, 6.62)       # 耳甲腔口的中心，同 ear.Ear
+    tilt: float = 3.5                    # 正数：耳尖往下落
     flare: float = 45                    # 往外张
     lean: float = 13
     relief: float = 1.0
@@ -685,7 +670,7 @@ def ears(b=None, st=None, ear=None):
     uv = np.concatenate([_ear_uv(q[:c], 0), _ear_uv(q[c:], 1), _ear_uv(q[a:c], 1)])
     out = []
     for sg, name in ((1, "ear_L"), (-1, "ear_R")):
-        r = Part(name, H.world(v * [sg, 1, 1], CHIN), F if sg > 0 else mesh.flip(F), "dragon_ear", uv.copy(), .0007, ink, bones={"Head": np.ones(len(v))})
+        r = Part(name, H.world(v * [sg, 1, 1], CHIN), F if sg > 0 else mesh.flip(F), "dragon_ear", uv.copy(), .0010, ink, bones={"Head": np.ones(len(v))})
         r.normals = np.stack([sg * nn[:, 0], -nn[:, 1], nn[:, 2]], -1)
         out.append(r)
     return out
@@ -721,21 +706,21 @@ def paint_ear(st, path, n=1024):
     front = ramp(a, .2, 1.4) + ramp(b, 1.3, 2.3) * ramp(a, -1.0, -.4) + ramp(b, -1.3, -1.9)        # 0：贴着脸的地方什么都不画
     front = np.clip(front, 0, 1)
     far = ramp(a, 3.0, 11.0)
-    tint(face, front * ramp(do, .50, .0) * (.18 + .24 * far), "#F7BFB9")
-    tint(face, .35 * ramp(a, 7.0, 11.8), "#F9CDC8")
-    tint(face, front * .34 * ramp(dg, -px, px), "#F6D3CE")
+    tint(face, front * ramp(do, .50, .0) * (.18 + .24 * far), "#F8B2A4")
+    tint(face, .35 * ramp(a, 7.0, 11.8), "#FAC6BB")
+    tint(face, front * .34 * ramp(dg, -px, px), "#F7CBC0")
     up = ramp(b - .27 * a, .55, .95)                                            # 上半边耳轮在沟里投的影子
-    tint(face, front * .62 * ramp(dg, -px, px) * ramp(dg, .40 + .12 * up, .36 + .12 * up) * (.35 + .65 * up), "#EDBDBB")
+    tint(face, front * .62 * ramp(dg, -px, px) * ramp(dg, .40 + .12 * up, .36 + .12 * up) * (.35 + .65 * up), "#EAA296")
     fold = np.abs(b - (.10 + .222 * a) + .10 * np.sin(a * .9))                  # 对耳轮：从耳甲腔往耳尖去的一道长折
-    tint(face, .75 * np.clip((.055 * ramp(a, 7.8, 3.0) + px - fold) / (2 * px), 0, 1) * ramp(a, 1.1, 1.8) * ramp(a, 7.8, 6.5), "#C98A88")
-    tint(face, .32 * ramp(fold, .30, .26) * (b < .10 + .222 * a - .02) * ramp(a, 1.3, 2.2) * ramp(a, 7.0, 5.0), "#EFC4C0")
-    tint(face, .62 * np.clip(hole / (2.5 * px) + .5, 0, 1), "#EDC1BD")
-    tint(face, .24 * np.clip(hole / (2.5 * px) + .5, 0, 1) * ramp(np.hypot((a + .62) / 1.0, (b + .22) / 1.25), .95, .30), "#D3978F")
-    tint(face, .85 * np.clip((.020 + px - np.abs(hole)) / (2 * px), 0, 1) * ramp(np.abs(ph - 15), 80, 40), "#BE7E7C")
+    tint(face, .75 * np.clip((.055 * ramp(a, 7.8, 3.0) + px - fold) / (2 * px), 0, 1) * ramp(a, 1.1, 1.8) * ramp(a, 7.8, 6.5), "#C46E66")
+    tint(face, .32 * ramp(fold, .30, .26) * (b < .10 + .222 * a - .02) * ramp(a, 1.3, 2.2) * ramp(a, 7.0, 5.0), "#F0B0A4")
+    tint(face, .62 * np.clip(hole / (2.5 * px) + .5, 0, 1), "#ECAA9E")
+    tint(face, .24 * np.clip(hole / (2.5 * px) + .5, 0, 1) * ramp(np.hypot((a + .62) / 1.0, (b + .22) / 1.25), .95, .30), "#CF8074")
+    tint(face, .85 * np.clip((.020 + px - np.abs(hole)) / (2 * px), 0, 1) * ramp(np.abs(ph - 15), 80, 40), "#B8625A")
     w = .012 + .030 * ramp(a, .5, 3.5) * ramp(a, 9.5, 7.0)
-    tint(face, front * .92 * np.clip((w + px - np.abs(dg)) / (2 * px), 0, 1) * np.where(up > .5, 1, ramp(a, 1.0, 3.0)), "#BE7C7E")
+    tint(face, front * .92 * np.clip((w + px - np.abs(dg)) / (2 * px), 0, 1) * np.where(up > .5, 1, ramp(a, 1.0, 3.0)), "#B8625A")
     tint(rear, .40 * ramp(do, .9, .1) + .3 * far, "#F6D0CB")
-    return save(np.concatenate([1 - (1 - face) * .45, 1 - (1 - rear) * .6]), path)          # 耳朵里常在背光里，两层红叠起来会发橘
+    return save(np.concatenate([1 - (1 - face) * .85, 1 - (1 - rear) * .6]), path)
 
 
 # ---- 对外 --------------------------------------------------------------------------------------------
@@ -766,7 +751,7 @@ def mats(texdir, st=None):
     os.makedirs(texdir, exist_ok=True)
     out = {}
     if st.horns:
-        out["dragon_horn"] = Mat("#FFFFFF", st.shade, paint_horn(st, texdir + "/dragon_horn.png"), kind="leather")
+        out["dragon_horn"] = Mat("#FFFFFF", "#E6DFF8", paint_horn(st, texdir + "/dragon_horn.png"), kind="leather")
     if st.ears:
         out["dragon_ear"] = Mat(st.skin, st.skin_shade, paint_ear(st, texdir + "/dragon_ear.png"), kind="skin")
     if st.wings:

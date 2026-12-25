@@ -5,6 +5,7 @@ import blouse
 import closet
 import dragon
 import legs
+import shoes
 import skirt
 import stage
 import who_chatgpt
@@ -14,12 +15,14 @@ SLIM = who_chatgpt.slim()                # 腰比母版细的素体，衬衫和�
 
 # 裙腰跟着衬衫抬高 7.5 厘米；后摆要给尾巴根留出地方，再窄会被顶穿
 SKIRT = skirt.Style(waist=(1.095, 1.129), hem=.774, shorts_hem=.795, hem_r=(.232, .194), hem_y=.010, flare=(.42, 2.2), thigh_z=(.945, .782),
-                    lines=((.0330, .0415),), line="#8FC2F0", main="#3E4052", light="#4A4C60", dark="#2F3042", deep="#20212E", edge="#63667E")
+                    lines=((.0330, .0415),), line="#8FC2F0", main="#4D4F62", light="#595B70", dark="#3B3C4E", deep="#282937", edge="#737690")
 SHIRT = replace(blouse.WEAR["chatgpt"], lift=7.5)
-SOCKS = legs.Style(shape=who_chatgpt.leg_shape(), top=.812, sock=.727, hem_shadow=.759, main="#5A4C50", dark="#453A40", deep="#342B33", sheer="#8A7375", glint="#A8979A", skin=who_chatgpt.FACE.skin, skin_shade=who_chatgpt.FACE.skin_shade)
+SOCKS = legs.Style(shape=who_chatgpt.leg_shape(), top=.812, sock=.727, hem_shadow=.759, main="#5B5056", dark="#463C44", deep="#352D36", sheer="#8A7375", glint="#A8979A", skin=who_chatgpt.FACE.skin, skin_shade=who_chatgpt.FACE.skin_shade)
+
+LOAFERS = shoes.dye(shoes.Leather(), base="#76565A", sole="#5A4144")
 
 
 def make():
     w = closet.outfit(cut_chatgpt={}, dragon=dict(build=dict(face=who_chatgpt.FACE)), charms_chatgpt={}, hands=who_chatgpt.HANDS,
-                      blouse=dict(st=SHIRT, build=dict(b=SLIM), mats=dict(b=SLIM)), skirt=dict(st=SKIRT, build=dict(b=SLIM)), legs=dict(st=SOCKS), shoes={})
+                      blouse=dict(st=SHIRT, build=dict(b=SLIM), mats=dict(b=SLIM)), skirt=dict(st=SKIRT, build=dict(b=SLIM)), legs=dict(st=SOCKS), shoes=dict(mats=dict(colors={"loafer": LOAFERS})))
     return Look("chatgpt", w.parts, w.mats, fingers=w.joints, arms=24, sex="f", style=who_chatgpt.FACE, shape=stage.WHO["chatgpt"].shape)

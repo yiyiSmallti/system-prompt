@@ -1,22 +1,27 @@
-"""ChatGPT 的小饰品：左耳上方的银白绳结玫瑰，两只耳坠（银链、淡紫水滴），左手腕的银链和坠子。
+"""ChatGPT 的小饰品：左耳上方的绳结花，花底下垂着珠链、紫晶和流苏；右耳一只珠链紫晶的耳坠；左手腕的银链和坠子。
 
     closet.outfit(charms_chatgpt={}, ...)
-玫瑰、耳坠跟头走，手链跟左手走。所有小件共用一张色板贴图。
+绳结花是画里那一朵（art/chatgpt/rose.jpg）按外形剪下来铺在鼓起的面上，绳子亮的地方高、缝里低。花、耳坠跟头走，手链跟左手走。所有小件共用一张贴图。
 """
+import functools
 import os
 from dataclasses import dataclass
 
 import numpy as np
+from PIL import Image
+from scipy.ndimage import binary_erosion, distance_transform_edt, gaussian_filter, label
 
+import art_chatgpt as ART
 import dragon as D
 import head as H
 import mesh
-from dragon import bezier, outward, ramp, rgb, tube, unit
+from dragon import outward, ramp, rgb, unit
 from parts import Mat, Part
 
 CHIN = 1.409
-# 贴图分区 (u0, v0, u1, v1)：绳、光面银、金、水滴、玫瑰底下的暗面
-ROPE, SILVER, GOLD, DROP, UNDER = (.02, .52, .48, .98), (.52, .77, .98, .98), (.52, .52, .72, .73), (.02, .02, .48, .48), (.77, .52, .98, .73)
+# 贴图分区 (u0, v0, u1, v1)：流苏、光面银、金、水晶、花底下的暗面、花
+TASSEL, SILVER, GOLD, DROP, UNDER, ROSE = (.02, .52, .48, .98), (.52, .77, .98, .98), (.52, .52, .72, .73), (.02, .02, .48, .48), (.77, .52, .98, .73), (.515, .015, .985, .485)
+BOX, BIG = (880, 484, 1100, 704), 31.2                                         # 花在 rose.jpg 里的方框，一厘米几个像素
 
 
 @dataclass(frozen=True)
@@ -24,18 +29,16 @@ class Style:
     rose: bool = True
     earrings: bool = True
     bracelet: bool = True
-    at: tuple = (12.0, -3.4, 13.1)       # 玫瑰的中心 (x, d, z)，厘米，头的坐标；要露在头发外面
-    face: tuple = (.70, .70, -.06)        # 玫瑰朝哪边
-    radius: float = 3.15
+    at: tuple = (10.5, -1.0, 13.3)         # 花的中心 (x, d, z)，厘米，头的坐标；要露在头发外面
+    face: tuple = (.60, .80, .03)         # 花朝哪边
     pierce: float = 8.3                  # 耳洞在耳朵下沿离耳甲腔多远
     wrist: float = 55.3                  # 手链离身体中线多少厘米：袖口（54.0）外面一点，套在手腕最细的地方
     silver: str = "#F2F0F7"
-    silver_dark: str = "#9B93B3"
-    cord: str = "#F6F4FA"
+    silver_dark: str = "#A79FC2"
     line: str = "#9A92B0"
     gold: str = "#E7C878"
-    gem: str = "#D9CCF6"
-    gem_deep: str = "#9F8CDB"
+    gem: str = "#C9A9FA"
+    gem_deep: str = "#7A48DC"
     under: str = "#A49BBF"
     shade: str = "#B9B1D2"
     ink: str = "#575070"
@@ -80,47 +83,79 @@ def gather(items):
     return np.concatenate([i[0] for i in items]), [[k + o for k in q] for i, o in zip(items, n) for q in i[1]], np.concatenate([i[2] for i in items])
 
 
-# ---- 绳结玫瑰 ----------------------------------------------------------------------------------------
+# ---- 绳结花 ------------------------------------------------------------------------------------------
+@functools.lru_cache(None)
+def flower():
+    """(图, 花占的地方)，像素都是 rose.jpg 的；底下垂的珠链不算。"""
+    a = np.asarray(Image.open(ART.HERE + "/rose.jpg").convert("RGB"), np.float32) / 255
+    on = a[..., 1] - np.maximum(a[..., 0], a[..., 2]) < .08
+    on[689:] = False
+    lab, _ = label(on)
+    on = lab == np.bincount(lab.ravel())[1:].argmax() + 1
+    return a, distance_transform_edt(gaussian_filter(on.astype(np.float32), 1.5) > .5) > 0
+
+
 def rose(st):
-    """外圈五瓣、中圈四瓣，每瓣是两股并排的绳：从前一瓣底下钻出来，绕半圈，再压进下一瓣底下。花心一条绳盘进去。"""
-    k = st.radius / 2.75
+    """照外形剪的一片，中间鼓起来，绳子高、缝里低；背后一块托。返回 (点, 面, uv, 法线)。"""
+    from scipy.spatial import Delaunay
+    from skimage.measure import approximate_polygon, find_contours
+    a, on = flower()
+    c = np.array([(BOX[0] + BOX[2]) / 2, (BOX[1] + BOX[3]) / 2])
+    rim = approximate_polygon(max(find_contours(gaussian_filter(on.astype(float), 2), .5), key=len), 1.6)[:-1, ::-1]
+    gx, gy = np.meshgrid(np.arange(BOX[0], BOX[2], 15.0), np.arange(BOX[1], BOX[3], 13.0))
+    gx[1::2] += 7.5
+    far = distance_transform_edt(on)
+    q = np.stack([gx.ravel(), gy.ravel()], -1)
+    P = np.concatenate([rim, q[far[tuple(np.minimum(np.round(q[:, ::-1]).astype(int), 1253).T)] > 7]])
+    F = Delaunay(P).simplices
+    m = np.round(P[F].mean(1)[:, ::-1]).astype(int)
+    F = F[on[m[:, 0], m[:, 1]]]
+    xy, nb = (P - c) / BIG * [-1, -1], len(rim)                                       # 正对着花看：横着往她右手边是正
+    high = gaussian_filter(a @ ART.LUM, 3.5)[tuple(np.round(P[:, ::-1]).astype(int).T)]
+    h = 1.05 * np.sqrt(np.clip(1 - (np.linalg.norm(xy, axis=1) / 3.4) ** 2, .02, 1)) + .75 * (np.clip(high, .55, .95) - .80)
+    h[:nb] = 0
+    rows = [np.column_stack([xy, h]), np.column_stack([xy[:nb] * .97, np.full(nb, -.30)]), np.column_stack([xy[:nb] * .55, np.full(nb, -.62)]), [[0, 0, -.68]]]
+    o = [0, len(P), len(P) + nb, len(P) + 2 * nb]
+    f = [list(map(int, k)) for k in F]
+    way = np.cross(np.column_stack([xy[F[:, 1]] - xy[F[:, 0]], np.zeros(len(F))]), np.column_stack([xy[F[:, 2]] - xy[F[:, 0]], np.zeros(len(F))]))[:, 2]
+    f = [k if w > 0 else k[::-1] for k, w in zip(f, way)]
+    for i, j in ((0, 1), (1, 2)):
+        f += [[o[i] + k, o[i] + (k + 1) % nb, o[j] + (k + 1) % nb, o[j] + k] for k in range(nb)]
+    f += [[o[2] + k, o[2] + (k + 1) % nb, o[3]] for k in range(nb)]
     n = unit(st.face)
     e2 = unit(np.array([0, 0, 1.0]) - n * n[2])
-    e1 = np.cross(e2, n)
-    M, items = np.stack([e1, e2, n]), []
+    M = np.stack([np.cross(e2, n), e2, n])
+    v = np.concatenate(rows)
+    p = np.concatenate([P, rim, c + (rim - c) * .55, c[None]])
+    uv = np.stack([ROSE[0] + (p[:, 0] - BOX[0]) / (BOX[2] - BOX[0]) * (ROSE[2] - ROSE[0]), ROSE[3] - (p[:, 1] - BOX[1]) / (BOX[3] - BOX[1]) * (ROSE[3] - ROSE[1])], -1)
+    v = np.array(st.at) + v @ M
+    out = np.concatenate([np.tile(n, (len(P), 1)) * .8 + np.column_stack([xy, np.zeros(len(P))]) @ M * .09, np.tile(-n, (len(p) - len(P), 1))])      # 明暗照整朵花的朝向，不一格一格地碎
+    return (*outward(v, f), uv, unit(out))
 
-    def cord(ang, rad, high, r, rows, seg=5):
-        p = np.stack([rad * np.cos(ang), rad * np.sin(ang), high], -1)
-        (v, f), uv, _, _ = tube(np.column_stack([p, np.broadcast_to(r, len(p))]), rows, seg, (0, 0, 1), ROPE, cap=(True, True))
-        items.append((v, f, uv))
-    t = np.linspace(0, 1, 9)
-    for K, span, r0, r1, h0, off, w, rows in ((5, 2.05, 1.25, 2.36, .10, 0, .31, 8), (4, 2.25, .62, 1.40, .66, .5, .27, 8)):
-        for i in range(K):
-            a = off + 2 * np.pi * i / K + span * t
-            bow = np.sin(np.pi * np.clip(t * .92 + .10, 0, 1)) ** .75
-            rad = r0 + (r1 - r0) * bow
-            high = h0 + .30 + .34 * np.sin(np.pi * (t * .9 + .02)) - .50 * ramp(t, .35, 0) - .16 * ramp(t, .75, 1)
-            cord(a, rad, high, w, rows)
-            cord(a + .05, rad - w * 1.62, high + w * .45, w * .95, rows)
-    q = np.linspace(0, 1, 26)
-    cord(.4 + q * 2 * np.pi * 1.75, .74 - .62 * q ** .9, 1.10 + .30 * q, .22 - .04 * q, 20)
-    # 底托：花瓣缝里看进去是暗的
-    items.append(turned(np.zeros(3), (0, 0, 1.0), [(-.10, 2.0), (.10, 1.95), (.55, 1.35), (.80, .5)], 14, UNDER, (1.0, 0, 0)))
-    # 背面从脑后看得见：一片银托，绕一圈绳
-    items.append(turned(np.zeros(3), (0, 0, -1.0), [(.02, 2.02), (.30, 1.75), (.52, 1.0), (.60, .3)], 14, SILVER, (1.0, 0, 0)))
-    q = np.linspace(0, 2 * np.pi, 17)
-    cord(q, np.full(17, 1.30), np.full(17, -.42), .24, 14, seg=5)
-    v, f, uv = gather(items)
-    v = np.array(st.at) + v * k @ M
-    # 从花底下垂两根细绳到耳朵后面，末端各一个小结
-    tail = []
-    for dx, l, w in ((-.55, 2.9, .13), (.45, 3.5, .13)):
-        a = np.array(st.at) + (e1 * dx + e2 * -1.9 - n * .35) * k
-        b = a + np.array([.10 * np.sign(dx), -.25, -l])
-        (tv, tf), tu, _, _ = tube(np.column_stack([bezier(a, (a + b) / 2 + n * .25, b, 6), np.full(6, w)]), 6, 6, (0, 1, 0), ROPE, cap=(True, True))
-        tail += [(tv, tf, tu), turned(b, (0, 0, -1.0), [(-.22, .08), (-.08, .21), (.12, .23), (.36, .15), (1.15, .19), (1.25, .10)], 7, SILVER)]
-    tv, tf, tu = gather(tail)
-    return (v, f, uv), (tv, tf, tu)
+
+def beads(c, down, n, pitch, r, out=(0, 1, 0), seg=6):
+    """一串珠子：一个个小鼓肚连着。返回 (部件, 全长)。"""
+    return turned(c, down, [(i * pitch + h * pitch, r * k) for i in range(n) for h, k in ((0, .38), (.26, .95), (.74, .95))] + [(n * pitch, r * .3)], seg, SILVER, out), n * pitch
+
+
+def gem(c, down, tall, r, out=(0, 1, 0)):
+    return turned(c, down, [(0, .02), (tall * .44, r), (tall, .02)], 6, DROP, out)
+
+
+def ball(c, down, r, out=(0, 1, 0)):
+    return turned(c, down, [(0, r * .3), (r * .5, r * .87), (r * 1.5, r * .87), (r * 2, r * .3)], 7, SILVER, out)
+
+
+def pendant(st):
+    """花底下垂的一串：珠链、一颗大珠、紫晶、小珠、流苏。返回 (部件列表, 上中下三个点)。"""
+    n = unit(st.face)
+    a, down = np.array(st.at) + [0, 0, -3.05] + n * .25, (0, 0, -1.0)
+    go = lambda h: a + np.array([0, 0, -h])
+    string, l = beads(a, down, 13, .37, .24, n)
+    items = [string, ball(go(l - .04), down, .27, n), gem(go(l + .46), down, 2.5, .80, n), ball(go(l + 2.9), down, .26, n)]
+    h = l + 3.3
+    items.append(turned(go(h), down, [(0, .16), (.08, .30), (.42, .34), (1.3, .50), (2.75, .66), (2.95, .60), (2.95, .05)], 12, TASSEL, n))
+    return items, (a, go(l + .3), go(h + 2.95))
 
 
 # ---- 坠子 --------------------------------------------------------------------------------------------
@@ -142,16 +177,13 @@ def chain(c, down, n, pitch, a, b, r, out=(0, 1, 0)):
 
 
 def earring(st):
-    """左耳的那只，局部厘米 (x, d, z)：小环穿过耳朵下沿，两节链，再是坠子。"""
+    """右耳的那只（照左边做，再镜过去）：小环穿过耳朵下沿，一串珠子，一颗紫晶。返回 (部件列表, 上中下三个点)。"""
     p = D.ear_point(st.pierce, np.interp(st.pierce, (3.5, 5.7, 8.1, 10.4), (-1.02, -.16, .98, 2.16)) + .20)
     p = (p - [0, 0, CHIN]) * [100, -100, 100]
-    q = p + np.array([0, 0, -.20])
-    items = [link(q, (0, 0, 1.0), (1.0, -.9, 0), .42, .34, .07, seg=10)]
-    c = q + np.array([0, 0, -.36])
-    items += chain(c, (0, 0, -1.0), 3, .40, .27, .16, .055, (.7, .7, 0))
-    c = c + np.array([0, 0, -1.22])
-    body, l = drop(c, (0, 0, -1.0), 1.0, (.7, .7, 0))
-    return items + body, p, c, l
+    q, down, out = p + np.array([0, 0, -.20]), (0, 0, -1.0), (.7, .7, 0)
+    string, l = beads(q + [0, 0, -.30], down, 6, .33, .17, out)
+    c = q + np.array([0, 0, -.30 - l])
+    return [link(q, down, (1.0, -.9, 0), .42, .34, .07, seg=10), string, ball(c, down, .20, out), gem(c + [0, 0, -.36], down, 2.7, .76, out)], (p, c, c + np.array([0, 0, -2.8]))
 
 
 # ---- 手链 --------------------------------------------------------------------------------------------
@@ -179,31 +211,23 @@ def bracelet(st):
 def build(b=None, st=None):
     st = st or Style()
     out = []
-
-    def head(name, item, springs=()):
-        v, f, uv = item
-        out.append(Part(name, H.world(v, CHIN), mesh.flip(f), "charm_cg", uv, .0008, st.ink, bones={"Head": np.ones(len(v)) if not springs else np.zeros(len(v))}, springs=list(springs)))
     feel = lambda r, lim: dict(kind="ribbon", stiff=.30, drag=.28, gravity=.55, radius=r, limit=lim)
-    w3 = lambda q: H.world(np.asarray(q, float), CHIN)
-    if st.rose:
-        a, t = rose(st)
-        head("charm_rose", a)
-        z = t[0][:, 2]
-        top, low = np.array(st.at) + [0, 0, -1.9], np.array([*t[0][z < z.min() + .3][:, :2].mean(0), z.min()])
-        k = ramp(z, top[2] - .1, top[2] - 1.2)
-        head("charm_rose_cord", t, [dict(name="charm_rose", parent="Head", points=[tuple(map(float, w3(x))) for x in (top, low)], w={0: k}, feel=feel(.006, 30))])
-        out[-1].bones = {"Head": 1 - k}
-    if st.earrings:
-        items, p, c, l = earring(st)
+
+    def hung(name, items, ends, chain, side=1):
+        """挂着的一串：上中下三个点两节链，最上头一点点跟着头。"""
         v, f, uv = gather(items)
-        ends = [p, c, c + np.array([0, 0, -l])]
-        s = v[:, 2]
-        k0, k1 = ramp(s, p[2] + .1, p[2] - .5), ramp(s, c[2] + .35, c[2] - .15)
-        for sg, tag in ((1, "l"), (-1, "r")):
-            V, F = (v, f) if sg > 0 else mesh.mirror_x(v, f)
-            head("charm_ear_" + tag, (V, F, uv.copy()), [dict(name="earring_" + tag, parent="Head", points=[tuple(map(float, w3(np.array(x) * [sg, 1, 1]))) for x in ends],
-                                                              w={0: k0 * (1 - k1), 1: k1}, feel=feel(.006, 40))])
-            out[-1].bones = {"Head": (1 - k0) * (1 - k1)}
+        k0, k1 = ramp(v[:, 2], ends[0][2] + .1, ends[0][2] - .5), ramp(v[:, 2], ends[1][2] + .4, ends[1][2] - .2)
+        if side < 0:
+            v, f = mesh.mirror_x(v, f)
+        pts = [tuple(map(float, H.world(np.array(x, float) * [side, 1, 1], CHIN))) for x in ends]
+        out.append(Part(name, H.world(v, CHIN), mesh.flip(f), "charm_cg", uv, .0007, st.ink, bones={"Head": 1 - k0}, springs=[dict(name=chain, parent="Head", points=pts, w={0: k0 * (1 - k1), 1: k0 * k1}, feel=feel(.006, 40))]))
+    if st.rose:
+        v, f, uv, n = rose(st)
+        out.append(Part("charm_rose", H.world(v, CHIN), mesh.flip(f), "charm_cg", uv, .0009, st.ink, bones={"Head": np.ones(len(v))}))
+        out[-1].normals = np.stack([n[:, 0], -n[:, 1], n[:, 2]], -1)
+        hung("charm_rose_cord", *pendant(st), "charm_rose")
+    if st.earrings:
+        hung("charm_ear_r", *earring(st), "earring_r", -1)
     if st.bracelet:
         ring, hang, a, m, z = bracelet(st)
         v, f, uv = gather(ring)
@@ -217,8 +241,7 @@ def build(b=None, st=None):
     return out
 
 
-def paint(st, path, n=512):
-    from PIL import Image
+def paint(st, path, n=1024):
     img = np.ones((n, n, 3), np.float32) * rgb(st.silver)
 
     def area(box):
@@ -231,9 +254,9 @@ def paint(st, path, n=512):
         for m, c in layers:
             col = col + (rgb(c) - col) * np.clip(m, 0, 1)[..., None]
         img[at] = col
-    at, u, v = area(ROPE)                                                       # 绳：u 从朝外那面起绕一圈，往两边翻下去就暗，股与股之间才分得开
-    c = np.cos((u - .03) * 2 * np.pi)
-    fill(at, st.cord, (ramp(c, .42, .34), st.silver_dark), (ramp(c, -.05, -.14), st.under), (.8 * ramp(np.minimum(v, 1 - v), .13, .05), st.silver_dark), (.8 * ramp(c, .93, .96), "#FFFFFF"))
+    at, u, v = area(TASSEL)                                                     # 流苏：一根根竖着的线，两边、上头扎紧的地方和底下一圈暗
+    k = np.cos(u * 2 * np.pi * 12 + .6 * np.sin(v * 5))
+    fill(at, st.silver, (.55 * ramp(k, -.2, -.75), st.silver_dark), (.8 * ramp(k, .55, .85), "#FFFFFF"), (.45 * ramp(np.cos(u * 2 * np.pi), .1, -.7), st.silver_dark), (.7 * ramp(np.abs(v - .86), .02, .008), st.under), (.5 * ramp(v, .10, .02), st.silver_dark))
     at, u, v = area(SILVER)
     c = np.cos(u * 2 * np.pi - .6)
     fill(at, st.silver, (.85 * ramp(c, -.30, -.42), st.silver_dark), (.9 * ramp(c, .72, .80), "#FFFFFF"), (.6 * ramp(np.abs(v - .14), .035, .015), st.line))
@@ -247,6 +270,13 @@ def paint(st, path, n=512):
          (.95 * ((q == 0) | (q == 5)) * ramp(np.abs(v - .62), .16, .14) * ramp(np.abs(u * 6 % 1 - .5), .30, .22), "#FFFFFF"), (.6 * ramp(np.abs((u * 6) % 1 - .5), .455, .485), "#FBF8FF"))
     at, u, v = area(UNDER)
     fill(at, st.under, (.4 * ramp(v, .3, 1), "#857CA2"))
+    a, on = flower()                                                            # 花：画里那一朵，外形以外接着用边上的颜色
+    i = distance_transform_edt(~binary_erosion(on, iterations=2), return_distances=False, return_indices=True)
+    c = ART.Layer.clean(a[tuple(i)])
+    hole = np.clip((gaussian_filter(a[..., 1] - np.maximum(a[..., 0], a[..., 2]), 1.2) - .015) / .03, 0, 1)[tuple(i)][..., None]      # 绳子之间透出来的绿底：补成底下的暗紫
+    c = (c * (1 - hole) + rgb(st.under) * hole)[BOX[1]:BOX[3], BOX[0]:BOX[2]]
+    x0, y0, w = round(ROSE[0] * n), round((1 - ROSE[3]) * n), round((ROSE[2] - ROSE[0]) * n)
+    img[y0:y0 + w, x0:x0 + w] = np.asarray(Image.fromarray((np.clip(c, 0, 1) * 255 + .5).astype("uint8")).resize((w, w), Image.LANCZOS), np.float32) / 255
     Image.fromarray((np.clip(img, 0, 1) * 255 + .5).astype("uint8"), "RGB").save(path)
     return path
 
