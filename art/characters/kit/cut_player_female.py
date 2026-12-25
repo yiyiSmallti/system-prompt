@@ -1,8 +1,9 @@
 """女主角的头发：蓬松凌乱的黑短发，刘海在两眼中间交叉，两鬓贴着脸，后面一层层往外翘的尖梢，头顶一根呆毛。
 
 照原画里的层次铺成弯片（art_player_female.py 分的层），每张画贴在正对它的那一面：
-    刘海一整片；左右各一片外罩（从发旋罩过耳朵上面，前面一绺贴着脸，后面一绺垂到胸前）；背后一片外罩；
-    外罩底下左右后三片更碎的梢子；脑后往后翘的几个大尖左右各一片，立在后脑勺上；头顶一整张盖住各片的上沿；贴着头皮还有一层底子。
+    刘海一绺一片，用的是立绘那一层，照立绘的取景贴；左右各一片外罩（从发旋罩过耳朵上面），背后一片外罩，都贴着头发的大形，轮廓是顺的；
+    背后那片底下两排带尖的；脑后往后翘的几个大尖左右各一片，立在后脑勺上；头顶一整张盖住各片的上沿；贴着头皮还有一层底子。
+    搭在脸颊上的、耳朵后面垂下来的、往外翘的尖，都是一绺一绺单独做的（实心的扁带，画是从立绘里顺着那一绺拉直的）；外面再飘十根细丝。
 单位厘米，坐标 (x, d, z)：x 她的左边，d 脸前，z 从下巴尖往上。
 
     build(b=None, st=Style()) -> [player_hair, player_hair_top, player_hair_front, player_hair_side, player_hair_back, player_hair_ahoge, player_clip]
@@ -35,9 +36,9 @@ CUT = dict(ink=INK, inset=4, line=3.5)
 
 # 头发的大形（不算飘出去的梢），照四张头的剪影量的：高度、前缘、半宽、后缘、最宽处的深度
 MASS = np.array([
-    [-8, 3.0, 8.0, -11.0, -3.0], [-4, 4.5, 8.8, -12.0, -3.0], [0, 6.0, 9.9, -12.8, -3.2], [4, 8.6, 10.8, -13.7, -3.5], [8, 10.1, 10.9, -13.9, -3.8], [10, 10.7, 10.9, -13.95, -3.9], [12, 10.9, 10.7, -13.85, -4.0],
-    [14, 10.55, 10.2, -13.4, -3.9], [15, 10.2, 9.9, -13.05, -3.7], [16, 9.75, 9.5, -12.65, -3.4], [17, 9.25, 9.0, -12.1, -3.1], [18, 8.65, 8.35, -11.4, -2.8], [19, 7.95, 7.5, -10.45, -2.4], [20, 7.0, 6.5, -9.25, -2.0],
-    [21, 5.8, 5.25, -7.8, -1.5], [22, 4.2, 3.8, -6.0, -1.1], [22.8, 2.5, 2.4, -4.1, -.85], [23.2, 1.2, 1.3, -2.7, -.8], [23.4, -.8, 0, -.8, -.8]])
+    [-8, 3.0, 8.3, -11.4, -3.0], [-4, 4.7, 9.2, -12.4, -3.0], [0, 6.2, 10.3, -13.2, -3.2], [4, 8.9, 11.3, -14.1, -3.5], [8, 10.5, 11.5, -14.5, -3.8], [10, 11.1, 11.5, -14.55, -3.9], [12, 11.25, 11.3, -14.4, -4.0],
+    [14, 10.85, 10.9, -14.0, -3.9], [15, 10.7, 10.6, -13.65, -3.7], [16, 10.3, 10.2, -13.1, -3.4], [17, 9.7, 9.65, -12.7, -3.1], [18, 9.0, 9.0, -12.1, -2.9], [19, 8.3, 8.25, -11.25, -2.7], [20, 7.3, 7.35, -10.2, -2.5],
+    [21, 6.1, 6.15, -8.9, -2.35], [22, 4.5, 4.75, -7.3, -2.3], [22.8, 2.6, 3.1, -5.4, -2.3], [23.2, 1.1, 1.8, -4.0, -2.3], [23.4, -2.3, 0, -2.3, -2.3]])
 _mass = PchipInterpolator(MASS[:, 0], MASS[:, 1:])
 
 
@@ -58,6 +59,7 @@ RING = {
     0: ((0, 6.0), (2, 5.6), (3.6, 4.6), (4.6, 3.3), (5.4, 1.8), (6.2, .1), (7.2, -1.9), (8.4, -3.8), (9.5, -5.7), (9.9, -7.4), (9.3, -9.3), (8.0, -10.9), (5.9, -12.1), (3, -12.75), (0, -12.95)),
     -4: ((0, 5.0), (2, 4.4), (3.6, 3.2), (4.6, 1.6), (5.6, -.4), (6.9, -2.6), (8.1, -4.7), (8.8, -6.7), (8.7, -8.5), (7.7, -10.2), (5.9, -11.5), (3, -12.3), (0, -12.5)),
     -8: ((0, 5.0), (2, 4.4), (3.6, 3.2), (4.6, 1.6), (5.5, -.4), (6.7, -2.6), (7.8, -4.7), (8.4, -6.7), (8.3, -8.5), (7.5, -10.1), (5.8, -11.4), (3, -12.2), (0, -12.4))}
+PUFF = ((0, .4), (40, .4), (60, .35), (75, .45), (90, .6), (105, .65), (125, .65), (180, .55)), ((-8, .5), (-4, .6), (0, .7), (4, 1), (8, 1.1), (12, 1))      # RING 再往外鼓多少：(方位, 厘米)、(高度, 乘多少)
 NEAR, FAR = 1.9, 2.15      # 前半圈、后半圈的超椭圆：前面圆一点，后面方一点
 MID = -1.5
 
@@ -69,7 +71,7 @@ def rings():
     out = {}
     for z, q in RING.items():
         x, d = np.array(q, float).T
-        out[z] = PchipInterpolator(np.arctan2(x, d - MID), np.hypot(x, d - MID))(az)
+        out[z] = PchipInterpolator(np.arctan2(x, d - MID), np.hypot(x, d - MID))(az) + np.interp(np.degrees(az), *zip(*PUFF[0])) * np.interp(z, *zip(*PUFF[1]))
     for z in (14, 15, 16, 17, 18, 19, 20, 21, 22, 22.8, 23.2, 23.38):
         F, W, B, S = _mass(z)
         t = np.linspace(0, np.pi, 721)
@@ -98,10 +100,10 @@ def sheet(kind):
         at, run = np.linspace(-22, 14, 217), lambda d: np.where(d > -3, 1.75, 1.35)
         T = [_envelope(d[::-1], x[::-1], at, run) for x, d in zip(X, D)]
     elif kind == "nape":                                                             # 横着是离正中多远，返回往后多远
-        at, run = np.linspace(0, 18, 121), lambda x: 1.15 - .8 * smooth((x - 9.2) / 1.6)
+        at, run = np.linspace(0, 18, 121), lambda x: 1.15 + 1.2 * smooth((x - 6.5) / 3)
         T = [_envelope(x[::-1], -d[::-1], at, run) for x, d in ((x[90:], d[90:]) for x, d in zip(X, D))]
-    else:
-        at, run = np.linspace(0, 12, 97), lambda x: (1.7 if kind == "brow" else 4.5) + 0 * x
+    else:                                                                            # 刘海：横着是离正中多远，返回多深。立绘的镜头偏在她左前方，左边（near）能一直贴到太阳穴，右边（far）太斜，早点直着出去
+        at, run = np.linspace(0, 13, 105), lambda x: (4.2 if kind == "near" else 2.3) + 0 * x
         T = [_envelope(x, d, at, run) for x, d in ((x[:91], d[:91]) for x, d in zip(X, D))]
     f = RegularGridInterpolator((zs, at), gaussian_filter(np.array(T), (1.5, 1.5), mode="nearest"))
     return lambda c, z: f(np.stack([np.clip(z, zs[0], zs[-1]), np.clip(c, at[0], at[-1])], -1))
@@ -116,21 +118,35 @@ def nape(x, z, off=0.0):
 
 
 def brow(x, z, off=0.0):
-    return sheet("brow")(np.abs(x), z) + off
+    return np.where(x > 0, sheet("near")(np.abs(x), z), sheet("far")(np.abs(x), z)) + off
 
 
-# 胸前那两绺离正中多远处多深：从耳朵后面出来，绕过脖子搭在领子前面
-LOCK_X = (3, 5, 6.5, 7.5, 8.5, 10, 12)
-LOCK = {12: (-3.6, -3.6, -3.6, -3.7, -3.9, -4.8, -6), 9: (-3.4, -3.4, -3.4, -3.6, -3.9, -4.9, -6.2), 5: (-2.9, -2.9, -3.0, -3.3, -3.8, -5.0, -6.4), 3: (-1.6, -1.7, -2.1, -2.7, -3.5, -4.9, -6.4),
-        0: (.3, .0, -.8, -1.6, -2.7, -4.5, -6.2), -2.5: (1.3, .9, .1, -.8, -2.0, -4.0, -6.0), -5: (2.2, 1.6, .7, -.2, -1.5, -3.6, -5.8)}
+def cast(view, off, back=-16.0):
+    """给 skin 的 depth：顺着这张画的镜头方向打到刘海那个面上，再抬 off(高度)。面陡的地方也收得住；最深到 back，画里比大形还宽的就从那里直着伸出去。"""
+    a, b = view.f[0] / view.f[1], view.f[2] / view.f[1]
+
+    def depth(P, T):
+        lo, hi = np.full(len(P), back), np.full(len(P), 16.0)
+        for _ in range(26):
+            m = (lo + hi) / 2
+            z = P[:, 2] + (m - P[:, 1]) * b
+            far = m > brow(P[:, 0] + (m - P[:, 1]) * a, z, off(z))
+            lo, hi = np.where(far, lo, m), np.where(far, m, hi)
+        return (lo + hi) / 2
+    return depth
 
 
-@functools.lru_cache(None)
-def _lock():
-    z, x, zs = np.array(sorted(LOCK), float), np.linspace(3, 12, 73), np.linspace(-5, 12, 69)
-    T = PchipInterpolator(z, np.array([PchipInterpolator(LOCK_X, LOCK[k])(x) for k in z]))(zs)
-    f = RegularGridInterpolator((zs, x), gaussian_filter(T, 1.5, mode="nearest"))
-    return lambda a, b: f(np.stack([np.clip(b, -5, 12), np.clip(np.abs(a), 3, 12)], -1))
+def hull(az, z, off=0.0):
+    """大形上的点，往外 off 厘米，和那里朝外的方向。方位是度：0 脸前，正的往她左边，180 脑后。"""
+    zs, a, R = rings()
+    g = RegularGridInterpolator((zs, np.degrees(a)), R)
+    az, z = (np.array(q, float) for q in np.broadcast_arrays(az, z))
+
+    def at(p, q):
+        r = g(np.stack([np.clip(q, zs[0], zs[-1]), np.abs((p + 180) % 360 - 180)], -1))
+        return np.stack([np.sin(np.radians(p)) * r, np.cos(np.radians(p)) * r + MID, q], -1)
+    n = unit(np.cross(at(az, z + .3) - at(az, z - .3), at(az + 2, z) - at(az - 2, z)))
+    return at(az, z) + n * np.broadcast_to(off, az.shape)[..., None], n
 
 
 class Shoulder(HR.Field):
@@ -162,11 +178,6 @@ def solids():
 
 
 # ---- 各层 ---------------------------------------------------------------------------------------------
-def tucked(z, top, low, a, b):
-    """底下那层比外罩往里收多少：高处 a，梢子那里 b。"""
-    return b + (a - b) * smooth((z - low) / (top - low))
-
-
 def top(z):
     """越往上越往里收：各片的上沿都藏到头顶那张底下，外轮廓由它来画。"""
     return .5 * smooth((z - 17.5) / 2.5)
@@ -177,10 +188,8 @@ def sides():
     clear = ((sk, .3), (sh, .3))
     out = []
     for s, art in (("l", ART.HEAD_L), ("r", ART.HEAD_R)):
-        fringe, over = art.region("fringe"), art.region("up") | art.region("back")
-        out += [art.skin("up", lambda P, T: flank(P[:, 1], P[:, 2], .1 - .5 * smooth((P[:, 1] - 5.4) / 1.0) - top(P[:, 2])), rows=40, cols=34, wide=50, soft=18, under=40, above=fringe, clear=clear, cut=CUT, layer="side", key="up_" + s) | dict(name="up_" + s),
-                art.skin("back", lambda P, T: 0 * P[:, 1] + FIN, rows=24, cols=20, wide=50, soft=18, clear=clear[1:], cut=dict(CUT, inset=0, line=0), layer="fin", key="back_" + s) | dict(name="back_" + s),
-                art.skin("low", lambda P, T: np.maximum(flank(P[:, 1], P[:, 2], -tucked(P[:, 2], 8, -1, .6, .3)), 5.0), rows=22, cols=24, wide=40, soft=14, under=46, above=over, clear=clear, cut=CUT, layer="side", key="low_" + s) | dict(name="low_" + s)]
+        out += [art.skin("up", lambda P, T: flank(P[:, 1], P[:, 2], .1 - .8 * smooth((P[:, 1] - .5) / 2.5) - top(P[:, 2])), rows=32, cols=34, wide=50, soft=18, under=40, above=art.region("fringe"), clear=clear, cut=CUT, layer="side", key="up_" + s) | dict(name="up_" + s),
+                art.skin("back", lambda P, T: 0 * P[:, 1] + FIN, rows=24, cols=20, wide=50, soft=18, clear=clear[1:], cut=dict(CUT, inset=0, line=0), layer="fin", key="back_" + s) | dict(name="back_" + s)]
     return out
 
 
@@ -190,29 +199,118 @@ FIN = 3.4      # 往后翘的几个大尖立在离正中多远的地方：根部
 def back():
     sk, sh = solids()
     clear, art = ((sk, .3), (sh, .3)), ART.HEAD_B
-    under_ = lambda x: -.18 * smooth((np.abs(x) - 7.2) / 1.2) * smooth((10.6 - np.abs(x)) / .8)      # 两边钻到侧面那片的后沿底下，再往外撇
-    return [art.skin("up", lambda P, T: nape(P[:, 0], P[:, 2], under_(P[:, 0]) - top(P[:, 2])), rows=36, cols=40, wide=50, soft=18, clear=clear, cut=CUT, layer="back", key="up_b") | dict(name="up_b"),
-            art.skin("low", lambda P, T: nape(P[:, 0], P[:, 2], -tucked(P[:, 2], 8, -1, .6, .3)), rows=24, cols=40, wide=40, soft=14, under=46, above=art.region("up"), clear=clear, cut=CUT, layer="back", key="low_b") | dict(name="low_b")]
+    under_ = lambda x: .08 - .30 * smooth((np.abs(x) - 7.4) / 1.4)                       # 两边钻到侧面那片的后沿底下
+    return [art.skin("up", lambda P, T: nape(P[:, 0], P[:, 2], under_(P[:, 0]) - top(P[:, 2])), rows=36, cols=40, wide=50, soft=18, clear=clear, cut=CUT, layer="back", key="up_b") | dict(name="up_b")]
 
 
 def front():
-    sk, sh = solids()
-    return [ART.SIDES.skin(s, lambda P, T: _lock()(P[:, 0], P[:, 2]), rows=24, cols=10, wide=40, soft=14, clear=((sh, .35),), cut=dict(CUT, inset=0, line=0), layer="lock", key="lock_" + s) | dict(name="lock_" + s) for s in "lr"] + \
-        [ART.TEMPLE.skin(s, lambda P, T: sheet("temple")(np.abs(P[:, 0]), P[:, 2]) - .16 - top(P[:, 2]), rows=26, cols=16, wide=30, soft=10, under=34, above=ART.BANGS.region("bangs"), clear=((sk, .25),), cut=dict(CUT, inset=0, line=0), layer="front", key="temple_" + s) | dict(name="temple_" + s) for s in "lr"] + \
-        [ART.BANGS.skin("bangs", lambda P, T: brow(P[:, 0], P[:, 2], .22 - top(P[:, 2])), rows=34, cols=34, wide=30, soft=10, clear=((sk, .45),), cut=CUT, layer="front", key="bangs")]
+    """刘海四片：中间一大绺、它左边一绺、右边一绺、盖过右太阳穴的一绺，画面里哪个压着哪个就谁在外面。发梢往脸那边收一点。"""
+    sk, _ = solids()
+    A, clear = ART.LOCKS, ((sk, .3),)
+    skin = lambda k, off, rows, cols, **q: A.skin(k, cast(A.view, lambda z: off - top(z) - .45 * smooth((7.5 - z) / 3), dict(l2=1.5).get(k, -16.0)), rows=rows, cols=cols, wide=30, soft=10, pad=8, clear=clear, cut=dict(CUT, inset=0, line=0), layer="front", key="bang_" + k, **q) | dict(name="bang_" + k)
+    return [skin("l2", .10, 30, 9, under=40, above=A.region("c")), skin("r1", .12, 26, 16, under=40, above=A.region("c") | A.region("r2")), skin("c", .32, 32, 18), skin("r2", .34, 34, 18)]
 
 
-RIM = ((0, 18.0), (35, 16.0), (55, 14.6), (80, 13.8), (110, 13.4), (180, 13.0))      # 头顶那张铺到多低：(方位, 高度)
+# ---- 一绺一绺的 ---------------------------------------------------------------------------------------
+# 往外翘的尖：(从哪个方位、多高起头, 到哪个方位、多高, 梢子离开大形多远, 多宽, 用哪一绺的画)。先是立绘右边那条轮廓上的，再是左边的，最后是脑后的
+FLICKS = (
+    (93, 19.4, 104, 14.2, 2.4, 1.5, "cheek_c"), (97, 16.4, 111, 8.6, 3.8, 1.8, "cheek_d"), (103, 15.4, 116, 7.0, 2.6, 1.4, "cheek_a"), (112, 12.6, 117, 4.6, 2.6, 1.9, "cheek_c"), (109, 8.6, 112, -.4, 2.6, 2.0, "cheek_d"), (113, 5.6, 122, -3.0, 3.2, 2.0, "cheek_c"),
+    (-80, 19.6, -84, 14.8, 4.6, 1.2, "cheek_c"), (-88, 18.6, -92, 12.8, 3.6, 1.2, "cheek_a"), (-95, 16.8, -94, 8.4, 5.8, 1.8, "cheek_d"), (-101, 14.8, -102, 6.6, 3.8, 1.4, "cheek_b"), (-111, 12.8, -114, 5.2, 2.8, 1.9, "cheek_c"), (-106, 9.2, -103, .6, 4.2, 2.2, "cheek_d"), (-112, 6.0, -120, -2.2, 3.4, 2.0, "cheek_c"),
+    (127, 14.2, 135, 6.6, 2.8, 2.0, "cheek_d"), (133, 9.4, 143, 1.6, 3.1, 2.0, "cheek_c"), (126, 4.6, 132, -3.4, 3.0, 2.0, "cheek_d"), (153, 6.4, 159, -1.0, 2.2, 1.9, "cheek_c"),
+    (-125, 13.6, -134, 6.0, 2.8, 1.9, "cheek_c"), (-134, 9.8, -144, 2.0, 3.1, 2.0, "cheek_d"), (-127, 4.4, -131, -3.6, 3.0, 2.0, "cheek_c"), (-154, 6.0, -162, -1.2, 2.2, 1.8, "cheek_d"))
+# 贴着大形垂下来的：(哪一边, 沿途 (方位, 高度, 离大形多远), 多宽, 根部收多窄, 用哪一绺的画)。根藏在别的头发底下，或者尖着从面上起头
+DROPS = (                                                                           # 右边脸颊上的四绺，左耳朵前面的一绺：梢子停在立绘里的地方
+    ("r", ((66, 18.8, 0), (76, 15.0, .16), (85, 11.0, .16), (87, 7.4, .14), (83, 4.8, 0), (76, 3.2, -.2)), 2.0, .9, "cheek_d"), ("r", ((56, 18.8, 0), (67, 15.0, .22), (76, 11.3, .22), (77, 7.8, .2), (71, 5.2, .05), (62, 3.6, -.15)), 2.1, .9, "cheek_c"),
+    ("r", ((46, 18.8, 0), (57, 15.0, .28), (66, 11.5, .28), (66, 8.0, .25), (58, 5.6, .1), (47, 3.9, -.1)), 2.1, .9, "cheek_b"), ("r", ((36, 18.8, 0), (46, 15.6, .34), (56, 12.0, .34), (57, 8.8, .3), (50, 6.4, .15), (41, 4.8, -.1)), 2.0, .9, "cheek_a"),
+    ("r", ((24, 19.0, -.1), (34, 16.4, .02), (44, 13.6, .04), (49, 11.0, .04), (47, 8.8, 0), (41, 7.2, -.2)), 2.6, .9, "cheek_b"),      # 垫在刘海左边那片和脸颊上的几绺之间
+    ("l", ((60, 16.2, -.15), (62, 13.2, .06), (63, 10.4, .1), (62, 7.4, .1), (58, 4.6, -.1), (51, 2.0, -.2), (45, .2, -.2)), 2.1, .9, "cheek_b"),
+    # 盖过耳朵上沿往后走的一绺
+    ("l", ((50, 18.8, 0), (58, 16.4, .2), (70, 13.9, .3), (84, 11.6, .35), (97, 9.4, .35), (107, 7.0, .25), (112, 4.8, 0), (113, 2.6, -.2)), 2.5, .9, "cheek_b"),
+    ("r", ((72, 18.6, 0), (78, 16.0, .2), (86, 13.4, .3), (94, 11.0, .35), (102, 8.8, .3), (109, 6.6, .2), (113, 4.4, 0), (114, 2.4, -.2)), 2.5, .9, "cheek_b"),
+    # 往后一直排到脑后，梢子往两边撇；耳朵后面那绺露全长，其余的根藏在背后那片底下。外面一排，里面一排补在缝里
+    ("lr", ((107, 12.0, -.25), (111, 8.8, .12), (113, 5.4, .15), (113, 2.0, .1), (113, -1.4, .3), (110, -4.6, 1.2)), 2.8, .07, "cheek_d"),
+    ("lr", ((124, 12.6, -.9), (130, 8.0, -.45), (132, 5.4, -.3), (132, 3.0, -.1), (131, -.4, .1), (128, -3.0, .5), (122, -5.2, 1.3)), 2.9, .07, "cheek_c"),
+    ("lr", ((145, 12.4, -1.1), (148, 8.0, -.6), (150, 5.0, -.45), (150, 2.0, -.3), (149, -1.0, -.1), (145, -3.6, .3), (138, -5.6, 1.0)), 2.9, .07, "cheek_b"),
+    ("lr", ((165, 12.0, -1.1), (166, 8.0, -.7), (167, 4.4, -.55), (167, .6, -.4), (165, -2.6, -.1), (159, -5.4, .5)), 2.9, .07, "cheek_d"),
+    ("l", ((182, 12.0, -1.1), (182, 8.0, -.7), (182, 4.4, -.55), (181, .6, -.4), (178, -2.6, -.1), (172, -5.2, .4)), 2.7, .07, "cheek_a"),
+    ("lr", ((119, 10.4, -1.3), (121, 7.0, -1.0), (122, 4.0, -.8), (122, 1.0, -.6), (120, -2.0, -.3), (116, -4.2, .2)), 2.8, .07, "cheek_a"), ("lr", ((138, 10.8, -1.4), (140, 7.4, -1.1), (141, 3.8, -.95), (141, .4, -.8), (138, -2.4, -.5), (133, -4.8, 0)), 2.8, .07, "cheek_d"),
+    ("lr", ((156, 10.6, -1.4), (157, 7.2, -1.2), (158, 3.4, -1.05), (158, 0, -.9), (156, -2.6, -.6), (151, -4.8, -.1)), 2.8, .07, "cheek_c"), ("lr", ((174, 10.6, -1.4), (174, 7.2, -1.2), (175, 3.4, -1.05), (174, 0, -.9), (172, -2.4, -.6), (168, -4.4, -.2)), 2.8, .07, "cheek_b"))
+# 离开大形往里走的，直接给位置：耳朵后面绕过脖子搭在领子上的一绺、它前面一短绺、耳朵前面贴着脸的一绺。(走线, 多宽, 朝哪边, 用哪一绺的画)
+FALLS = (([(7.6, -4.9, 12.0), (8.9, -4.7, 9.6), (9.5, -4.4, 7.2), (9.2, -4.0, 4.8), (8.5, -3.2, 2.0), (7.4, -1.7, -1.0), (5.9, 1.0, -4.3)], 2.6, (.75, .6, 0), "cheek_b"),
+         ([(7.4, -4.2, 10.0), (8.7, -3.8, 7.4), (8.8, -3.2, 4.6), (8.1, -2.2, 1.6), (6.9, .4, -1.6)], 1.9, (.7, .7, 0), "cheek_a"),
+         ([(7.6, 1.9, 12.6), (7.9, 1.0, 10.4), (7.6, .5, 8.2), (7.2, .6, 6.0), (6.6, 1.5, 3.2)], 2.3, (1, .3, 0), "cheek_a"))
+# 飘在外面的细丝：沿途 (方位, 高度, 离大形多远)
+WISPS = (((58, 22.0, .1), (80, 20.6, .6), (94, 17.8, .9), (100, 14.4, 1.1), (104, 11.4, .9), (103, 9.4, .5)), ((66, 21.6, .1), (88, 19.6, .5), (102, 17.0, .8), (110, 14.4, 1.7), (114, 13.0, 2.7)),
+         ((-50, 22.0, .1), (-70, 20.4, .7), (-82, 17.4, 1.2), (-88, 14, 1.5), (-90, 10.6, 1.5), (-88, 8.0, .9)), ((-60, 21.0, .1), (-80, 18.2, .7), (-90, 14.6, 1.0), (-96, 11.2, 2.1), (-98, 9.8, 3.2)),
+         ((-98, 9.0, 0), (-101, 5.6, 1.2), (-104, 2.2, 1.4), (-101, -.4, .7)), ((108, 8.4, 0), (112, 5.0, 1.1), (114, 1.6, 1.4), (110, -1.4, .8)), ((150, 20.6, .1), (146, 16.8, .7), (140, 12.4, 1.1), (138, 8.6, 2.2)),
+         ((-152, 20.2, .1), (-148, 16, .7), (-142, 11.6, 1.2), (-141, 8.0, 2.3)), ((-102, 3.0, 0), (-106, .2, .9), (-108, -2.6, 1.8)), ((106, 2.4, 0), (110, -.6, .9), (111, -3.2, 1.7)))
+
+
+def lock(name, P, width, face, art, layer, prof=(.62, 1, 1, .92), curl=.45, tail=1.5, cap=.5, thick=.30, step=1.7, **k):
+    """一条扁带，两头收尖，中间鼓。画是 ART.strip 拉直的那一绺。"""
+    m = ribbon(name, P, width, face, None, 1, prof=prof, curl=curl, tail=tail, cap=cap, thick=thick, step=step, **k)
+    return m | dict(xv=m["uv"], key="lock_" + art, layer=layer)
+
+
+def edgeways(a, n, k):
+    """往外翘的那些要在轮廓线上看见：宽面从朝外（k = 0）慢慢拧到朝着轮廓线那一侧（k = 1）。"""
+    t = np.stack([-np.cos(np.radians(a)), np.sin(np.radians(a)), 0 * n[:, 0]], -1) * np.where(a > 0, 1, -1)[:, None]      # 绕着头的方向，取朝脸的那头
+    return unit(n * (1 - k)[:, None] + t * k[:, None])
+
+
+def rest(P):
+    """梢子搭在肩膀上，不戳进去。"""
+    d, n = solids()[1].sd(P)
+    return P + n * np.maximum(.3 - d, 0)[:, None]
+
+
+def falls():
+    out, sk = [], solids()[0]
+    for i, (sides_, q, w, cap, art) in enumerate(DROPS):
+        a, z, o = PchipInterpolator(np.linspace(0, 1, len(q)), np.array(q, float))(np.linspace(0, 1, 40)).T
+        a, z, o = (gaussian_filter(v, 2.5, mode="nearest") for v in (a, z, o))
+        for e in sides_:
+            P, n = hull(a if e == "l" else -a, z, o)
+            out.append(lock(f"drop_{i}{e}", P if i < 6 else rest(P), w, n, art, "front" if i < 6 else "side" if q[0][0] < 119 else "back", cap=cap, tail=1.1, thick=.22 if i < 6 else .3))
+    for s, e in ((1, "l"), (-1, "r")):
+        for i, (q, w, face, art) in enumerate(FALLS):
+            P = mesh.catmull(np.array(q, float), 40) * [s, 1, 1]
+            d, n = sk.sd(P)
+            P = P + n * (gaussian_filter(np.maximum(.35 - d, 0), 3) * smooth(np.linspace(0, 1, 40) / .3))[:, None]
+            out.append(lock(f"fall_{i}{e}", rest(P), w, np.tile(unit(np.array(face) * [s, 1, 1]), (40, 1)), art, "side", cap=.07))
+    return out
+
+
+def flicks():
+    out = []
+    for i, (a0, z0, a1, z1, far, w, art) in enumerate(FLICKS):
+        t = np.linspace(0, 1, 32)
+        a = a0 + (a1 - a0) * t
+        P, n = hull(a, z0 + (z1 - z0) * (1 - (1 - t) ** 1.5), -.45 + (far + .45) * t ** 1.9)
+        out.append(lock(f"flick_{i}", rest(P), w * 1.3, edgeways(a, n, .8 * smooth(t / .6)), art, "side" if abs(a0) < 120 else "back", prof=(.5, 1, 1, .92), curl=.3, tail=.85, cap=.07, thick=.36))
+    return out
+
+
+def wisps():
+    out = []
+    for i, q in enumerate(WISPS):
+        a, z, o = PchipInterpolator(np.linspace(0, 1, len(q)), np.array(q, float))(np.linspace(0, 1, 48)).T
+        P, n = hull(a, z, o)
+        out.append(lock(f"wisp_{i}", P, .15, edgeways(a, n, .6 + 0 * a), "wisp", "side" if abs(q[0][0]) < 120 else "back", prof=(.7, 1, .8), curl=.6, step=.9, fine=True))
+    return out
+
+
+RIM = ((0, 18.2), (35, 17.0), (55, 15.8), (80, 14.4), (110, 13.6), (180, 13.0))      # 头顶那张铺到多低：(方位, 高度)
 
 
 def crown():
     """头顶一整张，盖住各片的上沿；下沿往里收，钻到各片底下去。"""
     e = PchipInterpolator(*zip(*RIM))
-    arts = [(ART.HEAD_F, ["top"], 1.0), (ART.HEAD_L, ["up", "rear"], 1.0), (ART.HEAD_R, ["up", "rear"], 1.0), (ART.HEAD_B, ["up"], 1.0)]
-    return swirl(PJ.dome(grown(.30), arts, RIM, name="crown", rows=20, cols=64, size=(1536, 512), whorl=(1.3, 1.0), hug=(grown(-1.0), 0.0, lambda a, z: smooth((e(a) + 2.4 - z) / 2.4))))
+    arts = [(ART.LOCKS, ["c", "l2", "l3", "r1", "r2", "top"], 1.0), (ART.HEAD_L, ["up", "rear"], 1.0), (ART.HEAD_R, ["up", "rear"], 1.0), (ART.HEAD_B, ["up"], 1.0)]
+    return swirl(PJ.dome(grown(.24), arts, RIM, name="crown", rows=20, cols=64, size=(1536, 512), whorl=(1.3, 1.0), hug=(grown(-1.0), 0.0, lambda a, z: smooth((e(a) + 2.4 + .7 * np.sin(np.radians(a * 14)) - z) / 2.4))))
 
 
-def swirl(m, flat=.56, turn=70, dark=.62):
+def swirl(m, flat=.38, turn=70, dark=.8):
     """头顶平的那一块四张画都是斜着擦过去的，拉成了放射的花。换掉：在坡度够的那一圈取发丝的颜色，顺着往发旋收，越近越暗，带一点旋。"""
     img = m["piece"].img
     h, w = img.shape[:2]
@@ -236,7 +334,7 @@ def swirl(m, flat=.56, turn=70, dark=.62):
 def under():
     """贴着头皮的底子：各片之间的缝里看见的是它，不是皮肤。脑后往下离开脖子，罩在衬衫领子外面，梢子之间不露白领子。"""
     sk, _ = solids()
-    low = PchipInterpolator((0, 35, 55, 70, 82, 95, 108, 122, 150, 180), (15.0, 14.2, 12.6, 11.2, 10.6, 10.4, 8.6, 2.4, -3.4, -3.6))
+    low = PchipInterpolator((0, 35, 55, 70, 82, 95, 108, 122, 150, 180), (15.0, 14.2, 12.6, 11.2, 10.6, 10.4, 8.6, 2.4, -3.9, -4.2))
     r = np.linspace(0, 13, 261)
 
     def grid(s, t):
@@ -247,7 +345,9 @@ def under():
         d = sk.sd(P.reshape(-1, 3))[0].reshape(len(z), -1) - .30
         i = np.maximum(len(r) - 1 - (d[:, ::-1] < 0).argmax(1), 1)                    # 最外面那一次穿过去的地方
         hang = PchipInterpolator((-4, -3, -2, -1, 1, 3, 5, 6.2, 8), (9.3, 8.8, 8.0, 7.1, 6.2, 5.7, 5.6, 5.4, 0))(np.clip(z, -4, 8)) * smooth((np.abs(np.degrees(az)) - 105) / 25)      # 贴着领子外面走，再往外就从侧面片和背后片之间的缺口里鼓出来
-        return np.stack([0 * z, 0 * z - 1.5, z], -1) + go * np.maximum(np.where((d < 0).any(1), r[i], 0), hang)[:, None]
+        deg = np.abs(np.degrees(az))
+        full = np.linalg.norm(hull(deg, np.maximum(z, 1))[0][:, :2] - [0, MID], axis=1) - 1.3 - .5 * smooth((3 - z) / 4)      # 离外面的大形一厘米多：缝里看见的是它，不塌下去
+        return np.stack([0 * z, 0 * z - 1.5, z], -1) + go * np.maximum(np.maximum(np.where((d < 0).any(1), r[i], 0), hang), full * smooth((deg - 78) / 24))[:, None]
 
     def tips(P, s, t):                                                                # 下沿剪成一排尖梢
         az = s * 360 - 180
@@ -255,7 +355,7 @@ def under():
         return np.where(np.abs(az) > 112, P[:, 2] + 3.6 - 1.9 * w ** .8 - .6 * np.sin(np.radians(az * 5)) ** 2, 9.0), 0 * s + .12
     m = PJ.band(grid, [(a, ["hair"], 1.0) for a in ART.SWEPT], "under", rows=18, cols=48, size=(1280, 420), keep=tips, layer="base")
     img = m["piece"].img
-    img[..., :3] = np.minimum(img[..., :3] @ PJ.LUM, .30)[..., None] * [1.0, .985, 1.12]      # 只要深浅：底层画里混着脖子的红
+    img[..., :3] = np.minimum(img[..., :3] @ PJ.LUM, .30)[..., None] * [1.0, .96, 1.14]      # 只要深浅：底层画里混着脖子的红
     return m
 
 
@@ -306,13 +406,13 @@ def collared(m):
 # ---- 汇总 ---------------------------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Style:
-    shade: str = "#DCDAE3"               # 背光面，乘在贴图上：原画的黑发上下一样深，只比亮面暗一点
-    under: str = "#9C98AC"               # 压在底下的地方再乘上这个
+    shade: str = "#E6E3EC"               # 背光面，乘在贴图上：原画的黑发上下一样深，只比亮面暗一点，偏蓝
+    under: str = "#C2BDCB"               # 压在底下的地方再乘上这个
     ink: str = "#14111A"
-    ramp: tuple = ("#211D28", "#3B3644", "#4A4554", "#7A7396")      # 呆毛：墨线、暗面、本色、亮部
+    ramp: tuple = ("#1D1926", "#36303F", "#453E4F", "#706588")      # 呆毛：墨线、暗面、本色、亮部
     size: tuple = (4096, 2048)
     clip: str = WEAR.GREEN                # 发夹
-    main: str = "#FDFFF3"                 # 乘在整张贴图上：原画头像比设定图偏紫一点，拉回去
+    main: str = "#FFFFFF"                 # 乘在整张贴图上
     collar: bool = False                  # 穿高立领的风衣：后面和两边的头发收进领子里，翘出去的梢子搁在领口上
 
 
@@ -346,29 +446,37 @@ def shade(cards, reach=3.2):
 def compose(st):
     sh = grown(0)
     with ThreadPoolExecutor(4) as go:
-        list(go.map(lambda a: a.labels, [ART.HEAD_L, ART.HEAD_R, ART.HEAD_B, ART.BANGS, ART.SIDES, ART.HEAD_F] + ART.SWEPT))
-        base, top, head, flanks, rear, tuft = [q.result() for q in [go.submit(f) for f in (under, crown, front, sides, back, ahoge)]]
+        list(go.map(lambda a: a.labels, [ART.HEAD_L, ART.HEAD_R, ART.HEAD_B, ART.LOCKS] + ART.SWEPT))
+        base, top, head, flanks, rear, horn = [q.result() for q in [go.submit(f) for f in (under, crown, front, sides, back, ahoge)]]
     cards = [base, top] + head + flanks + rear
-    for m in head + flanks + rear:                                                      # 剪下来以后和大片断开的小碎块不要
+    for m in cards[2:]:                                                                 # 剪下来以后和大片断开的小碎块不要
         a = m["piece"].img[..., 3]
         n, _ = label(a > .3, np.ones((3, 3)))
         a[(n > 0) & (np.bincount(n.ravel())[n] < 1500)] = 0
+    loose = falls() + flicks() + wisps()
+    head += [m for m in loose if m["layer"] == "front"]
+    flanks += [m for m in loose if m["layer"] == "side"]
+    rear += [m for m in loose if m["layer"] == "back"]
+    cards = [base, top] + head + flanks + rear
     if st.collar:
-        for m in flanks + rear + [q for q in head if q["layer"] == "lock"]:
+        for m in flanks + rear:
             m["v"] = collared(m)
     for m in cards:
         m["n"] = unit(sh.sd(m["v"])[1] * [1, 1, .55] + [0, 0, .12])                    # 明暗跟着大形走
-        m["inner"] = .45 if m["name"] == "bangs" else .7
+        m["inner"] = .45 if m["layer"] == "front" else .7
     shade(cards)
-    for m in cards:
-        if m["key"].startswith("low"):
-            m["dim"] = .45 + .55 * m["dim"]                                         # 罩子的缺口里露出来的也是外面，不能一片黑
+    for m in loose:
+        m["dim"] = .55 + .45 * m["dim"]                                             # 一绺一绺的在画里都画着自己的明暗，压得太暗就成了一团黑
     base["dim"], top["dim"] = base["dim"] * .5, np.ones(len(top["v"]))
     at = LK.Atlas(st.size)
     for m in cards:
-        at.add(m["key"], m["piece"].img, dict(base=.6, fin=.9).get(m["layer"], 1.0))
+        if "piece" in m:
+            at.add(m["key"], m["piece"].img, dict(base=.6, fin=.9).get(m["layer"], 1.0))
+    for k in ART.STRANDS:
+        at.add("lock_" + k, ART.strip(k), 1.2)
+    at.add("lock_wisp", opaque(np.full((64, 12, 3), LK.rgb(st.ramp[1]))), .6)
     at.add("ahoge", paint_tuft(st))
-    return SimpleNamespace(base=base, top=top, head=head, flanks=flanks, rear=rear, tuft=tuft, atlas=at.pack())
+    return SimpleNamespace(base=base, top=top, head=head, flanks=flanks, rear=rear, tuft=horn, atlas=at.pack())
 
 
 def paint_tuft(st, w=96, h=640):
@@ -384,19 +492,18 @@ def paint_tuft(st, w=96, h=640):
 
 
 # ---- 发夹 ---------------------------------------------------------------------------------------------
-CLIP_AT, CLIP_HALF = (3.4, 12.8), .98      # 从左边看它在哪里：(深度, 高度)；半边长
+CLIP_AT, CLIP_HALF = (812, 465), .98       # 它的中心在立绘里哪个像素（bangs_p.jpg 那张的坐标）；半边长
 
 
 def clip(cards):
     """夹在太阳穴前面那绺上，比头发面再朝前转一点，正面看也是方的。"""
     from mathutils import Vector
     from mathutils.bvhtree import BVHTree
-    d, z = CLIP_AT
-    c = np.array([flank(np.array([d]), np.array([z]))[0], d, z])
-    e = .3
-    a, b = (np.array([flank(np.array([d + i]), np.array([z + j]))[0], d + i, z + j]) for i, j in ((e, 0), (0, e)))
-    n = np.cross(a - c, b - c)
-    n = unit((unit(n * np.sign(n[0])) + [0, .55, 0]) * [1, 1, 0])
+    A = ART.PORTRAIT
+    p = A.base(np.array([CLIP_AT]) / ART.LOCKS.k + ART.LOCKS.at0)
+    c = (p + A.f * ((cast(A, lambda z: .34 + 0 * z)(p, None) - p[:, 1]) / A.f[1])[:, None])[0]
+    n = hull(np.degrees(np.arctan2(c[0], c[1] - MID))[None], c[2:])[1][0]
+    n = unit(unit(n * [1, 1, 0]) + [0, .55, 0])
     up = np.array([0, 0, 1.0])                                                       # 立正：正面、侧面看都是方的
     rt = unit(np.cross(up, n))
     ray = BVHTree.FromPolygons(*(lambda v, f: (v.tolist(), f))(*mesh.join([(m["v"], m["f"]) for m in cards]))).ray_cast
@@ -410,6 +517,9 @@ def clip(cards):
 CHAINS = {"hair_c": [(0, -13.6, 9), (0, -13.6, 4), (0, -12.8, -1), (0, -12.4, -6)], "hair_bl": [(6.5, -11.8, 9), (6.6, -12, 4), (6.6, -11.3, -1), (6.6, -11, -6)], "hair_sl": [(10.6, -5.5, 9), (10.6, -5.5, 4), (9.8, -5.5, -1), (8.6, -5.5, -5)],
           "side_l": [(8.4, -3.2, 6), (8.0, -2.4, 2), (6.4, -.8, -1.5), (4.8, .8, -4.6)], "bang_l": [(7.0, 3.4, 12), (6.9, 3.0, 9), (6.6, 3.2, 6), (6.2, 3.6, 3.4)], "bang_c": [(0, 10.9, 13), (0, 10.4, 10), (0, 9.9, 6.6)]}
 CHAINS = {**CHAINS, **{k[:-1] + "r": [(-x, d, z) for x, d, z in q] for k, q in CHAINS.items() if k.endswith("l")}}
+
+
+HOLD = ((-5, .75), (0, .55), (5, .25), (9, .10)), .15      # 短发自己撑得住形，梢子才飘：(高度, 跟着链走几成)；刘海只跟这么多，头歪了也不会甩进脸里
 
 
 def springs(ms, tuft=None, held=False):
@@ -434,8 +544,8 @@ def springs(ms, tuft=None, held=False):
         n = len(P) - 1
         q = np.interp(-v[:, 2], -P[:, 2], np.arange(n + 1))
         share = near[name] / total
-        w = np.array([np.clip(q - j + (.5 if j else 0), 0, 1) * share for j in range(n)] + [0 * q])
-        if w.max() > .05:
+        w = np.array([np.clip(q - j + (.5 if j else 0), 0, 1) * share for j in range(n)] + [0 * q]) * (HOLD[1] if name.startswith("bang") else np.interp(v[:, 2], *zip(*HOLD[0])))
+        if w.max() > .02:
             if held and not name.startswith("bang"):                                 # 梢子掖在领子里：越靠近领口越不动
                 w = w * np.where(np.concatenate([np.full(len(m["v"]), m["layer"] == "fin") for m in ms]), 1, smooth((v[:, 2] - ridge(v) - .5) / 5))
             out.append(dict(name=name, parent="Head", points=[tuple(map(float, p)) for p in H.world(P, CHIN)], w={j: w[j] - w[j + 1] for j in range(n)}))
