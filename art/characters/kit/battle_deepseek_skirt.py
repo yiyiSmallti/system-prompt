@@ -170,7 +170,7 @@ def plaid(p):
     x, d = np.array(x + [n]) / n, np.array(d + [-.55])
     v = np.array([0, .3, .6, .85, 1])[:, None]
     phi = mix(0, 27, x)[None]
-    z = mix(97.0, 79.2, v)
+    z = mix(97.0, 78.9 + 3.6 * (phi / 20) ** 2 + .25 * np.sin(phi * .9), v)      # 下摆是弧的，中间最低，到吊牌那儿缩进外裙底下
     G = E.at(phi, z, mix(-1.0, .55, v) + d * ramp(v, -.2, 1))
     A = x[None] * 14 * np.ones_like(v)
     p.sheet(G, skw(E.at(phi, z)), "plaid", A, v * 18, back=("blue", x[None], v), th=.12, rims=(1, 1, 0, 1), sym=(1, 0))
@@ -183,7 +183,7 @@ def petti_hem(phi):
 
 
 def petti(p, navy):
-    for k, (z0, folds, amp, seed) in enumerate(((90.0, 24, 1.70, 3), (85.0, 24, 1.85, 8))):
+    for k, (z0, folds, amp, seed) in enumerate(((90.0, 40, 1.15, 3), (85.0, 40, 1.25, 8))):
         def place(s, r):
             phi = s * 360
             z = mix(z0, petti_hem(phi)[k], r)
@@ -192,7 +192,7 @@ def petti(p, navy):
             tuck = tuck - 1.5 * np.interp(a, [0, 40, 58], [1, 1, 0]) * np.interp(z, [77, 79.5, 84, 90], [0, 1, 1, 0])
             return E.at(phi, z, tuck, True), E.at(phi, z, tuck + 1) - E.at(phi, z, tuck)
         rows = (0, .40, .60, .80, 1) if k == 0 else (0, .45, .72, 1)
-        p.ruffle(place, skw, "petti", folds, lambda r: amp * ramp(r, .22, 1.0), rows=rows, cols=9, omega=.70, th=.12, seed=seed, close=True, hem=1.15, dip=1.0, wild=.62, puff=.15, back="petti_in", inner=True)
+        p.ruffle(place, skw, "petti", folds, lambda r: amp * ramp(r, .22, 1.0), rows=rows, cols=6, omega=.30, th=.12, seed=seed, close=True, hem=.55, dip=.80, wild=.75, puff=.15, back="petti_in", inner=True)
     # 里子：从裙撑收进安全裤，从下往上看不到里面
     b = B.Body()
     phi = np.linspace(0, 360, 49)
@@ -389,21 +389,24 @@ def paint_frill(st, w, h, deep=1.0, trim=None, inside=False, seed=2):
 
 
 def paint_petti(st, seed=5):
-    """衬裙：画里有一半是淡紫的褶影，影子的边是硬的，褶谷两侧各压一道线，下摆上面一圈缉线。"""
+    """衬裙：布是白的，褶谷从下摆往上收成一道淡紫的尖影子，上头缝线底下散几道短碎褶；整块不刷竖条，看着才软。"""
     def paint(k):
         A, Bb = k.A, k.B
+        g = np.random.default_rng(seed)
         c = (A - .25) % 1                                                      # 0 褶峰，.5 褶谷
-        w = 1 + .22 * np.sin(2.1 * np.floor(A - .25) + 1)                          # 每道褶宽窄不一
-        d = np.abs(c - .5) / w
+        i = np.floor(A - .25) % 8
+        w, up = (g.uniform(a, b, 8)[i.astype(int)] for a, b in ((.75, 1.25), (.20, .55)))      # 每道褶的影子宽窄、高矮不一
+        d = np.abs(c - .5 - .05 * np.sin(4 * Bb + i)) / w
+        rise = ramp(Bb, up, 1.0)                                               # 从多高开始有影子
         k.fill(st.white)
-        k.lay("#E6DCF3", ramp(d, .30, .28) * .95)
-        k.lay("#CFC2E7", ramp(d + .05 * np.sin(5 * Bb + 3 * A), .17, .155) * ramp(Bb, 1.02, .93))
-        k.lay("#BBAADD", ramp(d, mix(.10, .055, Bb) + .012, mix(.10, .055, Bb)) * ramp(Bb, .97, .80))
-        k.lay("#E6DCF3", ramp(np.abs(d - .43), .022, .010) * ramp(Bb, .75, .45) * .9)
-        k.lay("#A08FC4", ramp(np.abs(d - .20), .012, .004) * ramp(Bb, .92, .70) * .8)
-        k.lay("#CFC2E7", ramp(Bb, .58, .30) * .45)                                  # 上半截压在外裙的影子里
-        k.lay("#A995C8", ramp(np.abs(Bb - .905), .011, .004) * .75)
-        k.lay("#A995C8", ramp(Bb, .975, .992) * .55)
+        k.lay("#EFEAF5", ramp(d, .36, .20) * ramp(Bb, up - .2, up + .25))
+        k.lay("#DCD4E9", ramp(d, .17 * rise + .012, .15 * rise) * ramp(Bb, up, up + .06) * ramp(Bb, 1.02, .95))
+        k.lay("#BFB4D3", ramp(d, .07 * rise + .010, .055 * rise) * ramp(Bb, up + .12, up + .2) * ramp(Bb, 1.0, .9))
+        for a in g.uniform(0, 8, 30):
+            k.stroke([(a, .02), (a + g.uniform(-.08, .08), g.uniform(.14, .34))], g.uniform(.04, .08), "#D0C6DF", .8, (0, .9))
+        k.lay("#CFC5DE", ramp(Bb, .55, .25) * .40)                                  # 上半截压在外裙的影子里
+        k.lay("#A99CC4", ramp(np.abs(Bb - .94), .009, .004) * .28)
+        k.lay("#A99CC4", ramp(Bb, .975, .992) * .55)
     return paint
 
 

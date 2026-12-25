@@ -131,8 +131,8 @@ def shell_d(x, z):
 def beside(x, z):
     """眼睛那么高往下：鬓发从眼角外侧斜着往耳朵退，侧面看过去眼睛和脸颊露着，正面看还是画里那样搭在脸边。"""
     d, a = shell_d(x, z), np.abs(x)
-    face = CHEEK(np.stack([np.clip(z, 2, 13), np.clip(a, 3, 7.5)], -1)) + .5
-    new = 7.4 - 1.25 * (a - 4.0) + np.interp(z, (4.5, 7.5), (.5, 2.2)) * np.sin(np.pi * np.clip((a - 4) / 6.2, 0, 1))      # 太阳穴外面鼓一点，盖住鳍耳的根
+    face = CHEEK(np.stack([np.clip(z, 2, 13), np.clip(a, 3, 7.5)], -1)) + .4
+    new = 7.4 - 1.25 * (a - 4.0) + np.interp(z, (4.5, 7.5), (.5, 2.2)) * np.sin(np.pi * np.clip((a - 6.1) / 4.4, 0, 1))      # 太阳穴外面鼓一点，盖住鳍耳的根
     new = np.maximum(new, face)
     return d + (np.minimum(d, new) - d) * smooth((12.0 - z) / 3.5)
 
@@ -153,7 +153,7 @@ def fringe():
         h, a = U(t[:, None]).T
         q = 2 * s - 1                                                               # -1 右边发箍，0 正中，1 左边发箍
         u = 2 - (2 - a) * np.abs(q)
-        x, d = ring(h, u, BULGE)
+        x, d = ring(h, u, BULGE - .5 * smooth((np.abs(q) - .87) / .07))             # 快到发箍的地方压下去，不和箍的前沿咬在一起
         k = smooth((u - 1.0) / .12)
         G = np.stack([np.sign(q) * x, d + (beside(x, h) - d) * k, h], -1)
         return WHORL + (G - WHORL) * np.clip(t * ROWS, 0, 1)[:, None]

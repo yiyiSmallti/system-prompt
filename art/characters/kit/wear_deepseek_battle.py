@@ -68,5 +68,7 @@ def apron(k, top):
     i = distance_transform_edt(np.asarray(m) == 0, return_distances=False, return_indices=True)
     a = a[tuple(i)]
     x, z = k.A - 10, top - k.B
+    e = np.clip((x - .5) / 3.5, 0, 1) ** 2 * (3 - 2 * np.clip((x - .5) / 3.5, 0, 1))       # 小鲸鱼往里往上挪一点，尾巴不被花边盖住
+    x, z = x + 1.7 * e, z - 1.2 * e
     c = pick(a, ROW + (CHIN - np.interp(z, ZM, ZP)) * CM, AXIS + x * np.interp(z, ZM, XR) * CM)
     k.col[:] = np.clip(c * 1.01, 0, 1)

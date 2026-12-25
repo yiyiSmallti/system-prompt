@@ -9,13 +9,15 @@
 """
 import functools
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import body as B
 import battle_deepseek_boots as BT
 import battle_deepseek_skirt as SK
 import battle_deepseek_tool as TL
 import battle_deepseek_top as TP
+import numpy as np
+import parts as PT
 from battle_deepseek_tool import Atlas, Piece
 from parts import Mat
 
@@ -100,7 +102,18 @@ def _make(st):
 
 def build(b=None, st=None):
     """b 只为接口一致：一律按母版身体做。返回的部件名都以 battle_ 打头。"""
-    return [TL.slim(p, SLIM.get(p.name, .55)) for p in _make(st or Style())[0]]
+    return [soften(TL.slim(p, SLIM.get(p.name, .55))) for p in _make(st or Style())[0]]
+
+
+def soften(p, k=.62):
+    """衬裙的明暗按整条裙子的圆来算，褶子只带一点：不然每道褶一条硬影子，看着像百褶不像荷叶边。"""
+    if p.name != "battle_petticoat":
+        return p
+    n = np.asarray(p.normals if p.normals is not None else PT.normals(p.v, p.f), float)
+    o = np.asarray(p.v, float) * [1, 1, 0] + [0, 0, .06]
+    o /= np.linalg.norm(o, axis=1, keepdims=True)
+    q = n * (1 - k) + o * k * np.tanh(4 * (n * o).sum(1, keepdims=True))      # 里子朝里、翻过去的褶照旧
+    return replace(p, normals=q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-9))
 
 
 def bare(parts):
