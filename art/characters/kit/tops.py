@@ -58,6 +58,7 @@ class Style:
     drop: float = 0.                  # 落肩几厘米
     # 衣身
     ease: float = 1.0
+    sleeve_ease: tuple = ()           # 袖子的松量自己给，同 shirt.Style；不写用 shirt.Ease.SLEEVE
     loose: float = 0.                 # 整件再往外加几厘米；套在别的衣服外面时用
     boxy: float = 0.                  # 0 顺着腰收，1 从胸口直直垂到下摆
     shoulder: float = 1.2
