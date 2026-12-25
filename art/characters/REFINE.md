@@ -16,13 +16,15 @@
 
 文件：`looks/chatgpt.py`、`kit/{who,cut,charms,art,wear}_chatgpt.py`、`kit/dragon.py`、`kit/blouse.py`、`kit/art/chatgpt/`。
 
-现在的毛病：头发又平又碎，是一根根白带子，里侧太紫；图里是白里透淡紫、一大蓬连着的大波浪，正面从手臂两侧露出圆润的外轮廓，背面中间一大片垂到臀部，两侧更长更蓬，到小腿，外沿一圈圈往外翘的卷。影子是淡紫，不是灰。身材偏壮：肩、腰、腿都要收，腰线更高，裙子下摆更宽，是 A 字。衬衫一片白，要有从领结、腰头放射出来的折影，袖子在小臂蓬起来、收进宽袖口。袖章照 `mid_l`，黑底，上下白边带细蓝线，中间是画里那个小图案。尾巴现在直直垂着，图里从裙子后面往后荡出去，到地面往后翘起尖。角、尖耳、绳结花和珠链、小翼的线条和颜色从 `horns horn_side ears rose wings tail_*` 上取。左右两绺垂到胸前的细长发别漏（`fore`）。
+现在的毛病：头发又平又碎，是一根根白带子，里侧太紫；图里是白里透淡紫、一大蓬连着的大波浪，正面从手臂两侧露出圆润的外轮廓，背面中间一大片垂到臀部，两侧更长更蓬，到小腿，外沿一圈圈往外翘的卷。影子是淡紫，不是灰。身材偏壮：肩、腰、腿都要收，腰线更高，裙子下摆更宽，是 A 字。衬衫一片白，要有从领结、腰头放射出来的折影，袖子在小臂蓬起来、收进宽袖口。袖章照 `mid_l`，黑底，上下白边带细蓝线，中间是画里那个小图案。尾巴现在直直垂着，图里从裙子后面往后荡出去，到地面往后翘起尖。角、尖耳、绳结花和珠链、小翼的线条和颜色从 `horns horn_side ears rose wings tail_*` 上取。左右两绺垂到胸前的细长发别漏（`fore`）。白头发用 `project.keyed` 抠绿底，边上不许带绿。
 
 ## deepseek
 
 文件：`looks/deepseek.py`、`kit/{who,cut,charms,art,wear}_deepseek.py`、`kit/whale.py`、`kit/art/deepseek/`。
 
 现在的毛病：背后的长发像一把粗面条，图里是一层层往外散的细密卷发，根部深靛蓝、到梢亮青蓝；正面两股搭在连帽衫前面的卷发没有做出来。眼睛要更大、更亮，虹膜上深下亮，带一点困。连帽衫太窄太平：图里落肩，袖子从肩到手腕一路宽，堆在罗纹袖口上两三道，锁骨前面一圈帽领堆着，衣身有软的折影和缝线，前襟白拉链。帽子的弧线、眼睛、小鳍的位置照 `hood_*` 对。鳍耳再大一点、往斜下伸。腿偏粗。鲸尾侧面看从裙子后面下来、到脚踝平着往后伸出尾叶。帽子里要装得下头发，头一转不许从帽子里戳出来。
+
+头发从 `bangs sides long_b long_l long_r long_in` 直接贴画。脸写在 `who_deepseek.FACE`，战斗服那边也用它，名字别改；脸做好就先推一次。
 
 ## deepseek_battle
 
@@ -34,13 +36,13 @@
 
 文件：`looks/player_female.py`、`looks/player_female_battle.py`、`kit/who_player_female.py`（新建，放 `FACE`）、`kit/{cut,art,wear}_player_female.py`（新建）、`kit/cardigan.py`、`kit/battle_player_coat.py`、`kit/battle_player_inner.py`、`kit/art/player_female/`。`hair.py`、`ear.py`、`face.py` 是公用的，不改。
 
-现在的毛病：头发像一顶平的头盔，图里是蓬松、凌乱的黑短发，刘海在两眼中间交叉，两鬓贴着脸到下巴以下，后面一层层往外翘的尖梢，黑里带一点紫灰的亮部，不是纯黑。脸没精神：睫毛、虹膜太淡，眼睛要更窄、更深、更有神（立绘 `player_female`，灰褐色虹膜）。开衫：图里从落肩到手腕一路宽，布堆在手腕上面两三道，现在小臂中间突然鼓一圈；衣身没有垂坠的折影。腿偏粗。绿色发夹、胸前徽章照图。校服做完，把新头发和脸换进 `player_female_battle`，两身都要对照各自的设定图检查。衬衫 `shirt.py`、裙子 `skirt.py` 只用参数。
+现在的毛病：头发像一顶平的头盔，图里是蓬松、凌乱的黑短发，刘海在两眼中间交叉，两鬓贴着脸到下巴以下，后面一层层往外翘的尖梢，黑里带一点紫灰的亮部，不是纯黑。脸没精神：睫毛、虹膜太淡，眼睛要更窄、更深、更有神（立绘 `player_female`，灰褐色虹膜）。开衫：图里从落肩到手腕一路宽，布堆在手腕上面两三道，现在小臂中间突然鼓一圈；衣身没有垂坠的折影。腿偏粗。绿色发夹、胸前徽章照图。头发最外层照 `head_* bangs sides tips_*` 贴，做出离开头皮的厚度。`cardigan.py` 男主角也用，`Style` 的字段只加不改名，默认值有变化写进说明。校服做完，把新头发和脸换进 `player_female_battle`，两身都要对照各自的设定图检查。衬衫 `shirt.py`、裙子 `skirt.py` 只用参数。
 
 ## player_male
 
 文件：`looks/player_male.py`、`looks/player_male_battle.py`、`kit/who_player_male.py`、`kit/cut_boy.py`、`kit/{art,wear}_player_male.py`（新建）、`kit/trousers.py`、`kit/tie.py`、`kit/battle_player_legs.py`、`kit/battle_player_tools.py`、`kit/art/player_male/`。
 
-现在的毛病：头发同样像头盔，图里是蓬乱的黑短发，刘海垂到眼皮、中间交叉，头顶和两侧、后脑勺都有往外翘的尖梢，耳朵露出来，后颈是短短的碎发尖。眼睛更窄更平，眉毛离眼睛近。裤子颜色偏紫偏亮（图里 `#34394C` 一带），胯太宽、膝盖后面两道横纹奇怪，要直、修长，前后一条中缝线，裤脚堆一两道盖住鞋口。两脚分开站（`stage.py` 那段第四个数）。鞋偏大。开衫 `cardigan.py` 由 player_female 那边改，这里只调参数（男款更长、肩更宽），改不动的写进说明。校服做完，把新头发和脸换进 `player_male_battle` 检查。
+现在的毛病：头发同样像头盔，图里是蓬乱的黑短发，刘海垂到眼皮、中间交叉，头顶和两侧、后脑勺都有往外翘的尖梢，耳朵露出来，后颈是短短的碎发尖。眼睛更窄更平，眉毛离眼睛近。裤子颜色偏紫偏亮（图里 `#34394C` 一带），胯太宽、膝盖后面两道横纹奇怪，要直、修长，前后一条中缝线，裤脚堆一两道盖住鞋口。两脚分开站（`stage.py` 那段第四个数）。鞋偏大。开衫 `cardigan.py` 由 player_female 那边改，这里只调参数（男款更长、肩更宽），改不动的写进说明。头发最外层照 `head_* bangs` 贴，`swept_l swept_r` 又平又贴，只当底层。校服做完，把新头发和脸换进 `player_male_battle` 检查。
 
 ## students
 
@@ -53,3 +55,4 @@
 - 每人剔除后 3.5 万面以内，贴图 1024，导出后 5 MB 以内。`compare.py full <id> … ref=0` 看效果，再和三视图拼在一起比。
 - 已知毛病：`skirts.py` 末尾的 `joints(st, t)` 和 `closet` 约定的 `joints()` 重名，改掉。
 - 交付图一人一格：`preview/students-1..4.jpg`。
+- 先把 `crowd_girl_a` 一个人从头到脚做完、对过三视图、推上去，再铺到其他人；时间不够就按上面的次序做几个交几个。
