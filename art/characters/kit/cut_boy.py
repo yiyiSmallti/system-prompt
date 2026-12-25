@@ -73,7 +73,7 @@ ROWS = PchipInterpolator(SHELL_BOY[:-1, 0], SHELL_BOY[:-1, 1:])
 def bangs_art():
     """额前的刘海：顶上到发旋前面，他左边到 64 度、右边到 51 度，下沿两侧剪成尖，停在眼睛上面。"""
     top = [(-50, 13), (-51, 17.8)] + [(a, TOP(a)) for a in np.linspace(-44, 56, 14)] + [(64, 17.8), (63, 13)]          # 立绘的头往他右边转，那一侧的画侧过去就拉开了，早点交给侧面图
-    return ART.fringe(bangs=ART.SPLIT_R[::-1] + ART.TEETH_R + ART.px(np.array([shell().at(a, z, 0) for a, z in top])) + ART.TEETH_L + ART.SPLIT_L)
+    return ART.fringe(bangs=ART.SPLIT_R[::-1] + ART.TEETH_R + [tuple(q) for q in ART.px(np.array([shell().at(a, z, 0) for a, z in top]))] + ART.TEETH_L + ART.SPLIT_L)
 
 
 def TOP(a):
@@ -166,20 +166,33 @@ def locks():
     return out
 
 
+@functools.lru_cache(None)
+def strands():
+    """立绘拆出来的刘海，头发以外的地方拿最近的头发颜色填满；盖在鬓发上的眼尾睫毛、眉梢也当成外面。"""
+    from scipy.ndimage import binary_erosion, distance_transform_edt
+    art = bangs_art()
+    on = binary_erosion((art.fade(art.img) > .95) & (art.img[..., 2] - art.img[..., 0] < .15), iterations=4)      # 边上蓝的是背后打来的光，不取
+    for x0, y0, x1, y1 in ART.LASHES:
+        on[y0:y1, x0:x1] = False
+    return art.img[..., :3][tuple(distance_transform_edt(~on, return_distances=False, return_indices=True))]
+
+
+def pick(q):
+    """刘海那张画上这些像素（…, 2）的颜色。"""
+    from scipy.ndimage import map_coordinates
+    img = strands()
+    return hue(np.stack([map_coordinates(img[..., k], [q[..., 1], q[..., 0]], order=1, mode="nearest") for k in range(3)], -1), .84)
+
+
 def copy(st, path, w, W=110, Hh=420):
     """顺着立绘里这一根的走线把颜色拉直取下来，两边收一道墨线。"""
-    from scipy.ndimage import binary_erosion, distance_transform_edt, map_coordinates
-    art = bangs_art()
-    img = art.img[..., :3]
-    j = distance_transform_edt(~binary_erosion(art.fade(art.img) > .95, iterations=4), return_distances=False, return_indices=True)
     C = chord(path, Hh)
     t = unit(np.gradient(C, axis=0))
     x = (np.arange(W) + .5) / W
-    q = C[:, None] + np.stack([-t[:, 1], t[:, 0]], -1)[:, None] * ((.5 - x) * w * 1.15)[None, :, None]
-    at = [q[..., 1], q[..., 0]]
-    c = np.stack([map_coordinates(img[..., k][tuple(j)], at, order=1, mode="nearest") for k in range(3)], -1)
+    c = pick(C[:, None] + np.stack([-t[:, 1], t[:, 0]], -1)[:, None] * ((.5 - x) * w * 1.15)[None, :, None])
+    m = gaussian_filter(np.median(c, 1), (12, 0))[:, None]                            # 两绺之间的黑缝往这一段的本色提，不留黑块
+    c = np.clip(c + np.clip(.66 - c @ [.30, .59, .11] / (m @ [.30, .59, .11]), 0, 1)[..., None] * m, 0, 1)
     edge = np.maximum(smooth((.070 - x) / .035), smooth((x - .930) / .035))[None, :, None] * smooth((np.arange(Hh) / Hh - .40) / .15)[:, None, None]
-    c = hue(c, .84)
     return np.concatenate([c + (np.array(LK.rgb(st.ramp[0])) - c) * edge, np.ones((Hh, W, 1))], -1).astype(np.float32)
 
 
@@ -196,7 +209,8 @@ DOWN = ((70, 11.2, .45, 9.6, 2.8, .1), (60, 11.6, .50, 9.0, 2.4, .2), (-70, 11.0
         (124, 2.0, .60, 4.6, 1.5, .1), (136, 1.0, .40, 4.8, 1.4, 0), (149, 1.7, .70, 4.4, 1.3, .1), (162, .7, .45, 5.0, 1.5, 0), (174, 1.5, .60, 4.6, 1.2, .1),
         (-173, .6, .40, 5.0, 1.4, 0), (-160, 1.4, .65, 4.4, 1.3, .1), (-147, .8, .45, 5.0, 1.5, 0), (-134, 1.8, .55, 4.6, 1.4, 0), (-122, 2.4, .60, 4.4, 1.5, .1),
         (113, 4.0, 1.0, 5.0, 1.6, 0), (117, 2.7, 1.2, 5.0, 1.6, -.1),
-        (-106, 5.2, 2.6, 5.4, 2.1, -.05), (-110, 3.3, 1.9, 5.2, 2.0, -.1), (-115, 1.8, 1.4, 5.2, 1.9, -.1), (-124, .3, .9, 5.0, 1.7, -.1), (-81, 7.7, .32, 5.8, 2.1, 0), (-105, 7.4, .95, 6.0, 2.7, 0))      # 最后六绺：立绘左下角从耳朵上面到脖子那一片
+        (-106, 5.2, 2.6, 5.4, 2.1, -.05), (-110, 3.3, 1.9, 5.2, 2.0, -.1), (-115, 1.8, 1.4, 5.2, 1.9, -.1), (-124, .3, .9, 5.0, 1.7, -.1), (-81, 7.7, .32, 5.8, 2.1, 0), (-107, 6.8, .30, 6.2, 2.8, 0),
+        (-107, 4.3, 1.9, 5.2, 2.4, -.05), (-112, 2.5, 1.2, 5.2, 2.4, -.1), (-119, 1.0, .8, 5.0, 2.1, -.1))      # 最后九绺：立绘左下角从耳朵上面到脖子那一片
 
 
 def table():
@@ -290,7 +304,7 @@ def paint(st, seed, w, h, glow, fine=False):
 
 def bleed(img, ink, bare, top=.30):
     """刘海的剪边收拾干净：细得只剩一两个像素的碎线、断开的小块去掉；靠边五个像素改用里面的颜色，立绘的底色、亮边、断断续续的旧墨线都不留；
-    再沿着剪边匀匀地描一道细墨线；圈出来的剪口（bare：离真正的底色远）和最上面 top 那么多贴着外壳，不描。"""
+    再沿着剪边匀匀地描一道细墨线；圈出来的剪口（外面挨着的不是底色，bare 是离底色多远）和最上面 top 那么多贴着外壳，不描。"""
     from scipy.ndimage import binary_dilation, binary_erosion, binary_opening, distance_transform_edt, gaussian_filter, label
     ball = np.hypot(*np.mgrid[-2:3, -2:3]) < 2.3
     on = img[..., 3] > .5
@@ -302,7 +316,8 @@ def bleed(img, ink, bare, top=.30):
     j = distance_transform_edt(~binary_erosion(keep, iterations=5), return_distances=False, return_indices=True)
     c = img[..., :3][tuple(j)]
     y = np.linspace(0, 1, len(img))[:, None]
-    k = smooth((3.4 - distance_transform_edt(a > .5)) / 1.8) * smooth((y - top) / .15) * smooth((9 - bare) / 4) * .85
+    d, near = distance_transform_edt(a > .5, return_indices=True)
+    k = smooth((3.4 - d) / 1.8) * smooth((y - top) / .15) * gaussian_filter((bare[tuple(near)] < 4).astype(np.float32), 1.0) * .85
     return np.concatenate([c + (np.array(LK.rgb(ink)) - c) * k[..., None], a[..., None]], -1).astype(np.float32)
 
 
@@ -336,7 +351,8 @@ def lift(st, out, tips):
         lock = "path" in m
         own = copy(st, m["path"], m["px"], W, Hh) if lock else paint(st, i, W, Hh, False)
         k = smooth((y - (.26 if lock else .40)) / (.28 if lock else .38))[:, None, None]
-        own[..., :3] = img.reshape(-1, 3)[j].reshape(Hh, W, 3) * (1 - k) + own[..., :3] * k
+        root = pick(ART.px(q)) if lock and abs(m["v"][0, 0]) < 8.0 else img.reshape(-1, 3)[j].reshape(Hh, W, 3)      # 里侧三根的根接着刘海那张画，外侧一根接外壳
+        own[..., :3] = root * (1 - k) + own[..., :3] * k
         imgs.append(own)
         m["n"], m["thin"] = N.reshape(-1, 3)[tree.query(m["v"])[1]], np.asarray(m["thin"]) * smooth((m["uv"][:, 1] - (.36 if lock else .44)) / .22)
     return imgs

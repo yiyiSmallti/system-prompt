@@ -33,10 +33,10 @@ EYE = H.Eye(inner=(1.84, 8.00), outer=(5.62, 8.22),
 
 FACE = face.Style(
     face=H.Face(rings=_rings(), eye=EYE, mouth=H.Mouth(half=.94, z=3.20, curve=-.10), nose=1.0, cheek=.35),
-    paint=EY.Paint(lash=((0, "#8A4A42"), (.08, "#4A2627"), (.18, "#1C1116"), (.60, "#120C11"), (.74, "#1A0F13"), (.86, "#43211F"), (.94, "#74403A"), (1, "#A8685E")),
+    paint=EY.Paint(lash=((0, "#8A4A42"), (.08, "#4A2627"), (.18, "#1C1116"), (.60, "#120C11"), (.74, "#1A0F13"), (.86, "#301B1C"), (.94, "#4A2B2A"), (1, "#6E4742")),
                    glint="#5A505C", lash_grow=1.40, spike=.30, tail=(-.14, -.08), shut_grow=1.30,
                    brow=("#1D171D", "#2B232B", "#40353F", "#675761"), brow_grow=1.30,
-                   lower=("#7A3834", "#95504A", "#B06E66", "#CF9C92"), lower_grow=1.50, lower_at=(.30, .12), lip=("#6A2426", "#A8605A")),
+                   lower=("#7A3834", "#95504A", "#B06E66", "#CF9C92"), lower_grow=1.50, lower_at=(.30, .12), lip=("#561A1D", "#7C3837")),
     iris_at=(3.68, 8.37), iris_r=(1.14, .96), sclera="#FBF6F6", sclera_shade="#BCADC6",
     wing=(.74, .06), wing_shut=(.70, .06), spikes=(), crease=.36, crease_color="#8E4C46",
     brow=((1.62, 10.22), (2.30, 10.38), (3.10, 10.46), (4.00, 10.44), (4.95, 10.28), (6.10, 9.98)), brow_w=(.06, .31, .29, .19, .01), brow_color="#2B232B",
@@ -61,7 +61,7 @@ class Eyes:
     halo: str = "#5D6096"
     side: str = "#36305A"                          # 虹膜两侧压下去的深色
     gleam: str = "#C8BBDC"
-    hole: tuple = (.165, .33, .10)
+    hole: tuple = (.17, .43, .00)                    # 瞳孔半宽、半高、比虹膜中心高多少：竖的，下半截露在两点高光中间
 
 
 def _iris(path, st, n=1024):
@@ -95,7 +95,7 @@ def _shine(path, n=512):
     y, x = np.mgrid[0:n, 0:n]
     x, y = (x + .5) / n * 2 - 1, 1 - (y + .5) / n * 2
     dot = lambda cx, cy, rx, ry: H._step(1.10, .90, np.hypot((x - cx) / rx, (y - cy) / ry))
-    a = np.maximum(dot(.0, .30, .105, .135), .95 * dot(.09, -.10, .080, .078))
+    a = np.maximum(dot(.0, .27, .105, .135), .95 * dot(.07, -.29, .070, .070))
     EY.Image.fromarray((np.dstack([np.ones((n, n, 3)), a]) * 255 + .5).astype("uint8"), "RGBA").save(path)
     return path
 

@@ -2,6 +2,8 @@
 头发和脸同校服那一身，觉醒以后灰眼睛变成青绿色。"""
 from dataclasses import replace
 
+import numpy as np
+
 import battle_player as BP
 import closet
 import stage
@@ -15,6 +17,14 @@ AWAKE = WHO.Eyes(tones=((-1, "#74CFC4"), (-.86, "#C6FAF0"), (-.70, "#BDF6EC"), (
 FACE = replace(WHO.FACE, iris_arc="#E2FFF6", iris_rim="#17302F", pupil="#0F2526")
 
 
+def tuck(p):
+    """衬衫领口后面那截脖子往里收八毫米：原来只隔三毫米，一走一跑就从领口里戳出一道锯齿。"""
+    v = np.array(p.v, float)
+    v[:, 1] += .008 * WEAR.ramp(v[:, 2], 1.368, 1.354) * WEAR.ramp(v[:, 1], .035, .005)
+    return replace(p, v=v)
+
+
 def make():
     w = closet.outfit(**{**BP.wear("m"), "hands": WHO.HANDS}, cut_boy={}, who_player_male=dict(mats=dict(st=AWAKE)))
-    return Look("player_male_battle", WEAR.neck(w.parts), w.mats, fingers=w.joints, style=FACE, shape=stage.WHO["player_male_battle"].shape, **BP.LOOK["m"])
+    parts = [tuck(p) if p.name == "neck" else p for p in WEAR.neck(w.parts)]
+    return Look("player_male_battle", parts, w.mats, fingers=w.joints, style=FACE, shape=stage.WHO["player_male_battle"].shape, **BP.LOOK["m"])

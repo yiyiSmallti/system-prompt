@@ -43,7 +43,7 @@ class Who:
 GIRL, GIRL_ARMS = SH.Shape(), None
 
 # 男主角
-BOY, BOY_ARMS = replace(SH.SHAPES["boy"], shoulder=1.12, limb=(1.08, 1.04), arm=1.045, hand=.95, foot=1.05), (7, 65, -1, -2.4)
+BOY, BOY_ARMS = replace(SH.SHAPES["boy"], shoulder=1.12, limb=(1.08, 1.04), arm=1.045, hand=.95, foot=1.05), (7, 65, -4, -2.4)
 BOY_BATTLE_ARMS = (7, 57, -1, -4.2)                                      # 战斗服那张手张得更开，两脚也站得更开
 
 # Claude
