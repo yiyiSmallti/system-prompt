@@ -6,6 +6,7 @@
 import importlib.util
 import os
 import sys
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
@@ -25,6 +26,9 @@ def own(name):
         m = importlib.util.module_from_spec(spec)
         sys.modules[key] = m
         spec.loader.exec_module(m)
+        if name == "shirt":                                # 翻领后来要从 sh.st 里拿领脚、领面的长短，战斗装借用时没带这一项：按普通学生领补上
+            f, plain = m._collar, m.Style()
+            m._collar = lambda sh, *a: f(sh if hasattr(sh, "st") else SimpleNamespace(**vars(sh), st=plain), *a)
     return sys.modules[key]
 
 
