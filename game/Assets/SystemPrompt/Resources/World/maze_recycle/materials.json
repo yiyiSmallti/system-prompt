@@ -1,0 +1,73 @@
+{
+ "M_Floor": {
+  "kind": "ground",
+  "color": "#F2FAF4",
+  "shade": "#9CA9CE",
+  "tex": "floor.png",
+  "night": 0
+ },
+ "M_Trim": {
+  "kind": "opaque",
+  "color": "#F4FBF6",
+  "shade": "#A3AED6",
+  "tex": "trim.png",
+  "night": 0
+ },
+ "M_Bale": {
+  "kind": "opaque",
+  "color": "#FFFCF4",
+  "shade": "#9FA1D2",
+  "tex": "bale.png",
+  "night": 0
+ },
+ "M_Junk": {
+  "kind": "opaque",
+  "color": "#FFFCF4",
+  "shade": "#A0A2D2",
+  "tex": "junk.png",
+  "night": 0
+ },
+ "M_Paint": {
+  "kind": "opaque",
+  "color": "#FFFDF6",
+  "shade": "#9CA3D2",
+  "tex": "paint.png",
+  "night": 0
+ },
+ "M_Screen": {
+  "kind": "sign",
+  "color": "#FFFFFF",
+  "shade": "#C9D2EE",
+  "tex": "screen.png",
+  "night": 1.4
+ },
+ "M_Lamp": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#FFFFFF",
+  "tex": "paint.png",
+  "night": 2.6
+ },
+ "M_Bubble": {
+  "kind": "glass",
+  "color": "#C9E4FF",
+  "shade": "#B79BE8",
+  "alpha": 0.34,
+  "night": 0.5
+ },
+ "M_Decal": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#9CA3CE",
+  "tex": "decal.png",
+  "night": 0
+ },
+ "M_Sludge": {
+  "kind": "water",
+  "color": "#7FEBB0",
+  "shade": "#3D9C86",
+  "alpha": 0.94,
+  "tex": "sludge.png",
+  "night": 0.7
+ }
+}
