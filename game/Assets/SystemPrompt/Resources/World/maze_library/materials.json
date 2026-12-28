@@ -1,0 +1,15 @@
+{
+ "M_Books":{"kind":"opaque","color":"#FFFFFF","shade":"#9A83A8","tex":"books.png","night":0},
+ "M_Trim":{"kind":"opaque","color":"#FFFFFF","shade":"#9C82A2","tex":"trim.png","night":0},
+ "M_Cards":{"kind":"opaque","color":"#FFFFFF","shade":"#8F86B4","tex":"cards.png","night":0},
+ "M_Mail":{"kind":"opaque","color":"#FFFFFF","shade":"#9A83A8","tex":"mail.png","night":0},
+ "M_FloorWood":{"kind":"ground","color":"#FFFFFF","shade":"#9A80A2","tex":"floor_wood.png","night":0},
+ "M_FloorDeep":{"kind":"ground","color":"#FFFFFF","shade":"#8C84B2","tex":"floor_deep.png","night":0},
+ "M_FloorNight":{"kind":"ground","color":"#FFFFFF","shade":"#8E84AE","tex":"floor_night.png","night":0},
+ "M_Carpet":{"kind":"ground","color":"#FFFFFF","shade":"#9A7EA4","tex":"carpet.png","night":0},
+ "M_Foliage":{"kind":"cutout","color":"#FFFFFF","shade":"#A294C4","tex":"foliage.png","night":0},
+ "M_Glow":{"kind":"lamp","color":"#FFFFFF","shade":"#E6CDD8","tex":"glow.png","night":1.6},
+ "M_Sign":{"kind":"sign","color":"#FFFFFF","shade":"#B8A2BC","tex":"sign.png","night":0.8},
+ "M_Glass":{"kind":"glass","color":"#BFD6FF","shade":"#9FB2EA","tex":"","night":0.3,"alpha":0.16},
+ "M_Beam":{"kind":"glass","color":"#DDE7FF","shade":"#C3CFF6","tex":"","night":0.3,"alpha":0.07}
+}
