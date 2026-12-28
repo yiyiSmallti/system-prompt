@@ -1,0 +1,235 @@
+{
+ "M_Phone_Dark": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#9A92CE",
+  "tex": "phone.png",
+  "night": 0
+ },
+ "M_Phone_Metal": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A19CD6",
+  "tex": "phone.png",
+  "night": 0
+ },
+ "M_Phone_Light": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9A9DA",
+  "tex": "phone.png",
+  "night": 0
+ },
+ "M_Phone_Lens": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B4ACE6",
+  "tex": "phone.png",
+  "night": 0.1
+ },
+ "M_Phone_Screen": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#B4ACE6",
+  "tex": "phone.png",
+  "night": 0.8
+ },
+ "M_Phone_Glow": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#7FD8B4",
+  "tex": "phone.png",
+  "night": 2.0
+ },
+ "M_Phone_Holo": {
+  "kind": "glass",
+  "color": "#FFFFFF",
+  "shade": "#8FE8C2",
+  "tex": "phone.png",
+  "night": 0.9,
+  "alpha": 0.66
+ },
+ "M_Phone_Clear": {
+  "kind": "glass",
+  "color": "#FFFFFF",
+  "shade": "#B9B4E6",
+  "tex": "phone.png",
+  "night": 0,
+  "alpha": 0.34
+ },
+ "M_Ladle_Wood": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BF9AB4",
+  "tex": "ladle.png",
+  "night": 0
+ },
+ "M_Ladle_Metal": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A29ED6",
+  "tex": "ladle.png",
+  "night": 0
+ },
+ "M_Ladle_Bone": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#AFAEE2",
+  "tex": "ladle.png",
+  "night": 0
+ },
+ "M_Ladle_Cloth": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#9F92CE",
+  "tex": "ladle.png",
+  "night": 0
+ },
+ "M_Ladle_Gem": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A9B4F0",
+  "tex": "ladle.png",
+  "night": 0.5
+ },
+ "M_Ladle_Glow": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#9CC8EE",
+  "tex": "ladle.png",
+  "night": 2.0
+ },
+ "M_Chain_Silver": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9B4E4",
+  "tex": "chain.png",
+  "night": 0
+ },
+ "M_Chain_Gem": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A892E6",
+  "tex": "chain.png",
+  "night": 0.5
+ },
+ "M_Chain_Scale": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A596EC",
+  "tex": "chain.png",
+  "night": 0
+ },
+ "M_Chain_Silk": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B0A8DC",
+  "tex": "chain.png",
+  "night": 0
+ },
+ "M_Chain_Glow": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#B79CFF",
+  "tex": "chain.png",
+  "night": 2.0
+ },
+ "M_Book_Cover": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A78FBE",
+  "tex": "book.png",
+  "night": 0
+ },
+ "M_Book_Page": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BBA6D0",
+  "tex": "book.png",
+  "night": 0
+ },
+ "M_Book_Metal": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#CC979C",
+  "tex": "book.png",
+  "night": 0
+ },
+ "M_Book_Ribbon": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A88FC2",
+  "tex": "book.png",
+  "night": 0
+ },
+ "M_Book_Glow": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#FFB27A",
+  "tex": "book.png",
+  "night": 2.0
+ },
+ "M_Plug_Body": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A9A0D6",
+  "tex": "plug.png",
+  "night": 0
+ },
+ "M_Plug_Metal": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A6A2DA",
+  "tex": "plug.png",
+  "night": 0
+ },
+ "M_Plug_Gloss": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A8B2EA",
+  "tex": "plug.png",
+  "night": 0.2
+ },
+ "M_Plug_Glow": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#C8D6FF",
+  "tex": "plug.png",
+  "night": 1.6
+ },
+ "M_Plug_Cord": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#9C94CC",
+  "tex": "plug.png",
+  "night": 0
+ },
+ "M_Wear_Cloth": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#ABA3D4",
+  "tex": "wear.png",
+  "night": 0
+ },
+ "M_Wear_Rain": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#D3A3B0",
+  "tex": "wear.png",
+  "night": 0
+ },
+ "M_Wear_Metal": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B8A2CC",
+  "tex": "wear.png",
+  "night": 0
+ },
+ "M_Wear_Glow": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#FFD0A0",
+  "tex": "wear.png",
+  "night": 1.8
+ }
+}
