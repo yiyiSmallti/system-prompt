@@ -15,18 +15,24 @@ from battle_deepseek_tool import *
 from battle_deepseek_top import paint_button, paint_gem, paint_gold, paint_pearl
 
 # 靴筒离小腿多远（厘米）。35.5 以下的袜子裁掉了，靴筒可以收得比小腿还贴，画里的靴子就这么细
-EASE = PchipInterpolator([14, 17, 21, 25, 30, 36, 41, 45.8], [.75, .55, .30, .10, .15, .60, .66, .80])
+EASE = PchipInterpolator([14, 17, 21, 25, 30, 36, 41, 45.8, 49], [.75, .55, .30, .10, .15, .60, .66, .80, .85])
 # 脚：每圈由脚背一点和脚底一点撑开。前 y、前 z、后 y、后 z、半宽、底多平
 FOOT = np.array([
-    [-3.1, 13.6, 6.6, 12.0, 3.70, .0],
-    [-3.9, 12.1, 7.1, 9.4, 3.62, .05],
-    [-5.3, 10.8, 7.2, 7.1, 3.72, .25],
-    [-7.4, 9.9, 4.8, 5.8, 3.92, .5],
-    [-9.4, 9.4, .8, 4.5, 4.35, .6],
-    [-11.4, 9.2, -3.8, 3.3, 4.62, .6],
-    [-13.6, 8.7, -8.2, 2.9, 4.72, .65],
-    [-15.5, 7.3, -11.8, 2.85, 4.30, .55],
-    [-16.35, 5.4, -14.4, 2.85, 2.95, .4]])
+    [-4.1, 15.2, 6.5, 12.6, 3.62, .0],
+    [-5.3, 14.6, 7.0, 9.9, 3.66, .05],
+    [-6.9, 13.3, 7.1, 7.3, 3.90, .25],
+    [-8.8, 11.6, 4.8, 5.8, 4.35, .5],
+    [-10.7, 10.5, .8, 4.5, 4.85, .6],
+    [-12.6, 9.95, -3.8, 3.3, 5.20, .6],
+    [-14.6, 9.3, -8.2, 2.9, 5.35, .62],
+    [-16.1, 7.9, -11.8, 2.85, 4.95, .55],
+    [-16.95, 5.7, -14.4, 2.85, 3.5, .4]])
+# 靴筒照画里收瘦：高度、横着和前后各收到几成、往里和往前后挪多少（画里两条小腿并得更拢）
+TRIM = np.array([
+    [48.2, .985, 1.02, -.05, 1.0], [44.6, .93, .95, -.35, .45], [40, .825, .79, -.95, -.25], [37, .80, .77, -1.15, -.25], [34, .78, .765, -1.25, -.25], [31, .825, .80, -1.30, -.30], [28, .875, .845, -1.35, -.35],
+    [25, .92, .845, -1.35, -.50], [22.5, .945, .85, -1.25, -.65], [20, 1.0, .90, -1.25, -.80], [17.6, 1.0, .97, -1.30, -.85], [15.6, .97, 1.0, -1.35, -.70]])
+SHIFT = (-1.30, -1.25, -1.15, -1.0, -.90, -.80, -.75, -.72, -.70)      # 脚的每一圈往里挪多少
+IN = -.70                                # 鞋底、鞋跟往里挪多少
 WIDE = 26.0
 INFO = {}
 
@@ -36,8 +42,12 @@ def shell():
     """密的靴面。列从正后方绕一圈（她的左脚：先到内侧、再到脚背、外侧）。"""
     L = legs.Leg(B_(), legs.Style())
     th = np.linspace(-np.pi, np.pi, 145)
-    R = [L.at(th, np.full(145, z * .01), EASE(z) * .01) * 100 for z in (45.8, 43, 40, 37, 34, 31, 28, 25, 22.5, 20, 17.6, 15.6)]
-    R += [legs.foot_ring(r, None, th) * 100 for r in FOOT]
+    R = []
+    for z, fx, fy, dx, dy in TRIM:
+        r = L.at(th, np.full(145, z * .01), EASE(z) * .01) * 100
+        c = (r.min(0) + r.max(0)) / 2 * [1, 1, 0]
+        R.append(c + (r - c) * [fx, fy, 1] + [dx, dy, 0])
+    R += [legs.foot_ring(r, None, th) * 100 + [dx, 0, 0] for r, dx in zip(FOOT, SHIFT)]
     R = np.array(R)
     d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(R.mean(1), axis=0), axis=1).clip(.8))])
     s = np.linspace(0, d[-1], 241)
@@ -83,7 +93,7 @@ def shaft(p):
     S = shell()
     n = 29
     u = np.linspace(0, 1, n)
-    v = np.concatenate([np.interp([45.3, 44.0, 41.8, 38.4, 35, 31.5, 28, 24.5, 21.8, 20.4, 18.8, 17.4, 16.4], np.arange(15, 46.1, .1), np.interp(np.arange(15, 46.1, .1), S.G[:170, 72, 2][::-1], np.arange(170)[::-1] / 240)),
+    v = np.concatenate([np.interp([47.7, 46.6, 44.6, 41.8, 38.4, 35, 31.5, 28, 24.5, 21.8, 20.4, 18.8, 17.4, 16.4], np.arange(15, 48.3, .1), np.interp(np.arange(15, 48.3, .1), S.G[:170, 72, 2][::-1], np.arange(170)[::-1] / 240)),
                         np.interp(np.arange(11.3, len(S.rows) - .99, .55), np.arange(len(S.rows)), S.rows)])
     v = np.unique(np.round(np.concatenate([v, [1.0]]), 4))
     U, V = np.meshgrid(u, v)
@@ -92,7 +102,7 @@ def shaft(p):
     top, N = S.at(u, np.zeros(n))
     rim = np.array([top - N * .55 - [0, 0, 4.0], top - N * .50 + [0, 0, -.15], top - N * .34 + [0, 0, .16], top - N * .08 + [0, 0, .16]])
     G = np.concatenate([rim, top[None], G])
-    tip = np.array([8.5, -16.4, 3.9])
+    tip = np.array([8.5 + IN, -17.05, 4.1])
     G = np.concatenate([G, np.repeat(tip[None, None], n, 1) * [1, 1, 1]])
     G[:, -1] = G[:, 0]
     b = np.concatenate([[0, .3, .5, .6, .8], .8 + v * S.len, [.8 + S.len + .8]])
@@ -108,7 +118,7 @@ def shaft(p):
 def outline(kind, n=40):
     if kind == "sole":
         y = np.array([-16.7, -16.3, -15.3, -13.6, -11, -8, -5, -2, .3])
-        w = np.array([0, 2.3, 3.70, 4.75, 5.05, 4.85, 4.40, 4.05, 3.95])
+        w = np.array([0, 2.6, 4.05, 5.10, 5.35, 5.05, 4.50, 4.05, 3.95])
     else:
         y = np.array([.9, 3, 5, 6.6, 7.5, 7.85])
         w = np.array([3.7, 3.8, 3.7, 3.1, 1.9, 0])
@@ -136,7 +146,7 @@ def soles(p):
             top = np.interp(o[:, 1], [.9, 3, 5, 7.9], [4.9, 5.5, 6.2, 7.9])
             rows = [(1.0, .25, 0), (.93, .02, .5), (.5, .22, 3.4), (.05, .34, 6.4), (.0, .55, 6.8)]
             G = [np.column_stack([o - nn * k, top * z]) for z, k, _ in rows]
-        G = np.array(G) + [8.5, 0, 0]
+        G = np.array(G) + [8.5 + IN, 0, 0]
         G = np.concatenate([G, G[:, :1]], 1)[:, ::-1]
         m = len(rows)
         a = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(G[2], axis=0), axis=1))])
@@ -177,17 +187,19 @@ def boots(p, metal, st):
     u = np.linspace(0, 1, 33)
     z = lambda c, a: v_at(S, u, c + a * np.cos(2 * np.pi * u))
     strap(p, metal, S, u, z(40.2, .0), 3.6, .685, 1.0, tilt=0)
-    strap(p, metal, S, u, z(18.5, -.3), 3.2, .665, .95)
+    strap(p, metal, S, u, z(20.2, -.4), 3.4, .665, .95)
     k = np.linspace(.155, .845, 25)
-    row = np.interp(13.55, np.arange(len(S.rows)), S.rows)
+    row = np.interp(12.7, np.arange(len(S.rows)), S.rows)
     strap(p, metal, S, k, np.full(25, row) + .018 * np.cos(2 * np.pi * k), 2.8, .655, .88, close=False)
     # 细金链：从膝下的扣子斜着绕过小腿正面，到脚踝内侧
     t = np.linspace(0, 1, 18)
-    a, zz = mix(.70, .43, t), mix(37.4, 20.8, t) - 1.0 * np.sin(np.pi * t)
+    a, zz = mix(.70, .43, t), mix(37.4, 22.4, t) - 1.0 * np.sin(np.pi * t)
     vv = np.array([v_at(S, np.array([x]), np.array([y]))[0] for x, y in zip(a, zz)])
     metal.tube(S.at(a, vv, .12)[0], .11, S.w(a, vv), "gold2", sides=4)
+    i = v_at(S, np.array([.5]), np.array([36.7]))[0]                                 # 膝下亮青细带交叉的地方一颗珠子
+    metal.dome(S.frame(.5, i, .12), oval(.95, .95, 12), S.w(np.array([.5]), np.array([i]))[0], "pearl", h=.34)
     # 坠子
-    for a, h, q in ((.695, 35.9, diamond(1.5, 2.5)), (.66, 15.2, diamond(1.1, 1.8))):
+    for a, h, q in ((.695, 35.9, diamond(1.5, 2.5)), (.655, 16.9, diamond(1.1, 1.8))):
         i = v_at(S, np.array([a]), np.array([h]))[0]
         metal.dome(S.frame(a, i, .20), q, S.w(np.array([a]), np.array([i]))[0], "gold2", h=.30)
         o, r, up, n = S.frame(a, i, .22)
@@ -229,21 +241,20 @@ def paint_boot(st):
         k.lay(D, .8 * ramp(k.A, X(-100), X(-140)) + .8 * ramp(k.A, X(120), X(158)))
         k.lay(D, ramp(k.B, .45, .2))
         # 小腿正面一长条反光，外侧一条细的：边是硬的
-        k.poly(smooth([(X(16), b(37.4)), (X(30), b(36)), (X(31), b(30)), (X(25), b(23)), (X(20), b(23.2)), (X(19), b(30)), (X(16), b(37.4))], 60), H, .85)
+        k.poly(smooth([(X(16), b(37.4)), (X(30), b(36)), (X(31), b(30)), (X(25), b(23)), (X(20), b(23.2)), (X(19), b(30)), (X(16), b(37.4))], 60), H, .55)
         k.poly(smooth([(X(38), b(36.5)), (X(43), b(35.5)), (X(42), b(28)), (X(37), b(24)), (X(38), b(30)), (X(38), b(36.5))], 60), H, .55)
-        k.poly([(X(14), b(45.2)), (X(33), b(45.2)), (X(32), b(42.4)), (X(15), b(42.4))], H, .7)
+        k.poly([(X(14), b(47.6)), (X(33), b(47.6)), (X(32), b(43.0)), (X(15), b(43.0))], H, .7)
         k.poly(smooth([(X(-52), b(35)), (X(-46), b(34)), (X(-46), b(26)), (X(-52), b(25)), (X(-52), b(35))], 40), H, .35)
-        # 膝下交叉的亮青带子
-        for s in (1, -1):
-            for w, c, dy in ((.95, D, .12), (.62, st.cyan_deep, .0), (.34, st.cyan, -.06)):
-                k.line([(X(s * 88), b(37.6 - dy)), (X(s * 40), b(36.4 - dy)), (X(-s * 14), b(33.8 - dy))], w, c)
+        for s in (1, -1):                                                     # 膝下两根亮青细带，在正中交成一个尖
+            for w, c, dy in ((.80, D, .10), (.52, st.cyan_deep, .0), (.28, st.cyan, -.05)):
+                k.line([(X(s * 70), b(39.9 - dy)), (X(s * 34), b(38.5 - dy)), (X(-s * 1), b(36.7 - dy))], w, c)
         for s in (1, -1):                                                     # 皮带交叉往下的压线
             k.stroke([(X(s * 96), b(31.5)), (X(s * 40), b(33.0)), (X(-s * 30), b(37.0))], .16, D, 1, (.05, .05))
             k.stroke([(X(s * 96), b(31.2)), (X(s * 40), b(32.7)), (X(-s * 30), b(36.7))], .07, H, .7, (.05, .05))
         # 拼缝和明线
         for a in (-92, 92):
-            k.stroke([(X(a), b(44.5)), (X(a * .98), b(30)), (X(a), b(18)), (X(a * .92), b(12.5))], .13, D, 1, (0, 0))
-            k.stitch(smooth([(X(a) + .32, b(44.5)), (X(a * .98) + .32, b(30)), (X(a) + .32, b(18))], 60), .07, H, .8)
+            k.stroke([(X(a), b(47.4)), (X(a * .98), b(30)), (X(a), b(18)), (X(a * .92), b(12.5))], .13, D, 1, (0, 0))
+            k.stitch(smooth([(X(a) + .32, b(47.4)), (X(a * .98) + .32, b(30)), (X(a) + .32, b(18))], 60), .07, H, .8)
         for x in (.06, WIDE - .06):
             k.line([(x, 0), (x, L)], .22, D)
         # 脚踝的横褶
@@ -256,9 +267,9 @@ def paint_boot(st):
         cap = [(X(-118), r(18.9)), (X(-60), r(17.4)), (X(0), r(16.9)), (X(60), r(17.4)), (X(118), r(18.9))]
         k.stroke(cap, .17, D, 1, (0, 0))
         k.stitch(smooth([(x, y + .34) for x, y in cap], 60), .07, H, .8)
-        k.poly(smooth([(X(-30), r(18.3)), (X(4), r(17.7)), (X(44), r(18.2)), (X(48), r(18.8)), (X(8), r(18.35)), (X(-28), r(18.8)), (X(-30), r(18.3))], 60), H, .95)
-        k.poly(smooth([(X(-2), r(17.9)), (X(20), r(17.95)), (X(18), r(18.25)), (X(0), r(18.2)), (X(-2), r(17.9))], 30), "#C9CDF2", .95)
-        k.stroke([(X(8), r(14.6)), (X(12), r(15.6)), (X(10), r(16.5))], .8, H, .7)
+        k.stroke([(X(-26), r(18.35)), (X(6), r(17.75)), (X(40), r(18.2))], .30, H, .9, (.3, .3))
+        k.poly([(X(8), r(17.45)), (X(10), r(17.72)), (X(17), r(17.8)), (X(10), r(17.88)), (X(8), r(18.2)), (X(6), r(17.88)), (X(-1), r(17.8)), (X(6), r(17.72))], "#BFD2FF", .95)      # 一点十字亮光
+        k.stroke([(X(8), r(14.6)), (X(12), r(15.6)), (X(10), r(16.5))], .4, H, .6)
         k.lay(D, .7 * ramp(np.abs(k.A - X(0)), WIDE * .36, WIDE * .42) * ramp(k.B, r(12.5), r(13.5)))
     return paint
 
@@ -325,6 +336,19 @@ def sock_style(st):
                       skin=st.skin, skin_shade=st.skin_shade, hem_shadow=.758)
 
 
+def slimmer(p):
+    """膝盖上下照画里收窄：里侧不动，外侧往里让；插进靴筒的那截收得更紧，靴口才套得住。"""
+    v = p.v * 100
+    x, y, z = np.abs(v[:, 0]), v[:, 1], v[:, 2]
+    q = np.arange(44, z.max() - .5, 2.0)
+    mid = np.array([[(a[k].min() + a[k].max()) / 2 for a in (x, y)] for k in (np.abs(z - h) <= max(1.6, np.abs(z - h).min() + .5) for h in q)])
+    f = lambda *a: np.interp(z, (44, 48.2, 51.5, 56, 60.5, 65, 69, 74), a)
+    k = f(.84, .87, .955, .94, .92, .94, .98, 1)
+    cx, cy = np.interp(z, q, mid[:, 0]), np.interp(z, q, mid[:, 1])
+    v = np.stack([np.sign(v[:, 0]) * (cx + (x - cx) * k - (1 - k) * 4.6), cy + (y - cy) * k + f(1.0, 1.05, 1.05, .5, 0, -.2, 0, 0), z], -1)
+    return replace(p, v=v * .01)
+
+
 NAMES = {"leg_skin": "battle_deepseek_leg", "leg_sock": "battle_deepseek_sock"}
 
 
@@ -336,7 +360,8 @@ def build(atlas, b, st):
     p.mirror(), m.mirror()
     skin, sock = legs.build(b, sock_style(st))
     # 靴筒里面的半截袜子不要：脚背和靴底弯起来会从靴子腰窝里露出来
-    keep = [q for q in sock.f if sock.v[q][:, 2].min() > .355]
+    sock = slimmer(sock)
+    keep = [q for q in sock.f if sock.v[q][:, 2].min() > .445]
     ids = np.unique(np.concatenate(keep))
     new = np.full(len(sock.v), -1)
     new[ids] = np.arange(len(ids))

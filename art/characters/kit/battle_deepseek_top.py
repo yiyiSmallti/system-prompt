@@ -16,13 +16,14 @@ import hair
 import hands
 import parts as PT
 import shirt
-from battle_deepseek_skirt import (E, OVER_H, flat, fleur, paint_frill, paint_knot, paint_leather, paint_loop, paint_tail, skw, torso_w, vine)
+from battle_deepseek_skirt import E, flat, paint_frill, paint_knot, paint_leather, paint_loop, paint_tail, skw, torso_w
 from battle_deepseek_tool import *
 from parts import Mat
+import wear_deepseek_battle as WR
 
 CHIN = 140.9
 CORSET = (111.0, 120.8)
-CINCH = PchipInterpolator([105, 111, 114, 117.5, 121.5, 124.5], [.86, .86, .865, .90, .955, 1.0])       # 束腰把腰勒细多少：里面没有身体，只看外形
+CINCH = PchipInterpolator([105, 111, 114, 117.5, 120.8, 124.5, 129, 134], [.76, .76, .765, .715, .715, .82, .94, 1.0])       # 束腰把腰勒细多少：里面没有身体，只看外形
 REF = B.Body().joints
 
 
@@ -110,7 +111,23 @@ class Blouse:
         new[ids] = np.arange(len(ids))
         body = replace(p, name="battle_shirt", mat="battle_deepseek_shirt", v=q[ids] * .01, f=[[int(new[i]) for i in r] for r in f], uv=p.uv[ids],
                        bones={k: w[ids] for k, w in p.bones.items()}, normals=None, thin=None if p.thin is None else p.thin[ids])
-        return [body, replace(self.parts[1], name="battle_collar", mat="battle_deepseek_shirt")]
+        return [body]
+
+
+# 翻领：立起来绕脖子一圈再翻下来，前面两个尖搭在斗篷外头。T 形姿势里的控制点，行是里侧、折边、中间、外沿，列从前中到后中
+COLLAR = [
+    [(0.8, -5.5, 135.5), (4.2, -4.1, 136.6), (6.1, 0.8, 137.9), (4.6, 5.4, 138.1), (0.0, 7.0, 138.1)],
+    [(1.1, -6.1, 137.6), (4.6, -4.5, 138.9), (6.6, 0.9, 140.3), (5.0, 6.1, 140.6), (0.0, 7.8, 140.6)],
+    [(1.9, -6.7, 136.6), (5.4, -4.9, 138.0), (7.9, 1.1, 139.0), (6.0, 7.1, 139.2), (0.0, 9.1, 139.2)],
+    [(3.2, -7.0, 135.0), (5.7, -5.2, 137.2), (9.0, 1.2, 137.6), (6.9, 8.1, 137.8), (0.0, 10.2, 137.8)]]
+
+
+def collar(p, st):
+    u, v = np.linspace(0, 1, 25), np.array([0, .18, .30, .38, .50, .68, .85, 1])
+    G = net(COLLAR, u, v, np.linspace(0, 1, 5))
+    G[:, -1, 0] = 0
+    k = np.repeat(np.interp(v, [0, .33, .66, 1], [.15, .2, .12, .05]), 25)
+    p.sheet(G, weigh(len(k), Spine2=1 - k, Neck=k).reshape(8, 25, -1), "collar", u * 12, v[:, None] * 3, th=.14, rims=(0, 1, 1, 0), sym=(0, 1))
 
 
 def sleeves(p, lace, bl, st):
@@ -169,14 +186,14 @@ def chest(trim, lace, metal, bl, st):
 
 def torso(b, th, z, off):
     P = b.torso_at(th, np.asarray(z) * .01, np.asarray(off) * .01) * 100
-    P[..., 0] *= CINCH(np.clip(P[..., 2], 105, 124.5))
+    P[..., 0] *= CINCH(np.clip(P[..., 2], 105, 134))
     return P
 
 
 def corset(p, trim, metal, b, st):
     """束腰：前片两道金滚边、四颗金扣，上下沿压一条窄边。"""
     zs = np.array([CORSET[1], 120.2, 118.4, 116.6, 114.8, 113.0, 111.7, CORSET[0]])
-    off = PchipInterpolator([111, 112, 114, 117, 121], [1.62, 1.42, 1.15, 1.02, 1.10])
+    off = PchipInterpolator([111, 112, 114, 117, 121], [2.65, 2.15, 1.35, 1.02, 1.10])
     th = np.linspace(0, np.pi, 25)
     c = 30.0
 
@@ -206,13 +223,13 @@ def corset(p, trim, metal, b, st):
 
 
 # ---- 斗篷 --------------------------------------------------------------------------------------------
-# 站姿里的控制点（厘米）：行是从领口到下摆，列是前襟、前侧、正侧、后侧、后中
+# 站姿里的控制点（厘米）：行是从领口到下摆，列是前襟、前侧、正侧、后侧、后中。照 cape_f、cape_b、mid_l 量出成品该在哪，再按权重反解回来的
 CAPE = [
-    [(5.4, -5.6, 134.0), (7.6, -2.6, 135.3), (8.2, 2.2, 136.2), (6.4, 6.8, 136.6), (0, 8.6, 136.8)],
-    [(6.9, -8.6, 131.6), (12.2, -6.3, 132.7), (14.8, 2.2, 134.1), (12.0, 9.4, 133.3), (0, 11.8, 132.8)],
-    [(8.0, -10.9, 129.0), (15.8, -8.9, 129.0), (19.4, 2.2, 129.8), (16.4, 12.0, 128.4), (0, 13.6, 127.4)],
-    [(8.8, -12.0, 126.4), (18.2, -10.2, 124.9), (22.4, 2.4, 124.0), (19.2, 14.0, 121.8), (0, 14.9, 120.4)],
-    [(9.6, -12.4, 123.9), (19.0, -11.4, 122.2), (24.2, 2.4, 119.0), (20.8, 15.4, 114.8), (0, 16.0, 112.4)]]
+    [(1.6, -6.2, 136.0), (5.8, -2.8, 138.2), (8.0, 1.6, 138.9), (5.8, 6.5, 138.6), (0, 8.2, 138.0)],
+    [(5.4, -5.4, 133.9), (10.7, -4.0, 135.1), (14.6, 2.0, 136.4), (11.2, 11.9, 134.0), (0, 13.0, 132.6)],
+    [(7.5, -6.6, 130.8), (13.2, -6.4, 130.5), (20.2, 3.3, 131.1), (15.1, 15.5, 127.5), (0, 15.4, 126.2)],
+    [(8.4, -8.0, 128.1), (14.4, -6.8, 125.3), (24.6, 6.5, 123.5), (18.0, 17.2, 120.0), (0, 16.3, 119.3)],
+    [(9.4, -7.7, 125.9), (15.9, -3.9, 120.8), (28.5, 11.6, 115.8), (19.4, 17.5, 112.7), (0, 16.1, 112.4)]]
 CW, CH = 54.0, 25.0                                     # 贴图上半件斗篷多宽多高
 CK = np.array([0, .22, .47, .73, 1.0])
 
@@ -254,7 +271,8 @@ def cape(p, trim, metal, st):
     G = cape_grid(u, v)
     W = cape_w(*np.meshgrid(u, v))
     ln = np.linalg.norm(np.diff(G, axis=0), axis=-1).sum(0)
-    p.sheet(G, W, "cape", u[None] * CW, CH - (1 - v[:, None]) * ln, back=("blue", u[None], v[:, None]), th=.26, rims=(1, 1, 1, 0), sym=(0, 1))
+    deep = .13 + .45 * ramp(u, 0, .08)[None] * ramp(v, 1, .86)[:, None]                 # 里子离面子远一点，褶子拐弯的地方才不透出来
+    p.sheet(G, W, "cape", u[None] * CW, CH - (1 - v[:, None]) * ln, back=("blue", u[None], v[:, None]), th=.26, rims=(1, 1, 1, 0), sym=(0, 1), deep=deep)
     d = np.linspace(0, 1, 181), np.linspace(0, 1, 91)
     g = cape_grid(*d)
     S = Surf(g, cape_w(*np.meshgrid(*d)), grid_normals(g, sym=(0, 1)))
@@ -267,58 +285,74 @@ def cape(p, trim, metal, st):
     P[-1, 0] = N[-1, 0] = 0
     p.braid(P, N, S.w(c[:, 0], c[:, 1]), .62, "gold", h=.13, kx=0, ends=(1, 0))
     # 前襟上角：金托蓝宝石，挂两股链子搭到胸前
-    o, r, up, n = S.frame(.035, .16, .30)
-    w = S.w(np.array([.035]), np.array([.16]))[0]
+    o, r, up, n = S.frame(.035, .40, .30)
+    w = S.w(np.array([.035]), np.array([.40]))[0]
     metal.frame((o, r, up, n), oval(2.0, 2.5, 14), w, width=.42, h=.34)
     metal.dome((o, r, up, n), oval(1.7, 2.2, 14), w, "gem", h=.55)
-    o, r, up, n = S.frame(.032, .34, .22)
-    metal.dome((o, r, up, n), oval(1.0, 1.0, 10), S.w(np.array([.032]), np.array([.34]))[0], "button", h=.4)
+    o, r, up, n = S.frame(.032, .56, .22)
+    w = S.w(np.array([.032]), np.array([.56]))[0]
+    for dz, a, b in ((.9, 1.5, 2.3), (-1.5, 1.15, 1.9)):                              # 底下吊着两颗菱形坠子
+        metal.frame((o + up * dz, r, up, n), diamond(a, b), w, width=.26, h=.24)
+        metal.dome((o + up * dz, r, up, n), diamond(a * .8, b * .8), w, "gem", h=.36)
     return S
 
 
-# 翻下来的兜帽：上面一卷藏青，底下露出一弯亮蓝里子，再往外又是一道藏青边
+# 翻下来的兜帽：一圈宽边从颈前绕过肩头搭到背后，肩头外侧垂下一个尖，尖底下露出一弯亮蓝里子；往里到领口也是亮蓝。
+# 六列从颈前到后中匀着排，行是从帽口到外沿（HOOD_C 是从帽口往里到脖子）。同样是照 cape_f、mid_l 定好成品的位置再反解的
+HK = np.linspace(0, 1, 6)
 HOOD_A = [
-    [(4.9, -6.2, 133.7), (6.6, -3.4, 135.2), (7.2, 2.2, 136.2), (5.6, 7.2, 136.6), (0, 9.0, 136.8)],
-    [(5.6, -7.2, 134.6), (8.8, -4.4, 137.2), (10.4, 2.6, 139.2), (8.0, 9.4, 139.6), (0, 11.6, 139.8)],
-    [(6.6, -8.4, 134.0), (11.2, -5.8, 136.6), (13.6, 2.8, 138.6), (10.4, 11.5, 138.0), (0, 14.4, 138.2)],
-    [(7.2, -9.2, 132.4), (12.9, -7.0, 134.5), (15.6, 2.8, 136.1), (12.2, 13.2, 134.6), (0, 17.0, 133.4)],
-    [(7.3, -9.7, 130.9), (13.3, -7.6, 132.8), (16.1, 2.6, 134.2), (13.2, 14.0, 131.0), (0, 18.2, 127.2)]]
+    [(1.0, -7.2, 135.5), (9.3, -6.1, 135.5), (14.0, 3.3, 138.8), (14.7, 10.2, 137.8), (10.5, 15.0, 132.7), (0, 17.8, 127.8)],
+    [(1.0, -7.6, 135.2), (10.1, -7.2, 135.0), (15.7, 3.4, 138.5), (16.9, 10.8, 136.6), (12.5, 15.8, 131.8), (0, 19.0, 127.3)],
+    [(1.0, -7.9, 134.9), (10.7, -7.9, 134.5), (16.9, 3.5, 137.9), (18.7, 11.2, 135.1), (14.3, 16.2, 130.6), (0, 19.7, 126.5)],
+    [(1.0, -8.0, 134.6), (11.1, -8.2, 133.8), (17.5, 3.7, 137.0), (20.0, 11.3, 133.1), (15.6, 16.0, 129.1), (0, 19.5, 125.5)],
+    [(1.0, -7.8, 134.2), (11.3, -8.3, 132.9), (17.6, 3.8, 135.8), (20.8, 11.1, 130.8), (16.7, 15.2, 127.3), (0, 18.7, 124.2)]]
 HOOD_B = [
-    [(6.8, -8.5, 131.6), (11.8, -6.1, 132.7), (13.9, 2.6, 133.6), (11.4, 11.2, 132.6), (0, 13.2, 132.4)],
-    [(7.3, -9.8, 130.6), (14.0, -7.9, 131.3), (17.2, 2.5, 132.1), (12.7, 12.9, 130.7), (0, 15.0, 131.0)],
-    [(7.4, -10.3, 130.2), (15.4, -9.2, 130.4), (19.5, 2.3, 131.0), (13.4, 13.7, 129.4), (0, 15.6, 129.6)]]
+    [(1.0, -7.6, 134.4), (10.7, -7.5, 133.4), (16.3, 3.5, 135.7), (19.4, 10.2, 132.1), (15.9, 14.5, 128.0), (0, 18.2, 124.8)],
+    [(1.0, -7.7, 134.3), (11.2, -7.9, 133.1), (17.5, 3.8, 134.6), (20.2, 11.2, 131.2), (16.2, 14.9, 127.5), (0, 18.3, 124.4)],
+    [(1.0, -7.7, 134.1), (11.8, -8.2, 132.7), (19.1, 4.2, 133.5), (21.4, 12.2, 130.3), (16.5, 15.4, 127.0), (0, 18.5, 124.1)]]
+HOOD_C = [
+    [(1.0, -7.2, 135.3), (9.2, -6.1, 135.3), (13.8, 3.3, 138.5), (14.5, 10.1, 137.4), (10.3, 14.8, 132.5), (0.0, 17.6, 127.8)],
+    [(1.3, -7.6, 136.0), (7.9, -5.7, 137.4), (11.1, 2.1, 139.3), (10.9, 8.0, 138.9), (7.3, 11.8, 136.4), (0.0, 13.9, 134.1)],
+    [(1.5, -7.2, 136.1), (5.4, -3.9, 138.2), (7.8, 1.0, 139.1), (6.9, 5.3, 139.0), (4.0, 7.6, 138.6), (0.0, 8.4, 138.4)]]
+
+SINK = ((0, 4, 8, 12, 15), (1.2, 3.0, 3.5, 2.4, 0))                              # 颈前那一段贴着胸口：离正中多远 -> 往后收多少
+HOOD_A, HOOD_B, HOOD_C = ([[(x, y + (np.interp(x, *SINK) if y < 0 else 0), z) for x, y, z in q] for q in h] for h in (HOOD_A, HOOD_B, HOOD_C))
 
 
 def hood(p, st):
-    u = np.linspace(0, 1, 33)
+    u = np.linspace(0, 1, 41)
 
     def W(U, V, rise):
         a = .30 * np.interp(U, [0, .25, .45, .65, .9, 1], [0, .6, 1, .7, 0, 0]) * V * rise
         s = .40 * np.interp(U, [0, .25, .45, .65, .9, 1], [.1, .8, 1, .8, .2, 0]) * V
         return weigh(U.size, LeftArm=a.ravel(), LeftShoulder=s.ravel(), Spine2=(1 - a - s).ravel()).reshape(*U.shape, -1)
-    for key, C, v, rise in (("hood_b", HOOD_B, np.linspace(0, 1, 5), 1.6), ("hood_a", HOOD_A, np.array([0, .12, .25, .38, .5, .62, .75, .88, 1]), .8)):
-        G = net(C, u, v, CK)
+    for key, C, v, rise in (("lining", HOOD_C, np.linspace(0, 1, 5), 0), ("hood_b", HOOD_B, np.linspace(0, 1, 4), 1.6), ("hood_a", HOOD_A, np.array([0, .10, .22, .36, .5, .64, .78, .9, 1]), .8)):
+        G = net(C, u, v, HK)
         U, V = np.meshgrid(u, v)
-        n = grid_normals(G, sym=(0, 1))
-        f = .22 * np.cos(2 * np.pi * 5.3 * U + .5) + .16 * np.cos(2 * np.pi * 9.1 * U)
-        G = G + n * (f * ramp(V, .2, 1) * ramp(U, 0, .15) * ramp(U, 1, .85))[..., None]
-        G[:, -1, 0] = 0
-        p.sheet(G, W(U, V, rise), key, U * 40, V * (17 if key == "hood_a" else 6), back=("blue", U, V), th=.30, rims=(1, 1, 1, 0), sym=(0, 1))
         if key == "hood_a":
-            d = np.linspace(0, 1, 121)
-            g = net(C, d, np.linspace(0, 1, 61), CK)
-            S = Surf(g, W(*np.meshgrid(d, np.linspace(0, 1, 61)), rise), grid_normals(g, sym=(0, 1)))
-            q = np.linspace(.03, 1, 36)
-            P, N = S.at(q, .335, .22)
+            f = .20 * np.cos(2 * np.pi * 5.3 * U + .5) + .14 * np.cos(2 * np.pi * 9.1 * U)
+            G = G + grid_normals(G, sym=(0, 1)) * (f * ramp(V, .2, 1) * ramp(U, 0, .15) * ramp(U, 1, .85))[..., None]
+        G[:, -1, 0] = 0
+        w = W(U, V if rise else 0 * V, rise)
+        if key == "lining":
+            p.sheet(G, w, "blue", U, .15 + .8 * V, th=.12, rims=(1, 1, 1, 0), sym=(0, 1))
+            continue
+        p.sheet(G, w, key, U * 40, V * (17 if key == "hood_a" else 6), back=("blue", U, V), th=.26, rims=(1, 1, 1, 0), sym=(0, 1), deep=.13 + .30 * ramp(np.minimum(V, 1 - V), 0, .15))
+        if key == "hood_a":
+            d, e = np.linspace(0, 1, 121), np.linspace(0, 1, 61)
+            g = net(C, d, e, HK)
+            S = Surf(g, W(*np.meshgrid(d, e), rise), grid_normals(g, sym=(0, 1)))
+            q = np.linspace(.03, 1, 40)
+            P, N = S.at(q, .17, .16)
             P[-1, 0] = N[-1, 0] = 0
-            p.braid(P, N, S.w(q, np.full(36, .335)), .46, "gold", h=.12, kx=0, ends=(1, 0))
+            p.braid(P, N, S.w(q, np.full(40, .17)), .46, "gold", h=.12, kx=0, ends=(1, 0))
 
 
 # ---- 领口 --------------------------------------------------------------------------------------------
 def neck_bow(trim, metal, bl, st):
     """黑蝴蝶结、金边，结上压一颗大蓝宝石。"""
-    z = 132.2
-    y = float(bl.at(0, 128.5, 0)[0][1]) - 1.15
+    z = 134.0
+    y = -7.5                                                                      # 贴着领口，不跟着下面的胸口走，侧面看才不悬空
     n = unit([0, -1, .22])
     at = (np.array([0, y, z]), np.array([1., 0, 0]), np.cross(n, [1., 0, 0]), n)
     w = bl.w(np.array([[2.0, y + 1, 130.0], [-2.0, y + 1, 130.0]])).mean(0)
@@ -326,7 +360,7 @@ def neck_bow(trim, metal, bl, st):
     tails = []
     for s in (1, -1):
         c = []
-        for x, dz in ((.7, -.5), (1.9, -3.2), (3.0, -6.0), (3.9, -8.4)):
+        for x, dz in ((.7, -.5), (1.7, -2.9), (2.6, -5.4), (3.3, -7.6)):
             P = bl.at(s * x, z + dz, .85)[0]
             d = P - at[0]
             c.append((d @ at[1], d @ at[2], max(d @ n, -.6)))
@@ -338,16 +372,16 @@ def neck_bow(trim, metal, bl, st):
         W[:, AT[k + ":0"]] = ramp(t, .05, .4) * (1 - ramp(t, .4, .8))
         W[:, AT[k + ":1"]] = ramp(t, .4, .8)
         return W
-    trim.bow(at, w, (6.4, 2.7, 1.1), tails, knot=(1.9, 2.2, .7), cells=("neckloop", "bowtail", "bowknot"), wt=wt, th=.14, tilt=.05, pinch=.3, rows=8, steps=13)
+    trim.bow(at, w, (4.5, 2.3, .9), tails, knot=(1.6, 2.0, .7), cells=("neckloop", "bowtail", "bowknot"), wt=wt, th=.14, tilt=.05, pinch=.3, rows=8, steps=13)
     o = at[0] + n * 1.0
     metal.frame((o, *at[1:]), oval(2.9, 3.6, 20), w, width=.55, h=.42)
     metal.dome((o, *at[1:]), oval(2.5, 3.2, 20), w, "gem", prof=((1, 0), (1, .5), (.84, .85), (.5, 1)), h=.62)
     # 两边蓝宝石之间搭着的链子
     for s in (1, -1):
-        for sag, x0 in ((1.3, 6.6), (2.5, 6.9)):
-            t = np.linspace(0, 1, 12)
-            x, zz = mix(2.4, x0, t), mix(131.0, 130.6, t) - sag * 4 * t * (1 - t)
-            P = bl.at(s * x, zz, .55 + .3 * np.sin(np.pi * t))[0]
+        for sag, x0 in ((2.6, 6.9), (4.2, 7.3)):
+            t = np.linspace(0, 1, 14)
+            x, zz = mix(1.2, x0, t), mix(132.6, 131.4, t) - sag * 4 * t * (1 - t)
+            P = bl.at(s * x, zz, .75 + .3 * np.sin(np.pi * t))[0]
             metal.tube(P if s > 0 else P[::-1], .13, bl.w(P if s > 0 else P[::-1]), "gold2", sides=4)
     ch = {}
     for s, k in ((1, "bow_neck_l"), (-1, "bow_neck_r")):
@@ -403,14 +437,14 @@ def ribbon_bow(trim, metal, o, n, right, w, k):
 
 # ---- 头上 --------------------------------------------------------------------------------------------
 def headband(p, st, ch):
-    """荷叶边头箍：贴着头发外壳从一只耳根绕到另一只；脑后另有一只垂着长带的白蝴蝶结。"""
+    """荷叶边头箍：一条窄白箍贴着头发，从一边的蓝蝴蝶结斜着绕过头顶到另一边；白荷叶边从箍后沿往后上方立起来，边上露出一圈藏青的衬边。脑后另有一只垂着长带的白蝴蝶结。"""
     sh = hair.Shell(np.array(st.head_shell))
     W = weigh(1, Head=1.0)
     to = lambda q: np.stack([q[..., 0], -q[..., 1], q[..., 2] + CHIN], -1)              # 头的坐标 (x, 往前, 离下巴) -> 世界
     if st.headwear:
-        c = np.array([0, -1.6, 12.6])
-        a = np.radians(np.linspace(-98, 98, 121))
-        up = unit([0, .13, 1.0])
+        c = np.array([0, st.band[0], 12.6])
+        a = np.radians(np.linspace(-93, 93, 121))
+        up = unit([0, st.band[1], 1.0])                                                 # 从侧面看头箍是斜的：越往上越靠前
         D = np.sin(a)[:, None] * [1.0, 0, 0] + np.cos(a)[:, None] * up
         r = np.linspace(6, 17, 221)
         P = np.array([c + d * np.interp(0, sh.sd(c + d * r[:, None])[0], r) for d in D])
@@ -424,23 +458,23 @@ def headband(p, st, ch):
         S = np.cross(N, T)
         S = S * np.sign(S[60, 1])                                                       # 往脑后
         k = np.arange(0, 121, 4)
-        p.braid(P[k], N[k], W, 2.3, "band", h=.34, kx=.05, bury=.6, thin=.9)
+        p.braid(P[k], N[k], W, 1.3, "band", h=.22, kx=.05, bury=.6, thin=.9)
 
-        def place(s, r, side, h, x0):
+        def place(s, r, h, x0, lift, lean):
             i = s * 120
             g = lambda A: np.stack([np.interp(i, np.arange(121), A[:, j]) for j in range(3)], -1)
-            small = mix(.55, 1, np.minimum(np.minimum(s, 1 - s) / .16, 1) ** .7)
-            b, n = g(P) + g(S) * x0 * side, unit(g(N))
-            d = unit(n * 1.0 + g(S) * side * mix(.55, 1.15, r))
-            return b + d * (r * h * small)[:, None] + n * .15, unit(np.cross(d, g(T))) * -side
-        p.ruffle(lambda s, r: place(s, r, 1, 4.0, .7), lambda P: np.tile(W, (len(P), 1)), "hfrill", 16, lambda r: .50 * ramp(r, -.05, 1), rows=(0, .3, .65, 1), cols=6, omega=.36, th=.12, seed=31, hem=.10, dip=.2, puff=.5)
-        p.ruffle(lambda s, r: place(s, r, -1, 2.0, .8), lambda P: np.tile(W, (len(P), 1)), "frill", 16, lambda r: .32 * ramp(r, -.05, 1), rows=(0, .45, 1), cols=5, omega=.28, th=.10, seed=32, hem=.08)
+            small = mix(.50, 1, np.minimum(np.minimum(s, 1 - s) / .14, 1) ** .7)
+            b, n = g(P) + g(S) * x0, unit(g(N))
+            d = unit(n + g(S) * mix(*lean, r))
+            return b + d * (r * h * small)[:, None] + n * lift, unit(np.cross(d, g(T))) * -1
+        flat = lambda P: np.tile(W, (len(P), 1))
+        p.ruffle(lambda s, r: place(s, r, 3.15, .10, .16, (.50, 1.05)), flat, "hfrill", 12, lambda r: .42 * ramp(r, -.05, 1), rows=(0, .3, .65, 1), cols=8, omega=.40, th=.12, seed=31, hem=.05, dip=.40, puff=.5)
     if st.hair_bow:
-        z0 = 12.6
+        z0 = 13.4
         o = to(np.array(sh.back(0, z0, st.bow_off)))
         at = (o, np.array([-1., 0, 0]), np.array([0, 0, 1.]), np.array([0, 1., 0]))
-        y = lambda z: -float(sh.back(0, max(z, -11), st.bow_off)[1]) - o[1] + .25
-        tails = [([(s * x, d, y(z0 + d) + .06 * i ** 2 if i else .1) for i, (x, d) in enumerate(((.6, -.4), (1.9, -4.8), (3.0, -10.0), (3.7, -15.2)))], (1.7, 3.6), s * 1.0) for s in (1, -1)]
+        y = lambda z: -float(sh.back(0, max(z, -11), st.bow_off)[1]) - o[1] + .10
+        tails = [([(s * x, d, y(z0 + d) + .06 * i ** 2 if i else .1) for i, (x, d) in enumerate(((.7, -.4), (1.5, -5.0), (2.4, -10.5), (3.1, -15.6)))], (1.1, 3.4), s * 1.1) for s in (1, -1)]
 
         def wt(P, t, s):
             k = "bow_head_r" if s > 0 else "bow_head_l"                                  # 从背后看的右是她的右
@@ -449,7 +483,7 @@ def headband(p, st, ch):
             Q[:, AT[k + ":0"]] = ramp(t, .05, .35) * (1 - ramp(t, .4, .8))
             Q[:, AT[k + ":1"]] = ramp(t, .05, .35) * ramp(t, .4, .8)
             return Q
-        p.bow(at, W[0], (5.6, 2.3, 1.2), tails, knot=(1.8, 1.9, .8), sweep=.15, droop=.45, cells=("headloop", "headtail", "headknot"), wt=wt, th=.14, tilt=-.10, pinch=.28, rows=7, steps=13)
+        p.bow(at, W[0], (4.5, 2.4, .60), tails, knot=(1.5, 1.6, .7), sweep=-.12, droop=.70, cells=("headloop", "headtail", "headknot"), wt=wt, th=.14, tilt=-.10, pinch=.28, rows=7, steps=13)
         for s, k in ((1, "bow_head_r"), (-1, "bow_head_l")):
             C = np.array(tails[0 if s > 0 else 1][0])
             Q = o + C @ np.array(at[1:])
@@ -492,12 +526,8 @@ def paint_cape(st):
             k.poly(smooth([(x, H - 1.6), (x + w, H - 1.6), (x + w * .6 + d * .5, H - l * .55), (x + d, H - l), (x - w * .1 + d * .5, H - l * .5), (x, H - 1.6)], 40), st.navy_dark, .9)
             k.stroke([(x + w + .25, H - 2.2), (x + w * .9 + d * .5, H - l * .5), (x + d + .5, H - l * .9)], .24, st.navy_light, .8)
         k.twill()
-        # 花纹：前襟到后中一路卷藤，隔一段立一朵十字花
-        vine(k, 4.6, 53.4, H - 2.7, st, amp=.42, pitch=2.7)
-        for i, a in enumerate((6.2, 12.6, 19.0, 25.4, 31.8, 38.2, 44.6, 51.0)):
-            fleur(k, a, H - 2.9, 5.2 if i % 2 else 3.8, st)
-        for b in (H - 8.5, H - 11.2):                                      # 前襟往上收小的两朵
-            fleur(k, 3.3, b, 2.0, st, .13)
+        WR.paste(k, WR.vines(), 3.4, CW, H - 1.55, 14.2)                    # 花纹：前襟到后中一路金线卷草，取自原画
+        k.lay(st.blue, ramp(np.abs(up - .30), .16, .10) * .9)                # 最底下一道蓝边
         k.lay(st.navy_dark, ramp(up, .95, .85) * .8)
         k.stitch([(0, H - .42), (CW, H - .42)], .06, st.navy_light, .7)
         k.stitch([(.55, 0), (.55, H)], .06, st.navy_light, .7)
@@ -507,20 +537,19 @@ def paint_cape(st):
 def paint_hood(st, w, h, rim):
     def paint(k):
         k.fill(st.lining if rim else st.navy)
-        if rim:
-            k.lay(st.blue_deep, .75 * ramp(k.B, h * .42, h * .12))
+        if rim:                                                             # 露出来的里子：上头压着影子，外沿一道藏青
+            k.lay(st.blue_deep, .75 * ramp(k.B, h * .42, h * .10))
             for a in np.arange(3, w, 5.3):
-                k.poly([(a, 0), (a + 1.3, 0), (a + .9, h * .62)], st.blue_deep, .55)
-            k.lay(st.navy_deep, ramp(k.B, h - 1.62, h - 1.56))
-            k.lay(st.navy, ramp(k.B, h - 1.50, h - 1.44))
-            k.stitch([(0, h - .5), (w, h - .5)], .06, st.navy_light, .8)
+                k.poly([(a, 0), (a + 1.3, 0), (a + .9, h * .62)], st.blue_deep, .45)
+            k.lay(st.navy_deep, ramp(k.B, h * .72, h * .73))
+            k.lay(st.navy, ramp(k.B, h * .75, h * .76))
         else:
-            k.lay(st.navy_dark, ramp(k.B, h * .28, h * .12))
-            k.lay(st.navy_light, bell(k.B, h * .50, 1.0) * .6)
-            for a, l, d in ((5, 6, 1), (10.5, 8, -.8), (16, 7, .6), (22, 8.5, 1.2), (28, 7, -.5), (34, 9, .8)):
-                k.poly([(a, h), (a + 1.3, h), (a + .7 + d, h - l)], st.navy_dark, .85)
-                k.stroke([(a + 1.6, h - .3), (a + 1.2 + d * .5, h - l * .5), (a + 1.0 + d, h - l * .85)], .2, st.navy_light, .7)
-            k.stitch([(0, h - .55), (w, h - .55)], .06, st.navy_light, .8)
+            k.lay(st.navy_light, bell(k.B, h * .40, 2.2) * .5)
+            k.lay(st.navy_dark, ramp(k.B, h * .66, h * .92) * .8)
+            for a, l, d in ((5, 9, 1), (10.5, 11, -.8), (16, 8, .6), (22, 12, 1.2), (28, 9, -.5), (34, 10, .8)):
+                k.poly([(a, h), (a + 1.3, h), (a + .7 + d, h - l)], st.navy_dark, .7)
+                k.stroke([(a + 1.6, h - .3), (a + 1.2 + d * .5, h - l * .5), (a + 1.0 + d, h - l * .85)], .2, st.navy_light, .6)
+            k.lay(st.blue, ramp(k.B, .75, .45) * .9)                        # 帽口一线亮蓝
             k.twill()
     return paint
 
@@ -575,6 +604,15 @@ def paint_band(st):
     return paint
 
 
+def paint_collar(st):
+    def paint(k):
+        k.fill(st.white)
+        k.lay(st.white_soft, ramp(k.B, 1.35, 1.05))
+        k.lay(st.white_fold, ramp(k.B, .95, .45) * .8)
+        k.stitch([(.42, 1.2), (.42, 2.62), (12, 2.62)], .055, st.white_deep, .8)
+    return paint
+
+
 def paint_glove(st):
     """手套：a 沿手（腕到指尖）、b 从食指侧到小指侧。手背三道明线。"""
     def paint(k):
@@ -603,6 +641,19 @@ def paint_edge(st):
         k.fill(st.navy_dark)
         k.lay(st.navy_light, ramp(np.abs(k.B - .34), .10, .05))
         k.stitch([(0, .68), (k.w, .68)], .035, st.navy_light, .6, .05, .03)
+    return paint
+
+
+def paint_scallop(st):
+    """头箍的荷叶边：褶峰上白边一直到头，褶谷里露出藏青的衬边。"""
+    base = paint_frill(st, 16, 4, seed=7)
+
+    def paint(k):
+        base(k)
+        top = .64 + .12 * np.abs(np.cos(np.pi * (k.A - .25))) ** .7                       # 白边到哪
+        k.lay(st.navy_dark, ramp(k.B, top, top + .02))
+        k.lay(st.navy_light, ramp(np.abs(k.B - .945), .022, .010) * .8)
+        k.lay(st.white_ink, ramp(np.abs(k.B - top - .01), .022, .010))
     return paint
 
 
@@ -678,10 +729,11 @@ def cells(navy, white, metal, st):
     navy.cell("ribknot", 1, 1, 70, paint_knot(st, *c), 40)
     white.cell("puff", 45, 10.9, 19, paint_puff(st))
     white.cell("plain", 1, 1, 60, paint_band(st))
+    white.cell("collar", 12, 3, 40, paint_collar(st))
     white.cell("band", 3, 1, 60, paint_band(st))
-    white.cell("hfrill", 8, 1, 78, paint_frill(st, 16, 4, trim=st.navy, seed=7), 150)
+    white.cell("hfrill", 8, 1, 78, paint_scallop(st), 150)
     white.cell("glove", 23.5, 12.6, 30, paint_glove(st))
-    white.cell("headloop", 5.6 * 2.3, 4.6, 24, paint_loop(st, *w, 5.6, 2.3))
+    white.cell("headloop", 4.9 * 2.3, 5.0, 26, paint_loop(st, *w, 4.9, 2.5))
     white.cell("headtail", 1, 1, 100, paint_tail(st, *w), 330)
     white.cell("headknot", 1, 1, 120, paint_knot(st, *w), 60)
     metal.cell("gold", 1, 1, 40, paint_gold(st), 100)
@@ -713,6 +765,7 @@ def build(P, b, st, ch):
     at = sleeves(P["sleeve"], P["lace"], bl, st)
     chest(P["trim"], P["lace"], P["metal"], bl, st)
     corset(P["corset"], P["trim"], P["metal"], b, st)
+    collar(P["lace"], st)
     cape(P["cape"], P["cape"], P["cape_metal"], st)
     hood(P["hood"], st)
     extra = gloves(P["glove"], P["lace"], P["trim"], P["metal"], st)
@@ -735,7 +788,12 @@ def mats(texdir, st):
     s, _ = _shirt(st)
     m = shirt.mats(texdir, st=s)["shirt"]
     f = os.path.join(texdir, "battle_deepseek_shirt.png")
-    os.replace(m.image, f)
+    im = np.asarray(Image.open(m.image).convert("RGB"), float) / 255
+    k = len(im) / 2048
+    q = im[int(1966 * k):, int(1958 * k):]                                              # 衬衫扣子那一格：原画里是藏青的
+    q[:] = rgb(st.navy_dark) * (.55 + .75 * q.mean(-1, keepdims=True) ** 2)
+    Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8)).save(f)
+    os.remove(m.image)
     t = hands.Tone()
     im = np.ones((256, 64, 3))
     y = np.linspace(0, 1, 256)[:, None, None]
