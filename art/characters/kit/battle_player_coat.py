@@ -62,6 +62,7 @@ class Style:
     room: float = 2.2                   # 门襟在裙腰到裙摆那一段往外让多少
     room_low: float = 72.0              # 这一段往下到多高
     vent_trim: bool = False             # 开衩边上也滚荧光边
+    cuff: tuple = CUFF                  # 袖口翻边从哪到哪；袖子跟着变长
     slit: float = 0.                    # 侧面开叉从多高开始，0 不开
     wave: float = 1.25                  # 衣摆波浪多大
     piping: tuple = (1.15, 1.85)        # 滚边离布边多远
@@ -120,7 +121,7 @@ HOLD = np.array([[114, .35, .60], [118, .42, .80], [122, .45, .80], [125, .64, .
 def upper(st):
     """衣身和袖子。返回 (g, {片名: Mesh})；Mesh 上的 df 是离门襟边多远，arc 是绕身子的弧长（0 后中）。"""
     C = tailor()
-    cst = SimpleNamespace(over=-2.4, cuff=0., pocket=())
+    cst = SimpleNamespace(over=-2.4 + st.cuff[1] - CUFF[1], cuff=0., pocket=())
     g, X = C.base(cst)
     mid = g.body[:, 0]
     X[mid, 0] = 0
@@ -541,7 +542,7 @@ def cuffs(st, suit, neon, metal, arm):
     C = tailor()
     M = 36
     phi = 195 - np.arange(M + 1) * 360 / M
-    s0, s1 = CUFF
+    s0, s1 = st.cuff
     prof = ((s0 + 1.0, -.35, -.6), (s0, .55, -.1), (s0 - .12, .95, .45), (s0 + .3, 1.22, 1.), (s0 + 2.8, 1.08, 1.), (s0 + 5.4, .92, 1.), (s1 - .5, .82, 1.), (s1, .55, .3), (s1 - .1, .12, -.5), (s1 - 3.6, -.35, -1.))
     rows, nn, out = [], [], None
     for s, dr, k in prof:
@@ -820,7 +821,7 @@ def paint_collar(I, A, inner=False):
 
 
 def paint_cuff(I, A, st):
-    s0, s1 = CUFF
+    s0, s1 = st.cuff
     d = A["ss"] - s0
     k = A["k"]
     outer = (k >= 2.5) & (k <= 7)
