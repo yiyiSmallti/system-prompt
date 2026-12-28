@@ -365,8 +365,8 @@
    "name": "trousers",
    "kind": "cloth",
    "tex": "trousers",
-   "base": "#FFFFFF",
-   "shade": "#B7B2CA",
+   "base": "#5D6F9C",
+   "shade": "#434E7C",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#1B2037",
@@ -1048,7 +1048,90 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "棕发蓝T恤",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#D4C6D6",
+     "tex": "hair_1"
+    },
+    {
+     "material": "tops",
+     "base": "#FFFFFF",
+     "shade": "#C6C0DA",
+     "tex": "tops_1"
+    },
+    {
+     "material": "trousers",
+     "base": "#E1C396",
+     "shade": "#A18877"
+    }
+   ]
+  },
+  {
+   "name": "绿T恤",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#CFCADA",
+     "tex": "hair_2"
+    },
+    {
+     "material": "tops",
+     "base": "#FFFFFF",
+     "shade": "#C6C0DA",
+     "tex": "tops_2"
+    },
+    {
+     "material": "trousers",
+     "base": "#70707A",
+     "shade": "#514F61"
+    },
+    {
+     "material": "gear",
+     "base": "#FFFFFF",
+     "shade": "#BCB4D0",
+     "tex": "gear_2"
+    }
+   ]
+  },
+  {
+   "name": "红T恤",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#D2CFE0",
+     "tex": "hair_3"
+    },
+    {
+     "material": "tops",
+     "base": "#FFFFFF",
+     "shade": "#C6C0DA",
+     "tex": "tops_3"
+    },
+    {
+     "material": "trousers",
+     "base": "#5C6273",
+     "shade": "#42445B"
+    },
+    {
+     "material": "gear",
+     "base": "#FFFFFF",
+     "shade": "#BCB4D0",
+     "tex": "gear_3"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "child"

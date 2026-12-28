@@ -382,8 +382,8 @@
    "name": "tailored",
    "kind": "cloth",
    "tex": "tailored",
-   "base": "#FFFFFF",
-   "shade": "#CDBFD0",
+   "base": "#F6D6AB",
+   "shade": "#C6A18B",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#44343A",
@@ -416,8 +416,8 @@
    "name": "trousers",
    "kind": "cloth",
    "tex": "trousers",
-   "base": "#FFFFFF",
-   "shade": "#B7B2CA",
+   "base": "#AFA096",
+   "shade": "#7E7077",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#332D34",
@@ -1159,7 +1159,88 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "黑发雾蓝风衣",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_1"
+    },
+    {
+     "material": "cuts_woman_tie",
+     "base": "#FFFFFF",
+     "shade": "#B4AECB",
+     "tex": "cuts_woman_tie_1"
+    },
+    {
+     "material": "tailored",
+     "base": "#9BB2D2",
+     "shade": "#7D85AB"
+    }
+   ]
+  },
+  {
+   "name": "栗发砖色风衣",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_2"
+    },
+    {
+     "material": "cuts_woman_tie",
+     "base": "#FFFFFF",
+     "shade": "#B4AECB",
+     "tex": "cuts_woman_tie_2"
+    },
+    {
+     "material": "tailored",
+     "base": "#D28C76",
+     "shade": "#A96960"
+    },
+    {
+     "material": "trousers",
+     "base": "#5F5C69",
+     "shade": "#444153"
+    }
+   ]
+  },
+  {
+   "name": "亚麻发灰绿风衣",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D3C6DE",
+     "tex": "cuts_woman_hair_3"
+    },
+    {
+     "material": "cuts_woman_tie",
+     "base": "#FFFFFF",
+     "shade": "#B4AECB",
+     "tex": "cuts_woman_tie_3"
+    },
+    {
+     "material": "tailored",
+     "base": "#AFC0A5",
+     "shade": "#8D9087"
+    },
+    {
+     "material": "trousers",
+     "base": "#FFF8E1",
+     "shade": "#BBADB2"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "adult"

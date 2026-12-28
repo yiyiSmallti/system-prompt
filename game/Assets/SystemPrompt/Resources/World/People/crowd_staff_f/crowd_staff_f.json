@@ -382,8 +382,8 @@
    "name": "aprons",
    "kind": "cloth",
    "tex": "aprons",
-   "base": "#FFFFFF",
-   "shade": "#BDB0CE",
+   "base": "#D2644F",
+   "shade": "#9C4540",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#3B1B20",
@@ -399,8 +399,8 @@
    "name": "aprons_in",
    "kind": "flat",
    "tex": "aprons_in",
-   "base": "#DBD4E4",
-   "shade": "#DBD4E4",
+   "base": "#98453E",
+   "shade": "#98453E",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#3B1B20",
@@ -1189,7 +1189,111 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "栗发绿衫",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_1"
+    },
+    {
+     "material": "cuts_woman_tie",
+     "base": "#FFFFFF",
+     "shade": "#B4AECB",
+     "tex": "cuts_woman_tie_1"
+    },
+    {
+     "material": "tops",
+     "base": "#FFFFFF",
+     "shade": "#B8B0CC",
+     "tex": "tops_1"
+    },
+    {
+     "material": "aprons",
+     "base": "#5C5850",
+     "shade": "#453C41"
+    },
+    {
+     "material": "aprons_in",
+     "base": "#44403B",
+     "shade": "#44403B"
+    }
+   ]
+  },
+  {
+   "name": "棕发黄衫",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_2"
+    },
+    {
+     "material": "cuts_woman_tie",
+     "base": "#FFFFFF",
+     "shade": "#B4AECB",
+     "tex": "cuts_woman_tie_2"
+    },
+    {
+     "material": "tops",
+     "base": "#FFFFFF",
+     "shade": "#B8B0CC",
+     "tex": "tops_2"
+    },
+    {
+     "material": "aprons",
+     "base": "#708AAF",
+     "shade": "#535F8D"
+    },
+    {
+     "material": "aprons_in",
+     "base": "#526682",
+     "shade": "#526682"
+    }
+   ]
+  },
+  {
+   "name": "灰棕发红衫",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_3"
+    },
+    {
+     "material": "cuts_woman_tie",
+     "base": "#FFFFFF",
+     "shade": "#B4AECB",
+     "tex": "cuts_woman_tie_3"
+    },
+    {
+     "material": "tops",
+     "base": "#FFFFFF",
+     "shade": "#B8B0CC",
+     "tex": "tops_3"
+    },
+    {
+     "material": "aprons",
+     "base": "#FFFFF5",
+     "shade": "#D0B9C6"
+    },
+    {
+     "material": "aprons_in",
+     "base": "#D2C6B4",
+     "shade": "#D2C6B4"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "staff"

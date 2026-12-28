@@ -348,8 +348,8 @@
    "name": "tailored",
    "kind": "cloth",
    "tex": "tailored",
-   "base": "#FFFFFF",
-   "shade": "#C9BFD2",
+   "base": "#CEBEB5",
+   "shade": "#A38E95",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#3A303A",
@@ -365,8 +365,8 @@
    "name": "skirts",
    "kind": "cloth",
    "tex": "skirts",
-   "base": "#FFFFFF",
-   "shade": "#ADA8C4",
+   "base": "#5E5D6C",
+   "shade": "#403D53",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#201E2A",
@@ -1064,7 +1064,80 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "藏青西装",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_1"
+    },
+    {
+     "material": "tailored",
+     "base": "#59648C",
+     "shade": "#464B73"
+    },
+    {
+     "material": "skirts",
+     "base": "#484F6A",
+     "shade": "#313452"
+    },
+    {
+     "material": "tops",
+     "base": "#ECF4FC",
+     "shade": "#C1C8E3"
+    }
+   ]
+  },
+  {
+   "name": "栗发酒红西装",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_2"
+    },
+    {
+     "material": "tailored",
+     "base": "#AF737D",
+     "shade": "#8A5667"
+    },
+    {
+     "material": "skirts",
+     "base": "#5C505A",
+     "shade": "#3F3545"
+    }
+   ]
+  },
+  {
+   "name": "灰棕发米色西装",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_3"
+    },
+    {
+     "material": "tailored",
+     "base": "#FFF6DC",
+     "shade": "#CFB8B5"
+    },
+    {
+     "material": "skirts",
+     "base": "#847369",
+     "shade": "#5A4C51"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "adult"

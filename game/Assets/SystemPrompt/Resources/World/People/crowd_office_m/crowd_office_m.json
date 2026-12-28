@@ -365,8 +365,8 @@
    "name": "tailored",
    "kind": "cloth",
    "tex": "tailored",
-   "base": "#FFFFFF",
-   "shade": "#C6C0D4",
+   "base": "#5B5D70",
+   "shade": "#47465D",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#1E1C28",
@@ -399,8 +399,8 @@
    "name": "trousers",
    "kind": "cloth",
    "tex": "trousers",
-   "base": "#FFFFFF",
-   "shade": "#B7B2CA",
+   "base": "#555A70",
+   "shade": "#3D3F59",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#191A27",
@@ -1054,7 +1054,98 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "棕发灰西装",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#DAD6E3",
+     "tex": "hair_1"
+    },
+    {
+     "material": "tailored",
+     "base": "#9298AA",
+     "shade": "#72738D"
+    },
+    {
+     "material": "trousers",
+     "base": "#9298AA",
+     "shade": "#696A87"
+    },
+    {
+     "material": "tie",
+     "base": "#FFFFFF",
+     "shade": "#B6AFCB",
+     "tex": "tie_1"
+    }
+   ]
+  },
+  {
+   "name": "灰发棕西装",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#D8D4E1",
+     "tex": "hair_2"
+    },
+    {
+     "material": "tailored",
+     "base": "#847062",
+     "shade": "#675551"
+    },
+    {
+     "material": "trousers",
+     "base": "#847062",
+     "shade": "#5F4F4D"
+    },
+    {
+     "material": "tie",
+     "base": "#FFFFFF",
+     "shade": "#B6AFCB",
+     "tex": "tie_2"
+    }
+   ]
+  },
+  {
+   "name": "黑西装",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#DBD8E3",
+     "tex": "hair_3"
+    },
+    {
+     "material": "tailored",
+     "base": "#41414B",
+     "shade": "#32313E"
+    },
+    {
+     "material": "trousers",
+     "base": "#41414B",
+     "shade": "#2F2D3B"
+    },
+    {
+     "material": "tie",
+     "base": "#FFFFFF",
+     "shade": "#B6AFCB",
+     "tex": "tie_3"
+    },
+    {
+     "material": "tops",
+     "base": "#E5EEFA",
+     "shade": "#BBC3E1"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "adult"

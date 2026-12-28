@@ -331,8 +331,8 @@
    "name": "knit",
    "kind": "cloth",
    "tex": "knit",
-   "base": "#FFFFFF",
-   "shade": "#CFC4DA",
+   "base": "#FFD4CD",
+   "shade": "#CFA3AF",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#4A3444",
@@ -348,8 +348,8 @@
    "name": "skirts",
    "kind": "cloth",
    "tex": "skirts",
-   "base": "#FFFFFF",
-   "shade": "#CDBFD6",
+   "base": "#FFFFFE",
+   "shade": "#CDBFD5",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#5A4550",
@@ -1295,7 +1295,75 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "黑发蓝毛衣",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_1"
+    },
+    {
+     "material": "knit",
+     "base": "#95BBE6",
+     "shade": "#7990C5"
+    },
+    {
+     "material": "skirts",
+     "base": "#E8F8FF",
+     "shade": "#BBBAF3"
+    }
+   ]
+  },
+  {
+   "name": "亚麻发米毛衣",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D3C6DE",
+     "tex": "cuts_woman_hair_2"
+    },
+    {
+     "material": "knit",
+     "base": "#FFFFFF",
+     "shade": "#E4DCE0"
+    },
+    {
+     "material": "skirts",
+     "base": "#B8D1C3",
+     "shade": "#949DA4"
+    }
+   ]
+  },
+  {
+   "name": "灰棕发绿毛衣",
+   "set": [
+    {
+     "material": "cuts_woman_hair",
+     "base": "#FFFFFF",
+     "shade": "#D6D0E4",
+     "tex": "cuts_woman_hair_3"
+    },
+    {
+     "material": "knit",
+     "base": "#9DC8AF",
+     "shade": "#809A96"
+    },
+    {
+     "material": "skirts",
+     "base": "#FDEBE6",
+     "shade": "#CBB0C1"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "adult"

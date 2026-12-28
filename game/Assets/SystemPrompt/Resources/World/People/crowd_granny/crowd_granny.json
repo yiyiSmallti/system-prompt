@@ -365,8 +365,8 @@
    "name": "cardigan",
    "kind": "cloth",
    "tex": "cardigan",
-   "base": "#FFFFFF",
-   "shade": "#C8C3D2",
+   "base": "#D5B0CA",
+   "shade": "#A786A6",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#4C3A4A",
@@ -382,8 +382,8 @@
    "name": "trousers",
    "kind": "cloth",
    "tex": "trousers",
-   "base": "#FFFFFF",
-   "shade": "#B7B2CA",
+   "base": "#84768E",
+   "shade": "#5F5371",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#262231",
@@ -515,12 +515,12 @@
   {
    "bone": "mixamorig:Spine2",
    "world": [
-    0.03057,
+    0.02968,
     1.11225,
     -0.00396
    ],
    "to": [
-    -0.03057,
+    -0.02968,
     1.11225,
     -0.00396
    ],
@@ -1067,7 +1067,70 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "银发青开衫",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#C3BCDA",
+     "tex": "hair_1"
+    },
+    {
+     "material": "cardigan",
+     "base": "#9BC3BE",
+     "shade": "#7A959C"
+    }
+   ]
+  },
+  {
+   "name": "黑发杏色开衫",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#CFCDE0",
+     "tex": "hair_2"
+    },
+    {
+     "material": "cardigan",
+     "base": "#FFD296",
+     "shade": "#CCA17C"
+    },
+    {
+     "material": "trousers",
+     "base": "#766E64",
+     "shade": "#544D4F"
+    }
+   ]
+  },
+  {
+   "name": "灰蓝开衫",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#BEB8D6",
+     "tex": "hair_3"
+    },
+    {
+     "material": "cardigan",
+     "base": "#9FAFDC",
+     "shade": "#7D86B5"
+    },
+    {
+     "material": "tops",
+     "base": "#FFFFEA",
+     "shade": "#E0DED3"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "elder"

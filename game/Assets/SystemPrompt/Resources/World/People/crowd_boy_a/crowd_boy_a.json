@@ -468,12 +468,12 @@
   {
    "bone": "mixamorig:Spine2",
    "world": [
-    0.03933,
+    0.02963,
     1.32895,
     -0.00126
    ],
    "to": [
-    -0.03933,
+    -0.02963,
     1.32895,
     -0.00126
    ],
@@ -984,7 +984,7 @@
    "name": "黑",
    "set": [
     {
-     "name": "hair_drawn",
+     "material": "hair_drawn",
      "base": "#5A5462",
      "shade": "#4C4457"
     }
@@ -994,7 +994,7 @@
    "name": "茶棕",
    "set": [
     {
-     "name": "hair_drawn",
+     "material": "hair_drawn",
      "base": "#946B58",
      "shade": "#7C574E"
     }
@@ -1004,7 +1004,7 @@
    "name": "栗",
    "set": [
     {
-     "name": "hair_drawn",
+     "material": "hair_drawn",
      "base": "#BE7056",
      "shade": "#9F5B4C"
     }

@@ -788,8 +788,8 @@ namespace SystemPrompt.World
             else
                 foreach (var l in looks)
                 {
-                    rack.Add(l.id);
-                    if (l.variants != null) foreach (var v in l.variants) rack.Add(l.id + ":" + v);
+                    if (l.variants == null || l.variants.Length == 0) rack.Add(l.id);
+                    else foreach (var v in l.variants) rack.Add(l.id + ":" + v);          // 头一套就是本来的样子，不另算
                     if (!queue.Contains(l.id) && !ready.Contains(l.id)) queue.Add(l.id);
                 }
             return rack;

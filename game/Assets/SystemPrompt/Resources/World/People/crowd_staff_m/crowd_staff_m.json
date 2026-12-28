@@ -629,12 +629,12 @@
   {
    "bone": "mixamorig:Spine2",
    "world": [
-    0.01891,
+    0.01643,
     1.32908,
     0.00175
    ],
    "to": [
-    -0.01891,
+    -0.01643,
     1.32908,
     0.00175
    ],
@@ -1140,7 +1140,73 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "黑发黑围裙",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#DBD8E3",
+     "tex": "hair_1"
+    },
+    {
+     "material": "aprons",
+     "base": "#FFFFFF",
+     "shade": "#B8B5D0",
+     "tex": "aprons_1"
+    }
+   ]
+  },
+  {
+   "name": "浅棕发绿围裙",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#D8D3E1",
+     "tex": "hair_2"
+    },
+    {
+     "material": "aprons",
+     "base": "#FFFFFF",
+     "shade": "#B8B5D0",
+     "tex": "aprons_2"
+    },
+    {
+     "material": "tops",
+     "base": "#F1E7CF",
+     "shade": "#C5BDBB"
+    }
+   ]
+  },
+  {
+   "name": "棕围裙",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#DAD6E2",
+     "tex": "hair_3"
+    },
+    {
+     "material": "aprons",
+     "base": "#FFFFFF",
+     "shade": "#B8B5D0",
+     "tex": "aprons_3"
+    },
+    {
+     "material": "tops",
+     "base": "#E4EEF8",
+     "shade": "#BAC3E0"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "staff"

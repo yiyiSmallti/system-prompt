@@ -152,7 +152,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_mouth",
@@ -166,7 +169,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_sclera",
@@ -180,7 +186,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_iris",
@@ -194,7 +203,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 1
+   "order": 1,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_shine",
@@ -208,7 +220,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 2
+   "order": 2,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_teeth",
@@ -222,7 +237,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_tongue",
@@ -236,7 +254,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_lash",
@@ -250,7 +271,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 3
+   "order": 3,
+   "under": null,
+   "through": 0.6,
+   "near": 0.0
   },
   {
    "name": "face_line",
@@ -264,7 +288,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 4
+   "order": 4,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "hair_drawn",
@@ -278,7 +305,10 @@
    "inkWidth": 0.727,
    "blend": "cutout",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": "#B9AEC6",
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "skin",
@@ -292,7 +322,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "shirt",
@@ -306,7 +339,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "bow",
@@ -320,7 +356,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "cardigan",
@@ -334,7 +373,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "skirt",
@@ -348,7 +390,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "footwear_loafer",
@@ -362,7 +407,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "leg_skin",
@@ -376,7 +424,10 @@
    "inkWidth": 0.818,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "leg_sock",
@@ -390,7 +441,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "flat",
@@ -803,22 +857,30 @@
   {
    "bone": "mixamorig:Spine2",
    "world": [
-    0.0,
+    0.02653,
     1.21761,
-    -0.01198
+    -0.00434
    ],
-   "to": null,
-   "radius": 0.1037037037037037
+   "to": [
+    -0.02653,
+    1.21761,
+    -0.00434
+   ],
+   "radius": 0.10813731842645707
   },
   {
    "bone": "mixamorig:Spine1",
    "world": [
-    0.0,
+    0.02626,
     1.11409,
-    -0.004
+    -0.00238
    ],
-   "to": null,
-   "radius": 0.09876543209876543
+   "to": [
+    -0.02626,
+    1.11409,
+    -0.00238
+   ],
+   "radius": 0.10511266804001282
   },
   {
    "bone": "mixamorig:Hips",
@@ -961,6 +1023,48 @@
     -0.024
    ],
    "radius": 0.05
+  }
+ ],
+ "gussets": [
+  {
+   "bone": "armpit_l",
+   "shoulder": [
+    0.10953,
+    0.019,
+    1.25596
+   ],
+   "hem": [
+    0.03471,
+    0.0115,
+    -0.2044
+   ],
+   "along": [
+    0.32551,
+    0.01967,
+    -0.94534
+   ],
+   "tight": 0.06123,
+   "most": 0.8
+  },
+  {
+   "bone": "armpit_r",
+   "shoulder": [
+    -0.10953,
+    0.019,
+    1.25596
+   ],
+   "hem": [
+    -0.03021,
+    0.00431,
+    -0.20366
+   ],
+   "along": [
+    -0.32551,
+    0.01967,
+    -0.94534
+   ],
+   "tight": 0.06123,
+   "most": 0.8
   }
  ],
  "faces": [
@@ -1310,7 +1414,7 @@
    "name": "茶棕",
    "set": [
     {
-     "name": "hair_drawn",
+     "material": "hair_drawn",
      "base": "#946B58",
      "shade": "#7C574E"
     }
@@ -1320,12 +1424,12 @@
    "name": "黑",
    "set": [
     {
-     "name": "hair_drawn",
+     "material": "hair_drawn",
      "base": "#5A5462",
      "shade": "#4C4457"
     },
     {
-     "name": "cardigan",
+     "material": "cardigan",
      "base": "#F6E2CC",
      "shade": "#C2ACAE"
     }
@@ -1335,12 +1439,12 @@
    "name": "亚麻",
    "set": [
     {
-     "name": "hair_drawn",
+     "material": "hair_drawn",
      "base": "#FFDCB8",
      "shade": "#D6B3A3"
     },
     {
-     "name": "cardigan",
+     "material": "cardigan",
      "base": "#C9D4F0",
      "shade": "#9EA1CD"
     }
@@ -1351,46 +1455,5 @@
   "crowd",
   "student"
  ],
- "gussets": [
-  {
-   "bone": "armpit_l",
-   "shoulder": [
-    0.10953,
-    0.019,
-    1.25596
-   ],
-   "hem": [
-    0.03007,
-    0.0112,
-    -0.2042
-   ],
-   "along": [
-    0.32551,
-    0.01967,
-    -0.94534
-   ],
-   "tight": 0.06123,
-   "most": 0.8
-  },
-  {
-   "bone": "armpit_r",
-   "shoulder": [
-    -0.10953,
-    0.019,
-    1.25596
-   ],
-   "hem": [
-    -0.03053,
-    0.01016,
-    -0.20417
-   ],
-   "along": [
-    -0.32551,
-    0.01967,
-    -0.94534
-   ],
-   "tight": 0.06123,
-   "most": 0.8
-  }
- ]
+ "strands": []
 }

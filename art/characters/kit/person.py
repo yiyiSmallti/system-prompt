@@ -887,6 +887,16 @@ def export(res, folder, with_lods=True):
     for (mat, _), group in hold.items():
         n = mat if mat not in [x["name"] for x in fur] else f"{mat}_{len(fur)}"
         fur.append(strands.save(n, mat, group, res["names"], f"{world}/Strands/{look.name}/{n}.bytes"))
+    paints = []
+    for i, v in enumerate(look.variants):                                            # 换色另画的贴图也拷过去
+        put = []
+        for q in v["set"]:
+            q = dict(q)
+            if q.pop("image", None):
+                q["tex"] = f"{q['material']}_{i}"
+                shutil.copyfile(v["set"][len(put)]["image"], f"{folder}/tex/{q['tex']}.png")
+            put.append(q)
+        paints.append(dict(name=v["name"], set=put))
     J = look.body.joints
     top = max(max(v.co.z for v in o.data.vertices) for k, o in res["obs"].items() if not k.startswith("Body_L"))
     has = set(FC.EXPR)
@@ -894,7 +904,7 @@ def export(res, folder, with_lods=True):
                 eye=round(float(J["Head"][2] + (stage.CHIN + look.style.iris_at[1] * .01 - B.Body().joints["Head"][2]) * (look.shape.head if look.shape else 1)), 4), hip=round(float(J["Hips"][2]), 4), arms=look.arms, grips=grips(arm),
                 materials=table, springs=sp, colliders=col, gussets=res["gussets"],
                 faces=[dict(name=k, keys=[q for q in f if q in has], weights=[w for q, w in f.items() if q in has]) for k, f in FACES.items()],
-                variants=look.variants, tags=list(look.tags), strands=fur)
+                variants=paints, tags=list(look.tags), strands=fur)
     with open(f"{folder}/{look.name}.json", "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
     bpy.ops.object.select_all(action="DESELECT")
@@ -927,6 +937,7 @@ def grip(arm, kind):
 
 def sheet(res, out, kinds=("stand", "idle", "walk1", "run1"), yaws=(0, 90), center=(0, 0, .84), size=1.8, w=420, h=760, samples=6, pitch=0.0):
     """组装好以后摆几个姿势渲染成一张：每行一个朝向，每列一个姿势。飘动链跟着父骨，不模拟。"""
+    import gusset
     import look as LK
     obs = {k: o for k, o in res["obs"].items() if not k.startswith("Body_L")}
     top = max(u["ink"] for u in res["used"].values())
@@ -939,6 +950,7 @@ def sheet(res, out, kinds=("stand", "idle", "walk1", "run1"), yaws=(0, 90), cent
         for k in kinds:
             R.pose(res["arm"], k)
             grip(res["arm"], k)
+            gusset.follow(res["arm"], res["gussets"])
             paths.append(LK.shoot(c, f"{os.path.splitext(out)[0]}_{y}_{k}.png", w, h, samples))
     LK.sheet(paths, out, cols=len(kinds))
     for q in paths:

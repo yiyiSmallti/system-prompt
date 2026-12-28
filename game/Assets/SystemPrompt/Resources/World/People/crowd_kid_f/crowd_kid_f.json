@@ -1289,7 +1289,81 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "黑发粉裙",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#CFCDE0",
+     "tex": "hair_1"
+    },
+    {
+     "material": "skirts",
+     "base": "#FFFFFF",
+     "shade": "#C3BEDA",
+     "tex": "skirts_1"
+    },
+    {
+     "material": "gear",
+     "base": "#FFFFFF",
+     "shade": "#BCB4D0",
+     "tex": "gear_1"
+    }
+   ]
+  },
+  {
+   "name": "浅棕发绿裙",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#CDC3DA",
+     "tex": "hair_2"
+    },
+    {
+     "material": "skirts",
+     "base": "#FFFFFF",
+     "shade": "#C3BEDA",
+     "tex": "skirts_2"
+    },
+    {
+     "material": "gear",
+     "base": "#FFFFFF",
+     "shade": "#BCB4D0",
+     "tex": "gear_2"
+    }
+   ]
+  },
+  {
+   "name": "藏青裙",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#CCBDD4",
+     "tex": "hair_3"
+    },
+    {
+     "material": "skirts",
+     "base": "#FFFFFF",
+     "shade": "#C3BEDA",
+     "tex": "skirts_3"
+    },
+    {
+     "material": "gear",
+     "base": "#FFFFFF",
+     "shade": "#BCB4D0",
+     "tex": "gear_3"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "child"

@@ -365,8 +365,8 @@
    "name": "jacket",
    "kind": "cloth",
    "tex": "jacket",
-   "base": "#FFFFFF",
-   "shade": "#C8C3D2",
+   "base": "#D2D5E3",
+   "shade": "#A5A3BB",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#2A2230",
@@ -1050,7 +1050,83 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "深棕发藏青帽衫",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#DBD7E3",
+     "tex": "hair_1"
+    },
+    {
+     "material": "jacket",
+     "base": "#5C6E96",
+     "shade": "#49547C"
+    },
+    {
+     "material": "trousers",
+     "base": "#FFFFFF",
+     "shade": "#B7B2CA",
+     "tex": "trousers_1"
+    }
+   ]
+  },
+  {
+   "name": "红棕发橄榄帽衫",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#DAD6E2",
+     "tex": "hair_2"
+    },
+    {
+     "material": "jacket",
+     "base": "#95A477",
+     "shade": "#757D62"
+    },
+    {
+     "material": "trousers",
+     "base": "#FFFFFF",
+     "shade": "#B7B2CA",
+     "tex": "trousers_2"
+    },
+    {
+     "material": "tops",
+     "base": "#FAFAF8",
+     "shade": "#CCCDE0"
+    }
+   ]
+  },
+  {
+   "name": "砖红帽衫",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#D8D3E1",
+     "tex": "hair_3"
+    },
+    {
+     "material": "jacket",
+     "base": "#D37862",
+     "shade": "#A65C50"
+    },
+    {
+     "material": "trousers",
+     "base": "#FFFFFF",
+     "shade": "#B7B2CA",
+     "tex": "trousers_3"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "adult"

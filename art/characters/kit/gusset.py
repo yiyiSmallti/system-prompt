@@ -99,3 +99,17 @@ def apply(arm, parts, W, names, start, specs, look, R, moved, carry, regrip):
             p.matrix = m; bpy.context.view_layer.update()
     R.rest(arm); g0 = [dict(bone=g["bone"], shoulder=[round(float(v), 5) for v in g["s"]], hem=[round(float(v), 5) for v in g["o"]], along=[round(float(v), 5) for v in g["d"]], tight=round(float(g["tight"]), 5), most=MOST) for g in out]
     print("腋下骨：", {g["bone"]: f"袖窿在肩下 {np.linalg.norm(g['hem']) * 100:.0f} 厘米" for g in g0}, flush=True); return g0
+
+
+def follow(arm, gussets):
+    """出图时摆好姿势以后调一次：腋下骨照引擎的算法摆到位（引擎里每帧自己算）。不调的话袖窿那圈布还停在 T 姿，腋下全是假的碎褶。gussets 是 res["gussets"]。"""
+    bpy.context.view_layer.update()
+    m, back = (lambda n: arm.pose.bones["mixamorig:" + n].matrix), (lambda n: arm.data.bones["mixamorig:" + n])
+    chest = np.array((m("Spine2") @ back("Spine2").matrix_local.inverted()).to_3x3())
+    for q in gussets:
+        g, s = dict(o=q["hem"], d=q["along"], s=[0, 0, 0], tight=q["tight"]), "Left" if q["bone"].endswith("l") else "Right"
+        A, E = (np.array(m(s + n).to_translation()) for n in ("Arm", "ForeArm"))
+        A0, E0 = (np.array(back(s + n).head_local) for n in ("Arm", "ForeArm"))
+        H = place(chest, A, E - A, g) @ np.linalg.inv(place(np.eye(3), A0, E0 - A0, g))
+        arm.pose.bones[q["bone"]].matrix = Matrix(H.tolist()) @ arm.data.bones[q["bone"]].matrix_local
+    bpy.context.view_layer.update()

@@ -348,8 +348,8 @@
    "name": "jacket",
    "kind": "cloth",
    "tex": "jacket",
-   "base": "#FFFFFF",
-   "shade": "#C8C3D2",
+   "base": "#FFE1AF",
+   "shade": "#C8AC90",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#2A2230",
@@ -365,8 +365,8 @@
    "name": "trousers",
    "kind": "cloth",
    "tex": "trousers",
-   "base": "#FFFFFF",
-   "shade": "#B7B2CA",
+   "base": "#9C9282",
+   "shade": "#706667",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#2D2A2D",
@@ -433,8 +433,8 @@
    "name": "headwear",
    "kind": "cloth",
    "tex": "headwear",
-   "base": "#FFFFFF",
-   "shade": "#B9AFD2",
+   "base": "#AA9480",
+   "shade": "#7C6669",
    "edge": 0.5,
    "soft": 0.015,
    "ink": "#2A2230",
@@ -486,12 +486,12 @@
   {
    "bone": "mixamorig:Spine2",
    "world": [
-    0.04349,
+    0.03962,
     1.22638,
     -0.00104
    ],
    "to": [
-    -0.04349,
+    -0.03962,
     1.22638,
     -0.00104
    ],
@@ -1038,7 +1038,80 @@
    ]
   }
  ],
- "variants": [],
+ "variants": [
+  {
+   "name": "本来",
+   "set": []
+  },
+  {
+   "name": "白发灰绿夹克",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#CDC8DF",
+     "tex": "hair_1"
+    },
+    {
+     "material": "jacket",
+     "base": "#9EAF93",
+     "shade": "#7C8679"
+    },
+    {
+     "material": "headwear",
+     "base": "#73806B",
+     "shade": "#535859"
+    }
+   ]
+  },
+  {
+   "name": "深灰发藏青夹克",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#CFCEE2",
+     "tex": "hair_2"
+    },
+    {
+     "material": "jacket",
+     "base": "#6B7A9E",
+     "shade": "#545E82"
+    },
+    {
+     "material": "trousers",
+     "base": "#959084",
+     "shade": "#6B6469"
+    },
+    {
+     "material": "headwear",
+     "base": "#5C5C6B",
+     "shade": "#433F59"
+    }
+   ]
+  },
+  {
+   "name": "棕夹克",
+   "set": [
+    {
+     "material": "hair",
+     "base": "#FFFFFF",
+     "shade": "#B9B6D0",
+     "tex": "hair_3"
+    },
+    {
+     "material": "jacket",
+     "base": "#C0916E",
+     "shade": "#976F5B"
+    },
+    {
+     "material": "headwear",
+     "base": "#AFA596",
+     "shade": "#7F717C"
+    }
+   ]
+  }
+ ],
  "tags": [
   "crowd",
   "elder"

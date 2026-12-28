@@ -59,3 +59,5 @@ json：
 | `colliders[]` | 飘动时要避开的身体：`bone` `world` `to`（空着是球）`radius`，T 姿的世界坐标 |
 | `faces[]` | 表情名 → 形态键和权重；眨眼 `Blink`、口型 `A I U E O` 单独驱动 |
 | `variants[]` | 换色：`name` 和要换的材质 `set[]` |
+
+路人换色见 `kit/dyes.py`；主角的居家便服见 `kit/lounge_player.py`（女款的短裤比设定图长，头发没有扎）。

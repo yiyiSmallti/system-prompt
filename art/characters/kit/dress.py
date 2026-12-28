@@ -424,10 +424,10 @@ def face_of(who):
 
 def recolored(hair, *more):
     """换色：hair 是 cuts_girl.recolor(id)，more 是每套另外换的材质 {材质名: 乘上的颜色}，和发色一一对应。
-    写成 [{"name": 名字, "set": [{"name": 材质名, "base": 色, "shade": 色}, …]}, …]，第一套就是本来的样子。"""
+    写成 [{"name": 名字, "set": [{"material": 材质名, "base": 色, "shade": 色}, …]}, …]，第一套就是本来的样子。"""
     out = []
     for i, (n, (a, b)) in enumerate(hair.items()):
-        out.append(dict(name=n, set=[dict(name="hair_drawn", base=a, shade=b)] + [dict(name=k, base=c, shade=_by(c, "#C9C2DA")) for k, c in (more[i] if i < len(more) else {}).items()]))
+        out.append(dict(name=n, set=[dict(material="hair_drawn", base=a, shade=b)] + [dict(material=k, base=c, shade=_by(c, "#C9C2DA")) for k, c in (more[i] if i < len(more) else {}).items()]))
     return out
 
 
@@ -435,8 +435,8 @@ def _by(a, b):
     return "#%02X%02X%02X" % tuple(int(round(255 * x * y)) for x, y in zip(EY.rgb(a), EY.rgb(b)))
 
 
-def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), face=None, shape=None, drop=(), keep=None, tint=None, line=None, cut=None, thin=None, crop=None, prep=None, solid=(), stay=(), **give):
-    """solid 是不剪藏面的部件名；stay 是挪腰线时也不动的（露在外面的小臂跟着挪，会和手错开）；tint 是 {材质名: 颜色}：贴图画成浅色，乘上这个才是本来的颜色，换色就能往亮处换。line 是腰线怎么挪，写法同 LOW，男生不写就用 LOW；cut 是 {部件名: 袖子留到离中线几厘米}，thin 是 {部件名: 袖子收到几倍粗}，crop 是 {部件名: 只留多高以上}，prep 是一个函数，拿到母版尺寸的部件表、返回改好的（围裙的 aprons.fit 要在挪腰线之前做）。"""
+def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), dyes=(), face=None, shape=None, drop=(), keep=None, tint=None, line=None, cut=None, thin=None, crop=None, prep=None, solid=(), stay=(), **give):
+    """dyes 是换色，写法见 dyes.py；solid 是不剪藏面的部件名；stay 是挪腰线时也不动的（露在外面的小臂跟着挪，会和手错开）；tint 是 {材质名: 颜色}：贴图画成浅色，乘上这个才是本来的颜色，换色就能往亮处换。line 是腰线怎么挪，写法同 LOW，男生不写就用 LOW；cut 是 {部件名: 袖子留到离中线几厘米}，thin 是 {部件名: 袖子收到几倍粗}，crop 是 {部件名: 只留多高以上}，prep 是一个函数，拿到母版尺寸的部件表、返回改好的（围裙的 aprons.fit 要在挪腰线之前做）。"""
     import footwear
     import gear
     import headwear
@@ -464,6 +464,9 @@ def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), 
     st = replace(st, ear=_Ear(st.ear))
     keep = keep if "student" in tags else {**(keep or {}), **{k: v for k, v in WHOLE.items() if k not in (keep or {})}}
     w.parts = [slim(p, keep_of(p.name, keep))[0] for p in w.parts]
+    if dyes:
+        import dyes as DY
+        variants = DY.variants(w, dyes, names, small)
     w.mats = {k: small(m) for k, m in w.mats.items()}
     for k, c in (tint or {}).items():
         w.mats[k] = replace(w.mats[k], base=_by(w.mats[k].base, c), shade=_by(w.mats[k].shade, c))
