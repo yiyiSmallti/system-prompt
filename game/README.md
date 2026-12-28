@@ -452,4 +452,4 @@ Chirp 3 HD 的音色、语速和效果写在脚本开头的 `VOICES` 表（Gemin
 
 ## 还没做的
 
-大世界里除女主角以外的人物模型还没做完；ChatGPT 和 Claude 的 Coop、DeepSeek 2 级以后的 Coop 剧情还没写。主角在序章里还不能觉醒，战斗服只在镜子里出现。战斗系统只实现了教学战斗用到的部分（普通攻击、技能、深度思考、防御、道具、One More、集成），数值按 [design/stats.md](../design/stats.md) 计算。
+大世界里还有 42 个配角没有自己的模型，暂时借用学生的，街上也只有学生路人；便服还没做；ChatGPT 和 Claude 的 Coop、DeepSeek 2 级以后的 Coop 剧情还没写。主角在序章里还不能觉醒，战斗服只在镜子里出现。战斗系统只实现了教学战斗用到的部分（普通攻击、技能、深度思考、防御、道具、One More、集成），数值按 [design/stats.md](../design/stats.md) 计算。

@@ -19,27 +19,14 @@ namespace SystemPrompt.E2E
     // 模型还没做出来的人借一个学生的样子站着，学生也替大人、老人、小孩当路人，看得见站位和动作。
     public sealed partial class QuestLab
     {
-        static readonly string[] Men =
-        {
-            "teacher_homeroom", "librarian", "guard", "band_bass", "band_guitar", "club_ai_head", "gardener", "book_owner", "phone_master", "boutique_staff", "record_owner",
-            "photographer", "ramen_uncle", "clocksmith", "scrap_seller", "courier", "river_grandpa", "station_staff", "cap_kid", "shrine_grandpa",
-        };
-        static readonly string[] Boys = { "crowd_boy_a", "crowd_boy_b" }, Girls = { "crowd_girl_a", "crowd_girl_b", "crowd_girl_c" };
-
         LineBook film;
         Ears ears;
         string scene = "";
         int pick;
 
-        // 进大世界之前换：人一露面样子就定了。
+        // 街上、店里的大人、老人、孩子还没有模型，拍片时让学生站进去。
         static void Borrow()
         {
-            int man = 0, woman = 0;
-            foreach (var npc in Content.Npcs)
-            {
-                if (People.Find(npc.Look) != null) continue;
-                npc.Look = Array.IndexOf(Men, npc.Id) >= 0 ? Boys[man++ % Boys.Length] : Girls[woman++ % Girls.Length];
-            }
             foreach (var look in People.All)
                 if (look.crowd) look.who = new[] { "student", "adult", "elder", "child", "staff" };
         }

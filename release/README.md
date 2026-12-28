@@ -4,7 +4,12 @@
 
 《System Prompt》是一部以 AI 拟人为主题的校园 RPG。白天，主角作为「陪伴生」在潜川学园和 AI 同学相处；每天凌晨三点的「维护时刻」，主角进入潜空间「缓存海」，和思考强度拉到 Max、完成觉醒的 AI 同学一起战斗。
 
-目前可以玩的是**序章「维护时刻」**，约 30–40 分钟：转学、第一次潜入缓存海、DeepSeek 觉醒为「深渊之鲸」、教学战斗，以及两段潜空间的 3D 探索。
+目前可以玩的内容（1.1「大世界预览版」）：
+
+- **序章「维护时刻」**，约 30–40 分钟：转学、第一次潜入缓存海、DeepSeek 觉醒为「深渊之鲸」、教学战斗，以及两段潜空间的 3D 探索。校门、教室、天台、房间和学生会室都改在 3D 场景里演。
+- **镜原市**：序章结束后可以在城里自由走动，学校、商店街、老街、住宅区、河边、神社和车站连成一片，有昼夜、天气、作息、商店、27 条委托、24 条每日小委托和三座迷宫。登记名字时选「直接进城」可以跳过序章。
+
+大世界还没做完：四十多位配角暂时借用学生的模型，街上只有学生，便服也还没做，新委托没有配音。
 
 本作是免费的非商业同人作品，和 OpenAI、Anthropic、DeepSeek 等公司无关，也没有得到它们的授权或认可。
 
@@ -65,8 +70,9 @@ xattr -cr "/Applications/System Prompt.app"
 | 素材 | 来源 |
 | --- | --- |
 | 立绘、背景、过场 CG、转场图 | AI 图像和视频生成 |
-| 角色 3D 模型 | Tripo 生成，在 Blender 中修整 |
-| 角色动作 | [Quaternius Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html)（CC0） |
+| 角色 3D 模型和动作、城市场景 | 用代码在 Blender 中制作 |
+| 潜空间的部分道具 | Tripo 生成 |
+| 环境声 | 程序合成 |
 | 音乐 | Suno 生成 |
 | 配音 | Google Cloud Text-to-Speech |
 | 字体 | [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)、[JetBrains Mono](https://www.jetbrains.com/lp/mono/)（SIL Open Font License 1.1） |

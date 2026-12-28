@@ -148,11 +148,11 @@ namespace SystemPrompt.World
 
         public static void Keep(string look)
         {
-            if (loaded.TryGetValue(look, out var model) && model != null) model.kept = true;
+            if (loaded.TryGetValue(StandIns.For(look), out var model) && model != null) model.kept = true;
         }
 
         // 现在穿上不用等。模型都没有的人也没什么可等。
-        public static bool Ready(string look) => loaded.TryGetValue(look, out var model) && (model == null || model.fetched);
+        public static bool Ready(string look) => loaded.TryGetValue(StandIns.For(look), out var model) && (model == null || model.fetched);
 
         long Weight
         {
@@ -221,12 +221,14 @@ namespace SystemPrompt.World
         // 没有这个人就报错，返回 null。
         public static PersonModel Get(string look)
         {
+            look = StandIns.For(look);
             if (loaded.TryGetValue(look, out var model)) return model;
             return loaded[look] = Make(look, Resources.Load<GameObject>($"{Folder}{look}/{look}"), Resources.Load<TextAsset>($"{Folder}{look}/{look}"));
         }
 
         public static async Awaitable<PersonModel> Load(string look)
         {
+            look = StandIns.For(look);
             if (!loaded.TryGetValue(look, out var model))
             {
                 var prefab = Resources.LoadAsync<GameObject>($"{Folder}{look}/{look}");
