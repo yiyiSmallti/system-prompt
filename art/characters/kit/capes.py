@@ -94,7 +94,7 @@ WEAR = {
     "occult_head": Style(),
     "astro": Style(
         "blanket", "sheet", ((0, 12.9, 137.6), (4.8, 11.9, 137.7), (8.6, 8.2, 137.5), (10.3, 3.0, 136.9), (10.6, -2.2, 135.4), (11.2, -7.0, 132.2), (11.9, -10.8, 126.0), (12.6, -12.6, 118.0)),
-        ((0, 47.0), (.5, 47.0), (1, 46.0)), width=60, under=CARDIGAN, grid=(23, 37), waves=3.2, ripple=1.4, bend=1500, thick=.45,
+        ((0, 53.0), (.5, 54.0), (1, 58.0)), width=66, under=CARDIGAN, grid=(23, 37), waves=3.2, ripple=1.4, bend=1500, thick=.45,
         chains=(("hem_cape_b", 0, .30, .42, 2, "Spine2"), ("hem_cape_{s}", 1, .30, .30, 2, "Spine2")), print_="stars", collar=0, clasp=False, roll=(1.35, .42),
         main="#4A4E7A", light="#585D8C", deep="#33365C", line="#1E2144", edge="#E3D6BB", edge2="#F1E8D2", inside="#4A4E7A", inside_deep="#33365C", shade="#C4BCD2", ink="#1C1D38"),
     "cat_granny": Style(

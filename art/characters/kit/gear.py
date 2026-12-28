@@ -2177,7 +2177,7 @@ WEAR = {
     # 有名字的人
     "cap_kid": Style("cap_kid", (Pack(w=24., h=34.5, d=12., strap=4.4), Plaster())),
     "lost_child": Style("lost_child", (Sling(),), loose=.018),
-    "reporter": Style("reporter", (Camera(), Armband(), EarPen(color="#3E4F86", out=2.)), loose=.018),
+    "reporter": Style("reporter", (Camera(), Armband(), EarPen(color="#4A62AE", out=2., pitch=34.)), loose=.018),
     "photographer": Style("photographer", (Camera(True, 14.0, 8.0, 3.4, 3.0, 5.2, 1.085, top="#C9CCD6", skin="#33313A", trim="#8D90A0", strap="#5E4038", strap_deep="#3B2429", strap_w=1.9, thread="#A98672"),), loose=.018),
     "band_bass": Style("band_bass", (Phones(),), loose=.022),
     "librarian": Style("librarian", (Badge(),), loose=.018),
