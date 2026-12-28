@@ -1,0 +1,80 @@
+{
+ "M_wall": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#C8C3E3",
+  "tex": "wall.png",
+  "night": 0
+ },
+ "M_stone": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9B5DA",
+  "tex": "stone.png",
+  "night": 0
+ },
+ "M_roof": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B2B0DC",
+  "tex": "roof.png",
+  "night": 0
+ },
+ "M_ground": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#B3B6DD",
+  "tex": "ground.png",
+  "night": 0
+ },
+ "M_paint": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#C2BDDF",
+  "tex": "paint.png",
+  "night": 0
+ },
+ "M_window": {
+  "kind": "window",
+  "color": "#FFFFFF",
+  "shade": "#CBCDEC",
+  "tex": "window.png",
+  "night": 1.2
+ },
+ "M_glass": {
+  "kind": "glass",
+  "color": "#D8EEF8",
+  "shade": "#A9BFE0",
+  "tex": "",
+  "night": 0,
+  "alpha": 0.3
+ },
+ "M_sign": {
+  "kind": "sign",
+  "color": "#FFFFFF",
+  "shade": "#C4C1E2",
+  "tex": "sign.png",
+  "night": 1.4
+ },
+ "M_print": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#C4C1E2",
+  "tex": "sign.png",
+  "night": 0
+ },
+ "M_leaf": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#AABBD6",
+  "tex": "leaf.png",
+  "night": 0
+ },
+ "M_lamp": {
+  "kind": "lamp",
+  "color": "#FFF3D6",
+  "shade": "#E6DCE6",
+  "tex": "",
+  "night": 2.4
+ }
+}
