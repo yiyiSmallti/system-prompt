@@ -318,7 +318,7 @@ def mats(texdir, st=None, **kw):
 # ---- 谁系哪条 ----------------------------------------------------------------------------------------
 SCHOOL = Style()
 WEAR = {
-    "player_male": Style(loose=.15, slide=.08, skew=.4, size=1.08),
+    "player_male": Style(loose=.70, slide=.08, skew=.4, size=1.05, tip=98.6),
     "crowd_boy_a": Style(loose=.0),
     "crowd_boy_b": Style(loose=.5, skew=-.5),
     "band_bass": Style(loose=.6, skew=.6),
