@@ -27,7 +27,7 @@ ART = {
     "claude": Portrait("claude_neutral", dict(iris_r=(457.3, 244.8), iris_l=(551.2, 220.2), nose=(500.7, 274.2), mouth=(515, 302), mouth_r=(500.3, 301.3), mouth_l=(529, 294.7), chin=(521, 337.5)),
                        view=(13.47, -10.54, -3.56, -11.14, 521.89, 250.37)),
     "chatgpt": Portrait("chatgpt_neutral", dict(iris_r=(498.3, 360), iris_l=(610.5, 336.3), nose=(552, 389), mouth=(565, 419.5), mouth_r=(548, 418.3), mouth_l=(580.8, 411.8), chin=(571.8, 461.3)),
-                        (300, 0, 800, 500), (150, 0, 950, 800)),
+                        (300, 0, 800, 500), (150, 0, 950, 800), (14.47, -9.22, -.80, -9.93, 572.09, 369.92)),
     "deepseek": Portrait("deepseek_neutral", dict(iris_r=(449.5, 375), iris_l=(562, 353.8), nose=(501, 397.5), mouth=(512.3, 430), mouth_r=(505, 430.5), mouth_l=(519.5, 428.8), chin=(520.8, 474)),
                          (190, 0, 830, 640), (90, 0, 930, 840)),
     "deepseek_battle": Portrait("deepseek_battle", dict(iris_r=(424.4, 373), iris_l=(536, 341.3), nose=(475, 395.8), mouth=(489.3, 425), mouth_r=(481.3, 426), mouth_l=(497.5, 422.8), chin=(502.5, 466.5)),
