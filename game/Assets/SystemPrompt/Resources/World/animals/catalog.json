@@ -1,0 +1,461 @@
+{
+ "cat": {
+  "size": [
+   0.168,
+   0.354,
+   0.55
+  ],
+  "collider": "cylinder",
+  "sits": [],
+  "lamps": [],
+  "pace": {
+   "walk": 0.366,
+   "run": 1.72
+  },
+  "clips": {
+   "idle": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "sit": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "groom": {
+    "frames": 72,
+    "loop": true,
+    "seconds": 2.4
+   },
+   "sleep": {
+    "frames": 90,
+    "loop": true,
+    "seconds": 3.0
+   },
+   "walk": {
+    "frames": 18,
+    "loop": true,
+    "seconds": 0.6
+   },
+   "run": {
+    "frames": 13,
+    "loop": true,
+    "seconds": 0.433
+   },
+   "stretch": {
+    "frames": 84,
+    "loop": false,
+    "seconds": 2.8
+   },
+   "meow": {
+    "frames": 42,
+    "loop": false,
+    "seconds": 1.4
+   },
+   "pet": {
+    "frames": 60,
+    "loop": true,
+    "seconds": 2.0
+   }
+  },
+  "optional": {
+   "Collar": "项圈，不想要就隐藏这个网格"
+  },
+  "variants": {
+   "calico": [
+    "M_cat_calico",
+    "M_cat_eye_calico",
+    "M_cat_whisker"
+   ],
+   "black": [
+    "M_cat_black",
+    "M_cat_eye_black",
+    "M_cat_whisker"
+   ],
+   "orange": [
+    "M_cat_orange",
+    "M_cat_eye_orange",
+    "M_cat_whisker"
+   ],
+   "white": [
+    "M_cat_white",
+    "M_cat_eye_white",
+    "M_cat_whisker"
+   ]
+  }
+ },
+ "dog": {
+  "size": [
+   0.237,
+   0.536,
+   0.623
+  ],
+  "collider": "cylinder",
+  "sits": [],
+  "lamps": [],
+  "pace": {
+   "walk": 0.44,
+   "run": 2.58
+  },
+  "clips": {
+   "idle": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "sit": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "walk": {
+    "frames": 22,
+    "loop": true,
+    "seconds": 0.733
+   },
+   "run": {
+    "frames": 14,
+    "loop": true,
+    "seconds": 0.467
+   },
+   "wag": {
+    "frames": 40,
+    "loop": true,
+    "seconds": 1.333
+   },
+   "bark": {
+    "frames": 36,
+    "loop": false,
+    "seconds": 1.2
+   },
+   "sniff": {
+    "frames": 80,
+    "loop": true,
+    "seconds": 2.667
+   }
+  },
+  "variants": {
+   "red": [
+    "M_dog_red",
+    "M_dog_eye_red"
+   ],
+   "black": [
+    "M_dog_black",
+    "M_dog_eye_black"
+   ]
+  }
+ },
+ "pigeon": {
+  "size": [
+   0.137,
+   0.272,
+   0.318
+  ],
+  "collider": "none",
+  "sits": [],
+  "lamps": [],
+  "pace": {
+   "walk": 0.2
+  },
+  "clips": {
+   "idle": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "peck": {
+    "frames": 72,
+    "loop": true,
+    "seconds": 2.4
+   },
+   "walk": {
+    "frames": 16,
+    "loop": true,
+    "seconds": 0.533
+   },
+   "takeoff": {
+    "frames": 26,
+    "loop": false,
+    "seconds": 0.867,
+    "leave": 0.3,
+    "next": "fly"
+   },
+   "fly": {
+    "frames": 9,
+    "loop": true,
+    "seconds": 0.3
+   },
+   "land": {
+    "frames": 32,
+    "loop": false,
+    "seconds": 1.067,
+    "touch": 0.5,
+    "next": "idle"
+   }
+  },
+  "variants": {
+   "grey": [
+    "M_pigeon_grey",
+    "M_pigeon_eye_grey"
+   ],
+   "white": [
+    "M_pigeon_white",
+    "M_pigeon_eye_white"
+   ]
+  }
+ },
+ "crow": {
+  "size": [
+   0.194,
+   0.408,
+   0.546
+  ],
+  "collider": "none",
+  "sits": [],
+  "lamps": [],
+  "pace": {
+   "hop": 0.525
+  },
+  "clips": {
+   "idle": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "peck": {
+    "frames": 72,
+    "loop": true,
+    "seconds": 2.4
+   },
+   "hop": {
+    "frames": 15,
+    "loop": true,
+    "seconds": 0.5
+   },
+   "takeoff": {
+    "frames": 32,
+    "loop": false,
+    "seconds": 1.067,
+    "leave": 0.3,
+    "next": "fly"
+   },
+   "fly": {
+    "frames": 14,
+    "loop": true,
+    "seconds": 0.467
+   },
+   "land": {
+    "frames": 38,
+    "loop": false,
+    "seconds": 1.267,
+    "touch": 0.667,
+    "next": "idle"
+   }
+  }
+ },
+ "sparrow": {
+  "size": [
+   0.068,
+   0.111,
+   0.123
+  ],
+  "collider": "none",
+  "sits": [],
+  "lamps": [],
+  "pace": {
+   "hop": 0.205
+  },
+  "clips": {
+   "idle": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "peck": {
+    "frames": 64,
+    "loop": true,
+    "seconds": 2.133
+   },
+   "hop": {
+    "frames": 10,
+    "loop": true,
+    "seconds": 0.333
+   },
+   "takeoff": {
+    "frames": 20,
+    "loop": false,
+    "seconds": 0.667,
+    "leave": 0.3,
+    "next": "fly"
+   },
+   "fly": {
+    "frames": 6,
+    "loop": true,
+    "seconds": 0.2
+   },
+   "land": {
+    "frames": 26,
+    "loop": false,
+    "seconds": 0.867,
+    "touch": 0.367,
+    "next": "idle"
+   }
+  }
+ },
+ "gull": {
+  "size": [
+   0.153,
+   0.316,
+   0.419
+  ],
+  "collider": "none",
+  "sits": [],
+  "lamps": [],
+  "pace": {
+   "walk": 0.216
+  },
+  "clips": {
+   "idle": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "peck": {
+    "frames": 72,
+    "loop": true,
+    "seconds": 2.4
+   },
+   "walk": {
+    "frames": 18,
+    "loop": true,
+    "seconds": 0.6
+   },
+   "takeoff": {
+    "frames": 36,
+    "loop": false,
+    "seconds": 1.2,
+    "leave": 0.3,
+    "next": "fly"
+   },
+   "fly": {
+    "frames": 20,
+    "loop": true,
+    "seconds": 0.667
+   },
+   "land": {
+    "frames": 42,
+    "loop": false,
+    "seconds": 1.4,
+    "touch": 0.767,
+    "next": "idle"
+   }
+  }
+ },
+ "duck": {
+  "size": [
+   0.211,
+   0.394,
+   0.513
+  ],
+  "collider": "none",
+  "sits": [],
+  "lamps": [],
+  "pace": {
+   "swim": 0.34
+  },
+  "clips": {
+   "swim": {
+    "frames": 32,
+    "loop": true,
+    "seconds": 1.067
+   },
+   "idle": {
+    "frames": 120,
+    "loop": true,
+    "seconds": 4.0
+   },
+   "dive": {
+    "frames": 110,
+    "loop": false,
+    "seconds": 3.667,
+    "under": 0.567,
+    "up": 2.667,
+    "next": "idle"
+   }
+  },
+  "waterline": 0
+ },
+ "koi": {
+  "size": [
+   0.18,
+   0.198,
+   0.455
+  ],
+  "collider": "none",
+  "sits": [],
+  "lamps": [],
+  "pace": {
+   "swim": 0.571
+  },
+  "clips": {
+   "swim": {
+    "frames": 64,
+    "loop": true,
+    "seconds": 2.133
+   }
+  },
+  "variants": {
+   "kohaku": [
+    "M_koi_kohaku",
+    "M_koi_eye_kohaku"
+   ],
+   "sanke": [
+    "M_koi_sanke",
+    "M_koi_eye_sanke"
+   ],
+   "ogon": [
+    "M_koi_ogon",
+    "M_koi_eye_ogon"
+   ]
+  }
+ },
+ "whale_sky": {
+  "size": [
+   2.15,
+   1.152,
+   2.914
+  ],
+  "collider": "none",
+  "sits": [],
+  "lamps": [
+   {
+    "pos": [
+     0,
+     0.64,
+     0
+    ],
+    "color": "#7FD8FF",
+    "range": 4.5
+   }
+  ],
+  "pace": {
+   "swim": 0.733
+  },
+  "clips": {
+   "swim": {
+    "frames": 90,
+    "loop": true,
+    "seconds": 3.0
+   },
+   "breach": {
+    "frames": 120,
+    "loop": false,
+    "seconds": 4.0,
+    "leave": 0.267,
+    "apex": 2.0,
+    "splash": 3.2
+   }
+  }
+ }
+}
