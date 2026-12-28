@@ -1,0 +1,39 @@
+{
+  "spots": [
+    {"id": "cat", "kind": "cat", "name": "器材小屋后面的花猫", "pos": [10.5, 0.12, -32.0], "yaw": 200},
+    {"id": "garden", "kind": "look", "name": "菜地", "pos": [-5.0, 0.12, 57.4], "yaw": 180},
+    {"id": "pool", "kind": "look", "name": "锁着的泳池", "pos": [-36.0, 0.17, 44.7], "yaw": 0},
+    {"id": "item_net", "kind": "item", "name": "球门后面", "pos": [40.2, 0.12, 34.9], "yaw": 0},
+    {"id": "coin_1", "kind": "item", "name": "座位底下的硬币", "pos": [10.9, 1.47, -9.4], "yaw": 90},
+    {"id": "coin_2", "kind": "item", "name": "泳池门外的硬币", "pos": [-33.8, 0.17, 45.3], "yaw": 0},
+    {"id": "coin_3", "kind": "item", "name": "田埂上的硬币", "pos": [-7.0, 0.17, 50.3], "yaw": 0},
+    {"id": "coin_4", "kind": "item", "name": "小屋后面的硬币", "pos": [8.5, 0.12, -31.8], "yaw": 0},
+    {"id": "coin_5", "kind": "item", "name": "沙坑边的硬币", "pos": [62.3, 0.12, 55.5], "yaw": 0},
+    {"id": "stand_book", "kind": "item", "name": "占着座位的书", "pos": [11.98, 1.46, -4.0], "yaw": 90},
+    {"id": "pool_net", "kind": "item", "name": "泳池的铁丝网", "pos": [-40.9, 1.1, 45.6], "yaw": 0},
+    {"id": "hut_back", "kind": "item", "name": "器材小屋后面", "pos": [12.6, 0.12, -31.7], "yaw": 0},
+    {"id": "garden_2", "kind": "talk", "name": "菜地边上", "pos": [-6.5, 0.12, 57.5], "yaw": 165}
+  ],
+  "props": [
+    {"id": "letterbox_row", "pos": [-4.6, 0.57, 25.7], "yaw": 180},
+    {"id": "rice_patch", "pos": [0.6, 0.12, 55.5], "yaw": 0, "when": "rice=done"}
+  ],
+  "marks": [
+    {"id": "daily_ball_a", "pos": [18.4, 0.12, -62.4], "yaw": 30},
+    {"id": "daily_ball_b", "pos": [19.9, 0.12, -63.0], "yaw": 330},
+    {"id": "daily_ball_c", "pos": [17.4, 0.12, -62.0], "yaw": 60},
+    {"id": "daily_ball_d", "pos": [20.6, 0.12, -62.2], "yaw": 300},
+    {"id": "daily_ball_e", "pos": [18.9, 0.12, -63.8], "yaw": 20},
+    {"id": "daily_win_a", "pos": [18.2, 0.12, -62.6], "yaw": 60},
+    {"id": "daily_win_b", "pos": [19.35, 0.12, -62.75], "yaw": 330},
+    {"id": "daily_win_c", "pos": [18.55, 0.12, -61.5], "yaw": 160},
+    {"id": "daily_lose_d", "pos": [16.35, 0.12, -60.9], "yaw": 100},
+    {"id": "daily_lose_e", "pos": [16.15, 0.12, -61.75], "yaw": 80},
+    {"id": "star_box_me", "pos": [-6.35, 0.57, 24.75], "yaw": 28}
+  ],
+  "shots": [
+    {"id": "daily_court", "pos": [23.0, 3.0, -57.0], "look": [17.8, 0.75, -63.0], "fov": 52},
+    {"id": "daily_after", "pos": [21.2, 2.5, -58.0], "look": [17.6, 0.95, -62.0], "fov": 50},
+    {"id": "star_box", "pos": [-7.7, 2.3, 23.4], "look": [-5.95, 1.7, 25.5], "fov": 42}
+  ]
+}

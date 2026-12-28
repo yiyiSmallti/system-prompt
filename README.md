@@ -43,6 +43,7 @@
 | 章节 | 文件 | 预计时长 |
 | --- | --- | --- |
 | 序章：维护时刻 | [story/00-prologue.md](story/00-prologue.md)、[story/00-prologue.yarn](story/00-prologue.yarn) | 30–40 分钟 |
+| 大世界：校园、城里、夜里的委托 | [story/11-campus.yarn](story/11-campus.yarn)、[story/12-city.yarn](story/12-city.yarn)、[story/13-night.yarn](story/13-night.yarn)，内容总览见[设定集](design/open-world.md) | 自由行动 |
 
 剧本格式：`【场景】`为舞台说明，`角色：`为台词，`▶`为玩家选项，`〔系统〕`为界面提示。
 
@@ -68,7 +69,7 @@
 
 ## 开发
 
-游戏使用 Unity 制作，目标是 P5R 式的 3D 校园 RPG，非商业同人项目。目前做好了标题、序章剧情、手机、存读档、设置、教学战斗，以及序章里两段潜空间的 3D 探索（角色模型用 Tripo 生成）；3D 校园还在制作。打开方式、目录、剧本同步和端到端验证见 [game/README.md](game/README.md)。
+游戏使用 Unity 制作，目标是 P5R 式的 3D 校园 RPG，非商业同人项目。目前做好了标题、序章剧情、手机、存读档、设置、教学战斗、序章里两段潜空间的 3D 探索，以及序章之后的大世界：可以自由走动的 3D 镜原市，九个街区、21 间室内、三座迷宫，27 条委托。大世界的人物还在制作，目前完成了女主角。打开方式、目录、剧本同步和端到端验证见 [game/README.md](game/README.md)。
 
 | 目录 | 内容 |
 | --- | --- |

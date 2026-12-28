@@ -16,8 +16,9 @@ namespace SystemPrompt.UI
         readonly VisualElement bodyBox, info;
         readonly Shape plate;
         readonly VisualElement hpFill, hpLag;
-        readonly Label weakness;
+        readonly Label weakness, status;
         readonly VisualElement weakTag;
+        string dream; // a weakness that is not its own, while 幻觉 has the player (Dream)
         readonly VisualElement cursor;
         readonly Label forecast;
         readonly VisualElement downTag;
@@ -45,9 +46,18 @@ namespace SystemPrompt.UI
             weakTag = Ui.El("sp-enemy__weak", info);
             Shape.Backdrop(weakTag, Shape.Slant(10), Palette.Paper).Stroke(Palette.Ink, 2);
             weakness = Ui.Text("", "sp-enemy__weak-text", weakTag, FontKind.Black);
+            status = Ui.Text("", "sp-enemy__status", info, FontKind.Black);
+            status.style.marginTop = 5f;
+            status.style.paddingLeft = status.style.paddingRight = 12f;
+            status.style.fontSize = 18f;
+            status.style.color = Palette.Paper;
+            status.style.backgroundColor = Palette.Red;
+            status.style.whiteSpace = WhiteSpace.NoWrap;
 
             bodyBox = Ui.El("sp-enemy__body", Root);
-            words = unit.Kind == "repost"
+            words = SystemPrompt.World.NoiseBodies.Of(unit.Kind) is { } made
+                ? new[] { Ui.Text(made.Words[0], "sp-enemy__word", bodyBox, FontKind.Black), Ui.Text(made.Words[1], "sp-enemy__word is-small", bodyBox, FontKind.Black) }
+                : unit.Kind == "repost"
                 ? new[] { Ui.Text("转发保平安", "sp-enemy__word", bodyBox, FontKind.Black) }
                 : unit.Kind == "coldfact"
                 ? new[] { Ui.Text("你知道吗？", "sp-enemy__word", bodyBox, FontKind.Black), Ui.Text("据统计", "sp-enemy__word is-small", bodyBox, FontKind.Black) }
@@ -120,8 +130,17 @@ namespace SystemPrompt.UI
             }
             // Resistances once a hit has shown them (a 辣条 thrown at 标题党型's fake 「弱点：火」 shows 耐性：火).
             var resists = string.Concat(Unit.Affinities.Where(a => a.Value == Affinity.Resist && Unit.Known.Contains(a.Key)).Select(a => Battles.ElementLabel(a.Key)));
-            weakness.text = resists.Length > 0 ? $"弱点：{Unit.WeaknessLabel}　耐性：{resists}" : $"弱点：{Unit.WeaknessLabel}";
-            weakTag.EnableInClassList("is-true", Unit.WeaknessLabel == Unit.TrueWeakness);
+            weakness.text = dream != null ? $"弱点：{dream}" : resists.Length > 0 ? $"弱点：{Unit.WeaknessLabel}　耐性：{resists}" : $"弱点：{Unit.WeaknessLabel}";
+            weakTag.EnableInClassList("is-true", dream == null && Unit.WeaknessLabel == Unit.TrueWeakness);
+            status.text = Conditions.Of(Unit);
+            Ui.Show(status, status.text.Length > 0);
+        }
+
+        // What the player takes for its weakness while 幻觉 has them; null once it lets go.
+        public void Dream(string label)
+        {
+            dream = label;
+            Refresh();
         }
 
         // The aimed-at plate turns paper (USS turns its name ink and scales it up), with what the aimed attack is
@@ -217,6 +236,21 @@ namespace SystemPrompt.UI
                 weakTag.style.opacity = t;
                 Ui.Zoom(weakTag, Mathf.Lerp(1.8f, 1f, t));
             }, Ease.OutBack);
+        }
+    }
+
+    // What is on someone, for their plate or card: charged or on guard, the ailment and the boosts, 「灼烧　攻↑」.
+    static class Conditions
+    {
+        public static string Of(Combatant c)
+        {
+            var all = new List<string>();
+            if (c.Charged) all.Add(c.IsEnemy ? "缓冲中" : "×2.5");
+            else if (c.Guarding) all.Add("防御");
+            if (c.Ailment != Ailment.None) all.Add(Ailments.Label(c.Ailment));
+            foreach (var b in new[] { Boost.Attack, Boost.Defence, Boost.Speed })
+                if (c.BoostOf(b) != 0) all.Add(Boosts.Label(b).Substring(0, 1) + (c.BoostOf(b) > 0 ? "↑" : "↓"));
+            return string.Join("　", all);
         }
     }
 
@@ -447,6 +481,8 @@ namespace SystemPrompt.UI
         readonly Label spText, spMax;
         readonly Label status;
         readonly VisualElement turnTag;
+        readonly Shape cursor;
+        bool active;
 
         public PartyCard(Combatant unit, VisualElement parent, string playerGender)
         {
@@ -463,12 +499,22 @@ namespace SystemPrompt.UI
             var stats = Ui.El("sp-partycard__stats", info);
             Stat(stats, "HP", "is-hp", out hpText, out hpMax, out hpFill);
             Stat(stats, "SP", "is-sp", out spText, out spMax, out spFill);
+            if (unit.MaxHp > 99 && unit.MaxSp > 99) Slim();
 
             status = Ui.Text("", "sp-partycard__status", Root, FontKind.Black);
             turnTag = Ui.El("sp-partycard__turn", Root);
             Shape.Backdrop(turnTag, Shape.Slant(10), Palette.Green);
             Ui.Text("行动中", "sp-partycard__turn-text", turnTag, FontKind.Black);
             Ui.Show(turnTag, false);
+            // Whom an item goes to: the same cursor as over a noise body, over the face.
+            cursor = new Shape(Shape.TriangleDown(), Palette.Green).Stroke(Palette.Ink, 3);
+            cursor.style.position = Position.Absolute;
+            cursor.style.left = 70;
+            cursor.style.top = -76;
+            cursor.style.width = 44;
+            cursor.style.height = 32;
+            Root.Add(cursor);
+            Ui.Show(cursor, false);
             Refresh();
         }
 
@@ -483,6 +529,19 @@ namespace SystemPrompt.UI
             fill = Ui.El("sp-partycard__fill", bar);
         }
 
+        // Three digits both: the SP maximum would run over the card's edge.
+        void Slim()
+        {
+            foreach (var value in new[] { hpText, spText }) value.style.fontSize = 34;
+            foreach (var max in new[] { hpMax, spMax }) max.style.fontSize = 15;
+            foreach (var block in new[] { hpText.parent.parent, spText.parent.parent })
+            {
+                block.style.flexGrow = 1f;
+                block.Q<Label>(className: "sp-partycard__label").style.marginRight = 4;
+            }
+            hpText.parent.parent.style.marginRight = 10;
+        }
+
         public void Refresh()
         {
             hpFill.style.width = Length.Percent(100f * Unit.Hp / Mathf.Max(1, Unit.MaxHp));
@@ -492,16 +551,24 @@ namespace SystemPrompt.UI
             spText.text = Unit.Sp.ToString();
             spMax.text = "/" + Unit.MaxSp;
             Root.EnableInClassList("is-low", Unit.Hp > 0 && Unit.Hp * 10 <= Unit.MaxHp * 3);
-            status.text = Unit.Charged ? "×2.5" : Unit.Guarding ? "防御" : "";
+            status.text = Conditions.Of(Unit);
             Ui.Show(status, status.text.Length > 0);
         }
 
         public void SetActive(bool on)
         {
+            active = on;
             Root.EnableInClassList("is-active", on);
             backdrop.Stroke(on ? Palette.Green : Palette.Paper, on ? 4 : 3).Shadow(new Vector2(10, 10), on ? Palette.Green : Palette.Dim);
             Ui.Show(turnTag, on);
             Root.style.translate = new Translate(0, on ? -26f : 0f);
+        }
+
+        public void SetTargeted(bool on)
+        {
+            Root.EnableInClassList("is-targeted", on);
+            Ui.Show(cursor, on);
+            backdrop.Stroke(on || active ? Palette.Green : Palette.Paper, on || active ? 4 : 3);
         }
 
         public void Shake()

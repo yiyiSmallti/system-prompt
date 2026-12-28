@@ -1,0 +1,9 @@
+{
+  "spots": [
+    {"id": "old", "kind": "look", "name": "旧书木箱", "pos": [-2.4, 0, 7.2], "yaw": 270},
+    {"id": "letters", "kind": "look", "name": "书信那一架", "pos": [-4.65, 0, 6.9], "yaw": 270},
+    {"id": "poems", "kind": "look", "name": "诗集那一格", "pos": [-4.55, 0, 1.55], "yaw": 300},
+    {"id": "lamp", "kind": "look", "name": "柜台上的台灯", "pos": [1.6, 0, 4.7], "yaw": 0},
+    {"id": "notice", "kind": "look", "name": "墙上的征稿海报", "pos": [4.9, 0, 7.4], "yaw": 90}
+  ]
+}

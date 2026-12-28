@@ -1,0 +1,7 @@
+{
+  "spots": [
+    {"id": "microscope", "kind": "look", "name": "维修台上的显微镜", "pos": [2.1, 0, 4.15], "yaw": 55},
+    {"id": "plan", "kind": "look", "name": "套餐价目", "pos": [-3.0, 0, 6.4], "yaw": 0},
+    {"id": "repair_bench", "kind": "look", "name": "拆到一半的手机", "pos": [2.15, 0, 5.0], "yaw": 90}
+  ]
+}

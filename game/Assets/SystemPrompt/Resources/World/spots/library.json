@@ -1,0 +1,7 @@
+{
+  "spots": [
+    {"id": "desk", "kind": "talk", "name": "借阅台里面", "pos": [4.6, 0.0, 1.5], "yaw": 0},
+    {"id": "shelf_b", "kind": "look", "name": "生物书架", "pos": [7.1, 0.0, 3.5], "yaw": 0},
+    {"id": "quiet", "kind": "look", "name": "请保持安静", "pos": [-0.95, 0.0, 0.9], "yaw": 205}
+  ]
+}

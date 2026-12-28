@@ -77,6 +77,9 @@ namespace SystemPrompt.UI
         bool spottedTold, firewallTold, beaconTold, ambushTold, stuckTold, warned, sodaTold;
         ZoneDef zone;
         readonly HashSet<ZoneDef> visited = new HashSet<ZoneDef>();
+        readonly List<SeaNoise> facing = new List<SeaNoise>(); // the noise bodies of the battle being fought (Engage)
+        int won;                  // battles won this time down
+        int fine;                 // tokens the last defeat cost
         int bannerShown;
         float bannerUntil; // unscaled time the zone banner is gone by
         bool cutting, departing, striking, chromeHidden; // the HUD is away through a cutaway, from a departure to the wipe
@@ -211,19 +214,39 @@ namespace SystemPrompt.UI
         {
             shown = on;
             Ui.Show(Root, on);
+            if (on && facing.Count > 0 && game.Battle.Result != BattleResult.Won) Regroup();
             world?.Show(on);
             if (!on) Lock(false);
         }
 
+        // Back from a battle that was not won, before anyone sees the maze again: its noise bodies are on their routes
+        // once more. A lost one also puts the party beside the last beacon lit, rested and a little poorer, instead of
+        // ending the game.
+        void Regroup()
+        {
+            foreach (var e in facing)
+            {
+                e.Remove();
+                e.Revive();
+            }
+            facing.Clear();
+            if (game.Battle.Result != BattleResult.Lost) return;
+            StandAt(LastBeacon());
+            RestoreParty();
+            fine = SystemPrompt.World.Encounters.Fine(game.State);
+        }
+
+        SeaProp LastBeacon() => world.Props.FindLast(p => p.Kind == PropKind.Beacon && p.Used);
+
         // ------------------------------------------------------------------ run
 
-        // built: the area, from DungeonWorld.Create; it is the screen's from here on.
+        // built: the area (GameRoot.Sea), the screen's until Leave.
         // `resume`: a save made at a beacon here, read back (GameRoot.LoadGame): the maze as it was left (Resume).
         public async Awaitable Run(string id, StoryController run, DungeonWorld built, DungeonSave resume = null)
         {
             Abort();
             var s = session = new Session { Over = false };
-            def = Dungeons.Get(id);
+            def = built != null ? built.Def : Dungeons.Get(id);
             if (def == null)
             {
                 Debug.LogError($"<<dungeon {id}>>：Dungeons 里没有这个区域，直接跳过");
@@ -244,6 +267,8 @@ namespace SystemPrompt.UI
                 e.ChaseSpeed = def.ChaseSpeed;
             }
             spottedTold = firewallTold = beaconTold = ambushTold = stuckTold = warned = sodaTold = false;
+            facing.Clear();
+            won = 0;
             FragmentsRead = ChestsOpened = Battles = Preemptive = Ambushed = Pushes = Undos = Turns = PearlsTaken = Bounces = 0;
             meter = def.MeterStart;
             travelledAtLastTick = 0f;
@@ -325,7 +350,7 @@ namespace SystemPrompt.UI
             }
         }
 
-        // After the cover of the way out: the area goes away.
+        // After the cover of the way out: the area is let go of. It stands until GameRoot takes it down (DropSea).
         public void Leave()
         {
             mode = Mode.Off;
@@ -334,7 +359,12 @@ namespace SystemPrompt.UI
             striking = false;
             nav.Clear();
             nav.Companion = null;
-            if (world != null) world.Drop();
+            if (world != null)
+            {
+                world.Spotted -= OnSpotted;
+                world.Touched -= OnTouched;
+                world.Show(false);
+            }
             world = null;
             minimap.Attach(null);
         }
@@ -460,7 +490,7 @@ namespace SystemPrompt.UI
             var block = world.BlockInReach(out var direction);
             if (block != null)
             {
-                Push(block, direction);
+                Act(s => Push(block, direction, s));
                 return;
             }
             var plate = world.PlateInReach();
@@ -476,10 +506,12 @@ namespace SystemPrompt.UI
             if (prop != null) Act(s => Use(prop, s));
         }
 
-        // A cache block a cell on, or a thud when something is in the way; the last one into its socket
-        // opens the gate.
-        void Push(CacheBlock block, Vector2Int direction)
+        // A cache block a cell on, or a thud when something is in the way, once the player has their hands on it and
+        // leans in (DungeonWorld.Shove); the last one into its socket opens the gate.
+        async Awaitable Push(CacheBlock block, Vector2Int direction, Session s)
         {
+            await world.Shove(block, direction, () => s.Over);
+            if (s.Over) return;
             var wasSolved = world.Puzzles.Solved;
             if (!world.Push(block, direction))
             {
@@ -488,13 +520,13 @@ namespace SystemPrompt.UI
             }
             Pushes++;
             game.Audio.Sfx(world.Puzzles.InSocket(block) ? "confirm" : "whoosh", 0.6f);
-            if (world.Puzzles.Solved && !wasSolved) GateOpened(session).Forget();
+            if (world.Puzzles.Solved && !wasSolved) GateOpened(s).Forget();
             else if (world.Puzzles.Stuck(block) && !stuckTold && def.StuckNode != null)
             {
                 // Into a corner it can't come out of: it turns red, and DeepSeek says how to get it back.
                 stuckTold = true;
                 game.Audio.Sfx("glitch", 0.5f);
-                Call(def.StuckNode, session).Forget();
+                Call(def.StuckNode, s).Forget();
             }
         }
 
@@ -508,7 +540,7 @@ namespace SystemPrompt.UI
             foreach (var id in game.State.party)
             {
                 var m = game.State.Member(id);
-                m.sp = Mathf.Min(CombatStats.ForCharacter(id, m.level).MaxSp, m.sp + PearlSp);
+                m.sp = Mathf.Min(CombatStats.Of(m).MaxSp, m.sp + PearlSp);
             }
             BuildParty();
             ShowPearls();
@@ -866,18 +898,27 @@ namespace SystemPrompt.UI
                 return;
             }
             // The world hides the struck bodies when the battle takes the screen (DungeonWorld.Show).
+            facing.Add(enemy);
+            facing.AddRange(joined);
             await game.RunBattle(fight, opening);
             striking = false;
             if (s.Over) return;
             world.EndStrike(true); // if the battle never took the screen
-            enemy.Remove();
-            foreach (var o in joined) o.Remove();
+            var result = game.Battle.Result;
+            foreach (var e in facing) e.Remove(); // emptied by Regroup if they are still about
+            facing.Clear();
             foreach (var e in world.Enemies) e.Calm();
             world.SafeUntil = world.Time + 3f;
             BuildParty();
+            if (result != BattleResult.Won)
+            {
+                if (result == BattleResult.Lost)
+                    game.Notice($"在{(LastBeacon() != null ? "最近的信标旁边" : "来时的入口")}醒来，HP 和 SP 已回满{(fine > 0 ? $"　token −{fine:N0}" : "")}");
+                return;
+            }
             meter += BattlePercent;
             if (CheckMeter()) return;
-            if (first && def.FirstWinNode != null) await Talk(def.FirstWinNode, s);
+            if (won++ == 0 && def.FirstWinNode != null) await Talk(def.FirstWinNode, s);
             if (s.Over) return;
             if (opening == BattleOpening.Ambush && !ambushTold && def.AmbushHintNode != null)
             {
@@ -927,6 +968,15 @@ namespace SystemPrompt.UI
                     game.Audio.Sfx("rise", 0.5f);
                     RestoreParty();
                     BuildParty();
+                    if (game.InWorld)
+                    {
+                        // 从大世界下来的这一趟记不进存档（GameRoot.CanSave），半路也没有别的出口：歇一歇，或者就从这里浮回床头。
+                        var home = false;
+                        game.Confirm.Ask("HP 和 SP 已回满。这片海里存不了档。\n要浮回床头吗？", () => home = true, null, "浮回去", "继续走");
+                        await Anim.Until(() => !game.Confirm.IsOpen || s.Over);
+                        if (home && !s.Over) Finish();
+                        break;
+                    }
                     game.SaveLoad.OpenSave();
                     await Anim.Until(() => !game.SaveLoad.IsOpen || s.Over);
                     break;
@@ -975,7 +1025,7 @@ namespace SystemPrompt.UI
             foreach (var id in game.State.party)
             {
                 var m = game.State.Member(id);
-                var stats = CombatStats.ForCharacter(id, m.level);
+                var stats = CombatStats.Of(m);
                 m.hp = stats.MaxHp;
                 if (sp) m.sp = stats.MaxSp;
             }
@@ -983,16 +1033,20 @@ namespace SystemPrompt.UI
 
         // At the goal: the area's last lines, then the way it sees the two off (DungeonDef.Departure: the shallows'
         // lighthouse turns on them, the deep's column comes up under them) with the HUD away, then out. Confirm or cancel
-        // after the first 0.2 s hurries the departure, as in a cutaway.
+        // after the first 0.2 s hurries the departure, as in a cutaway. In the main story the next scene plays right here
+        // and sees them off itself.
         async Awaitable Goal(Session s)
         {
             if (def.GoalNode != null) await Talk(def.GoalNode, s);
             if (s.Over) return;
-            var started = Time.unscaledTime;
-            var hurried = false;
             departing = true; // till the area is left (Leave)
-            await world.Depart(() => hurried || (hurried = HurryAsked(started)), () => s.Over);
-            if (s.Over) return;
+            if (story == null || game.InWorld)
+            {
+                var started = Time.unscaledTime;
+                var hurried = false;
+                await world.Depart(() => hurried || (hurried = HurryAsked(started)), () => s.Over);
+                if (s.Over) return;
+            }
             Finish();
         }
 
@@ -1027,10 +1081,7 @@ namespace SystemPrompt.UI
             Bounces++;
             await Flash(Palette.Cold, 0.7f, s);
             if (s.Over) return;
-            SeaProp beacon = null;
-            foreach (var p in world.Props)
-                if (p.Kind == PropKind.Beacon && p.Used) beacon = p;
-            StandAt(beacon);
+            StandAt(LastBeacon());
             world.Restore(0.8f).Forget(); // 再睁开眼，我们站在来时那片光里
             foreach (var e in world.Enemies) e.Revive();
             world.SafeUntil = world.Time + 3f;
@@ -1339,7 +1390,7 @@ namespace SystemPrompt.UI
             foreach (var id in game.State.party)
             {
                 var m = game.State.Member(id);
-                var stats = CombatStats.ForCharacter(id, m.level);
+                var stats = CombatStats.Of(m);
                 var card = Ui.El("sp-dungeon__member", partyRow);
                 var color = id == GameState.PlayerId ? Palette.Green : GameData.Character(id)?.Color ?? Palette.Paper;
                 Shape.Backdrop(card, Shape.Slant(12), Palette.Ink.WithAlpha(0.92f)).Stroke(color, 2).Shadow(new Vector2(6, 6), color.WithAlpha(0.6f));

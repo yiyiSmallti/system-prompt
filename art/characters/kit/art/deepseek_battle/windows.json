@@ -1,0 +1,93 @@
+{
+ "front": {
+  "src": "game/Assets/SystemPrompt/Resources/Art/Portraits/deepseek_battle.png",
+  "x": 175,
+  "y": 0,
+  "size": 660,
+  "scale": 1.9
+ },
+ "head_f": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/front.jpg",
+  "x": 104,
+  "y": 2,
+  "size": 240,
+  "scale": 5.225
+ },
+ "head_l": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/left.jpg",
+  "x": 80,
+  "y": 2,
+  "size": 240,
+  "scale": 5.225
+ },
+ "head_b": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/back.jpg",
+  "x": 104,
+  "y": 2,
+  "size": 240,
+  "scale": 5.225
+ },
+ "head_r": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/right.jpg",
+  "x": 126,
+  "y": 2,
+  "size": 240,
+  "scale": 5.225
+ },
+ "mid_f": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/front.jpg",
+  "x": 4,
+  "y": 180,
+  "size": 440,
+  "scale": 2.85
+ },
+ "mid_l": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/left.jpg",
+  "x": 6,
+  "y": 180,
+  "size": 440,
+  "scale": 2.85
+ },
+ "mid_b": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/back.jpg",
+  "x": 4,
+  "y": 180,
+  "size": 440,
+  "scale": 2.85
+ },
+ "mid_r": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/right.jpg",
+  "x": 0,
+  "y": 180,
+  "size": 440,
+  "scale": 2.85
+ },
+ "low_f": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/front.jpg",
+  "x": 19,
+  "y": 520,
+  "size": 410,
+  "scale": 3.0585
+ },
+ "low_l": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/left.jpg",
+  "x": 32,
+  "y": 520,
+  "size": 410,
+  "scale": 3.0585
+ },
+ "low_b": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/back.jpg",
+  "x": 19,
+  "y": 520,
+  "size": 410,
+  "scale": 3.0585
+ },
+ "low_r": {
+  "src": "assets/characters/turnarounds/deepseek/4-battle/right.jpg",
+  "x": 4,
+  "y": 520,
+  "size": 410,
+  "scale": 3.0585
+ }
+}

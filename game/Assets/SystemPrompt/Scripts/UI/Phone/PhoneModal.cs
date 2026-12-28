@@ -55,7 +55,7 @@ namespace SystemPrompt.UI
                 dock.Add(item, null);
             }
             dock.SelectionChanged += ShowApp;
-            ModalParts.Hints(Root, "←→ 切换　↑↓ 选择　Enter 查看　Esc 关闭");
+            WorldUi.Hints(Root, "←→ 切换　↑↓ 选择　Enter 查看　Esc 关闭", "←→ 切换　↑↓ 选择　A 查看　B 关闭");
         }
 
         protected override bool OwnEntrance => true; // the phone flies up from below (OnOpen)
@@ -67,7 +67,7 @@ namespace SystemPrompt.UI
         protected override void OnOpen()
         {
             var s = Game.State;
-            clock.text = SlotClock.TryGetValue(s.slot ?? "", out var c) ? c : "--:--";
+            clock.text = World.OpenWorld.Current is { } world ? World.WorldClock.Label(world.Time.Minutes) : SlotClock.TryGetValue(s.slot ?? "", out var c) ? c : "--:--";
             statusDate.text = $"{s.month}/{s.day} {GameData.WeekdayLabel(s.month, s.day)}";
             calendarMonth = s.month;
             dock.Select(HasUnseen ? unseenApp : CalendarApp, false);
@@ -145,7 +145,7 @@ namespace SystemPrompt.UI
             }
 
             var agenda = Ui.El("sp-cal__agenda", content);
-            Ui.Text($"今天　{s.DateLabel}　{GameData.SlotLabel(s.slot)}　{GameData.SceneLabel(s.scene)}", "sp-cal__line", agenda, FontKind.Bold);
+            Ui.Text($"今天　{s.DateLabel}　{GameData.SlotLabel(s.slot)}　{Game.PlaceLabel}", "sp-cal__line", agenda, FontKind.Bold);
             foreach (var dl in s.deadlines)
             {
                 var title = GameData.Deadlines.TryGetValue(dl.id, out var l) ? l.Title : dl.id;
@@ -223,7 +223,7 @@ namespace SystemPrompt.UI
             foreach (var id in s.party)
             {
                 var m = s.Member(id);
-                var stats = Battle.CombatStats.ForCharacter(id, m.level);
+                var stats = Battle.CombatStats.Of(m);
                 var name = id == GameState.PlayerId ? s.playerName : id;
                 Ui.Text($"{name}　Lv{m.level}　HP {m.hp}/{stats.MaxHp}　SP {m.sp}/{stats.MaxSp}", "sp-inv__line", scroll, FontKind.MonoBold);
             }
@@ -282,6 +282,13 @@ namespace SystemPrompt.UI
                     Game.Audio.Sfx("cursor");
                     ShowApp(0);
                 }
+                return;
+            }
+            if (app == InventoryApp)
+            {
+                // 这一页没有可选的行：上下就是翻页，不然键盘和手柄看不到下面的能力和珍珠。
+                var by = GameInput.Consume(Btn.Down) ? 1f : GameInput.Consume(Btn.Up) ? -1f : 0f;
+                if (by != 0f && content.Q<ScrollView>() is ScrollView page) page.scrollOffset += new Vector2(0f, by * 140f);
                 return;
             }
             list.HandleInput();

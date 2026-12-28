@@ -55,6 +55,22 @@ namespace SystemPrompt.Battle
             };
         }
 
+        // A member as they stand, what they wear included (World/Equipment.cs).
+        public static CombatStats Of(PartyMember m) => With(m.id, m.level, World.Equipment.Of(m));
+
+        public static CombatStats With(string id, int level, World.Loadout gear)
+        {
+            var s = ForCharacter(id, level);
+            s.MaxHp = Mathf.Min(999, s.MaxHp + gear.Hp);
+            s.MaxSp = Mathf.Min(999, s.MaxSp + gear.Sp);
+            s.Strength = Mathf.Min(99, s.Strength + gear.Strength);
+            s.Magic = Mathf.Min(99, s.Magic + gear.Magic);
+            s.Endurance = Mathf.Min(99, s.Endurance + gear.Endurance);
+            s.Agility = Mathf.Min(99, s.Agility + gear.Agility);
+            s.Luck = Mathf.Min(99, s.Luck + gear.Luck);
+            return s;
+        }
+
         // Cumulative EXP to reach a level: 50 × (level − 1)².
         public static int ExpForLevel(int level) => 50 * (level - 1) * (level - 1);
 
@@ -63,6 +79,21 @@ namespace SystemPrompt.Battle
             var level = 1;
             while (level < 99 && exp >= ExpForLevel(level + 1)) level++;
             return level;
+        }
+
+        // EXP earned, and the levels it buys: what a level adds to the maxima, it adds to what is left of HP and SP too.
+        // Returns how many levels.
+        public static int Gain(PartyMember m, int exp)
+        {
+            var was = Of(m);
+            m.exp += exp;
+            var levels = Mathf.Max(0, LevelForExp(m.exp) - m.level);
+            if (levels == 0) return 0;
+            m.level += levels;
+            var now = Of(m);
+            m.hp = Mathf.Min(now.MaxHp, m.hp + now.MaxHp - was.MaxHp);
+            m.sp = Mathf.Min(now.MaxSp, m.sp + now.MaxSp - was.MaxSp);
+            return levels;
         }
     }
 }

@@ -1,0 +1,27 @@
+{
+  "stands": [
+    {"pos": [2.16, 0, 2.21], "yaw": 0, "pose": "stand", "way": "strap", "who": "any"},
+    {"pos": [-3.15, 0, 2.21], "yaw": 0, "pose": "stand", "way": "strap", "who": "student"},
+    {"pos": [4.6, 0, 2.21], "yaw": 0, "pose": "stand", "way": "strap", "who": "adult"},
+    {"pos": [0.81, 0, 0.79], "yaw": 180, "pose": "stand", "way": "strap", "who": "student"},
+    {"pos": [-6.0, 0, 0.79], "yaw": 180, "pose": "stand", "way": "strap", "who": "adult"}
+  ],
+  "away": [
+    {"id": "stand", "pos": [2.0, 0, 1.98]},
+    {"id": "stand", "pos": [-6.05, 0, 0.62]}
+  ],
+  "marks": [
+    {"id": "loop_seat_me", "pos": [-1.45, 0.445, 2.55], "yaw": 180},
+    {"id": "loop_seat_staff", "pos": [-2.05, 0.445, 2.55], "yaw": 180},
+    {"id": "loop_glass", "pos": [0.33, 0, 0.45], "yaw": 180},
+    {"id": "loop_glass_me", "pos": [-0.33, 0, 0.5], "yaw": 180},
+    {"id": "loop_sea", "pos": [0, 0, 0], "yaw": 0}
+  ],
+  "shots": [
+    {"id": "loop_long", "pos": [1.6, 1.45, 1.5], "look": [-2.2, 1.0, 2.2], "fov": 44},
+    {"id": "loop_seats", "pos": [-1.75, 1.35, 0.55], "look": [-1.75, 1.0, 2.6], "fov": 52},
+    {"id": "loop_view", "pos": [-1.6, 1.14, 2.6], "look": [-1.9, 1.46, 0], "fov": 60},
+    {"id": "loop_hand", "pos": [-1.15, 1.5, 1.35], "look": [0.1, 1.36, 0], "fov": 46},
+    {"id": "loop_outside", "pos": [0, 1.45, -1.25], "look": [0, 1.42, 0.5], "fov": 46}
+  ]
+}

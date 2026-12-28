@@ -42,6 +42,7 @@ namespace SystemPrompt.UI
         public readonly List<BacklogEntry> Backlog = new List<BacklogEntry>();
 
         readonly GameRoot game;
+        readonly VisualElement bgHost;
         readonly Image bgBack;
         readonly Image bgFront;
         readonly AmbientLayer ambientBack;
@@ -106,7 +107,7 @@ namespace SystemPrompt.UI
             Root = Ui.El("sp-story", parent);
             Ui.Fill(Root);
 
-            var bgHost = Ui.El("sp-bg-host", Root);
+            bgHost = Ui.El("sp-bg-host", Root);
             Ui.Fill(bgHost);
             ParticleField.Drift(bgHost);
             bgBack = Ui.Picture(null, ScaleMode.ScaleAndCrop, "sp-bg", bgHost);
@@ -333,6 +334,8 @@ namespace SystemPrompt.UI
             autoMode = false;
             skipMode = false;
             hidden = false;
+            curtain = false;
+            SetLive(null);
             ui.style.opacity = 1;
             SetQuick(autoButton, "is-on", QuickOff);
             SetQuick(skipButton, "is-on", QuickOff);
@@ -343,16 +346,34 @@ namespace SystemPrompt.UI
             RefreshHud();
         }
 
+        // The open world takes over from the story: the chapter's end card, the picture and whoever stood here go.
+        // The backlog stays, the prologue can still be read back.
+        public void Vacate()
+        {
+            SetLive(null);
+            Stage.Clear();
+            HideAllLines();
+            fx.Clear();
+            ClearCg();
+            autoMode = false;
+            skipMode = false;
+            SetQuick(autoButton, "is-on", QuickOff);
+            SetQuick(skipButton, "is-on", QuickOff);
+        }
+
         public void RestoreScene()
         {
+            // One in the open world is not put back here: a load plays its node from the top, and that starts with the
+            // node's own <<calendar>> or <<scene>>.
             var scene = game.State.scene;
-            if (!string.IsNullOrEmpty(scene) && GameData.Scenes.TryGetValue(scene, out var def)) ShowScene(def);
+            if (!string.IsNullOrEmpty(scene) && GameData.Scenes.TryGetValue(scene, out var def) && def.Place == null) ShowScene(def);
             RefreshHud();
         }
 
         void ShowScene(SceneDef def)
         {
             ClearCg();
+            SetLive(null);
             bgBack.image = null;
             bgFront.image = Ui.Tex(def.BackgroundKey);
             bgFront.style.opacity = 1;
@@ -469,6 +490,8 @@ namespace SystemPrompt.UI
 
         public async Awaitable PresentLine(LineInfo line, Func<bool> nextRequested, Func<bool> hurryRequested)
         {
+            await Raise();
+            set?.Line(line);
             advanceRequested = false;
             if (line.Kind != LineKind.Screen) HidePhone();
             if (line.Kind != LineKind.File) HideFile();
@@ -493,7 +516,7 @@ namespace SystemPrompt.UI
                 case LineKind.Thinking:
                     HideBox();
                     Ui.Show(toast, false);
-                    Stage.OnLine(line.Speaker, line.Face, true);
+                    if (set == null) Stage.OnLine(line.Speaker, line.Face, true);
                     target = ShowThink();
                     cps *= game.Settings.ThinkingMultiplier;
                     break;
@@ -528,7 +551,7 @@ namespace SystemPrompt.UI
             var speaking = line.Kind == LineKind.Speech || line.Kind == LineKind.Shadow;
             var voice = speaking && !skipping ? line.Voice : null;
             if (voice != null) game.Audio.PlayVoice(voice, line.Speaker, line.VoiceLevel);
-            if (speaking) Stage.Talk(line.Speaker, skipping ? 0f : voice != null ? voice.length : text.Length / Mathf.Clamp(cps, 8f, 14f));
+            if (speaking) Talk(line.Speaker, skipping ? 0f : voice != null ? voice.length : text.Length / Mathf.Clamp(cps, 8f, 14f));
             try
             {
                 await TypeAndWait(line, target, text, fullText, shown, cps, speaking, voice, nextRequested, hurryRequested);
@@ -538,8 +561,9 @@ namespace SystemPrompt.UI
                 if (voice != null && game.Audio.Voicing(voice))
                 {
                     game.Audio.StopVoice(voice);
-                    Stage.Talk(line.Speaker, 0f);
+                    Talk(line.Speaker, 0f);
                 }
+                set?.Quiet();
             }
         }
 
@@ -552,7 +576,7 @@ namespace SystemPrompt.UI
                 var skipNow = SkipWanted && CanSkip(line.Id);
                 if (hurryRequested() || ConsumeAdvance() || skipNow)
                 {
-                    if (speaking && (voice == null || skipNow)) Stage.Talk(line.Speaker, 0f);
+                    if (speaking && (voice == null || skipNow)) Talk(line.Speaker, 0f);
                     break;
                 }
                 if (!Paused)
@@ -562,6 +586,7 @@ namespace SystemPrompt.UI
                     if ((int)shown > before && line.Kind == LineKind.System) game.Audio.Sfx("key", 0.25f);
                 }
                 target.text = Ui.GluePunctuation(text.Substring(0, Mathf.Min(text.Length, (int)shown)));
+                AimSpike(line);
                 await Awaitable.NextFrameAsync();
             }
             target.text = Ui.GluePunctuation(fullText);
@@ -585,6 +610,7 @@ namespace SystemPrompt.UI
                     waited += Time.unscaledDeltaTime;
                     if (waited >= autoWait) break;
                 }
+                AimSpike(line);
                 await Awaitable.NextFrameAsync();
             }
             Ui.Show(nextMark, false);
@@ -659,10 +685,15 @@ namespace SystemPrompt.UI
             lastSpeaker = withName ? line.Speaker : null;
 
             var isSpeech = kind == LineKind.Speech || kind == LineKind.Shadow;
-            if (isSpeech) Stage.OnLine(line.Speaker, line.Face, true);
-            else Stage.SetSpeaker(null, kind != LineKind.Narration);
-            // The spike points at whoever is talking, once they stand on the stage (a <<cg>> picture hides it).
-            var speakerX = isSpeech && Cg == null ? Stage.CenterOf(line.Speaker) : null;
+            if (set == null)
+            {
+                if (isSpeech) Stage.OnLine(line.Speaker, line.Face, true);
+                else Stage.SetSpeaker(null, kind != LineKind.Narration);
+            }
+            // The spike points at whoever is talking, once they stand on the stage (a <<cg>> picture hides it). In the open
+            // world's places it is aimed frame by frame (AimSpike).
+            var speakerX = set == null && isSpeech && Cg == null ? Stage.CenterOf(line.Speaker) : null;
+            spike = null;
             boxShape.Outline(BoxOutline(speakerX - BoxLeft));
 
             if (!Ui.Visible(box))
@@ -810,6 +841,8 @@ namespace SystemPrompt.UI
 
         public async Awaitable<int> PresentOptions(string[] texts, bool[] available, Func<bool> cancelled)
         {
+            await Raise();
+            set?.Asking();
             StopSkipping();
             options.Clear();
             optionMenu.Clear();

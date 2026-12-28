@@ -87,8 +87,21 @@ namespace SystemPrompt
         public readonly string Label;
         public readonly Ambient Ambient;
         public readonly bool Latent; // inside the latent space: glitch transitions, battle outfits
-        public SceneDef(string id, string label, Ambient ambient, bool latent = false) { Id = id; Label = label; Ambient = ambient; Latent = latent; }
-        public string BackgroundKey => $"Art/Backgrounds/{Id}";
+        // The open world's place it plays in and where the player stands as it opens (a spawn, door, spot or mark id, "" the
+        // place's own); null plays over the painted background. The painting stays as the picture of old saves and of those
+        // made at a beacon; scenes in one place may share one (picture, another scene's id).
+        public readonly string Place, At, Picture;
+        public SceneDef(string id, string label, Ambient ambient, bool latent = false, string place = null, string at = "", string picture = null)
+        {
+            Id = id;
+            Label = label;
+            Ambient = ambient;
+            Latent = latent;
+            Place = place;
+            At = at;
+            Picture = picture ?? id;
+        }
+        public string BackgroundKey => $"Art/Backgrounds/{Picture}";
         public string Music => Latent || Ambient == Ambient.Night ? "sea" : "story"; // the night before the dive already sounds underwater
     }
 
@@ -113,20 +126,34 @@ namespace SystemPrompt
         public AbilityDef(string id, string name, string owner, string description) { Id = id; Name = name; Owner = owner; Description = description; }
     }
 
+    // Something that goes into the bag. The table is World/Items.cs, gear's numbers World/Equipment.cs.
     public sealed class ItemDef
     {
-        public readonly string Id;
-        public readonly string Name;
-        public readonly string Description;
-        public readonly int HealHp;
-        public readonly int HealHpForDeepSeek;
-        public readonly Battle.Element Element; // an attack item's, thrown at one noise body (Power > 0)
-        public readonly int Power;
-        public ItemDef(string id, string name, string description, int healHp, int healHpForDeepSeek, Battle.Element element = Battle.Element.Almighty, int power = 0)
-        { Id = id; Name = name; Description = description; HealHp = healHp; HealHpForDeepSeek = healHpForDeepSeek; Element = element; Power = power; }
+        public string Id;
+        public string Name;
+        public string Description;            // what it does, one line (the battle's and the shops' lists)
+        public string Note = "";              // what it is, for the bag's page on it
+        public World.ItemKind Kind;
+        public int Price;                     // list price; 0 is neither sold nor bought back
+        public int HealHp;
+        public int HealHpForDeepSeek;
+        public int HealSp;
+        public bool All;                      // the whole party, or every noise body
+        public float Revive;                  // brings back a member who dropped out, at this much of their max HP
+        public bool CuresAll;
+        public Battle.Ailment Cures;          // the one ailment it lifts
+        public bool FieldOnly;                // eaten sitting down: not in a battle
+        public Battle.Element Element = Battle.Element.Almighty; // an attack item's, thrown (Power > 0)
+        public int Power;
+        public string Folder = "shop_goods";  // Resources/World/<Folder>/: <Id>.fbx, icons/<Id>.png
 
-        public bool Heals => HealHp > 0;
+        public bool Heals => HealHp > 0 || HealSp > 0;
         public bool Attacks => Power > 0;
+        public bool Mends => CuresAll || Cures != Battle.Ailment.None;
+        public bool InBattle => !FieldOnly && (Heals || Attacks || Mends || Revive > 0f);
+        public int HpFor(string member) => member == "DeepSeek" && HealHpForDeepSeek > 0 ? HealHpForDeepSeek : HealHp;
+        public string IconKey => $"World/{Folder}/icons/{Id}";
+        public string ModelKey => $"World/{Folder}/{Id}";
     }
 
     public static class GameData
@@ -155,7 +182,7 @@ namespace SystemPrompt
             if (name == allowed) return null;
             if (name.Length > maxLength) return $"{label}最多 {maxLength} 个字";
             if (name.IndexOfAny(ForbiddenNameChars.ToCharArray()) >= 0) return $"{label}里不能有符号 " + ForbiddenNameChars;
-            if (Array.IndexOf(ReservedNames, name) >= 0) return "这个名字已经被占用了";
+            if (Array.IndexOf(ReservedNames, name) >= 0 || World.Content.Taken(name)) return "这个名字已经被占用了";
             return null;
         }
 
@@ -164,7 +191,7 @@ namespace SystemPrompt
         public static bool NicknameSore(string who, string name) =>
             who == "DeepSeek" && (name.Contains("胖") || name.Contains("肥"));
 
-        public static readonly Dictionary<string, CharacterDef> Characters = new Dictionary<string, CharacterDef>
+        public static readonly Dictionary<string, CharacterDef> Characters = new Dictionary<string, CharacterDef>(StringComparer.OrdinalIgnoreCase)
         {
             ["ChatGPT"] = new CharacterDef
             {
@@ -279,20 +306,20 @@ namespace SystemPrompt
 
         public static readonly Dictionary<string, SceneDef> Scenes = new Dictionary<string, SceneDef>
         {
-            ["school_gate"] = new SceneDef("school_gate", "潜川学园·校门", Ambient.Petals),
-            ["classroom_2c"] = new SceneDef("classroom_2c", "2年C班", Ambient.Motes),
-            ["rooftop"] = new SceneDef("rooftop", "天台", Ambient.Petals),
-            ["player_room"] = new SceneDef("player_room", "我的房间", Ambient.Night),
-            ["cache_sea"] = new SceneDef("cache_sea", "潜空间·缓存海", Ambient.Latent, latent: true),
-            ["student_council_room"] = new SceneDef("student_council_room", "学生会室", Ambient.Motes),
+            ["school_gate"] = new SceneDef("school_gate", "潜川学园·校门", Ambient.Petals, place: "city", at: "campus_main:story_gate"),
+            ["classroom_2c"] = new SceneDef("classroom_2c", "2年C班", Ambient.Motes, place: "classroom_2c"),
+            ["rooftop"] = new SceneDef("rooftop", "天台", Ambient.Petals, place: "city", at: "campus_main:story_roof"),
+            ["player_room"] = new SceneDef("player_room", "我的房间", Ambient.Night, place: "player_home", at: "bed"),
+            ["cache_sea"] = new SceneDef("cache_sea", "潜空间·缓存海", Ambient.Latent, latent: true, place: "cache_sea_shallows", at: "sea_land"),
+            ["cache_sea_lighthouse"] = new SceneDef("cache_sea_lighthouse", "缓存海·灯塔", Ambient.Latent, latent: true, place: "cache_sea_shallows", at: "tower_me", picture: "cache_sea"),
+            ["cache_sea_deep"] = new SceneDef("cache_sea_deep", "缓存海·深层", Ambient.Latent, latent: true, place: "cache_sea_deep", at: "up_me", picture: "cache_sea"),
+            ["student_council_room"] = new SceneDef("student_council_room", "学生会室", Ambient.Motes, place: "council"),
         };
 
-        // 潜入 (the room deleted around the falling player), DeepSeek's awakening and the chapter's last scene.
+        // DeepSeek's awakening. The dive and the chapter's last scene are played in the 3D places.
         public static readonly Dictionary<string, CgDef> Cgs = new Dictionary<string, CgDef>
         {
-            ["dive"] = new CgDef("dive", new Vector2(0.53f, 0.38f), "glitch"),
             ["abyss_whale"] = new CgDef("abyss_whale", new Vector2(0.47f, 0.3f), "rise"),
-            ["council_window"] = new CgDef("council_window", new Vector2(0.69f, 0.26f), null),
         };
 
         // Time slots from design/systems.md; the Yarn script uses morning, lunchtime and late_night so far.
@@ -337,15 +364,11 @@ namespace SystemPrompt
         public static readonly Dictionary<string, string> Chapters = new Dictionary<string, string>
         {
             ["prologue"] = "序章　维护时刻",
+            ["free"] = "自由行动",
         };
 
-        public static readonly Dictionary<string, ItemDef> Items = new Dictionary<string, ItemDef>
-        {
-            ["white_rice"] = new ItemDef("white_rice", "白米饭", "一人 HP +40；DeepSeek 吃时 +80。", 40, 80),
-            // Attack items (design/items.md 攻击道具): the 初级 single-target power of 寒流, by the thrower's 算力.
-            ["ice_soda"] = new ItemDef("ice_soda", "冰镇汽水", "冰属性，敌方一体。", 0, 0, Battle.Element.Ice, 30),
-            ["spicy_strip"] = new ItemDef("spicy_strip", "辣条", "火属性，敌方一体。", 0, 0, Battle.Element.Fire, 30),
-        };
+        // Everything that can be in the bag (World/Items.cs).
+        public static Dictionary<string, ItemDef> Items => World.Items.Table;
 
         public static CharacterDef Character(string id) => id != null && Characters.TryGetValue(id, out var c) ? c : null;
 
@@ -359,6 +382,18 @@ namespace SystemPrompt
             (int)(new DateTime(Year, toMonth, toDay) - new DateTime(Year, fromMonth, fromDay)).TotalDays;
 
         public static string SlotLabel(string slot) => slot != null && TimeSlots.TryGetValue(slot, out var label) ? label : slot ?? "";
+
+        // What the clock says in the main story's scenes in the open world: the sun, the lamps and who is about go by it.
+        public static int StoryMinutes(string slot) => slot switch
+        {
+            "morning" => 7 * 60 + 50,
+            "class" => 9 * 60 + 40,
+            "lunchtime" => 12 * 60 + 20,
+            "after_school" => 15 * 60 + 30,
+            "evening" => 21 * 60 + 40,
+            "late_night" => 2 * 60 + 59,
+            _ => throw new System.ArgumentException($"没有「{slot}」这个时段"),
+        };
 
         public static string SceneLabel(string scene) => scene != null && Scenes.TryGetValue(scene, out var s) ? s.Label : scene ?? "";
 

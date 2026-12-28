@@ -1,0 +1,17 @@
+{
+  "M_Ht_Paper": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B9B0DC", "tex": "ht_paint.png", "night": 0},
+  "M_Ht_Warm": {"kind": "opaque", "color": "#FFFFFF", "shade": "#D59A9E", "tex": "ht_paint.png", "night": 0},
+  "M_Ht_Red": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C080AE", "tex": "ht_paint.png", "night": 0},
+  "M_Ht_Blue": {"kind": "opaque", "color": "#FFFFFF", "shade": "#A2ACE8", "tex": "ht_paint.png", "night": 0},
+  "M_Ht_Green": {"kind": "opaque", "color": "#FFFFFF", "shade": "#86A6CC", "tex": "ht_paint.png", "night": 0},
+  "M_Ht_Steel": {"kind": "opaque", "color": "#FFFFFF", "shade": "#969CCC", "tex": "ht_paint.png", "night": 0},
+  "M_Ht_Gold": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DCB0B0", "tex": "ht_paint.png", "night": 0},
+  "M_Ht_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C2A4BE", "tex": "ht_paint.png", "night": 0},
+  "M_Ht_Print1": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B9ACD8", "tex": "ht_print1.png", "night": 0},
+  "M_Ht_GlassFilm": {"kind": "glass", "color": "#F4F9FF", "shade": "#C6D0F0", "night": 0, "alpha": 0.34},
+  "M_Ht_Rice": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DBD2CE", "tex": "ht_paint.png", "night": 0},
+  "M_Holo_list": {"kind": "glass", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "holo_list.png", "night": 0, "alpha": 1},
+  "M_Holo_file": {"kind": "glass", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "holo_file.png", "night": 0, "alpha": 1},
+  "M_Holo_contact": {"kind": "glass", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "holo_contact.png", "night": 0, "alpha": 1},
+  "M_Holo_record": {"kind": "glass", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "holo_record.png", "night": 0, "alpha": 1}
+}

@@ -45,7 +45,7 @@ namespace SystemPrompt.Dungeon
             PropKind.Fragment => "调查",
             PropKind.Chest => "打开",
             PropKind.Terminal => "接入",
-            PropKind.Beacon => "休息·存档", // lit as the player passes; Enter at a lit one (DungeonScreen.Use)
+            PropKind.Beacon => GameRoot.Instance != null && GameRoot.Instance.InWorld ? "休息" : "休息·存档", // lit as the player passes; Enter at a lit one (DungeonScreen.Use)
             PropKind.Console => "缓存块复位",
             _ => "",
         };
@@ -405,6 +405,13 @@ namespace SystemPrompt.Dungeon
             this.wake = wake;
             drop.gameObject.SetActive(beam);
             if (beam) drop.localScale = new Vector3(1f, 0f, 1f);
+        }
+
+        // Gone long ago: a story scene past it, opened from a save.
+        public void Vanish()
+        {
+            openedAt = 0f;
+            root.gameObject.SetActive(false);
         }
 
         public void Animate(float time)

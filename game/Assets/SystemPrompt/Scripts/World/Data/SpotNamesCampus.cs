@@ -1,0 +1,88 @@
+namespace SystemPrompt.World
+{
+    // 写手甲用到的逻辑地名：人站的地方、委托要去的地方。布局里都有同名的点。
+    public static partial class WorldContent
+    {
+        // 名字和一句话说明：给绑坐标的人看，委托里的地点找不到时报错也念这一句。
+        public static readonly (string Id, string Where)[] SpotNamesCampus =
+        {
+            // ---------------------------------------------------------------- 教学区
+            ("campus_main:gate_pillar", "校门石柱。早晨和放学后，ChatGPT 站在旁边打招呼"),
+            ("campus_main:guard_window", "门卫室窗口前，放学以前魏叔在这里登记"),
+            ("campus_main:fountain", "前庭喷泉。午休时闻风在旁边蹲消息"),
+            ("campus_main:fountain_rim", "前庭喷泉的池沿，第一张便签在这里"),
+            ("campus_main:big_sakura", "中庭大樱花的树根边，时间胶囊埋在这儿，第十二张便签也在这儿。放学后魏叔在树下等人，天黑以后殷半夏站在树后"),
+            ("campus_main:courtyard_sit", "大樱花的环形长椅，落下的伞搁在上面"),
+            ("campus_main:pond", "中庭水池边，第三块石头底下压着学生证"),
+            ("campus_main:item_tower", "正楼的钟楼脚下。放学后听得见楼里有人敲东西，深夜程一行蹲在这里改脚本"),
+            ("campus_main:deepseek_seat", "天台水箱的影子里，DeepSeek 的老位置"),
+            ("campus_main:incinerator", "后院停用的焚化炉，魏叔晚上在里面烤红薯"),
+            ("campus_main:incinerator_side", "焚化炉脚边，录音笔掉在这里"),
+            ("campus_main:greenhouse", "小温室，番茄架子旁边。早晨是田野，深夜是江渡"),
+            ("campus_main:bike_shed_3", "自行车棚第三格，眼镜盒掉在这里"),
+            ("corridor_2f:chat", "二楼走廊的窗边，秦老师午休在这里站着"),
+            ("corridor_2f:chat_2", "二楼走廊的楼梯口，闻风早晨在这里堵人采访"),
+            ("corridor_2f:plate", "2 年 C 班的班牌底下，第七个怪谈在这里"),
+            ("classroom_2c:desk", "2 年 C 班的讲台"),
+            ("classroom_2c:seat_31", "Claude 的座位"),
+            ("classroom_2c:seat_43", "DeepSeek 的座位"),
+            ("council:desk", "学生会室，会长的书桌前"),
+            ("council:window", "学生会室看得见操场和食堂的窗"),
+            ("library:claude_window_1", "图书馆窗边，Claude 的位置"),
+            ("library:desk", "图书馆借阅台，柏老师在这里盖章"),
+            ("library:stack_lit", "图书馆的文学书架，柏老师早晨在这里上架"),
+            ("library:news", "图书馆的旧报纸合订本，殷半夏午休在这里查记载"),
+            ("infirmary:chair_nurse", "保健室，陆老师的椅子"),
+
+            // ---------------------------------------------------------------- 运动区
+            ("campus_sports:talk_astro", "天文部的招新摊位，沈望舒站着睡的地方"),
+            ("campus_sports:talk_news", "新闻部的招新摊位"),
+            ("campus_sports:talk_ghost", "怪谈研究会的招新摊位"),
+            ("campus_sports:club_music", "社团楼门口，墙上有一排社团信箱"),
+            ("campus_sports:sit_stand_3", "操场看台的座位。罗叙午休在这里弹吉他"),
+            ("campus_sports:stand_book", "看台上占着座位的书，第二张便签在里面"),
+            ("campus_sports:pool", "锁着的泳池，铁丝网外面。晚上里面有鸭子"),
+            ("campus_sports:pool_net", "泳池的铁丝网，纸飞机挂在上面"),
+            ("campus_sports:garden", "菜地，田野午休和放学后在这里。水田在边上"),
+            ("campus_sports:item_net", "球门后面，一只纸飞机"),
+            ("campus_sports:hut_back", "器材小屋后面，一只纸飞机"),
+            ("canteen:win_rice", "食堂一号窗口里面，桂姨打饭的位置"),
+            ("canteen:sit_deepseek", "食堂最里面那张桌子，碗特别大的那个位置"),
+            ("club_ai:talk_head", "电脑部，部长的位置"),
+            ("club_ai:usb", "电脑部那台不联网的旧电脑旁边，桌缝里卡着 U 盘"),
+            ("club_music:leader", "轻音部部室中间，夏鸣站的地方"),
+            ("club_music:look_amp", "轻音部的音箱旁边，江渡靠着的地方"),
+            ("club_music:sit_sofa", "轻音部的窗边沙发"),
+
+            // ---------------------------------------------------------------- 城里
+            ("sakura:swing", "樱花道小公园的秋千，第三张便签"),
+            ("sakura:bakery_sill", "麦田面包房的窗台，第四张便签"),
+            ("sakura:canal", "樱花道的水渠边，ChatGPT 周末在这里看花"),
+            ("sakura:look_wisteria", "小公园的紫藤架，田野周末上午来看它"),
+            ("cafe:cafe_clocks", "三点咖啡那面挂满钟的墙，旁边是两人座"),
+            ("shopping:stage", "商店街的小舞台前，夏鸣唱歌的地方"),
+            ("shopping:stage_top", "小舞台上面，江渡站的位置"),
+            ("shopping:ring_bench_2", "小舞台对面的花坛边，罗叙坐着调弦"),
+            ("shopping:screen", "小广场的大屏底下"),
+            ("shopping:bookshop_rack", "断章书店门口的书车，第六张便签"),
+            ("bookshop:sofa_1", "断章书店的旧书角，Claude 晚上坐这里"),
+            ("station:fountain", "站前喷泉，闻风周末在这里守新闻"),
+            ("station:taxi_stand", "出租车候车处，第七张便签"),
+            ("oldtown:clock_shop", "钟表修理铺的橱窗外，第十张便签。门边有一只「自取」的小木箱"),
+            ("oldtown:book_stall", "旧书摊，柏老师周末上午来找丢了的馆藏"),
+            ("residential:laundry_bench", "自助洗衣房的长椅，第五张便签"),
+            ("residential:clinic", "小诊所门口，陆老师周末在这里值班"),
+            ("residential:photo_view", "坡顶的观景平台，第十一张便签夹在栏杆上"),
+            ("residential:stargaze", "观景平台上架着望远镜的地方，沈望舒每晚在这里看星星"),
+            ("riverside:trellis", "藤架长廊。第八张便签，Claude 周末上午也在这里"),
+            ("riverside:theatre_seat", "露天小剧场的台阶，桂姨周末在这里等舞伴"),
+            ("riverside:dance_lead", "小剧场的空地，桂姨周末放学的钟点在这里领舞"),
+            ("riverside:dance_me", "跳舞的队伍最边上的空位"),
+            ("riverside:pier_end", "小码头，DeepSeek 周末上午蹲在这里看水"),
+            ("riverside:fishing_2", "靠码头的钓鱼位，DeepSeek 周末晚上坐这里"),
+            ("riverside:fishing_1", "中间的钓鱼位，秦老师周末坐这里"),
+            ("shrine:ema", "绘马架最底下一排，第九张便签"),
+            ("shrine:sacred_tree", "神木底下，殷半夏周末在这里读绘马"),
+        };
+    }
+}

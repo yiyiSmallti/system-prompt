@@ -1,0 +1,10 @@
+{
+  "spots": [
+    {"id": "fan", "kind": "look", "name": "落地电扇", "pos": [-0.7, 0.0, 6.1], "yaw": 10},
+    {"id": "trophy", "kind": "look", "name": "书架上的奖杯", "pos": [-2.6, 0.0, 1.0], "yaw": 185},
+    {"id": "usb", "kind": "item", "name": "旧电脑旁边的桌缝", "pos": [-5.85, 0.74, 2.5], "yaw": 270}
+  ],
+  "props": [
+    {"id": "gpu_old", "pos": [0.9, 1.693, 7.47], "yaw": 180, "when": "old_gpu=done"}
+  ]
+}

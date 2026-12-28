@@ -1,0 +1,60 @@
+{
+  "spots": [
+    {"id": "bear_seat", "kind": "item", "name": "站台座椅上", "pos": [-34.82, 1.82, -65.85], "yaw": 0},
+    {"id": "coin_1", "kind": "item", "name": "镜原之镜的水池边", "pos": [2.6, 0.55, 12.4], "yaw": 0},
+    {"id": "coin_2", "kind": "item", "name": "喷泉的石沿上", "pos": [4.9, 0.55, 1.4], "yaw": 135},
+    {"id": "coin_3", "kind": "item", "name": "站台座椅后面", "pos": [13.85, 1.4, -66.6], "yaw": 0},
+    {"id": "coin_4", "kind": "item", "name": "潜川百货的橱窗底下", "pos": [46.2, 0.12, 27.0], "yaw": 270},
+    {"id": "coin_5", "kind": "item", "name": "售票机底下", "pos": [16.9, 0.12, -52.75], "yaw": 0},
+    {"id": "coin_6", "kind": "item", "name": "出租车候车处的路沿上", "pos": [43.05, 0.12, 54.0], "yaw": 270},
+    {"id": "fountain", "kind": "look", "name": "站前喷泉", "pos": [2.2, 0.12, -1.7], "yaw": 344},
+    {"id": "item_hall", "kind": "item", "name": "候车椅底下", "pos": [30.35, 1.41, -61.7], "yaw": 180},
+    {"id": "staff", "kind": "talk", "name": "失物招领窗口旁", "pos": [-3.5, 0.12, -51.5], "yaw": 0},
+    {"id": "platform_staff", "kind": "talk", "name": "站台中段", "pos": [-3.0, 1.4, -70.0], "yaw": 180}
+  ],
+  "edits": [
+    {"id": "train_stop", "pos": [2.5, 1.4, -71.6]}
+  ],
+  "lamps": [
+    {"pos": [-7, 4.3, -71.5], "color": "#FFF0D8", "range": 7.8, "kind": "indoor"},
+    {"pos": [1, 4.3, -71.5], "color": "#FFF0D8", "range": 7.8, "kind": "indoor"}
+  ],
+  "marks": [
+    {"id": "eight_me", "pos": [0, 0.12, 15.9], "yaw": 180},
+    {"id": "loop_me", "pos": [-2.6, 1.4, -69.2], "yaw": 202},
+    {"id": "loop_staff", "pos": [-3.6, 1.4, -71.6], "yaw": 180},
+    {"id": "loop_line", "pos": [-1.6, 1.4, -71.7], "yaw": 273},
+    {"id": "loop_face", "pos": [-3.6, 1.4, -71.6], "yaw": 93},
+    {"id": "loop_log", "pos": [-12.66, 1.82, -65.7], "yaw": 0},
+    {"id": "loop_fall", "pos": [-3.3, 2.35, -71.9], "yaw": 0},
+    {"id": "loop_floor", "pos": [-3.0, 1.5, -71.2], "yaw": 0},
+    {"id": "loop_grown", "pos": [3.2, 2.92, -70.2], "yaw": 0},
+    {"id": "loop_hat", "pos": [0.1, 1.4, -71.3], "yaw": 220},
+    {"id": "loop_by", "pos": [-1.4, 1.4, -70.5], "yaw": 120},
+    {"id": "loop_door", "pos": [2.5, 1.4, -72.4], "yaw": 180},
+    {"id": "loop_in", "pos": [2.5, 1.4, -74.6], "yaw": 180},
+    {"id": "loop_off", "pos": [2.3, 1.4, -72.5], "yaw": 21},
+    {"id": "loop_off_staff", "pos": [3.0, 1.4, -70.7], "yaw": 201},
+    {"id": "daily_taxi", "pos": [43.2, 0.12, 60.4], "yaw": 120},
+    {"id": "daily_tour_a", "pos": [10.28, 0.54, 12.93], "yaw": 236},
+    {"id": "daily_tour_b", "pos": [9.9, 0.54, 13.46], "yaw": 233}
+  ],
+  "shots": [
+    {"id": "eight_mirror", "pos": [0, 1.5, 15.1], "look": [0, 2.75, 0], "fov": 50},
+    {"id": "eight_side", "pos": [1.9, 1.78, 18.3], "look": [-0.6, 1.9, 9.2], "fov": 42},
+    {"id": "loop_wide", "pos": [3.6, 3.1, -67.4], "look": [-3.6, 2.2, -72], "fov": 46},
+    {"id": "loop_two", "pos": [0, 2.95, -71.7], "look": [-3.1, 2.5, -70.4], "fov": 36},
+    {"id": "loop_go", "pos": [0.4, 2.95, -71.9], "look": [-14, 2.3, -73.6], "fov": 40},
+    {"id": "loop_watch", "pos": [-4.3, 2.95, -73.0], "look": [-3.6, 2.72, -71.6], "fov": 38},
+    {"id": "loop_go2", "pos": [-9.5, 2.9, -70.6], "look": [1, 2.3, -73.6], "fov": 44},
+    {"id": "loop_page", "pos": [-12.68, 2.42, -65.18], "look": [-12.66, 1.8, -65.6], "fov": 36},
+    {"id": "loop_chain", "pos": [-3.95, 2.92, -72.5], "look": [-3.65, 2.74, -71.93], "fov": 36},
+    {"id": "loop_call", "pos": [-5.0, 2.95, -70.6], "look": [-1.6, 2.5, -71.7], "fov": 40},
+    {"id": "loop_react", "pos": [-1.5, 2.85, -70.5], "look": [-3.6, 2.6, -71.6], "fov": 34},
+    {"id": "loop_roll", "pos": [2.4, 2.6, -64.6], "look": [0.9, 2.75, -70.8], "fov": 54},
+    {"id": "loop_hat", "pos": [-2.3, 2.95, -72.6], "look": [0.1, 2.7, -71.3], "fov": 38},
+    {"id": "loop_board", "pos": [5.4, 2.75, -69.0], "look": [1.6, 2.25, -73.0], "fov": 46},
+    {"id": "loop_home", "pos": [5.6, 2.8, -72.3], "look": [2.6, 2.45, -71.6], "fov": 42}
+  ],
+  "train": "loop_hunt>station !loop_hunt=done @late_night"
+}

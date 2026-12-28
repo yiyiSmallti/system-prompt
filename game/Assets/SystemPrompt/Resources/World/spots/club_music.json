@@ -1,0 +1,9 @@
+{
+  "spots": [
+    {"id": "drums", "kind": "look", "name": "架子鼓", "pos": [3.6, 0.0, 5.95], "yaw": 75},
+    {"id": "keyboard", "kind": "look", "name": "电钢琴的琴键", "pos": [-1.0, 0.0, 2.0], "yaw": 320},
+    {"id": "leader", "kind": "talk", "name": "部室中间", "pos": [1.25, 0.0, 4.1], "yaw": 180},
+    {"id": "metronome", "kind": "look", "name": "书架上的节拍器", "pos": [-1.35, 0.0, 0.45], "yaw": 305},
+    {"id": "snacks", "kind": "look", "name": "茶桌上的饼干盒", "pos": [0.35, 0.0, 5.3], "yaw": 305}
+  ]
+}

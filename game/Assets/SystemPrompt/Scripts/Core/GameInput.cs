@@ -11,6 +11,14 @@ namespace SystemPrompt
         Auto, Skip, Log, Hide, Phone, QuickSave, QuickLoad, Menu, Delete,
         Interact, // the latent space: a left click while the cursor is locked, besides Confirm
         Undo,     // the latent space: take back the last push, or turn a light plate back
+        // 大世界里走动时的键（World/OpenWorld.cs、UI/World/）。和上面的旧键有重叠（空格也是 Confirm，F 也是 Skip）：
+        // 走动时只读这几个，对话和菜单里只读旧的。
+        Jump,     // 空格；手柄 A
+        Use,      // 互动：F、回车，或锁住光标时的左键；手柄 X
+        Map,      // M；十字键上
+        Quests,   // J；十字键下
+        Bag,      // B；十字键左
+        Snap,     // 拍照：C；十字键右
     }
 
     // Polled once per frame by GameRoot. Works with either input backend, since a project created
@@ -37,6 +45,11 @@ namespace SystemPrompt
         public static float Turn { get; private set; }
         public static Vector2 Look { get; private set; }
         public static bool SprintHeld { get; private set; }
+        // 大世界：右摇杆的两个方向（x 右，y 上；鼠标走 Look，Q/E 走 Turn），和按住 Ctrl 慢走。
+        public static Vector2 LookStick { get; private set; }
+        public static bool WalkHeld { get; private set; }
+        // 最后动过的是手柄还是键鼠，按键提示和镜头自动回正跟着变。
+        public static bool OnPad { get; private set; }
 
         static readonly bool[] pressed = new bool[System.Enum.GetValues(typeof(Btn)).Length];
 
@@ -68,10 +81,14 @@ namespace SystemPrompt
 
         public static bool Pressed(Btn b) => pressed[(int)b];
 
+        // The left stick standing in for a direction button (GameRoot).
+        public static void Press(Btn b) => pressed[(int)b] = true;
+
         public static bool Consume(Btn b)
         {
             if (!pressed[(int)b]) return false;
             pressed[(int)b] = false;
+            if (b == Btn.Confirm) pressed[(int)Btn.Jump] = false;       // 空格、手柄 A 同时是跳：菜单里按掉的，同一帧别再让街上的人跳起来
             return true;
         }
 
@@ -104,6 +121,12 @@ namespace SystemPrompt
                 case Btn.Delete: return Hit(Key.Delete) || (pad != null && pad.selectButton.wasPressedThisFrame);
                 case Btn.Undo: return (!text && Hit(Key.Backspace)) || (pad != null && pad.buttonEast.wasPressedThisFrame);
                 case Btn.Interact: return Cursor.lockState == CursorLockMode.Locked && Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame;
+                case Btn.Jump: return (!text && Hit(Key.Space)) || (pad != null && pad.buttonSouth.wasPressedThisFrame);
+                case Btn.Use: return (!text && (Hit(Key.F) || Hit(Key.Enter) || Hit(Key.NumpadEnter))) || RawPressed(Btn.Interact) || (pad != null && pad.buttonWest.wasPressedThisFrame);
+                case Btn.Map: return (!text && Hit(Key.M)) || (pad != null && pad.dpad.up.wasPressedThisFrame);
+                case Btn.Quests: return (!text && Hit(Key.J)) || (pad != null && pad.dpad.down.wasPressedThisFrame);
+                case Btn.Bag: return (!text && Hit(Key.B)) || (pad != null && pad.dpad.left.wasPressedThisFrame);
+                case Btn.Snap: return (!text && Hit(Key.C)) || (pad != null && pad.dpad.right.wasPressedThisFrame);
             }
             return false;
         }
@@ -130,7 +153,17 @@ namespace SystemPrompt
             Turn = turn;
             Look = Cursor.lockState == CursorLockMode.Locked && Mouse.current != null ? Mouse.current.delta.ReadValue() : Vector2.zero;
             SprintHeld = !text && (Hold(Key.LeftShift) || Hold(Key.RightShift) || (pad != null && (pad.leftStickButton.isPressed || pad.rightTrigger.isPressed)));
+            LookStick = pad != null ? pad.rightStick.ReadValue() : Vector2.zero;
+            WalkHeld = !text && (Hold(Key.LeftCtrl) || Hold(Key.RightCtrl));
+            // 两边都有新动静时算键鼠的：插着的手柄摇杆会自己漂。
+            if (Keyboard.current != null && Keyboard.current.anyKey.wasPressedThisFrame || Mouse.current != null && (Mouse.current.delta.ReadValue().sqrMagnitude > 4f || Mouse.current.leftButton.wasPressedThisFrame)) OnPad = false;
+            else if (pad != null && (pad.leftStick.ReadValue().sqrMagnitude > 0.09f || LookStick.sqrMagnitude > 0.09f || AnyButton(pad))) OnPad = true;
         }
+
+        static bool AnyButton(Gamepad pad) =>
+            pad.buttonSouth.isPressed || pad.buttonEast.isPressed || pad.buttonWest.isPressed || pad.buttonNorth.isPressed
+            || pad.dpad.up.isPressed || pad.dpad.down.isPressed || pad.dpad.left.isPressed || pad.dpad.right.isPressed
+            || pad.leftShoulder.isPressed || pad.rightShoulder.isPressed || pad.startButton.isPressed || pad.selectButton.isPressed;
 
         static bool RawHeld(Btn b)
         {
@@ -178,6 +211,12 @@ namespace SystemPrompt
                 case Btn.Delete: return Hit(KeyCode.Delete);
                 case Btn.Undo: return !text && Hit(KeyCode.Backspace);
                 case Btn.Interact: return Cursor.lockState == CursorLockMode.Locked && Input.GetMouseButtonDown(0);
+                case Btn.Jump: return !text && Hit(KeyCode.Space);
+                case Btn.Use: return (!text && (Hit(KeyCode.F) || Hit(KeyCode.Return) || Hit(KeyCode.KeypadEnter))) || RawPressed(Btn.Interact);
+                case Btn.Map: return !text && Hit(KeyCode.M);
+                case Btn.Quests: return !text && Hit(KeyCode.J);
+                case Btn.Bag: return !text && Hit(KeyCode.B);
+                case Btn.Snap: return !text && Hit(KeyCode.C);
             }
             return false;
         }
@@ -197,6 +236,7 @@ namespace SystemPrompt
             Turn = (!text && Hold(KeyCode.E) ? 1f : 0f) - (!text && Hold(KeyCode.Q) ? 1f : 0f);
             Look = Cursor.lockState == CursorLockMode.Locked ? new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y")) * 10f : Vector2.zero;
             SprintHeld = !text && (Hold(KeyCode.LeftShift) || Hold(KeyCode.RightShift));
+            WalkHeld = !text && (Hold(KeyCode.LeftControl) || Hold(KeyCode.RightControl));
         }
 
         static bool RawHeld(Btn b)

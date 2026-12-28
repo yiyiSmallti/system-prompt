@@ -17,6 +17,7 @@ namespace SystemPrompt.UI
         public bool Horizontal;
         public bool Wrap = true;
         public int Columns = 1; // > 1 turns it into a grid: Left/Right move within a row
+        public bool ClickPicks; // a click only selects, and hovering does nothing: the page has its own button to act with
         public Action<VisualElement, bool> Styler; // for looks USS can't express, e.g. recoloring a Shape
         public event Action<int> SelectionChanged;
 
@@ -34,7 +35,7 @@ namespace SystemPrompt.UI
             item.EnableInClassList("is-disabled", !isEnabled);
             item.RegisterCallback<PointerEnterEvent>(_ =>
             {
-                if (i < enabled.Count && enabled[i] && Index != i) Select(i);
+                if (!ClickPicks && i < enabled.Count && enabled[i] && Index != i) Select(i);
             });
             item.RegisterCallback<ClickEvent>(e =>
             {
@@ -43,6 +44,11 @@ namespace SystemPrompt.UI
                 if (!enabled[i])
                 {
                     GameRoot.Instance.Audio.Sfx("crack", 0.5f);
+                    return;
+                }
+                if (ClickPicks)
+                {
+                    if (Index != i) Select(i);
                     return;
                 }
                 Select(i, false);
@@ -172,6 +178,8 @@ namespace SystemPrompt.UI
         protected virtual float OwnExit => 0f;
         // Full-screen menus and pages hide the story's own UI underneath; small dialogs leave it.
         public virtual bool CoversScreen => true;
+        // Pages that read the left stick themselves (the bag, a shop, the map); on the others it presses the direction buttons.
+        public virtual bool OwnStick => false;
 
         int motion;
 

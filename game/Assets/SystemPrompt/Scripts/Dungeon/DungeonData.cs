@@ -117,6 +117,19 @@ namespace SystemPrompt.Dungeon
         public Vector2Int[] Pearls = new Vector2Int[0];
         public ChestDef PearlReward;
         public string PearlNode, PearlsNode;
+
+        // Come back to from the open world: the same place, without the prologue's words and lessons (she fights beside
+        // the player by then). Only the fragments are still there to read.
+        public DungeonDef Again()
+        {
+            var d = (DungeonDef)MemberwiseClone();
+            d.StartNode = d.SpottedNode = d.FirewallNode = d.TerminalNode = d.BeaconNode = null;
+            d.FirstBattleNode = d.FirstWinNode = d.GateNode = d.StuckNode = d.LightNode = null;
+            d.AmbushHintNode = d.WarningNode = d.GoalNode = d.TimeoutNode = null;
+            d.SodaHintNode = d.PearlNode = d.PearlsNode = null;
+            d.Zones = System.Array.ConvertAll(Zones, z => new ZoneDef { Name = z.Name, Tag = z.Tag, Cells = z.Cells, Style = z.Style, Air = z.Air });
+            return d;
+        }
     }
 
     public static class Dungeons

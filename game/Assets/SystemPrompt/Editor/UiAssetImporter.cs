@@ -8,6 +8,7 @@ namespace SystemPrompt.EditorTools
     {
         const string ArtRoot = "Assets/SystemPrompt/Resources/Art/";
         const string BgmRoot = "Assets/SystemPrompt/Resources/Audio/BGM/";
+        const string AmbienceRoot = "Assets/SystemPrompt/Resources/Audio/Ambience/";
         const string VoiceRoot = "Assets/SystemPrompt/Resources/Audio/Voice/";
         const string TransitionRoot = ArtRoot + "Transitions/";
 
@@ -49,6 +50,18 @@ namespace SystemPrompt.EditorTools
                 vs.quality = 0.5f;
                 voice.defaultSampleSettings = vs;
                 voice.forceToMono = true;
+                return;
+            }
+            if (assetPath.StartsWith(AmbienceRoot))
+            {
+                // 大世界的环境声：几段叠着放、随时淡入淡出，压缩着放在内存里，后台读进来，走到新街区时不卡。
+                var bed = (AudioImporter)assetImporter;
+                bed.loadInBackground = true;
+                var bs = bed.defaultSampleSettings;
+                bs.loadType = AudioClipLoadType.CompressedInMemory;
+                bs.compressionFormat = AudioCompressionFormat.Vorbis;
+                bs.quality = 0.5f;
+                bed.defaultSampleSettings = bs;
                 return;
             }
             if (!assetPath.StartsWith(BgmRoot)) return;

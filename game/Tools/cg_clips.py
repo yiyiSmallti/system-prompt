@@ -22,9 +22,7 @@ EASE = 1.0  # seconds of the clip's end that are slowed down
 
 # id: (seconds of the clip that are used, None for all of it; seconds at its start played at half speed)
 CLIPS = {
-    "dive": (None, 0),
     "abyss_whale": (None, 1.2),  # the shadow breaking up into light and streaming into her chest
-    "council_window": (None, 0),
 }
 
 

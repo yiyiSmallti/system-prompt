@@ -14,8 +14,8 @@ namespace SystemPrompt.Dungeon
     // with the lens (SeaLens.Fit) to the maze's camera and the battle field's, so a lab view rendered from either has
     // them too; the mirror's camera keeps the old rim (_SeaFigureRim is 1 only while a fitted camera draws) and a layer
     // a camera leaves out (the mirror's double) is left out of both. A figure or noise body joins as it is made (Add)
-    // and leaves when its root is destroyed. The camera's depth is a temporary texture, given back once the camera has
-    // drawn; the map is one texture per camera, freed with it.
+    // and leaves when its root is destroyed, or before (Remove: the story's cast going ashore again). The camera's depth
+    // is a temporary texture, given back once the camera has drawn; the map is one texture per camera, freed with it.
     [RequireComponent(typeof(Camera))]
     sealed class SeaShade : MonoBehaviour
     {
@@ -37,18 +37,21 @@ namespace SystemPrompt.Dungeon
         static readonly List<Body> bodies = new List<Body>();
         static readonly List<Renderer> gathered = new List<Renderer>();
         static readonly List<Material> materials = new List<Material>();
-        static readonly Dictionary<Shader, int> passes = new Dictionary<Shader, int>();
+        static readonly Dictionary<Shader, (int Pass, bool Person)> shaders = new Dictionary<Shader, (int, bool)>(); // the SEADEPTH pass (-1 none); a Person*.shader
 
-        static readonly int Across = Shader.PropertyToID("_SeaShadeAcross");
+        static readonly int Across = Shader.PropertyToID("_SeaShadeAcross"), Kind = Shader.PropertyToID("_Kind");
 
         Camera eye;
         CommandBuffer cb;
         RenderTexture map, soft, depth;
-        Material soften;
+        Material soften, solid;
+        int solidPass;
 
-        // A figure (SeaFigure: in the shadows and the rim) or a noise body (NoiseLook: in the shadows), whose renderers,
+        // A figure (SeaPerson: in the shadows and the rim) or a noise body (NoiseLook: in the shadows), whose renderers,
         // whatever is put on it later included, are drawn.
         public static void Add(Transform root, bool figure) => bodies.Add(new Body { Root = root, Figure = figure });
+
+        public static void Remove(Transform root) => bodies.RemoveAll(b => b.Root == root);
 
         public static SeaShade Fit(Camera camera)
         {
@@ -66,6 +69,7 @@ namespace SystemPrompt.Dungeon
             if (map != null) Destroy(map);
             if (soft != null) Destroy(soft);
             if (soften != null) Destroy(soften);
+            if (solid != null) Destroy(solid);
             if (depth != null) RenderTexture.ReleaseTemporary(depth);
             depth = null;
             Shader.SetGlobalVector("_SeaShade", Vector4.zero);
@@ -88,6 +92,11 @@ namespace SystemPrompt.Dungeon
                 soft = new RenderTexture(MapSize, MapSize, 0, RenderTextureFormat.ARGB32) { name = "Sea shadows, soft", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
                 soft.Create();
                 soften = new Material(Resources.Load<Shader>("Shaders/ShadeSoft"));
+                solid = new Material(Resources.Load<Shader>("Shaders/Toon"));
+                solid.SetFloat("_ZWrite", 1f);
+                solid.SetFloat("_Cutoff", 0f);
+                solid.SetFloat("_Cull", 0f);
+                solidPass = solid.FindPass("SEADEPTH");
             }
             // (In full floats: a half's grain is 4 to 8 mm at the distances the cameras stand, as coarse as the gap between a
             // fringe and the brow it throws its shadow on, Toon.shader's CastShade.)
@@ -187,9 +196,12 @@ namespace SystemPrompt.Dungeon
                     {
                         var m = materials[i];
                         if (m == null) continue;
-                        var shader = m.shader;
-                        if (!passes.TryGetValue(shader, out var pass)) passes[shader] = pass = m.FindPass("SEADEPTH");
-                        if (pass >= 0) cb.DrawRenderer(r, m, Mathf.Min(i, b.Subs[k] - 1), pass);
+                        if (!shaders.TryGetValue(m.shader, out var look))
+                            shaders[m.shader] = look = (m.FindPass("SEADEPTH"), m.shader.name.StartsWith("SystemPrompt/Person", System.StringComparison.Ordinal));
+                        if (look.Pass >= 0) cb.DrawRenderer(r, m, Mathf.Min(i, b.Subs[k] - 1), look.Pass);
+                        // 人的着色器（Person*.shader）没有 SEADEPTH，投影子时借 Toon 的整片画；轮廓光那张深度它们用不上。眼睛（3）、
+                        // 眉毛睫毛嘴这些贴在脸上的平片（7）不用画。
+                        else if (look.Person && b.Figure && !figuresOnly && m.GetFloat(Kind) is not (3f or 7f)) cb.DrawRenderer(r, solid, Mathf.Min(i, b.Subs[k] - 1), solidPass);
                     }
                 }
             }

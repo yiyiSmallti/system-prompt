@@ -1,0 +1,6 @@
+{
+  "spots": [
+    {"id": "mats", "kind": "look", "name": "摞起来的垫子", "pos": [-8.6, 0.0, 12.0], "yaw": 270},
+    {"id": "under_light", "kind": "item", "name": "灯架正下方", "pos": [0.6, 0.02, 13.0], "yaw": 0}
+  ]
+}

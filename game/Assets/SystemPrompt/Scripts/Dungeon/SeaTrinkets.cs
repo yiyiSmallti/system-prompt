@@ -1,8 +1,9 @@
+using SystemPrompt.World;
 using UnityEngine;
 
 namespace SystemPrompt.Dungeon
 {
-    // Light worn on a figure (SeaFigure makes one for each, in the maze and in battle), so the two of them read as
+    // Light worn on a figure (SeaPerson makes one for each, in the maze and in battle), so the two of them read as
     // things of the latent space and not people in a server room: a band of light round each wrist; motes going
     // slowly round the waist, trailing (the player's square, pixels; DeepSeek's starlight); and over DeepSeek's
     // head a halo of data, a thin ring with a ring of marks inside it turning the other way, as in the PV when she
@@ -14,22 +15,31 @@ namespace SystemPrompt.Dungeon
         const float HaloTurn = 14f;     // degrees a second, the ring of marks twice that the other way
         const float MoteTurn = 0.55f;    // radians a second round the waist
 
-        readonly Transform root, head;
+        readonly Transform root, head, waist;
         readonly Vector3 headUp; // up as the model stands in its file, in the head bone's own space
         readonly float above;    // from the head bone to the top of the head
         readonly (Transform arm, Transform hand, Transform band)[] wrists;
         readonly Transform halo, dial;
         readonly Material bandLook, haloLook, dialLook, moteLook;
-        readonly Mesh hoop, ring;
+        readonly Mesh hoop, ring, marks;
         readonly Color color;
         float time;
 
+        public SeaTrinkets(Figure figure, bool deepSeek)
+            : this(figure.Root, figure.Joint(World.Bone.Head), figure.Joint(World.Bone.LeftFore), figure.Joint(World.Bone.LeftHand),
+                figure.Joint(World.Bone.RightFore), figure.Joint(World.Bone.RightHand), figure.Height, deepSeek) { }
+
+        // 旧人物那一套（只剩编辑器工具在用）。
         public SeaTrinkets(Transform root, Animator animator, float height, bool deepSeek)
+            : this(root, animator.GetBoneTransform(HumanBodyBones.Head), animator.GetBoneTransform(HumanBodyBones.LeftLowerArm), animator.GetBoneTransform(HumanBodyBones.LeftHand),
+                animator.GetBoneTransform(HumanBodyBones.RightLowerArm), animator.GetBoneTransform(HumanBodyBones.RightHand), height, deepSeek) { }
+
+        SeaTrinkets(Transform root, Transform skull, Transform leftArm, Transform leftHand, Transform rightArm, Transform rightHand, float height, bool deepSeek)
         {
             this.root = root;
             var s = height / 1.6f;
             color = deepSeek ? DeepSeekGlow : PlayerGlow;
-            head = animator.GetBoneTransform(HumanBodyBones.Head);
+            head = skull;
             headUp = head.InverseTransformDirection(root.up);
             above = height - root.InverseTransformPoint(head.position).y;
 
@@ -38,8 +48,8 @@ namespace SystemPrompt.Dungeon
             bandLook = SeaArt.Glow(SeaArt.White, color * 0.8f);
             wrists = new[]
             {
-                Wrist(animator, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand),
-                Wrist(animator, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand),
+                Wrist(leftArm, leftHand),
+                Wrist(rightArm, rightHand),
             };
 
             if (deepSeek)
@@ -48,23 +58,24 @@ namespace SystemPrompt.Dungeon
                 haloLook = SeaArt.Glow(SeaArt.White, color * 1.4f);
                 halo = Parts.Shape("Halo", root, ring, haloLook).transform;
                 dialLook = SeaArt.Glow(SeaArt.Dial, color);
-                dial = Parts.Shape("Halo Marks", halo, SeaArt.Quad(), dialLook).transform;
+                marks = SeaArt.Quad();
+                dial = Parts.Shape("Halo Marks", halo, marks, dialLook).transform;
                 dial.localScale = Vector3.one * (0.2f * s);
             }
 
             moteLook = SeaArt.Glow(deepSeek ? SeaArt.Flare : SeaArt.White, Color.white * 1.2f);
-            Motes(height, s, deepSeek);
+            waist = Motes(height, s, deepSeek);
         }
 
-        (Transform, Transform, Transform) Wrist(Animator animator, HumanBodyBones arm, HumanBodyBones hand)
+        (Transform, Transform, Transform) Wrist(Transform arm, Transform hand)
         {
             var band = Parts.Shape("Wrist Light", root, hoop, bandLook).transform;
-            return (animator.GetBoneTransform(arm), animator.GetBoneTransform(hand), band);
+            return (arm, hand, band);
         }
 
         // Motes going round the waist, each living a few seconds and trailing a little light, in the figure's own
         // space so they go where it goes.
-        void Motes(float height, float s, bool deepSeek)
+        Transform Motes(float height, float s, bool deepSeek)
         {
             var go = new GameObject("Waist Motes");
             go.transform.SetParent(root, false);
@@ -112,9 +123,10 @@ namespace SystemPrompt.Dungeon
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
             ps.Play();
+            return go.transform;
         }
 
-        // After the figure is posed (SeaFigure.Animate): the bands round the wrists, the halo over the head, tipped
+        // After the figure is posed (SeaPerson.Animate): the bands round the wrists, the halo over the head, tipped
         // most of the way the head is, breathing and turning.
         public void Step(float dt)
         {
@@ -135,9 +147,12 @@ namespace SystemPrompt.Dungeon
             haloLook.color = color * (1.3f + 0.2f * Mathf.Sin(time * 1.7f));
         }
 
+        // The figure may go on without them (the story's cast going ashore).
         public void Dispose()
         {
-            foreach (var o in new Object[] { bandLook, haloLook, dialLook, moteLook, hoop, ring })
+            foreach (var t in new[] { wrists[0].band, wrists[1].band, halo, waist })
+                if (t != null) Object.Destroy(t.gameObject);
+            foreach (var o in new Object[] { bandLook, haloLook, dialLook, moteLook, hoop, ring, marks })
                 if (o != null) Object.Destroy(o);
         }
 

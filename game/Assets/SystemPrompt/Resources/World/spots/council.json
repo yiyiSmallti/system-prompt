@@ -1,0 +1,17 @@
+{
+  "spots": [
+    {"id": "desk", "kind": "talk", "name": "会长的书桌边", "pos": [1.4, 0.0, 8.3], "yaw": 270},
+    {"id": "tea_set", "kind": "look", "name": "茶几上的茶", "pos": [1.2, 0.0, 4.1], "yaw": 90},
+    {"id": "photo", "kind": "look", "name": "墙上的合影", "pos": [2.75, 0.0, 2.1], "yaw": 53},
+    {"id": "plant", "kind": "look", "name": "窗边的大盆栽", "pos": [2.35, 0.0, 8.5], "yaw": 33},
+    {"id": "stamp", "kind": "look", "name": "会议桌上的申请书", "pos": [-1.0, 0.0, 2.05], "yaw": 0}
+  ],
+  "shots": [
+    {"id": "council_far", "pos": [-1.2, 1.6, 2], "look": [0.9, 1.2, 9.6], "fov": 42, "to": [-0.8, 1.6, 3.2], "seconds": 9},
+    {"id": "council_back", "pos": [0.4, 1.5, 7.6], "look": [1.6, 1.53, 9.6], "fov": 34},
+    {"id": "council_face", "pos": [0.35, 1.5, 9.85], "look": [1.62, 1.45, 9.5], "fov": 30},
+    {"id": "council_file", "pos": [0.3, 1.5, 9.9], "look": [1.62, 1.55, 9.5], "fov": 32},
+    {"id": "council_view", "pos": [2.7, 1.55, 9], "look": [1.55, 1.5, 9.7], "fov": 30},
+    {"id": "council_desk", "pos": [-0.9, 1.35, 7.2], "look": [0.3, 0.8, 8.7], "fov": 34}
+  ]
+}

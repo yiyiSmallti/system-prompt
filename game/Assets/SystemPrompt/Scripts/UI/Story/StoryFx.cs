@@ -78,16 +78,17 @@ namespace SystemPrompt.UI
                 return;
             }
             game.State.scene = id;
+            if (def.Place != null)
+            {
+                await EnterPlace(def);
+                return;
+            }
+            await Raise();
             HideAllLines();
             if (SkipWanted)
             {
                 Stage.Clear();
                 ShowScene(def);
-            }
-            else if (def.Latent)
-            {
-                Stage.Clear();
-                await GlitchSwap(def);
             }
             else
             {
@@ -246,61 +247,6 @@ namespace SystemPrompt.UI
             cgVideo.targetTexture = null;
             target.Release();
             Object.Destroy(target);
-        }
-
-        // The room "deleted like files, block by block" (剧本场景4). Between the blocks the room itself
-        // glitches out: a grab of it, its colours split and its rows torn further the more is gone.
-        async Awaitable GlitchSwap(SceneDef def)
-        {
-            const int cols = 16, rows = 9;
-            var room = await FxSurface.Grab(fx, game.Frame);
-            var grid = Ui.El("fx-blocks", fx);
-            Ui.Fill(grid);
-            var blocks = new List<VisualElement>();
-            for (var i = 0; i < cols * rows; i++)
-            {
-                var b = Ui.El("fx-block", grid);
-                b.style.left = Length.Percent(100f * (i % cols) / cols);
-                b.style.top = Length.Percent(100f * (i / cols) / rows);
-                b.style.width = Length.Percent(100f / cols + 0.2f);
-                b.style.height = Length.Percent(100f / rows + 0.2f);
-                b.style.opacity = 0;
-                blocks.Add(b);
-            }
-            var order = new List<int>();
-            for (var i = 0; i < blocks.Count; i++) order.Add(i);
-            for (var i = order.Count - 1; i > 0; i--)
-            {
-                var j = Random.Range(0, i + 1);
-                (order[i], order[j]) = (order[j], order[i]);
-            }
-
-            var e = epoch;
-            game.Audio.Sfx("glitch");
-            var shown = 0;
-            var calm = game.Settings.reduceFlash;
-            await Anim.Tween(0.7f, t =>
-            {
-                var target = Mathf.RoundToInt(t * blocks.Count);
-                for (; shown < target; shown++) blocks[order[shown]].style.opacity = 1;
-                room?.Set("_Split", 30f * t).Glitch(calm ? 0f : 90f * t, 0.05f).Set("_Pixel", Mathf.Lerp(1f, 20f, t * t))
-                    .Set("_Desat", 0.7f * t).Set("_Scan", 0.6f * t);
-            }, Ease.Linear);
-            room?.Element.RemoveFromHierarchy();
-            if (e != epoch)
-            {
-                grid.RemoveFromHierarchy();
-                return;
-            }
-            ShowScene(def);
-            game.Audio.Sfx("water", 0.6f);
-            var hiddenCount = 0;
-            await Anim.Tween(0.6f, t =>
-            {
-                var target = Mathf.RoundToInt(t * blocks.Count);
-                for (; hiddenCount < target; hiddenCount++) blocks[order[hiddenCount]].style.opacity = 0;
-            }, Ease.Linear);
-            grid.RemoveFromHierarchy();
         }
 
         // <<effort_max 角色 形态ID>>: the reasoning-effort slider goes 低 → 中 → 高 → Max, then the form is named.

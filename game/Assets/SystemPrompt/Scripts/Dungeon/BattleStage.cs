@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SystemPrompt.World;
 using UnityEngine;
 
 namespace SystemPrompt.Dungeon
@@ -8,46 +9,37 @@ namespace SystemPrompt.Dungeon
     // them. The camera works after Persona 5's (see the camera section): it opens on the noise bodies from down at
     // their feet, stands low behind whoever is choosing, closes in behind them to pick a target, goes down to
     // the floor for a strike, gets behind the member a noise body comes at, circles the noise bodies when all are
-    // down and rises behind the party when they win. The party stand in a fighting
-    // stance and act with the battle's motions (Resources/Models/Motions), the fighting lit by BattleEffects.
+    // down and rises behind the party when they win. 同伴是大世界那套人物和动作（World.Figure，外面一层 SeaPerson），
+    // 按战斗场自己的时钟走；攻击的光效在 BattleEffects。
     // BattleScreen pins the name plates, damage numbers and 2D effects to the screen points this gives for
     // each member and noise body.
     public sealed class BattleStage : MonoBehaviour
     {
         static readonly Vector3 Centre = new Vector3(0f, 0f, 3.4f); // between the lines; the camera swings round it
-        // The motions' pace and the moment in each (seconds at that pace) that lands: 横斩's three cuts across her
-        // front (SlashCombo: the first, the second that long after it, the third, the blow, after that), the
-        // sweep's arm coming round across her front, the jab's and the cross's fist out, the leap's feet leaving the
-        // seabed and the landing's crouch, the cast's palm pushed out.
-        const float ComboPace = 1.4f, ComboFirst = 0.19f, ComboSecond = 0.33f, ComboThird = 0.6f;
-        const float SweepPace = 1.35f, SweepLands = 0.48f;
-        const float RollPace = 1.7f, RollSeconds = 0.5f; // the dive and the roll over, across the floor
-        const float JabPace = 1.6f, JabLands = 0.17f, CrossPace = 1.5f, CrossLands = 0.22f;
-        const float LeapPace = 1.6f, LeapOff = 0.1f, LeapSeconds = 0.5f, LeapHeight = 1.5f, LandPace = 1.5f, LandLands = 0.04f;
-        const float CastPace = 1.6f, CastLands = 0.55f;
-        const float ThrowPace = 1.2f, ThrowRelease = 0.32f; // overarm, the can or the 辣条 leaving the hand
-        const float ShootSeconds = 1.1f; // the phone up, the shutter and down again
-        // Down on one knee for the low shot, a little ahead of the phone coming up, held there till the shot is
-        // taken, and up off it again.
-        const float KneelPace = 2.1f, KneelUpPace = 1.8f;
-        // A party member going down at 0 HP, and knocked off their feet (lying till their turn) and up again.
-        const float FaintPace = 1.2f, KnockPace = 1.1f, GetUpPace = 1.4f;
-        const float FlinchPace = 0.8f; // a hit's jolt, a little slower than the library's
-        // The poses struck in place (SeaFigure.Act): how long after the start each has been reached and seen,
-        // when the command goes on, the 道具's rice ball used up at that moment; the way back follows by itself.
-        const float GuardSeen = 0.75f, ItemUsed = 0.75f, ThinkSeen = 0.6f, FaceRound = 145f;
-        // The hit-stops (Freeze), three to ten frames, the heavier the blow the longer: the jab; the slash and the
-        // sweep; the cross; the leap's landing; the shutter; 寒流's ice bursting, and each of 深海潜流's; a thrown
+        // 人的走位和动作。出手的时刻从动作表读（Motions.Hit / Act(...).Hits），这里是走多快、站多远，和动作表里没标的几个时刻。
+        const float RunSpeed = 6.5f;                  // 冲上去、撤回来的真实速度，米/秒
+        const float SwingReach = 1.25f;               // 抡勺子时离噪声体外沿多远
+        const float SmashReach = 0.75f;               // 跳劈落地时离噪声体的正面多远：勺头砸在身前 0.98、偏右 0.2 米（ds_smash），低下去的头和手到 0.6 米
+        const float SmashRight = 0.2f, SmashCarry = 1.2f, SmashTop = 2.4f; // 跳劈起跳后往前送多远；抡到最高时勺头的高度
+        const float TailHit = 0.74f;                  // ds_swing 抡完原地转的那一圈里，尾巴扫到正前方
+        const float WinHeld = 2.2f;                   // ds_win 勺子还扛在肩上的最后一刻，再往后就放下来站好了
+        const float OnFeet = 1.65f;                   // battle_up、ds_up 爬起来站直了，再往后是伸懒腰和收势
+        // 原地的几个动作：看清了多久之后这条指令算完。
+        const float GuardSeen = 0.75f, FaceRound = 145f;
+        // The hit-stops (Freeze), three to ten frames, the heavier the blow the longer: the slash and the
+        // sweep; the tail; the leap's landing; the shutter; 寒流's ice bursting, and each of 深海潜流's; a thrown
         // can or 辣条 bursting; a weakness or critical on top of its blow; a blow on a party member.
-        const float StopJab = 0.05f, StopSlash = 0.07f, StopCross = 0.08f, StopLeap = 0.11f, StopShutter = 0.06f,
+        const float StopSlash = 0.07f, StopCross = 0.08f, StopLeap = 0.11f, StopShutter = 0.06f,
             StopIce = 0.08f, StopShard = 0.04f, StopToss = 0.06f, StopWeak = 0.04f, StopTaken = 0.05f;
         // The battle's last blow (Finish): held longest, the kill shot cut to partway through the hold, the win taking
         // over a little later with the cubes still in the air (the camera would otherwise sit on bare racks once they
         // have flown out of the low shot).
         const float StopKill = 0.16f, KillCut = 0.1f, KillSeen = 0.45f;
         const float Whoosh = 0.12f; // how long before a swing's blow its whoosh is heard
+        const float RamLands = 0.16f; // a noise body's own dash at a member, to the contact (Lunge)
         static readonly Color Sea = new Color(0.4f, 0.85f, 1f), Frozen = new Color(0.55f, 0.9f, 1f), Flame = new Color(1f, 0.5f, 0.18f);
         static readonly Color Lens = new Color(0.55f, 1f, 0.6f), Harm = new Color(1f, 0.3f, 0.35f), Heal = new Color(0.6f, 1f, 0.55f);
+        static readonly Color Volt = new Color(1f, 0.88f, 0.3f), Gale = new Color(0.5f, 1f, 0.78f);
         const float FrameAspect = GameRoot.Width / GameRoot.Height; // the UI's frame, which the shots are framed in
 
         public Camera Camera { get; private set; }
@@ -79,22 +71,26 @@ namespace SystemPrompt.Dungeon
         SeaScene ring;
         // DeepSeek's 饭勺 and the player's 截图 each go through their ways in turn, picking up in the next battle
         // where the last left off, so no two in a row look alike.
-        enum Strike { Slash, Sweep, Rush, Leap }
+        enum Strike { Slash, Sweep, Leap, Tail }
         static int strikes, shots;
         Strike strike; // the 饭勺 under way, whose blow Slash lights
+        Member striker;
+        SeaPersonLight personLight;
         // Where the party look (Update): at a noise body coming at them for ThreatSeen seconds, at the one the turn's
         // cursor is on, else at the nearest, glancing now and then at whoever's turn it is (actor).
         const float ThreatSeen = 2.5f, GlanceSeen = 0.8f;
         int actor = -1;
         BattleEffects.Held turnLight; // the light under the actor's feet (Ready), gone as their turn ends or they fall
-        public SeaFigure.PhoneHold Held { get; private set; } // how the last 截图 was taken
+        public enum ShotWay { Shot, Burst }
+        public ShotWay Way { get; private set; } // how the last 截图 was taken
 
         // partyIds in BattleScreen's order (GameState.PlayerId first); foeKinds the noise bodies' kinds.
-        public static BattleStage Create(string playerGender, IList<string> partyIds, IList<string> foeKinds)
+        // openWorld：大世界迷宫里的战斗，主角穿战斗服；序章被拽进海里时穿的是家居服。
+        public static BattleStage Create(string playerGender, IList<string> partyIds, IList<string> foeKinds, bool openWorld)
         {
             var go = new GameObject("Battle Field");
             var stage = go.AddComponent<BattleStage>();
-            stage.Build(playerGender, partyIds, foeKinds);
+            stage.Build(playerGender, partyIds, foeKinds, openWorld);
             return stage;
         }
 
@@ -105,17 +101,19 @@ namespace SystemPrompt.Dungeon
         {
             effects.Dispose();
             ring.Dispose();
+            foreach (var m in party) m.Person.Release();
+            personLight.Close();
             Parts.Free(gameObject);
             Destroy(gameObject);
         }
 
         void OnDestroy()
         {
-            foreach (var m in party) m.Figure.Dispose();
+            foreach (var m in party) m.Person.Dispose();
             Shader.SetGlobalFloat(InkId, 0f); // a battle torn down mid-集成 leaves no ink on whatever is drawn next
         }
 
-        void Build(string playerGender, IList<string> partyIds, IList<string> foeKinds)
+        void Build(string playerGender, IList<string> partyIds, IList<string> foeKinds, bool openWorld)
         {
             var camGo = new GameObject("Battle Camera");
             camGo.transform.SetParent(transform, false);
@@ -127,6 +125,7 @@ namespace SystemPrompt.Dungeon
             Camera.farClipPlane = 600f;
             Camera.depth = 10f;
             seaLens = SeaLens.Fit(Camera, SeaLens.Battle);
+            personLight = SeaPersonLight.Fit(Camera, true);
             effects = new BattleEffects(transform, Camera);
 
             Parts.Shape("Seabed", transform, SeaArt.Plane(220f), SeaArt.Plain("Seabed"), Centre);
@@ -143,23 +142,16 @@ namespace SystemPrompt.Dungeon
             {
                 var home = new Vector3((i - (partyIds.Count - 1) / 2f) * 2f - 0.3f, 0f, i * -0.2f);
                 var root = Parts.Node(partyIds[i], transform, home);
-                var figure = partyIds[i] == "DeepSeek" ? SeaFigure.DeepSeek(true, root) : SeaFigure.Player(playerGender, false, root);
-                // Out of step with each other, and down into the knees: the player lower than the caster, and leant
-                // toward the noise bodies over the phone (as the library has it the stance stands straight-legged,
-                // leaning back).
-                figure.Stance(i * 0.37f, 1f - 0.035f * i);
-                figure.Crouch = partyIds[i] != "DeepSeek" ? 0.06f : 0.02f;
-                figure.Forward = partyIds[i] != "DeepSeek" ? 9f : 0f;
-                figure.Attentive = true;
-                // A tail hooks round to the side with no one standing: the last in the line to their right.
-                figure.TailTo = i > 0 && i == partyIds.Count - 1 ? 1f : -1f;
-                // The player, boy or girl, holds the phone ready before the chest in both hands.
-                figure.Ready = partyIds[i] != "DeepSeek";
-                // DeepSeek holds her 饭勺 low in her right hand instead of the casting idle's open palm.
-                figure.Paddle = partyIds[i] == "DeepSeek";
-                party.Add(new Member { Root = root, Figure = figure, Home = home, At = home, Was = home, Glance = 3f + 2.3f * i,
+                var deepSeek = partyIds[i] == "DeepSeek";
+                var person = new SeaPerson(deepSeek ? SeaPerson.DeepSeekLook(true) : SeaPerson.PlayerLook(playerGender, openWorld), root);
+                person.Equip(GameRoot.Instance.State.Member(partyIds[i]).weapon);
+                person.Figure.Pose("stance");
+                party.Add(new Member { Root = root, Person = person, Home = home, At = home, Was = home, Glance = 3f + 2.3f * i,
                     Shadow = SeaArt.Shadow(transform, 1f).transform });
             }
+            var chief = -1; // a boss or an elite among them (World/NoiseBodies.cs), whom the line is drawn up round
+            for (var i = 0; i < foeKinds.Count && chief < 0; i++)
+                if (SystemPrompt.World.NoiseBodies.Of(foeKinds[i])?.Boss == true) chief = i;
             for (var i = 0; i < foeKinds.Count; i++)
             {
                 var n = foeKinds.Count;
@@ -167,16 +159,28 @@ namespace SystemPrompt.Dungeon
                 var x = n == 1 ? 0f : n == 2 ? (i * 2 - 1) * 1.7f : n == 3 ? (i - 1) * 2.8f : (i - (n - 1) / 2f) * 2.3f;
                 var back = n == 3 && i == 1 || n >= 4 && i > 0 && i < n - 1;
                 // 冷知识型, a flat stack of cards, only half as far back: a whole step behind it read as the smallest.
-                var home = new Vector3(x, 0f, !back ? 6.4f : foeKinds[i] == "coldfact" ? 7f : 7.6f);
+                var home = chief >= 0 ? Court(i, chief, n) : new Vector3(x, 0f, !back ? 6.4f : foeKinds[i] == "coldfact" ? 7f : 7.6f);
                 var root = Parts.Node("Noise " + i, transform, home);
                 root.rotation = Quaternion.Euler(0f, 180f, 0f);
                 var look = new NoiseLook(foeKinds[i], root, i * 2.3f, true);
                 look.Unform(); // till the opening brings it in (Opening)
-                foes.Add(new Foe { Root = root, Look = look, Home = home, At = home, Shadow = SeaArt.Shadow(transform, NoiseLook.ShadowSize).transform });
+                foes.Add(new Foe { Root = root, Look = look, Home = home, At = home, Shadow = SeaArt.Shadow(transform, look.Shade).transform });
             }
 
             Cut(Reveal(0f));
         }
+
+        // Where noise body `i` of `n` stands with the boss `chief` among them: the boss in the middle, far enough back
+        // for the whole of it to show over the party, the rest in front of it on either side.
+        static Vector3 Court(int i, int chief, int n)
+        {
+            if (i == chief) return new Vector3(0f, 0f, n == 1 ? 7.8f : 8.8f);
+            var k = i < chief ? i : i - 1;
+            return new Vector3((k % 2 == 0 ? -1f : 1f) * (3.1f + 0.8f * (k / 2)), 0f, 6.2f + 0.9f * (k / 2));
+        }
+
+        // The middle of a noise body where it stands now.
+        static Vector3 MiddleOf(Foe f) => f.Root.position + Vector3.up * f.Look.Middle;
 
         // A ring of rack stacks beyond the field, lower in front of the camera's usual side, lost in the fog:
         // modelled in Blender (assets/scenes/battle_ring/, SeaScene.Ring), its fans turning.
@@ -184,7 +188,8 @@ namespace SystemPrompt.Dungeon
 
         void Update()
         {
-            var dt = Time.unscaledDeltaTime;
+            // 人的动作一帧最多走 0.05 秒（Figure.Animate）：卡了一下的那一帧，场上的时钟也只走这么多，出手和命中才对得上。
+            var dt = Mathf.Min(Time.unscaledDeltaTime, 0.05f);
             time += dt;
             // What of this frame the hit-stop leaves the bodies (to the fraction of a frame, so a hold lasts as asked).
             var act = Mathf.Max(0f, dt - hold);
@@ -195,10 +200,11 @@ namespace SystemPrompt.Dungeon
             Shader.SetGlobalFloat(InkId, ink);
             effects.Shine();
             ring.Animate(time);
+            personLight.Use();
             foreach (var m in party)
             {
-                // Held, nobody moves: the walk's blend keeps where it was rather than easing toward standing. Gliding
-                // (pushed by a blow, hopping back) the feet don't step.
+                // Held, nobody moves: the walk's blend keeps where it was rather than easing toward standing. 被带着走
+                // （Glide：跳劈往前送、集成横穿）时不迈步。
                 if (act > 0f)
                 {
                     var moved = Vector3.Distance(m.Was, m.At) / act;
@@ -206,27 +212,30 @@ namespace SystemPrompt.Dungeon
                     m.Speed = m.Glide ? 0f : Mathf.Lerp(m.Speed, moved, 1f - Mathf.Exp(-14f * act));
                 }
                 m.Root.localPosition = m.At + m.Jolt;
-                m.Root.localRotation = Quaternion.Euler(m.Lean, m.Yaw + m.YawJolt, 0f);
+                m.Root.localRotation = Quaternion.Euler(0f, m.Yaw + m.YawJolt, 0f);
                 m.Wince -= dt;
                 Watch(m, act);
-                m.Figure.SetFace(m.Fall > 0.5f ? "down" : m.Wince > 0f ? "hurt" : m.Mood);
-                m.Figure.Lying = m.Knocked || m.Fall > 0f;
-                m.Figure.Animate(act, m.Fall > 0f ? 0f : m.Speed);
-                // Lying, the shadow is under the body where it fell (the fall carries it a step back from where the
-                // feet stood) and as long as it is; the first time the hips come down to the seabed, dust rings out.
-                var hips = transform.InverseTransformPoint(m.Figure.Hips.position);
-                m.Laid = Mathf.MoveTowards(m.Laid, m.Figure.Lying ? 1f : 0f, act / 0.3f);
+                // 倒着的、做动作的脸跟动作走；只有顶着盾挨打（姿势不换）时另外皱一下。
+                m.Person.Face(m.Wince > 0f && m.Shield != null && !Lying(m) ? "hurt" : null);
+                m.Person.Animate(act, m.Speed);
+                if (m.High <= 0f) m.High = m.Person.Head.position.y - m.Root.position.y;
+                // Lying, the shadow is under the body where it fell (the fall carries it a step aside from where the
+                // feet stood) and as long as it is; the first time the hips come down to the seabed, dust rings out
+                // (0.14 到 0.17 米是躺平了；主角先跪下，跪着的时候还有 0.35 米上下).
+                var hips = transform.InverseTransformPoint(m.Person.Hips.position);
+                m.Laid = Mathf.MoveTowards(m.Laid, Lying(m) ? 1f : 0f, act / 0.3f);
                 var laid = Mathf.SmoothStep(0f, 1f, m.Laid);
                 m.Shadow.localPosition = Vector3.Lerp(new Vector3(m.At.x, 0.02f, m.At.z), new Vector3(hips.x, 0.02f, hips.z), laid);
                 m.Shadow.localScale = new Vector3(1f + 0.35f * laid, 1f, 1f + 0.35f * laid);
-                if (!m.Figure.Lying) m.Landed = false;
-                else if (!m.Landed && hips.y < 0.3f)
+                if (!Lying(m)) m.Landed = false;
+                else if (!m.Landed && hips.y < 0.2f)
                 {
                     m.Landed = true;
                     var floor = transform.TransformPoint(new Vector3(hips.x, 0.05f, hips.z));
                     effects.Ring(floor, Vector3.up, Sea * 0.7f, 1.5f, 0.45f);
                     effects.Sparks(floor + Vector3.up * 0.1f, Color.Lerp(Sea, Color.white, 0.5f), 10, 3.5f);
                     Punch(2.5f, 0.25f);
+                    if (m.Person.DeepSeek) m.Person.Figure.Play("tail");
                 }
             }
             foreach (var f in foes)
@@ -243,11 +252,11 @@ namespace SystemPrompt.Dungeon
                 if (!f.Frozen) f.Turn = Mathf.LerpAngle(f.Turn, f.TurnWant, 1f - Mathf.Exp(-6f * own));
                 // Knocked down: over onto its side, sunk into the seabed a little. Carried round in a whirlpool:
                 // lifted off the seabed, turning. Its shadow shrinks as it rises, and goes as it bursts.
-                f.Root.localPosition = f.At + new Vector3(0f, f.Lift - 0.55f * f.Down, 0f);
-                f.Root.localRotation = Quaternion.Euler(0f, 180f + f.Spin + f.Turn, f.Down * 70f);
+                f.Root.localPosition = f.At + new Vector3(0f, f.Lift - f.Look.Sink * f.Down, 0f);
+                f.Root.localRotation = Quaternion.Euler(0f, 180f + f.Spin + f.Turn, f.Down * f.Look.Topple);
                 f.Shadow.localPosition = new Vector3(f.At.x, 0.02f, f.At.z);
                 var lift = Mathf.Max(0f, f.Lift + f.Look.Rig.Offset.y);
-                f.Shadow.localScale = new Vector3(1f, 0f, 1f) * (NoiseLook.ShadowSize * f.Root.localScale.x * (1f - f.Burst) * f.Look.Formed / (1f + 0.6f * lift)) + Vector3.up;
+                f.Shadow.localScale = new Vector3(1f, 0f, 1f) * (f.Look.Shade * f.Root.localScale.x * (1f - f.Burst) * f.Look.Formed / (1f + 0.6f * lift)) + Vector3.up;
             }
             UpdateCamera(dt);
             // Held by hand: never quite still. A shake throws the picture the way the blow went and lets it swing
@@ -285,7 +294,7 @@ namespace SystemPrompt.Dungeon
         // turning slowly round what it looks at while there is time to look (Spin, degrees a second).
 
         // The noise bodies from down at their feet, tipped, the camera pushing in (push 0 to 1) as the battle opens.
-        Shot Reveal(float push) => new Shot(FoeCentre + new Vector3(1.7f - push * 0.5f, -0.8f, -3.4f + push * 0.9f), FoeCentre + Vector3.up * 0.3f, 11f, 40f);
+        Shot Reveal(float push) => new Shot(FoeCentre + new Vector3(1.7f - push * 0.5f, -0.8f, -3.4f + push * 0.9f) * FoeBulk, FoeCentre + Vector3.up * 0.3f, 11f, 40f);
 
         // Behind and right of the party, the whole enemy line in view, the party standing up off the cards.
         public Shot Overview
@@ -332,7 +341,7 @@ namespace SystemPrompt.Dungeon
                 var eye = Over(m, FoeCentre, 2.6f, 1.2f, 0.38f, 0.65f, 40f);
                 return new Shot(eye, Aim(eye, m + Vector3.up * 1.1f, 0.38f, 0.5f, 40f, -3f), -3f, 40f, 0.05f);
             }
-            var f = foes[foe].Home + Vector3.up * NoiseLook.Height;
+            var f = foes[foe].Home + Vector3.up * foes[foe].Look.Middle;
             var near = Over(m, f, 2.5f, 1.25f, 0.27f, 0.62f, 38f);
             return new Shot(near, Aim(near, f, 0.62f, 0.56f, 38f, 4f), 4f, 38f, 0.025f);
         }
@@ -346,7 +355,7 @@ namespace SystemPrompt.Dungeon
             var side = Mathf.Abs(f.x) < 0.5f ? 0f : Mathf.Sign(f.x);
             var eye = new Vector3(f.x * 0.35f + 2.6f * side, 0.7f, f.z * (side == 0f ? 0.3f : 0.4f));
             var roll = side == 0f ? -6f : -6f * side;
-            return new Shot(eye, Aim(eye, f + Vector3.up * (NoiseLook.Height - 0.1f), 0.5f, 0.56f, 44f, roll), roll, 44f, 0.03f);
+            return new Shot(eye, Aim(eye, f + Vector3.up * (foes[foe].Look.Middle - 0.1f), 0.5f, 0.56f, 44f, roll), roll, 44f, 0.03f);
         }
 
         // Low behind the member a noise body has picked, the noise body over them: it comes at them and the camera.
@@ -356,7 +365,7 @@ namespace SystemPrompt.Dungeon
         public Shot Threat(int foe, int member)
         {
             var m = party[member].Home;
-            var f = foes[foe].Home + Vector3.up * NoiseLook.Height;
+            var f = foes[foe].Home + Vector3.up * foes[foe].Look.Middle;
             var left = party.Count > 1 && m.x < PartyCentre.x;
             var eye = Over(m, f, 3.2f, left ? 1.3f : 1.05f, left ? 0.68f : 0.3f, left ? 0.4f : 0.6f, 44f);
             return new Shot(eye, Aim(eye, m + Vector3.up * 1.05f, left ? 0.68f : 0.3f, left ? 0.6f : 0.42f, 44f, -6f), -6f, 44f, 0.02f);
@@ -408,21 +417,6 @@ namespace SystemPrompt.Dungeon
             return false;
         }
 
-        // Behind her right shoulder and above it, a longish lens down the run, where she comes up out of the
-        // dive (`at`): moved there over the dive, straight down the run, it comes along behind her as she goes
-        // across the floor, and she jabs into the noise body in the middle of the frame. Her right, not her
-        // left, where the player stands too near the camera.
-        Shot Chase(Vector3 at, int foe)
-        {
-            var f = foes[foe].Home;
-            var run = f - at;
-            run.y = 0f;
-            run.Normalize();
-            var right = new Vector3(run.z, 0f, -run.x);
-            var eye = at - run * 3.5f + right * 1.2f + Vector3.up * 1.6f;
-            return new Shot(eye, Aim(eye, at + Vector3.up * 0.6f, 0.36f, 0.45f, 44f, 6f), 6f, 44f, 0.02f);
-        }
-
         // Out to her right, down on the seabed and looking up, a wide lens: the top of her jump high in the frame,
         // the noise body she comes down on under it; landed, the camera has come in on the blow.
         Shot Under(int member, int foe, bool landed)
@@ -434,28 +428,27 @@ namespace SystemPrompt.Dungeon
             var right = new Vector3(run.z, 0f, -run.x);
             if (landed) return new Shot(Vector3.Lerp(m, f, 0.7f) + right * 2.4f + Vector3.up * 0.25f, f - run * 0.6f + Vector3.up * 0.7f, 14f, 54f);
             var eye = Vector3.Lerp(m, f, 0.4f) + right * 3.6f - run * 0.8f + Vector3.up * 1.5f;
-            var top = Vector3.Lerp(m, f, 0.43f) + Vector3.up * (LeapHeight + 0.9f);
+            var top = Vector3.Lerp(m, f, 0.43f) + Vector3.up * SmashTop;
             return new Shot(eye, Aim(eye, top, 0.38f, 0.7f, 56f, 9f), 9f, 56f);
         }
 
         // Behind the member and out to their right, a little over their eyes: their back and the phone coming
-        // up past their shoulder on the left, the noise body it is held up at beyond (SeaFigure.RaisePhone's pose).
-        // Held out at arm's length: higher and further back, the arm reaching out of the frame's middle at the
-        // noise body. Held low from down on one knee: down by the seabed, looking up past them.
-        Shot OverPhone(int member, int foe, SeaFigure.PhoneHold hold)
+        // up past their shoulder on the left, the noise body it is held up at beyond (battle_shot).
+        // 连拍 (battle_burst, 三下里有举过头顶往下压的): higher and further back. 按站着的头高摆：刚爬起来就举手机的，
+        // 这时候头还低着。
+        Shot OverPhone(int member, int foe, ShotWay way)
         {
             var m = party[member].Home;
-            var f = foes[foe].Home + Vector3.up * NoiseLook.Height;
+            var f = foes[foe].Home + Vector3.up * foes[foe].Look.Middle;
             var ahead = f - m;
             ahead.y = 0f;
             ahead.Normalize();
             var right = new Vector3(ahead.z, 0f, -ahead.x);
-            var eye = party[member].Figure.FaceCentre.y;
+            var eye = party[member].High;
             var phone = m + ahead * 0.46f + Vector3.up * (eye - 0.11f);
-            return hold switch
+            return way switch
             {
-                SeaFigure.PhoneHold.Reach => new Shot(m + right * 0.8f - ahead * 2.6f + Vector3.up * (eye + 0.55f), Vector3.Lerp(phone + ahead * 0.3f, f, 0.5f), 7f, 38f, 0.015f),
-                SeaFigure.PhoneHold.Low => new Shot(m + right * 1.1f - ahead * 2.1f + Vector3.up * 0.4f, Vector3.Lerp(m + Vector3.up * 0.9f, f, 0.6f), -10f, 46f, 0.015f),
+                ShotWay.Burst => new Shot(m + right * 0.8f - ahead * 2.6f + Vector3.up * (eye + 0.55f), Vector3.Lerp(phone + ahead * 0.3f, f, 0.5f), 7f, 38f, 0.015f),
                 _ => new Shot(m + right * 1.05f - ahead * 2.3f + Vector3.up * (eye + 0.25f), Vector3.Lerp(phone, f, 0.55f), -5f, 40f, 0.015f),
             };
         }
@@ -503,7 +496,7 @@ namespace SystemPrompt.Dungeon
             get
             {
                 var at = FoeCentre + Vector3.down * 0.8f; // lying on the seabed
-                var eye = FoeCentre + new Vector3(-4f, -0.55f, -3.6f);
+                var eye = FoeCentre + new Vector3(-4f, -0.55f, -3.6f) * FoeBulk;
                 return new Shot(eye, Aim(eye, at, 0.45f, 0.36f, 44f, -5f), -5f, 44f, 0.02f, -4f, at);
             }
         }
@@ -596,10 +589,23 @@ namespace SystemPrompt.Dungeon
                 foreach (var f in foes)
                 {
                     if (f.Gone) continue;
-                    sum += f.Home;
+                    sum += f.Home + Vector3.up * f.Look.Middle;
                     n++;
                 }
-                return (n > 0 ? sum / n : new Vector3(0f, 0f, 6.8f)) + Vector3.up * NoiseLook.Height;
+                return n > 0 ? sum / n : new Vector3(0f, NoiseLook.Height, 6.8f);
+            }
+        }
+
+        // How many times the size of the small ones the biggest of them is (NoiseLook.Bulk): the shots of the whole
+        // line from close by stand that much further off.
+        float FoeBulk
+        {
+            get
+            {
+                var most = 1f;
+                foreach (var f in foes)
+                    if (!f.Gone) most = Mathf.Max(most, f.Look.Bulk);
+                return most;
             }
         }
 
@@ -668,51 +674,56 @@ namespace SystemPrompt.Dungeon
             if (loud) look.Rig.Hold(0f);
         }
 
-        // Everyone still standing smiles at the win and strikes a pose held as long as the results stay up, shields
-        // lowered (the camera going up behind the party would look through them): the player the phone held up high,
-        // taking the cleared field, its flash going off once it is up; DeepSeek a moment after with the 饭勺 held up
-        // at the sky, her tail flung. Returns the seconds to the player's shutter, for its sound, or -1 when they are
-        // down.
-        public float Cheer()
+        // Everyone still standing strikes a pose held as long as the results stay up (battle_win 停在最后一帧，ds_win
+        // 停在勺子扛着的时候), shields lowered (the camera going up behind the party would look through them); the
+        // player's flash goes off once the phone is up. 返回主角的快门第几秒响（音效跟着它，人还躺着是 -1），和第几秒起
+        // 大家都看清了：结算页等到那时再盖上来。
+        public (float Shutter, float Seen) Cheer()
         {
-            var shutter = -1f;
+            float shutter = -1f, seen = 1.2f;
             for (var i = 0; i < party.Count; i++)
             {
                 var m = party[i];
                 m.Shield?.Release();
                 m.Shield = null;
-                m.Mood = "smile";
                 if (m.Fall >= 0.5f) continue;
                 // Still lying where a blow knocked them: they get up instead.
                 if (m.Knocked)
                 {
-                    Rise(i);
+                    seen = Mathf.Max(seen, Rise(i));
                     continue;
                 }
-                if (m.Figure.CarriesPhone)
+                if (m.Person.DeepSeek)
                 {
-                    m.Figure.Act("Victory", true);
-                    shutter = SeaFigure.PoseTimes["Victory"].Rise + 0.15f;
-                    Snapshot(m, shutter).Forget();
+                    WinOnceHome(m).Forget();
+                    continue;
                 }
-                else Pose(m).Forget();
+                Win(m, "battle_win");
+                shutter = Motions.Hit("battle_win");
+                seen = Mathf.Max(seen, shutter + 0.75f);
+                Snapshot(m, shutter).Forget();
             }
-            return shutter;
+            return (shutter, seen);
+
+            void Win(Member m, string motion, float held = float.MaxValue)
+            {
+                Begin(m);
+                m.Person.Figure.Play(motion);
+                m.Person.Figure.Stay(held);
+            }
+
+            // 打完最后一下她可能还在往回跑，跑到了再摆。
+            async Awaitable WinOnceHome(Member m)
+            {
+                while (this != null && Away(m)) await Awaitable.NextFrameAsync();
+                if (this != null && !Lying(m)) Win(m, "ds_win", WinHeld);
+            }
 
             async Awaitable Snapshot(Member m, float after)
             {
                 await Anim.Wait(after);
                 if (this == null) return;
-                effects.Flash(m.Figure.PhoneLens, Color.white, 0.5f, 0.15f); // dimmed under 减弱闪光 by Flash
-            }
-
-            async Awaitable Pose(Member m)
-            {
-                await Anim.Wait(0.15f);
-                if (this == null || m.Fall >= 0.5f) return;
-                m.Figure.Wield(true);
-                m.Figure.Act("Victory", true);
-                m.Figure.Flick(15f);
+                effects.Flash(m.Person.Lens.position, Color.white, 0.5f, 0.15f); // dimmed under 减弱闪光 by Flash
             }
         }
 
@@ -769,10 +780,12 @@ namespace SystemPrompt.Dungeon
         }
 
         // `seconds` of the field's clock, for what comes at a moment of a motion (the blow of a swing).
-        public async Awaitable PacedWait(float seconds)
+        public Awaitable PacedWait(float seconds) => Until(paced + seconds);
+
+        // 等到场上时钟的 `at` 这一刻。一个动作里的几下都从起手那一刻量，一下一下接着等的话，每次醒来晚的零头会攒起来。
+        async Awaitable Until(float at)
         {
-            var start = paced;
-            while (paced - start < seconds)
+            while (paced < at)
             {
                 await Awaitable.NextFrameAsync();
                 if (this == null) return;
@@ -830,7 +843,13 @@ namespace SystemPrompt.Dungeon
             return s.z > 0.2f;
         }
 
-        public Vector3 FoePoint(int foe) => foes[foe].Root.position + Vector3.up * NoiseLook.Height;
+        // Its middle, or on a big one the front of it toward the party: what lands there shows on it, not inside it.
+        public Vector3 FoePoint(int foe)
+        {
+            var f = foes[foe];
+            var at = MiddleOf(f);
+            return f.Look.Girth > 0f ? at + Quaternion.Euler(0f, f.Spin, 0f) * Vector3.back * (f.Look.Girth * 0.9f) : at;
+        }
 
         // Where noise body `foe` is in the picture as the camera has it now (pixels, y from the top), standing or
         // lying: the box round its body and what stands off it. Knocked down it lies well beside its plate, which
@@ -841,12 +860,12 @@ namespace SystemPrompt.Dungeon
             var f = foes[foe];
             if (f.Gone || f.Root == null) return false;
             var body = f.Look.Body;
-            const float Side = NoiseLook.Radius + 0.15f;
+            float side = f.Look.Reach + 0.15f, deep = Mathf.Max(f.Look.Own?.Front ?? 0f, NoiseLook.Radius) + 0.15f, foot = f.Look.Own != null ? f.Look.Own.Foot : side;
             float xMin = float.MaxValue, yMin = float.MaxValue, xMax = float.MinValue, yMax = float.MinValue;
             for (var i = 0; i < 8; i++)
             {
-                var corner = body.position + body.right * ((i & 1) == 0 ? -Side : Side) + body.forward * ((i & 2) == 0 ? -Side : Side)
-                    + body.up * ((i & 4) == 0 ? -Side : NoiseLook.Top);
+                var corner = body.position + body.right * ((i & 1) == 0 ? -side : side) + body.forward * ((i & 2) == 0 ? -deep : deep)
+                    + body.up * ((i & 4) == 0 ? -foot : f.Look.Peak);
                 if (!ToScreen(corner, out var s)) return false;
                 xMin = Mathf.Min(xMin, s.x);
                 xMax = Mathf.Max(xMax, s.x);
@@ -860,194 +879,207 @@ namespace SystemPrompt.Dungeon
         public Vector3 MemberPoint(int member) => party[member].Root.position + Vector3.up * 1.15f;
 
         // Where a member's hips are, standing or lying where they fell.
-        public Vector3 MemberHips(int member) => party[member].Figure.Hips.position;
+        public Vector3 MemberHips(int member) => party[member].Person.Hips.position;
 
         // A bone of a member as posed now, for the lab's close-ups of a face or a pair of hands.
-        public Vector3 MemberBone(int member, HumanBodyBones bone) => party[member].Figure.Animator.GetBoneTransform(bone).position;
-
-        // The face a member shows now, as SeaFigure.FaceCells (eyes, mouth, blush; -1 none), and where it is and looks.
-        public Vector4 MemberFace(int member) => party[member].Figure.FaceCells;
-        public (Vector3 at, Vector3 forward) MemberFaceAt(int member) => (party[member].Figure.FaceCentre, party[member].Figure.FaceForward);
-
-        // Where a blow or a heal lands on a member: MemberPoint while they stand, their chest while they lie (knocked
-        // down or gone down: Knockback and Faint carry the body back and down off that spot, so a blow aimed there
-        // would burst in the air over them).
-        Vector3 Body(int member)
+        public Vector3 MemberBone(int member, HumanBodyBones bone) => party[member].Person.Figure.Joint(bone switch
         {
-            var m = party[member];
-            return m.Knocked || m.Fall > 0f ? m.Figure.Animator.GetBoneTransform(HumanBodyBones.Chest).position : MemberPoint(member);
+            HumanBodyBones.Head => World.Bone.Head,
+            HumanBodyBones.LeftHand => World.Bone.LeftHand,
+            HumanBodyBones.RightHand => World.Bone.RightHand,
+            HumanBodyBones.Chest => World.Bone.Chest,
+            HumanBodyBones.Hips => World.Bone.Hips,
+            _ => throw new System.ArgumentOutOfRangeException(nameof(bone), bone, null),
+        }).position;
+
+        // 指定给这位同伴的表情（null 是跟着动作），和脸在哪、朝哪。
+        public string MemberFace(int member) => party[member].Person.Expression;
+        public (Vector3 at, Vector3 forward) MemberFaceAt(int member)
+        {
+            var head = party[member].Person.Figure.Head;
+            return (head.At, head.Turn * Vector3.forward);
         }
 
-        Vector3 Hand(int member) => party[member].Figure.Animator.GetBoneTransform(HumanBodyBones.RightHand).position;
+        // Where a blow or a heal lands on a member: MemberPoint while they stand, their chest while they lie (knocked
+        // down or gone down: battle_down carries the body down and aside off that spot, so a blow aimed there would
+        // burst in the air over them).
+        Vector3 Body(int member) => Lying(party[member]) ? party[member].Person.Chest.position : MemberPoint(member);
+
+        static bool Lying(Member m) => m.Knocked || m.Fall > 0f;
+
+        static bool Away(Member m) => (m.At - m.Home).sqrMagnitude > 1e-4f;
+
+        // DeepSeek 打完还在往回跑。敌人动手前先等她到家：弹窗、冲撞的落点和挨打都是按原位算的。
+        public bool Returning => party.Exists(Away);
 
         // ------------------------------------------------------------------ party
 
-        // DeepSeek's 饭勺 (design/skills.md 战斗特效), the next of its four ways in: runs at the noise body and
-        // slashes across it; runs in from her other side and sweeps low round on one foot; dives across the floor,
-        // rolls up and jabs left, right; jumps and comes down on it. The spoon comes into her hand as she goes and
-        // its bowl trails light through the swing. Done as the blow lands (Slash lights it), the way back follows
-        // once the motion is through. `swing` is called a moment before each blow lands, and as she jumps. When the
-        // strike `missed`, the jab before the cross goes past too.
-        public async Awaitable Dash(int member, int foe, System.Action swing = null, bool missed = false)
+        // 下一个动作开始：上一个还没走完的走位、转身作废（Moves、Turns 变了，它们自己停手），人不在原位就直接摆回去，
+        // 在原位的转回正面（fromThere：这个动作自己从现在的位置跑起，不摆也不转）。
+        int Begin(Member m, bool fromThere = false)
+        {
+            m.Moves++;
+            m.Turns++;
+            m.Glide = false;
+            if (!fromThere && Away(m))
+            {
+                m.At = m.Home;
+                m.Yaw = 0f;
+                m.Person.Figure.Placed();
+            }
+            else if (!fromThere) Turn(m, 0f, 0.2f);
+            Halt(m);
+            return m.Moves;
+        }
+
+        // 站住：速度清掉，不然收尾的余速会把全身动作当场打断。
+        static void Halt(Member m)
+        {
+            m.Speed = 0f;
+            m.Was = m.At;
+        }
+
+        // 跑过去：按真实速度挪，走还是跑由 Figure 按速度挑。要掉头的，前四分之一的时间在转身，脚下跟着从零加到全速，
+        // 不然头一下是倒着滑出去的。被下一个动作顶掉时返回 false。
+        async Awaitable<bool> Go(Member m, Vector3 to, int move)
+        {
+            var from = m.At;
+            var way = to - from;
+            way.y = 0f;
+            var yaw = way.sqrMagnitude > 1e-4f ? Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg : m.Yaw;
+            var turned = m.Yaw;
+            var about = Mathf.Abs(Mathf.DeltaAngle(turned, yaw)) > 90f;
+            var seconds = Mathf.Clamp(way.magnitude / RunSpeed, 0.35f, 0.8f);
+            var wake = effects.Streak(m.Root, Sea, 0.7f, 0.22f, "Wake");
+            await Paced(seconds, t =>
+            {
+                if (m.Moves != move) return;
+                // 匀加速和匀速两段在 0.25 处位置、速度都接得上，到头正好是 1。
+                m.At = Vector3.Lerp(from, to, !about ? t : t < 0.25f ? t * t * 16f / 7f : (t * 8f - 1f) / 7f);
+                m.Yaw = Mathf.LerpAngle(turned, yaw, t * 4f);
+            }, t => t);
+            if (wake != null) Destroy(wake.gameObject, 0.25f);
+            if (this == null || m.Moves != move) return false;
+            Halt(m);
+            return true;
+        }
+
+        // 原地转向（不挪脚下的位置），`seconds` 秒转完；没转完又要转的，后一个接过去。
+        void Turn(Member m, float yaw, float seconds)
+        {
+            var from = m.Yaw;
+            var turn = ++m.Turns;
+            Paced(seconds, t => { if (m.Turns == turn) m.Yaw = Mathf.LerpAngle(from, yaw, t); }).Forget();
+        }
+
+        // 直接朝着这边，没转完的作废。
+        static void Face(Member m, float yaw)
+        {
+            m.Turns++;
+            m.Yaw = yaw;
+        }
+
+        static float YawTo(Member m, Vector3 at) => Mathf.Atan2(at.x - m.At.x, at.z - m.At.z) * Mathf.Rad2Deg;
+
+        // DeepSeek's 饭勺 (design/skills.md 战斗特效): runs at the noise body and, the next of its three ways: 三连
+        // (ds_combo), 横抡 (ds_swing), 跳劈 (ds_smash). The bowl trails light through the swing. Done as the blow lands
+        // (Slash lights it), she runs back once the motion is through. `swing` is called a moment before each blow
+        // lands. With her `tail` (尾击) it is ds_swing again: 勺子先擦它一下，跟着转过来的尾巴才是那一击。
+        public async Awaitable Dash(int member, int foe, System.Action swing = null, bool tail = false)
         {
             var m = party[member];
-            strike = (Strike)(strikes++ % 4);
+            var move = Begin(m, true);
+            strike = tail ? Strike.Tail : (Strike)(strikes++ % 3);
+            striker = m;
+            var motion = strike == Strike.Slash ? "ds_combo" : strike == Strike.Leap ? "ds_smash" : "ds_swing";
             var target = foes[foe].Home;
             var to = target - m.Home;
             to.y = 0f;
-            var stop = m.Home + to.normalized * Mathf.Max(0f, to.magnitude - (strike == Strike.Rush ? 1.3f : strike == Strike.Leap ? 1.1f : 1.6f));
+            var ahead = to.normalized;
+            var right = new Vector3(ahead.z, 0f, -ahead.x);
+            var body = foes[foe].Look;
+            var reach = strike == Strike.Leap ? (body.Own?.Front ?? NoiseLook.Radius) + SmashReach : body.Girth + SwingReach;
+            var stop = m.Home + ahead * Mathf.Max(0f, to.magnitude - reach);
+            if (strike == Strike.Leap) stop -= right * SmashRight;
             foes[foe].LastStrike = stop;
             var yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
-            // Turned toward it as she sets off, not in one frame, the tail swinging out the other way.
-            Paced(0.1f, t => m.Yaw = Mathf.LerpAngle(0f, yaw, t)).Forget();
-            m.Figure.Flick(-12f * Mathf.Sign(yaw));
-            m.Figure.Wield(true);
-            var trail = effects.Streak(m.Figure.SpoonTip, Sea, 0.16f, 0.2f, "Spoon " + strike);
-            if (trail != null)
-            {
-                trail.transform.localPosition = Vector3.zero;
-                // The tip's light is for the swings (and the leap's arc): on through the run in it was a straight
-                // white line across the field, and again all the way back.
-                trail.emitting = strike == Strike.Leap;
-            }
-            // The blade of water and the tip's light, once she is there and swinging (her arm coming down out of the
-            // stance into the run drew a stray arc of its own).
-            BattleEffects.Held blade = null;
-            void Draw()
-            {
-                if (trail != null) trail.emitting = true;
-                blade ??= effects.Swipe(m.Figure.SpoonBowl, m.Figure.SpoonTip, m.Root, Sea, () => paced);
-            }
-            float length, lands;
+            var carry = strike == Strike.Leap ? Mathf.Min(SmashCarry, Vector3.Distance(m.Home, stop)) : 0f;
+            var from = stop - ahead * carry;
+
+            Cut(strike == Strike.Leap ? Under(member, foe, false) : Charge(member, foe, strike == Strike.Slash ? 1f : -1f));
+            if (!await Go(m, from, move)) return;
+            Turn(m, yaw, 0.1f);
+
+            var trail = effects.Streak(strike == Strike.Tail ? m.Person.TailEnd : m.Person.Tip, Sea, 0.16f, 0.2f, "Spoon " + strike);
+            if (trail != null) trail.transform.localPosition = Vector3.zero;
+            // The tail's is kept in the field's own space: it is her turning that sweeps it.
+            var blade = strike == Strike.Tail ? effects.Swipe(m.Person.TailMiddle, m.Person.TailEnd, transform, Sea, () => paced, 0.35f)
+                : effects.Swipe(m.Person.Bowl, m.Person.Tip, m.Root, Sea, () => paced);
+
+            var hits = strike == Strike.Tail ? new[] { Motions.Hit(motion), TailHit } : Motions.Act(motion).Hits;
+            var lands = hits[hits.Length - 1];
+            var began = paced;
+            var length = m.Person.Figure.Play(motion);
             switch (strike)
             {
-                case Strike.Sweep:
-                    Cut(Charge(member, foe, -1f));
-                    await RunIn(m, stop);
-                    Draw();
-                    Move(Closing(member, foe, -1f, stop), SweepLands, Ease.InCubic, true);
-                    length = m.Figure.Play("Sweep", SweepPace);
-                    await Swing(lands = SweepLands, swing);
-                    break;
-                case Strike.Rush:
-                {
-                    Move(Chase(stop, foe), RollSeconds + 0.1f, Ease.OutCubic, true);
-                    m.Figure.Play("Roll", RollPace);
-                    var bubbles = effects.Streak(m.Root, Sea, 0.5f, 0.25f, "Wake");
-                    if (bubbles != null) bubbles.transform.localPosition = Vector3.up * 0.4f;
-                    await Paced(RollSeconds, t => m.At = Vector3.Lerp(m.Home, stop, t), Ease.OutCubic);
-                    if (bubbles != null) Destroy(bubbles.gameObject, 0.25f);
-                    Draw();
-                    m.Figure.Play("Jab", JabPace);
-                    await Swing(JabLands, swing);
-                    Poke(foe, missed);
-                    Move(Charge(member, foe), 0.35f);
-                    length = m.Figure.Play("Cross", CrossPace);
-                    await Swing(lands = CrossLands, swing);
-                    break;
-                }
                 case Strike.Leap:
-                {
-                    Move(Under(member, foe, false), 0.25f);
-                    Draw();
-                    m.Figure.Play("Leap", LeapPace);
-                    swing?.Invoke();
-                    await PacedWait(LeapOff);
-                    var landing = false;
-                    length = 0f;
-                    await Paced(LeapSeconds, t =>
-                    {
-                        m.At = Vector3.Lerp(m.Home, stop, Ease.InOutCubic(t)) + Vector3.up * (LeapHeight * 4f * t * (1f - t));
-                        // The landing's own drop starts a little before the feet are down.
-                        if (t < 0.8f || landing) return;
-                        landing = true;
-                        length = m.Figure.Play("Land", LandPace);
-                        m.Figure.Flick(10f);
-                        Move(Under(member, foe, true), 0.2f);
-                    });
-                    m.At = stop;
-                    await PacedWait(lands = LandLands);
+                    Carry(hits[0]).Forget();
                     break;
-                }
+                case Strike.Slash:
+                    Move(Closing(member, foe, 1f, stop), lands, Ease.InCubic, true);
+                    break;
                 default:
-                    // Three cuts, the first two only nicking it, the third the blow.
-                    Cut(Charge(member, foe));
-                    await RunIn(m, stop);
-                    Draw();
-                    Move(Closing(member, foe, 1f, stop), ComboFirst + ComboSecond + ComboThird, Ease.InCubic, true);
-                    length = m.Figure.Play("SlashCombo", ComboPace);
-                    await Swing(ComboFirst, swing);
-                    Nick(foe, 0);
-                    await Swing(ComboSecond, swing);
-                    Nick(foe, 1);
-                    await Swing(ComboThird, swing);
-                    lands = ComboFirst + ComboSecond + ComboThird;
+                    Move(Closing(member, foe, -1f, stop), lands, Ease.InCubic, true);
                     break;
+            }
+            // 不止一下的，前面几下只擦着它，最后一下是正经的一击。
+            for (var i = 0; i < hits.Length; i++)
+            {
+                await Until(began + hits[i] - Whoosh);
+                if (this == null) return;
+                swing?.Invoke();
+                await Until(began + hits[i]);
+                if (this == null) return;
+                if (m.Moves != move) break; // 光带照样由 Back 收掉
+                if (i < hits.Length - 1) Nick(foe, i);
+                if (i == 0 && strike != Strike.Slash) m.Person.Figure.Play("tail"); // 尾击的尾巴要先甩起来，才赶得上那一击
             }
             Back().Forget();
 
-            // A leap back home once the motion is nearly through, still facing the noise body (turned and run back, her
-            // face would come at the camera over her shoulder): a crouch and a push off, then up and back in an arc
-            // with her legs drawn up under her (the jump's airborne pose, held till she comes down), leaning back at
-            // the top, landing into a crouch where she stood. A real jump rather than a slide: carried over the floor
-            // upright, it read as her gliding backwards. The 饭勺's light ends with the blow; the 饭勺 goes as she lands.
+            // 跳劈：抡起来以后人往前扑，脚下的位移配合动作里的起跳，落地正好砸到。
+            async Awaitable Carry(float land)
+            {
+                const float Look = 0.5f, Off = 0.58f;         // 镜头先动，脚离地那一刻人才往前
+                await PacedWait(Look);
+                if (this == null || m.Moves != move) return;
+                Move(Under(member, foe, true), land - Look);
+                await PacedWait(Off - Look);
+                if (this == null || m.Moves != move) return;
+                m.Glide = true;
+                await Paced(land - Off, t => { if (m.Moves == move) m.At = Vector3.Lerp(from, stop, t); }, t => t);
+                if (this == null || m.Moves != move) return;
+                m.Glide = false;
+                Halt(m);
+            }
+
+            // Once the motion is nearly through, she runs back where she stood and turns to the field again. The
+            // blade's light goes a moment after the blow, so the recovery draws no stray arcs.
             async Awaitable Back()
             {
-                await PacedWait(Mathf.Max(0.15f, length - lands - 0.35f));
+                await PacedWait(0.15f);
                 if (this == null) return;
-                if (trail != null) trail.emitting = false;
+                if (trail != null) Destroy(trail.gameObject, 0.25f);
                 blade?.Release();
-                var far = Vector3.Distance(stop, m.Home);
-                float seconds = far > 3f ? 0.56f : 0.42f, height = far > 3f ? 1.15f : 0.6f;
-                m.Glide = true;
-                m.Figure.Play("Leap", LeapPace * 1.5f, fadeIn: 0.06f);
-                m.Figure.HoldEnd();
-                await PacedWait(LeapOff / 1.5f);
-                if (this == null) return;
-                var landed = false;
-                await Paced(seconds, t =>
-                {
-                    m.At = Vector3.Lerp(stop, m.Home, t * t * (3f - 2f * t)) + Vector3.up * (height * 4f * t * (1f - t));
-                    m.Yaw = Mathf.LerpAngle(yaw, 0f, t);
-                    m.Lean = -16f * Mathf.Sin(Mathf.PI * t);
-                    if (landed || t < 0.78f) return;
-                    landed = true;
-                    // Up out of the landing's crouch a little quicker than off the leaping blow: she only hopped home.
-                    m.Figure.Play("Land", LandPace * 1.35f);
-                    m.Figure.Flick(10f);
-                    m.Figure.Wield(false);
-                }, Ease.Linear);
-                if (this == null) return;
-                m.At = m.Home;
-                m.Lean = 0f;
-                m.Glide = false;
-                if (trail != null) Destroy(trail.gameObject);
+                await PacedWait(Mathf.Max(0f, length - lands - 0.45f));
+                if (this == null || m.Moves != move) return;
+                if (!await Go(m, m.Home, move)) return;
+                Turn(m, 0f, 0.2f);
             }
         }
 
-        // A motion played up to the moment its blow lands, `lands` seconds in, the swing's whoosh a moment before.
-        async Awaitable Swing(float lands, System.Action swing)
-        {
-            await PacedWait(lands - Whoosh);
-            swing?.Invoke();
-            await PacedWait(Mathf.Min(lands, Whoosh));
-        }
-
-        // The run in up to `stop`, leaning into it, a wake of water behind.
-        async Awaitable RunIn(Member m, Vector3 stop)
-        {
-            var wake = effects.Streak(m.Root, Sea, 0.7f, 0.22f, "Wake");
-            await Paced(0.3f, t =>
-            {
-                m.At = Vector3.Lerp(m.Home, stop, t);
-                m.Lean = 14f * Mathf.Sin(Mathf.PI * t);
-            }, Ease.InOutCubic);
-            m.Lean = 0f;
-            if (wake != null) Destroy(wake.gameObject, 0.25f);
-        }
-
-        // One of 横斩's first two cuts going across the noise body: its crescent (the first the sea-blue one, the
-        // second the deep blue one back the other way), a little water and a jolt; the blow itself is the third (Slash).
+        // One of 横斩's first two cuts going across the noise body (或者尾击里先擦到的勺子): its crescent (the first the
+        // sea-blue one, the second the deep blue one back the other way), a little water and a jolt; the blow itself
+        // comes last (Slash).
         void Nick(int foe, int cut)
         {
             var f = foes[foe];
@@ -1060,32 +1092,14 @@ namespace SystemPrompt.Dungeon
             Shake(0.03f, 0.08f, BlowDirection(f));
         }
 
-        // The jab before the cross: a small burst of water off the noise body and a jolt; held a moment and the noise
-        // body knocked and lit, unless it `missed` (the water still thrown, as the slash's is).
-        void Poke(int foe, bool missed)
-        {
-            var at = FoePoint(foe) + Vector3.down * 0.1f;
-            var f = foes[foe];
-            if (!missed)
-            {
-                Freeze(StopJab);
-                f.Look.Rig.Kick(Local(f, BlowDirection(f)), 0.1f, 6f, 0.08f, 0.04f);
-                f.Look.Flash(0.6f);
-            }
-            effects.Flash(at, Sea, 1.3f, 0.18f);
-            effects.Sparks(at, Sea, 12, 6f);
-            effects.Ring(at, (Camera.transform.position - at).normalized, Color.white, 0.7f, 0.25f);
-            Shake(0.03f, 0.1f, BlowDirection(f));
-        }
-
         // The 饭勺's blow landing on the noise body, after the way it came in. The slash: three crescents of
         // seawater across it, the deep blue one back the other way. The sweep: two crescents low round its
-        // foot and one back over the top, a ring out across the seabed. The cross: two short cuts crossing.
-        // The leap: crescents straight down, a ring and a spout of water out of the seabed.
+        // foot and one back over the top, a ring out across the seabed. The leap: crescents straight down, a ring
+        // and a spout of water out of the seabed where the bowl lands.
         // Each with water thrown off, sparks and a ring, and held a moment as it lands (not when it `missed`).
         public void Slash(int foe, bool missed = false)
         {
-            if (!missed) Freeze(strike switch { Strike.Rush => StopCross, Strike.Leap => StopLeap, _ => StopSlash });
+            if (!missed) Freeze(strike switch { Strike.Leap => StopLeap, Strike.Tail => StopCross, _ => StopSlash });
             var at = FoePoint(foe) + Vector3.down * 0.15f;
             var feet = new Vector3(at.x, 0.05f, at.z);
             var facing = (Camera.transform.position - at).normalized;
@@ -1098,12 +1112,16 @@ namespace SystemPrompt.Dungeon
                     effects.Slash(at, new Color(0.15f, 0.45f, 1f), 1.6f, 10f, 0.4f);
                     effects.Ring(feet, Vector3.up, Sea, 2.6f, 0.5f);
                     break;
-                case Strike.Rush:
-                    effects.Slash(at, Color.white, 0.95f, 68f, 0.24f);
-                    effects.Slash(at, Sea, 1.15f, -64f, 0.3f);
-                    effects.Ring(at, facing, Color.white, 1.0f, 0.3f);
+                case Strike.Tail:
+                    // One broad flat slap, across and a little up.
+                    effects.Slash(at, Sea, 2f, -98f, 0.4f);
+                    effects.Slash(at, Color.white, 1.5f, -92f, 0.26f);
+                    effects.Ring(feet, Vector3.up, Sea, 2.4f, 0.5f);
+                    effects.WaterCrown(feet, Sea);
                     break;
                 case Strike.Leap:
+                    var bowl = striker.Person.Bowl.position;
+                    feet = new Vector3(bowl.x, 0.05f, bowl.z);
                     effects.Slash(at, Color.white, 1.3f, 96f, 0.26f);
                     effects.Slash(at, Sea, 1.7f, 84f);
                     effects.Ring(feet, Vector3.up, Sea, 3.2f, 0.55f);
@@ -1126,44 +1144,53 @@ namespace SystemPrompt.Dungeon
             else Shake(0.06f, 0.2f, BlowDirection(foes[foe]));
         }
 
-        // The player's 截图: turns to the noise body where they stand and brings the phone up, the next of three
-        // ways in turn: in both hands at the eyes, out at arm's length in one, or low from down on one knee.
-        public void Shoot(int member, int foe)
+        // The player's 截图: turns to the noise body where they stand and brings the phone up, battle_shot and
+        // battle_burst in turn; 打好几下的 (`count` > 1) 用连拍。要拍几张就做最后那几下，停在出手那一刻等快门 (Capture)，
+        // 响一次走到下一下；张数比动作里的还多，多出来的都停在最后那一下上拍。battle_kick 是贴着身踢的，要先有跑过去的走位。
+        public void Shoot(int member, int foe, int count = 1)
         {
             var m = party[member];
-            var hold = Held = (SeaFigure.PhoneHold)(shots++ % 3);
+            Begin(m);
+            Way = count > 1 ? ShotWay.Burst : (ShotWay)(shots++ % 2);
             foes[foe].LastStrike = m.Home;
-            var to = foes[foe].Home - m.Home;
-            var yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
-            Paced(0.2f, t => m.Yaw = Mathf.LerpAngle(0f, yaw, t)).Forget();
-            Move(OverPhone(member, foe, hold), 0.3f);
-            if (hold == SeaFigure.PhoneHold.Low)
-            {
-                m.Figure.Play("Kneel", KneelPace, fadeIn: 0.2f);
-                m.Figure.HoldEnd();
-            }
-            m.Figure.RaisePhone(ShootSeconds, hold);
-            Turn().Forget();
+            Turn(m, YawTo(m, foes[foe].Home), 0.2f);
+            Move(OverPhone(member, foe, Way), 0.3f);
+            var motion = Way == ShotWay.Burst ? "battle_burst" : "battle_shot";
+            var hits = Motions.Act(motion).Hits;
+            m.Taken = 0;
+            m.Beats = new float[count];
+            for (var i = 0; i < count; i++) m.Beats[i] = hits[Mathf.Min(Mathf.Max(0, hits.Length - count) + i, hits.Length - 1)];
+            m.Person.Figure.Play(motion);
+            m.Person.Figure.Resume(m.Beats[0] - 0.4f); // 最早的快门 0.4 秒就响，手机要先举到
+            m.Person.Figure.Stay(m.Beats[0]);
+        }
 
-            async Awaitable Turn()
-            {
-                // Pushing up off the knee as the phone comes down, rather than the kneel let go into the stance.
-                await PacedWait(ShootSeconds - 0.1f);
-                if (this == null) return;
-                if (hold == SeaFigure.PhoneHold.Low) m.Figure.Play("KneelUp", KneelUpPace, fadeIn: 0.12f);
-                await PacedWait(0.1f);
-                if (this == null) return;
-                await Paced(0.3f, t => m.Yaw = Mathf.LerpAngle(yaw, 0f, t));
-            }
+        // 下一张离刚拍的这张多久：动作走到下一下，加上快门的顿帧。停在最后那一下上接着拍的，0.2 秒一张。
+        public float Between(int member)
+        {
+            var m = party[member];
+            var step = m.Beats[m.Taken] - m.Beats[m.Taken - 1];
+            return step > 0f ? step + StopShutter : 0.2f;
         }
 
         // The shutter: a flash at the phone, and a frame of light snapping shut on the noise body, lit white, and
         // flying back into the phone with the pixels it took off it; held a moment, unless the shot `missed`.
         public void Capture(int member, int foe, bool missed = false)
         {
+            var m = party[member];
+            var taken = ++m.Taken;
+            Turn(m, YawTo(m, foes[foe].Home), 0.1f);
+            if (taken == m.Beats.Length) m.Person.Figure.Resume(m.Beats[taken - 1]);
+            else if (m.Beats[taken] > m.Beats[taken - 1])
+            {
+                m.Person.Figure.Resume(m.Beats[taken - 1]);
+                m.Person.Figure.Stay(m.Beats[taken]);
+            }
+            Lower(m, taken).Forget();
+
             if (!missed) Freeze(StopShutter);
             var at = FoePoint(foe);
-            var phone = Hand(member);
+            var phone = m.Person.Lens.position;
             effects.Flash(phone, Color.white, 0.9f, 0.2f);
             effects.Flash(at, Color.white, 1.8f, 0.24f, 1.7f);
             effects.Snap(at, phone, Lens, foes[foe].Look.Tint, Lens);
@@ -1171,7 +1198,19 @@ namespace SystemPrompt.Dungeon
             Shake(0.05f, 0.15f, BlowDirection(foes[foe]));
         }
 
-        // What the phone saw at the shutter, `width` by `height`: the noise body from the member's hand, close,
+        // 后面没有快门了（拍够了，或者目标没了提前收）：放开动作，放完转回正面。
+        async Awaitable Lower(Member m, int taken)
+        {
+            var move = m.Moves;
+            await PacedWait(0.45f);
+            if (this == null || m.Moves != move || m.Taken != taken) return;
+            m.Person.Figure.Resume();
+            await PacedWait(0.4f);
+            if (this == null || m.Moves != move || m.Taken != taken) return;
+            Turn(m, 0f, 0.3f);
+        }
+
+        // What the phone saw at the shutter, `width` by `height`: the noise body from the member's phone, close,
         // for the thumbnail of the shot (BattleScreen.ScreenshotFx). The caller releases it.
         public RenderTexture Photo(int member, int foe, int width, int height)
         {
@@ -1181,9 +1220,8 @@ namespace SystemPrompt.Dungeon
             Vector3 position = eye.position;
             Quaternion rotation = eye.rotation;
             var lens = Camera.fieldOfView;
-            eye.position = target + (Hand(member) - target).normalized * 3f;
-            // Turned over, or looking up, as the phone was held.
-            eye.rotation = Quaternion.LookRotation(target - eye.position, party[member].Figure.ScreenUp);
+            eye.position = target + (party[member].Person.Lens.position - target).normalized * 3f;
+            eye.rotation = Quaternion.LookRotation(target - eye.position);
             Camera.fieldOfView = 34f;
             Camera.aspect = (float)width / height;
             Camera.targetTexture = photo;
@@ -1207,7 +1245,7 @@ namespace SystemPrompt.Dungeon
             var side = new Vector3(run.z, 0f, -run.x) * (m.x >= 0f ? 1f : -1f);
             var roll = m.x >= 0f ? -8f : 8f;
             if (!there) return new Shot(m + side * 3.4f - run * 1.3f + Vector3.up * 1.1f, Vector3.Lerp(m + Vector3.up * 1.2f, target, 0.35f), roll, 50f, 0.02f);
-            var eye = target - run * 2.2f + side * 3.4f + Vector3.down * 0.2f;
+            var eye = target + (side * 3.4f - run * 2.2f) * foes[foe].Look.Bulk + Vector3.down * 0.2f;
             for (var k = 0; k < 8 && Crowded(eye, foe, 4f); k++) eye -= run * 0.3f;
             return new Shot(eye, target, roll * 0.75f, 46f);
         }
@@ -1217,20 +1255,39 @@ namespace SystemPrompt.Dungeon
         public void Floored(int foe)
         {
             var f = foes[foe];
-            var lying = f.At + new Vector3(0f, f.Lift - 0.55f, 0f) + Quaternion.Euler(0f, 180f + f.Spin, 70f) * new Vector3(0f, NoiseLook.Height, 0f);
+            var lying = f.At + new Vector3(0f, f.Lift - f.Look.Sink, 0f) + Quaternion.Euler(0f, 180f + f.Spin, f.Look.Topple) * new Vector3(0f, f.Look.Middle, 0f);
             Move(new Shot(standing, Aim(standing, lying + Vector3.up * 0.2f, 0.5f, 0.42f, fov, roll), roll, fov, 0.02f), 0.3f, Ease.OutCubic, true);
         }
 
-        // Casts where she stands, from the stance straight into the gathering before the palm goes out, a ring of
-        // cold at her feet, wider charged; done as the palm is pushed out.
-        async Awaitable Cast(int member, bool charged)
+        // Casts where she stands, turned to it: the player battle_cast (手机举过头顶), DeepSeek ds_wave (召浪) or, for
+        // the one over all of them (`great`), ds_burst with the tail whipping as it bursts. A ring of cold at her
+        // feet, wider charged; done as the motion lands. 放完转回正面。
+        async Awaitable Cast(int member, bool charged, Vector3 target, bool great = false)
         {
             var m = party[member];
-            m.Figure.Play("Cast", CastPace, fadeIn: 0.15f);
+            var move = Begin(m);
+            var motion = CastMotion(member, great);
+            Turn(m, YawTo(m, target), 0.15f);
+            var length = m.Person.Figure.Play(motion);
             effects.Ring(m.Home + Vector3.up * 0.05f, Vector3.up, Frozen, charged ? 2.1f : 1.4f, 0.8f);
             if (charged) effects.Pillar(m.Home, Frozen, 0.9f, 3.5f, 0.7f);
-            await PacedWait(CastLands);
+            var lands = Motions.Hit(motion);
+            await PacedWait(lands);
+            if (this == null) return;
+            if (motion == "ds_burst") m.Person.Figure.Play("tail");
+            Front().Forget();
+
+            async Awaitable Front()
+            {
+                await PacedWait(Mathf.Max(0f, length - lands - 0.2f));
+                if (this != null && m.Moves == move) Turn(m, 0f, 0.3f);
+            }
         }
+
+        string CastMotion(int member, bool great) => !party[member].Person.DeepSeek ? "battle_cast" : great ? "ds_burst" : "ds_wave";
+
+        // 施法的光从哪出：DeepSeek 是勺头，主角是举起来的手机。
+        Vector3 CastPoint(int member) => party[member].Person.DeepSeek ? party[member].Person.Tip.position : party[member].Person.Lens.position;
 
         // 寒流 (S15): her palm thrown out at the noise body and a current of cold carrying crystals of ice from
         // it, the camera running along beside it; the noise body frozen solid where it stands (`frozen` called
@@ -1239,17 +1296,17 @@ namespace SystemPrompt.Dungeon
         {
             var target = FoePoint(foe);
             Move(Alongside(member, foe, target, false), 0.35f);
-            await Cast(member, charged);
+            await Cast(member, charged, target);
             if (this == null) return;
             const float Flight = 0.42f;
-            var hand = Hand(member);
+            var hand = CastPoint(member);
             effects.Flash(hand, Frozen, charged ? 1.8f : 1.3f, 0.25f);
             Move(Alongside(member, foe, target, true), Flight + 0.15f, Ease.InOutCubic);
             await effects.Stream(hand, target, Frozen, charged ? 0.6f : 0.38f, Flight);
             if (this == null) return;
             var f = foes[foe];
             f.LastStrike = party[member].Home;
-            var shell = effects.Freeze(target, Frozen, charged ? 1.25f : 1.05f);
+            var shell = effects.Freeze(MiddleOf(f), Frozen, (charged ? 1.25f : 1.05f) * f.Look.Bulk);
             f.Frozen = true;
             Frost(f, true);
             frozen?.Invoke();
@@ -1275,10 +1332,10 @@ namespace SystemPrompt.Dungeon
             var pool = FoeCentre;
             pool.y = 0f;
             var rise = beside.Look + away.normalized * 4.5f - Vector3.up * 0.6f;
-            effects.Summon(beside.Position, rise, rise + Vector3.up * 1.4f + away.normalized * 0.5f, pool, charged ? 8f : 7f, 0.4f + CastLands, 1.2f, Frozen).Forget();
-            await Cast(member, charged);
+            effects.Summon(beside.Position, rise, rise + Vector3.up * 1.4f + away.normalized * 0.5f, pool, charged ? 8f : 7f, 0.4f + Motions.Hit(CastMotion(member, true)), 1.2f, Frozen).Forget();
+            await Cast(member, charged, FoeCentre, true);
             if (this == null) return;
-            effects.Flash(Hand(member), Frozen, 1.6f, 0.3f);
+            effects.Flash(CastPoint(member), Frozen, 1.6f, 0.3f);
             var centre = FoeCentre;
             centre.y = 0f;
             Cut(new Shot(centre + new Vector3(-1.8f, 1.1f, -4.6f), centre + Vector3.up * 1.4f, -10f, 66f));
@@ -1312,8 +1369,8 @@ namespace SystemPrompt.Dungeon
             var mid = Vector3.zero;
             foreach (var f in carried)
             {
-                var at = f.Root.position + Vector3.up * NoiseLook.Height;
-                shells.Add(effects.Freeze(at, Frozen, charged ? 1.2f : 1f));
+                var at = MiddleOf(f);
+                shells.Add(effects.Freeze(at, Frozen, (charged ? 1.2f : 1f) * f.Look.Bulk));
                 f.Frozen = true;
                 Frost(f, true);
                 mid += at;
@@ -1383,28 +1440,89 @@ namespace SystemPrompt.Dungeon
             f.Spin = 0f;
         }
 
-        // A 冰镇汽水 (or a 辣条, alight) thrown overarm at the noise body, in the hand from the start of the throw (the
-        // player's left, the phone staying in the right): it arcs over, turning, and bursts on it in foam and frost
-        // (or a ball of flame), held a moment unless it `missed`. Done as it bursts, for the hit.
-        public async Awaitable Toss(int member, int foe, bool fire, bool missed = false)
+        // A 冰镇汽水 (or by its element a 辣条, alight, a 干电池, a 手持小风扇) thrown overarm at the noise body, in the
+        // hand from the start of the throw (the player's left, the phone staying in the right): it arcs over, turning,
+        // and bursts on it in foam and frost (or a ball of flame, bolts, a whirl of air), held a moment unless it
+        // `missed`. Done as it bursts, for the hit.
+        public async Awaitable Toss(int member, int foe, SystemPrompt.Battle.Element what, bool missed = false)
         {
             var m = party[member];
-            var color = fire ? Flame : Frozen;
-            var left = m.Figure.CarriesPhone;
+            var color = Colour(what);
             Move(Beside(member), 0.4f);
-            m.Figure.Play(left ? "ThrowLeft" : "Throw", ThrowPace, fadeIn: 0.1f);
+            var move = Begin(m);
             var target = FoePoint(foe);
             foes[foe].LastStrike = m.Home;
-            var hand = m.Figure.Animator.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
-            await effects.Toss(fire, hand, ThrowRelease, target, color, 0.5f);
+            Turn(m, YawTo(m, target), 0.15f);
+            var motion = m.Person.DeepSeek ? "ds_throw" : "battle_throw";
+            m.Person.Figure.Play(motion);
+            var toss = effects.Toss(what, m.Person.Figure.LeftHand, Motions.Hit(motion), target, color, 0.5f);
+            Front().Forget();
+            await toss;
+
+            async Awaitable Front()
+            {
+                await PacedWait(1f);
+                if (this != null && m.Moves == move) Turn(m, 0f, 0.3f);
+            }
             if (this == null) return;
             if (!missed) Freeze(StopToss);
-            if (fire) effects.Blaze(target, color);
-            else effects.Fizz(target, color);
-            foes[foe].Heat = 1f;
+            Burst(foe, what);
             Shake(0.08f, 0.25f, BlowDirection(foes[foe]));
             Punch(3f, 0.25f);
         }
+
+        // What was thrown going off on the noise body: Toss's own, and the ones beside it a whole pack reaches.
+        public void Burst(int foe, SystemPrompt.Battle.Element what)
+        {
+            var at = FoePoint(foe);
+            var color = Colour(what);
+            switch (what)
+            {
+                case SystemPrompt.Battle.Element.Fire: effects.Blaze(at, color); break;
+                case SystemPrompt.Battle.Element.Elec: effects.Zap(at, color); break;
+                case SystemPrompt.Battle.Element.Wind: effects.Gust(at, color); break;
+                default: effects.Fizz(at, color); break;
+            }
+            foes[foe].Heat = 1f;
+        }
+
+        static Color Colour(SystemPrompt.Battle.Element what) => what switch
+        {
+            SystemPrompt.Battle.Element.Fire => Flame, SystemPrompt.Battle.Element.Elec => Volt,
+            SystemPrompt.Battle.Element.Wind => Gale, SystemPrompt.Battle.Element.Ice => Frozen, _ => Lens,
+        };
+
+        // A skill that does no harm of itself (检索, 休眠, 降频): her palm out at the noise body and a thread of
+        // `color` across to it, washing over it as it lands. Done then.
+        public async Awaitable Spell(int member, int foe, Color color)
+        {
+            Move(Beside(member), 0.4f);
+            await Cast(member, false, FoePoint(foe));
+            if (this == null) return;
+            var hand = CastPoint(member);
+            effects.Flash(hand, color, 1f, 0.25f);
+            Move(Watch(foe), 0.35f, Ease.InOutCubic);
+            await effects.Thread(hand, FoePoint(foe), color, 0.32f);
+            if (this == null) return;
+            WashFoe(foe, color);
+            foes[foe].Heat = 0.6f;
+        }
+
+        // An ailment or a boost taking hold (BattleRules): its colour washing over them, up or (`rising` false) down.
+        public void WashFoe(int foe, Color color, bool rising = true, bool bolts = false) =>
+            effects.Wash(foes[foe].Home, FoePoint(foe), color, rising, bolts);
+
+        public void WashMember(int member, Color color, bool rising = true, bool bolts = false) =>
+            effects.Wash(party[member].Root.position, Body(member), color, rising, bolts);
+
+        // A noise body with 冻结 on it: greyed into the ice's blue until it wears off.
+        public void Chill(int foe, bool on)
+        {
+            var f = foes[foe];
+            if (f.Root != null && !f.Frozen) f.Look.Frost = on ? 0.75f : 0f;
+        }
+
+        const string DrinkProp = "energy_drink"; // battle_item 左手拿的那一件
 
         // 防御: braced where they stand, a shield of cells of light raised between them and the noise bodies and
         // held there until their next turn (Unguard), flaring where a blow lands on it. Not from the floor.
@@ -1413,15 +1531,22 @@ namespace SystemPrompt.Dungeon
             var m = party[member];
             if (m.Fall > 0f || m.Knocked) return;
             Move(Aside(member), 0.35f);
-            m.Figure.Act("Guard", true);
-            await PacedWait(0.2f);
+            var lands = TakeGuard(m);
+            await PacedWait(lands);
             if (this == null) return;
             var at = MemberPoint(member) + Vector3.forward * 0.75f;
             var color = lens ? Lens : Sea;
             m.Shield?.Release();
             m.Shield = effects.Barrier(at, Vector3.forward, color);
             effects.Flash(at, color, 1.2f, 0.25f);
-            await PacedWait(GuardSeen - 0.2f);
+            await PacedWait(Mathf.Max(0f, GuardSeen - lands));
+        }
+
+        // 摆出防御的姿势停住（already：一上来就架着），返回姿势到位的时刻。
+        float TakeGuard(Member m, bool already = false)
+        {
+            Begin(m);
+            return m.Person.Brace(already);
         }
 
         // Out of the guard (its pose let go) and the shield down. Knocked down or fainted since, the motion held is
@@ -1430,40 +1555,51 @@ namespace SystemPrompt.Dungeon
         {
             var m = party[member];
             if (m.Shield == null) return;
-            if (!m.Knocked && m.Fall <= 0f) m.Figure.Release();
+            if (!Lying(m)) m.Person.Figure.Stop();
             m.Shield.Release();
             m.Shield = null;
         }
 
-        // 道具: the 白米饭 held up as a rice ball (eaten, by DeepSeek), gone in a flash as the one it is for is lit
-        // green, the hands coming down as it goes; done then. The player holds it up overhead, so their shot is
-        // raised to keep it under the skill bar.
-        public async Awaitable UseItem(int member, int target)
+        // 道具: the player drinks it (battle_item，左手那罐换成这件道具的模型); DeepSeek 吃掉 (ds_eat). Gone in a flash
+        // as the ones it is for are lit green; done then. The player holds it up overhead, so their shot is raised to
+        // keep it under the skill bar.
+        public async Awaitable UseItem(int member, IList<int> targets, string item)
         {
             var m = party[member];
-            Move(Aside(member, FaceRound, m.Figure.CarriesPhone), 0.35f);
-            m.Mood = "smile";
-            m.Figure.Act("Item", true);
-            m.Figure.HoldRiceBall(ItemUsed + 0.1f);
-            await PacedWait(ItemUsed);
+            var deepSeek = m.Person.DeepSeek;
+            Move(Aside(member, FaceRound, !deepSeek), 0.35f);
+            Begin(m);
+            var motion = deepSeek ? "ds_eat" : "battle_item";
+            if (!deepSeek)
+            {
+                var model = Catalog.Find(item) != null;
+                if (!model) Debug.LogError($"道具 {item} 没有模型，手里拿的还是那罐能量饮料");
+                m.Person.Figure.Swap(DrinkProp, model ? item : null);
+            }
+            m.Person.Figure.Play(motion);
+            await PacedWait(Motions.Hit(motion));
             if (this == null) return;
-            Mood(m, "smile", m.Figure.Release()).Forget();
-            effects.Flash(m.Figure.RiceBallAt, Color.white, 0.6f, 0.25f);
-            effects.Ring(party[target].Root.position + Vector3.up * 0.05f, Vector3.up, Heal, 1.1f, 0.6f);
-            effects.Sparks(Body(target), Heal, 18, 2.5f);
+            effects.Flash(deepSeek ? m.Person.Head.position : m.Person.Figure.LeftHand.position, Color.white, 0.6f, 0.25f);
+            foreach (var i in targets)
+            {
+                effects.Ring(party[i].Root.position + Vector3.up * 0.05f, Vector3.up, Heal, 1.1f, 0.6f);
+                effects.Sparks(Body(i), Heal, 18, 2.5f);
+            }
         }
 
-        // 深度思考: DeepSeek stops to think, eyes shut, rings of cold light spreading at her feet.
+        // 深度思考: DeepSeek stops to think (ds_think), rings of cold light spreading at her feet; done as her eyes
+        // open.
         public async Awaitable Think(int member)
         {
             var m = party[member];
             Move(Aside(member, FaceRound), 0.4f);
-            Mood(m, "think", m.Figure.Act("Think")).Forget();
+            Begin(m);
+            m.Person.Figure.Play("ds_think");
             await PacedWait(0.35f);
             if (this == null) return;
             effects.Ring(m.Home + Vector3.up * 0.05f, Vector3.up, Frozen, 1.2f, 0.7f);
             effects.Thoughts(MemberPoint(member) + Vector3.up * 0.75f, Frozen, 1.4f);
-            await PacedWait(ThinkSeen - 0.35f);
+            await PacedWait(Motions.Hit("ds_think") - 0.35f);
             if (this == null) return;
             effects.Ring(m.Home + Vector3.up * 0.05f, Vector3.up, Frozen, 0.9f, 0.6f);
         }
@@ -1474,14 +1610,6 @@ namespace SystemPrompt.Dungeon
             var m = party[member];
             m.Aura?.Release();
             m.Aura = held ? effects.Aura(m.Root, Frozen) : null;
-        }
-
-        // The face for as long as an action plays, then as modelled.
-        static async Awaitable Mood(Member m, string face, float seconds)
-        {
-            m.Mood = face;
-            await Anim.Wait(seconds);
-            if (m.Mood == face) m.Mood = null;
         }
 
         // The 集成's black and white (SeaCommon.cginc SeaInk): how far the frame is inked, eased toward `to` over
@@ -1533,10 +1661,12 @@ namespace SystemPrompt.Dungeon
             foreach (var i in members)
             {
                 var m = party[i];
+                Begin(m);
                 m.At = m.Was = m.Root.localPosition = new Vector3(-12f, 0f, line);
+                m.Person.Figure.Placed();
                 if (!m.Knocked) continue;
                 m.Knocked = false;
-                m.Figure.Stop(0.15f);
+                m.Person.Figure.Stop();
             }
             Move(Dashes(0, line), 0.35f);
             await Anim.Wait(0.35f);
@@ -1552,21 +1682,20 @@ namespace SystemPrompt.Dungeon
                 Vector3 from = new Vector3(-9f * dir, 0f, line + k * 0.25f), to = new Vector3(9f * dir, 0f, line + k * 0.25f);
                 if (k > 0) Cut(Dashes(k, line));
                 m.At = m.Was = m.Root.localPosition = from;
+                Halt(m);
                 m.Glide = true; // carried: the dash's own motion does the legs
-                var phone = m.Figure.CarriesPhone;
+                var phone = !m.Person.DeepSeek;
                 var color = phone ? Lens : Sea;
-                // Each faces the way they run, leant into it: the player sprinting by with the phone in their fist,
-                // its shutter going at each noise body they pass; DeepSeek cutting as she goes.
-                m.Yaw = 90f * dir;
-                m.Lean = 14f;
-                if (phone) m.Figure.Play("Sprint", 1.3f, fadeIn: 0.05f);
-                else
-                {
-                    m.Figure.Wield(true);
-                    m.Figure.Play("SlashCombo", 1.4f, fadeIn: 0.05f);
-                }
+                // Each faces the way they run: the player lunging with battle_all, the phone's shutter going at each
+                // noise body they pass; DeepSeek sweeping as she goes (ds_combo). 出手的那一帧对在这一趟中间。
+                Face(m, 90f * dir);
+                var motion = phone ? "battle_all" : "ds_combo";
+                var hits = Motions.Act(motion).Hits;
+                m.Person.Figure.Placed();
+                m.Person.Figure.Play(motion);
+                m.Person.Figure.Resume(Mathf.Max(0f, hits[phone ? 0 : 1] - 0.2f));
                 var trail = effects.Streak(m.Root, color, 1.1f, 0.3f);
-                var blade = phone ? null : effects.Streak(m.Figure.SpoonTip, Sea, 0.16f, 0.2f, "Spoon Dash");
+                var blade = phone ? null : effects.Streak(m.Person.Tip, Sea, 0.16f, 0.2f, "Spoon Dash");
                 if (blade != null) blade.transform.localPosition = Vector3.zero;
                 pass?.Invoke();
                 var cut = new HashSet<int>();
@@ -1581,7 +1710,7 @@ namespace SystemPrompt.Dungeon
                         var at = FoePoint(i);
                         if (phone)
                         {
-                            effects.Flash(Hand(member), Color.white, 0.5f, 0.1f);
+                            effects.Flash(m.Person.Lens.position, Color.white, 0.5f, 0.1f);
                             effects.Ring(at, (Camera.transform.position - at).normalized, Lens, 1.2f, 0.3f);
                         }
                         effects.Slash(at, color, 1.4f, Jitter(60f) + (dir > 0 ? 0f : 180f), 0.3f);
@@ -1599,10 +1728,8 @@ namespace SystemPrompt.Dungeon
                 var last = k == 2 || members.Count == 0;
                 if (trail != null) Destroy(trail.gameObject, last ? 0f : 0.35f);
                 if (blade != null) Destroy(blade.gameObject, last ? 0f : 0.25f);
-                m.Figure.Stop(0.08f);
+                m.Person.Figure.Stop();
                 m.Glide = false;
-                m.Lean = 0f;
-                if (!phone) m.Figure.Wield(false);
             }
 
             // A cut, and they are back in their places under the bottom of the frame: whoever guarded is behind their
@@ -1611,8 +1738,10 @@ namespace SystemPrompt.Dungeon
             foreach (var m in party)
             {
                 m.At = m.Was = m.Root.localPosition = m.Home;
-                m.Yaw = 0f;
-                if (m.Shield != null && m.Fall <= 0f && !m.Knocked) m.Figure.Act("Guard", true);
+                Face(m, 0f);
+                Halt(m);
+                m.Person.Figure.Placed();
+                if (m.Shield != null && !Lying(m)) TakeGuard(m, true);
             }
             Cut(Breach(line));
             await effects.Whale(new Vector3(-16f, -5f, line + 12f), new Vector3(0f, 9f, line + 1.5f), new Vector3(16f, -5f, line - 4f),
@@ -1671,10 +1800,9 @@ namespace SystemPrompt.Dungeon
         }
 
         // Jolted back by a hit, away from the noise body that came at them (straight back if none did), held a moment
-        // as it lands, wincing, sparks off where it struck: the chest or the head thrown back by turns, added over the
-        // pose; the pelvis pushed and the body carried a little way (not walked, so the legs keep their stance) and
-        // back, turned aside from the blow, the tail flung away from it. Behind a shield, only a shudder and a little
-        // push.
+        // as it lands, sparks off where it struck: battle_hit / ds_hit over it, the body carried a little way (not
+        // walked, so the legs keep their stance) and back, turned aside from the blow. Behind a shield, only a
+        // shudder and a little push, the guard's pose kept.
         public void Recoil(int member, bool knocked = false)
         {
             var m = party[member];
@@ -1693,22 +1821,22 @@ namespace SystemPrompt.Dungeon
                 from.y = 0f;
                 if (from.sqrMagnitude > 1e-4f) away = from.normalized;
             }
-            // Turned and flung toward the side away from the blow (+x is their right).
+            // Turned toward the side away from the blow (+x is their right).
             var aside = Mathf.Clamp(away.x * 3f, -1f, 1f);
             if (knocked && !m.Knocked)
             {
-                m.Figure.Flick(18f * aside);
+                if (m.Person.DeepSeek) m.Person.Figure.Play("tail");
                 Knock(m);
                 return;
             }
             var guarded = m.Shield != null;
             var hit = ++m.Hits;
-            m.Figure.Flinch(hit % 2 == 1 ? "HitChest" : "HitHead", FlinchPace, guarded ? 0.35f : 1f);
             if (m.Knocked) return;
             if (!guarded)
             {
-                m.Figure.Nudge(transform.TransformDirection(away) * 0.06f, 0.06f, 0.32f);
-                m.Figure.Flick(18f * aside);
+                Begin(m);
+                m.Person.Figure.Play(m.Person.DeepSeek ? "ds_hit" : "battle_hit");
+                if (m.Person.DeepSeek) m.Person.Figure.Play("tail");
             }
             var turn = guarded ? 0f : 6f * aside;
             // Out sharply, a beat, and eased back; the turn back sooner. A later blow takes over.
@@ -1717,12 +1845,12 @@ namespace SystemPrompt.Dungeon
                 if (m.Hits != hit) return;
                 var s = t * 0.41f;
                 var push = s < 0.06f ? Ease.OutCubic(s / 0.06f) : s < 0.09f ? 1f : 0.5f + 0.5f * Mathf.Cos(Mathf.PI * Mathf.Clamp01((s - 0.09f) / 0.32f));
-                m.Jolt = away * (0.04f * push);
+                m.Jolt = away * ((guarded ? 0.04f : 0.08f) * push);
                 m.YawJolt = turn * (s < 0.06f ? push : 1f - Mathf.SmoothStep(0f, 1f, (s - 0.06f) / 0.35f));
             }, Ease.Linear).Forget();
         }
 
-        // Down at 0 HP, falling back onto the seabed and lying there; up again when healed.
+        // Down at 0 HP, falling onto the seabed and lying there (battle_down 停在最后一帧); up again when healed.
         public void Faint(int member, bool down)
         {
             var m = party[member];
@@ -1737,25 +1865,32 @@ namespace SystemPrompt.Dungeon
                     turnLight = null;
                 }
                 // Already lying where a blow knocked them, they stay there.
-                if (!m.Knocked)
-                {
-                    m.Figure.Play("Faint", FaintPace, fadeIn: 0.1f);
-                    m.Figure.HoldEnd();
-                }
+                if (!m.Knocked) Fall(m);
                 m.Knocked = false;
             }
-            else m.Figure.Play("GetUp", GetUpPace, fadeIn: 0.3f);
+            else Up(m);
             Paced(0.35f, t => m.Fall = Mathf.Lerp(from, down ? 1f : 0f, t)).Forget();
         }
 
-        // Knocked off their feet by the blow: thrown onto their back on the seabed (the motion carries them some
-        // 40 cm back, and the get-up as far forward again) and kept lying there until their turn (Rise).
+        void Fall(Member m)
+        {
+            Begin(m);
+            m.Person.Figure.Play(m.Person.DeepSeek ? "ds_down" : "battle_down");
+            m.Person.Figure.Stay();
+        }
+
+        void Up(Member m)
+        {
+            Begin(m);
+            m.Person.Figure.Play(m.Person.DeepSeek ? "ds_up" : "battle_up");
+        }
+
+        // Knocked off their feet by the blow and kept lying there until their turn (Rise).
         void Knock(Member m)
         {
             m.Knocked = true;
             m.Hits++; // an earlier blow's push gives way
-            m.Figure.Play("Knockback", KnockPace, fadeIn: 0.1f);
-            m.Figure.HoldEnd();
+            Fall(m);
             var jolt = m.Jolt;
             var turn = m.YawJolt;
             Paced(0.3f, t =>
@@ -1765,13 +1900,27 @@ namespace SystemPrompt.Dungeon
             }).Forget();
         }
 
-        // Up off the seabed at the start of their turn, if a blow knocked them down (BattleScreen.PartyTurn).
-        public void Rise(int member)
+        // Up off the seabed at the start of their turn, if a blow knocked them down (BattleScreen.PartyTurn). 返回多久才
+        // 站起来，本来就站着的是 0。
+        public float Rise(int member)
         {
             var m = party[member];
-            if (!m.Knocked) return;
+            if (!m.Knocked) return 0f;
             m.Knocked = false;
-            if (m.Fall <= 0f) m.Figure.Play("GetUp", GetUpPace, fadeIn: 0.15f);
+            if (m.Fall > 0f) return 0f;
+            Up(m);
+            return OnFeet;
+        }
+
+        // 打空了：主角往边上闪，`lands` 秒后打到的那一刻正好闪开。躺着的、顶着盾的不闪；DeepSeek 没有这个动作。
+        async Awaitable Dodge(int member, float lands)
+        {
+            var m = party[member];
+            if (m.Shield != null || m.Person.DeepSeek) return;
+            await PacedWait(lands - Motions.Hit("battle_dodge"));
+            if (this == null || Lying(m)) return;
+            Begin(m);
+            m.Person.Figure.Play("battle_dodge");
         }
 
         // ------------------------------------------------------------------ noise bodies
@@ -1800,6 +1949,8 @@ namespace SystemPrompt.Dungeon
             {
                 SystemPrompt.Battle.Element.Ice => Frozen,
                 SystemPrompt.Battle.Element.Fire => Flame,
+                SystemPrompt.Battle.Element.Elec => Volt,
+                SystemPrompt.Battle.Element.Wind => Gale,
                 _ => critical ? Harm : Lens,
             };
             var f = foes[foe];
@@ -1928,7 +2079,7 @@ namespace SystemPrompt.Dungeon
             var off = new Vector3(back.z, 0f, -back.x);
             var a = party[Mathf.Clamp(attacker, 0, party.Count - 1)].At - f;
             if (Vector3.Dot(a, off) > 0f) off = -off;
-            var eye = f + back * 4.2f + off * 1.4f + Vector3.up * 0.7f;
+            var eye = f + (back * 4.2f + off * 1.4f) * foes[foe].Look.Bulk + Vector3.up * 0.7f;
             for (var k = 0; k < 8 && party.Exists(m => Vector3.Distance(m.At, eye) < 2.2f); k++) eye += back * 0.3f;
             var roll = 8f * Mathf.Sign(Vector3.Dot(off, Vector3.right) + 0.001f);
             // Wide enough, and down far enough on the seabed, to keep its cubes in view as they fly and land.
@@ -1967,7 +2118,7 @@ namespace SystemPrompt.Dungeon
                 effects.Star(at, look.Tint, 3f);
                 effects.Pillar(f.Home, look.Tint, 0.25f, 5f, 0.6f);
             }
-            effects.Notice(at, look.Kind == "coldfact" ? "已辟谣" : "已删除", stamp);
+            effects.Notice(at, look.Own != null ? look.Own.Kind.Gone : look.Kind == "coldfact" ? "已辟谣" : "已删除", stamp);
             Shake(0.06f, 0.2f, dir);
             await PacedWait(0.12f);
             if (f.Root == null) return;
@@ -1995,8 +2146,8 @@ namespace SystemPrompt.Dungeon
             var home = FreePlace();
             var root = Parts.Node("Noise " + foes.Count, transform, home);
             root.rotation = Quaternion.Euler(0f, 180f, 0f);
-            var f = new Foe { Root = root, Look = new NoiseLook(kind, root, foes.Count * 2.3f, true), Home = home, At = home, Heat = 1f,
-                Shadow = SeaArt.Shadow(transform, NoiseLook.ShadowSize).transform };
+            var f = new Foe { Root = root, Look = new NoiseLook(kind, root, foes.Count * 2.3f, true), Home = home, At = home, Heat = 1f };
+            f.Shadow = SeaArt.Shadow(transform, f.Look.Shade).transform;
             f.Look.Unform(); // in the frame it is made, before anything of it is drawn
             foes.Add(f);
             var c = foes[caller];
@@ -2012,13 +2163,13 @@ namespace SystemPrompt.Dungeon
             await effects.Relay(k =>
             {
                 if (k < 3) look.Rig.Kick(Vector3.down, 0.12f, 0f, 0.1f);
-                return look.Kind == "repost" ? look.Throw(k) : look.Face();
-            }, home + Vector3.up * NoiseLook.Height, 10, tint);
+                return look.Kind == "repost" || look.Own != null ? look.Throw(k) : look.Face();
+            }, home + Vector3.up * f.Look.Middle, 10, tint);
             look.Unwind();
             while (this != null && !f.Look.Whole) await Awaitable.NextFrameAsync();
             if (this == null) return;
             effects.Pillar(home, tint, 0.8f, 4f, 0.7f);
-            effects.Pixels(home + Vector3.up * NoiseLook.Height, tint, f.Look.Tint, 36, 4f);
+            effects.Pixels(home + Vector3.up * f.Look.Middle, tint, f.Look.Tint, 36, 4f);
             Shake(0.05f, 0.2f);
             Roar(f, false).Forget();
         }
@@ -2041,7 +2192,7 @@ namespace SystemPrompt.Dungeon
             return best;
         }
 
-        // Where a member looks this frame (SeaFigure.LookAt): nowhere while down. The glances 5 to 8 s apart, varied
+        // Where a member looks this frame (Figure.LookAt): nowhere while down. The glances 5 to 8 s apart, varied
         // without drawing on UnityEngine.Random, which the damage rolls draw on.
         void Watch(Member m, float dt)
         {
@@ -2049,19 +2200,22 @@ namespace SystemPrompt.Dungeon
             m.Threatened -= dt;
             m.Glance -= dt;
             if (m.Glance < -GlanceSeen) m.Glance = 5f + 3f * Mathf.Repeat(time * 0.618f + me * 0.37f, 1f);
-            if (m.Fall > 0f)
+            if (Lying(m))
             {
-                m.Figure.LookAt(null);
+                m.Person.Figure.LookAt(null);
                 return;
             }
             if (m.Threatened > 0f && m.Striker != null)
             {
-                m.Figure.LookAt(m.Striker.position + Vector3.up * NoiseLook.Height, true);
+                var high = NoiseLook.Height;
+                foreach (var f in foes)
+                    if (f.Root == m.Striker) high = f.Look.Middle;
+                m.Person.Figure.LookAt(m.Striker.position + Vector3.up * high);
                 return;
             }
             if (actor >= 0 && actor != me && m.Glance < 0f && party[actor].Fall <= 0f)
             {
-                m.Figure.LookAt(MemberPoint(actor) + Vector3.up * 0.4f, false, true);
+                m.Person.Figure.LookAt(MemberPoint(actor) + Vector3.up * 0.4f);
                 return;
             }
             int picked = -1, nearest = -1;
@@ -2078,12 +2232,12 @@ namespace SystemPrompt.Dungeon
                     nearest = i;
                 }
             }
-            if (picked >= 0) m.Figure.LookAt(FoePoint(picked));
-            else m.Figure.LookAt(nearest >= 0 ? FoePoint(nearest) : (Vector3?)null, false, true);
+            if (picked >= 0) m.Person.Figure.LookAt(FoePoint(picked));
+            else m.Person.Figure.LookAt(nearest >= 0 ? FoePoint(nearest) : (Vector3?)null);
         }
 
-        // Their turn come round (BattleScreen.PartyTurn; -1 when it is over): done watching what last came at them, a
-        // breath gathered (a deeper one for ONE MORE!), DeepSeek's tail flicked.
+        // Their turn come round (BattleScreen.PartyTurn; -1 when it is over): done watching what last came at them,
+        // DeepSeek's tail flicked.
         public void Ready(int member, bool oneMore = false)
         {
             actor = member;
@@ -2094,15 +2248,13 @@ namespace SystemPrompt.Dungeon
             m.Threatened = 0f;
             m.Striker = null; // a blow after this that nothing came at them for is taken from ahead
             if (m.Fall > 0f) return;
-            var deepSeek = m.Root.name == "DeepSeek";
+            var deepSeek = m.Person.DeepSeek;
             turnLight = effects.Turn(m.Root, deepSeek ? Frozen : Sea, deepSeek);
-            var k = oneMore ? 1.5f : 1f;
-            m.Figure.Nudge(Vector3.down * (0.02f * k), 0.15f, 0.35f);
-            m.Figure.Flick(8f * k);
+            if (deepSeek) m.Person.Figure.Play("tail");
         }
 
-        // A noise body coming at a member (or all of them): they watch it (Update), flinch a little as it picks them
-        // out, and are pushed away from it by the blow (Recoil).
+        // A noise body coming at a member (or all of them): they watch it (Update) and are pushed away from it by the
+        // blow (Recoil).
         void Threaten(int foe, int member)
         {
             for (var i = 0; i < party.Count; i++)
@@ -2111,7 +2263,6 @@ namespace SystemPrompt.Dungeon
                 var m = party[i];
                 m.Striker = foes[foe].Root;
                 m.Threatened = ThreatSeen;
-                if (m.Fall <= 0f) m.Figure.Nudge(-m.Root.forward * 0.02f - Vector3.up * 0.025f, 0.12f, 0.3f);
             }
         }
 
@@ -2172,6 +2323,21 @@ namespace SystemPrompt.Dungeon
             if (unwind) f.Look.Unwind();
         }
 
+        // What it wound up for was for itself (a boost, a heal, loading its next): drawn up tall as it takes hold, lit in
+        // its colour, and back where it stands.
+        public void Gather(int foe, Color color)
+        {
+            var f = foes[foe];
+            if (f.Gone || f.Dying) return;
+            Unbrace(f);
+            var from = f.At;
+            Paced(0.35f, t => f.At = Vector3.Lerp(from, f.Home, t), Ease.OutCubic).Forget();
+            f.Heat = 1f;
+            f.Look.Rig.Kick(Vector3.up, 0.12f, 0f, -0.28f);
+            f.Look.Flash(0.7f, color);
+            WashFoe(foe, color);
+        }
+
         // The noise bodies standing watch `member` (whoever's turn it is, whoever one goes for): each turned toward them
         // a little, never more than 20°; -1 straight at the party.
         public void Facing(int member)
@@ -2192,22 +2358,23 @@ namespace SystemPrompt.Dungeon
 
         // Comes at the party (or the member it picked) from where it braced: a dash drawn out long at them, its
         // front squashed in on the contact, and back where it stands, overshooting a little, its pose given back.
-        // Done at the contact.
-        public async Awaitable Lunge(int foe, int member = -1)
+        // Done at the contact. `missed` (here and in the attacks below): known before it comes, so they dodge it (Dodge).
+        public async Awaitable Lunge(int foe, int member = -1, bool missed = false)
         {
             var f = foes[foe];
             Threaten(foe, member);
+            if (missed) Dodge(member, RamLands).Forget();
             f.Heat = 1f;
             var look = f.Look;
             look.SetMood(NoiseMood.Angry, 0.9f);
             var target = member >= 0 ? party[member].Home : PartyCentre;
             var to = target - f.Home;
             to.y = 0f;
-            var reach = f.Home + to.normalized * Mathf.Max(0f, to.magnitude - 1.6f);
+            var reach = f.Home + to.normalized * Mathf.Max(0f, to.magnitude - 1.6f - look.Girth);
             var from = f.At;
             Unbrace(f, false);
             look.Rig.Hold(0f, 0f, 0.35f);
-            await Paced(0.16f, t => f.At = Vector3.Lerp(from, reach, t), t => t * t);
+            await Paced(RamLands, t => f.At = Vector3.Lerp(from, reach, t), t => t * t);
             if (f.Root == null) return;
             look.Rig.Hold(0f);
             look.Rig.Kick(Vector3.forward, 0.1f, 10f, 0f, 0.05f, 0f, -0.3f);
@@ -2222,29 +2389,32 @@ namespace SystemPrompt.Dungeon
 
         // 标题党型's 震惊！: it comes at the member and flings its pop-ups at them one after another as it goes, the
         // last out of its mouth (another kind, from its face); done as the last hits.
-        public async Awaitable Bait(int foe, int member)
+        public async Awaitable Bait(int foe, int member, bool missed = false)
         {
             var look = foes[foe].Look;
             Lunge(foe, member).Forget();
             await PacedWait(0.06f);
             if (this == null) return;
-            await effects.Popups(look.Kind == "clickbait" ? look.Throw : _ => look.Face(), Body(member), 4, look.Tint, Palette.Hex("#FFD23F"));
+            if (missed) Dodge(member, BattleEffects.PopupFlies).Forget();
+            await effects.Popups(look.Kind == "clickbait" || look.Own != null ? look.Throw : _ => look.Face(), Body(member), 4, look.Tint, look.Own != null ? look.TintB : Palette.Hex("#FFD23F"));
         }
 
         // 冷知识型's 你知道吗？: it comes at the member and deals the cards off its stack at them; done as the last hits.
-        public async Awaitable Lecture(int foe, int member)
+        public async Awaitable Lecture(int foe, int member, bool missed = false)
         {
             var look = foes[foe].Look;
             Lunge(foe, member).Forget();
             await PacedWait(0.06f);
             if (this == null) return;
-            await effects.Cards(look.Kind == "coldfact" ? look.Throw : _ => look.Face(), Body(member), 3, look.Tint, Palette.Hex("#BFE9FF"));
+            if (missed) Dodge(member, look.Own != null ? BattleEffects.PopupFlies : BattleEffects.CardFlies).Forget();
+            if (look.Own != null) await effects.Popups(look.Throw, Body(member), 3, look.Tint, look.TintB); // the cards are the 冷知识型's own
+            else await effects.Cards(look.Kind == "coldfact" ? look.Throw : _ => look.Face(), Body(member), 3, look.Tint, Palette.Hex("#BFE9FF"));
         }
 
         // 转发型's 转发保平安: three of its arrows shot off it one after another, each sending it down a little as it
         // goes, that split and come down on the whole party, the camera back to take in the field and the height
         // over it; it settles back where it stands as it shoots. Done when all have landed.
-        public async Awaitable Forward(int foe, IList<int> members)
+        public async Awaitable Forward(int foe, IList<int> members, IList<int> missed)
         {
             var f = foes[foe];
             foreach (var i in members) Threaten(foe, i);
@@ -2256,10 +2426,23 @@ namespace SystemPrompt.Dungeon
             if (this == null) return;
             var targets = new List<Vector3>();
             foreach (var i in members) targets.Add(Body(i));
+            foreach (var i in missed) Dodge(i, look.Own != null ? BattleEffects.PopupFlies : BattleEffects.ArrowRises + BattleEffects.ArrowFalls).Forget();
             Unbrace(f, false);
             var from = f.At;
             Paced(0.38f, t => f.At = Vector3.LerpUnclamped(from, f.Home, t), Ease.OutBack).Forget();
-            await effects.Forward(FoePoint(foe) + Vector3.up * 0.4f, k =>
+            if (look.Own != null)
+            {
+                // The arrows are the 转发型's; this one throws what it has, at each of them at once.
+                look.Rig.Kick(Vector3.down, 0.25f, 0f, 0.2f);
+                var flights = new List<Awaitable>();
+                for (var i = 0; i < targets.Count; i++)
+                {
+                    var first = i * 2;
+                    flights.Add(effects.Popups(k => look.Throw(first + k), targets[i], 2, look.Tint, look.TintB));
+                }
+                foreach (var flight in flights) await flight;
+            }
+            else await effects.Forward(FoePoint(foe) + Vector3.up * 0.4f, k =>
             {
                 look.Rig.Kick(Vector3.down, 0.25f, 0f, 0.2f);
                 return look.Kind == "repost" ? look.Throw(k) : look.Face();
@@ -2292,15 +2475,18 @@ namespace SystemPrompt.Dungeon
         sealed class Member
         {
             public Transform Root;
-            public SeaFigure Figure;
+            public SeaPerson Person;
             public Vector3 Home, At;
             public float Yaw, Speed, Fall;
-            // Over where they stand and face: pushed by a blow and back (not walked, so the legs don't step), leant
-            // forward (degrees, into a sprint) and turned by it; gliding, carried without stepping; where At was last
-            // frame, the speed the legs are blended by.
+            public float High;         // 站着时头离地多高，开场量一次
+            // Over where they stand and face: pushed by a blow and back (not walked, so the legs don't step) and turned
+            // by it; gliding, carried without stepping; where At was last frame, the speed the legs are blended by.
             public Vector3 Jolt, Was;
-            public float Lean, YawJolt;
+            public float YawJolt;
             public bool Glide;
+            public int Moves, Turns;   // 第几个动作、第几次转身：中途被下一个顶掉时认这个
+            public float[] Beats;      // 这次截图的每一张对着动作的第几秒，拍了几张
+            public int Taken;
             public Transform Striker;  // the last noise body to come at them
             public float Threatened;   // seconds left of watching it
             public float Glance;       // seconds to the next glance at whoever's turn it is, below 0 while glancing
@@ -2308,8 +2494,7 @@ namespace SystemPrompt.Dungeon
             public float Laid;         // how far the shadow has gone from under the feet to under the lying body
             public bool Landed;        // the fall has reached the seabed (its dust has gone up)
             public float Wince;  // seconds left of the face pulled at a hit
-            public int Hits;     // taken so far, the jolt going by turns
-            public string Mood;  // the face otherwise (SeaFigure's names), null as modelled
+            public int Hits;     // taken so far, so a later blow's push takes over
             public Transform Shadow; // on the seabed, apart so it stays flat when they fall
             public BattleEffects.Held Shield, Aura; // 防御's shield, 深度思考's charge
         }

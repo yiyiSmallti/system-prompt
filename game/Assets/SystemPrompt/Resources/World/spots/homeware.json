@@ -1,0 +1,7 @@
+{
+  "spots": [
+    {"id": "boxes", "kind": "look", "name": "收纳箱山", "pos": [3.0, 0, 1.4], "yaw": 75},
+    {"id": "sale", "kind": "look", "name": "旧锅换新的海报", "pos": [4.8, 0, 8.05], "yaw": 90},
+    {"id": "knife_case", "kind": "look", "name": "锁着的刀具柜", "pos": [3.1, 0, 7.85], "yaw": 0}
+  ]
+}

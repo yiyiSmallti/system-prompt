@@ -159,7 +159,7 @@ namespace SystemPrompt.E2E
             yield return Wait(0.5f);
             yield return Press(Key.Enter); // done typing: the selection jumps to 登记并开始
             yield return Wait(0.4f);
-            yield return Press(Key.UpArrow);
+            yield return Presses(Key.UpArrow, 2, 0.2f); // past 开场 to 性别
             yield return Wait(0.3f);
             yield return Press(Key.RightArrow);
             yield return Wait(0.6f);
@@ -167,7 +167,7 @@ namespace SystemPrompt.E2E
             if (chip?.Q<Label>()?.text != "女") failure ??= "登记界面按 → 没有切到「女」\n";
             yield return Press(Key.LeftArrow);
             yield return Wait(0.4f);
-            yield return Press(Key.DownArrow);
+            yield return Presses(Key.DownArrow, 2, 0.2f);
             yield return Wait(0.3f);
             for (var i = 0; i < 4 && !game.Confirm.IsOpen; i++)
             {

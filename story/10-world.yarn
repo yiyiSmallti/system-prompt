@@ -1,0 +1,6 @@
+// 序章之后的自由行动。大世界从这一句开始，之后的委托和闲聊都在里面放（StoryController.RunHint），
+// 读档也从这个节点回来，所以这里除了 <<open_world>> 什么都不要写，节点名也不要改。
+title: World_Free
+---
+<<open_world>>
+===

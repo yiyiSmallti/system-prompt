@@ -1,0 +1,7 @@
+{
+  "spots": [
+    {"id": "trays", "kind": "look", "name": "托盘和夹子", "pos": [3.45, 0, 2.3], "yaw": 120},
+    {"id": "melon", "kind": "look", "name": "菠萝包那一层", "pos": [-2.85, 0, 2.2], "yaw": 315},
+    {"id": "flyer", "kind": "look", "name": "柜上的小黑板", "pos": [-1.35, 0, 4.5], "yaw": 345}
+  ]
+}

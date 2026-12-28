@@ -47,6 +47,7 @@ namespace SystemPrompt.UI
         readonly VisualElement skillBox;
         readonly VisualElement skillList;
         readonly Label skillDescription;
+        readonly Label skillMore, itemMore; // how much of a long list is out of sight (BattleRules)
         readonly VisualElement itemBox;
         readonly VisualElement itemList;
         readonly Label tip;
@@ -125,7 +126,8 @@ namespace SystemPrompt.UI
         public int Earned => earned;
         BattleOpening opening;   // how this battle began: a preemptive strike pays more
         public bool Preemptive => opening == BattleOpening.Preemptive;
-        (string Id, int Count)[] dropped; // what the victory gave, the preemptive bonus included
+        (string Id, int Count)[] dropped; // what the victory gave, the preemptive bonus included; Tokens for money
+        const string Tokens = "token";
         public IReadOnlyList<string> FoeKinds => enemies.Select(v => v.Unit.Kind).ToList();
         public string BattleId => def?.Id;
         public int FoesStanding => enemies.Count(v => !v.Unit.Dead);
@@ -157,15 +159,23 @@ namespace SystemPrompt.UI
             Shape.Backdrop(bannerBox, Shape.Slant(18), Palette.Green).Shadow(new Vector2(8, 8), Palette.Ink);
             actorBanner = Ui.Text("", "sp-battle__banner-text", bannerBox, FontKind.Black);
             commandBox = Ui.El("sp-battle__commands", menuRoot);
-            Ui.Text("↑↓ 选择　Enter 确定", "sp-battle__keys", menuRoot, FontKind.MonoBold);
+            WorldUi.Keys(Ui.Text("", "sp-battle__keys", menuRoot, FontKind.MonoBold), "↑↓ 选择　Enter 确定", "↑↓ 选择　A 确定");
             tip = Ui.Text("", "sp-battle__tip", menuRoot, FontKind.Bold);
+            commands.SelectionChanged += Advise;
 
             skillBox = ModalParts.Panel(Root, "技能", "SKILL", "sp-battle__skills");
             skillList = Ui.El("sp-battle__skill-list", skillBox);
+            skillMore = MoreLabel(skillBox);
             skillDescription = Ui.Text("", "sp-battle__skill-desc", skillBox, FontKind.Bold);
-            skillMenu.SelectionChanged += i => skillDescription.text = i < skillChoices.Count ? skillChoices[i].Description : "";
+            skillMenu.SelectionChanged += i =>
+            {
+                skillDescription.text = i < skillChoices.Count ? skillChoices[i].Description : "";
+                ScrollTo(skillMenu, skillMore, i);
+            };
             itemBox = ModalParts.Panel(Root, "道具", "ITEM", "sp-battle__items");
             itemList = Ui.El("sp-battle__item-list", itemBox);
+            itemMore = MoreLabel(itemBox);
+            itemMenu.SelectionChanged += i => ScrollTo(itemMenu, itemMore, i);
 
             promptBox = Ui.El("sp-battle__prompt", Root);
             Shape.Backdrop(promptBox, Shape.Slant(30), Palette.Ink).Stroke(Palette.Green, 4).Shadow(new Vector2(14, 14), Palette.Green);
@@ -231,8 +241,14 @@ namespace SystemPrompt.UI
         {
             Abort();
             var s = session = new Session();
+            // The old sea gone back into once the open world has begun: the same noise bodies, grown as the party has.
+            if (!battle.Open && !battle.Tutorial && battle.Siege == 0 && game.State.world.begun) battle = World.Encounters.Grown(battle);
             def = battle;
             this.opening = opening;
+            Result = BattleResult.None;
+            away = false;
+            echo = null;
+            dreaming = false;
             story = run;
             oneMoreHintShown = false;
             finisherShown = false;
@@ -266,7 +282,9 @@ namespace SystemPrompt.UI
                     if (s.Over) return;
                     if (await PartyTurn(card, turn))
                     {
-                        if (!s.Over) await Victory();
+                        if (s.Over) return;
+                        if (away) await Escape();
+                        else await Victory();
                         return;
                     }
                 }
@@ -289,12 +307,18 @@ namespace SystemPrompt.UI
         {
             await Anim.Wait(0.2f);
             await Banner(rushing > 0 ? "增援冲上来了！" : "敌人的回合", true);
+            while (stage != null && stage.Returning && !s.Over) await Awaitable.NextFrameAsync();
+            if (s.Over) return true;
             if (def.Siege > 0) await Reform();
+            var again = echo;
+            echo = null;
             foreach (var view in enemies.Skip(rushing > 0 ? enemies.Count - rushing : 0).Where(v => !v.Unit.Dead).ToList())
             {
                 if (s.Over) return true;
+                if (def.Open && PlayerDown) break;
                 if (rushing > 0 && record != null) record.Rushed++;
-                await EnemyTurn(view);
+                if (def.Open) await TheirTurn(s, view, again, rushing > 0);
+                else await EnemyTurn(view);
             }
             if (def.Siege > 0 && !s.Over) await Crowd();
             if (s.Over) return true;
@@ -319,7 +343,7 @@ namespace SystemPrompt.UI
 
             var units = def.Enemies.Select(Battles.Spawn).ToList();
             DropStage();
-            stage = BattleStage.Create(game.State.playerGender, game.State.party, units.Select(u => u.Kind).ToList());
+            stage = BattleStage.Create(game.State.playerGender, game.State.party, units.Select(u => u.Kind).ToList(), def.Open);
             SeaFloaters.Stage(stage.transform, stage.Camera); // its shafts and near motes (Dungeon/SeaFloaters.cs)
             foreach (var unit in units) AddEnemy(unit);
 
@@ -329,6 +353,7 @@ namespace SystemPrompt.UI
                 var member = state.Member(id);
                 var unit = Combatant.FromMember(member, id == GameState.PlayerId ? state.playerName : id);
                 unit.HpFloor = def.Tutorial || def.Siege > 0 ? 1 : 0;
+                if (def.Open) Equip(unit, member);
                 var card = new PartyCard(unit, partyRow, state.playerGender);
                 card.Root.RegisterCallback<ClickEvent>(e =>
                 {
@@ -416,6 +441,7 @@ namespace SystemPrompt.UI
             if (stage != null && i >= 0 && OnScreen(stage.MemberPoint(i), out at) && at.x > 80f && at.x < GameRoot.Width - 80f && at.y > 80f && at.y < GameRoot.Height - 80f)
                 return stage.MemberPoint(i);
             at = card != null ? CenterOf(card.Root) : new Vector2(1500, 840);
+            if (def.Open) at.y -= 135f; // over the card, not over the numbers it changes
             return null;
         }
 
@@ -457,17 +483,37 @@ namespace SystemPrompt.UI
             await Anim.Wait(0.6f);
         }
 
-        // Returns true when the battle is won.
+        // Returns true when the battle is over: won, or got away from (`away`).
         async Awaitable<bool> PartyTurn(PartyCard card, int turn)
         {
             var s = session;
             var unit = card.Unit;
             unit.Guarding = false;
             stage?.Unguard(party.IndexOf(card));
-            // Knocked down by a blow since their last turn, they get up now, and can be knocked down again.
+            // Knocked down by a blow since their last turn, they get up now, and can be knocked down again. 站起来了再开
+            // 菜单：半躺着就出招，是从地上弹起来的。
             unit.Down = false;
-            stage?.Rise(party.IndexOf(card));
+            var up = stage?.Rise(party.IndexOf(card)) ?? 0f;
             card.Refresh();
+            if (up > 0f)
+            {
+                stage.Move(stage.Behind(party.IndexOf(card)), 0.45f);
+                await Anim.Wait(up);
+                if (s.Over) return false;
+            }
+            if (!def.Open) return await TakeTurn(card, turn);
+            if (dreaming) Dream();
+            if (Ailments.Stops(unit.Ailment)) await PassBy(unit);
+            else if (await TakeTurn(card, turn)) return true;
+            if (!s.Over) await Upkeep(unit);
+            return false;
+        }
+
+        // What they choose, done, and again for as long as it knocks a noise body down (One More).
+        async Awaitable<bool> TakeTurn(PartyCard card, int turn)
+        {
+            var s = session;
+            var unit = card.Unit;
             var oneMore = false;
             try
             {
@@ -479,11 +525,11 @@ namespace SystemPrompt.UI
                     stage?.Ready(actor, oneMore);
                     stage?.Facing(actor);
                     var rule = def.Tutorial ? Tutorial.Rule(turn, unit.Id, oneMore) : null;
-                    var action = await ChooseAction(unit, rule);
+                    var action = unit.Ailment == Ailment.Mirage ? await Wander(unit) : await ChooseAction(unit, rule);
                     if (s.Over || action == null) return false;
                     var knockedDown = await Execute(unit, action.Value);
                     if (s.Over) return false;
-                    if (AllEnemiesDead) return true;
+                    if (AllEnemiesDead || away) return true;
                     // Never in a siege: the 集成's finisher takes the HP floor away (BattleFx Strike) and would win it.
                     if (AllEnemiesDown && def.Siege == 0) return await AllOut();
                     if (!knockedDown) return false;
@@ -551,12 +597,14 @@ namespace SystemPrompt.UI
                         if (item == null) break;
                         // Food for a member, an attack item at a noise body.
                         var used = GameData.Items[item];
-                        var t = used.Attacks
-                            ? await ChooseTarget(enemies.Where(v => !v.Unit.Dead).Select(v => v.Unit), used.Element)
-                            : await ChooseTarget(party.Where(p => !p.Unit.Dead).Select(p => p.Unit));
+                        if (used.All) return new BattleAction { Command = "item", ItemId = item };
+                        var t = used.Attacks ? await ChooseTarget(Standing(), used.Element)
+                            : await ChooseTarget(def.Open ? Takers(used) : party.Where(p => !p.Unit.Dead).Select(p => p.Unit));
                         if (t != null) return new BattleAction { Command = "item", ItemId = item, Target = t };
                         break;
                     }
+                    case "flee":
+                        return new BattleAction { Command = "flee" };
                 }
             }
             return null;
@@ -570,10 +618,12 @@ namespace SystemPrompt.UI
             commandIds.Clear();
             actorBanner.text = unit.Id == GameState.PlayerId ? "我的回合" : $"{unit.Name} 的回合";
             var options = new List<(string Id, string Label, string Tag)> { ("attack", unit.Id == GameState.PlayerId ? "攻击（截图）" : "攻击", "ATTACK") };
-            if (Skills.MagicOf(unit.Id).Count > 0) options.Add(("skill", "技能", "SKILL"));
+            var skills = SkillsOf(unit);
+            if (skills.Count > 0) options.Add(("skill", "技能", "SKILL"));
             if (Skills.CanThink(unit.Id)) options.Add(("think", "深度思考", "THINK"));
             options.Add(("guard", "防御", "GUARD"));
             options.Add(("item", "道具", "ITEM"));
+            if (def.Open) options.Add(("flee", "断开连接", "EXIT"));
             foreach (var (id, label, tag) in options)
             {
                 // Each row a step further right, so the list leans like the slants.
@@ -585,13 +635,15 @@ namespace SystemPrompt.UI
                 Ui.Text(tag, "sp-command__tag", item, FontKind.MonoBold);
                 var allowed = rule == null || Array.IndexOf(rule.Commands, id) >= 0;
                 if (id == "item" && !HasUsableItems()) allowed = false;
-                if (id == "skill" && Skills.MagicOf(unit.Id).All(sk => sk.SpCost > unit.Sp)) allowed = false;
+                if (id == "skill" && !skills.Exists(sk => Affords(unit, sk))) allowed = false;
+                if ((id == "skill" || id == "think") && unit.Ailment == Ailment.Throttle || id == "flee" && def.Boss) allowed = false;
                 var index = commandIds.Count;
                 commandIds.Add(id);
                 commands.Add(item, () => picked = index, allowed);
             }
             tip.text = rule?.Tip ?? "";
             Ui.Show(tip, tip.text.Length > 0);
+            Advise(commands.Index);
             Ui.Show(menuRoot, true);
             Anim.Tween(0.16f, t =>
             {
@@ -606,25 +658,28 @@ namespace SystemPrompt.UI
             item.style.translate = new Translate(on ? 34f : 0f, 0);
         }
 
-        bool HasUsableItems() => game.State.inventory.Any(st => GameData.Items.TryGetValue(st.id, out var d) && (d.Heals || d.Attacks) && st.count > 0);
+        bool HasUsableItems() => def.Open ? BagInBattle().Exists(i => i.Useful)
+            : game.State.inventory.Any(st => GameData.Items.TryGetValue(st.id, out var d) && (d.Heals || d.Attacks) && st.count > 0);
 
         async Awaitable<SkillDef> ChooseSkill(Combatant unit, TurnRule rule)
         {
             skillList.Clear();
             skillMenu.Clear();
             skillChoices.Clear();
-            foreach (var sk in Skills.MagicOf(unit.Id))
+            listTop = 0;
+            foreach (var sk in SkillsOf(unit))
             {
                 var row = ModalParts.Row(skillList, "sp-skillrow");
                 Ui.Text(sk.Name, "sp-skillrow__name", row, FontKind.Black);
-                Ui.Text(Battles.ElementLabel(sk.Element) + (sk.AllTargets ? "·全体" : "·单体"), "sp-skillrow__element", row, FontKind.Bold);
-                Ui.Text($"SP {sk.SpCost}", "sp-skillrow__cost", row, FontKind.MonoBold);
-                var allowed = sk.SpCost <= unit.Sp && (rule?.Skill == null || rule.Skill == sk.Id);
+                Ui.Text(ReachTag(sk), "sp-skillrow__element", row, FontKind.Bold);
+                Ui.Text(PriceTag(unit, sk), "sp-skillrow__cost", row, FontKind.MonoBold);
+                var allowed = Affords(unit, sk) && (rule?.Skill == null || rule.Skill == sk.Id);
                 var index = skillChoices.Count;
                 skillChoices.Add(sk);
                 skillMenu.Add(row, () => picked = index, allowed);
             }
             if (skillMenu.Index >= 0) skillDescription.text = skillChoices[skillMenu.Index].Description;
+            ScrollTo(skillMenu, skillMore, skillMenu.Index);
             Ui.Show(skillBox, true);
             var i = await WaitPick(Mode.Skill);
             Ui.Show(skillBox, false);
@@ -636,17 +691,20 @@ namespace SystemPrompt.UI
             itemList.Clear();
             itemMenu.Clear();
             itemChoices.Clear();
-            foreach (var stack in game.State.inventory)
+            listTop = 0;
+            var things = def.Open ? BagInBattle() : game.State.inventory.Where(st => GameData.Items.TryGetValue(st.id, out var d) && (d.Heals || d.Attacks))
+                .Select(st => (GameData.Items[st.id], st.count, true)).ToList();
+            foreach (var (item, count, useful) in things)
             {
-                if (!GameData.Items.TryGetValue(stack.id, out var item) || !item.Heals && !item.Attacks) continue;
                 var row = ModalParts.Row(itemList, "sp-skillrow");
                 Ui.Text(item.Name, "sp-skillrow__name", row, FontKind.Black);
-                Ui.Text(item.Description, "sp-skillrow__element", row, FontKind.Bold);
-                Ui.Text($"×{stack.count}", "sp-skillrow__cost", row, FontKind.MonoBold);
+                Ui.Text(def.Open ? item.Description.TrimEnd('。') : item.Description, "sp-skillrow__element", row, FontKind.Bold);
+                Ui.Text($"×{count}", "sp-skillrow__cost", row, FontKind.MonoBold);
                 var index = itemChoices.Count;
-                itemChoices.Add(stack.id);
-                itemMenu.Add(row, () => picked = index);
+                itemChoices.Add(item.Id);
+                itemMenu.Add(row, () => picked = index, useful);
             }
+            ScrollTo(itemMenu, itemMore, itemMenu.Index);
             Ui.Show(itemBox, true);
             var i = await WaitPick(Mode.Item);
             Ui.Show(itemBox, false);
@@ -681,7 +739,7 @@ namespace SystemPrompt.UI
         // once that tells the truth. Unknown till then, so a 标题党型's fake 「弱点：火」 gets no WEAK.
         string Forecast(Combatant c)
         {
-            if (aiming == null || !c.IsEnemy) return null;
+            if (aiming == null || !c.IsEnemy || dreaming) return null;
             var e = aiming.Value;
             var known = c.Known.Contains(e) || c.WeaknessLabel == c.TrueWeakness && Battles.ElementLabel(e) == c.TrueWeakness;
             if (!known) return null;
@@ -692,7 +750,7 @@ namespace SystemPrompt.UI
         {
             var current = targets.Count > 0 ? targets[targetIndex] : null;
             foreach (var v in enemies) v.SetTargeted(v.Unit == current, v.Unit == current ? Forecast(v.Unit) : null);
-            foreach (var p in party) p.Root.EnableInClassList("is-targeted", p.Unit == current);
+            foreach (var p in party) p.SetTargeted(p.Unit == current);
             // The camera turns over the shoulder to the noise body under the cursor, which looks up, wary.
             var foe = enemies.FindIndex(v => v.Unit == current);
             stage?.Pick(foe);
@@ -702,10 +760,11 @@ namespace SystemPrompt.UI
 
         // 细心 (raised in the classroom by 「……书脊被你捏弯了。」, <<stat_up perception 1>>): in the deep layer a
         // 标题党型 aimed at gives its lying tag away at once, rather than after a hit on the truth
-        // (design/prologue-playtest.md 改法 7). The shallows and the tutorial still teach the lie the hard way.
+        // (design/prologue-playtest.md 改法 7), and so all over the open world. The shallows and the tutorial still teach
+        // the lie the hard way.
         bool SeesThrough(Combatant c) =>
-            c.IsEnemy && !c.Dead && c.WeaknessLabel != c.TrueWeakness && !perceiving.Contains(c) && !def.Tutorial && def.Id.StartsWith("sea_")
-            && game.State.Stat("perception") >= 1;
+            c.IsEnemy && !c.Dead && c.WeaknessLabel != c.TrueWeakness && !perceiving.Contains(c) && !def.Tutorial && (def.Open || def.Id.StartsWith("sea_"))
+            && !dreaming && game.State.Stat("perception") >= 1;
 
         async Awaitable Perceive(EnemyView v)
         {
@@ -761,6 +820,7 @@ namespace SystemPrompt.UI
         {
             var used = $"{unit.Name}·{(action.Skill != null ? action.Skill.Name : action.ItemId != null && GameData.Items.TryGetValue(action.ItemId, out var thing) ? thing.Name : action.Command == "guard" ? "防御" : action.Command)}";
             record.Commands[used] = record.Commands.TryGetValue(used, out var times) ? times + 1 : 1;
+            var s = session;
             var card = CardOf(unit);
             var member = party.IndexOf(card);
             Quiet(true);
@@ -786,7 +846,8 @@ namespace SystemPrompt.UI
                         hit = DamageCalc.Compute(unit, action.Target, action.Skill, def);
                         if (stage != null)
                         {
-                            await stage.Dash(member, enemies.IndexOf(view), () => game.Audio.Sfx("whoosh", 0.8f), hit.Missed);
+                            await stage.Dash(member, enemies.IndexOf(view), () => game.Audio.Sfx("whoosh", 0.8f));
+                            if (s.Over) return false;
                             stage.Slash(enemies.IndexOf(view), hit.Missed);
                         }
                         else game.Audio.Sfx("whoosh", 0.8f);
@@ -794,6 +855,11 @@ namespace SystemPrompt.UI
                     await ApplyHit(action.Target, hit, false, true);
                     return hit.KnockedDown;
                 }
+                case "skill" when action.Skill.Kind == SkillKind.Strike:
+                    return await Strike(unit, action.Skill, action.Target);
+                case "skill" when action.Skill.Kind == SkillKind.Support:
+                    await Support(unit, action.Skill, action.Target);
+                    return false;
                 case "skill":
                 {
                     var skill = action.Skill;
@@ -851,9 +917,14 @@ namespace SystemPrompt.UI
                 {
                     var item = GameData.Items[action.ItemId];
                     if (!game.State.UseItem(action.ItemId)) return false;
-                    if (item.Attacks) return await Throw(unit, item, action.Target);
+                    if (item.Attacks) return item.All ? await Scatter(unit, item) : await Throw(unit, item, action.Target);
+                    if (def.Open)
+                    {
+                        await Give(unit, item, action.Target);
+                        return false;
+                    }
                     var target = CardOf(action.Target);
-                    var posed = stage?.UseItem(member, party.IndexOf(target));
+                    var posed = stage?.UseItem(member, new[] { party.IndexOf(target) }, action.ItemId);
                     SkillBar(unit, item.Name).Forget();
                     if (posed != null) await posed; // healed as the rice ball goes
                     var heal = action.Target.Id == "DeepSeek" ? item.HealHpForDeepSeek : item.HealHp;
@@ -864,25 +935,32 @@ namespace SystemPrompt.UI
                     await Anim.Wait(0.6f);
                     return false;
                 }
+                case "flee":
+                    await Flee(unit);
+                    return false;
+                case "daze": // 幻觉 (Wander)
+                    stage?.Move(stage.Beside(member), 0.4f);
+                    SkillBar(unit, "和不存在的东西说话").Forget();
+                    await Anim.Wait(1f);
+                    return false;
             }
             return false;
         }
 
-        // An attack item thrown at one noise body, bursting on it in foam and frost (冰镇汽水) or in flame (辣条).
-        // True when it knocked the noise body down (One More).
+        // An attack item thrown at one noise body, bursting on it in foam and frost (冰镇汽水), in flame (辣条), in bolts
+        // (干电池) or a whirl of air (手持小风扇). True when it knocked the noise body down (One More).
         async Awaitable<bool> Throw(Combatant unit, ItemDef item, Combatant target)
         {
             var card = CardOf(unit);
             var member = party.IndexOf(card);
             var view = ViewOf(target);
-            var fire = item.Element == Element.Fire;
             SkillBar(unit, item.Name).Forget();
             card?.Face.Play(FaceAct.Attack);
             var hit = DamageCalc.Compute(unit, target, Skills.OfItem(item), def);
             if (stage != null)
             {
-                await stage.Toss(member, enemies.IndexOf(view), fire, hit.Missed);
-                game.Audio.Sfx(fire ? "whoosh" : "water", 0.8f);
+                await stage.Toss(member, enemies.IndexOf(view), item.Element, hit.Missed);
+                game.Audio.Sfx(SoundOf(item.Element), 0.8f);
             }
             // Thrown wide (hit.Missed) it bursts on nothing: no crack, no jolt, and no stamp for the weakness it missed.
             var weak = hit.Affinity == Affinity.Weak && !hit.Missed;
@@ -1034,6 +1112,7 @@ namespace SystemPrompt.UI
         // skill, the last of them).
         async Awaitable ApplyHit(Combatant target, Hit hit, bool stamped = false, bool finisher = false)
         {
+            var s = session;
             var view = ViewOf(target);
             var card = CardOf(target);
             if (hit.Missed)
@@ -1043,6 +1122,7 @@ namespace SystemPrompt.UI
             }
             target.Hp = Mathf.Max(target.HpFloor, target.Hp - hit.Damage);
             NoteHp();
+            Wake(target);
             var tag = hit.Critical ? "CRITICAL" : hit.Affinity switch { Affinity.Weak => "WEAK", Affinity.Resist => "RESIST", Affinity.Null => "BLOCK", _ => null };
             Popup(target, hit.Damage.ToString(), view != null ? Palette.Paper : Palette.Red, tag);
             game.Audio.Sfx(hit.Affinity == Affinity.Weak || hit.Critical ? "crack" : "slap", 0.8f);
@@ -1070,9 +1150,15 @@ namespace SystemPrompt.UI
                     target.Down = true;
                     view.SetDown(true);
                     stage?.Down(foe, true);
+                    if (target.Charged) // what it was loading is lost
+                    {
+                        target.Charged = false;
+                        view.Refresh();
+                    }
                 }
                 if (target.Dead)
                 {
+                    if (target.Def is { Echoes: true } && target.LastMove != null) echo = target.LastMove;
                     Rect? stamp = stamped ? StampViewport() : null;
                     if (finisher && AllEnemiesDead) stage?.Finish(foe, actor, stamp).Forget();
                     else stage?.Vanish(foe, stamp).Forget();
@@ -1088,8 +1174,15 @@ namespace SystemPrompt.UI
                 stage?.Recoil(member, hit.KnockedDown && !target.Dead);
                 if (target.Dead) stage?.Faint(member, true);
                 if (hit.KnockedDown) target.Down = true;
+                if (target.Dead && def.Open)
+                {
+                    target.Ailment = Ailment.None;
+                    target.Charged = target.Guarding = false;
+                    card.Refresh();
+                }
             }
             await Anim.Wait(0.25f);
+            if (hit.Inflicts != Ailment.None && !target.Dead && !s.Over) await Afflict(target, hit.Inflicts);
         }
 
         async Awaitable EnemyTurn(EnemyView view)
@@ -1106,6 +1199,11 @@ namespace SystemPrompt.UI
                 stage?.Down(foe, false);
                 calledLastTurn.Remove(e);
                 await Anim.Wait(0.55f);
+                return;
+            }
+            if (e.Def?.Moves != null)
+            {
+                await Decide(view);
                 return;
             }
             // 转发型 calls in a 标题党型 every other turn while the line has room (design/systems.md; never in the
@@ -1128,22 +1226,20 @@ namespace SystemPrompt.UI
             else stage?.Move(stage.Watch(foe), 0.4f);
             stage?.Brace(foe, victims.Count == 1 ? party.IndexOf(victims[0]) : -1); // winds up under its skill's name
             await EnemyBar(view, skill.Name);
-            await StrikeFx(view, skill, victims);
-            foreach (var card in victims)
-            {
-                var hit = DamageCalc.Compute(e, card.Unit, skill, def);
-                await ApplyHit(card.Unit, hit);
-            }
+            // Known before it comes, so whoever it misses dodges it (StrikeFx).
+            var hits = victims.ConvertAll(card => DamageCalc.Compute(e, card.Unit, skill, def));
+            await StrikeFx(view, skill, victims, hits);
+            for (var i = 0; i < victims.Count; i++) await ApplyHit(victims[i].Unit, hits[i]);
             await Anim.Wait(0.25f);
         }
 
         // A weaker 标题党型 joins the line, its weakness tag lying like the others' until the party has seen through it.
-        async Awaitable Call(EnemyView caller)
+        async Awaitable Call(EnemyView caller, string how = "转发到十个群")
         {
             var from = enemies.IndexOf(caller);
             stage?.Move(stage.Watch(from), 0.4f);
             stage?.Brace(from);
-            await EnemyBar(caller, "转发到十个群");
+            await EnemyBar(caller, how);
             summons++;
             CalledIn++;
             await Arrive(from);
@@ -1152,13 +1248,14 @@ namespace SystemPrompt.UI
         // A weaker 标题党型 comes together out of what `from` throws up, onto the line.
         async Awaitable Arrive(int from)
         {
-            var unit = Battles.Spawn(Battles.Summoned);
+            var unit = Battles.Spawn(def.Backup ?? Battles.Summoned);
             unit.Summoned = true;
             if (seenThrough) unit.WeaknessLabel = unit.TrueWeakness;
             game.Audio.Sfx("glitch");
             stage?.Move(stage.Overview, 0.5f);
             var rise = stage?.Summon(unit.Kind, from); // on the field before its plate, which Pin puts over it
             var view = AddEnemy(unit);
+            if (dreaming) Dream();
             if (rise != null) await rise;
             Fx.Shake(view.Root, 12f, 0.25f);
             await Anim.Wait(0.3f);
@@ -1247,12 +1344,14 @@ namespace SystemPrompt.UI
         async Awaitable Victory()
         {
             var s = session;
+            Result = BattleResult.Won;
             record.Outcome = "胜利";
+            if (def.Open) World.Encounters.Fell(enemies.Where(v => v.Unit.Dead).Select(v => v.Unit.Kind));
             // The noise bodies burst first; the battle's last blow is seen a moment, its cubes still flying under the
             // camera going up behind the party (BattleStage.Dying).
             while (stage != null && stage.Dying && !s.Over) await Awaitable.NextFrameAsync();
             stage?.Move(stage.Victory, 1.2f); // up behind the party, under the results
-            var shutter = stage != null ? stage.Cheer() : -1f;
+            var (shutter, seen) = stage != null ? stage.Cheer() : (-1f, 1.2f);
             foreach (var card in party.Where(c => !c.Unit.Dead)) card.Face.Play(FaceAct.Victory);
             // The cards' faces win before the results cover them; the player's phone takes the field on the way.
             if (shutter >= 0f)
@@ -1261,7 +1360,7 @@ namespace SystemPrompt.UI
                 if (s.Over) return;
                 game.Audio.Sfx("shutter", 0.5f);
             }
-            await Anim.Wait(1.2f - Mathf.Max(0f, shutter));
+            await Anim.Wait(seen - Mathf.Max(0f, shutter));
             if (s.Over) return;
             var rewards = ApplyRewards();
             game.ResultsMusic();
@@ -1295,40 +1394,53 @@ namespace SystemPrompt.UI
         {
             var state = game.State;
             var rewards = new List<Reward>();
-            earned = def.Exp + enemies.Count(v => v.Unit.Summoned && v.Unit.Dead) * Battles.SummonedExp;
+            // One called in is worth half of one that was there from the start (World/Encounters.cs), or in the prologue a flat ten.
+            earned = def.Exp + enemies.Where(v => v.Unit.Summoned && v.Unit.Dead).Sum(v => def.Open ? 6 * v.Unit.Def.Level + 14 : Battles.SummonedExp);
             if (Preemptive) earned = Mathf.RoundToInt(earned * Battles.PreemptiveExp);
+            KeepParty();
             foreach (var card in party)
             {
                 var u = card.Unit;
                 var m = state.Member(u.Id);
-                m.hp = Mathf.Max(1, u.Hp);
-                m.sp = u.Sp;
                 var from = m.level;
                 var expFrom = m.exp;
-                if (!u.Dead) m.exp += earned;
-                m.level = CombatStats.LevelForExp(m.exp);
-                if (m.level > from)
-                {
-                    var before = CombatStats.ForCharacter(u.Id, from);
-                    var after = CombatStats.ForCharacter(u.Id, m.level);
-                    m.hp += after.MaxHp - before.MaxHp;
-                    m.sp += after.MaxSp - before.MaxSp;
-                }
+                if (!u.Dead) CombatStats.Gain(m, earned);
                 rewards.Add(new Reward(u.Id, u.Name, expFrom, m.exp, from, m.level));
             }
-            dropped = (def.Drops ?? new (string, int)[0]).Select(d => (d.Id, Preemptive ? d.Count * Battles.PreemptiveDrops : d.Count)).ToArray();
-            foreach (var (id, count) in dropped) state.AddItem(id, count);
+            var times = Preemptive ? Battles.PreemptiveDrops : 1;
+            // Merged battles may both drop the same thing.
+            var drops = (def.Drops ?? new (string, int)[0]).GroupBy(d => d.Id).Select(g => (g.Key, g.Sum(d => d.Count) * times)).ToList();
+            foreach (var (id, count) in drops) state.AddItem(id, count);
+            if (def.Tokens > 0)
+            {
+                state.tokens += def.Tokens * times;
+                drops.Insert(0, (Tokens, def.Tokens * times));
+            }
+            dropped = drops.ToArray();
             return rewards;
         }
 
+        // Lost: whoever started the battle takes it from there (BattleDef.Retry; Result says how it went), or it is the
+        // title, which ends the story and with it this session. Waited for: the story would otherwise go on under the wipe
+        // as if the battle had been won.
         async Awaitable Defeat()
         {
+            var s = session;
+            Result = BattleResult.Lost;
             record.Outcome = "落败";
             game.Audio.Sfx("glitch");
             stage?.Move(stage.Overview, 1f);
             Fx.Stamp(fx, "掉线……", Palette.Red, 140f, -6f, new Vector2(960, 480));
             await Anim.Wait(2.5f);
-            game.ShowTitle(Wipe.Lost);
+            if (s.Over) return;
+            if (!def.Retry)
+            {
+                game.ShowTitle(Wipe.Lost);
+                await Anim.Until(() => s.Over);
+                return;
+            }
+            KeepParty();
+            if (def.OnLost != null) await def.OnLost();
         }
 
         // ------------------------------------------------------------------ hints (ILinePresenter)
@@ -1456,11 +1568,11 @@ namespace SystemPrompt.UI
                     break;
                 case Mode.Skill:
                     if (GameInput.Consume(Btn.Cancel)) { Back(); return; }
-                    skillMenu.HandleInput();
+                    if (!Wheel(skillMenu)) skillMenu.HandleInput();
                     break;
                 case Mode.Item:
                     if (GameInput.Consume(Btn.Cancel)) { Back(); return; }
-                    itemMenu.HandleInput();
+                    if (!Wheel(itemMenu)) itemMenu.HandleInput();
                     break;
                 case Mode.Target:
                     if (GameInput.Consume(Btn.Cancel)) { Back(); return; }

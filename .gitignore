@@ -79,3 +79,7 @@ crashlytics-build.properties
 
 # 配音生成用的 Google API key（game/Tools/voice/google.env），只留在本机
 /game/Tools/voice/google.env
+
+# 人物部件的缓存（art/characters/kit/closet.py）
+/art/characters/.cache/
+__pycache__/

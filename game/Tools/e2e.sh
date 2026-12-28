@@ -1,11 +1,14 @@
 #!/bin/bash
 # 构建端到端测试版并从标题玩到序章结束。截图、report.md 和日志写到 game/E2E/<时间>/。
+# `e2e.sh world` 改为玩大世界：从标题直接进城，只用键盘做任务、买东西、存读档、夜里潜一座迷宫，再把每个地方走一遍拍照计时，约半小时。
+#   整城的导入和打包很重，平时在 GitHub 上跑（.github/workflows/unity.yml）；后面接 `-parts pages,quest` 可以只跑几段。
 # `e2e.sh tour` 改为录一段剪辑过的实机视频（画面加声音，需要 ffmpeg）：标题、设置、登记，序章每类台词一两句，手机和暂停菜单，缓存海浅层的 3D 探索和第一场战斗，输出同一目录下的 tour.mp4。
 # `e2e.sh dive` 只录跳进缓存海的潜入转场（其余不入镜），输出 dive.mp4。
 # 编辑器路径默认按 ProjectSettings/ProjectVersion.txt 的版本在 Unity Hub 的安装目录里找，也可以用 UNITY=... 指定。
 # 运行期间会弹出一个 1600×900 的窗口，不要碰键盘鼠标；录视频时会放出声音。
 set -euo pipefail
 MODE="${1:-prologue}"
+if [ $# -gt 0 ]; then shift; fi
 
 GAME="$(cd "$(dirname "$0")/.." && pwd)"
 VERSION="$(sed -n 's/^m_EditorVersion: //p' "$GAME/ProjectSettings/ProjectVersion.txt")"
@@ -72,7 +75,9 @@ if [ "$MODE" = tour ] || [ "$MODE" = dive ]; then
   echo "视频 $OUT/$MODE.mp4"
   exit 0
 fi
-"$APP/Contents/MacOS/System Prompt E2E" -e2e "$OUT" -screen-fullscreen 0 -screen-width 1600 -screen-height 900 -logFile "$OUT/player.log"
+RUN="-e2e"
+if [ "$MODE" = world ]; then RUN="-e2eWorld"; fi
+"$APP/Contents/MacOS/System Prompt E2E" "$RUN" "$OUT" "$@" -screen-fullscreen 0 -screen-width 1600 -screen-height 900 -logFile "$OUT/player.log"
 CODE=$?
 set -e
 echo "退出码 $CODE，报告 $OUT/report.md"

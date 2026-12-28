@@ -1,0 +1,16 @@
+# 中年、老年男性的发型和胡子（kit/cuts_man.py、kit/beard.py）
+- 头发：`cuts_man=dict(st=cuts_man.WEAR[id])` 放进 `closet.outfit`。部件 hair_cap、hair、hair_wisp、hair_tie，材质键 `hair`、`hair_tie`，全绑 Head，不用 tuck，也没有 ride。
+- `WEAR` 十四个人：guard station_staff crowd_grandpa courier cap_kid crowd_kid_m photographer phone_master river_grandpa clocksmith record_owner book_owner scrap_seller ramen_uncle。路人换色用 `COLORS[id]`，各三款，第一款就是 WEAR。
+- `Style.cut` 选底子：short 短发、slick 往后梳、tied 扎一束、buzz 寸头。改厚薄调 `thick`（顶、前、侧、后），改长短调 side / ear / crown / middle / nape（都是高度），改刘海调 `bangs`，头顶支棱的几撮在 `spikes`。
+- 脖子比母版粗或细的人要写 `neck`（等于 shape 里脖子的倍数），后颈的头发按它让开，不写会扎进脖子。
+- 帽子：`hat=(前沿高, 后沿高, 留多厚)` 先把帽沿以上压薄，再由 `headwear.wear(帽子, 头发部件, st)` 收一次，两步都要。顺序是先出头发，再 wear，再装进部件表。
+- guard、station_staff、crowd_grandpa 帽子底下只有底帽、没有前额的头发，不能摘帽；ramen_uncle 的发际线压低过，好让头发接到头巾上沿，摘了头巾前额偏低但能看。
+- 胡子：`faces.bearded(id)` 直接给出带胡子的脸，别的脸用 `beard.wear(脸, beard.WEAR[id])`。四个人：guard 八字胡、record_owner 山羊胡、photographer 短络腮胡、river_grandpa 白短胡。
+- 胡子必须算脸的一件才有形态键，而脸的部件由 stage 统一给出，所以 beard.py 一导入就包住 `stage.face_parts` 和 `stage.face_mats`。拿到带胡子的脸之后、出网格之前要先 `import beard`，不然胡子不出现也不报错。部件 face_beard，材质键 `beard`，贴图 512。
+- 上唇的胡子只认嘴缝以上的皮肤，下巴的只认以下的。换了脸型、鼓了腮不用改参数，发片是投到这张脸真正的皮肤上长的。
+- 胡茬不是这里的，在脸的 marks 里画。
+- 飘动链：record_owner 5 条（hair_0 到 hair_4），book_owner、scrap_seller 各 4 条（尾巴、后颈、两鬓），其余短发没有。
+- 三角面：头发 8.8k 到 13.0k。胡子 guard 1.2k、record_owner 1.1k、photographer 1.6k、river_grandpa 2.7k（比小件上限多 0.2k，腮上一整排发簇再减就露出底下的平片）。
+- 检查全部通过，没有要豁免的。
+- 不满意的：短发头顶的乱翘没有设定图高；record_owner 发尾往外甩得不够；photographer 络腮胡边缘偏硬，设定图是渐隐的，不用透明贴图做不出来。
+- 图：hair_men-1 总表；-2 六个人对设定图；-3 胡子在六种表情下（平常、微笑、眯眼笑、张嘴、咧嘴、圆嘴）；-4 摘掉帽子的样子和路人换色。

@@ -1,0 +1,5 @@
+{
+  "spots": [
+    {"id": "sealed_door", "kind": "look", "name": "白色的门", "pos": [0, 0, 131.45], "yaw": 0}
+  ]
+}

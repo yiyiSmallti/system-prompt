@@ -1,0 +1,22 @@
+{
+  "book_open": {"size": [0.3728, 0.2877, 0.0871], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "L", "at": [0.0152, 0.0558, 0.0035], "turn": [2, 5, -8], "grip": "OPEN", "at_boy": [0.0194, 0.073, 0.0046]}},
+  "book_claude": {"size": [0.186, 0.2834, 0.056], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "L", "at": [-0.0358, -0.0012, 0.0291], "turn": [4, -19, -49], "grip": "LOOSE", "at_boy": [-0.0368, 0.0193, 0.0365]}},
+  "pen": {"size": [0.01, 0.14, 0.0134], "collider": "cylinder", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [-0.0195, 0.0054, 0.0322], "turn": [-7, -73, 115], "grip": "PEN", "at_boy": [-0.0208, 0.0244, 0.045]}},
+  "pencil": {"size": [0.0086, 0.17, 0.0086], "collider": "cylinder", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [-0.0196, 0.0058, 0.0347], "turn": [-3, -72, 110], "grip": "PEN", "at_boy": [-0.0197, 0.024, 0.0481]}},
+  "chalk": {"size": [0.0124, 0.0622, 0.0124], "collider": "cylinder", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [-0.0161, 0.0207, 0.0466], "turn": [25, 82, -154], "grip": "PINCH", "at_boy": [-0.0182, 0.0418, 0.0593]}},
+  "brush_paint": {"size": [0.0281, 0.26, 0.0104], "collider": "cylinder", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [-0.0213, 0.0009, 0.0312], "turn": [1, -71, 108], "grip": "PEN", "at_boy": [-0.0209, 0.0231, 0.0486]}},
+  "sticky_small": {"size": [0.076, 0.0684, 0.0201], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [-0.0331, 0.014, 0.0257], "turn": [35, -100, 78], "grip": "PINCH", "at_boy": [-0.0398, 0.0356, 0.0335]}},
+  "palette": {"size": [0.315, 0.2306, 0.0222], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "L", "at": [0.0399, -0.0205, 0.0143], "turn": [-5, 8, 55], "grip": "FLAT", "at_boy": [0.0461, -0.0056, 0.0205]}},
+  "sketchbook": {"size": [0.2156, 0.305, 0.05], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "L", "at": [0.0527, -0.0647, -0.0016], "turn": [3, -2, -30], "grip": "OPEN", "at_boy": [0.0531, -0.047, 0.0009]}},
+  "clipboard": {"size": [0.228, 0.3264, 0.0299], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "L", "at": [0.005, -0.0114, 0.0225], "turn": [19, 30, -81], "grip": "LOOSE", "at_boy": [-0.0004, 0.0052, 0.0359]}},
+  "newspaper_open": {"size": [0.58, 0.4, 0.0905], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [-0.052, -0.0095, 0.3168], "turn": [80.2, -118.4, -35.3], "grip": "PINCH", "at_boy": [-0.0275, 0.0063, 0.3224]}},
+  "flyer": {"size": [0.148, 0.21, 0.0223], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [-0.0463, 0.0165, 0.028], "turn": [-69, 76, 30], "grip": "PINCH", "at_boy": [-0.0498, 0.0327, 0.0352]}},
+  "flyer_stack": {"size": [0.1668, 0.2247, 0.0366], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "L", "at": [0.018, 0.0177, 0.0116], "turn": [-3, 97, 91], "grip": "LOOSE", "at_boy": [0.0223, 0.0212, 0.0145]}},
+  "magnifier": {"size": [0.105, 0.2232, 0.023], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [-0.0317, -0.0015, 0.0269], "turn": [72, -66, -2], "grip": "HOLD", "at_boy": [-0.0311, 0.0114, 0.0294]}},
+  "bag_school": {"size": [0.378, 0.3397, 0.1068], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [0, -0.0308, 0.0067], "turn": [1, 180, -177], "grip": "FIST", "at_boy": [0, -0.0201, 0.0102]}},
+  "briefcase": {"size": [0.403, 0.3327, 0.0834], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [0, -0.0308, 0.0067], "turn": [1, 180, -177], "grip": "FIST", "at_boy": [0, -0.0201, 0.0102]}},
+  "backpack_kid": {"size": [0.288, 0.3565, 0.3448], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "chest", "at": [0, 0, 0], "turn": [0, 0, 0], "grip": "SOFT"}},
+  "backpack_teen": {"size": [0.3015, 0.4826, 0.3851], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "chest", "at": [0, 0, 0], "turn": [0, 0, 0], "grip": "SOFT"}},
+  "bag_paper": {"size": [0.32, 0.3787, 0.1162], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [0, -0.0344, 0.0088], "turn": [1, 180, -177], "grip": "FIST", "at_boy": [0, -0.013, 0.0184]}},
+  "bag_shopping": {"size": [0.2787, 0.4066, 0.1815], "collider": "box", "sits": [], "lamps": [], "hold": {"hand": "R", "at": [0, -0.0233, 0.0033], "turn": [1, 180, -177], "grip": "FIST", "at_boy": [0, -0.0197, 0.0195]}}
+}

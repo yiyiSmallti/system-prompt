@@ -5,8 +5,10 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using SystemPrompt.Battle;
 using SystemPrompt.Dungeon;
 using SystemPrompt.UI;
+using SystemPrompt.World;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -24,7 +26,7 @@ namespace SystemPrompt.E2E
     // Only starts when the player is launched with `-e2e <output dir>`; release builds don't contain it.
     public sealed class PrologueRun : MonoBehaviour
     {
-        const float RunTimeout = 1500f;
+        const float RunTimeout = 1800f;
         const float StepTimeout = 180f; // the tutorial battle alone takes ~130 s on a busy machine
         const string PlayerName = "测试员";
         const string Nickname = "大肥鱼"; // what the run calls DeepSeek on the rooftop: the community's name for her, and a sore one
@@ -62,6 +64,7 @@ namespace SystemPrompt.E2E
             public string What;
             public float At;
             public int Meshes, Materials, Textures, MeshesAfter = -1, MaterialsAfter = -1, TexturesAfter = -1;
+            public HashSet<int> Had;                // 开始时就有的
         }
 
         string outDir;
@@ -154,7 +157,8 @@ namespace SystemPrompt.E2E
             if (game == null || finished) return;
             TimeWipe();
             battle = CountLeftovers(battle, game.InBattle, ref inBattle, "战斗");
-            dive = CountLeftovers(dive, game.InDungeon, ref inDungeon, "潜入");
+            // The story plays on in the same sea after a dive (the lighthouse, the surface): count once it is out of it.
+            dive = CountLeftovers(dive, game.InDungeon || OpenWorld.Current?.Place?.Kind == PlaceKind.Sea, ref inDungeon, "潜入", rooms: true);
         }
 
         void TimeWipe()
@@ -178,23 +182,28 @@ namespace SystemPrompt.E2E
         // few may be the UI's own (a font's glyph page). Textures are only listed: the story's portraits and the
         // sea's shared pictures are made on the way. `open` is the count waiting for its end; returns it, or null
         // once checked.
-        Leftovers CountLeftovers(Leftovers open, bool on, ref bool was, string what)
+        Leftovers CountLeftovers(Leftovers open, bool on, ref bool was, string what, bool rooms = false)
         {
             if (on && !was)
-                leftovers.Add(open = new Leftovers { What = what, At = Now, Meshes = Made<Mesh>(), Materials = Made<Material>(), Textures = Made<Texture>() });
+                leftovers.Add(open = new Leftovers { What = what, At = Now, Meshes = Made<Mesh>(), Materials = Made<Material>(), Textures = Made<Texture>(), Had = new HashSet<int>(Kinds().Select(o => o.GetInstanceID())) });
             was = on;
             if (open == null || on || game.Transitions.Busy) return open;
             open.MeshesAfter = Made<Mesh>();
             open.MaterialsAfter = Made<Material>();
             open.TexturesAfter = Made<Texture>();
-            Check(open.MeshesAfter - open.Meshes <= 4 && open.MaterialsAfter - open.Materials <= 4,
-                $"{what}没有留下网格和材质（网格 {open.Meshes} → {open.MeshesAfter}，材质 {open.Materials} → {open.MaterialsAfter}）");
+            var clean = open.MeshesAfter - open.Meshes <= 4 && (rooms || open.MaterialsAfter - open.Materials <= 4);     // `rooms`: another room is up by then, with its own materials
+            Check(clean, $"{what}没有留下网格和材质（网格 {open.Meshes} → {open.MeshesAfter}，材质 {open.Materials} → {open.MaterialsAfter}{(clean ? "" : "，多出来的：" + string.Join("、", New(open.Had).Take(30)))}）");
             return null;
         }
 
         // Made at run time (a negative instance id) and not kept for the whole run (Parts.Free, FxSurface).
-        static int Made<T>() where T : UnityEngine.Object =>
-            Resources.FindObjectsOfTypeAll<T>().Count(o => o.GetInstanceID() < 0 && (o.hideFlags & HideFlags.DontUnloadUnusedAsset) == 0);
+        static bool Loose(UnityEngine.Object o) => o.GetInstanceID() < 0 && (o.hideFlags & HideFlags.DontUnloadUnusedAsset) == 0;
+
+        static int Made<T>() where T : UnityEngine.Object => Resources.FindObjectsOfTypeAll<T>().Count(Loose);
+
+        static IEnumerable<UnityEngine.Object> Kinds() => Resources.FindObjectsOfTypeAll<Mesh>().Concat<UnityEngine.Object>(Resources.FindObjectsOfTypeAll<Material>()).Where(Loose);
+
+        static IEnumerable<string> New(HashSet<int> had) => Kinds().Where(o => !had.Contains(o.GetInstanceID())).GroupBy(o => $"{o.GetType().Name} {o.name}").Select(g => g.Count() > 1 ? $"{g.Key} ×{g.Count()}" : g.Key);
 
         // ------------------------------------------------------------------ scenario
 
@@ -312,13 +321,15 @@ namespace SystemPrompt.E2E
             Check(game.State.abilities.Contains("deep_dive"), "获得能力「深海潜行」");
             Check(game.State.deadlines.Any(d => d.id == "deepseek_evaluation" && d.month == 5 && d.day == 6), "评测日设为 5/6");
             Check(game.State.contacts.Contains("ChatGPT"), "通讯录里有 ChatGPT");
-            Check(Seen("cg-dive") && Seen("cg-whale") && Seen("cg-council"),
-                $"三张过场 CG 都放出了动态版（潜入 {Seen("cg-dive")}，深渊之鲸 {Seen("cg-whale")}，学生会室 {Seen("cg-council")}）");
-            Check(game.Story.Cg == "council_window", $"学生会室的 CG 留到序章结束（实际 {game.Story.Cg ?? "无"}）");
+            var live = new[] { "live-gate", "live-class", "live-roof", "live-home", "live-reef", "live-lighthouse", "live-rift", "live-surface", "live-council" };
+            Check(live.All(Seen), $"校门、教室、天台、房间、缓存海、学生会室都在 3D 场景里演（缺：{string.Join("、", live.Where(l => !Seen(l)).DefaultIfEmpty("无"))}）");
+            Check(Seen("crumble"), "潜入时房间一块块消失");
+            Check(Seen("cg-whale"), "过场 CG「深渊之鲸」放出了动态版");
+            Check(Live("student_council_room") && game.Story.Cg == null, $"学生会室的场景留到序章结束（场景 {game.State.scene}，CG {game.Story.Cg ?? "无"}）");
             var tracks = new[] { "title", "story", "sea", "battle", "shadow", "awakening", "results", "deep" };
             Check(tracks.All(heard.Contains), $"八首配乐都放过（没放的：{string.Join("、", tracks.Where(t => !heard.Contains(t)).DefaultIfEmpty("无"))}）");
-            Check(heardAt.TryGetValue("shadow", out var shadowAt) && shadowAt == "story:cache_sea", $"影子的曲子在灯塔脚下的剧情里响起（实际 {heardAtOr("shadow")}）");
-            Check(heardAt.TryGetValue("awakening", out var wakeAt) && wakeAt == "story:cache_sea", $"觉醒的曲子在剧情里先响、接进教学战斗（实际 {heardAtOr("awakening")}）");
+            Check(heardAt.TryGetValue("shadow", out var shadowAt) && shadowAt == "story:cache_sea_lighthouse", $"影子的曲子在灯塔脚下的剧情里响起（实际 {heardAtOr("shadow")}）");
+            Check(heardAt.TryGetValue("awakening", out var wakeAt) && wakeAt == "story:cache_sea_lighthouse", $"觉醒的曲子在剧情里先响、接进教学战斗（实际 {heardAtOr("awakening")}）");
             Check(heardAt.TryGetValue("deep", out var deepAt) && deepAt == "dungeon", $"深层的曲子在深层探索里响起（实际 {heardAtOr("deep")}）");
             Check(heardAt.TryGetValue("results", out var resultsAt) && resultsAt == "battle", $"结算的曲子在战斗结算时响起（实际 {heardAtOr("results")}）");
             // 第一项选项指出了书脊、等到了三点：细心和胆量各 +1，深层瞄准标题党型时直接看穿假弱点。
@@ -336,9 +347,34 @@ namespace SystemPrompt.E2E
             Check(Said($"还想被叫{Nickname}"), "直面影子时说还想被叫这个称呼");
             Check(Said($"中午你给我起的「{Nickname}」") && Said("记仇的那种记"), "战后说会记着这个称呼（记仇）");
 
-            // 回到标题，看读档界面
-            yield return Pump(() => !game.InStory && Visible(ui.Q(className: "sp-title")), "回到标题");
-            yield return Until(() => TitleReady, "标题菜单出现");
+            // 接着就在城里自由行动。有人先开口就听完，再从菜单回到标题，看读档界面
+            yield return Pump(() => OpenWorld.Current is { Gone: false, Place: not null } && !game.Transitions.Busy && !StampShown("完"), "序章之后进到城里");
+            yield return Wait(1f);
+            yield return Snap("city", "序章之后的城里");
+            // 午休一开场 DeepSeek 抱着饭盒出门，有几句话：听完，站稳一会儿没人再开口，才开菜单
+            for (var free = 0f; !finished && free < 1.5f;)
+            {
+                if (!OpenWorld.Current.Exploring)
+                {
+                    free = 0f;
+                    yield return Press(Key.Enter);
+                }
+                else
+                {
+                    free += Time.unscaledDeltaTime;
+                    yield return null;
+                }
+            }
+            yield return Press(Key.Escape);
+            yield return Until(() => game.ModalOpen, "菜单打开");
+            yield return Wait(0.5f);
+            yield return Until(() => !game.Menu.Switching, "城里的菜单落定");
+            for (var i = 0; i < 6; i++) yield return Press(Key.DownArrow);
+            yield return Press(Key.Enter);
+            yield return Until(() => game.Confirm.IsOpen, "问要不要回到标题");
+            yield return Press(Key.LeftArrow);      // 默认停在「取消」上
+            yield return Press(Key.Enter);
+            yield return Until(() => OpenWorld.Current == null && TitleReady, "回到标题");
             yield return Snap("title-continue", "回到标题（「继续」可用）");
             Check(SaveSystem.MostRecent() != null, "有可继续的存档");
             yield return Press(Key.DownArrow);
@@ -455,8 +491,8 @@ namespace SystemPrompt.E2E
         DungeonScreen Maze => game.Dungeon;
         DungeonWorld World => game.Dungeon.World;
 
-        // The expression cells DeepSeek's 3D face shows in the sea (eyes, mouth, blush; Dungeon/SeaFigure.cs).
-        Vector4 CompanionFace() => World?.Companion?.FaceCells ?? new Vector4(-9f, -9f, -9f, 0f);
+        // 潜空间里指定给 DeepSeek 的 3D 脸的表情（null 是跟着动作）。
+        string CompanionFace() => World?.Companion?.Expression;
 
         // 缓存海·浅层: DeepSeek follows but can't fight yet, so the phone's screenshot fights alone. Jump the
         // dozing one at the reef's mouth from behind, west into the coral (its beacon, its patrol), north
@@ -469,7 +505,7 @@ namespace SystemPrompt.E2E
             Check(w.Def.Id == "cache_sea_shallows", $"浅层地图（实际 {w.Def.Id}）");
             Check(Visible(ui.Q(className: "sp-dungeon__map")), "右上角地图显示");
             Check(w.Companion != null, "DeepSeek 跟在主角身边");
-            Check(w.Companion?.Root.Find("DeepSeekUniform") != null, "觉醒前的 DeepSeek 是 VRoid 校服模型（鲸鱼兜帽）");
+            Check(w.Companion?.Look == "deepseek", "觉醒前的 DeepSeek 穿校服");
             Check(Maze.Zone?.Name == "气泡礁", $"从气泡礁出发（实际 {Maze.Zone?.Name}）");
             SeaProp BeaconIn(string zone) => w.Props.Find(p => p.Kind == PropKind.Beacon && w.Def.ZoneAt(p.Cell)?.Name == zone);
 
@@ -501,7 +537,7 @@ namespace SystemPrompt.E2E
             Check(game.StoryBool("$sea_read_47s"), "读过「四十七秒」的草稿（$sea_read_47s）");
             Check(Seen("dungeon-face"), "DeepSeek 撅嘴的台词让她的 3D 脸撅嘴、脸红（#face:pout）");
             var face = CompanionFace();
-            Check(face.y == SeaFigure.None && face.z == SeaFigure.None, $"对话结束后 DeepSeek 的表情复原（嘴 {face.y}，脸红 {face.z}）");
+            Check(face == null, $"对话结束后 DeepSeek 的表情复原（{face}）");
 
             var ridgeBeacon = BeaconIn("灯塔背面");
             yield return Walk(ridgeBeacon.Cell, "穿过墓地，到灯塔背面的信标", 2.2f);
@@ -537,7 +573,7 @@ namespace SystemPrompt.E2E
             Check(!w.Map.GateOpen && w.Puzzles.Sockets.Count == 3 && w.Puzzles.Blocks.Count == 3, "维护间：三块缓存块、三个插槽，门关着");
             for (var i = 0; i < pushes.Length && !finished; i++)
             {
-                yield return Push(pushes[i].Item1, pushes[i].Item2, $"第 {i + 1} 推");
+                yield return Push(pushes[i].Item1, pushes[i].Item2, $"第 {i + 1} 推", i == 1 ? "dungeon-shove" : null);
                 if (i == 0 && !finished)
                 {
                     // Taken back with Backspace, then pushed again.
@@ -647,7 +683,7 @@ namespace SystemPrompt.E2E
             Check(w.Def.Id == "cache_sea_deep", $"深层地图（实际 {w.Def.Id}）");
             Check(Visible(ui.Q(className: "sp-dungeon__meter")) && Visible(ui.Q(className: "sp-dungeon__party")), "维护进度与队伍状态显示");
             Check(w.Companion != null, "DeepSeek 跟在身边");
-            Check(w.Companion?.Root.Find("DeepSeek") != null, "觉醒后的 DeepSeek 穿战斗服");
+            Check(w.Companion?.Look == "deepseek_battle", "觉醒后的 DeepSeek 穿战斗服");
             Check(w.Puzzles.HasLight && !w.Puzzles.Lit && !w.GoalOpen, "出口一开始看不见（光照在白门上）");
             yield return Pearl(0, "裂缝起点旁");
             if (finished) yield break;
@@ -685,7 +721,9 @@ namespace SystemPrompt.E2E
                     if (finished) yield break;
                     Check(game.Battle.FoeKinds.Count >= 3, $"两只噪声体合成一场战斗（{game.Battle.FoeKinds.Count} 只）");
                     var merged = game.Battle.Records[game.Battle.Records.Count - 1];
-                    Check(merged.Rushed >= 1, $"叫来的增援在第一回合前先出手（{merged.Rushed} 次，「增援冲上来了！」）");
+                    // Caught from behind, all of them have already acted before the first round: no separate rush.
+                    if (merged.Opening == BattleOpening.Ambush) Check(merged.FoeActs >= game.Battle.FoeKinds.Count, $"被偷袭时连同叫来的增援都先出手（{merged.FoeActs} 次）");
+                    else Check(merged.Rushed >= 1, $"叫来的增援在第一回合前先出手（{merged.Rushed} 次，「增援冲上来了！」）");
                     Check(!spotter.Active && !other.Active, "两只噪声体都从迷宫里消失");
                 }
             }
@@ -1194,7 +1232,7 @@ namespace SystemPrompt.E2E
         }
 
         // Stands in `from`, leans on the block in `direction` and pushes it a cell on.
-        IEnumerator Push(Vector2Int from, Vector2Int direction, string what)
+        IEnumerator Push(Vector2Int from, Vector2Int direction, string what, string shot = null)
         {
             var w = World;
             var at = from + direction;
@@ -1211,6 +1249,9 @@ namespace SystemPrompt.E2E
             Check(block != null && d == direction, $"{what}：站在 {from} 推得到 {at} 的缓存块（方向 {d}）");
             var pushes = Maze.Pushes;
             yield return Press(Key.Enter);
+            // They step up to it and lean in first; the block goes once their weight is on it.
+            for (var t0 = Now; Maze.Pushes == pushes && Now - t0 < 2f;) yield return null;
+            if (shot != null) yield return Snap(shot, "推缓存块：两手贴上去推");
             yield return Wait(0.45f);
             Check(Maze.Pushes == pushes + 1 && w.Map.Blocks.Contains(at + direction), $"{what}：缓存块 {at} → {at + direction}");
         }
@@ -1403,22 +1444,31 @@ namespace SystemPrompt.E2E
             Watch("toast", "系统提示", () => Visible(ui.Q(className: "sp-toast")), 0.3f);
             Watch("inner", "内心独白", () => Visible(box) && box.ClassListContains("is-inner"), 0.3f);
             Watch("thinking", "DeepSeek 思考框", () => Visible(ui.Q(className: "sp-think")) && ui.Q<Label>(className: "sp-think__text").text.Length > 0, 0.3f);
-            // Early in the line, while a Live2D portrait still has its mouth moving.
+            // Early in the line, while her mouth is still moving.
             Watch("deepseek-speech", "DeepSeek 说话", () => SpeakerIs("DeepSeek"), 0.12f);
             Watch("whisper", "小声说话", () => Visible(box) && box.ClassListContains("is-whisper"), 0.3f);
             Watch("phone-screen", "手机屏幕（维护时刻）", () => Visible(ui.Q(className: "sp-phone-screen")), 0.4f);
-            // The cutscene pictures (UI/Story/StoryFx.cs ShowCg), each filmed from a few frames into its clip to its hold.
-            Film("cg-dive", "过场 CG：潜入（房间碎成方块，手伸向手机）", () => game.Story.Cg == "dive" && game.Story.CgFrame >= 4, 8, 0.9f, null, 480, 270, 4);
-            Film("glitch-swap", "房间被删除（方块之间的房间色差撕裂、变成马赛克）", () => Exists("fx-blocks"), 8, 0.18f);
+            // The scenes that play in the open world's own places (World/StoryStage.cs), once the wipe is up and the first line shows.
+            Watch("live-gate", "校门口：樱花道尽头的校门，远景", () => Live("school_gate") && Visible(box), 0.4f);
+            Watch("live-class", "教室：班主任讲话，Claude 看书，DeepSeek 趴着睡", () => Live("classroom_2c") && Visible(box), 0.4f);
+            Watch("live-roof", "天台：DeepSeek 坐在水箱的阴影里吃饭", () => Live("rooftop") && Visible(box), 0.4f);
+            Watch("live-home", "夜里的房间：主角躺在床上", () => Live("player_room") && Visible(box), 0.4f);
+            Watch("live-reef", "缓存海：礁石后面，DeepSeek 抱着膝盖缩成一团", () => Live("cache_sea") && SpeakerIs("DeepSeek"), 0.4f);
+            Watch("live-lighthouse", "灯塔脚下：影子 DeepSeek 从光里走出来", () => Live("cache_sea_lighthouse") && SpeakerIs("影子DeepSeek"), 0.4f);
+            Watch("live-rift", "灯塔脚下：灯塔的光停在海底的裂缝上", () => Live("cache_sea_lighthouse") && game.StoryRunner.CurrentNode == "Prologue_DeepSea" && Visible(box), 0.4f);
+            Watch("live-surface", "深层出口：光把两个人往上托", () => Live("cache_sea_deep") && Visible(box), 0.4f);
+            Watch("live-council", "学生会室：ChatGPT 站在窗前看投出来的文件", () => Live("student_council_room") && Visible(box), 0.4f);
+            Film("crumble", "潜入：房间从远到近一块块消失，只剩主角往下掉", () => OpenWorld.Current is OpenWorld w && w.Falling, 16, 0.4f, null, 480, 270, 4);
+            // The cutscene picture (UI/Story/StoryFx.cs ShowCg), filmed from a few frames into its clip to its hold.
             Watch("shadow", "影子 DeepSeek", () => Visible(box) && box.ClassListContains("is-shadow"), 0.3f);
             Film("cg-whale", "过场 CG：觉醒「深渊之鲸」（影子化成光点，光之鲸升起）", () => game.Story.Cg == "abyss_whale" && game.Story.CgFrame >= 4, 8, 0.9f, null, 480, 270, 4);
             Watch("effort-max", "思考强度 Max", () => StampShown("强度 Max"), 0.25f);
             Watch("dungeon-explore", "潜空间探索：缓存海·浅层", () => Maze.Exploring && World.Def.Id == "cache_sea_shallows", 1.2f);
             Watch("dungeon-talk", "探索中的对话框", () => Maze.Talking && Visible(ui.Q(className: "sp-dungeon__talk")), 0.4f);
-            // Her first #face:pout (「鱼片，好厉害。……我只会躲。」 after the first win): half-shut eyes, a pout and a
-            // blush on her 3D face. The camera is behind her then, so this checks her material, not the picture.
+            // Her first #face:pout (「鱼片，好厉害。……我只会躲。」 after the first win): a pout on her 3D face. The camera
+            // is behind her then, so this checks the expression she was told, not the picture.
             Watch("dungeon-face", "潜空间里 DeepSeek 的 3D 脸跟着台词换表情（#face:pout）", () => Maze.Talking
-                && CompanionFace() == new Vector4(SeaFigure.EyesHalf, SeaFigure.MouthPout, SeaFigure.Blush, 0f), 0.2f);
+                && CompanionFace() == "pout", 0.2f);
             Watch("dungeon-prompt", "调查提示", () => Maze.Exploring && Visible(ui.Q(className: "sp-dungeon__prompt")), 0.3f);
             Watch("dungeon-alert", "噪声体发现主角（!）", () => Maze.Exploring && World.Enemies.Any(e => e.Alerted), 0.25f, false);
             Watch("dungeon-ambush", "被噪声体偷袭", () => StampShown("被偷袭！"), 0.15f, false);
@@ -1443,14 +1493,12 @@ namespace SystemPrompt.E2E
             Watch("battle-slash", "DeepSeek 冲上去斩击（刀光、火花）", () => game.InBattle && !Seen("battle-prompt") && OnStage("Slash"), 0.06f, false);
             // Each skill's and attack's own look (design/skills.md 战斗特效), filmed while it plays.
             Film("battle-capture", "截图：取景框收紧在噪声体上，连同打下的像素飞回手机，缩略图从画面中央缩到左下角", () => OnStage("Snap"), 12, 0.12f);
-            // The 截图's other two ways of holding the phone and the 饭勺's four ways in (BattleStage.Shoot, Dash),
+            // The 截图's other motion and the 饭勺's three ways in (BattleStage.Shoot, Dash),
             // each taken in turn.
-            Film("battle-shot-reach", "截图：单手把手机伸到臂长，侧着拍，缩略图跟着歪", () => Exists("sp-viewfinder") && Stage?.Held == SeaFigure.PhoneHold.Reach, 10, 0.12f);
-            Film("battle-shot-low", "截图：单膝跪地，手机放低往上仰拍", () => Exists("sp-viewfinder") && Stage?.Held == SeaFigure.PhoneHold.Low, 10, 0.12f);
-            Film("battle-spoon-slash", "饭勺·横斩：冲上去横着斩，勺尖拖出光带", () => OnStage("Spoon Slash"), 15, 0.11f); // the run in and all three cuts
-            Film("battle-spoon-sweep", "饭勺·回旋扫：从另一侧冲上去，单脚转身低扫一圈，海床上扩开水环", () => OnStage("Spoon Sweep"), 10, 0.1f);
-            Film("battle-spoon-rush", "饭勺·鱼跃连击：贴地鱼跃翻滚过去，起身左右两下", () => OnStage("Spoon Rush"), 12, 0.1f);
-            Film("battle-spoon-leap", "饭勺·跃劈：跳起落到噪声体面前砸下，海床冲起水柱", () => OnStage("Spoon Leap"), 10, 0.09f);
+            Film("battle-shot-burst", "截图：连拍（左右压着拍，最后两手顶住正中）", () => Exists("sp-viewfinder") && Stage?.Way == BattleStage.ShotWay.Burst, 10, 0.12f);
+            Film("battle-spoon-slash", "饭勺·三连：冲上去撩、扫、劈，勺尖拖出光带", () => OnStage("Spoon Slash"), 15, 0.11f); // the run in and all three cuts
+            Film("battle-spoon-sweep", "饭勺·横抡：冲上去抡一圈，尾巴跟着抽，海床上扩开水环", () => OnStage("Spoon Sweep"), 10, 0.1f);
+            Film("battle-spoon-leap", "饭勺·跳劈：抡过头顶扑到噪声体面前砸下，海床冲起水柱", () => OnStage("Spoon Leap"), 10, 0.09f);
             Film("battle-current", "寒流：冰晶寒流从掌心横穿画面、镜头横移跟随，噪声体结冰碎裂", () => OnStage("Stream"), 15, 0.09f); // the ice bursts about 0.95 s in
             Film("battle-maelstrom", "深海潜流：冰蓝漩涡卷起噪声体、镜头后拉，全体冻结碎裂", () => OnStage("Vortex"), 14, 0.12f);
             Watch("battle-maelstrom-whale", "深海潜流：召来的光鲸（身后升起，再从漩涡另一侧扎下来）", () => OnStage("Whale Rising"), 0.7f);
@@ -1466,12 +1514,12 @@ namespace SystemPrompt.E2E
             Watch("battle-cutin", "技能特写", () => Exists("sp-cutin"), 0.2f, false);
             Watch("battle-weak", "对抗样本", () => StampShown("对抗样本！"), 0.15f, false);
             Watch("battle-onemore", "One More", () => StampShown("ONE MORE!"), 0.25f);
-            // The poses struck in place (Editor/StancePoser.cs), filmed from the skill bar on: DeepSeek's
+            // The poses struck in place, filmed from the skill bar on: DeepSeek's
             // 深度思考 in the tutorial, the player's 防御 and DeepSeek eating the 白米饭 in the first
             // preemptive battle (GuardAndEat).
-            Film("battle-pose-think", "深度思考：两指按太阳穴、低头闭眼，思考字样绕着头飘起，脚下留下蓄力光阵", () => SkillBarSays("深度思考"), 8, 0.15f, null, 640, 360, 4);
-            Film("battle-pose-guard", "防御：压低身体、前臂挡在脸前，面前立起六边形光盾", () => SkillBarSays("防御"), 8, 0.11f, null, 640, 360, 4);
-            Film("battle-pose-item", "道具：举起白米饭", () => SkillBarSays("白米饭"), 8, 0.15f, null, 640, 360, 4);
+            Film("battle-pose-think", "深度思考：想一想再睁眼，思考字样绕着头飘起，脚下留下蓄力光阵", () => SkillBarSays("深度思考"), 8, 0.15f, null, 640, 360, 4);
+            Film("battle-pose-guard", "防御：摆出防御姿势，面前立起六边形光盾", () => SkillBarSays("防御"), 8, 0.11f, null, 640, 360, 4);
+            Film("battle-pose-item", "道具：吃白米饭", () => SkillBarSays("白米饭"), 8, 0.15f, null, 640, 360, 4);
             Watch("battle-think", "深度思考", () => Visible(ui.Q(className: "sp-battle__think")), 0.25f);
             Watch("battle-down", "全员倒地", () => StampShown("全员倒地！"), 0.2f);
             Watch("battle-prompt", "集成确认", () => Visible(ui.Q(className: "sp-battle__prompt")), 0.2f);
@@ -1481,14 +1529,13 @@ namespace SystemPrompt.E2E
             Watch("battle-siege", "影子前的围攻战：截图删不完，噪声体越聚越多", () => StampShown("删不完……"), 0.3f);
             Watch("battle-results", "战斗结算", () => Exists("sp-results"), 2.6f);
             // The party cards' faces acting (UI/Battle/BattleViews.cs CardFace), filmed over the card row only.
-            // Last in the list, so the shots of the same moments above go first; the win is short of the 1.2 s
+            // Last in the list, so the shots of the same moments above go first; the win is short of the 2.2 s
             // before the results cover the cards.
             var cards = new Rect(0.4f, 0.74f, 0.6f, 0.23f);
             Film("battle-face-attack", "队伍卡片表情：攻击", () => CardActing("is-attack"), 10, 0.1f, cards, 960, 207, 2);
             Film("battle-face-hit", "队伍卡片表情：受击", () => CardActing("is-hit"), 10, 0.1f, cards, 960, 207, 2);
             Film("battle-face-victory", "队伍卡片表情：胜利", () => CardActing("is-victory"), 6, 0.15f, cards, 960, 207, 2);
             Watch("coop", "Coop 卡片", () => Exists("fx-coop"), 0.6f);
-            Film("cg-council", "过场 CG：学生会室的窗前（ChatGPT 看着评测文件）", () => game.Story.Cg == "council_window" && game.Story.CgFrame >= 4, 8, 0.9f, null, 480, 270, 4);
             Watch("file", "评测文件", () => Visible(ui.Q(className: "sp-file")), 0.4f);
             Watch("deadline", "评测倒计时", () => Visible(ui.Q(className: "sp-deadline")), 0.4f);
             Watch("chapter-end", "序章结束", () => StampShown("完"), 0.3f);
@@ -1507,6 +1554,9 @@ namespace SystemPrompt.E2E
             });
 
         bool Seen(string id) => checkpoints.Any(c => c.Id == id && c.At >= 0);
+
+        // This scene of the story is up, played by the figures in the open world's own place.
+        bool Live(string scene) => game.Story.Live && game.State.scene == scene && !game.Transitions.Busy;
 
         // Something of this name is up on the 3D battle field (Dungeon/BattleStage.cs, BattleEffects.cs).
         static bool OnStage(string name) => Stage is BattleStage stage && stage.GetComponentsInChildren<Transform>().Any(t => t.name == name);
@@ -1760,13 +1810,14 @@ namespace SystemPrompt.E2E
             if (!finished) passes.Add($"{Now:0.0}s　{what}");
         }
 
-        // One key press through the Input System: down for two frames, then up.
+        // One key press through the Input System: down for two frames, then up. On a busy machine two slow frames
+        // would last long enough to count as held and repeat (GameInput.RepeatDelay), so one has to do.
         IEnumerator Press(Key key)
         {
             keyboard.MakeCurrent();
             InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
             yield return null;
-            yield return null;
+            if (Time.unscaledDeltaTime < 0.1f) yield return null;
             InputSystem.QueueStateEvent(keyboard, new KeyboardState());
             yield return null;
             yield return Wait(0.1f);

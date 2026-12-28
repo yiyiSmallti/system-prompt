@@ -1,0 +1,11 @@
+{
+  "spots": [
+    {"id": "chat", "kind": "talk", "name": "走廊的窗边", "pos": [17.2, 0.0, 3.1], "yaw": 180},
+    {"id": "chat_2", "kind": "talk", "name": "楼梯口", "pos": [0.2, 0.0, 2.9], "yaw": 180},
+    {"id": "duty", "kind": "look", "name": "2F 本周值日表", "pos": [16.6, 0.0, 0.8], "yaw": 180},
+    {"id": "fountain", "kind": "look", "name": "直饮水机", "pos": [5.36, 0.0, 3.05], "yaw": 0},
+    {"id": "plate", "kind": "look", "name": "2年C班的班牌", "pos": [30.6, 0.0, 2.4], "yaw": 90},
+    {"id": "loop_me", "kind": "talk", "name": "走廊尽头", "pos": [29.5, 0.0, 2.6], "yaw": 180},
+    {"id": "loop_deepseek", "kind": "talk", "name": "走廊尽头", "pos": [29.55, 0.0, 1.8], "yaw": 356}
+  ]
+}

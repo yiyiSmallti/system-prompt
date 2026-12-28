@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using SystemPrompt.Dungeon;
+using SystemPrompt.World;
 using UnityEngine.UIElements;
 
 namespace SystemPrompt.UI
@@ -43,6 +44,7 @@ namespace SystemPrompt.UI
         readonly List<SaveSlotInfo> infos = new List<SaveSlotInfo>();
         bool saving;
         int swap;
+        Texture2D shot; // the photo of the open-world save on show
 
         Color Accent => saving ? Palette.Green : Palette.Sea;
 
@@ -134,13 +136,19 @@ namespace SystemPrompt.UI
             titleTagShape.Fill(Accent);
             band.Fill(Accent);
             tape.Fill(Accent.WithAlpha(0.85f));
-            hints.text = saving ? $"Enter 存到这里　Delete 删除　Esc 返回　（{(Game.InDungeon ? "从这座信标继续" : "存档从本节开头继续")}）" : "Enter 读取　Delete 删除　Esc 返回";
+            hints.text = saving ? $"Enter 存到这里　Delete 删除　Esc 返回　（{(Game.InDungeon ? "从这座信标继续" : Game.InWorld ? "从此刻继续" : "存档从本节开头继续")}）" : "Enter 读取　Delete 删除　Esc 返回";
             Rebuild(saving ? 1 : -1);
             ShapeBlades();
             Enter().Forget();
         }
 
         protected override void OnClose() => Leave().Forget();
+
+        void DropShot()
+        {
+            if (shot != null) UnityEngine.Object.Destroy(shot);
+            shot = null;
+        }
 
         void Rebuild(int select)
         {
@@ -166,9 +174,10 @@ namespace SystemPrompt.UI
             ShowPreview(slots.Index >= 0 ? infos[slots.Index] : null, false);
         }
 
-        // The scene, or for a save at a beacon the area it goes back into.
+        // The scene, or for a save at a beacon the area it goes back into, or where in the open world.
         static string Place(SaveData data)
         {
+            if (data.InWorld) return WorldEntry.Where(data.state.world);
             var area = data.InDungeon ? Dungeons.Get(data.dungeon.area) : null;
             return area != null ? $"{area.Area}·{area.Layer}　信标" : GameData.SceneLabel(data.state.scene);
         }
@@ -231,9 +240,11 @@ namespace SystemPrompt.UI
         void ShowPreview(SaveSlotInfo slot, bool animate)
         {
             var data = slot?.Data;
-            var scene = data != null && GameData.Scenes.TryGetValue(data.state.scene ?? "", out var def) ? def : null;
-            photoImage.image = scene != null ? Ui.Tex(scene.BackgroundKey) : null;
-            Ui.Show(photoEmpty, scene == null);
+            var old = shot;
+            shot = data != null ? SaveSystem.ReadPhoto(slot.Slot) : null;   // 在 3D 场景里存的都有一张
+            photoImage.image = shot != null ? shot : data != null && !data.InWorld && GameData.Scenes.TryGetValue(data.state.scene ?? "", out var def) ? Ui.Tex(def.BackgroundKey) : null;
+            Ui.Show(photoEmpty, photoImage.image == null);
+            if (old != null) UnityEngine.Object.Destroy(old);
             if (data != null)
             {
                 var s = data.state;
@@ -324,6 +335,9 @@ namespace SystemPrompt.UI
                 info.style.opacity = 1 - k;
                 stage.style.opacity = 1 - Mathf.Clamp01((time - 0.1f) / 0.12f);
             });
+            if (IsOpen) return;
+            photoImage.image = null;
+            DropShot();
         }
 
         // SAVE shuts top and bottom, LOAD left and right; the edges meet on a slant.

@@ -161,6 +161,11 @@ namespace SystemPrompt.Story
             if (!strings.ContainsKey(nickname) && strings.ContainsKey("$deepseek_calls_player"))
                 strings[nickname] = bools.TryGetValue("$called_d_teacher", out var called) && called ? "D老师" : "DeepSeek";
             storage.SetAllVariables(floats, strings, bools, true);
+            if (save.InWorld)
+            {
+                main.StartDialogue(World.WorldEntry.Node).Forget();
+                return;
+            }
             if (!project.NodeNames.Contains(save.node))
             {
                 Debug.LogError($"存档里的节点 {save.node} 已不在剧本中，从序章开头开始");

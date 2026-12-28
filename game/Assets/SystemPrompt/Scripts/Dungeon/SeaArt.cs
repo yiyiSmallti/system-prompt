@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 namespace SystemPrompt.Dungeon
 {
     // Everything the latent space is drawn with, made in code: the meshes (only the characters are models,
-    // see SeaFigure.cs), the shape textures and the materials on the Resources/Shaders shaders.
+    // see World/Figure.cs), the shape textures and the materials on the Resources/Shaders shaders.
     public static class SeaArt
     {
         // ------------------------------------------------------------------ materials

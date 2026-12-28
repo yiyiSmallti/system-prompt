@@ -2,14 +2,15 @@ using System.Collections.Generic;
 using SystemPrompt.Battle;
 using SystemPrompt.Story;
 using SystemPrompt.UI;
+using SystemPrompt.World;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace SystemPrompt
 {
-    // Owns the UI Toolkit panel, the screens, the modal stack and the flow between title, story, the
-    // latent-space maze and battle. The whole UI lives in a fixed 1920x1080 frame that is letterboxed to the
-    // window; the 3D camera of the maze and of the battle field draws under it.
+    // Owns the UI Toolkit panel, the screens, the modal stack and the flow between title, story, the open
+    // world, the latent-space maze and battle. The whole UI lives in a fixed 1920x1080 frame that is
+    // letterboxed to the window; the 3D camera of the world, the maze and the battle field draws under it.
     public sealed class GameRoot : MonoBehaviour
     {
         public const float Width = 1920f;
@@ -27,6 +28,7 @@ namespace SystemPrompt
         public StoryScreen Story { get; private set; }
         public BattleScreen Battle { get; private set; }
         public DungeonScreen Dungeon { get; private set; }
+        public WorldScreen City { get; private set; }
 
         public Transitions Transitions { get; private set; }
 
@@ -52,13 +54,17 @@ namespace SystemPrompt
         public bool InStory => story != null;
         public bool InBattle { get; private set; }
         public bool InDungeon { get; private set; }
+        public bool InWorld { get; private set; }      // the open world stands, also while a battle or the old maze covers it
         string battleMusic = "battle"; // the battle's own track (BattleDef.Music)
         string dungeonMusic = "sea";   // the area's (DungeonDef.Music)
         string storyMusic;             // <<music 曲名>>: instead of the scene's, until the scene changes or a battle or the maze starts
         bool resultsUp;                // the battle is won and its results are on screen
         public StoryController StoryRunner => story;
         // In the latent space only beside a lit beacon (DungeonScreen.AtBeacon), and then with the maze's state.
-        public bool CanSave => story?.Checkpoint != null && !InBattle && (!InDungeon || Dungeon.AtBeacon);
+        public bool CanSave => story?.Checkpoint != null && !InBattle && (InWorld ? WorldCanSave : !InDungeon || Dungeon.AtBeacon);
+        // The open world: anywhere, except that its mazes save through a beacon too. Using one is an interaction, so
+        // the world is Busy while the beacon's own save page is up, and never when the menu opens.
+        bool WorldCanSave => !InDungeon && OpenWorld.Current is OpenWorld w && w.Place != null && !w.Talking && (w.Place.Kind != PlaceKind.Maze || w.Busy);
         // A beacon save being loaded: its area's <<dungeon>> picks it up (RunDungeon).
         DungeonSave resume;
 
@@ -114,6 +120,7 @@ namespace SystemPrompt
             Story = new StoryScreen(this, screens);
             Battle = new BattleScreen(this, screens);
             Dungeon = new DungeonScreen(this, screens);
+            City = new WorldScreen(this, screens);
 
             Menu = new GameMenu(this);
             Backlog = new BacklogModal(this);
@@ -136,13 +143,35 @@ namespace SystemPrompt
         {
             GameInput.Update();
             if (InStory && !ModalOpen) PlaySeconds += Time.unscaledDeltaTime;
+            // 提示排在哪：大世界里平时在右上角的键和迷宫的维护进度下面；说话时 HUD 都收走了，贴着上沿，不压选项和对白框。
+            if (screen == Story) noticeLayer.style.paddingTop = 130f;
+            else if (screen != City) noticeLayer.style.paddingTop = StyleKeyword.Null;
+            else noticeLayer.style.paddingTop = !ModalOpen && OpenWorld.Current != null && OpenWorld.Current.Talking ? 40f : 256f;
             if (Transitions.Busy)
             {
                 Transitions.HandleInput(); // nothing to act on while the screen is covered but hurrying it
                 return;
             }
-            if (modals.Count > 0) modals[modals.Count - 1].HandleInput();
+            var top = modals.Count > 0 ? modals[modals.Count - 1] : null;
+            Stick(top);
+            if (top != null) top.HandleInput();
             else screen?.HandleInput();
+        }
+
+        readonly Nav stick = new Nav();
+        object stickOn;                // the menu or screen it was on last frame
+
+        // The left stick as the direction buttons, for the menus that only know those. Still pushed from walking when the
+        // menu comes up does not count.
+        void Stick(Modal top)
+        {
+            var layer = (object)top ?? screen;
+            if (layer != stickOn) stick.Reset();
+            stickOn = layer;
+            if (top != null ? top.OwnStick : screen == City || screen == Dungeon) return;
+            var by = stick.Step();
+            if (by.y != 0) GameInput.Press(by.y < 0 ? Btn.Up : Btn.Down);
+            if (by.x != 0) GameInput.Press(by.x < 0 ? Btn.Left : Btn.Right);
         }
 
         void OnApplicationPause(bool paused)
@@ -193,14 +222,21 @@ namespace SystemPrompt
             NoticeLife(n).Forget();
         }
 
-        static async Awaitable NoticeLife(VisualElement n)
+        // 转场盖着的时候不算数，不然读档、战败醒来那几句一闪都看不见。
+        async Awaitable NoticeLife(VisualElement n)
         {
+            n.style.opacity = 0f;
+            while (Transitions.Busy) await Awaitable.NextFrameAsync();
             await Anim.Tween(0.18f, t =>
             {
                 n.style.opacity = t;
                 n.style.translate = new Translate((1 - t) * 120f, 0);
             });
-            await Anim.Wait(1.8f);
+            for (var seen = 0f; seen < 1.8f; seen += Time.unscaledDeltaTime)
+            {
+                while (Transitions.Busy) await Awaitable.NextFrameAsync();
+                await Awaitable.NextFrameAsync();
+            }
             await Ui.FadeOutAndRemove(n, 0.3f);
         }
 
@@ -213,10 +249,19 @@ namespace SystemPrompt
             Story.Show(s == Story);
             Battle.Show(s == Battle);
             Dungeon.Show(s == Dungeon);
-            // The panel's and the frame's own backdrops would hide the maze's and the battle field's camera.
-            var is3d = s == Dungeon || s == Battle;
+            City.Show(s == City);
+            var staged = s == Story && Story.Live; // the story in one of the open world's places
+            OpenWorld.Current?.Show(s == City || staged);
+            // The panel's and the frame's own backdrops would hide the 3D cameras.
+            var is3d = s == Dungeon || s == Battle || s == City || staged;
             frame.parent.EnableInClassList("is-3d", is3d);
             frame.EnableInClassList("is-3d", is3d);
+        }
+
+        // The story went between a painted scene and one in the open world.
+        public void Restage()
+        {
+            if (screen == Story) SetScreen(Story);
         }
 
         // Slash from the menu; a lost battle loses the signal, the chapter's end switches off.
@@ -244,8 +289,16 @@ namespace SystemPrompt
                 }).Forget();
         }
 
+        // 直接进城: past the prologue, into the open world with what it would have left behind.
+        public void StartInCity(string playerName, string gender) => LoadGame(WorldEntry.SkipPrologue(playerName, gender));
+
         public void LoadGame(SaveData data)
         {
+            if (data.InWorld)
+            {
+                LoadWorld(data).Forget();
+                return;
+            }
             StoryController run = null;
             Transitions.Play(Wipe.Slash,
                 () =>
@@ -257,6 +310,25 @@ namespace SystemPrompt
                 {
                     if (run == story) run.StartFrom(data);
                 }).Forget();
+        }
+
+        // A save made in the open world: the wipe holds until the city stands again (RunWorld), so the story's
+        // screen in between never shows.
+        async Awaitable LoadWorld(SaveData data)
+        {
+            await Transitions.Cover(Wipe.Slash);
+            try
+            {
+                var run = BeginStory(data.state.Clone(), data.playSeconds);
+                arriving = true;
+                run.StartFrom(data);
+                while (run == story && arriving) await Awaitable.NextFrameAsync();
+            }
+            finally
+            {
+                arriving = false;
+                await Transitions.Reveal();
+            }
         }
 
         public void Continue()
@@ -293,6 +365,8 @@ namespace SystemPrompt
             InBattle = false;
             Dungeon.Abort();
             InDungeon = false;
+            DropSea();
+            CloseWorld();
             storyMusic = null;
             resultsUp = false;
             old?.Stop();
@@ -310,6 +384,7 @@ namespace SystemPrompt
         {
             if (InBattle) Audio.PlayMusic(resultsUp ? "results" : battleMusic);
             else if (InDungeon) Audio.PlayMusic(dungeonMusic);
+            else if (InWorld && !string.IsNullOrEmpty(OpenWorld.Current?.Music)) Audio.PlayMusic(OpenWorld.Current.Music);
             else if (storyMusic != null) Audio.PlayMusic(storyMusic);
             else if (GameData.Scenes.TryGetValue(State.scene ?? "", out var def)) Audio.PlayMusic(def.Music);
             else Audio.StopMusic();
@@ -376,29 +451,70 @@ namespace SystemPrompt
                 resultsUp = false;
             }
             if (run != story) return;
-            await Transitions.Play(Wipe.Slash, () =>
+            await Transitions.Cover(Wipe.Slash);
+            if (run == story)
             {
                 SetScreen(back);
                 UpdateMusic();
-            });
+                if (screen == Story && Story.Live)
+                {
+                    Story.Hold(); // the script puts everyone where the battle left them before the wipe lifts
+                    return;
+                }
+            }
+            await Transitions.Reveal();
+        }
+
+        // The area of the latent space that stands: the maze (RunDungeon) and the story's scenes in it (OpenWorld's
+        // SeaStage.cs) share it, so a scene ends where the player walks on from and the next one begins where they
+        // stopped. Another area, or dry land, takes it down.
+        global::SystemPrompt.Dungeon.DungeonWorld sea;
+
+        // Null when the story was left while it was being built.
+        public async Awaitable<global::SystemPrompt.Dungeon.DungeonWorld> Sea(global::SystemPrompt.Dungeon.DungeonDef area)
+        {
+            if (sea != null && sea.Def == area) return sea;
+            DropSea();
+            var run = story;
+            var made = await global::SystemPrompt.Dungeon.DungeonWorld.Create(area, State.playerGender, State.FormOf("DeepSeek") != null);
+            if (run != story)
+            {
+                made.Drop();
+                return null;
+            }
+            return sea = made;
+        }
+
+        public void DropSea()
+        {
+            if (sea == null) return;
+            sea.Drop();
+            sea = null;
         }
 
         // <<dungeon>>: the story waits here while the player explores, until the area ends (its goal, or
-        // the maintenance running out).
+        // the maintenance running out). The main story goes on in the same sea: the screen stays dark after it until the
+        // next <<scene>> has everyone in place, so one has to follow.
         public async Awaitable RunDungeon(string id)
         {
             var run = story;
+            var back = screen;
             InDungeon = true;
             Awaitable explore = null;
             var area = global::SystemPrompt.Dungeon.Dungeons.Get(id);
+            if (InWorld) area = area?.Again();
             dungeonMusic = area?.Music ?? "sea";
             storyMusic = null;
-            // The area is built while the dive plays, a piece a frame, and the dive holds on DIVE until it is.
-            var building = area != null ? global::SystemPrompt.Dungeon.DungeonWorld.Create(area, State.playerGender, State.FormOf("DeepSeek") != null) : null;
-            await Transitions.Cover(Wipe.Dive, area != null ? $"{area.Area} · {area.Layer}" : null);
+            var stage = Story.Live ? OpenWorld.Current : null;
+            var here = sea != null && sea.Def == area; // a scene has just played in it
+            // The area is built while the dive plays, a piece a frame, and the dive holds on DIVE until it is. One still
+            // on the screen goes first, under the cover.
+            var building = area != null && sea == null ? Sea(area) : null;
+            await Transitions.Cover(here ? Wipe.Fade : Wipe.Dive, area != null ? $"{area.Area} · {area.Layer}" : null);
             try
             {
-                var world = building != null ? await building : null;
+                stage?.GiveBack();
+                var world = building != null ? await building : area != null && run == story ? await Sea(area) : null;
                 if (run == story)
                 {
                     SetScreen(Dungeon);
@@ -407,11 +523,10 @@ namespace SystemPrompt
                     resume = null;
                     explore = Dungeon.Run(id, run, world, from);
                 }
-                else if (world != null) world.Drop();
             }
             finally
             {
-                await Transitions.Reveal(explore != null ? Dungeon.Arrive : null);
+                await Transitions.Reveal(explore != null && !here ? Dungeon.Arrive : null);
             }
             try
             {
@@ -422,12 +537,87 @@ namespace SystemPrompt
                 if (run == story) InDungeon = false;
             }
             if (run != story) return;
-            await Transitions.Play(Wipe.Surface, () =>
+            var on = run != null && !InWorld;
+            await Transitions.Cover(on ? Wipe.Fade : Wipe.Surface);
+            if (run == story)
             {
                 Dungeon.Leave();
-                SetScreen(Story);
+                if (on) Story.Hold();
+                else DropSea();
+                SetScreen(back);
                 UpdateMusic();
-            });
+                if (on) return;
+            }
+            await Transitions.Reveal();
+        }
+
+        // <<open_world>>: the player is loose in the city from here on. The story waits on this command; quests and
+        // conversations play out in the world on the second runner (StoryController.RunHint). Only the title or a
+        // load ends it (StopStory).
+        bool arriving; // LoadWorld holds its wipe up until this is done
+
+        public async Awaitable RunWorld()
+        {
+            var run = story;
+            storyMusic = null;
+            var covered = arriving;
+            if (!covered) await Transitions.Cover(Wipe.Location, "潜川学园");
+            try
+            {
+                if (run == story) await OpenCity(run);
+            }
+            finally
+            {
+                if (covered) arriving = false;
+                else await Transitions.Reveal();
+            }
+            while (run == story) await Awaitable.NextFrameAsync();
+        }
+
+        // <<scene>> to one of the open world's places, under the wipe: the world is built for the first one and kept, the
+        // clock goes to the slot of the day, the player to where the scene opens. Null when the story was left meanwhile.
+        public async Awaitable<OpenWorld> StageScene(SceneDef def)
+        {
+            var run = story;
+            var opening = new Opening(def.Place, def.At, GameData.StoryMinutes(State.slot));
+            var world = OpenWorld.Current ?? await OpenWorld.Create(this, State.world, opening);
+            if (run == story && !world.Gone) await world.Stage(opening);
+            if (run == story && !world.Gone) return world;
+            if (OpenWorld.Current == world && run != story) world.Drop();
+            return null;
+        }
+
+        async Awaitable OpenCity(StoryController run)
+        {
+            // Straight on from the story's last scene in it, or built afresh.
+            var world = OpenWorld.Current is OpenWorld stood && stood.Staged ? stood : null;
+            if (world != null) await world.Strike();
+            else world = await OpenWorld.Create(this, State.world);
+            if (run != story)
+            {
+                world.Drop();
+                return;
+            }
+            InWorld = true;
+            State.world.active = true;
+            State.chapter = WorldEntry.Chapter;
+            Story.Vacate();
+            world.OldSea = () => RunDungeon("cache_sea_shallows");
+            var fresh = !State.world.begun;
+            Quests.Of(this).Attach(world);
+            City.Attach(world);
+            // 头一条委托在界面接上之前就开始了，横幅在这里补上。
+            if (fresh && Content.Quest(Quests.Of(this).Tracked) is QuestDef first) City.Banner("新委托", first.Title, Palette.Hex("#FFD23F"), "confirm");
+            SetScreen(City);
+            UpdateMusic();
+        }
+
+        void CloseWorld()
+        {
+            InWorld = false;
+            Quests.Of(this).Detach();
+            City.Attach(null);
+            OpenWorld.Current?.Drop();
         }
 
         // ------------------------------------------------------------------ saves
@@ -436,20 +626,32 @@ namespace SystemPrompt
         {
             if (!CanSave)
             {
-                Notice(InBattle ? "战斗中无法存档" : InDungeon ? "潜空间里只能在点亮的信标旁存档" : "现在无法存档");
+                var below = InDungeon || OpenWorld.Current?.Place?.Kind == PlaceKind.Maze;
+                Notice(InBattle ? "战斗中无法存档" : InDungeon && InWorld ? "从手机下来的这一趟不能存档，回去再存" : below ? "潜空间里只能在点亮的信标旁存档" : "现在无法存档");
                 return false;
             }
             SaveData data;
+            byte[] photo = null;
             if (InDungeon)
             {
                 data = story.Snapshot();
                 data.dungeon = Dungeon.Capture();
             }
-            else data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(story.Checkpoint));
+            else if (InWorld)
+            {
+                OpenWorld.Current.Capture();
+                data = story.Snapshot();
+                photo = WorldEntry.Photo(OpenWorld.Current.Camera);
+            }
+            else
+            {
+                data = JsonUtility.FromJson<SaveData>(JsonUtility.ToJson(story.Checkpoint));
+                if (Story.Live) photo = WorldEntry.Photo(OpenWorld.Current.Camera);
+            }
             data.playSeconds = PlaySeconds;
             try
             {
-                SaveSystem.Write(slot, data);
+                SaveSystem.Write(slot, data, photo);
             }
             catch (System.Exception e)
             {
@@ -463,7 +665,7 @@ namespace SystemPrompt
 
         public void QuickSave()
         {
-            if (SaveTo(SaveSystem.QuickSlot)) Notice(InDungeon ? "快速存档完成（从这座信标继续）" : "快速存档完成（从本节开头继续）");
+            if (SaveTo(SaveSystem.QuickSlot)) Notice(InDungeon ? "快速存档完成（从这座信标继续）" : InWorld ? "快速存档完成" : "快速存档完成（从本节开头继续）");
         }
 
         public void QuickLoad()
@@ -477,6 +679,9 @@ namespace SystemPrompt
             LoadGame(info.Data);
             Notice("已读取快速存档");
         }
+
+        // Where the player is, for the pause menu.
+        public string PlaceLabel => InWorld ? InDungeon ? GameData.SceneLabel("cache_sea") : WorldEntry.Where(OpenWorld.Current) : GameData.SceneLabel(State.scene);
 
         // The Yarn variables the phone profile shows as "how she calls you" and "how you call her".
         public string StoryString(string variable) => story?.GetString(variable) ?? "";

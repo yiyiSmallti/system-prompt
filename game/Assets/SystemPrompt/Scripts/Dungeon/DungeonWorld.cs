@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SystemPrompt.World;
 using UnityEngine;
 
 namespace SystemPrompt.Dungeon
@@ -10,8 +11,9 @@ namespace SystemPrompt.Dungeon
     // player's avatar, DeepSeek beside it and the camera that follows. The UI on top (UI/Dungeon/DungeonScreen.cs) drives it a step
     // at a time and runs the story around it. Its Update comes after GameRoot's, which steps the player, so the figures
     // and the camera move on from where the player is this frame.
+    // The main story plays scenes in the same sea, with its own people and camera: DungeonStage.cs.
     [DefaultExecutionOrder(50)]
-    public sealed class DungeonWorld : MonoBehaviour
+    public sealed partial class DungeonWorld : MonoBehaviour
     {
         // A jog and a dash for someone 1.6 m tall (the run was 6.2 m/s and the sprint 9, a sprinter's and beyond: no
         // run looked right at them, the feet either slipping or bounding 2.5 m a step). The noise bodies' speeds
@@ -100,11 +102,8 @@ namespace SystemPrompt.Dungeon
         // A cutaway (DungeonScreen.Cutaway) has the camera: the follow camera keeps track but places nothing, and the
         // maze's clock runs at `pace` (3 when the player hurries it on), so what the shot shows keeps up.
         float pace = 1f;
-        // The departure (Depart): the lighthouse's beams held turned on the two and dipped further toward them, the
-        // column under their feet; the timeout's dark (Blackout): the fog thick and black, ended by Restore.
-        Quaternion? lampAim;
-        float lampDip;
-        Material beamLook;
+        // The departure (Depart): the column under their feet; the timeout's dark (Blackout): the fog thick and black,
+        // ended by Restore.
         SeaColumn departure;
         float fogDensity = FogDensity;
         Color fogColor = FogColor;
@@ -129,6 +128,7 @@ namespace SystemPrompt.Dungeon
         readonly List<Transform> underGlass = new List<Transform>(); // its mist in front of where the mirror comes (Mirror)
         Material mist; // the mist's, faded out as the two come up to the door (MirrorWalk)
         SeaMirror mirror;
+        SeaPersonLight personLight;
         bool walking; // the two going up to the white door (MirrorWalk): no braking
         bool leading; // MirrorWalk walks DeepSeek there (SeaCompanion.WalkTo), so she doesn't follow meanwhile
         Texture2D zones, walls; // the seabed's, made for this area
@@ -165,7 +165,10 @@ namespace SystemPrompt.Dungeon
         // then find them in memory instead of reading them on the spot.
         static async Awaitable<List<ResourceRequest>> Preload(DungeonDef def, string gender, bool deepSeekAwakened)
         {
-            var files = new List<(string path, Type type)>(SeaFigure.Files(gender, deepSeekAwakened));
+            // 镜子里的分身穿战斗服，DeepSeek 觉醒以后马上就开打，两身战斗服也先备好。
+            foreach (var look in new[] { SeaPerson.PlayerLook(gender, false), SeaPerson.DeepSeekLook(deepSeekAwakened), SeaPerson.PlayerLook(gender, true), SeaPerson.DeepSeekLook(true) })
+                await Figure.Preload(look);
+            var files = new List<(string path, Type type)>();
             if (def.Scene != null)
                 foreach (var part in new[] { "", "_outer", "_drift" }) files.Add((def.Scene + part, typeof(GameObject)));
             var requests = files.ConvertAll(f => Resources.LoadAsync(f.path, f.type));
@@ -186,6 +189,10 @@ namespace SystemPrompt.Dungeon
             lights = null;
             shaftPool = null;
             scene?.Dispose();
+            Avatar?.Release();
+            Companion?.Release();
+            if (mirror != null) mirror.Release();
+            if (personLight != null) personLight.Close();
             Parts.Free(gameObject);
             if (zones != null) Destroy(zones);
             if (walls != null) Destroy(walls);
@@ -223,6 +230,7 @@ namespace SystemPrompt.Dungeon
             Camera.depth = 10f;
             Camera.enabled = false;
             SeaLens.Fit(Camera, SeaLens.Explore);
+            personLight = SeaPersonLight.Fit(Camera, true);
 
             decor = new SeaDecor(def, Map, transform);
             scene = await SeaScene.Load(def, transform, Map, decor.WallTop);
@@ -356,13 +364,14 @@ namespace SystemPrompt.Dungeon
         // (SeaScene) stands already; its lamp takes the light's colour.
         void BuildLighthouse()
         {
+            light = Def.Lighthouse;
             var root = Parts.Node("Lighthouse", transform, Map.World(Def.LighthouseCell.x, Def.LighthouseCell.y));
             lamp = SeaArt.Toon(Def.Lighthouse * 0.6f, Def.Lighthouse * 0.6f, Color.clear, Def.Lighthouse * 2.4f, 0.02f);
-            Vector3 light; // the lamp's centre in root
+            Vector3 bulb; // the lamp's centre in root
             if (scene != null)
             {
                 scene.Light(lamp);
-                light = root.InverseTransformPoint(scene.LampAt);
+                bulb = root.InverseTransformPoint(scene.LampAt);
             }
             else
             {
@@ -376,21 +385,21 @@ namespace SystemPrompt.Dungeon
                     r.transform.localRotation = Quaternion.Euler(0, i * 9f, 0);
                     y += heights[i];
                 }
-                light = new Vector3(0, y + 1.6f, 0);
-                Parts.Shape("Lamp", root, SeaArt.Sphere(1.6f), lamp, light);
+                bulb = new Vector3(0, y + 1.6f, 0);
+                Parts.Shape("Lamp", root, SeaArt.Sphere(1.6f), lamp, bulb);
             }
             // Tilted down (DungeonDef.BeamTilt) the beams reach the seabed, and the halo is wide and faint, as the
             // lamp is seen from far off across the sea.
             var tilted = Def.BeamTilt > 0f;
-            var halo = SeaArt.Glow(SeaArt.Atlas, Def.Lighthouse * (tilted ? 0.3f : 0.5f));
+            var halo = haloLook = SeaArt.Glow(SeaArt.Atlas, Def.Lighthouse * (tilted ? 0.3f : 0.5f));
             halo.mainTextureScale = new Vector2(0.25f, 1f);
             halo.mainTextureOffset = new Vector2(0.25f * SeaArt.AtlasDot, 0f);
             var haloSize = tilted ? 40f : 18f;
-            var haloQuad = Parts.Shape("Halo", root, SeaArt.Quad(haloSize, haloSize), halo, light).transform;
+            var haloQuad = Parts.Shape("Halo", root, SeaArt.Quad(haloSize, haloSize), halo, bulb).transform;
             halo.SetFloat("_FogReach", LampReach);
             haloQuad.gameObject.AddComponent<Billboard>();
 
-            lampBeams = Parts.Node("Beams", root, light);
+            lampBeams = Parts.Node("Beams", root, bulb);
             var beam = beamLook = SeaArt.Glow(SeaArt.Beam, Def.Lighthouse * 0.22f);
             beam.SetFloat("_FogReach", LampReach);
             var tube = SeaArt.Tube(0.8f, 9f, 90f, 24);
@@ -404,7 +413,7 @@ namespace SystemPrompt.Dungeon
             beamA.localScale = fan;
             beamB.localScale = fan;
             // A brighter core down the middle of each.
-            var core = SeaArt.Glow(SeaArt.Beam, Def.Lighthouse * 0.4f);
+            var core = coreLook = SeaArt.Glow(SeaArt.Beam, Def.Lighthouse * 0.4f);
             core.SetFloat("_FogReach", LampReach);
             var thin = SeaArt.Tube(0.3f, 1.2f, 90f, 12);
             Parts.Shape("CoreA", beamA, thin, core);
@@ -423,17 +432,17 @@ namespace SystemPrompt.Dungeon
         {
             if (Def.BeamTilt <= 0f) return;
             var calm = GameRoot.Instance != null && GameRoot.Instance.Settings.reduceFlash;
-            lamp.SetColor("_Emission", Def.Lighthouse * (2.4f * (1f + (calm ? 0.05f : 0.2f) * Mathf.Sin(t * Mathf.PI * 0.5f))));
+            lamp.SetColor("_Emission", light * (2.4f * (1f + (calm ? 0.05f : 0.2f) * Mathf.Sin(t * Mathf.PI * 0.5f))));
             var apex = lampBeams.position;
             Shader.SetGlobalVector("_SeaBeamApex", new Vector4(apex.x, apex.y, apex.z, Mathf.Cos(BeamWidth * Mathf.Deg2Rad)));
             // Flat and of unit length: SeaBeam measures across against the cosine of BeamWidth, and a tilted beam's own
             // axis is only cos(tilt) long on the seabed, which no direction would ever reach.
             Shader.SetGlobalVector("_SeaBeamDirA", Flat(beamA.up));
             Shader.SetGlobalVector("_SeaBeamDirB", Flat(beamB.up));
-            float Tan(float deg) => Mathf.Tan(deg * Mathf.Deg2Rad);
+            float Tan(float deg) => Mathf.Tan(Mathf.Min(deg, 88f) * Mathf.Deg2Rad); // turned on someone near the tower's foot it is almost straight down
             float low = Def.BeamTilt + lampDip - BeamSpread, high = Def.BeamTilt + lampDip + BeamSpread;
             Shader.SetGlobalVector("_SeaBeamDip", new Vector4(Tan(low - 3f), Tan(low + 3f), Tan(high - 3f), Tan(high + 3f)));
-            Shader.SetGlobalColor("_SeaBeamColor", (Def.Lighthouse * (calm ? 0.6f : 1.2f)).WithAlpha(1f));
+            Shader.SetGlobalColor("_SeaBeamColor", (light * (calm ? 0.6f : 1.2f)).WithAlpha(1f));
         }
 
         static Vector3 Flat(Vector3 v)
@@ -1308,12 +1317,7 @@ namespace SystemPrompt.Dungeon
                 toLook = Quaternion.LookRotation(flat.normalized) * Quaternion.Euler(-(rise - (DepartFov / 2f - 4f)), 0f, 0f);
                 held = true;
             }
-            var from = lampBeams.localRotation;
-            var onThem = (player + Vector3.up - lampAt).normalized;
-            // The beams point BeamTilt down from the lamp's forward: forward raised by as much puts them on the two.
-            var aim = Quaternion.LookRotation(onThem) * Quaternion.Euler(-Def.BeamTilt, 0f, 0f);
-            var dip = Mathf.Asin(-onThem.y) * Mathf.Rad2Deg - Def.BeamTilt;
-            var lit = false;
+            bool turned = false, lit = false;
             for (var t = 0f; t < 2f && !cancel();)
             {
                 pace = hurry() ? 3f : 1f;
@@ -1323,15 +1327,15 @@ namespace SystemPrompt.Dungeon
                     Camera.fieldOfView = Mathf.Lerp(fromFov, DepartFov, k);
                     Camera.transform.SetPositionAndRotation(Vector3.Lerp(fromAt, eye.Value, k), Quaternion.Slerp(fromLook, toLook, k));
                 }
-                var u = Ease.InOutCubic(Mathf.Clamp01((t - 0.4f) / 1f));
-                lampAim = Quaternion.Slerp(from, aim, u);
-                lampDip = dip * u;
-                beamLook.SetColor("_Color", Def.Lighthouse * Mathf.Lerp(0.22f, 0.6f, u));
+                if (!turned && t >= 0.4f)
+                {
+                    turned = true;
+                    Aim(player + Vector3.up);
+                }
                 if (!lit && t >= 1.4f)
                 {
                     lit = true;
-                    Glims.Light(player + Vector3.up, Def.Lighthouse * 0.6f, 14f, 0.9f, time);
-                    Glims.Pulse(player, Def.Lighthouse * 0.6f, time);
+                    Strike(player);
                 }
                 await Awaitable.NextFrameAsync();
                 t += UnityEngine.Time.unscaledDeltaTime * pace;
@@ -1342,19 +1346,7 @@ namespace SystemPrompt.Dungeon
         // lifting its eyes after it.
         async Awaitable DepartColumn(Func<bool> hurry, Func<bool> cancel)
         {
-            var at = Companion != null ? (PlayerPosition + Companion.Root.position) / 2f : PlayerPosition;
-            at.y = 0f;
-            departure ??= new SeaColumn(transform, at, Def.Lighthouse, 2.8f);
-            departure.Root.position = at;
-            departure.Rise(time, 0.7f);
-            Glims.Pulse(at, Def.Lighthouse * 0.7f, time);
-            Glims.Light(at + Vector3.up, Def.Lighthouse * 0.6f, 10f, 1f, time);
-            for (var i = 0; i < 30; i++)
-            {
-                var r = UnityEngine.Random.insideUnitCircle * 1.2f;
-                wake.Spark(at + new Vector3(r.x, UnityEngine.Random.Range(0.05f, 0.6f), r.y), Vector3.up * UnityEngine.Random.Range(3f, 7f) + new Vector3(r.x, 0f, r.y) * 0.3f,
-                    UnityEngine.Random.Range(0.08f, 0.18f), UnityEngine.Random.Range(0.8f, 1.4f), Color.Lerp(Color.white, Def.Lighthouse, UnityEngine.Random.value));
-            }
+            Raise(Companion != null ? (PlayerPosition + Companion.Root.position) / 2f : PlayerPosition);
             held = true;
             var look = Camera.transform.rotation;
             for (var t = 0f; t < 1.1f && !cancel();)
@@ -1369,13 +1361,14 @@ namespace SystemPrompt.Dungeon
 
         // The meter run out (story: Prologue_Deep_Timeout, 四周的机柜一座接一座地熄灭，海水开始往上倒流): over `seconds`
         // the fog thickens to black, the far racks going first, and bubbles stream up round the two. Restore ends it.
-        public async Awaitable Blackout(float seconds, Func<bool> cancel)
+        // depth: how far it goes (the story's way up, Prologue_Surface, keeps the two in sight).
+        public async Awaitable Blackout(float seconds, Func<bool> cancel, float depth = 1f)
         {
             var serial = ++fogSerial;
             var bubbles = 0f;
             for (var t = 0f; t < seconds && serial == fogSerial && !cancel(); t += UnityEngine.Time.unscaledDeltaTime)
             {
-                var k = Ease.InCubic(t / seconds);
+                var k = Ease.InCubic(t / seconds) * depth;
                 fogDensity = Mathf.Lerp(FogDensity, 0.15f, k);
                 fogColor = Color.Lerp(FogColor, Dark, k);
                 for (bubbles += UnityEngine.Time.unscaledDeltaTime * 40f; bubbles >= 1f; bubbles--)
@@ -1571,6 +1564,39 @@ namespace SystemPrompt.Dungeon
         }
 
         public CacheBlock BlockInReach(out Vector2Int direction) => Puzzles.BlockInReach(PlayerPosition, out direction);
+
+        // 推一把的前半截：主角跑到块跟前、转正，两手贴上去蹬，吃上劲的那一刻返回，块由 Push 滑出去。够得着的地方离块
+        // 不过一步多，被东西挡着走不到就在原地推。
+        public async Awaitable Shove(CacheBlock block, Vector2Int direction, Func<bool> cancel)
+        {
+            var ahead = DungeonMap.Direction(direction);
+            var along = new Vector3(ahead.z, 0f, -ahead.x);
+            var stand = Map.World(block.Cell) - ahead * (CacheBlock.Size / 2f + SeaAvatar.Radius);
+            // 顺着块的面，两只手都落在面上。
+            const float wide = CacheBlock.Size / 2f - 0.35f;
+            stand += along * Mathf.Clamp(Vector3.Dot(PlayerPosition - stand, along), -wide, wide);
+            var aim = Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg;
+            for (var spent = 0f; spent < 0.6f && !cancel();)
+            {
+                var dt = Mathf.Min(UnityEngine.Time.unscaledDeltaTime, 0.05f);
+                spent += dt;
+                var to = stand - PlayerPosition;
+                to.y = 0f;
+                var left = to.magnitude;
+                if (left < 0.03f && Mathf.Abs(Mathf.DeltaAngle(PlayerYaw, aim)) < 2f) break;
+                var step = RunSpeed * dt;
+                if (left > 0.03f) PlayerPosition = Map.Slide(PlayerPosition, left <= step ? to : to / left * step, SeaAvatar.Radius);
+                velocity = left > step ? to / left * RunSpeed : Vector3.zero;
+                PlayerYaw = Mathf.MoveTowardsAngle(PlayerYaw, aim, 760f * dt);
+                Avatar.Root.SetPositionAndRotation(PlayerPosition, Quaternion.Euler(0, PlayerYaw, 0));
+                Reveal();
+                driven = true;
+                await Awaitable.NextFrameAsync();
+            }
+            velocity = Vector3.zero;
+            if (cancel()) return;
+            await Anim.Wait(Avatar.Shove(), cancel);
+        }
 
         // Props and noise bodies stand in the way of a block.
         public bool Push(CacheBlock block, Vector2Int direction) => Puzzles.Push(block, direction, c =>
@@ -1828,6 +1854,37 @@ namespace SystemPrompt.Dungeon
             // The avatar every frame, whoever has the controls: with none this frame (a wipe or a menu over the maze) it
             // pulls up as in a talk, rather than freezing mid-stride.
             var dt = Mathf.Min(UnityEngine.Time.unscaledDeltaTime, 0.05f);
+            personLight.Use();
+            if (!Lent) Walk(dt);
+            var t = time;
+            motes.position = new Vector3(PlayerPosition.x, 0f, PlayerPosition.z);
+            TurnLamp(UnityEngine.Time.unscaledDeltaTime * pace);
+            LightBeams(t);
+            BreatheShafts(t);
+            shaftPool?.Update(Camera, t, SeaAtmos.Current.Surface);
+            foreach (var p in Props) p.Animate(t, Camera);
+            foreach (var p in Pearls)
+                if (p.Animate(t, Camera)) Absorb();
+            if (!Lent)
+            {
+                foreach (var e in Enemies) e.Animate(t, UnityEngine.Time.unscaledDeltaTime);
+                if (!leading) Companion?.Follow(PlayerPosition, velocity, Camera, dt);
+                if (Companion != null) Pulled(ref herRan, Companion.Speed, Companion.Root.position, dt);
+            }
+            if (decor.Message is Vector3 message) decor.Veil(!Lent && InFrontOf(message), dt); // lent, the story frames it
+            decor.Animate(t);
+            decor.ExitColumn?.Animate(t);
+            departure?.Animate(t);
+            crack?.Animate(t);
+            scene?.Animate(t);
+            Puzzles.Animate(t);
+            foreach (var f in firewalls) f.Animate(t);
+            Glims.Shine(t);
+        }
+
+        // The player's figure and the camera behind it, while they explore.
+        void Walk(float dt)
+        {
             if (!driven) Brake(dt);
             driven = false;
             if (struck != null) StepStrike(dt);
@@ -1843,28 +1900,6 @@ namespace SystemPrompt.Dungeon
             wake.Sprint(PlayerPosition + Vector3.up, speed > 0.01f ? -velocity / speed : Vector3.zero, speed, dt);
             Pulled(ref playerRan, speed, PlayerPosition, dt);
             if (!arriving) UpdateCamera(dt, false);
-            var t = time;
-            motes.position = new Vector3(PlayerPosition.x, 0f, PlayerPosition.z);
-            // Tilted down to the seabed they turn at half the speed, so a place they pass over lights up for over a
-            // second every 15 s: the lamp going on and off, seen from anywhere in the shallows.
-            lampBeams.localRotation = lampAim ?? Quaternion.Euler(0, t * (Def.BeamTilt > 0f ? 12f : 24f), 0);
-            LightBeams(t);
-            BreatheShafts(t);
-            shaftPool?.Update(Camera, t, SeaAtmos.Current.Surface);
-            foreach (var p in Props) p.Animate(t, Camera);
-            foreach (var p in Pearls)
-                if (p.Animate(t, Camera)) Absorb();
-            foreach (var e in Enemies) e.Animate(t, UnityEngine.Time.unscaledDeltaTime);
-            if (!leading) Companion?.Follow(PlayerPosition, velocity, Camera, UnityEngine.Time.unscaledDeltaTime);
-            if (Companion != null) Pulled(ref herRan, Companion.Speed, Companion.Root.position, dt);
-            if (decor.Message is Vector3 message) decor.Veil(InFrontOf(message), dt);
-            decor.Animate(t);
-            decor.ExitColumn?.Animate(t);
-            departure?.Animate(t);
-            scene?.Animate(t);
-            Puzzles.Animate(t);
-            foreach (var f in firewalls) f.Animate(t);
-            Glims.Shine(t);
         }
 
         // Someone stands in front of what floats at `at` (the sunken phone's message, SeaDecor.Veil) from the camera: the
@@ -1899,7 +1934,7 @@ namespace SystemPrompt.Dungeon
             else sinceRun += dt;
         }
 
-        // Where the two look this frame (SeaFigure.LookAt), the first that holds: a noise body after them in sight within
+        // Where the two look this frame (Figure.LookAt), the first that holds: a noise body after them in sight within
         // 14 m, or the one struck, snapped round to; whoever has the line in a talk (she looks at the player either way);
         // what the Enter prompt is over; a 数据珍珠 ahead within 7 m (9 m for her, a beat early, as a hint); now and
         // then, both standing, each other for 1.2 s.
@@ -1924,11 +1959,11 @@ namespace SystemPrompt.Dungeon
             var herGlanceNow = Glance(ref herGlance, idle, dt);
             Vector3? his = threatAt ?? (DeepSeekSpeaks && Companion != null ? Companion.Face : Interest ?? Pearl(PlayerPosition, Avatar.Root.forward, 7f));
             if (his == null && hisGlance && Companion != null) his = Companion.Face;
-            Avatar.LookAt(his, threatAt.HasValue);
+            Avatar.LookAt(his);
             if (Companion == null) return;
             Vector3? hers = threatAt ?? (PlayerSpeaks || DeepSeekSpeaks ? Avatar.Face : Interest ?? Pearl(Companion.Root.position, Companion.Root.forward, 9f));
             if (hers == null && herGlanceNow) hers = Avatar.Face;
-            Companion.LookAt(hers, threatAt.HasValue);
+            Companion.LookAt(hers);
         }
 
         // Counts down to a glance while both stand; true for its 1.2 s, then 6 to 9 s to the next.
@@ -1973,6 +2008,9 @@ namespace SystemPrompt.Dungeon
             var sprint = Mathf.InverseLerp(RunSpeed, SprintSpeed, velocity.magnitude);
             chaseTint = Mathf.MoveTowards(chaseTint, Chased() ? 1f : 0f, UnityEngine.Time.unscaledDeltaTime / 0.4f);
             ApplySea(time, PlayerPosition, 6.5f + breathe + sprint, true, Color.Lerp(GlowColor, ChaseColor, 0.35f * chaseTint), fogDensity, fogColor);
+            // The story's shots choose what stands in front; only the motes round someone near the lens fade, before they
+            // drift across a face as big as the face.
+            if (Lent) Shader.SetGlobalVector("_SeaFade", new Vector4(0f, 0f, 0.9f, 2.2f));
             Camera.backgroundColor = fogColor;
         }
 
@@ -1980,6 +2018,7 @@ namespace SystemPrompt.Dungeon
 
         bool Chased()
         {
+            if (Lent) return false;
             foreach (var e in Enemies)
                 if (e.Active && e.State == NoiseState.Chase) return true;
             return false;

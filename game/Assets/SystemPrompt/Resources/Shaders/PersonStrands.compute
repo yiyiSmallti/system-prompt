@@ -1,0 +1,195 @@
+// The hairs and stitches of one figure, once a frame for each figure near enough (World/FigureStrands.cs), before the
+// camera draws. Skin puts the corners they grow on where the bones hold them, the same skinning as the mesh underneath.
+// Mark finds the stretches worth drawing from here, Sum gives each its place in the line (from the skin outward, as the
+// file has them: they are laid over each other in that order), Paint lays them out and lights them.
+// PersonStrands.shader only turns what is left into quads.
+#pragma kernel Skin
+#pragma kernel Mark
+#pragma kernel Sum
+#pragma kernel Paint
+#include "PersonCommon.cginc"
+
+struct Rest { float3 at; uint normal, bones, weights, bias; };      // written by art/characters/kit/strands.py, in the T pose
+struct Held { float4 at, normal; };                                 // at.w: how readily it falls into shade (0.5 neutral)
+struct Drawn { float3 at, along; float wide; uint col, rim, way; }; // where, one sigma long and wide; colour and density; the light along the outline and which way it looks out
+
+StructuredBuffer<Rest> _Rest;
+StructuredBuffer<float4> _Bones;                                    // three rows a bone, model to world
+RWStructuredBuffer<Held> _Held;
+StructuredBuffer<Held> _Corners;                                    // what Skin wrote
+StructuredBuffer<uint4> _Strands;                                   // two a stretch, packed as kit/strands.py says
+RWStructuredBuffer<uint2> _Marks;                                   // one bit a stretch, 64 to a group
+RWStructuredBuffer<uint> _Starts;                                   // how many are drawn before this group's
+RWStructuredBuffer<Drawn> _Drawn;
+RWBuffer<uint> _Args;
+int _Count, _Few, _Total, _Groups;                                  // corners; bones a corner may have at this quality; stretches; groups of 64 of them
+float _Keep, _Inner, _Swell, _Size;                                 // how many strands stay this far off, of those seen from inside how many of these, and how much each fattens for it; the figure's scale
+float _Relief, _Yarn, _Two, _Wide;                                  // see the shader's properties
+float4 _LensAt, _LensRight, _LensUp, _LensAhead;                    // _LensAt.w: how wide a pixel is one metre off
+float4 _LensSides[4];                                               // the planes the view ends at, pointing in
+
+static const float Ahead = 0.0012;                                  // metres toward the lens, clear of the mesh it grows on
+
+float3 Unit(float3 v) { return v / max(length(v), 1e-12); }
+float2 Halves(uint two) { return f16tof32(uint2(two & 0xffff, two >> 16)); }
+float4 Bytes(uint four) { return float4(four & 255, (four >> 8) & 255, (four >> 16) & 255, four >> 24) / 255.0; }
+uint Packed(float4 c) { uint4 q = (uint4)(saturate(c) * 255.0 + 0.5); return q.x | (q.y << 8) | (q.z << 16) | (q.w << 24); }
+
+float3 Unfold(uint p)
+{
+    float2 q = float2(p & 0xffff, p >> 16) / 65535.0 * 2.0 - 1.0;
+    float3 n = float3(q, 1.0 - abs(q.x) - abs(q.y));
+    float fold = saturate(-n.z);
+    n.xy += float2(n.x >= 0 ? -fold : fold, n.y >= 0 ? -fold : fold);
+    return normalize(n);
+}
+
+[numthreads(64, 1, 1)]
+void Skin(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Count) return;
+    Rest r = _Rest[id.x];
+    float4 a = 0, b = 0, c = 0;
+    float sum = 0;
+    for (int k = 0; k < _Few; k++)
+    {
+        float w = ((r.weights >> (k * 8)) & 255) / 255.0;
+        uint row = ((r.bones >> (k * 8)) & 255) * 3;
+        a += _Bones[row] * w;
+        b += _Bones[row + 1] * w;
+        c += _Bones[row + 2] * w;
+        sum += w;
+    }
+    float4 p = float4(r.at, 1);
+    float3 n = Unfold(r.normal);
+    Held h;
+    h.at = float4(float3(dot(a, p), dot(b, p), dot(c, p)) / sum, (r.bias & 255) / 255.0);
+    h.normal = float4(normalize(float3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n))), 0);
+    _Held[id.x] = h;
+}
+
+// One stretch laid out on its triangle.
+struct Stretch
+{
+    float3 at, view, along, e1, e2, smooth;     // smooth: the mesh's own normal there
+    float faces, wide, dens, bias;
+    uint4 b;
+};
+
+Stretch Lay(uint s)
+{
+    Stretch o;
+    uint4 a = _Strands[s * 2];
+    o.b = _Strands[s * 2 + 1];
+    float rank = (((o.b.z >> 24) * 167 + 13) & 255) / 256.0;
+    Held A = _Corners[a.x & 0xffff], B = _Corners[a.x >> 16], C = _Corners[a.y & 0xffff];
+    o.e1 = B.at.xyz - A.at.xyz;
+    o.e2 = C.at.xyz - A.at.xyz;
+    float2 at = Halves(a.z), run = Halves(a.w), rise = Halves(o.b.x) * _Size;
+    float3 w = saturate(float3(1.0 - at.x - at.y, at));
+    o.smooth = Unit(A.normal.xyz * w.x + B.normal.xyz * w.y + C.normal.xyz * w.z);
+    o.bias = dot(w, float3(A.at.w, B.at.w, C.at.w));
+    bool two = _Two > 0.5;
+    float3 up = _Yarn > 0.5 ? o.smooth : Unit(cross(o.e1, o.e2));
+    o.at = A.at.xyz + o.e1 * at.x + o.e2 * at.y;
+    bool inside = two && dot(up, _LensAt.xyz - o.at) < 0;
+    o.at += up * (inside ? -rise.y : rise.y);                               // a card of hair has a coat on both faces
+    o.view = normalize(_LensAt.xyz - o.at);
+    o.along = o.e1 * run.x + o.e2 * run.y + up * rise.x;                    // one sigma long
+    o.faces = dot(o.smooth, o.view);
+
+    // Never thinner than a pixel can show: a finer hair is drawn that wide and as much fainter.
+    float own = (a.y >> 16) / 65535.0 * _Wide * _Size * _Swell;
+    o.wide = max(own, 0.45 * dot(o.at - _LensAt.xyz, _LensAhead.xyz) * _LensAt.w);
+    float keep = saturate((_Keep * (inside ? _Inner : 1.0) * 1.3 - rank) / (_Keep * 0.3));
+    o.dens = (o.b.y >> 24) / 255.0 * keep * own / o.wide * saturate(two ? (abs(o.faces) + 0.25) / 0.3 : (o.faces + 0.06) / 0.25) * (1.0 - _Fade);
+    return o;
+}
+
+groupshared uint low, high;
+
+[numthreads(64, 1, 1)]
+void Mark(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint t : SV_GroupIndex)
+{
+    if (t == 0) { low = 0; high = 0; }
+    GroupMemoryBarrierWithGroupSync();
+    if ((int)id.x < _Total)
+    {
+        Stretch s = Lay(id.x);
+        float in4 = 1;
+        for (int k = 0; k < 4; k++) in4 = min(in4, dot(_LensSides[k].xyz, s.at) + _LensSides[k].w);
+        if (s.dens > 0.012 && in4 > -0.03 && dot(s.at - _LensAt.xyz, _LensAhead.xyz) > 0.02)
+        {
+            if (t < 32) InterlockedOr(low, 1u << t);
+            else InterlockedOr(high, 1u << (t - 32));
+        }
+    }
+    GroupMemoryBarrierWithGroupSync();
+    if (t == 0) _Marks[group.x] = uint2(low, high);
+}
+
+groupshared uint sums[64];
+
+[numthreads(64, 1, 1)]
+void Sum(uint t : SV_GroupIndex)
+{
+    uint each = ((uint)_Groups + 63) / 64, first = t * each, last = min(first + each, (uint)_Groups), own = 0, i;
+    for (i = first; i < last; i++) { uint2 m = _Marks[i]; own += countbits(m.x) + countbits(m.y); }
+    sums[t] = own;
+    GroupMemoryBarrierWithGroupSync();
+    uint from = 0;
+    for (i = 0; i < t; i++) from += sums[i];
+    for (i = first; i < last; i++) { uint2 m = _Marks[i]; _Starts[i] = from; from += countbits(m.x) + countbits(m.y); }
+    if (t < 63) return;
+    _Args[0] = from * 6;
+    _Args[1] = 1;
+    _Args[2] = 0;
+    _Args[3] = 0;
+    _Args[4] = 0;
+}
+
+[numthreads(64, 1, 1)]
+void Paint(uint3 id : SV_DispatchThreadID, uint3 group : SV_GroupID, uint t : SV_GroupIndex)
+{
+    uint2 m = _Marks[group.x];
+    uint nth = t & 31, before = 0, own = m.x;
+    if (t > 31) { before = countbits(m.x); own = m.y; }
+    if (((own >> nth) & 1) == 0) return;
+    uint place = _Starts[group.x] + before + countbits(own & ~(0xffffffffu << nth));
+
+    Stretch s = Lay(id.x);
+    float4 more = Bytes(s.b.z);                                             // shine, how open it lies, how much darker from behind, a random number for the strand
+    bool yarn = _Yarn > 0.5;
+    float2 lean = Halves(s.b.w);
+    float3 n = yarn ? Unit(s.smooth + s.e1 * lean.x + s.e2 * lean.y) : s.smooth;
+    float3 key = KeyLight();
+    float lit = smoothstep(-_Soft, _Soft, dot(n, key) + (s.bias - 0.5) * 1.5 - (_Edge - 0.5) * 2.0);
+    if (yarn) lit = min(lit, smoothstep(0.2, 0.8, SelfSeen(mul(_SelfBody, float4(s.at + s.smooth * 0.0035, 1)).xyz)));
+    float open = _Two > 0.5 && s.faces < 0 ? min(more.y, 1.0 - more.z) : more.y;
+    float3 tint = Bytes(s.b.y).rgb * _Base.rgb, albedo = tint * lerp(_Under.rgb, 1.0, open);
+    float3 sky = PersonSky(n), bright = PersonBright(sky);
+    float3 col = PersonTones(albedo, PersonTint(albedo, 1.16), sky, bright, lit);
+    if (yarn) col *= pow(max(1.0 + _Relief * dot(n - s.smooth, key), 0.0), 1.0 / 2.2);
+    col += CityLampLight(s.at, n) * albedo * 0.9;
+
+    // The glint: its own colour brighter, not white laid over it. Each strand turns a little otherwise, so it breaks up.
+    float luck = clamp(more.w, 0.01, 0.99);
+    float h = 4.91 * (pow(luck, 0.14) - pow(1.0 - luck, 0.14));             // that number as a normal deviate
+    float off = dot(Unit(Unit(s.along) + n * (0.10 + 0.07 * h)), normalize(key + s.view));
+    float glow = pow(saturate(1.0 - off * off), 90.0) * saturate(s.faces * 1.6) * lit * more.x * open * clamp(0.35 + 0.8 * h, 0.0, 1.6);
+    glow *= lerp(0.35, 1.0, _CityLight.w * (1.0 - 0.6 * _InShade));
+    float3 c = pow(max(col, 0.0), 2.2), top = max(pow(max(tint, 0.0), 1.54) * 1.05 * pow(max(bright, 0.0), 2.2), c);
+    col = pow(lerp(c, top, min(glow, 0.75)), 1.0 / 2.2);
+
+    Drawn o;
+    o.at = s.at + s.view * Ahead;
+    o.along = s.along;
+    o.wide = s.wide;
+    o.col = Packed(float4(PersonAir(saturate(col), s.at), s.dens));
+    // Only a hair that lies nearly edge-on can be at the outline.
+    float2 out2 = float2(dot(n, _LensRight.xyz), dot(n, _LensUp.xyz));
+    out2 *= RimWide(dot(s.at - _LensAt.xyz, _LensAhead.xyz), 3.0) / max(length(out2), 1e-3);
+    o.rim = _PersonDepth > 0.5 && abs(s.faces) < 0.75 ? Packed(float4(RimColor(n, albedo, bright) * (1.0 - _SeaInk), 1)) : 0;
+    o.way = f32tof16(out2.x) | (f32tof16(out2.y) << 16);
+    _Drawn[place] = o;
+}

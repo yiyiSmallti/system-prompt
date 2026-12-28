@@ -1,0 +1,18 @@
+{
+  "M_HW_Paper": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B9B0DC", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Warm": {"kind": "opaque", "color": "#FFFFFF", "shade": "#D59A9E", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Red": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C080AE", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Pink": {"kind": "opaque", "color": "#FFFFFF", "shade": "#D2AEE0", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Blue": {"kind": "opaque", "color": "#FFFFFF", "shade": "#A2ACE8", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Green": {"kind": "opaque", "color": "#FFFFFF", "shade": "#86A6CC", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Dark": {"kind": "opaque", "color": "#FFFFFF", "shade": "#9088CC", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Steel": {"kind": "opaque", "color": "#FFFFFF", "shade": "#969CCC", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Gold": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DCB0B0", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C2A4BE", "tex": "hw_paint.png", "night": 0},
+  "M_HW_Print1": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B9ACD8", "tex": "hw_print1.png", "night": 0},
+  "M_HW_Glow": {"kind": "lamp", "color": "#FFFFFF", "shade": "#FFFFFF", "tex": "hw_glow.png", "night": 2.4},
+  "M_HW_Screen": {"kind": "lamp", "color": "#FFFFFF", "shade": "#F4F0FF", "tex": "hw_glow.png", "night": 1.4},
+  "M_HW_Lining": {"kind": "opaque", "color": "#FFFFFF", "shade": "#E4DDF4", "tex": "hw_print1.png", "night": 0},
+  "M_HW_Glass": {"kind": "glass", "color": "#CDE6F9", "shade": "#A9BCE8", "night": 0, "alpha": 0.24},
+  "M_HW_GlassViolet": {"kind": "glass", "color": "#D9C6FF", "shade": "#A893EA", "night": 0.8, "alpha": 0.3}
+}

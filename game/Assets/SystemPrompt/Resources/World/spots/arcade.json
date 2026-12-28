@@ -1,0 +1,6 @@
+{
+  "spots": [
+    {"id": "prize", "kind": "look", "name": "彩票兑换价目", "pos": [1.2, 0, 7.35], "yaw": 0},
+    {"id": "dance_pad", "kind": "talk", "name": "跳舞机的踏板上", "pos": [4.647, 0.182, 8.204], "yaw": 25}
+  ]
+}

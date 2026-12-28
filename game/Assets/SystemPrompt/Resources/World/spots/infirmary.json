@@ -1,0 +1,9 @@
+{
+  "spots": [
+    {"id": "curtain", "kind": "look", "name": "床边的帘子", "pos": [4.1, 0.0, 2.75], "yaw": 40},
+    {"id": "poster", "kind": "look", "name": "「按时休息」海报", "pos": [4.0, 0.0, 5.75], "yaw": 90}
+  ],
+  "props": [
+    {"id": "folding_chair", "pos": [3.75, 0.0, 6.25], "yaw": 200, "when": "ten_minutes=done"}
+  ]
+}

@@ -18,8 +18,10 @@ namespace SystemPrompt.Dungeon
         Camera reflection;
         RenderTexture picture;
         Material glass;
+        SeaAvatar avatarOf;
         Transform avatar;
-        SeaFigure twin;
+        SeaPerson twin;
+        SeaPersonLight personLight;
         Vector3 point, normal; // the glass (the middle of its foot), and the side it faces
         float height;
         float show, scan = 2f, scanPeak; // the ripple's way out (0-1); the band's height on the glass (0-1) and brightness
@@ -35,13 +37,14 @@ namespace SystemPrompt.Dungeon
             return mirror;
         }
 
-        void Build(Camera view, Vector3 centre, Vector3 facing, float width, float height, SeaAvatar avatarOf, string gender)
+        void Build(Camera view, Vector3 centre, Vector3 facing, float width, float height, SeaAvatar of, string gender)
         {
             this.view = view;
             point = centre;
             normal = facing.normalized;
             this.height = height;
-            avatar = avatarOf.Root;
+            avatarOf = of;
+            avatar = of.Root;
 
             // As sharp as the picture round it, antialiased as it is: the double in it stands beside the player.
             picture = new RenderTexture(Mathf.Max(256, Screen.width), Mathf.Max(144, Screen.height), 24)
@@ -57,14 +60,15 @@ namespace SystemPrompt.Dungeon
             reflection.depth = view.depth - 1f;
             reflection.cullingMask = ~(1 << AvatarLayer);
             view.cullingMask &= ~(1 << DoubleLayer);
+            personLight = SeaPersonLight.Fit(reflection, false);
 
             glass = SeaArt.Plain("Mirror");
             glass.mainTexture = picture;
             glass.SetFloat("_Aspect", width / height);
             Parts.Shape("Glass", transform, SeaArt.Quad(width, height), glass, new Vector3(0f, height / 2f, 0f));
 
-            twin = SeaFigure.Player(gender, true, transform);
-            SetLayer(twin.Root, DoubleLayer);
+            twin = new SeaPerson(SeaPerson.PlayerLook(gender, true), transform);
+            twin.Layer(DoubleLayer);
             twin.Root.gameObject.SetActive(false);
             Apply();
         }
@@ -74,15 +78,23 @@ namespace SystemPrompt.Dungeon
             twin?.Dispose();
             if (picture != null) Destroy(picture); // releases it too; Release alone leaves the texture object
             if (view != null) view.cullingMask |= 1 << DoubleLayer;
-            if (avatar != null) SetLayer(avatar, 0);
+            if (avatar != null) avatarOf.Layer(SeaPerson.Usual);
+        }
+
+        // DungeonWorld.Drop 清运行时资源前调。
+        public void Release()
+        {
+            twin.Release();
+            personLight.Close();
         }
 
         // The reflection spreads over the door from its middle as a ripple, the double in it, a bright ring at its
         // front (half as bright with 减弱闪光) instead of a flash over the whole glass, which is most of the picture.
         public async Awaitable Open()
         {
-            SetLayer(avatar, AvatarLayer);
+            avatarOf.Layer(AvatarLayer);
             twin.Root.gameObject.SetActive(true);
+            twin.Figure.Placed();
             glass.SetFloat("_Edge", Calm ? 0.5f : 1f);
             await Anim.Tween(RevealSeconds, t =>
             {
@@ -112,7 +124,7 @@ namespace SystemPrompt.Dungeon
 
         void Unswap()
         {
-            SetLayer(avatar, 0);
+            avatarOf.Layer(SeaPerson.Usual);
             twin.Root.gameObject.SetActive(false);
         }
 
@@ -158,10 +170,5 @@ namespace SystemPrompt.Dungeon
         Vector3 Reflect(Vector3 p) => p - 2f * Vector3.Dot(p - point, normal) * normal;
 
         Vector3 ReflectDirection(Vector3 d) => d - 2f * Vector3.Dot(d, normal) * normal;
-
-        static void SetLayer(Transform root, int layer)
-        {
-            foreach (var t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = layer;
-        }
     }
 }

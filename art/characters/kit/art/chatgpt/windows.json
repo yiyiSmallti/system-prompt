@@ -1,0 +1,93 @@
+{
+ "front": {
+  "src": "game/Assets/SystemPrompt/Resources/Art/Portraits/chatgpt_neutral.png",
+  "x": 290,
+  "y": 0,
+  "size": 520,
+  "scale": 2.4115
+ },
+ "head_f": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/front.jpg",
+  "x": 119,
+  "y": 2,
+  "size": 216,
+  "scale": 5.8056
+ },
+ "head_l": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/left.jpg",
+  "x": 92,
+  "y": 2,
+  "size": 216,
+  "scale": 5.8056
+ },
+ "head_b": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/back.jpg",
+  "x": 119,
+  "y": 2,
+  "size": 216,
+  "scale": 5.8056
+ },
+ "head_r": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/right.jpg",
+  "x": 136,
+  "y": 2,
+  "size": 216,
+  "scale": 5.8056
+ },
+ "mid_f": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/front.jpg",
+  "x": 17,
+  "y": 150,
+  "size": 420,
+  "scale": 2.9857
+ },
+ "mid_l": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/left.jpg",
+  "x": 18,
+  "y": 150,
+  "size": 420,
+  "scale": 2.9857
+ },
+ "mid_b": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/back.jpg",
+  "x": 17,
+  "y": 150,
+  "size": 420,
+  "scale": 2.9857
+ },
+ "mid_r": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/right.jpg",
+  "x": 6,
+  "y": 150,
+  "size": 420,
+  "scale": 2.9857
+ },
+ "low_f": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/front.jpg",
+  "x": 17,
+  "y": 520,
+  "size": 420,
+  "scale": 2.9857
+ },
+ "low_l": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/left.jpg",
+  "x": 38,
+  "y": 520,
+  "size": 420,
+  "scale": 2.9857
+ },
+ "low_b": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/back.jpg",
+  "x": 17,
+  "y": 520,
+  "size": 420,
+  "scale": 2.9857
+ },
+ "low_r": {
+  "src": "assets/characters/turnarounds/chatgpt/1-uniform/right.jpg",
+  "x": -14,
+  "y": 520,
+  "size": 420,
+  "scale": 2.9857
+ }
+}

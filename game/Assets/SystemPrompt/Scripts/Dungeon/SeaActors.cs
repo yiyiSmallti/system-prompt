@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SystemPrompt.World;
 using UnityEngine;
 
 namespace SystemPrompt.Dungeon
@@ -47,11 +48,12 @@ namespace SystemPrompt.Dungeon
     public sealed class SeaAvatar
     {
         public const float Radius = 0.45f;
-        public const float ShutterAt = 0.28f; // seconds into a strike its phone's shutter goes
+        public static float ShutterAt => Motions.Hit(ShotMotion); // seconds into a strike its phone's shutter goes
+        const string ShotMotion = "battle_shot";
         static readonly Color FlareColor = new Color(1.6f, 1.95f, 2.1f); // cyan-white, past the lens's bloom threshold
 
         public readonly Transform Root;
-        readonly SeaFigure figure;
+        readonly SeaPerson person;
         readonly Transform flare;
         readonly Material flareLook;
         float shownSpeed, shownAcceleration; // the speed its gait shows, eased so scraping along a rack doesn't flicker it
@@ -61,8 +63,7 @@ namespace SystemPrompt.Dungeon
         public SeaAvatar(Transform parent, string gender)
         {
             Root = Parts.Node("Avatar", parent);
-            figure = SeaFigure.Player(gender, false, Root);
-            figure.Explorer = true;
+            person = new SeaPerson(SeaPerson.PlayerLook(gender, false), Root);
             SeaArt.Shadow(Root, 1f);
             // The phone's flash, made with the avatar so a strike never stops to make it.
             flareLook = SeaArt.Glow(SeaArt.Flare, FlareColor);
@@ -75,7 +76,9 @@ namespace SystemPrompt.Dungeon
         public void Animate(float dt, float speed)
         {
             shownSpeed = Mathf.SmoothDamp(shownSpeed, speed, ref shownAcceleration, 0.08f, Mathf.Infinity, dt);
-            figure.Animate(dt, shownSpeed);
+            // 出手时站定：残留的一点速度会把全身的动作当场打断。
+            if (striking >= 0f) shownSpeed = shownAcceleration = 0f;
+            person.Animate(dt, shownSpeed);
             if (striking < 0f) return;
             striking += dt;
             // The flash over the lens as the shutter goes, swelling and gone in a seventh of a second: held out in front
@@ -85,38 +88,64 @@ namespace SystemPrompt.Dungeon
             if (flare.gameObject.activeSelf != on) flare.gameObject.SetActive(on);
             if (!on) return;
             var calm = GameRoot.Instance != null && GameRoot.Instance.Settings.reduceFlash ? 0.35f : 1f;
-            flare.position = figure.PhoneLens;
+            flare.position = person.Lens.position;
             flare.localScale = Vector3.one * Mathf.Lerp(2.4f, 4.4f, u);
             flareLook.SetColor("_Color", new Color(FlareColor.r, FlareColor.g, FlareColor.b, (1f - u) * calm));
         }
 
-        // A map strike (DungeonWorld.Strike), the 截图's phone being their weapon: striking first, out at arm's length
-        // to take the noise body's picture, its flash going off at ShutterAt; run into by one, held up before the face,
-        // on guard; jumped from behind, knocked forward from the waist up. Held until Rest.
+        // A map strike (DungeonWorld.Strike), the 截图's phone being their weapon: striking first, taking the noise
+        // body's picture (battle_shot), its flash going off at ShutterAt; run into by one, on guard (battle_guard);
+        // jumped from behind, knocked (battle_hit). Held until Rest.
         public void Strike(bool first, bool ambushed)
         {
             striking = 0f;
             shooting = first && !ambushed;
-            if (ambushed) figure.Flinch("HitChest", 1.2f);
-            else figure.RaisePhone(5f, first ? SeaFigure.PhoneHold.Reach : SeaFigure.PhoneHold.Eye);
+            if (ambushed)
+            {
+                person.Figure.Play("battle_hit");
+                return;
+            }
+            if (!first)
+            {
+                person.Brace();
+                return;
+            }
+            person.Figure.Play(ShotMotion);
+            person.Figure.Stay(ShutterAt);
         }
 
         public void Rest()
         {
             striking = -1f;
             flare.gameObject.SetActive(false);
-            figure.Rest();
+            person.Figure.Stop();
         }
 
-        // Root put down somewhere new (SeaFigure.Placed).
-        public void Placed() => figure.Placed();
+        // 推缓存块（DungeonWorld.Shove）：人已经站到跟前，伸手的那一截跳过去，手快贴上时起。返回多少秒后吃上劲；
+        // 收势自己放完，一迈步就收掉。
+        public float Shove()
+        {
+            const string motion = "push";
+            const float from = 0.36f;
+            shownSpeed = shownAcceleration = 0f; // 跑过来残留的一点速度会把全身的动作当场打断
+            person.Figure.Play(motion);
+            person.Figure.Resume(from);
+            return Motions.Hit(motion) - from;
+        }
 
-        // The middle of the face, for DeepSeek to look at; what the player looks at (SeaFigure.LookAt); their steps.
-        public Vector3 Face => figure.FaceCentre;
-        public void LookAt(Vector3? point, bool quick) => figure.LookAt(point, quick);
-        public event System.Action<Vector3, float> Footfall { add => figure.Footfall += value; remove => figure.Footfall -= value; }
+        // Root put down somewhere new (Figure.Placed).
+        public void Placed() => person.Figure.Placed();
 
-        public void Dispose() => figure.Dispose();
+        // The middle of the face, for DeepSeek to look at; what the player looks at (Figure.LookAt); their steps.
+        public Vector3 Face => person.Figure.Head.At;
+        public void LookAt(Vector3? point) => person.Figure.LookAt(point);
+        public event System.Action<Vector3, float> Footfall { add => person.Figure.Footfall += value; remove => person.Figure.Footfall -= value; }
+
+        // 镜子里换层用。
+        public void Layer(int layer) => person.Layer(layer);
+
+        public void Release() => person.Release();
+        public void Dispose() => person.Dispose();
     }
 
     // DeepSeek walking with the player: in her school uniform under the whale hoodie before she awakens at the
@@ -132,12 +161,12 @@ namespace SystemPrompt.Dungeon
         const float Apart = 1.1f;      // never nearer the player than this
         const float PillarClear = 1.1f; // nor nearer a beacon's middle than this (its base is about a metre across)
         List<Vector3> pillars;
-        // A strike's 跃劈, as in battle (BattleStage): off the ground this long in, over this long, this high at the top;
-        // the landing played from this far through, and she comes down this far short of the noise body.
-        const float LeapPace = 1.6f, LeapOff = 0.1f, LeapSeconds = 0.4f, LeapHeight = 1f, LandFrom = 0.8f, LandPace = 1.5f, LeapShort = 1.2f;
+        // A strike's 跳劈 (ds_smash, as in battle): taken up this far into the motion so its blow lands under the
+        // stamp, carried forward over these seconds, the ladle coming down this far short of the noise body.
+        const float SmashFrom = 0.2f, CarryAfter = 0.38f, CarrySeconds = 0.18f, LeapShort = 1.2f;
 
         public readonly Transform Root;
-        readonly SeaFigure figure;
+        readonly SeaPerson person;
         readonly Transform shadow;
         readonly bool awakened;
         readonly List<Vector3> trail = new List<Vector3>();
@@ -146,7 +175,7 @@ namespace SystemPrompt.Dungeon
         float speed;
         bool standing; // put somewhere by the scene, so not following
         float striking = -1f; // seconds into a strike (Strike), -1 with none
-        bool leaping, landing;
+        bool leaping;
         Vector3 leapTo;
         int slot;             // the place she keeps to (Pick), on this side of the player (camera-right +1)
         float side = 1f;
@@ -159,8 +188,7 @@ namespace SystemPrompt.Dungeon
         {
             this.awakened = awakened;
             Root = Parts.Node("DeepSeek", parent);
-            figure = SeaFigure.DeepSeek(awakened, Root);
-            figure.Explorer = true;
+            person = new SeaPerson(SeaPerson.DeepSeekLook(awakened), Root);
             shadow = SeaArt.Shadow(Root, 0.95f).transform;
         }
 
@@ -186,7 +214,7 @@ namespace SystemPrompt.Dungeon
             ahead = aheadTo = StillAhead;
             pickIn = beaten = 0f;
             routing = false;
-            figure.Placed();
+            person.Figure.Placed();
         }
 
         // Stands her at a spot of the scene's choosing (the white door's mirror), facing `look`; she stays there.
@@ -200,7 +228,7 @@ namespace SystemPrompt.Dungeon
             Root.position = at;
             look.y = 0f;
             if (look.sqrMagnitude > 0.01f) Root.rotation = Quaternion.LookRotation(look);
-            figure.Placed();
+            person.Figure.Placed();
         }
 
         // Walks her to a spot of the scene's choosing (the white door's mirror, DungeonWorld.MirrorWalk) at `speed`
@@ -227,33 +255,31 @@ namespace SystemPrompt.Dungeon
             var face = left < 0.3f && look.sqrMagnitude > 0.01f ? Vector3.Slerp(to / left, look.normalized, 1f - left / 0.3f) : to;
             Root.rotation = Quaternion.Slerp(Root.rotation, Quaternion.LookRotation(face), 1f - Mathf.Exp(-12f * dt));
             Root.position = position;
-            figure.Animate(dt, this.speed);
+            person.Animate(dt, this.speed);
             return false;
         }
 
-        // A map strike (DungeonWorld.Strike). Awakened, she leaps in with her 饭勺 when the player strikes first (the
-        // 跃劈 she fights with), stands ready with it when a noise body runs into them, and is knocked about by one
-        // from behind. Before, she can't fight (「我只会躲」): she ducks, scared. Held until Rest.
+        // A map strike (DungeonWorld.Strike). Awakened, she comes down on it with her 饭勺 when the player strikes
+        // first (the 跳劈 she fights with), braces with it when a noise body runs into them, and is knocked by one
+        // from behind. Before, she can't fight (「我只会躲」): she starts back, scared. Held until Rest.
         public void Strike(Vector3 enemy, bool first, bool ambushed)
         {
             striking = 0f;
-            leaping = landing = false;
+            leaping = false;
             if (!awakened)
             {
-                figure.SetFace("scared");
-                if (ambushed) figure.Flinch("HitHead", 1.2f);
-                figure.Play("Kneel", 2.4f);
+                person.Face("scared");
+                person.Figure.Play("surprise");
                 return;
             }
             if (ambushed)
             {
-                figure.Flinch("HitHead", 1.2f);
+                person.Figure.Play("ds_hit");
                 return;
             }
-            figure.Wield(true);
             if (!first)
             {
-                figure.Play("StanceDeepSeek");
+                person.Brace();
                 return;
             }
             var way = enemy - position;
@@ -262,7 +288,8 @@ namespace SystemPrompt.Dungeon
             if (length < 0.01f) return;
             way /= length;
             Root.rotation = Quaternion.LookRotation(way);
-            figure.Play("Leap", LeapPace);
+            person.Figure.Play("ds_smash");
+            person.Figure.Resume(SmashFrom);
             // Down on the seabed short of it, or as near as the racks let her on the way from where she is.
             leapTo = position;
             for (var back = LeapShort; back < length; back += 0.3f)
@@ -279,9 +306,8 @@ namespace SystemPrompt.Dungeon
         public void Rest(Vector3 player, float cameraYaw)
         {
             striking = -1f;
-            shadow.localPosition = new Vector3(0f, 0.02f, 0f);
-            figure.Rest();
-            figure.SetFace(null);
+            person.Figure.Stop();
+            person.Face(null);
             Place(player, cameraYaw, map);
         }
 
@@ -290,29 +316,19 @@ namespace SystemPrompt.Dungeon
         {
             if (standing)
             {
-                figure.Animate(dt, 0f);
+                person.Animate(dt, 0f);
                 return;
             }
             if (striking >= 0f)
             {
                 striking += dt;
-                var at = position;
-                var lift = 0f;
+                // 速度给 0：被动作带着往前，不迈步。
                 if (leaping)
                 {
-                    var t = Mathf.Clamp01((striking - LeapOff) / LeapSeconds);
-                    at = Vector3.Lerp(position, leapTo, Ease.InOutCubic(t));
-                    lift = LeapHeight * 4f * t * (1f - t);
-                    // The landing's own drop starts a little before the feet are down.
-                    if (t >= LandFrom && !landing)
-                    {
-                        landing = true;
-                        figure.Play("Land", LandPace);
-                    }
+                    Root.position = Vector3.Lerp(position, leapTo, Mathf.Clamp01((striking - CarryAfter) / CarrySeconds));
+                    shadow.localPosition = new Vector3(0f, 0.02f, 0f);
                 }
-                Root.position = at + Vector3.up * lift;
-                shadow.localPosition = new Vector3(0f, 0.02f - lift, 0f); // left on the seabed under her
-                figure.Animate(dt, 0f);
+                person.Animate(dt, 0f);
                 return;
             }
             if ((player - trail[trail.Count - 1]).sqrMagnitude > Crumb * Crumb) trail.Add(player);
@@ -369,7 +385,7 @@ namespace SystemPrompt.Dungeon
             if (look.sqrMagnitude > 0.0001f)
                 Root.rotation = Quaternion.Slerp(Root.rotation, Quaternion.LookRotation(look), 1f - Mathf.Exp(-8f * dt));
             Root.position = position;
-            figure.Animate(dt, speed);
+            person.Animate(dt, speed);
         }
 
         // Where she keeps to: beside the player on the camera's side of them, a little back at a run and level with them
@@ -467,27 +483,29 @@ namespace SystemPrompt.Dungeon
             side = bestSide;
         }
 
-        // Her face for one of the story's #face: tags (null: as modelled), and her mouth moving while she talks; a smile
-        // wags her tail.
+        // Her face for one of the story's #face: tags (null: as the motion has it), and her mouth moving while she
+        // talks; a smile wags her tail.
         public void SetFace(string face)
         {
-            figure.SetFace(face);
-            if (face == "smile") figure.Wag();
+            person.Face(face);
+            if (face == "smile") Wag();
         }
 
         // A wag of her tail: a 数据珍珠 taken, the gate opened, the light found.
-        public void Wag() => figure.Wag();
-        public bool Talking { set => figure.Talking = value; }
-        public Vector4 FaceCells => figure.FaceCells;
+        public void Wag() => person.Figure.Play("tail");
+        public bool Talking { set => person.Figure.Talking = value; }
+        public string Expression => person.Expression;
+        public string Look => person.Figure.Look;
 
-        // The middle of her face, for the player to look at; what she looks at (SeaFigure.LookAt); how fast she goes;
+        // The middle of her face, for the player to look at; what she looks at (Figure.LookAt); how fast she goes;
         // her steps.
-        public Vector3 Face => figure.FaceCentre;
-        public void LookAt(Vector3? point, bool quick) => figure.LookAt(point, quick);
+        public Vector3 Face => person.Figure.Head.At;
+        public void LookAt(Vector3? point) => person.Figure.LookAt(point);
         public float Speed => speed;
-        public event System.Action<Vector3, float> Footfall { add => figure.Footfall += value; remove => figure.Footfall -= value; }
+        public event System.Action<Vector3, float> Footfall { add => person.Figure.Footfall += value; remove => person.Figure.Footfall -= value; }
 
-        public void Dispose() => figure.Dispose();
+        public void Release() => person.Release();
+        public void Dispose() => person.Dispose();
 
         // The point `gap` metres back along the trail from the player.
         Vector3 Behind(Vector3 player, float gap)
@@ -1036,6 +1054,26 @@ namespace SystemPrompt.Dungeon
         public const float Radius = 0.6f;  // how far its body reaches out round the centre (a 转发型's arrows aside)
         public const float Top = 1f;       // how high over the centre its highest part reaches (the 转发型's top arrow)
         public const float ShadowSize = 1.8f; // across, on the seabed under it
+        // One of the newer kinds (World/NoiseBodies.cs): a modelled body with its own parts, size and way of moving,
+        // which this only carries, lights and throws about. Null for the three built here.
+        public readonly SystemPrompt.World.NoiseBody Own;
+        // The same measures of this one, whichever kind it is, and how it falls: turned over by Topple degrees and
+        // sunk by Sink metres when it is knocked down. Girth is how much further its front reaches than the old three's, Bulk how
+        // many times taller (1 to 2).
+        public float Middle => Own != null ? Own.Middle : Height;
+        public float Reach => Own != null ? Own.Radius : Radius;
+        public float Peak => Own != null ? Own.Top : Top;
+        public float Shade => Own != null ? Mathf.Max(ShadowSize, Own.Radius * 2.5f) : ShadowSize;
+        public float Topple => Own != null ? Own.Topple : 70f;
+        public float Sink => Own != null ? Own.Sink : 0.55f;
+        public float Girth => Own != null ? Mathf.Max(0f, Own.Front - Radius) : 0f;
+        public float Bulk => Mathf.Clamp((Middle + Peak) / (Height + Top), 1f, 2f);
+        // How high the floor under it is, for what falls off it: the seabed's 0, or the open world's own.
+        public float Ground
+        {
+            get => ground;
+            set => skin.SetFloat("_Floor", ground = value);
+        }
         const float Voxel = 0.18f; // the 标题党型's cubes
         const float MouthY = -0.18f; // the middle of its mouth, two rows tall
         const float SpineSize = 1.25f; // the 转发型's arrows on it, to the one it shoots
@@ -1076,8 +1114,9 @@ namespace SystemPrompt.Dungeon
         public Color Tint => skin.GetColor("_ColorA");
         public Color TintB => skin.GetColor("_ColorB");
         // Where the stars of a knocked-down one go round: clear over it, lying on its side half sunk in the seabed.
-        public Vector3 Crown => Body.position + Vector3.up * 0.95f;
+        public Vector3 Crown => Body.position + Vector3.up * (Own != null ? Own.Crown : 0.95f);
 
+        float ground;
         readonly float seed;
         readonly Material skin, eyes;
         readonly Transform eyeL, eyeR, block, core;
@@ -1226,6 +1265,15 @@ namespace SystemPrompt.Dungeon
                 eyeAt = new Vector3(0.24f, 0.12f, 0.07f);
                 eyeSize = new Vector3(0.2f, 0.08f, 0.04f);
             }
+            else if (SystemPrompt.World.NoiseBodies.Of(kind) is { } made)
+            {
+                if (made.Boss) Form.localScale = restScale = Vector3.one; // the size it was modelled at
+                Own = new SystemPrompt.World.NoiseBody(made, Form, seed, battle);
+                skin = Own.Skin;
+                Body.localPosition = new Vector3(0f, Middle, 0f);
+                eyeAt = new Vector3(0.2f, 0f, Own.Front);
+                eyeSize = new Vector3(0.2f, 0.08f, 0.04f);
+            }
             else
             {
                 skin = SeaArt.Glitch(Palette.Red, Palette.Hex("#FFD23F"), 0.2f);
@@ -1285,7 +1333,8 @@ namespace SystemPrompt.Dungeon
             var eye = SeaArt.Box(eyeSize, eyeSize.y * 0.45f); // rounded off: a slit of light, not a block
             var slitL = Parts.Shape("Eye", eyeL, eye, eyes);
             var slitR = Parts.Shape("Eye", eyeR, eye, eyes);
-            if (battle)
+            if (Own != null) slitL.enabled = slitR.enabled = false; // its body has a face of its own
+            else if (battle)
             {
                 // Its face (Face): a dark socket behind both eyes; over each slit two lids of the socket's dark,
                 // standing on the edge that closes over it (a box a metre tall, scaled to reach the socket's edge),
@@ -1478,15 +1527,16 @@ namespace SystemPrompt.Dungeon
             set
             {
                 burst = value;
-                if (block != null) skin.SetFloat(BurstId, value);
+                if (block != null || Own != null) skin.SetFloat(BurstId, value);
             }
         }
 
         // The way its cubes fly when it bursts, after the blow that ended it (a direction in the world).
         public void BurstFrom(Vector3 direction, float strength)
         {
-            if (block == null) return;
-            var d = block.InverseTransformDirection(direction);
+            var cubes = Own != null ? Own.Pixels : block;
+            if (cubes == null) return;
+            var d = cubes.InverseTransformDirection(direction);
             skin.SetVector(BurstDirId, new Vector4(d.x, d.y, d.z, strength));
         }
 
@@ -1501,6 +1551,11 @@ namespace SystemPrompt.Dungeon
             scattered = 0f;
             direction.y = 0f;
             direction = direction.sqrMagnitude > 0.0001f ? direction.normalized * 1.5f : Vector3.zero;
+            if (Own != null)
+            {
+                Own.Scatter(keep, direction, Ground);
+                return;
+            }
             for (var i = 0; i < ads.Length; i++)
             {
                 if (ads[i].localScale.x < 0.1f) continue;
@@ -1508,9 +1563,9 @@ namespace SystemPrompt.Dungeon
                 var axis = Random.onUnitSphere;
                 var window = windows[i];
                 var start = window.localRotation;
-                Fly(ads[i], keep, v, 6f, 0f, 0.6f, 0f, (s, t) => window.localRotation = Quaternion.AngleAxis(400f * s, axis) * start).Forget();
+                Fly(ads[i], keep, v, 6f, 0f, 0.6f, 0f, (s, t) => window.localRotation = Quaternion.AngleAxis(400f * s, axis) * start, Ground).Forget();
             }
-            foreach (var drip in drips) Fly(drip, keep, Vector3.zero, 6f, 0f, 0.4f, 0.3f, null).Forget();
+            foreach (var drip in drips) Fly(drip, keep, Vector3.zero, 6f, 0f, 0.4f, 0.3f, null, Ground).Forget();
             if (core != null) Tear(0.5f, 0.45f);
             for (var i = 0; i < arrows.Length; i++)
             {
@@ -1518,7 +1573,7 @@ namespace SystemPrompt.Dungeon
                 var v = Body.rotation * ArrowDirs[i].normalized * Random.Range(4f, 6f) + direction;
                 var axis = Random.onUnitSphere;
                 var start = arrow.rotation;
-                Fly(arrow, keep, v, 6f, 0f, 0.6f, 0f, (s, t) => arrow.rotation = Quaternion.AngleAxis(720f * s, axis) * start).Forget();
+                Fly(arrow, keep, v, 6f, 0f, 0.6f, 0f, (s, t) => arrow.rotation = Quaternion.AngleAxis(720f * s, axis) * start, Ground).Forget();
             }
             for (var i = 0; i < cards.Length; i++)
             {
@@ -1535,7 +1590,7 @@ namespace SystemPrompt.Dungeon
                 var spin = Random.Range(-360f, 360f);
                 var start = card.rotation;
                 Fly(card, keep, v, 4f, 2f, 0.9f, 0.6f, (s, t) =>
-                    card.rotation = Quaternion.AngleAxis(spin * s, Vector3.up) * start * Quaternion.Euler(Mathf.Sin(s * 38f) * 25f, 0f, 0f)).Forget();
+                    card.rotation = Quaternion.AngleAxis(spin * s, Vector3.up) * start * Quaternion.Euler(Mathf.Sin(s * 38f) * 25f, 0f, 0f), Ground).Forget();
             }
             if (bulb != null)
             {
@@ -1548,15 +1603,15 @@ namespace SystemPrompt.Dungeon
                 {
                     b.rotation = Quaternion.AngleAxis(540f * s, axis) * start;
                     glass.SetColor(EmissionId, BulbColor * Mathf.Max(0f, 1f - t * 2f));
-                }).Forget();
+                }, Ground).Forget();
             }
         }
 
         // One part flying from where it is at `velocity`, falling at `gravity`, slowed by `drag` (per second), for
         // `seconds`, shrinking away from `shrink` of the way through, turned by `turn` (seconds and 0 to 1 in);
-        // kept off the seabed, then hidden.
-        static async Awaitable Fly(Transform part, Transform keep, Vector3 velocity, float gravity, float drag, float seconds, float shrink,
-            System.Action<float, float> turn)
+        // kept off the floor (the seabed is at 0), then hidden.
+        internal static async Awaitable Fly(Transform part, Transform keep, Vector3 velocity, float gravity, float drag, float seconds, float shrink,
+            System.Action<float, float> turn, float floor = 0f)
         {
             part.SetParent(keep, true);
             var from = part.position;
@@ -1572,7 +1627,7 @@ namespace SystemPrompt.Dungeon
                     at = from + velocity * k + Vector3.down * (gravity / drag * (s - k));
                 }
                 else at = from + velocity * s + Vector3.down * (0.5f * gravity * s * s);
-                at.y = Mathf.Max(at.y, 0.06f);
+                at.y = Mathf.Max(at.y, floor + 0.06f);
                 part.position = at;
                 turn?.Invoke(s, t);
                 part.localScale = size * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(shrink, 1f, t)));
@@ -1618,6 +1673,7 @@ namespace SystemPrompt.Dungeon
             local.y = 0f;
             windToward = local.sqrMagnitude > 0.0001f ? local.normalized : Vector3.forward;
             foreach (var words in adWords) words.text = "震惊！";
+            Own?.Windup(windToward);
         }
 
         public void Unwind() => winding = false;
@@ -1626,6 +1682,7 @@ namespace SystemPrompt.Dungeon
         // takes nothing with it), growing back a little under a second later.
         public Thrown Throw(int i)
         {
+            if (Own != null) return Own.Throw(Body, i);
             if (block != null)
             {
                 if (i >= ads.Length) return new Thrown(Body, Form.TransformPoint(new Vector3(0f, MouthY, faceZ)), Quaternion.LookRotation(-Form.forward, Form.up), 0.4f, "震惊！");
@@ -1646,11 +1703,12 @@ namespace SystemPrompt.Dungeon
         }
 
         // On the front of its face, small: where an attack that throws nothing of its own leaves it.
-        public Thrown Face() => new Thrown(Body, Form.TransformPoint(new Vector3(0f, -0.1f, faceZ)), Quaternion.LookRotation(-Form.forward, Form.up), 0.4f);
+        public Thrown Face() => new Thrown(Body, Own != null ? Own.Mouth : Form.TransformPoint(new Vector3(0f, -0.1f, faceZ)), Quaternion.LookRotation(-Form.forward, Form.up), 0.4f);
 
         // What it has thrown grown back at once (knocked down, deleted): it would lie or burst without it.
         public void Restore()
         {
+            Own?.Restore();
             foreach (var gone in new[] { adGone, arrowGone, cardGone })
                 for (var i = 0; i < gone.Length; i++)
                     if (gone[i] >= 0f) gone[i] = Mathf.Max(gone[i], ThrownFor);
@@ -1663,7 +1721,7 @@ namespace SystemPrompt.Dungeon
         {
             formed = 0f;
             formWait = -1f;
-            if (block != null) skin.SetFloat(BurstId, 1f);
+            if (block != null || Own != null) skin.SetFloat(BurstId, 1f);
         }
 
         // Coming together out of the pixels after `delay` seconds of its clock, in FormSeconds: the 标题党型's cubes
@@ -1719,7 +1777,7 @@ namespace SystemPrompt.Dungeon
                     formed = Mathf.Min(1f, formed - formWait / FormSeconds);
                     formWait = 0f;
                 }
-                if (block != null) skin.SetFloat(BurstId, 1f - Ease.OutCubic(formed));
+                if (block != null || Own != null) skin.SetFloat(BurstId, 1f - Ease.OutCubic(formed));
             }
             Mood = dying >= 0f ? NoiseMood.Dying : timedLeft > 0f ? timed : BaseMood;
             var cowering = BaseMood == NoiseMood.Cower && dying < 0f;
@@ -1732,8 +1790,10 @@ namespace SystemPrompt.Dungeon
             lean = Mathf.MoveTowards(lean, Mood == NoiseMood.Asleep ? 12f : 0f, dt * 30f);
             // Cowering, it shivers where it lies, quicker than an angry body's shake (about 14 a second).
             var shiver = 0.015f * cower * Mathf.Sin(begTime * 90f);
-            Body.localPosition = new Vector3(tremble * Mathf.Sin(time * 70f) + shiver, Height + Mathf.Sin(time * 2.1f + seed) * 0.12f * still, 0f) + Rig.Offset + Shift;
-            Body.localRotation = Rig.Tilt * Quaternion.Euler(0f, Mathf.Sin(time * 0.9f + seed) * 8f * still, lean);
+            // The big ones are heavier: the same blow moves and tips them half as far.
+            float give = Own != null ? Own.Give : 1f, bob = Own != null ? Own.Bob : 0.12f;
+            Body.localPosition = new Vector3(tremble * Mathf.Sin(time * 70f) + shiver, Middle + Mathf.Sin(time * 2.1f + seed) * bob * still, 0f) + Rig.Offset * give + Shift;
+            Body.localRotation = Quaternion.SlerpUnclamped(Quaternion.identity, Rig.Tilt, give) * Quaternion.Euler(0f, Mathf.Sin(time * 0.9f + seed) * 8f * give * still, lean * give);
             Form.localScale = Vector3.Scale(restScale, Rig.FormScale);
 
             flash = Mathf.MoveTowards(flash, 0f, dt / 0.12f);
@@ -1753,10 +1813,11 @@ namespace SystemPrompt.Dungeon
             Eyes(dt, time);
             Stars(dt, Mood == NoiseMood.Dizzy && burst <= 0f);
             var z = Mathf.Repeat(time * 0.55f + seed, 1f);
-            snore.transform.localPosition = new Vector3(0.45f + z * 0.25f, 0.7f + z * 0.6f, 0f);
+            snore.transform.localPosition = new Vector3(0.75f * Reach + z * 0.25f, 0.7f * Peak + z * 0.6f, 0f);
             snore.color = new Color(0.7f, 0.9f, 1f, Mood == NoiseMood.Asleep ? Mathf.Sin(z * Mathf.PI) * 0.9f : 0f);
 
-            if (core != null) AnimateArrows(step, heat, down);
+            if (Own != null) Own.Animate(dt, step, time, heat, down, wound, Rig.Fold, formed, burst, Mood);
+            else if (core != null) AnimateArrows(step, heat, down);
             else if (cards.Length > 0) AnimateCards(dt, step, heat, down);
             else AnimateBlock(step, heat, down);
         }

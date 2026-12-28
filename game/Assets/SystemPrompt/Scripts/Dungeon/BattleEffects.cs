@@ -24,7 +24,9 @@ namespace SystemPrompt.Dungeon
         readonly Mesh quad; // the rings' and flashes'
         // Made the first time they are wanted.
         Mesh lance, ice, shard, frame, arrow, can, rim, strip, adChrome, adPage, adBar, cardFace, cardStripe;
+        Mesh cell, band, fanGrip, fanRim, fanBlade;
         Material canLook, rimLook, stripLook, chrome, page, bar, cardLook, cardInk, shardLook, swipeLook, mote;
+        Material cellLook, bandLook, fanLook, bladeLook;
         MaterialPropertyBlock gain; // the thoughts' words lit past white (Text.shader _Gain)
         static readonly int GainId = Shader.PropertyToID("_Gain");
         GameObject whale;     // the whale of light (Phantom), made the first time it is called up
@@ -60,6 +62,7 @@ namespace SystemPrompt.Dungeon
         {
             foreach (var o in new Object[] { white, ring, bubble, glint, spikes, flake, spark, trail, glare, glareCore, wave, flame, flameSheet, fog, smoke, quad, lance, ice, shard,
                          frame, arrow, can, rim, strip, adChrome, adPage, adBar, cardFace, cardStripe, canLook, rimLook, stripLook, chrome, page, bar,
+                         cell, band, fanGrip, fanRim, fanBlade, cellLook, bandLook, fanLook, bladeLook,
                          cardLook, cardInk, shardLook, swipeLook, mote, whaleLook })
                 if (o != null) Object.Destroy(o);
             glims.Clear();
@@ -892,6 +895,51 @@ namespace SystemPrompt.Dungeon
             Object.Destroy(haloLook);
         }
 
+        // A thread of light from `from` to `to`: what a skill that does no harm sends across (BattleStage.Spell). A small
+        // bright head, two strands wound round its way and glints left hanging, in `color` alone.
+        public async Awaitable Thread(Vector3 from, Vector3 to, Color color, float seconds)
+        {
+            if (parent == null) return;
+            var root = Parts.Node("Thread", parent);
+            root.position = from;
+            var headLook = new Material(glareCore) { color = color * 1.2f };
+            var head = Parts.Shape("Head", root, quad, headLook).transform;
+            var lamp = Lamp(from, color * 1.2f, 4f);
+            var strands = new Transform[2];
+            for (var i = 0; i < strands.Length; i++)
+            {
+                strands[i] = Parts.Node("Strand", root);
+                strands[i].position = from;
+                Trail(strands[i].gameObject, color, 0.07f, 0.3f);
+            }
+            var glints = Shed(root, color, 14f, spark, 0.8f, false);
+            var run = to - from;
+            var side = Vector3.Cross(run, Vector3.up).normalized;
+            var up = Vector3.Cross(side, run.normalized);
+            await Anim.Tween(seconds, t =>
+            {
+                if (root == null) return;
+                var p = Vector3.Lerp(from, to, t) + up * (Mathf.Sin(t * Mathf.PI) * 0.45f);
+                head.SetPositionAndRotation(p, camera.transform.rotation);
+                head.localScale = Vector3.one * 0.55f;
+                glints.transform.position = p;
+                lamp.At = p;
+                for (var i = 0; i < strands.Length; i++)
+                {
+                    var turn = (t * 2.5f + 0.5f * i) * Mathf.PI * 2f;
+                    strands[i].position = p + (side * Mathf.Cos(turn) + up * Mathf.Sin(turn)) * (0.16f * (1f - 0.6f * t));
+                }
+            }, t => t * (0.6f + 0.4f * t), () => root == null);
+            Out(lamp);
+            if (root != null)
+            {
+                Object.Destroy(head.gameObject);
+                glints.Stop();
+                Object.Destroy(root.gameObject, 0.9f);
+            }
+            Object.Destroy(headLook);
+        }
+
         // A noise body frozen solid where it stands (S15): a lump of clear ice with crystals standing out of it,
         // grown round `at` in a blink, frost spreading on the seabed. It stays until Shatter.
         public Transform Freeze(Vector3 at, Color color, float size)
@@ -1504,13 +1552,15 @@ namespace SystemPrompt.Dungeon
 
         // ------------------------------------------------------------------ thrown things
 
-        // A 冰镇汽水 (or 辣条, alight) in the thrower's `hand` for `hold` seconds, held out along the forearm, then
-        // thrown: arcing from there to `to`, turning over as it goes, foam (or embers) trailing it, growing as it
-        // leaves the hand big enough to read across the field. Named for what it is (Can, Strip) only once thrown.
-        // Done when it lands, for the burst there (Fizz, Blaze).
-        public async Awaitable Toss(bool fire, Transform hand, float hold, Vector3 to, Color color, float seconds)
+        // A 冰镇汽水 (or, by its element, a 辣条, alight, a 干电池 or a 手持小风扇) in the thrower's `hand` for `hold`
+        // seconds, held out along the forearm, then thrown: arcing from there to `to`, turning over as it goes, foam
+        // (or embers, sparks, a breath of air) trailing it, growing as it leaves the hand big enough to read across
+        // the field. Named for what it is (Can, Strip…) only once thrown. Done when it lands, for the burst there
+        // (Fizz, Blaze, Zap, Gust).
+        public async Awaitable Toss(SystemPrompt.Battle.Element what, Transform hand, float hold, Vector3 to, Color color, float seconds)
         {
             if (parent == null) return;
+            var fire = what == SystemPrompt.Battle.Element.Fire;
             var thing = Parts.Node("Held", parent);
             var body = Parts.Node("Body", thing);
             Vector3 Along() => (hand.position - hand.parent.position).normalized;
@@ -1531,27 +1581,34 @@ namespace SystemPrompt.Dungeon
                 tail.gameObject.AddComponent<Billboard>();
                 tail.localScale = Vector3.one * 0.25f;
             }
+            else if (what == SystemPrompt.Battle.Element.Wind) Fan(body);
             else
             {
-                can ??= SeaArt.Cylinder(0.075f, 0.075f, 0.24f, 16);
                 rim ??= SeaArt.Cylinder(0.068f, 0.068f, 0.014f, 16);
-                canLook ??= SeaArt.Toon(Palette.Hex("#6FD3FF"), Palette.Hex("#2A7FBF"), new Color(1f, 1f, 1f, 0.6f), Palette.Hex("#103050"), 0.01f);
                 rimLook ??= SeaArt.Toon(Palette.Hex("#E8EEF5"), Palette.Hex("#9AA6B6"), new Color(1f, 1f, 1f, 0.6f), default, 0.01f);
-                Parts.Shape("Tin", body, can, canLook, new Vector3(0f, -0.12f, 0f));
-                Parts.Shape("Top", body, rim, rimLook, new Vector3(0f, 0.12f, 0f));
+                if (what == SystemPrompt.Battle.Element.Elec) Cell(body);
+                else
+                {
+                    can ??= SeaArt.Cylinder(0.075f, 0.075f, 0.24f, 16);
+                    canLook ??= SeaArt.Toon(Palette.Hex("#6FD3FF"), Palette.Hex("#2A7FBF"), new Color(1f, 1f, 1f, 0.6f), Palette.Hex("#103050"), 0.01f);
+                    Parts.Shape("Tin", body, can, canLook, new Vector3(0f, -0.12f, 0f));
+                    Parts.Shape("Top", body, rim, rimLook, new Vector3(0f, 0.12f, 0f));
+                }
             }
-            // In the hand as the arm winds back and comes over: upright across the fist, the strip along the forearm.
+            // In the hand as the arm winds back and comes over: upright across the fist, the strip along the forearm. It
+            // grows there once the hand has left the chin, where it rests in the stance, or it would cover the face.
             await Anim.Tween(hold, t =>
             {
                 if (thing == null || hand == null) return;
                 thing.position = InHand();
+                body.localScale = Vector3.one * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.04f, 0.1f, t * hold));
                 body.rotation = Quaternion.LookRotation(Along());
                 if (tail != null) tail.position = thing.position - Along() * 0.12f;
             }, Ease.Linear, () => thing == null || hand == null);
             if (thing != null && hand != null)
             {
                 // Out of the hand: the flame (or foam) takes hold, embers and light with it.
-                thing.name = fire ? "Strip" : "Can";
+                thing.name = what switch { SystemPrompt.Battle.Element.Fire => "Strip", SystemPrompt.Battle.Element.Elec => "Cell", SystemPrompt.Battle.Element.Wind => "Fan", _ => "Can" };
                 if (fire)
                 {
                     tail.localScale = Vector3.one * 0.55f;
@@ -1559,6 +1616,12 @@ namespace SystemPrompt.Dungeon
                     rise.gravityModifier = -0.4f;
                     lamp = Lamp(thing.position, color * 1.4f, 4.5f);
                 }
+                else if (what == SystemPrompt.Battle.Element.Elec)
+                {
+                    Shed(thing, color, 26f, spark);
+                    lamp = Lamp(thing.position, color * 0.9f, 3.5f);
+                }
+                else if (what == SystemPrompt.Battle.Element.Wind) Shed(thing, new Color(color.r, color.g, color.b, 0.2f), 9f, fog, 2.2f, false);
                 else Shed(thing, new Color(0.8f, 0.97f, 1f, 0.9f), 30f, bubble);
                 Trail(thing.gameObject, color, 0.14f, 0.2f);
                 var from = thing.position;
@@ -1585,6 +1648,41 @@ namespace SystemPrompt.Dungeon
             if (lamp != null) Out(lamp);
             if (thing != null) Object.Destroy(thing.gameObject);
             if (flame != null) Object.Destroy(flame);
+        }
+
+        // A 干电池 standing up out of the fist: a dark cell with a copper band under its cap.
+        void Cell(Transform body)
+        {
+            cell ??= SeaArt.Cylinder(0.062f, 0.062f, 0.17f, 16);
+            band ??= SeaArt.Cylinder(0.063f, 0.063f, 0.06f, 16);
+            cellLook ??= SeaArt.Toon(Palette.Hex("#2B3038"), Palette.Hex("#14171D"), new Color(1f, 0.95f, 0.6f, 0.7f), Palette.Hex("#0C0D10"), 0.01f);
+            bandLook ??= SeaArt.Toon(Palette.Hex("#F0A83A"), Palette.Hex("#A8611A"), new Color(1f, 1f, 0.8f, 0.8f), Palette.Hex("#3A2406"), 0.01f);
+            Parts.Shape("Cell", body, cell, cellLook, new Vector3(0f, -0.12f, 0f));
+            Parts.Shape("Band", body, band, bandLook, new Vector3(0f, 0.05f, 0f));
+            Parts.Shape("Cap", body, rim, rimLook, new Vector3(0f, 0.11f, 0f)).transform.localScale = new Vector3(0.36f, 2.2f, 0.36f);
+        }
+
+        // A 手持小风扇 held up by its grip: a ring round four blades, facing the way it is thrown.
+        void Fan(Transform body)
+        {
+            fanGrip ??= SeaArt.Cylinder(0.026f, 0.03f, 0.15f, 12);
+            fanRim ??= SeaArt.Tube(0.125f, 0.125f, 0.05f, 24);
+            fanBlade ??= SeaArt.Box(new Vector3(0.05f, 0.105f, 0.008f), 0.003f);
+            fanLook ??= SeaArt.Toon(Palette.Hex("#F4F7FA"), Palette.Hex("#A9B6C6"), new Color(1f, 1f, 1f, 0.6f), Palette.Hex("#1C2A2A"), 0.01f);
+            fanLook.SetFloat("_Cull", (float)UnityEngine.Rendering.CullMode.Off);
+            bladeLook ??= SeaArt.Toon(Palette.Hex("#8CF0C8"), Palette.Hex("#3FA98A"), new Color(1f, 1f, 1f, 0.6f), Palette.Hex("#0E3A2C"), 0.008f);
+            Parts.Shape("Grip", body, fanGrip, fanLook, new Vector3(0f, -0.13f, 0f));
+            var head = Parts.Node("Head", body);
+            head.localPosition = new Vector3(0f, 0.14f, 0f);
+            head.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            Parts.Shape("Rim", head, fanRim, fanLook, new Vector3(0f, -0.025f, 0f));
+            for (var i = 0; i < 4; i++)
+            {
+                var turn = Quaternion.Euler(0f, 90f * i, 0f);
+                var blade = Parts.Shape("Blade", head, fanBlade, bladeLook).transform;
+                blade.localPosition = turn * new Vector3(0f, 0f, 0.055f);
+                blade.localRotation = turn * Quaternion.Euler(90f, 0f, 0f) * Quaternion.Euler(0f, 28f, 0f);
+            }
         }
 
         // The can bursting where it hits: soda foaming up out of it, spray, a cold mist and frost on the seabed.
@@ -1658,7 +1756,109 @@ namespace SystemPrompt.Dungeon
             Light(at, color * 3.2f, 8f, 0.8f);
         }
 
+        // The 干电池 shorting out where it hits: bolts jumping out of it all round and down to the seabed, jagged anew
+        // as they go, a hard flash and sparks. Calm keeps the bolts and their colour, without the white.
+        public void Zap(Vector3 at, Color color)
+        {
+            var facing = (camera.transform.position - at).normalized;
+            for (var k = 0; k < 7; k++)
+            {
+                var angle = (k + Random.Range(-0.3f, 0.3f)) * Mathf.PI * 2f / 7f;
+                var way = camera.transform.rotation * new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f);
+                Bolt(at, at + way * Random.Range(1f, 1.8f), color, 0.09f, Random.Range(0.26f, 0.4f));
+            }
+            for (var k = 0; k < 3; k++)
+            {
+                var way = Random.insideUnitCircle.normalized * Random.Range(0.5f, 1.2f);
+                Bolt(at, new Vector3(at.x + way.x, 0.03f, at.z + way.y), color, 0.07f, Random.Range(0.3f, 0.45f));
+            }
+            Flash(at, Calm ? color : Color.white, 1.2f, 0.12f, 2.4f);
+            Flash(at, color, 2.6f, 0.35f, 1.1f);
+            Star(at, color, 3f, 0.22f, Random.Range(0f, 90f), 1.6f, true);
+            Sparks(at, color, 34, 9f, 0.07f);
+            Embers(at, color, 16, 4f);
+            Ring(at, facing, color, 2f, 0.3f);
+            Ring(new Vector3(at.x, 0.05f, at.z), Vector3.up, color, 2.2f, 0.4f);
+            Light(at, color * 2.8f, 7f, 0.5f);
+        }
+
+        // One bolt from `from` to `to`, `width` across, bent afresh several times in the time it is lit.
+        void Bolt(Vector3 from, Vector3 to, Color color, float width, float seconds)
+        {
+            const int Points = 9;
+            const float Every = 0.05f;
+            var go = new GameObject("Bolt");
+            go.transform.SetParent(parent, false);
+            var line = go.AddComponent<LineRenderer>();
+            line.sharedMaterial = trail;
+            line.useWorldSpace = true;
+            line.positionCount = Points;
+            line.numCornerVertices = 1;
+            line.widthCurve = new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.7f, 0.7f), new Keyframe(1f, 0.15f));
+            line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            line.receiveShadows = false;
+            var run = to - from;
+            var side = Vector3.Cross(run, camera.transform.forward).normalized;
+            var up = Vector3.Cross(side, run.normalized);
+            var bent = -1f;
+            var hot = Color.Lerp(color, Color.white, 0.5f);
+            Run(go, seconds, t =>
+            {
+                if (bent < 0f || t * seconds - bent >= Every)
+                {
+                    bent = t * seconds;
+                    for (var i = 0; i < Points; i++)
+                    {
+                        var u = (float)i / (Points - 1);
+                        var off = i == 0 || i == Points - 1 ? 0f : run.magnitude * 0.13f;
+                        line.SetPosition(i, from + run * u + side * Random.Range(-off, off) + up * Random.Range(-off, off));
+                    }
+                }
+                var fade = (1f - t) * (1f - t);
+                line.widthMultiplier = width * (1f + 0.5f * (1f - t));
+                line.startColor = hot.WithAlpha(fade);
+                line.endColor = color.WithAlpha(fade * 0.8f);
+            });
+        }
+
+        // The 手持小风扇 let go at full speed where it hits: a whirl of air cutting round it, streaks carried off up and
+        // round, the seabed's silt lifting.
+        public void Gust(Vector3 at, Color color)
+        {
+            var pale = Color.Lerp(color, Color.white, 0.45f);
+            var turn = Random.Range(0f, 60f);
+            Slash(at, color, 1.7f, turn, 0.42f);
+            Slash(at, pale, 1.3f, turn + 128f, 0.36f);
+            Slash(at, color, 1.5f, turn + 236f, 0.5f);
+            Flash(at, color, 2.2f, 0.3f, 1f);
+            Embers(at, pale, 30, 6f, -0.4f);
+            Ring(new Vector3(at.x, 0.05f, at.z), Vector3.up, color, 2.8f, 0.5f);
+            Ring(at, (camera.transform.position - at).normalized, pale, 1.7f, 0.35f);
+            Mist(new Vector3(at.x, 0.3f, at.z), color, 6, 1.2f, 0.16f, true);
+            Light(at, color * 1.8f, 6f, 0.5f);
+        }
+
+        // What an ailment or a boost looks like taking hold of someone standing at `feet` with their middle at `at`: a
+        // ring of its colour drawn in round the feet, motes of it going up them (or, `rising` false, sinking), the
+        // light of it on them; 过载 (`bolts`) crackles.
+        public void Wash(Vector3 feet, Vector3 at, Color color, bool rising, bool bolts)
+        {
+            Ring(new Vector3(feet.x, feet.y + 0.05f, feet.z), Vector3.up, color, 1.3f, 0.5f);
+            Embers(rising ? feet + Vector3.up * 0.2f : at + Vector3.up * 0.8f, color, 22, 1.6f, rising ? -0.5f : 0.5f);
+            Flash(at, color, 1.5f, 0.3f, 0.9f);
+            Light(at, color * 1.3f, 4f, 0.5f);
+            if (!bolts) return;
+            for (var k = 0; k < 4; k++)
+            {
+                var way = Random.onUnitSphere;
+                Bolt(at + way * 0.25f, at + way * Random.Range(0.6f, 1f), color, 0.06f, Random.Range(0.25f, 0.45f));
+            }
+        }
+
         // ------------------------------------------------------------------ the noise bodies' attacks
+
+        // Off the noise body and onto the member, seconds: a pop-up, a card, an arrow up and its copies down.
+        public const float PopupFlies = 0.32f, CardFlies = 0.3f, ArrowRises = 0.38f, ArrowFalls = 0.26f;
 
         static readonly string[] Bait = { "震惊！", "点击领取", "恭喜中奖", "限时免费" };
 
@@ -1686,7 +1886,7 @@ namespace SystemPrompt.Dungeon
             var tilt = Random.Range(-25f, 25f);
             var spin = Random.Range(-160f, 160f);
             var lift = Random.Range(0.2f, 0.7f);
-            await Anim.Tween(0.32f, t =>
+            await Anim.Tween(PopupFlies, t =>
             {
                 if (window == null) return;
                 if (start.Anchor != null) from = start.Position;
@@ -1744,7 +1944,7 @@ namespace SystemPrompt.Dungeon
             Card(card, words);
             var spin = Random.Range(400f, 720f) * (Random.value < 0.5f ? -1f : 1f);
             var lift = Random.Range(0.3f, 0.8f);
-            await Anim.Tween(0.3f, t =>
+            await Anim.Tween(CardFlies, t =>
             {
                 if (card == null) return;
                 if (start.Anchor != null) from = start.Position;
@@ -1808,10 +2008,10 @@ namespace SystemPrompt.Dungeon
             go.transform.SetPositionAndRotation(from, start.Rotation);
             Trail(go, color, 0.12f, 0.14f);
             var up = Quaternion.FromToRotation(Vector3.up, apex - lead);
-            await Anim.Tween(0.38f, t =>
+            await Anim.Tween(ArrowRises, t =>
             {
                 if (go == null) return;
-                const float Out = 0.08f / 0.38f;
+                const float Out = 0.08f / ArrowRises;
                 var s = Mathf.Clamp01((t - Out) / (1f - Out));
                 go.transform.SetPositionAndRotation(t < Out ? Vector3.Lerp(from, lead, t / Out) : Vector3.Lerp(lead, apex, Ease.OutCubic(s)),
                     Quaternion.Slerp(start.Rotation, up, Mathf.Clamp01(s * 3f)));
@@ -1826,7 +2026,7 @@ namespace SystemPrompt.Dungeon
                 var target = targets[(k + j) % targets.Count];
                 // The third of each three goes into the floor beside them.
                 var at = j < 2 ? target + Random.insideUnitSphere * 0.3f : new Vector3(target.x + Random.Range(-1.2f, 1.2f), 0.05f, target.z + Random.Range(-0.8f, 0.8f));
-                copies.Add(Arrow(apex, at, look, color, 0.26f, Ease.InCubic, true));
+                copies.Add(Arrow(apex, at, look, color, ArrowFalls, Ease.InCubic, true));
             }
             foreach (var copy in copies) await copy;
         }

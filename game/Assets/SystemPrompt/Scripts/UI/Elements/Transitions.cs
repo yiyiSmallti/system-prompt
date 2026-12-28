@@ -12,6 +12,7 @@ namespace SystemPrompt.UI
         Battle,    // into a battle
         Dive,      // story → the latent-space maze
         Surface,   // the maze → story
+        Fade,      // the same place, another moment: down to black and up again
         Lost,      // a lost battle → title
         Shutdown,  // the chapter's end → title, quitting
         Boot,      // the game starting (reveal only)
@@ -117,6 +118,7 @@ namespace SystemPrompt.UI
                 case Wipe.Battle: await BattleIn(); break;
                 case Wipe.Dive: await DiveIn(caption); break;
                 case Wipe.Surface: await SurfaceIn(); break;
+                case Wipe.Fade: await FadeIn(); break;
                 case Wipe.Lost: await LostIn(); break;
                 case Wipe.Shutdown: await ShutdownIn(); break;
                 case Wipe.Boot: await BootIn(); break;
@@ -136,6 +138,7 @@ namespace SystemPrompt.UI
                     case Wipe.Battle: await BattleOut(); break;
                     case Wipe.Dive: await DiveOut(arriving); break;
                     case Wipe.Surface: await SurfaceOut(); break;
+                    case Wipe.Fade: await Run(0.45f, t => cover.style.opacity = 1 - t, Ease.Linear); break;
                     case Wipe.Lost:
                     case Wipe.Shutdown:
                     case Wipe.Boot: await Decode(); break;
@@ -536,6 +539,15 @@ namespace SystemPrompt.UI
                 detail.style.opacity = 1 - Mathf.Clamp01(t * 3f);
                 back.Mask(FxMask.SweepDown, t, Palette.Green, 0.025f);
             }, Ease.InOutCubic);
+        }
+
+        // ------------------------------------------------------------------ fade
+
+        // The story and the maze sharing one sea: nothing to announce, the picture goes dark while they change places.
+        async Awaitable FadeIn()
+        {
+            cover.style.backgroundColor = Color.black;
+            await Run(0.3f, t => cover.style.opacity = t, Ease.Linear);
         }
 
         // ------------------------------------------------------------------ signal lost / shutdown / boot

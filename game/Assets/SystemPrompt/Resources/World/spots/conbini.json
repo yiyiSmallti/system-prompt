@@ -1,0 +1,11 @@
+{
+  "spots": [
+    {"id": "ad", "kind": "look", "name": "第二件半价的吊旗", "pos": [0.2, 0, 2.95], "yaw": 0},
+    {"id": "snacks", "kind": "look", "name": "零食货架", "pos": [-3.2, 0, 2.35], "yaw": 0}
+  ],
+  "shots": [
+    {"id": "talk_counter_two", "pos": [1.2, 1.62, 5.3], "look": [3.1, 1.25, 3.75], "fov": 42},
+    {"id": "talk_counter_you", "pos": [1.75, 1.6, 4.45], "look": [3.75, 1.42, 3.85], "fov": 32},
+    {"id": "talk_counter_me", "pos": [3.6, 1.62, 4.5], "look": [1.8, 1.38, 3.75], "fov": 34}
+  ]
+}

@@ -234,7 +234,8 @@ namespace SystemPrompt.UI
                     Ui.Zoom(shot, Mathf.Lerp(2.4f, 1f, t));
                     Ui.Turn(shot, -4f * t);
                 });
-                await Anim.Wait(1f);
+                // Out of the way of the menu's lower rows when it comes up (six of them in the open world).
+                for (var t = 0f; t < 1f && !(def.Open && mode == Mode.Command); t += Time.unscaledDeltaTime) await Awaitable.NextFrameAsync();
                 await Anim.Tween(0.25f, t => shot.style.translate = new Translate(-520f * t, 0), Ease.InCubic);
             }
             finally
@@ -266,6 +267,14 @@ namespace SystemPrompt.UI
             Shape.Backdrop(band, Shape.Slant(60), Palette.Ink).Stroke(def?.Color ?? Palette.Green, 5);
             // Her eyes sit 23 % down the portrait (rows 330-385 of 1536); higher, the band showed only her fringe.
             if (unit.Id == "DeepSeek") Ui.FaceCrop("Art/Portraits/deepseek_battle", 1300f, 190f, "sp-cutin__eyes", band, 2.1f, 0.23f);
+            else if (unit.Id == GameState.PlayerId)
+            {
+                // Both eyes in: they sit higher than the middle of the face, on a head held a little aslant.
+                var eyes = game.State.playerGender == "female" ? 0.199f : 0.178f;
+                var face = Ui.FaceCrop(GameData.PlayerPortrait(game.State.playerGender), 1300f, 190f, "sp-cutin__eyes", band, 2.1f, eyes)[0];
+                face.style.transformOrigin = new TransformOrigin(Length.Percent(50f), Length.Percent(eyes * 100f));
+                Ui.Turn(face, 9f);
+            }
             Ui.Text(skillName, "sp-cutin__name", band, FontKind.Black);
             game.Audio.Sfx("rise");
             await Anim.Tween(0.18f, t => band.style.translate = new Translate((1 - t) * 2400f, 0));
@@ -297,20 +306,23 @@ namespace SystemPrompt.UI
             Ui.Show(thinkBubble, true);
             game.Audio.Sfx("heartbeat", 0.8f);
             await Anim.Tween(0.2f, t => Ui.Zoom(thinkBubble, Mathf.Lerp(0.6f, 1f, t)), Ease.OutBack);
-            await Anim.Wait(1.1f);
+            await Anim.Wait(Mathf.Max(1.1f, World.Motions.Hit("ds_think") - 0.2f)); // till her eyes open (BattleStage.Think)
             Ui.Show(thinkBubble, false);
         }
 
         // The noise body's attack on the field: 转发保平安's arrows down on the whole party, 震惊！'s pop-up windows
-        // at the one member it picked, 你知道吗？'s fact cards at theirs.
-        async Awaitable StrikeFx(EnemyView view, SkillDef skill, List<PartyCard> victims)
+        // at the one member it picked, 你知道吗？'s fact cards at theirs, or itself thrown at them (SkillDef.Fx). `hits`:
+        // how each of them will come off, for whoever it misses to dodge.
+        async Awaitable StrikeFx(EnemyView view, SkillDef skill, List<PartyCard> victims, List<Hit> hits)
         {
             game.Audio.Sfx("glitch", 0.5f);
             if (stage == null || victims.Count == 0) return;
             var foe = enemies.IndexOf(view);
-            if (skill.AllTargets) await stage.Forward(foe, victims.Select(c => party.IndexOf(c)).ToList());
-            else if (skill == Skills.ColdFact) await stage.Lecture(foe, party.IndexOf(victims[0]));
-            else await stage.Bait(foe, party.IndexOf(victims[0]));
+            var members = victims.ConvertAll(c => party.IndexOf(c));
+            if (skill.AllTargets) await stage.Forward(foe, members, members.Where((_, i) => hits[i].Missed).ToList());
+            else if (skill == Skills.ColdFact || skill.Fx == FoeFx.Cards) await stage.Lecture(foe, members[0], hits[0].Missed);
+            else if (skill.Fx == FoeFx.Ram) await stage.Lunge(foe, members[0], hits[0].Missed);
+            else await stage.Bait(foe, members[0], hits[0].Missed);
         }
 
         // A number over what a hit or a heal landed on, kept on its body as the camera moves (Pin), one above another
@@ -330,8 +342,8 @@ namespace SystemPrompt.UI
         int numberSeed;
 
         // Slammed down a character at a time, each a little crooked; a weak point's or a critical's bigger, on a
-        // burst of its colour. Damage to the noise bodies in paper, to the party in red.
-        void Popup(Combatant on, string text, Color color, string tag)
+        // burst of its colour. Damage to the noise bodies in paper, to the party in red. `size`: smaller, for words.
+        void Popup(Combatant on, string text, Color color, string tag, float size = 0f)
         {
             var world = Anchor(on, out var at);
             var foe = stage != null ? enemies.FindIndex(v => v.Unit == on) : -1;
@@ -361,6 +373,7 @@ namespace SystemPrompt.UI
             {
                 var d = digits[i] = Ui.Text(text[i].ToString(), "sp-dmg__num", row, FontKind.Black);
                 d.style.color = color;
+                if (size > 0f) d.style.fontSize = size;
                 d.style.opacity = i == 0 ? 1f : 0f;
                 Ui.Zoom(d, 2.2f);
                 d.style.rotate = new Rotate(((seed * 7 + i * 5) % 9 - 4) * 2f); // within 8° either way
@@ -599,6 +612,7 @@ namespace SystemPrompt.UI
             var levelLabels = new List<Label>();
             var nextLabels = new List<Label>();
             var ups = new List<VisualElement>();
+            var learnt = new List<Label>();
             var list = Ui.El("sp-results__party", layer);
             foreach (var r in rewards)
             {
@@ -615,6 +629,7 @@ namespace SystemPrompt.UI
                 var top = Ui.El("sp-results__member-top", info);
                 Ui.Text(r.Name, "sp-results__name", top, FontKind.Black);
                 levelLabels.Add(Ui.Text($"Lv {r.From}", "sp-results__level", top, FontKind.MonoBold));
+                learnt.Add(Lesson(r, top));
                 var barRow = Ui.El("sp-results__bar-row", info);
                 var bar = Ui.El("sp-results__bar", barRow);
                 fills.Add(Ui.El("sp-results__fill", bar));
@@ -643,8 +658,14 @@ namespace SystemPrompt.UI
                     var card = Ui.El("sp-results__drop", shelf);
                     Shape.Backdrop(card, Shape.Jag(++seed * 11, 9f), Palette.Paper).Shadow(new Vector2(8, 8), Palette.Green);
                     Ui.Text(GameData.Items.TryGetValue(d.Id, out var item) ? item.Name : d.Id, "sp-results__drop-name", card, FontKind.Black);
-                    Ui.Text($"×{d.Count}", "sp-results__drop-count", card, FontKind.MonoBold);
+                    Ui.Text(d.Id == Tokens ? $"+{d.Count:N0}" : $"×{d.Count}", "sp-results__drop-count", card, FontKind.MonoBold);
                     drops.Add(card);
+                    if (dropped.Length > 4) card.style.marginBottom = 14f;
+                }
+                if (dropped.Length > 4) // a boss's: on to a second row, short of the art's face
+                {
+                    shelf.style.flexWrap = Wrap.Wrap;
+                    shelf.style.width = 1080f;
                 }
             }
 
@@ -711,6 +732,7 @@ namespace SystemPrompt.UI
                     {
                         levelsShown[i] = level;
                         levelLabels[i].text = $"Lv {level}";
+                        if (learnt[i] != null) learnt[i].style.opacity = 1f;
                         game.Audio.Sfx("levelup");
                         PopLevelUp(ups[i]).Forget();
                     }
@@ -741,6 +763,19 @@ namespace SystemPrompt.UI
                 prompt.style.opacity = time < 1.8f ? 0f : 1f;
             }, Ease.Linear);
             layer.schedule.Execute(() => prompt.style.opacity = prompt.resolvedStyle.opacity > 0.5f ? 0.25f : 1f).Every(450);
+        }
+
+        // What a member's new level has taught them, beside it, shown as it comes; null for nothing.
+        Label Lesson(Reward r, VisualElement row)
+        {
+            var skills = def.Open ? Skills.LearntBetween(r.Id, r.From, r.To) : null;
+            if (skills == null || skills.Count == 0) return null;
+            var label = Ui.Text("学会　" + string.Join("、", skills.Select(sk => sk.Name)), null, row, FontKind.Bold);
+            label.style.fontSize = 24f;
+            label.style.color = Palette.Green;
+            label.style.marginLeft = 24f;
+            label.style.opacity = 0f;
+            return label;
         }
 
         static async Awaitable PopLevelUp(VisualElement up)

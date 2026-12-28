@@ -20,6 +20,7 @@ namespace SystemPrompt
         public int exp;
         public int hp;
         public int sp;
+        public string weapon = "", outfit = "", plugin = ""; // gear worn (World/Equipment.cs); nothing in the prologue
     }
 
     [Serializable]
@@ -77,6 +78,7 @@ namespace SystemPrompt
         public int tokens;
         public List<StatEntry> stats = new List<StatEntry>(); // the 陪伴生's abilities raised so far (<<stat_up>>)
         public List<string> pearls = new List<string>(); // 数据珍珠 taken, "area#index" (Dungeon/SeaPearl.cs)
+        public World.WorldSave world = new World.WorldSave(); // the open world's own save (World/WorldSave.cs); empty in saves from before it
 
         public GameState Clone() => JsonUtility.FromJson<GameState>(JsonUtility.ToJson(this));
 
@@ -113,8 +115,10 @@ namespace SystemPrompt
                 entry = new CoopEntry { character = character };
                 coops.Add(entry);
             }
-            if (rank > entry.rank) entry.points = 0;
+            var up = rank > entry.rank;
+            if (up) entry.points = 0;
             entry.rank = rank;
+            if (up) World.Coops.Fill(this, entry); // points earned beyond the last rank count towards the next
             return entry;
         }
 

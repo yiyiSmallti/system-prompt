@@ -47,6 +47,8 @@ namespace SystemPrompt
         public List<BoolVar> bools = new List<BoolVar>();
         public DungeonSave dungeon = new DungeonSave();
         public bool InDungeon => dungeon != null && !string.IsNullOrEmpty(dungeon.area);
+        // Made in the open world (GameState.world): loading goes back there, not to the story's node.
+        public bool InWorld => state?.world != null && state.world.active;
 
         public DateTime SavedAtLocal =>
             DateTime.TryParse(savedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var t) ? t.ToLocalTime() : DateTime.MinValue;
@@ -68,6 +70,7 @@ namespace SystemPrompt
         static string Dir => Path.Combine(Application.persistentDataPath, "saves");
 
         static string PathFor(int slot) => Path.Combine(Dir, $"slot_{slot:00}.json");
+        static string PhotoFor(int slot) => Path.Combine(Dir, $"slot_{slot:00}.jpg");
 
         public static SaveSlotInfo Read(int slot)
         {
@@ -77,7 +80,7 @@ namespace SystemPrompt
             try
             {
                 info.Data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
-                if (info.Data?.state == null || string.IsNullOrEmpty(info.Data.node))
+                if (info.Data?.state == null || string.IsNullOrEmpty(info.Data.node) && !info.Data.InWorld)
                 {
                     info.Data = null;
                     info.Error = "存档内容不完整";
@@ -98,7 +101,9 @@ namespace SystemPrompt
             return list;
         }
 
-        public static void Write(int slot, SaveData data)
+        // photo: what the player was looking at, for a save made in the open world (WorldEntry.Photo); null for the rest,
+        // which show their scene's background.
+        public static void Write(int slot, SaveData data, byte[] photo = null)
         {
             Directory.CreateDirectory(Dir);
             data.savedAt = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
@@ -107,12 +112,25 @@ namespace SystemPrompt
             File.WriteAllText(temp, JsonUtility.ToJson(data, true));
             if (File.Exists(path)) File.Delete(path);
             File.Move(temp, path);
+            if (photo != null) File.WriteAllBytes(PhotoFor(slot), photo);
+            else if (File.Exists(PhotoFor(slot))) File.Delete(PhotoFor(slot));
+        }
+
+        // The caller destroys it. Null when the slot has none.
+        public static Texture2D ReadPhoto(int slot)
+        {
+            var path = PhotoFor(slot);
+            if (!File.Exists(path)) return null;
+            var picture = new Texture2D(2, 2, TextureFormat.RGB24, false) { wrapMode = TextureWrapMode.Clamp };
+            picture.LoadImage(File.ReadAllBytes(path), true);
+            return picture;
         }
 
         public static void Delete(int slot)
         {
             var path = PathFor(slot);
             if (File.Exists(path)) File.Delete(path);
+            if (File.Exists(PhotoFor(slot))) File.Delete(PhotoFor(slot));
         }
 
         public static SaveSlotInfo MostRecent()

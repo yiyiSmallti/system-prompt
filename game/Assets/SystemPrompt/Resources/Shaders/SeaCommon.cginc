@@ -15,7 +15,7 @@ float4 _SeaGlowPos;     // xyz: the player's avatar, which lights the seabed aro
 float4 _SeaGlowColor;
 float4 _SeaFlashPos;    // xyz: where the battle's effects flare up (Dungeon/BattleEffects.cs); w: how far their light reaches
 float4 _SeaFlashColor;  // that light, past 1 when bright; 0 when nothing flares
-float4 _SeaFade;        // the maze's scenery thins out x: near the lens, y: in front of the avatar; from z metres, whole at w; 0 in a battle
+float4 _SeaFade;        // the maze's scenery thins out x: near the lens, y: in front of the avatar; from z metres, whole at w; 0 in a battle. In the story's shots x and y are 0: only what shines fades (SeaNearGlow)
 float4 _SeaFocus;       // xyz: the avatar's chest, which the scenery between it and the camera makes way for; w: its height
 sampler2D _SeaCausticTex;  // the surface's light net (Dungeon/SeaArt.Caustics), tiling
 float _SeaCausticStrength; // how much of it reaches this deep (DungeonDef.Caustics)
@@ -141,7 +141,7 @@ inline float SeaBayer(float2 pixel)
 // passing by it doesn't fill the picture with light.
 inline float SeaNearGlow(float3 world)
 {
-    return lerp(1.0, saturate((distance(world, _WorldSpaceCameraPos) - _SeaFade.z) / max(_SeaFade.w - _SeaFade.z, 0.01)), _SeaFade.x);
+    return lerp(1.0, saturate((distance(world, _WorldSpaceCameraPos) - _SeaFade.z) / max(_SeaFade.w - _SeaFade.z, 0.01)), step(0.001, _SeaFade.w));
 }
 
 inline float SeaHash(float2 p)

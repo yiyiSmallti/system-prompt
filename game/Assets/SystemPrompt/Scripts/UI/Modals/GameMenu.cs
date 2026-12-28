@@ -86,7 +86,7 @@ namespace SystemPrompt.UI
             chapter = Ui.Text("", "sp-gamemenu__chapter", info, FontKind.Bold);
             deadline = Ui.Text("", "sp-gamemenu__deadline", info, FontKind.MonoBold);
             playTime = Ui.Text("", "sp-gamemenu__time", info, FontKind.MonoBold);
-            ModalParts.Hints(Root, "↑↓ 选择　Enter 确定　Esc 返回");
+            WorldUi.Hints(Root, "↑↓ 选择　Enter 确定　Esc 返回", "↑↓ 选择　A 确定　B 返回");
         }
 
         void Add(VisualElement parent, string text, string tag, Action action)
@@ -125,7 +125,7 @@ namespace SystemPrompt.UI
         {
             var s = Game.State;
             date.text = $"{s.DateLabel}　{GameData.SlotLabel(s.slot)}";
-            place.text = GameData.SceneLabel(s.scene);
+            place.text = Game.PlaceLabel;
             chapter.text = GameData.Chapters.TryGetValue(s.chapter ?? "", out var c) ? c : "";
             var d = s.NextDeadline();
             deadline.text = d == null ? "" : $"{(GameData.Deadlines.TryGetValue(d.id, out var l) ? l.Hud : d.id)}还有 {s.DaysUntil(d)} 天";

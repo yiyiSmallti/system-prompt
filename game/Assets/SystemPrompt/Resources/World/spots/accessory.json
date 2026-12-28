@@ -1,0 +1,7 @@
+{
+  "spots": [
+    {"id": "stars", "kind": "look", "name": "星星吊灯", "pos": [1.3, 0, 2.1], "yaw": 295},
+    {"id": "gift", "kind": "look", "name": "壁龛里的礼盒", "pos": [2.05, 0, 4.75], "yaw": 335},
+    {"id": "drawer_wall", "kind": "look", "name": "九十六格星星抽屉", "pos": [3.5, 0, 2.75], "yaw": 90}
+  ]
+}

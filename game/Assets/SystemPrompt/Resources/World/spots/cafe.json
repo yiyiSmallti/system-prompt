@@ -1,0 +1,24 @@
+{
+  "spots": [
+    {"id": "machine", "kind": "look", "name": "吧台后的咖啡机", "pos": [3.1, 0, 6.1], "yaw": 5},
+    {"id": "postcards", "kind": "look", "name": "墙上的唱片封面", "pos": [-1.9, 0, 6.95], "yaw": 275},
+    {"id": "window", "kind": "look", "name": "窗角的两人桌", "pos": [6.0, 0, 2.75], "yaw": 148},
+    {"id": "doorstep", "kind": "talk", "name": "门口", "pos": [0.35, 0.014, 0.7], "yaw": 0},
+    {"id": "clocks_guest", "kind": "talk", "name": "一排钟跟前", "pos": [-1.35, 0.0, 3.95], "yaw": 270}
+  ],
+  "props": [
+    {"id": "clock_cloth", "pos": [0.63, 1.085, 6.95], "yaw": 180, "when": "!stopped_clock>smith"},
+    {"id": "clock_cloth", "pos": [0.63, 1.085, 6.95], "yaw": 180, "when": "stopped_clock>again !stopped_clock=done"},
+    {"id": "clock_small", "pos": [0.63, 1.085, 6.95], "yaw": 180, "when": "stopped_clock=done"},
+    {"id": "latte", "pos": [2.24, 0.59, 3.85], "yaw": 90, "when": "ten_minutes>cafe !ten_minutes=done"},
+    {"id": "latte", "pos": [2.56, 0.59, 3.93], "yaw": 270, "when": "ten_minutes>cafe !ten_minutes=done"}
+  ],
+  "marks": [
+    {"id": "runner_at", "pos": [2.35, 0, 2.95], "yaw": 3}
+  ],
+  "shots": [
+    {"id": "talk_cafe_order_two", "pos": [-1.75, 1.65, 6.7], "look": [0.5, 1.25, 6.95], "fov": 42},
+    {"id": "date_runner", "pos": [2.0, 1.5, 6.2], "look": [2.45, 1.0, 3.3], "fov": 46},
+    {"id": "date_gpt", "pos": [2.95, 1.22, 3.05], "look": [1.5, 1.02, 3.95], "fov": 34}
+  ]
+}

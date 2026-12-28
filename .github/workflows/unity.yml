@@ -1,0 +1,71 @@
+# 整个工程的导入、打包和实跑都在 GitHub 的机器上做，本机不跑 Unity 重工程。
+# 一次：Linux 上打出 macOS 测试版 → macOS 机器上开起来自动玩一遍，截图、report.md、日志作为附件留 14 天。
+# 要先在仓库 Settings › Secrets and variables › Actions 里放好 UNITY_EMAIL、UNITY_PASSWORD（Unity 账号，用来领 Personal 授权）。
+name: unity
+on:
+  push:
+    branches: [open-world]
+    paths: ['game/**', 'story/**', '.github/workflows/unity.yml']
+  workflow_dispatch:
+    inputs:
+      run:
+        description: 跑哪一段（world 大世界，prologue 序章）
+        type: choice
+        options: [world, prologue]
+        default: world
+permissions:
+  contents: read
+concurrency:
+  group: unity-${{ github.ref }}
+  cancel-in-progress: false   # 中途砍掉会占着授权不还
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: 腾出磁盘
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost; df -h / | tail -1
+      - uses: actions/checkout@v4
+      # LFS 流量有月额度，模型和贴图没变就用缓存里的
+      - run: git lfs ls-files -l -I 'game/**' | cut -d' ' -f1 | sort > .lfs-ids
+      - uses: actions/cache@v4
+        with:
+          path: .git/lfs
+          key: lfs-${{ hashFiles('.lfs-ids') }}
+          restore-keys: lfs-
+      - run: git lfs pull -I 'game/**' && rm .lfs-ids
+      - uses: actions/cache@v4
+        with:
+          path: game/Library
+          key: Library-${{ hashFiles('game/Assets/**', 'game/Packages/**', 'game/ProjectSettings/**') }}
+          restore-keys: Library-
+      - name: 打出 macOS 测试版
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          V=$(sed -n 's/^m_EditorVersion: //p' game/ProjectSettings/ProjectVersion.txt)
+          docker run --rm -e UNITY_EMAIL -e UNITY_PASSWORD -v "$PWD:/work" -w /work "unityci/editor:ubuntu-$V-mac-mono-4" bash .github/unity-build.sh
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: {name: build-log, path: build.log, retention-days: 7}
+      - run: sudo tar -C build -czf SystemPromptE2E.tgz SystemPromptE2E.app
+      - uses: actions/upload-artifact@v4
+        with: {name: app, path: SystemPromptE2E.tgz, retention-days: 3, compression-level: 0}
+  play:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {name: app}
+      - name: 自动玩一遍
+        run: |
+          tar -xzf SystemPromptE2E.tgz && codesign --force --deep -s - SystemPromptE2E.app
+          mkdir out
+          case "${{ inputs.run || 'world' }}" in prologue) flag=-e2e;; *) flag=-e2eWorld;; esac
+          perl -e 'alarm 2700; exec @ARGV' "SystemPromptE2E.app/Contents/MacOS/System Prompt E2E" $flag "$PWD/out" \
+            -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$PWD/out/player.log"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: shots, path: out, retention-days: 14}

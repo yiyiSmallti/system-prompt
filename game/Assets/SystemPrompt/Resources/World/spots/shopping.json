@@ -1,0 +1,70 @@
+{
+  "spots": [
+    {"id": "alley_cat", "kind": "cat", "name": "后门灯下的猫", "pos": [26.75, 0.12, 34.2], "yaw": 90},
+    {"id": "coin_1", "kind": "item", "name": "扭蛋机角的地上", "pos": [11.05, 0.12, 7.4], "yaw": 225},
+    {"id": "coin_2", "kind": "item", "name": "后巷尽头的墙角", "pos": [28.7, 0.12, 57.5], "yaw": 225},
+    {"id": "coin_3", "kind": "item", "name": "牌坊的石墩上", "pos": [4.86, 1.29, 69.0], "yaw": 270},
+    {"id": "coin_4", "kind": "item", "name": "电话亭旁边", "pos": [11.9, 0.12, 6.1], "yaw": 225},
+    {"id": "coin_5", "kind": "item", "name": "花坛的边沿上", "pos": [1.87, 0.82, -1.31], "yaw": 125},
+    {"id": "conbini_side", "kind": "talk", "name": "便利店的侧墙边", "pos": [4.4, 0.12, -14.5], "yaw": 270},
+    {"id": "gacha", "kind": "shop", "name": "扭蛋机角", "pos": [13.3, 0.12, 4.0], "yaw": 30},
+    {"id": "record_shop", "kind": "look", "name": "慢转唱片行", "pos": [-3.75, 0.12, 49.2], "yaw": 270},
+    {"id": "screen", "kind": "look", "name": "广场大屏", "pos": [-4.9, 0.12, 4.9], "yaw": 313},
+    {"id": "stage_top", "kind": "talk", "name": "舞台后排", "pos": [-8.12, 0.59, 9.82], "yaw": 135},
+    {"id": "bookshop_rack", "kind": "look", "name": "断章书店门口的书车", "pos": [-3.0, 0.12, 33.5], "yaw": 270},
+    {"id": "stage_guitar", "kind": "talk", "name": "舞台左边", "pos": [-9.62, 0.59, 6.62], "yaw": 135},
+    {"id": "stage_drum", "kind": "talk", "name": "鼓凳", "pos": [-9.568, 1.106, 8.968], "yaw": 135},
+    {"id": "stage_dark", "kind": "talk", "name": "舞台后角", "pos": [-10.92, 0.59, 6.74], "yaw": 115},
+    {"id": "stage_after", "kind": "talk", "name": "舞台前沿", "pos": [-8.71, 0.59, 6.83], "yaw": 45},
+    {"id": "stage_front", "kind": "talk", "name": "舞台底下", "pos": [-7.36, 0.12, 5.92], "yaw": 315},
+    {"id": "crowd_front", "kind": "talk", "name": "第一排", "pos": [-6.16, 0.12, 6.98], "yaw": 315},
+    {"id": "crowd_back", "kind": "talk", "name": "最后一排", "pos": [-5.6, 0.12, 2.6], "yaw": 318}
+  ],
+  "stands": [
+    {"pos": [5.4, 0.135, 62.56], "yaw": 270, "pose": "work", "who": "staff"},
+    {"pos": [31.04, 0.135, 4.85], "yaw": 180, "pose": "work", "who": "staff"},
+    {"pos": [5.45, 0.135, -37.89], "yaw": 270, "pose": "work", "who": "staff"},
+    {"pos": [41.56, 0.135, -4.85], "yaw": 0, "pose": "work", "who": "staff"},
+    {"pos": [-7.89, 0.12, 3.77], "yaw": 322, "pose": "stand", "way": "cheer_on", "who": "student", "when": "@evening"},
+    {"pos": [-7.09, 0.12, 4.53], "yaw": 318, "pose": "stand", "way": "cheer_on", "who": "student", "when": "@evening"},
+    {"pos": [-6.29, 0.12, 5.29], "yaw": 315, "pose": "stand", "way": "cheer_on", "who": "adult", "when": "@evening"},
+    {"pos": [-5.5, 0.12, 6.05], "yaw": 311, "pose": "stand", "way": "cheer_on", "who": "student", "when": "@evening"},
+    {"pos": [-4.7, 0.12, 6.81], "yaw": 307, "pose": "stand", "way": "hold_elbow", "who": "adult", "when": "@evening"},
+    {"pos": [-7.49, 0.12, 2.63], "yaw": 324, "pose": "stand", "way": "cheer_on", "who": "child", "when": "@evening"},
+    {"pos": [-6.69, 0.12, 3.39], "yaw": 320, "pose": "stand", "way": "cheer_on", "who": "student", "when": "@evening"},
+    {"pos": [-5.9, 0.12, 4.15], "yaw": 317, "pose": "phone", "way": "phone", "who": "student", "when": "@evening"}
+  ],
+  "props": [
+    {"id": "record_player", "pos": [-4.6, 0.12, 47.8], "yaw": 90},
+    {"id": "drum_kit", "pos": [-9.13, 0.59, 8.53], "yaw": 135},
+    {"id": "bins", "pos": [28.0, 0.12, 57.4], "yaw": 180},
+    {"id": "vending_liar", "pos": [26.8, 0.12, 57.5], "yaw": 180, "when": "vending_ghost>alley !vending_ghost>park"},
+    {"id": "bins", "pos": [26.3, 0.12, 56.85], "yaw": 180, "when": "vending_ghost>alley !vending_ghost>park"},
+    {"id": "prints_dust", "pos": [28.6, 0.12, 44.0], "yaw": 350, "when": "vending_ghost>alley !vending_ghost>park"},
+    {"id": "prints_dust", "pos": [27.9, 0.12, 47.6], "yaw": 352, "when": "vending_ghost>alley !vending_ghost>park"},
+    {"id": "prints_dust", "pos": [27.4, 0.12, 50.6], "yaw": 2, "when": "vending_ghost>alley !vending_ghost>park"},
+    {"id": "prints_dust", "pos": [27.3, 0.12, 53.0], "yaw": 2, "when": "vending_ghost>alley !vending_ghost>park"}
+  ],
+  "away": [
+    {"id": "stand", "pos": [-8.265, 0.59, 7.665]}
+  ],
+  "marks": [
+    {"id": "stick_me", "pos": [-7.95, 0.12, 5.75], "yaw": 325},
+    {"id": "stage_mid", "pos": [-9.35, 0.59, 7.4], "yaw": 132},
+    {"id": "stage_edge", "pos": [-8.71, 0.59, 6.83], "yaw": 145},
+    {"id": "ghost_me", "pos": [28.3, 0.12, 53.5], "yaw": 340},
+    {"id": "ghost_cap", "pos": [27.1, 0.12, 54.6], "yaw": 356},
+    {"id": "ghost_out", "pos": [27.6, 0.12, 49.4], "yaw": 170},
+    {"id": "ghost_tug", "pos": [27.5, 0.12, 53.05], "yaw": 60}
+  ],
+  "shots": [
+    {"id": "stage_wide", "pos": [-4.0, 2.75, 3.6], "look": [-8.9, 1.45, 8.0], "fov": 38},
+    {"id": "stage_corner", "pos": [-7.4, 1.72, 4.3], "look": [-10.75, 1.7, 6.75], "fov": 32},
+    {"id": "stage_sticks", "pos": [-9.15, 1.95, 3.7], "look": [-8.3, 1.5, 6.3], "fov": 34},
+    {"id": "stage_drums", "pos": [-7.15, 1.85, 8.75], "look": [-9.57, 1.6, 8.97], "fov": 36},
+    {"id": "ghost_wide", "pos": [27.2, 1.75, 50.8], "look": [27.2, 0.95, 56.8], "fov": 44},
+    {"id": "ghost_screen", "pos": [27.45, 1.5, 55.55], "look": [26.9, 1.14, 57.15], "fov": 36},
+    {"id": "ghost_two", "pos": [27.95, 1.42, 56.25], "look": [27.05, 1.02, 54.2], "fov": 46},
+    {"id": "ghost_tug", "pos": [28.55, 1.5, 55.6], "look": [27.9, 1.02, 53.1], "fov": 40}
+  ]
+}

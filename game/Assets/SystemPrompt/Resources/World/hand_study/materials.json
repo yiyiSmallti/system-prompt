@@ -1,0 +1,15 @@
+{
+  "M_Hs_Paper": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B9B0DC", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Warm": {"kind": "opaque", "color": "#FFFFFF", "shade": "#D59A9E", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Red": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C080AE", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Pink": {"kind": "opaque", "color": "#FFFFFF", "shade": "#D2AEE0", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Blue": {"kind": "opaque", "color": "#FFFFFF", "shade": "#A2ACE8", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Green": {"kind": "opaque", "color": "#FFFFFF", "shade": "#86A6CC", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Dark": {"kind": "opaque", "color": "#FFFFFF", "shade": "#9088CC", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Steel": {"kind": "opaque", "color": "#FFFFFF", "shade": "#969CCC", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Gold": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DCB0B0", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Paint": {"kind": "opaque", "color": "#FFFFFF", "shade": "#C2A4BE", "tex": "hs_paint.png", "night": 0},
+  "M_Hs_Print1": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B9ACD8", "tex": "hs_print1.png", "night": 0},
+  "M_Hs_Glass": {"kind": "glass", "color": "#EAF6FF", "shade": "#C4CCF0", "night": 0, "alpha": 0.28},
+  "M_Hs_GlassFilm": {"kind": "glass", "color": "#FBFCFF", "shade": "#CDD4F3", "night": 0, "alpha": 0.5}
+}
