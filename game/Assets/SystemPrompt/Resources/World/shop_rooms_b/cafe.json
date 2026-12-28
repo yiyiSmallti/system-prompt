@@ -1,0 +1,76 @@
+{
+ "key": "cafe",
+ "version": 1,
+ "spawns": [
+  {"id": "main", "pos": [0.0, 0.0, 1.35], "yaw": 0.0}
+ ],
+ "doors": [
+  {"id": "cafe", "name": "出门", "pos": [0.0, 0.0, 0.0], "yaw": 180.0, "width": 1.6}
+ ],
+ "spots": [
+  {"id": "cafe_sofa_1", "kind": "sit", "name": "皮沙发", "pos": [-3.32, 0.46, 4.18], "yaw": 90.0},
+  {"id": "cafe_sofa_2", "kind": "sit", "name": "皮沙发", "pos": [-3.32, 0.46, 5.02], "yaw": 90.0},
+  {"id": "cafe_record", "kind": "look", "name": "旧唱机", "pos": [-3.03, 0.0, 7.62], "yaw": 270.0},
+  {"id": "cafe_armchair", "kind": "sit", "name": "扶手椅", "pos": [-2.699, 0.45, 6.364], "yaw": 160.0},
+  {"id": "cafe_clocks", "kind": "look", "name": "停在三点的钟", "pos": [-1.35, 0.0, 3.0], "yaw": 270.0},
+  {"id": "cafe_date1_a", "kind": "sit", "name": "窗角圆桌", "pos": [5.99, 0.455, 1.55], "yaw": 90.0},
+  {"id": "cafe_date1_b", "kind": "sit", "name": "窗角圆桌", "pos": [7.51, 0.455, 1.55], "yaw": 270.0},
+  {"id": "cafe_date2_a", "kind": "sit", "name": "绿绒卡座", "pos": [7.24, 0.455, 3.74], "yaw": 0.0},
+  {"id": "cafe_date2_b", "kind": "sit", "name": "绿绒卡座", "pos": [7.24, 0.455, 5.46], "yaw": 180.0},
+  {"id": "cafe_date3_a", "kind": "sit", "name": "地毯边的扶手椅", "pos": [1.56, 0.45, 3.9], "yaw": 90.0},
+  {"id": "cafe_date3_b", "kind": "sit", "name": "地毯边的扶手椅", "pos": [3.24, 0.45, 3.9], "yaw": 270.0},
+  {"id": "cafe_window_1", "kind": "sit", "name": "窗边高脚凳", "pos": [2.05, 0.74, 0.98], "yaw": 180.0},
+  {"id": "cafe_window_2", "kind": "sit", "name": "窗边高脚凳", "pos": [2.85, 0.74, 0.98], "yaw": 180.0},
+  {"id": "cafe_window_3", "kind": "sit", "name": "窗边高脚凳", "pos": [3.65, 0.74, 0.98], "yaw": 180.0},
+  {"id": "cafe_window_4", "kind": "sit", "name": "窗边高脚凳", "pos": [4.45, 0.74, 0.98], "yaw": 180.0},
+  {"id": "cafe_cat", "kind": "cat", "name": "店猫 拿铁", "pos": [-1.9, 0.0, 1.06], "yaw": 180.0},
+  {"id": "cafe_bookshelf", "kind": "item", "name": "书架", "pos": [-2.62, 0.0, 8.15], "yaw": 0.0},
+  {"id": "cafe_order", "kind": "shop", "name": "吧台点单", "pos": [0.55, 0.0, 6.12], "yaw": 0.0},
+  {"id": "cafe_menu", "kind": "board", "name": "黑板菜单", "pos": [2.1, 0.0, 5.75], "yaw": 0.0},
+  {"id": "cafe_roaster", "kind": "look", "name": "烘豆机", "pos": [5.95, 0.0, 6.15], "yaw": 45.0},
+  {"id": "cafe_neon", "kind": "photo", "name": "霓虹字", "pos": [5.6, 0.0, 4.6], "yaw": 90.0},
+  {"id": "cafe_pickup", "kind": "talk", "name": "取餐处", "pos": [3.9, 0.0, 6.12], "yaw": 0.0}
+ ],
+ "stands": [
+  {"pos": [0.45, 0.0, 7.95], "yaw": 180.0, "pose": "work", "who": "staff"},
+  {"pos": [3.1, 0.0, 7.9], "yaw": 0.0, "pose": "work", "who": "staff"},
+  {"pos": [5.55, 0.0, 7.62], "yaw": 60.0, "pose": "work", "who": "staff"},
+  {"pos": [1.35, 0.0, 5.55], "yaw": 0.0, "pose": "queue", "who": "student"},
+  {"pos": [1.6, 0.0, 5.03], "yaw": 0.0, "pose": "queue", "who": "adult"},
+  {"pos": [-1.5, 0.0, 7.4], "yaw": 280.0, "pose": "stand", "who": "any"},
+  {"pos": [5.1, 0.0, 2.6], "yaw": 200.0, "pose": "phone", "who": "student"},
+  {"pos": [-1.35, 0.0, 2.4], "yaw": 300.0, "pose": "chat", "who": "student"},
+  {"pos": [-1.75, 0.0, 1.85], "yaw": 120.0, "pose": "chat", "who": "student"},
+  {"pos": [4.75, 0.0, 5.4], "yaw": 90.0, "pose": "lean", "who": "adult"}
+ ],
+ "walk": {"nodes": [[0, 0.0, 0], [0, 0.0, 1.35], [0, 0.0, 3.0], [0, 0.0, 4.9], [0.5, 0.0, 5.85], [-1.3, 0.0, 3.2], [-1.42, 0.0, 5.6], [-1.8, 0.0, 7.75], [3.4, 0.0, 5.78], [5.2, 0.0, 5.65], [4.9, 0.0, 4.4], [4.9, 0.0, 2.4], [2.6, 0.0, 2.1], [1.0, 0.0, 1.75]], "edges": [[0, 1, 1.4], [1, 2, 1.6], [2, 3, 1.6], [3, 4, 1.4], [2, 5, 1.2], [5, 6, 1.2], [6, 7, 1.0], [3, 6, 1.2], [4, 8, 1.2], [8, 9, 1.2], [9, 10, 1.4], [10, 11, 1.4], [11, 12, 1.0], [12, 13, 1.0], [13, 1, 1.0]]},
+ "props": [],
+ "lamps": [
+  {"pos": [2.4, 2.0, 3.9], "color": "#FFD39A", "range": 4.2, "kind": "indoor"},
+  {"pos": [7.35, 1.8, 4.6], "color": "#FFD39A", "range": 3.6, "kind": "indoor"},
+  {"pos": [-2.35, 2.1, 4.6], "color": "#FFD39A", "range": 4.4, "kind": "indoor"},
+  {"pos": [0.6, 2.45, 7.3], "color": "#FFD39A", "range": 4.0, "kind": "indoor"},
+  {"pos": [3.6, 2.45, 7.3], "color": "#FFD39A", "range": 4.0, "kind": "indoor"},
+  {"pos": [3.25, 2.0, 0.8], "color": "#FFD39A", "range": 3.6, "kind": "indoor"},
+  {"pos": [6.75, 1.95, 1.55], "color": "#FFD39A", "range": 3.4, "kind": "indoor"},
+  {"pos": [6.75, 2.6, 7.6], "color": "#FFD39A", "range": 3.8, "kind": "indoor"},
+  {"pos": [-2.6, 2.3, 8.0], "color": "#FFD39A", "range": 3.4, "kind": "indoor"}
+ ],
+ "sounds": [
+  {"kind": "indoor", "pos": [2.0, 1.5, 5.0], "radius": 9}
+ ],
+ "movers": [
+  {"object": "A_DoorL", "kind": "turn", "axis": [0, 1, 0], "amount": 95, "seconds": 0.9, "on": "near"},
+  {"object": "A_DoorR", "kind": "turn", "axis": [0, 1, 0], "amount": -95, "seconds": 0.9, "on": "near"},
+  {"object": "A_Fan", "kind": "turn", "axis": [0, 1, 0], "amount": 360, "seconds": 4.5, "on": "loop"},
+  {"object": "A_RoasterArm", "kind": "turn", "axis": [0, 1, 0], "amount": 360, "seconds": 5.0, "on": "loop"},
+  {"object": "A_Record", "kind": "turn", "axis": [0, 1, 0], "amount": 360, "seconds": 1.8, "on": "loop"}
+ ],
+ "areas": [
+  {"name": "吧台", "center": [1.9, 7.6], "size": [6.2, 3.0]},
+  {"name": "沙发和旧唱机", "center": [-2.6, 5.6], "size": [2.8, 5.0]},
+  {"name": "窗边", "center": [4.6, 1.3], "size": [6.6, 2.2]},
+  {"name": "卡座", "center": [7.2, 4.6], "size": [1.6, 2.6]},
+  {"name": "烘豆间", "center": [6.75, 8.0], "size": [2.5, 2.2]}
+ ]
+}
