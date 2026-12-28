@@ -1,0 +1,121 @@
+{
+ "M_rv_grass": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#93B4D2",
+  "tex": "grass.png",
+  "night": 0
+ },
+ "M_rv_pave": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#B2A8CE",
+  "tex": "pave.png",
+  "night": 0
+ },
+ "M_rv_brick": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#AEA0C8",
+  "tex": "brick.png",
+  "night": 0
+ },
+ "M_rv_bike": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#A998C4",
+  "tex": "bike.png",
+  "night": 0
+ },
+ "M_rv_sand": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#B0A6CC",
+  "tex": "sand.png",
+  "night": 0
+ },
+ "M_rv_play": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#ADA6D0",
+  "tex": "palette.png",
+  "night": 0
+ },
+ "M_rv_stone": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B9B4DD",
+  "tex": "stone.png",
+  "night": 0
+ },
+ "M_rv_wood": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#A693BE",
+  "tex": "wood.png",
+  "night": 0
+ },
+ "M_rv_paint": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#C1BCE3",
+  "tex": "palette.png",
+  "night": 0
+ },
+ "M_rv_print": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#B0A8D0",
+  "tex": "sign.png",
+  "night": 0
+ },
+ "M_rv_sign": {
+  "kind": "sign",
+  "color": "#FFFFFF",
+  "shade": "#B8B0D4",
+  "tex": "sign.png",
+  "night": 1.1
+ },
+ "M_rv_leaf": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#94AED0",
+  "tex": "leaf.png",
+  "night": 0
+ },
+ "M_rv_glass": {
+  "kind": "glass",
+  "color": "#BFE3F2",
+  "shade": "#93AEDC",
+  "night": 0.2,
+  "alpha": 0.32
+ },
+ "M_rv_window": {
+  "kind": "window",
+  "color": "#FFFFFF",
+  "shade": "#A8B4DC",
+  "tex": "window.png",
+  "night": 1.6
+ },
+ "M_rv_lamp": {
+  "kind": "lamp",
+  "color": "#FFFFFF",
+  "shade": "#E6DCEC",
+  "tex": "palette.png",
+  "night": 2.6
+ },
+ "M_rv_water": {
+  "kind": "water",
+  "color": "#FFFFFF",
+  "shade": "#93A9DC",
+  "tex": "water.png",
+  "night": 0
+ },
+ "M_rv_far": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#A2B2D4",
+  "tex": "far.png",
+  "night": 0
+ }
+}
