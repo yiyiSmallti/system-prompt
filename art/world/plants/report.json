@@ -1,0 +1,1639 @@
+{
+ "key": "plants",
+ "ok": true,
+ "problems": [],
+ "bpy": "5.2.3 LTS",
+ "assets": 23,
+ "tris_near": 79076,
+ "texture_bytes": 9300451,
+ "blend_bytes": 13571607,
+ "rebuild": {
+  "same": true,
+  "files": 39,
+  "differ": []
+ },
+ "textures": {
+  "plants_a.png": {
+   "size": [
+    2048,
+    2048
+   ],
+   "bytes": 4654990
+  },
+  "plants_b.png": {
+   "size": [
+    2048,
+    2048
+   ],
+   "bytes": 3638364
+  },
+  "plants_bark.png": {
+   "size": [
+    2048,
+    2048
+   ],
+   "bytes": 1007097
+  }
+ },
+ "detail": {
+  "sakura_a": {
+   "near": {
+    "tris": 7847,
+    "size": [
+     6.729,
+     7.0,
+     6.871
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.86,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.82
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.751601
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 1692,
+      "stretch_p50": 1.76,
+      "stretch_p90": 3.68
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 417,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.08
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     7.143,
+     7.448,
+     7.339
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.88,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.92
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001959,
+     "normal_deg": 0.627915
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 447,
+      "stretch_p50": 1.72,
+      "stretch_p90": 2.83
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 118,
+      "stretch_p50": 1.02,
+      "stretch_p90": 1.02
+     }
+    }
+   },
+   "trunk_measured": [
+    0.263,
+    0.356,
+    0.399
+   ]
+  },
+  "sakura_b": {
+   "near": {
+    "tris": 7866,
+    "size": [
+     6.885,
+     6.2,
+     6.715
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.87,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.8
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.798262
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 1639,
+      "stretch_p50": 1.78,
+      "stretch_p90": 3.7
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 423,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.09
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     7.125,
+     6.491,
+     7.038
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.88,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.89
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001959,
+     "normal_deg": 0.378014
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 539,
+      "stretch_p50": 1.77,
+      "stretch_p90": 3.35
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 136,
+      "stretch_p50": 1.03,
+      "stretch_p90": 1.04
+     }
+    }
+   },
+   "trunk_measured": [
+    0.318,
+    0.514,
+    0.637
+   ]
+  },
+  "sakura_c": {
+   "near": {
+    "tris": 7745,
+    "size": [
+     6.193,
+     7.5,
+     6.207
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.85,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.8
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.724333
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 1666,
+      "stretch_p50": 1.79,
+      "stretch_p90": 3.69
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 421,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.08
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     6.519,
+     7.75,
+     6.471
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.89,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.92
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001959,
+     "normal_deg": 0.198967
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 523,
+      "stretch_p50": 1.75,
+      "stretch_p90": 2.43
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 131,
+      "stretch_p50": 1.02,
+      "stretch_p90": 1.02
+     }
+    }
+   },
+   "trunk_measured": [
+    0.226,
+    0.297,
+    0.327
+   ]
+  },
+  "sakura_young": {
+   "near": {
+    "tris": 2467,
+    "size": [
+     2.657,
+     4.0,
+     2.743
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.89,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.89
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.00196,
+     "normal_deg": 0.724502
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 3733,
+      "stretch_p50": 2.73,
+      "stretch_p90": 6.57
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 583,
+      "stretch_p50": 1.07,
+      "stretch_p90": 1.11
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     3.016,
+     4.039,
+     2.891
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.9,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.96
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.00196,
+     "normal_deg": 0.26184
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 1669,
+      "stretch_p50": 1.55,
+      "stretch_p90": 2.74
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 240,
+      "stretch_p50": 1.05,
+      "stretch_p90": 1.06
+     }
+    }
+   },
+   "trunk_measured": [
+    0.078,
+    0.356,
+    0.377
+   ]
+  },
+  "sakura_big": {
+   "near": {
+    "tris": 7867,
+    "size": [
+     12.952,
+     11.0,
+     13.048
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.85,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.76
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.640754
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 762,
+      "stretch_p50": 1.46,
+      "stretch_p90": 2.92
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 285,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.09
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     12.395,
+     11.018,
+     14.18
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Sakura"
+    ],
+    "ao": [
+     0.87,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.85
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001959,
+     "normal_deg": 0.258272
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 255,
+      "stretch_p50": 2.03,
+      "stretch_p90": 3.56
+     },
+     "M_Plants_Sakura": {
+      "px_per_m": 76,
+      "stretch_p50": 1.03,
+      "stretch_p90": 1.04
+     }
+    }
+   },
+   "trunk_measured": [
+    0.559,
+    0.657,
+    0.758
+   ]
+  },
+  "tree_green_a": {
+   "near": {
+    "tris": 6205,
+    "size": [
+     5.957,
+     7.0,
+     5.643
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.8,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.81
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.00196,
+     "normal_deg": 0.665459
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 1756,
+      "stretch_p50": 1.95,
+      "stretch_p90": 3.82
+     },
+     "M_Plants_Green": {
+      "px_per_m": 813,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.08
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     6.922,
+     7.393,
+     6.22
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_GreenFar"
+    ],
+    "ao": [
+     0.82,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.91
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.00196,
+     "normal_deg": 0.21227
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 629,
+      "stretch_p50": 1.73,
+      "stretch_p90": 2.44
+     },
+     "M_Plants_GreenFar": {
+      "px_per_m": 111,
+      "stretch_p50": 1.02,
+      "stretch_p90": 1.03
+     }
+    }
+   },
+   "trunk_measured": [
+    0.189,
+    0.23,
+    0.266
+   ]
+  },
+  "tree_green_b": {
+   "near": {
+    "tris": 6462,
+    "size": [
+     5.754,
+     7.0,
+     5.446
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.82,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.87
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.782313
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 2033,
+      "stretch_p50": 2.01,
+      "stretch_p90": 3.87
+     },
+     "M_Plants_Green": {
+      "px_per_m": 869,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.09
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     6.267,
+     7.261,
+     5.88
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_GreenFar"
+    ],
+    "ao": [
+     0.83,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.96
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.160506
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 771,
+      "stretch_p50": 1.84,
+      "stretch_p90": 3.61
+     },
+     "M_Plants_GreenFar": {
+      "px_per_m": 136,
+      "stretch_p50": 1.03,
+      "stretch_p90": 1.04
+     }
+    }
+   },
+   "trunk_measured": [
+    0.177,
+    0.213,
+    0.23
+   ]
+  },
+  "pine": {
+   "near": {
+    "tris": 5329,
+    "size": [
+     6.164,
+     8.0,
+     5.036
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Pine"
+    ],
+    "ao": [
+     0.85,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.51
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.738246
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 1345,
+      "stretch_p50": 1.63,
+      "stretch_p90": 2.81
+     },
+     "M_Plants_Pine": {
+      "px_per_m": 850,
+      "stretch_p50": 1.07,
+      "stretch_p90": 1.12
+     }
+    }
+   },
+   "far": {
+    "tris": 295,
+    "size": [
+     6.507,
+     8.297,
+     5.4
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_PineFar"
+    ],
+    "ao": [
+     0.86,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.55
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001959,
+     "normal_deg": 0.667916
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 474,
+      "stretch_p50": 1.86,
+      "stretch_p90": 2.31
+     },
+     "M_Plants_PineFar": {
+      "px_per_m": 146,
+      "stretch_p50": 1.55,
+      "stretch_p90": 1.61
+     }
+    }
+   },
+   "trunk_measured": [
+    0.243,
+    0.445,
+    0.493
+   ]
+  },
+  "ginkgo": {
+   "near": {
+    "tris": 6087,
+    "size": [
+     4.055,
+     7.0,
+     3.745
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Ginkgo"
+    ],
+    "ao": [
+     0.82,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.82
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.775726
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 2409,
+      "stretch_p50": 2.09,
+      "stretch_p90": 4.04
+     },
+     "M_Plants_Ginkgo": {
+      "px_per_m": 928,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.1
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     4.482,
+     6.843,
+     4.049
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_GinkgoFar"
+    ],
+    "ao": [
+     0.87,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.91
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.021347
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 714,
+      "stretch_p50": 1.68,
+      "stretch_p90": 2.29
+     },
+     "M_Plants_GinkgoFar": {
+      "px_per_m": 158,
+      "stretch_p50": 1.04,
+      "stretch_p90": 1.05
+     }
+    }
+   },
+   "trunk_measured": [
+    0.148,
+    0.169,
+    0.183
+   ]
+  },
+  "maple": {
+   "near": {
+    "tris": 6010,
+    "size": [
+     5.301,
+     6.0,
+     5.499
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Maple"
+    ],
+    "ao": [
+     0.82,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.84
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.72759
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 2257,
+      "stretch_p50": 2.19,
+      "stretch_p90": 4.26
+     },
+     "M_Plants_Maple": {
+      "px_per_m": 826,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.08
+     }
+    }
+   },
+   "far": {
+    "tris": 296,
+    "size": [
+     5.474,
+     6.097,
+     5.855
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Maple"
+    ],
+    "ao": [
+     0.83,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.88
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.001959,
+     "normal_deg": 0.490537
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 813,
+      "stretch_p50": 1.85,
+      "stretch_p90": 3.35
+     },
+     "M_Plants_Maple": {
+      "px_per_m": 165,
+      "stretch_p50": 1.5,
+      "stretch_p90": 1.52
+     }
+    }
+   },
+   "trunk_measured": [
+    0.171,
+    0.257,
+    0.287
+   ]
+  },
+  "willow": {
+   "near": {
+    "tris": 6032,
+    "size": [
+     6.788,
+     8.0,
+     6.412
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.62,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.82
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.00196,
+     "normal_deg": 0.379896
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 1600,
+      "stretch_p50": 1.65,
+      "stretch_p90": 3.32
+     },
+     "M_Plants_Green": {
+      "px_per_m": 308,
+      "stretch_p50": 1.44,
+      "stretch_p90": 1.64
+     }
+    }
+   },
+   "far": {
+    "tris": 295,
+    "size": [
+     6.049,
+     7.81,
+     7.016
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_GreenFar"
+    ],
+    "ao": [
+     0.62,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.83
+    ],
+    "import_error": {
+     "pos": 1e-06,
+     "uv": 0.0,
+     "col": 0.00196,
+     "normal_deg": 0.018535
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 692,
+      "stretch_p50": 1.77,
+      "stretch_p90": 2.19
+     },
+     "M_Plants_GreenFar": {
+      "px_per_m": 121,
+      "stretch_p50": 1.28,
+      "stretch_p90": 1.31
+     }
+    }
+   },
+   "trunk_measured": [
+    0.287,
+    0.377,
+    0.441
+   ]
+  },
+  "bamboo": {
+   "near": {
+    "tris": 3240,
+    "size": [
+     3.018,
+     6.0,
+     2.982
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.66,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.76
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.726609
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 3029,
+      "stretch_p50": 1.42,
+      "stretch_p90": 2.94
+     },
+     "M_Plants_Green": {
+      "px_per_m": 788,
+      "stretch_p50": 1.18,
+      "stretch_p90": 1.36
+     }
+    }
+   },
+   "far": {
+    "tris": 295,
+    "size": [
+     2.997,
+     6.023,
+     3.07
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_GreenFar"
+    ],
+    "ao": [
+     0.66,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.71
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.39486
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 1065,
+      "stretch_p50": 1.92,
+      "stretch_p90": 2.12
+     },
+     "M_Plants_GreenFar": {
+      "px_per_m": 214,
+      "stretch_p50": 1.42,
+      "stretch_p90": 2.31
+     }
+    }
+   },
+   "trunk_measured": [
+    0.41,
+    0.526,
+    0.57
+   ]
+  },
+  "bush_round": {
+   "near": {
+    "tris": 442,
+    "size": [
+     1.0,
+     0.8,
+     1.0
+    ],
+    "materials": [
+     "M_Plants_Green",
+     "M_Plants_Flower"
+    ],
+    "ao": [
+     0.6,
+     1.0
+    ],
+    "sway": [
+     0.05,
+     0.4
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.00196,
+     "normal_deg": 0.368034
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Green": {
+      "px_per_m": 1247,
+      "stretch_p50": 1.05,
+      "stretch_p90": 1.18
+     },
+     "M_Plants_Flower": {
+      "px_per_m": 1572,
+      "stretch_p50": 1.04,
+      "stretch_p90": 1.04
+     }
+    }
+   },
+   "trunk_measured": null
+  },
+  "hedge": {
+   "near": {
+    "tris": 354,
+    "size": [
+     2.0,
+     0.9,
+     0.7
+    ],
+    "materials": [
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.62,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.35
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001959,
+     "normal_deg": 0.395551
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Green": {
+      "px_per_m": 1724,
+      "stretch_p50": 1.04,
+      "stretch_p90": 1.11
+     }
+    }
+   }
+  },
+  "flowers_a": {
+   "near": {
+    "tris": 170,
+    "size": [
+     1.0,
+     0.3,
+     1.0
+    ],
+    "materials": [
+     "M_Plants_Flower"
+    ],
+    "ao": [
+     0.7,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.5
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.022104
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Flower": {
+      "px_per_m": 1530,
+      "stretch_p50": 1.14,
+      "stretch_p90": 1.18
+     }
+    }
+   }
+  },
+  "flowers_b": {
+   "near": {
+    "tris": 157,
+    "size": [
+     1.0,
+     0.3,
+     1.0
+    ],
+    "materials": [
+     "M_Plants_Flower"
+    ],
+    "ao": [
+     0.63,
+     1.0
+    ],
+    "sway": [
+     0.1,
+     0.5
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.022397
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Flower": {
+      "px_per_m": 1592,
+      "stretch_p50": 1.03,
+      "stretch_p90": 1.64
+     }
+    }
+   }
+  },
+  "grass": {
+   "near": {
+    "tris": 164,
+    "size": [
+     0.6,
+     0.3,
+     0.6
+    ],
+    "materials": [
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.7,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.9
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.797787
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Green": {
+      "px_per_m": 835,
+      "stretch_p50": 1.24,
+      "stretch_p90": 1.54
+     }
+    }
+   }
+  },
+  "wisteria": {
+   "near": {
+    "tris": 442,
+    "size": [
+     1.546,
+     1.302,
+     0.754
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Flower"
+    ],
+    "ao": [
+     0.8,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.79
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.643795
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 4909,
+      "stretch_p50": 2.49,
+      "stretch_p90": 5.85
+     },
+     "M_Plants_Flower": {
+      "px_per_m": 821,
+      "stretch_p50": 1.35,
+      "stretch_p90": 1.61
+     }
+    }
+   }
+  },
+  "ivy": {
+   "near": {
+    "tris": 492,
+    "size": [
+     2.0,
+     2.5,
+     0.279
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.76,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.32
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.025201
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 5258,
+      "stretch_p50": 3.55,
+      "stretch_p90": 5.74
+     },
+     "M_Plants_Green": {
+      "px_per_m": 973,
+      "stretch_p50": 1.11,
+      "stretch_p90": 1.17
+     }
+    }
+   }
+  },
+  "lotus": {
+   "near": {
+    "tris": 918,
+    "size": [
+     2.298,
+     1.011,
+     2.203
+    ],
+    "materials": [
+     "M_Plants_Green",
+     "M_Plants_Flower"
+    ],
+    "ao": [
+     0.8,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.42
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.022313
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Green": {
+      "px_per_m": 670,
+      "stretch_p50": 1.0,
+      "stretch_p90": 1.06
+     },
+     "M_Plants_Flower": {
+      "px_per_m": 1839,
+      "stretch_p50": 1.43,
+      "stretch_p90": 1.77
+     }
+    }
+   }
+  },
+  "potted_a": {
+   "near": {
+    "tris": 660,
+    "size": [
+     1.08,
+     1.019,
+     0.992
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.66,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.55
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.186527
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 623,
+      "stretch_p50": 1.27,
+      "stretch_p90": 2.26
+     },
+     "M_Plants_Green": {
+      "px_per_m": 310,
+      "stretch_p50": 1.31,
+      "stretch_p90": 1.61
+     }
+    }
+   },
+   "trunk_measured": [
+    0.199,
+    0.212,
+    0.212
+   ]
+  },
+  "potted_b": {
+   "near": {
+    "tris": 1184,
+    "size": [
+     0.869,
+     1.5,
+     0.82
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Green"
+    ],
+    "ao": [
+     0.66,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.71
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.395042
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 693,
+      "stretch_p50": 1.29,
+      "stretch_p90": 4.06
+     },
+     "M_Plants_Green": {
+      "px_per_m": 1119,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.06
+     }
+    }
+   },
+   "trunk_measured": [
+    0.183,
+    0.212,
+    0.212
+   ]
+  },
+  "potted_c": {
+   "near": {
+    "tris": 936,
+    "size": [
+     0.752,
+     0.609,
+     0.758
+    ],
+    "materials": [
+     "M_Plants_Bark",
+     "M_Plants_Flower"
+    ],
+    "ao": [
+     0.66,
+     1.0
+    ],
+    "sway": [
+     0.0,
+     0.54
+    ],
+    "import_error": {
+     "pos": 0.0,
+     "uv": 0.0,
+     "col": 0.001961,
+     "normal_deg": 0.194
+    },
+    "zero_area": 0,
+    "duplicate": 0,
+    "reversed": 0,
+    "coplanar": 0,
+    "floating": 0,
+    "texture": {
+     "M_Plants_Bark": {
+      "px_per_m": 713,
+      "stretch_p50": 1.46,
+      "stretch_p90": 1.81
+     },
+     "M_Plants_Flower": {
+      "px_per_m": 1993,
+      "stretch_p50": 1.06,
+      "stretch_p90": 1.85
+     }
+    }
+   },
+   "trunk_measured": null
+  }
+ }
+}
