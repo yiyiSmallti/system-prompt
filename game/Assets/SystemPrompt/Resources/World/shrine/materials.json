@@ -1,0 +1,16 @@
+{
+"M_shrine_moss": {"kind": "ground", "color": "#FFFFFF", "shade": "#97AACC", "tex": "moss.png", "night": 0},
+"M_shrine_dirt": {"kind": "ground", "color": "#FFFFFF", "shade": "#AFA2CC", "tex": "dirt.png", "night": 0},
+"M_shrine_gravel": {"kind": "ground", "color": "#FFFFFF", "shade": "#B2AAD2", "tex": "gravel.png", "night": 0},
+"M_shrine_stone": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B0AAD0", "tex": "stone.png", "night": 0},
+"M_shrine_rock": {"kind": "opaque", "color": "#FFFFFF", "shade": "#A9A5CE", "tex": "rock.png", "night": 0},
+"M_shrine_trim": {"kind": "opaque", "color": "#FFFFFF", "shade": "#B5A6C8", "tex": "trim.png", "night": 0},
+"M_shrine_print": {"kind": "opaque", "color": "#FFFFFF", "shade": "#BAAFD4", "tex": "print.png", "night": 0},
+"M_shrine_roof": {"kind": "opaque", "color": "#FFFFFF", "shade": "#99A8D2", "tex": "roof.png", "night": 0},
+"M_shrine_leaf": {"kind": "cutout", "color": "#FFFFFF", "shade": "#A2ADD6", "tex": "leaf.png", "night": 0},
+"M_shrine_water": {"kind": "water", "color": "#FFFFFF", "shade": "#9FB2D8", "tex": "water.png", "night": 0},
+"M_shrine_glass": {"kind": "glass", "color": "#D4F1FA", "shade": "#AEBFE6", "tex": "", "night": 0, "alpha": 0.42},
+"M_shrine_window": {"kind": "window", "color": "#FFFFFF", "shade": "#A89CC8", "tex": "window.png", "night": 1.6},
+"M_shrine_lamp": {"kind": "lamp", "color": "#FFFFFF", "shade": "#E8C9B4", "tex": "lamp.png", "night": 2.4},
+"M_shrine_glow": {"kind": "lamp", "color": "#FFFFFF", "shade": "#C8D6DE", "tex": "glow.png", "night": 2.6}
+}
