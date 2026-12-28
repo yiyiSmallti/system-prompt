@@ -159,7 +159,7 @@ def fringe():
         return WHORL + (G - WHORL) * np.clip(t * ROWS, 0, 1)[:, None]
     arts = [(ART.FRINGE, None, 1.0, settle), (ART.TEMPLE_L, None, 1 / 1.42), (ART.TEMPLE_R, None, 1 / 2.0)]
     keep = lambda P, s, t: (np.maximum(P[:, 1] - 2.8, P[:, 2] - 4.9), np.full(len(P), .5))      # 鬓角后面、耳朵底下那一截交给 drop_*
-    return PJ.band(grid, arts, "front", rows=ROWS, cols=48, size=(1500, 940), layer="front", keep=keep)
+    return PJ.band(grid, arts, "front", rows=ROWS, cols=48, size=(1500, 940), comb=.10, layer="front", keep=keep)
 
 
 def veil(side):
@@ -184,7 +184,7 @@ def behind(side):
         x, d = ring(h, a * s, -.35 * smooth((s - .72) / .2) * smooth((h - 2) / 4) - .10)
         G = np.stack([side * x, d, h], -1)
         return WHORL + (G - WHORL) * np.clip(t * 40, 0, 1)[:, None]
-    return PJ.band(grid, [(ART.TIER_L if side > 0 else ART.TIER_R, None, 1.0), (ART.TIER_B, None, 1.0)], "mane_l" if side > 0 else "mane_r", rows=40, cols=20, size=(1000, 1900), layer="long")
+    return PJ.band(grid, [(ART.TIER_L if side > 0 else ART.TIER_R, None, 1.0), (ART.TIER_B, None, 1.0)], "mane_l" if side > 0 else "mane_r", rows=40, cols=20, size=(1000, 1900), comb=.09, layer="long")
 
 
 def below(P):

@@ -101,7 +101,8 @@ def tree_checks(v, f, solid):
 HOLD = dict(white_rice='bowl_navy white', bento='tray_blk', bento_deluxe='lacq_out lacq_lid lacq_in', espresso='cup_terra cup_terra_h sauc_terra', mints='tin_side steel tin_lid white',
             spicy_pack='spicy_l foil_in', rice_sack='rice_bag rice_back cord masu wood_l', white_roses='wrap_out wrap_in satin', ramen_bowl='bowl_ramen red', curry_rice='plate_blue',
             omurice='plate_cream', set_meal='tray_rim tray_wood bowl_navy bowl_miso plate_blue', latte='cup_sky cup_sky_h sauc_sky', takoyaki='boat', yakitori='slate',
-            crepe='crepe_paper crepe_t wood_l', sweet_potato='bag_yam wood_l', tofu_pudding='bowl_cel white', oden='oden_cup', milk_tea='film')
+            crepe='crepe_paper crepe_t wood_l', sweet_potato='bag_yam wood_l', tofu_pudding='bowl_cel white', oden='oden_cup', milk_tea='film',
+            lunchbox_rice='box_navy hdd_body', lunchbox_raw='box_navy hdd_body', lunchbox_empty='box_navy hdd_body')
 
 
 def pokes(id):
@@ -138,7 +139,7 @@ CHECKS = ['每件重新导入：一个根 Empty、网格直接挂在下面、节
           '顶点坐标、面数、材质名、UV、顶点色、法线和导出前逐项相同',
           '面数 300–3000，底面贴地，中心在原点，catalog.json 尺寸相符',
           '从外面射 900 条线看不到反面；没有悬空件；没有共面重叠',
-          '从 24 个方向看不到镜像的字；20 件容器从 20 个方向看，里面的东西没有从壁上冒出来',
+          '从 24 个方向看不到镜像的字；22 件容器从 20 个方向看，里面的东西没有从壁上冒出来',
           '包装上每个字在所用字体里都有字形',
           '图标 512×512 透明底、不碰边、占画面 72%–96%；贴图边长是 2 的幂、不超过 2048、合计不超过 12 MB']
 

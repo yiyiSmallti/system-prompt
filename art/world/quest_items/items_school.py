@@ -76,10 +76,10 @@ def _():
         L = .225
         t = np.array([0, .004, .06, .125])
         w = np.interp(t, [0, .004, L], [.0030, .0040, .0094])
-        s += sweep(sec, np.stack([t - L / 2, 0 * t, 0 * t], 1), up=(0, 0, 1), scale=w).col(C('navy!', .2, .95))
+        s += sweep(sec, np.stack([t - L / 2, 0 * t, 0 * t], 1), up=(0, 0, 1), scale=w).col(C('wood', .15, .85))
         t2 = np.array([.129, .150, .185, .221, .225])
         w2 = np.interp(t2, [0, .004, L], [.0030, .0040, .0094]) * np.array([1, 1, 1, 1, .72])
-        s += sweep(sec, np.stack([t2 - L / 2, 0 * t2, 0 * t2], 1), up=(0, 0, 1), scale=w2).col(C('crimson!', .2, .95))
+        s += sweep(sec, np.stack([t2 - L / 2, 0 * t2, 0 * t2], 1), up=(0, 0, 1), scale=w2).col(C('caramel', .25, .95))
         for a, b in ((.1245, .1295), (.196, .1985)):
             q = np.array([a, a + .0006, b - .0006, b])
             s += sweep(sec, np.stack([q - L / 2, 0 * q, 0 * q], 1), up=(0, 0, 1), scale=np.interp(q, [0, L], [.0036, .0094]) * np.array([1.0, 1.16, 1.16, 1.0])).col(M('gold'))

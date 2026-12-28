@@ -126,34 +126,61 @@ def chalked(c, fn, seed=0, lo=0.62, hi=1.25, rot=24, blur=0.0, a=1.0, wipe=0):
     c.im.alpha_composite(Image.fromarray(out, "RGBA"))
 
 
+class Placed:
+    """同一组坐标换个大小、换个地方画：乘 s，再挪 (dx, dy)。"""
+
+    def __init__(self, c, s, dx, dy):
+        self.c, self.s, self.dx, self.dy = c, s, dx, dy
+
+    def at(self, pts):
+        return [(x * self.s + self.dx, y * self.s + self.dy) for x, y in pts]
+
+    def line(self, pts, col, w=2, a=1.0):
+        return self.c.line(self.at(pts), col, w * self.s, a)
+
+    def poly(self, pts, col, a=1.0):
+        return self.c.poly(self.at(pts), col, a)
+
+    def blob(self, pts, col, a=1.0):
+        return self.c.blob(self.at(pts), col, a)
+
+    def arc(self, x, y, r, a0, a1, col, w=2, a=1.0, ry=None):
+        ((x, y),) = self.at([(x, y)])
+        return self.c.arc(x, y, r * self.s, a0, a1, col, w * self.s, a, None if ry is None else ry * self.s)
+
+
+SLATE = (0, 0, 484 / 1020, 1)  # 竖着的板面画在格子左边 484 宽里；格子不改大小，别的格子的 UV 才不跟着变
+
+
 @reg("slate", 1020, 600, edge="wood_l")
 def _(c):
     W_, Y_, B_, K_ = "#FBF8EC", "#FFE28A", "#93C8F0", "#FFB9C9"
+    bowl = lambda q: Placed(q, 0.72, -198, 170)  # 饭碗和鲸鱼尾巴按 1020×600 的坐标写，缩小摆在下半块
     c.rect(0, 0, 1020, 600, BOARD)
     c.wash(0.05, 5)
     # 旧粉灰：大块、很淡
     for i, (x, y, rx, ry, a) in enumerate(
-        ((250, 130, 330, 120, 0.10), (820, 470, 260, 130, 0.05), (180, 500, 240, 90, 0.05), (520, 60, 420, 60, 0.04))
+        ((170, 110, 200, 90, 0.10), (400, 470, 150, 120, 0.05), (90, 500, 140, 80, 0.05), (260, 50, 230, 50, 0.04))
     ):
         chalked(c, lambda q: q.el(x, y, rx, ry, "#DDE6E0"), 11 + i, 0.2, 1.3, 4, blur=36, a=a)
     # 擦掉的三个字：板擦横着抹过，只剩印子
-    word = lambda q: [q.text(x, 116 + d, s, 138, "#EEF2EA", "pop") for x, d, s in ((158, 3, "今"), (302, -3, "晚"), (446, 2, "的"))]
+    word = lambda q: [q.text(x, 76 + d, s, 92, "#EEF2EA", "pop") for x, d, s in ((86, 2, "今"), (182, -2, "晚"), (278, 1, "的"))]
     chalked(c, word, 21, 0.0, 1.3, 3, blur=1.2, a=0.30)
-    chalked(c, word, 22, 0.1, 1.2, 0, blur=3.5, a=0.34, wipe=46)
-    for i, (x0, y0, x1, y1, w) in enumerate(((52, 74, 560, 62, 50), (44, 122, 548, 118, 54), (60, 168, 566, 176, 46), (300, 96, 584, 92, 40))):
+    chalked(c, word, 22, 0.1, 1.2, 0, blur=2.6, a=0.34, wipe=32)
+    for i, (x0, y0, x1, y1, w) in enumerate(((34, 48, 352, 40, 34), (28, 80, 344, 77, 37), (40, 110, 356, 115, 31), (190, 62, 368, 59, 27))):
         chalked(c, lambda q: q.line([(x0, y0), ((x0 + x1) / 2, (y0 + y1) / 2 + 4), (x1, y1)], "#E6ECE6", w), 31 + i, -0.35, 1.15, 0.5, blur=5, a=0.17)
     # 新菜
-    new = lambda q: [q.text(x, y, s, 158, W_, "pop") for x, y, s in ((676, 112, "新"), (842, 116, "菜"))]
+    new = lambda q: [q.text(x, y, s, 146, W_, "pop") for x, y, s in ((152, 194, "新"), (306, 198, "菜"))]
     chalked(c, new, 41, 0.72, 1.3, 32)
-    for x0, y0, x1, y1 in ((938, 52, 958, 26), (950, 78, 984, 64), (948, 106, 980, 110)):
+    for x0, y0, x1, y1 in ((394, 142, 412, 118), (405, 167, 437, 153), (404, 194, 435, 197)):
         chalked(c, lambda q: q.line([(x0, y0), (x1, y1)], Y_, 8), 51, 0.7, 1.3)
-    chalked(c, lambda q: q.line(spline([(604, 204), (690, 196), (780, 206), (870, 196), (930, 202)], False), Y_, 6), 52, 0.62, 1.3)
+    chalked(c, lambda q: q.line(spline([(84, 279), (160, 272), (240, 281), (320, 272), (392, 277)], False), Y_, 6), 52, 0.62, 1.3)
     # 热气
     for x, h, k in ((372, 74, 1), (452, 96, -1), (676, 70, 1)):
         y = 236 if x != 452 else 214
         chalked(
             c,
-            lambda q: q.line(
+            lambda q: bowl(q).line(
                 spline([(x, y + 52), (x + 13 * k, y + 52 - h * 0.33), (x - 11 * k, y + 52 - h * 0.66), (x + 8 * k, y + 52 - h)], False), W_, 6
             ),
             60 + x,
@@ -177,7 +204,7 @@ def _(c):
         (660, 398),
         (500, 418),
     ]
-    chalked(c, lambda q: q.blob(heap, W_), 71, 0.86, 1.2, 20)
+    chalked(c, lambda q: bowl(q).blob(heap, W_), 71, 0.86, 1.2, 20)
     r = c.rng
     for i in range(46):  # 饭粒
         for _t in range(40):
@@ -186,26 +213,26 @@ def _(c):
                 break
         a = math.radians(r.uniform(-60, 60))
         dx, dy = 8.5 * math.cos(a), 8.5 * math.sin(a)
-        c.line(spline([(x - dx, y - dy), (x + dy * 0.22, y - dx * 0.22 - 1), (x + dx, y + dy)], False, 4), "#8FA09C", 2.6, 0.62)
+        bowl(c).line(spline([(x - dx, y - dy), (x + dy * 0.22, y - dx * 0.22 - 1), (x + dx, y + dy)], False, 4), "#8FA09C", 2.6, 0.62)
     # 鲸鱼尾巴：从饭里伸出来，搭在碗沿上，尾鳍翘在外面
     stem = [(560, 352), (606, 326), (660, 322), (708, 312), (752, 286), (766, 306), (724, 340), (676, 360), (636, 386), (600, 412), (566, 404)]
     left = [(748, 300), (742, 262), (720, 226), (690, 206), (724, 196), (766, 208), (792, 240), (800, 268), (782, 296)]
     right = [(754, 302), (786, 274), (822, 268), (862, 284), (898, 322), (862, 326), (828, 334), (794, 330), (764, 318)]
     for p in (stem, left, right):
-        chalked(c, lambda q: q.blob(p, B_), 81, 0.84, 1.2, 40)
+        chalked(c, lambda q: bowl(q).blob(p, B_), 81, 0.84, 1.2, 40)
     chalked(
         c,
-        lambda q: q.blob([(596, 398), (640, 368), (690, 346), (734, 326), (758, 308), (730, 344), (684, 368), (644, 394), (606, 414)], W_),
+        lambda q: bowl(q).blob([(596, 398), (640, 368), (690, 346), (734, 326), (758, 308), (730, 344), (684, 368), (644, 394), (606, 414)], W_),
         82,
         0.8,
         1.2,
         40,
     )
     for p in ([(748, 262), (738, 236), (722, 220)], [(800, 296), (832, 290), (858, 300)], [(620, 346), (664, 338), (706, 326)]):
-        chalked(c, lambda q: q.line(spline(p, False), "#D9EDFB", 5), 83, 0.6, 1.2)
+        chalked(c, lambda q: bowl(q).line(spline(p, False), "#D9EDFB", 5), 83, 0.6, 1.2)
     # 碗：前沿压住饭和尾巴的根
     body = [(322, 394), (334, 446), (366, 494), (412, 524), (450, 534), (550, 534), (588, 524), (634, 494), (666, 446), (678, 394)]
-    c.poly(
+    bowl(c).poly(
         [
             (322, 392),
             *spline(body, False),
@@ -216,7 +243,7 @@ def _(c):
     )
     chalked(
         c,
-        lambda q: q.poly(
+        lambda q: bowl(q).poly(
             [
                 (326, 400),
                 *spline(body, False),
@@ -236,13 +263,13 @@ def _(c):
         n = int(2 * w // 46)
         for i in range(n):
             x = 500 - n * 23 + 46 * i + 23
-            chalked(c, lambda q: (q.arc(x, y + 10, 21, 180, 360, W_, 4.6), q.arc(x, y + 10, 10, 180, 360, W_, 4)), 100 + j * 20 + i, 0.55, 1.2)
-    chalked(c, lambda q: q.line(spline(body, False), W_, 7.5), 92, 0.7, 1.3)
-    chalked(c, lambda q: q.arc(500, 394, 178, 0, 180, W_, 8, ry=24), 93, 0.75, 1.3)
-    chalked(c, lambda q: q.line([(436, 536), (442, 556), (558, 556), (564, 536)], W_, 7), 94, 0.7, 1.3)
+            chalked(c, lambda q: (bowl(q).arc(x, y + 10, 21, 180, 360, W_, 4.6), bowl(q).arc(x, y + 10, 10, 180, 360, W_, 4)), 100 + j * 20 + i, 0.55, 1.2)
+    chalked(c, lambda q: bowl(q).line(spline(body, False), W_, 7.5), 92, 0.7, 1.3)
+    chalked(c, lambda q: bowl(q).arc(500, 394, 178, 0, 180, W_, 8, ry=24), 93, 0.75, 1.3)
+    chalked(c, lambda q: bowl(q).line([(436, 536), (442, 556), (558, 556), (564, 536)], W_, 7), 94, 0.7, 1.3)
     # 桌面一笔、两边几笔小点缀
-    chalked(c, lambda q: q.line(spline([(250, 566), (420, 562), (600, 566), (770, 561)], False), Y_, 5.5), 95, 0.4, 1.15)
-    for x, y, s, col in ((214, 330, 17, K_), (160, 420, 12, Y_), (250, 470, 10, B_), (880, 430, 15, K_), (826, 500, 11, Y_)):
+    chalked(c, lambda q: q.line(spline([(44, 577), (170, 573), (300, 578), (440, 573)], False), Y_, 5), 95, 0.4, 1.15)
+    for x, y, s, col in ((50, 376, 14, K_), (30, 318, 9, Y_), (452, 300, 9, B_), (410, 474, 15, K_), (356, 528, 10, Y_), (452, 536, 8, B_)):
         chalked(c, lambda q: q.sakura(x, y, s, col, None) if col == K_ else q.star(x, y, s, col, 4, 0.34), 96, 0.7, 1.2)
 
 

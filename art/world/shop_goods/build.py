@@ -3,6 +3,7 @@
 
     python build.py            全部重建（四核约两三分钟）
     python build.py --check    再到临时目录里重建一遍，逐个文件比对哈希，写进 report.json
+    PYTHONHASHSEED=0 python build.py --only 甲,乙 [--world 目录]    只补这几件的 FBX 和 catalog.json 里它们自己的行
 
 需要 Python 3.13、bpy 5.2.3、numpy、scipy、pillow、fonttools。随机种子固定，不联网，不需要显卡。
 """
@@ -269,6 +270,96 @@ def preview_material(bpy, name, e, images):
     return m
 
 
+def preview_materials(bpy, mats, tex):
+    images = {}
+    for f in TEX.values():
+        images[f] = bpy.data.images.load(str(tex / f))
+        images[f].name = f
+    return {n: preview_material(bpy, n, e, images) for n, e in mats.items()}
+
+
+def one_model(bpy, id, data, bm, path):
+    """一件商品：建网格、写 FBX。返回根节点和 catalog.json 里的那一条。"""
+    import numpy as np
+    B, M, P = kit()
+    it, sc = B.ITEMS[id], bpy.context.scene
+    c = bpy.data.collections.new(it['cat'] + '_' + id)
+    sc.collection.children.link(c)
+    root = bpy.data.objects.new(id, None)
+    root.empty_display_size = 0.05
+    c.objects.link(root)
+    obs = [root]
+    for name, a in data.items():
+        me = bpy.data.meshes.new(name)
+        T = len(a['f'])
+        me.vertices.add(len(a['v']))
+        me.vertices.foreach_set('co', (a['v'] - a['pivot']).astype(np.float32).ravel())
+        me.loops.add(3 * T)
+        me.loops.foreach_set('vertex_index', a['f'].astype(np.int32).ravel())
+        me.polygons.add(T)
+        me.polygons.foreach_set('loop_start', np.arange(0, 3 * T, 3, dtype=np.int32))
+        for s in a['slots']:
+            me.materials.append(bm[s])
+        me.polygons.foreach_set('material_index', a['slot'].astype(np.int32))
+        me.update(calc_edges=True)
+        assert not me.validate(), f'{name} 有坏面'
+        uv = me.uv_layers.new(name='UVMap')
+        uv.data.foreach_set('uv', a['uv'].astype(np.float32).ravel())
+        col = me.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER')
+        r = a['ao'].reshape(-1)
+        rgba = np.stack([r, np.zeros_like(r), np.full_like(r, a['blue']), np.ones_like(r)], 1)
+        col.data.foreach_set('color_srgb', rgba.astype(np.float32).ravel())
+        me.polygons.foreach_set('use_smooth', np.ones(T, bool))
+        me.normals_split_custom_set(a['n'].reshape(-1, 3).astype(np.float32))
+        ob = bpy.data.objects.new(name, me)
+        c.objects.link(ob)
+        ob.location = a['pivot']
+        ob.parent = root
+        obs.append(ob)
+    bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action='DESELECT')
+    for ob in obs:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = root
+    bpy.ops.export_scene.fbx(filepath=str(path), **SETTINGS)
+    v = np.vstack([a['v'] for n, a in data.items() if not n.endswith('_steam')])
+    size = v.max(0) - v.min(0)
+    lamps = []
+    for l in it['lamps']:
+        # 灯放在发光件中间、往前挪 3 厘米；写成 Unity 坐标：x 反号、z 朝前
+        g = np.vstack([p.v[p.f].reshape(-1, 3) for p in solid_parts(B, id) if p.mat in ('Glow', 'Holo')]) * 0.01
+        q = (g.min(0) + g.max(0)) / 2
+        lamps.append(dict(pos=[round(float(-q[0]), 3) + 0.0, round(float(q[2]), 3), round(float(-g[:, 1].min()) + 0.03, 3)], color=l['color'], range=l['range']))
+    e = dict(name=it['name']) if it['named'] else {}
+    return root, dict(e, size=[round(float(size[0]), 3), round(float(size[2]), 3), round(float(size[1]), 3)], collider=it['collider'], sits=[], lamps=lamps)
+
+
+def step_only(ids, world):
+    """只补这几件：写它们自己的 FBX，往 catalog.json 里插它们自己的行。
+    图集、材质表和别的 FBX 都不碰，所以只能用图集里已有的格子、材质表里已有的材质，缺了就停。"""
+    B, M, P = kit()
+    lay = layout()
+    rows = json.loads((world / 'catalog.json').read_text('utf-8'))
+    old = {t for i in B.ITEMS if i in rows for p in solid_parts(B, i) for t in tiles_of(p)}
+    for id in ids:
+        new = {t for p in solid_parts(B, id) for t in tiles_of(p)} - old
+        assert not new, f'{id} 用了图集里没有的格子 {sorted(new)}'
+    data = {id: arrays(id, lay) for id in ids}
+    mats = json.loads((world / 'materials.json').read_text('utf-8'))
+    lack = {s for d in data.values() for a in d.values() for s in a['slots']} - set(mats)
+    assert not lack, f'材质表里没有 {sorted(lack)}'
+    import bpy
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.unit_settings.system, sc.unit_settings.scale_length = 'METRIC', 1
+    fixed_time()
+    bm = preview_materials(bpy, mats, world / 'tex')
+    for id in ids:
+        rows[id] = one_model(bpy, id, data[id], bm, world / f'{id}.fbx')[1]
+        print(id, rows[id]['size'], sum(len(a['f']) for a in data[id].values()), '面', f"最暗 {min(a['ao'].min() for a in data[id].values()):.2f}")
+    dump(world / 'catalog.json', {id: rows[id] for id in B.ITEMS if id in rows})
+
+
 def step_models(o):
     import multiprocessing as mp
     import pickle
@@ -288,62 +379,10 @@ def step_models(o):
     sc = bpy.context.scene
     sc.unit_settings.system, sc.unit_settings.scale_length = 'METRIC', 1
     fixed_time()
-    images = {}
-    for f in TEX.values():
-        images[f] = bpy.data.images.load(str(o.game / 'tex' / f))
-        images[f].name = f
-    bm = {n: preview_material(bpy, n, e, images) for n, e in mats.items()}
+    bm = preview_materials(bpy, mats, o.game / 'tex')
     catalog, roots = {}, {}
-    for id, it in B.ITEMS.items():
-        c = bpy.data.collections.new(it['cat'] + '_' + id)
-        sc.collection.children.link(c)
-        root = bpy.data.objects.new(id, None)
-        root.empty_display_size = 0.05
-        c.objects.link(root)
-        roots[id] = root
-        obs = [root]
-        for name, a in data[id].items():
-            me = bpy.data.meshes.new(name)
-            T = len(a['f'])
-            me.vertices.add(len(a['v']))
-            me.vertices.foreach_set('co', (a['v'] - a['pivot']).astype(np.float32).ravel())
-            me.loops.add(3 * T)
-            me.loops.foreach_set('vertex_index', a['f'].astype(np.int32).ravel())
-            me.polygons.add(T)
-            me.polygons.foreach_set('loop_start', np.arange(0, 3 * T, 3, dtype=np.int32))
-            for s in a['slots']:
-                me.materials.append(bm[s])
-            me.polygons.foreach_set('material_index', a['slot'].astype(np.int32))
-            me.update(calc_edges=True)
-            assert not me.validate(), f'{name} 有坏面'
-            uv = me.uv_layers.new(name='UVMap')
-            uv.data.foreach_set('uv', a['uv'].astype(np.float32).ravel())
-            col = me.color_attributes.new(name='Col', type='BYTE_COLOR', domain='CORNER')
-            r = a['ao'].reshape(-1)
-            rgba = np.stack([r, np.zeros_like(r), np.full_like(r, a['blue']), np.ones_like(r)], 1)
-            col.data.foreach_set('color_srgb', rgba.astype(np.float32).ravel())
-            me.polygons.foreach_set('use_smooth', np.ones(T, bool))
-            me.normals_split_custom_set(a['n'].reshape(-1, 3).astype(np.float32))
-            ob = bpy.data.objects.new(name, me)
-            c.objects.link(ob)
-            ob.location = a['pivot']
-            ob.parent = root
-            obs.append(ob)
-        bpy.context.view_layer.update()
-        bpy.ops.object.select_all(action='DESELECT')
-        for ob in obs:
-            ob.select_set(True)
-        bpy.context.view_layer.objects.active = root
-        bpy.ops.export_scene.fbx(filepath=str(o.game / f'{id}.fbx'), **SETTINGS)
-        v = np.vstack([a['v'] for n, a in data[id].items() if not n.endswith('_steam')])
-        size = v.max(0) - v.min(0)
-        lamps = []
-        for l in it['lamps']:
-            # 灯放在发光件中间、往前挪 3 厘米；写成 Unity 坐标：x 反号、z 朝前
-            g = np.vstack([p.v[p.f].reshape(-1, 3) for p in solid_parts(B, id) if p.mat in ('Glow', 'Holo')]) * 0.01
-            q = (g.min(0) + g.max(0)) / 2
-            lamps.append(dict(pos=[round(float(-q[0]), 3) + 0.0, round(float(q[2]), 3), round(float(-g[:, 1].min()) + 0.03, 3)], color=l['color'], range=l['range']))
-        catalog[id] = dict(size=[round(float(size[0]), 3), round(float(size[2]), 3), round(float(size[1]), 3)], collider=it['collider'], sits=[], lamps=lamps)
+    for id in B.ITEMS:
+        roots[id], catalog[id] = one_model(bpy, id, data[id], bm, o.game / f'{id}.fbx')
     dump(o.game / 'catalog.json', catalog)
 
     # .blend 里按分类摆成一排排货架，方便打开看
@@ -443,7 +482,12 @@ def main():
     ap.add_argument('--out')
     ap.add_argument('--tmp')
     ap.add_argument('--check', action='store_true')
+    ap.add_argument('--only', help='只补这几件，逗号隔开')
+    ap.add_argument('--world', help='--only 时成品在哪个目录（里面已有 tex、materials.json、catalog.json）')
     a = ap.parse_args()
+    if a.only:
+        assert os.environ.get('PYTHONHASHSEED') == '0', '先 export PYTHONHASHSEED=0，FBX 里的对象号才固定'
+        return step_only(a.only.split(','), Path(a.world) if a.world else REPO / 'game/Assets/SystemPrompt/Resources/World' / KEY)
     if a.step:
         return STEPS[a.step](Out(a.out, a.tmp))
     tmp = Path(a.tmp or tempfile.mkdtemp(prefix='shop_goods_'))

@@ -1159,8 +1159,7 @@ def tables(K):
             b.put(tube([(cos(a) * .10, sin(a) * .10, .56), (cos(a) * .27, sin(a) * .27, .012)], [.022, .013], 8), K.WAL.but(grain='z'))
         b.put(cyl(.13, .02, 14, .005, bottom=True), K.WAL, z=.54)
         r.col(.52, .52, .6)
-        cup(K, -.13, -.08, .59, '#FFFDF6', .045, .06, saucer='#5B8A70', drink=K.cell('latte0', 64, 64, lambda c: latte(c, 0)))
-        cup(K, .13, .07, .59, '#F2D08A', .045, .06, saucer='#FFFDF6', drink=K.cell('latte1', 64, 64, lambda c: latte(c, 1)), hang=180)
+        # 杯子不焊在这张桌上：委托「给会长放十分钟假」要在这里摆两杯鲸鱼拉花的拿铁
         with b.at(-.02, .13, .59, face=160):
             b.put(box(.13, .18, .016, .003, 'b'), {'t': K.cell('bookc', 80, 110, lambda c: [c.rect(0, 0, 80, 110, '#E9785C'), c.rect(8, 8, 72, 102, None, 2, '#F6EBD4', 1.4), c.text(40, 34, '夜航', 'xiaowei', 26, '#FFF6E4'), c.moon(40, 72, 13, '#F6D98E', '#E9785C')]), '*': sw(PAPER)})
     armchair(K, 1.50, 3.9, 90, '#C9744A', 'cafe_date3_a', '地毯边的扶手椅')

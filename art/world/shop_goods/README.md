@@ -15,6 +15,7 @@
 python build.py            # 从零重建全部产物，四核约三分钟
 python build.py --check    # 到临时目录再建一遍，逐个文件比对，结果写进 report.json 的 rebuild
 python build.py --steps models,verify   # 只跑其中几步：atlas models icons verify preview
+PYTHONHASHSEED=0 python build.py --only lunchbox_rice,lunchbox_empty   # 只补这几件的 FBX 和 catalog.json 里的条目，别的文件不碰
 ```
 
 需要 Python 3.13、`bpy==5.2.3 numpy scipy pillow fonttools`。不联网，不用显卡，随机种子固定。图标和预览是自己写的软件光栅器画的，不走 EEVEE，所以没有显卡也能逐字节重现。
@@ -37,6 +38,7 @@ python build.py --steps models,verify   # 只跑其中几步：atlas models icon
 - **顶点色 `Col`**：R 是遮蔽（0.55–1）；G 全是 0，这批东西没有要随风摆的；B 每件一个随机数；A 是 1。
 - **灯**：三个潜空间道具在 `catalog.json` 里各带一盏小灯。
 - **图标**：透明底，直通 alpha（不是预乘）。和模型出自同一个函数，只是细分加一倍、贴图放大、加描边和高光。罐装咖啡的咖啡豆、干电池的小闪电、完整备份和苹果糖的星光只画在图标里，模型上没有。
+- **敞开的饭盒**：`lunchbox_rice`、`lunchbox_empty` 是剧情道具，不在 50 件里，没有图标，就是 `lunchbox_xl` 的下面一层。两件的盒子、原点（盒底中心）、朝向一样，可以原地互换。`lunchbox_xl` 的尺寸算上了前面那双筷子，盒身中心在原点后面 2.4 厘米，和它换的时候要补上。
 - **背面**：盖子、卡片、牌子、纸套这些有背面的都单独贴过，绕到后面看字是正的。
 
 ## 50 件
@@ -67,6 +69,8 @@ python build.py --steps models,verify   # 只跑其中几步：atlas models icon
 | 潜空间 | `delay_patch` | 延时补丁 | 13 × 13.9 × 9.3 | 2506 |
 | 礼物 | `rice_sack` | 新米 5kg | 31.7 × 39.6 × 23.4 | 2646 |
 | 礼物 | `lunchbox_xl` | 超大饭盒 | 26.5 × 17.9 × 22.1 | 1396 |
+| 礼物 | `lunchbox_rice` | 满满一盒白米饭 | 26 × 12.8 × 16.5 | 1940 |
+| 礼物 | `lunchbox_empty` | 吃空的超大饭盒 | 26 × 6.2 × 16.5 | 640 |
 | 礼物 | `whale_keychain` | 鲸鱼钥匙扣 | 8.6 × 1.8 × 11.2 | 2504 |
 | 礼物 | `note_pad` | 便签本 | 13.3 × 4.1 × 14.6 | 1008 |
 | 礼物 | `brass_bookmark` | 黄铜书签 | 5.5 × 1.3 × 16.3 | 1368 |

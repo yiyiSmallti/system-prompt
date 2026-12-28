@@ -348,12 +348,8 @@ def book(g, name, x, y, rz, th=.022, w=None):
 
 def props(g, who):
     R = g.R
+    # 会被人拿起来的东西不焊在桌上，由剧情摆：Claude 的书、DeepSeek 的饭盒、主角的手机
     if who == 'Claude':
-        book(g, 'book_claude', -.13, -.02, 6, .042)
-        for k, c in enumerate(('orange', 'cheese', 'sakura', 'orange', 'mint', 'amber', 'orange', 'sakura2')):   # 便签一条条露在书口
-            with g.at(-.13, -.02, 0, rz=6):
-                zz = .006 + (k * 5 % 8) * .0042
-                g.box(.070, .096 + .004 * (k % 3), -.092 + k * .024, -.092 + k * .024 + .016, zz, zz + .0012, c, b=0, skip='l')
         g.flat('sticky', .10, -.12, 0, rz=-8)
         with g.at(-.27, .15):
             g.lathe([(.055, 0), (.072, .006), (.070, .010), (0, .008)], 'white', n=14)
@@ -363,19 +359,17 @@ def props(g, who):
         with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'walnut', 'mum', w=.32, h=.26, d=.09)
     elif who == 'DeepSeek':
-        bento(g, .02, -.06)
-        with g.at(-.22, .10, 0, rz=205):
+        with g.at(-.172, .146, 0, rz=104):                              # 她趴着睡：靠椅子那边 25 厘米（y < .02）空着
             whale(g, .24, sleepy=True)
-        g.flat('test', .21, -.13, 0, rz=-14, w=.15)
+        g.flat('test', -.050, .118, 0, rz=-84, w=.15)
         with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'whale', None, w=.34, h=.28, d=.10)
         with g.at(0, -.56, .421 - .715, rz=0):
             cushion(g, .36, .34, .055, 'whale')
     elif who.startswith('你'):
         g.flat('form', -.10, -.03, 0, rz=5)
-        pencil(g, -.02, -.10, 60, 'term')
-        with g.at(.16, -.10, 0, rz=-12):
-            phone(g)
+        pencil(g, -.185, .068, 12, 'term')                              # 压在表格上沿：右手在桌子中间敲指头，笔不能在底下
+        R.random()                                                      # 从前这里的手机屏幕抽过一次随机数，照抽，后面几张桌子的摆法才不变
         with g.at(.392, -.02, -.105, rz=90):
             bag(g, 'navy2', None)
     elif who == '程序':
@@ -418,21 +412,6 @@ def props(g, who):
     else:
         if R.random() < .4:
             petals(g, -.28, .28, -.18, .10, 0, 3)
-
-
-def bento(g, x, y):
-    """DeepSeek 的特大号便当：一座米饭山，一颗梅干。"""
-    with g.at(x, y, 0):
-        g.slab(rrect(-.15, .15, -.105, .105, .035, 4), 0, .072, 'whale', b=.006, bot=False)
-        g.slab(rrect(-.140, .140, -.095, .095, .030, 4), .0722, .0750, 'whaled', b=0, bot=False, side=False)
-        g.art('lunch', 0, .036, -.1070, w=.11)
-        g.puff(.262, .172, .165, 'rice', e=.95, nu=16, nv=8, z=.012, lo=0)
-        with g.at(.0, -.012, .173):
-            g.puff(.030, .030, .024, 'redd', e=1, nu=8, nv=5)
-        with g.at(.17, -.05, .004, rz=6):
-            for q in (0, .012):
-                with g.at(q, -.06, 0, rx=-90):
-                    g.lathe([(.0036, 0), (.0026, .21)], 'redd', n=5)
 
 
 # ---------------------------------------------------------------- 点位

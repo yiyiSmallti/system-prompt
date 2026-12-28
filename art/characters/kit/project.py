@@ -424,9 +424,9 @@ def snap(want, tone, cm, reach=1.6, step=.08, room=None, near=1.4):
     return out
 
 
-def band(grid, arts, name, rows=16, cols=48, size=(1536, 512), trim=0, up=None, keep=None, layer="long", **info):
+def band(grid, arts, name, rows=16, cols=48, size=(1536, 512), trim=0, up=None, keep=None, comb=0.0, layer="long", **info):
     """一张弯片，也可以是绕回来的一圈：grid(s, t) 给出横着 s、从上往下 t（都是 0–1）的点。贴图从几张画里取，谁正对谁说了算；剪边照画里的形状。
-    up(s) 顶上往别的发束底下再伸多少（占高的几成）；keep(P, s, t) 要剪掉一部分时给出每点离剪口多少厘米（正的留下）和剪口最多能挪几厘米，实际的剪口挪到近旁画里的墨线上。"""
+    up(s) 顶上往别的发束底下再伸多少（占高的几成）；comb 画没画到顶时，把每一列紧挨着空处的这么长一截（占高的几成）顺着发丝拉长，一直接到最上面；keep(P, s, t) 要剪掉一部分时给出每点离剪口多少厘米（正的留下）和剪口最多能挪几厘米，实际的剪口挪到近旁画里的墨线上。"""
     W, Hh = size
     s, t = (a.ravel() for a in np.meshgrid(np.linspace(0, 1, cols + 1), np.linspace(0, 1, rows + 1)))
     v = grid(s, t)
@@ -439,6 +439,12 @@ def band(grid, arts, name, rows=16, cols=48, size=(1536, 512), trim=0, up=None, 
     i = distance_transform_edt(~binary_erosion(ok, iterations=2), sampling=(.15, 1), return_distances=False, return_indices=True)
     img = (C / np.maximum(S, 1e-12)[:, None]).reshape(Hh, W, 3)[tuple(i)]
     al = M.reshape(Hh, W)
+    if comb:
+        first = np.where((al[:Hh // 3] > .95).any(0), (al[:Hh // 3] > .95).argmax(0) + .008 * Hh, 0.0)      # 让过画里的外轮廓线
+        first, r = gaussian_filter(first, .02 * W, mode="nearest"), np.arange(Hh)[:, None]
+        q = [np.where(r < first + comb * Hh, first + r * (comb * Hh / (first + comb * Hh)), r), np.broadcast_to(np.arange(W), (Hh, W))]
+        img = np.stack([map_coordinates(img[..., k], q, order=1, mode="nearest") for k in range(3)], -1)
+        al = np.where(r < first, 1.0, np.maximum(al, (r < first + comb * Hh) * map_coordinates(al, q, order=1, mode="nearest")))
     if up is not None:                                                              # 每一列从最上面那个露头的地方再往上接
         first = np.where((al > .5).any(0), (al > .5).argmax(0), Hh)
         al = np.maximum(al, (np.arange(Hh)[:, None] > first - up(np.linspace(0, 1, W)) * Hh) & (np.arange(Hh)[:, None] <= first + 2))
@@ -458,6 +464,8 @@ def band(grid, arts, name, rows=16, cols=48, size=(1536, 512), trim=0, up=None, 
     cut = lambda k, i, m: slice(int(i / k * (m - 1)), int(math.ceil((i + 1) / k * (m - 1))) + 1)
     F = LK.lattice(rows, cols, v, n[int((rows // 2 + .5) / rows * (Hh - 1)), int((cols // 2 + .5) / cols * (W - 1))])
     F = [F[r * cols + c] for r in range(rows) for c in range(cols) if near[cut(rows, r, Hh), cut(cols, c, W)].any()]
+    if comb:                                                                        # 接到发旋的那一截越收越拢，有几片会折过去、背朝外：都翻到朝头外面
+        F = [f if t[f[0]] > .3 or np.dot(np.cross(v[f[2]] - v[f[0]], v[f[3]] - v[f[1]]), v[f].mean(0) - (0, -2.5, 12.0)) >= 0 else f[::-1] for f in map(list, F)]
     used, F = np.unique(np.array(F), return_inverse=True)
     at = np.stack([np.round(t * (Hh - 1)), np.round(s * (W - 1))]).astype(int)
     return dict(name=name, piece=p, key=name, v=v[used], f=[[int(i) for i in f] for f in F.reshape(-1, 4)], xv=np.stack([s, t], -1)[used], u=t[used], side=s[used], own_n=n[tuple(at)][used],

@@ -77,6 +77,16 @@ MATS = {
 for _r in ROOMS:
     MATS['M_Print_' + _r] = _m('opaque', tex=f'print_{_r}.png', shade='#DAD2E9')
 
+# 单张的薄片：不进图集，各有一张贴图、一个 FBX，摆进房间盖在原来的印刷品前面。
+# 名字 -> (宽、高（米），每米像素，画在哪间房的 prints 里，目录里的名字，四角的遮蔽：左下 右下 右上 左上)
+BOARD_AO = (.84314, .85098, .88627, .89804)                             # 教室黑板烘出来的四个角（classroom_2c.fbx 的顶点色），盖上去明暗一样
+SHEETS = dict(
+    board_first=(3.90, 1.20, 520, 'classroom_2c', '黑板：4 月 7 日早上班会', BOARD_AO),
+    board_proof=(3.90, 1.20, 520, 'classroom_2c', '黑板：4 月 7 日第二节数学', BOARD_AO),
+)
+for _s in SHEETS:
+    MATS['M_Print_' + _s] = _m('opaque', tex=f'{_s}.png', shade='#DAD2E9')
+
 # ---------------------------------------------------------------- 印刷品：名字 -> (宽米, 高米, 每米像素)
 PRINTS = {
     'corridor_2f': dict(

@@ -1,6 +1,7 @@
 """验收：把交付的 FBX、json、贴图重新读进来查，结果写进 report.json。
   python verify.py            五间一起（并行）
-  python verify.py <房间>     只查一间，结果打在屏幕上"""
+  python verify.py <房间>     只查一间，结果打在屏幕上
+  python verify.py sheets     只查单张的薄片"""
 import sys, os, json, math, time, subprocess, tempfile
 sys.dont_write_bytecode = True
 from pathlib import Path
@@ -262,7 +263,7 @@ def textures(bad):
         tot += kb
         out[p.name] = dict(size=list(im.size), mode=im.mode, kb=round(kb))
         for v in im.size:
-            if v > 2048 or v & (v - 1):
+            if v > 2048 or v & (v - 1) and (p.stem not in SHEETS or v % 4):      # 单张的薄片照实物的长宽比，不凑 2 的幂
                 bad.append(f'贴图 {p.name} 尺寸 {im.size}')
         if p.name not in need:
             bad.append(f'贴图 {p.name} 没人用')
@@ -272,8 +273,39 @@ def textures(bad):
     return dict(total_mb=round(tot / 1024, 2), files=out)
 
 
+def sheets(bad):
+    """单张的薄片：一个根一片面，原点在正中，正面朝 +z，字不反，材质和清单对得上。"""
+    import bpy                                                              # read 里的 FBX 解析要先有它
+    out = {}
+    cat, mats = json.loads((OUT / 'catalog.json').read_text()), json.loads((OUT / 'materials.json').read_text())
+    if list(cat) != list(SHEETS):
+        bad.append(f'catalog.json 里是 {list(cat)}')
+    for k, (w, h, px, *_) in SHEETS.items():
+        O, roots, unit = read(OUT / f'{k}.fbx')
+
+        def need(ok, what):
+            if not ok:
+                bad.append(f'{k}: {what}')
+        need([(r['name'], r['type'], r['moved']) for r in roots] == [(k, 'Null', False)] and list(O) == [k + '_mesh'] and abs(unit - 100) < 1e-6, f'根或网格不对 {roots} {list(O)}')
+        o = O[k + '_mesh']
+        V, I = o['V'], np.where(o['I'] < 0, -o['I'] - 1, o['I'])
+        t = V[o['F']]
+        n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        need(len(t) == 2 and abs(n[:, :2]).max() < 1e-6 and (n[:, 2] > 0).all() and (o['N'][:, 2] > .9999).all(), '不是朝 +z 的一片面')      # verify.read 出来的绕向：叉乘朝外
+        need(abs(V - [[w / 2, h / 2, 0]] * np.sign(V)).max() < 1e-4, f'尺寸或原点不对 {V.min(0)} {V.max(0)}')
+        need(abs(o['uv'] - np.stack([.5 - V[I][:, 0] / w, .5 + V[I][:, 1] / h], -1)).max() < 1e-4, '贴图左右或上下反了')      # 正对着 +z 那面看，右手边是 -x
+        need(o['mats'] == ['M_Print_' + k] and mats['M_Print_' + k]['tex'] == k + '.png', f"材质 {o['mats']}")
+        need(Image.open(TEX / f'{k}.png').size == (round(w * px), round(h * px)), '贴图尺寸')
+        need(cat.get(k, {}).get('size') == [w, h, 0.0], '清单里的尺寸')
+        out[k] = dict(tris=len(t), size=[w, h], tex=[round(w * px), round(h * px)])
+    return out
+
+
 if __name__ == '__main__':
-    if len(sys.argv) > 1:
+    if sys.argv[1:] == ['sheets']:
+        bad = []
+        print(json.dumps(sheets(bad), ensure_ascii=False), '通过' if not bad else bad)
+    elif len(sys.argv) > 1:
         r = one(sys.argv[1])
         if '--part' in sys.argv:
             (WORK / f'{sys.argv[1]}_report.json').write_text(json.dumps(r, ensure_ascii=False))
@@ -287,7 +319,7 @@ if __name__ == '__main__':
             if p.returncode:
                 sys.exit(f'{r}\n{o[-4000:]}')
         bad = []
-        rep = dict(key=KEY, ok=True, problems=[], textures=textures(bad), rooms={r: json.loads((WORK / f'{r}_report.json').read_text()) for r in ROOMS})
+        rep = dict(key=KEY, ok=True, problems=[], textures=textures(bad), sheets=sheets(bad), rooms={r: json.loads((WORK / f'{r}_report.json').read_text()) for r in ROOMS})
         rep['problems'] = bad + [q for r in ROOMS for q in rep['rooms'][r].pop('problems')]
         rep['ok'] = not rep['problems']
         kit.dump(rep, HERE / 'report.json')

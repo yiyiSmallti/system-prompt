@@ -109,7 +109,9 @@ def _foxface(P):
 def _foxshell(P):
     h = _foxface(P)
     d = smax(h, -(h + .0070), .0025)
-    return smax(d, P[:, 1] - .034, .0030)
+    d = smax(d, P[:, 1] - .034, .0030)
+    chip = (.2150 - P[:, 2]) * .866 + (.0640 - P[:, 0]) * .5 + .0011 * np.sin(P[:, 0] * 520) + .0006 * np.sin(P[:, 1] * 900)      # 左耳朵缺一个角
+    return smax(d, -chip, .0010)
 
 
 @item('mask_fox', '狐狸面具', yaw=18, pitch=14)
@@ -131,7 +133,7 @@ def _():
         e = S[-1]
         g += jingle(.0092, n=10).mv(*(e + [0, 0, -.0085]))
         g += tassel(.036, .0052, 'crimson', 'gold', 9).mv(*(e + [0, 0, -.0170]))
-    return ground(center(g))
+    return ground(center(g.sc(.78)))      # 小孩戴的
 
 
 @item('paper_lantern', '莲花河灯', yaw=14, pitch=27, collider='cylinder', lamps=[((0, 0, .075), '#FFC98A', 2.5)])

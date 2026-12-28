@@ -1,9 +1,9 @@
 """五间房里所有带字的东西：黑板、白板、布告、海报、名牌、标签。每件一个小函数，画在 Art 上。"""
 import math, random
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from spec import *
-from paint import Art, fbm, pnoise, step, rgb, mix, ndi
+from paint import Art, fbm, font, pnoise, step, rgb, mix, ndi
 
 INK, SOFT, NAVY = '#333955', '#7A84A3', '#2F406A'
 PINK, SKY, GREEN, LAV, ORANGE, RED, GOLD = '#F6C6D6', '#9CC8EE', '#3FBF7F', '#8E7FC8', '#F2995C', '#E0525C', '#E5BC5E'
@@ -672,6 +672,32 @@ def chalkboard(a, base='#2E6B58', dust=.10):
     a.bg = np.asarray(a.im, np.float32).copy()
 
 
+def wiped(a, draw, box, keep=.075):
+    """上一节课写过又擦掉的字：顺着板擦的方向抹开，只剩很淡的一层，看得出有字，认不清。draw 是原来画上去的东西，box 是擦过的一片（占宽高的比例）。"""
+    im = a.im
+    W, H = im.size
+    a.im = Image.fromarray(a.bg.round().astype(np.uint8))
+    a.d = ImageDraw.Draw(a.im)
+    draw(a)
+    d = np.asarray(a.im, np.float32) - a.bg
+    a.im, a.d = im, ImageDraw.Draw(im)
+    x0, y0, x1, y1 = (int(round(v * q)) for v, q in zip(box, (W, H, W, H)))
+    d = ndi.gaussian_filter(d, (5, 5, 0))
+    d = d * .22 + ndi.gaussian_filter1d(d, 34, axis=1) * 1.1 + ndi.gaussian_filter1d(d, 90, axis=1) * 1.3
+    # 板擦来回的几道：略斜的宽带，带边上粉多一点
+    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
+    t = (y - y0 + (x - x0) * .045 + 16 * np.sin(x / W * 9)) / H * 7.2
+    band = .5 + .5 * np.cos(t * 2 * math.pi)
+    dust = pnoise(W, H, 6, 90, 821) * (.35 + .65 * band ** 3)
+    m = np.zeros((H, W), np.float32)
+    m[y0:y1, x0:x1] = 1
+    m = ndi.gaussian_filter(m, 30)
+    out = np.asarray(im, np.float32) + (d * keep * (.7 + .6 * band)[..., None] + (np.array(rgb('#BFD8CC'), np.float32) - a.bg) * (dust * .085)[..., None]) * m[..., None]
+    a.im = Image.fromarray(np.clip(out, 0, 255).round().astype(np.uint8))
+    a.d = ImageDraw.Draw(a.im)
+    a.bg = np.asarray(a.im, np.float32).copy()
+
+
 def chalk_done(a, lo=.66):
     """画上去的部分乘一层颗粒，像粉笔。"""
     im = np.asarray(a.im, np.float32)
@@ -687,19 +713,40 @@ def chalk_done(a, lo=.66):
 WHITE, YEL, PNK, BLU, GRN = '#F6F7F0', '#FBE58B', '#F7B9CB', '#A9D4F2', '#B9E6B0'
 
 
+def board_left(a, date, day, x=.025):
+    """左栏：日期和值日。x 是左边线，占板宽的比例。"""
+    W, H = a.w, a.h
+    x *= W
+    a.text(x, H * .06, date, 'kaib', H * .125, WHITE)
+    a.text(x, H * .215, day + '　晴', 'kaib', H * .075, WHITE)
+    a.line([(x, H * .325), (x + W * .150, H * .33)], BLU, 3)
+    a.text(x, H * .37, '值日生', 'kaib', H * .062, BLU)
+    a.text(x, H * .455, '温度　向量', 'kaib', H * .082, WHITE)
+    a.text(x, H * .575, '本周值日组长', 'kaib', H * .055, BLU)
+    a.text(x, H * .645, '提示词委员', 'kaib', H * .078, YEL)
+    a.text(x, H * .80, '黑板请擦干净，\n思路请留下。', 'hand', H * .068, GRN, leading=1.25)
+
+
+def board_hello(a):
+    """右下：欢迎新同学。"""
+    W, H = a.w, a.h
+    a.text(W * .905, H * .085, '欢迎', 'happy', H * .125, PNK, 'mt')
+    a.text(W * .905, H * .235, '新同学！', 'happy', H * .098, PNK, 'mt')
+    for fx, fy, r in ((.862, .10, .040), (.952, .11, .034), (.858, .385, .030), (.957, .375, .042), (.982, .24, .028)):
+        flower(a, W * fx, H * fy, H * r, PNK, YEL, 20, WHITE)
+    whale(a, W * .790, H * .755, H * .155, line=BLU, lw=4.5)
+    bowl(a, W * .905, H * .80, H * .085, line=WHITE, lw=4.5)
+    for k in (-1, 0, 1):
+        q = W * .905 + k * H * .045
+        a.line([(q, H * .70), (q + 5, H * .665), (q - 3, H * .635)], WHITE, 2.6)
+    a.text(W * .845, H * .925, '今天也要好好吃饭', 'hand', H * .062, YEL, 'mm')
+
+
 @reg('classroom_2c/board')
 def _(a):
     W, H = a.w, a.h
     chalkboard(a)
-    # 左：日期和值日
-    a.text(W * .025, H * .06, '4月8日', 'kaib', H * .125, WHITE)
-    a.text(W * .025, H * .215, '星期三　晴', 'kaib', H * .075, WHITE)
-    a.line([(W * .025, H * .325), (W * .175, H * .33)], BLU, 3)
-    a.text(W * .025, H * .37, '值日生', 'kaib', H * .062, BLU)
-    a.text(W * .025, H * .455, '温度　向量', 'kaib', H * .082, WHITE)
-    a.text(W * .025, H * .575, '本周值日组长', 'kaib', H * .055, BLU)
-    a.text(W * .025, H * .645, '提示词委员', 'kaib', H * .078, YEL)
-    a.text(W * .025, H * .80, '黑板请擦干净，\n思路请留下。', 'hand', H * .068, GRN, leading=1.25)
+    board_left(a, '4月8日', '星期三')
     # 中：阶段评测
     x0 = W * .225
     a.text(W * .425, H * .055, '阶段评测 · 科目安排', 'kaib', H * .115, YEL, 'mt')
@@ -727,18 +774,106 @@ def _(a):
     a.text(x, H * .390, '　可以省，她没省）', 'kaib', H * .055, mix(WHITE, '#2E6B58', .45))
     a.text(x, H * .490, '用时 47 秒', 'kaib', H * .066, YEL)
     a.line([(x, H * .572), (x + H * .32, H * .566)], YEL, 3)
-    # 右下：欢迎新同学
-    a.text(W * .905, H * .085, '欢迎', 'happy', H * .125, PNK, 'mt')
-    a.text(W * .905, H * .235, '新同学！', 'happy', H * .098, PNK, 'mt')
-    for fx, fy, r in ((.862, .10, .040), (.952, .11, .034), (.858, .385, .030), (.957, .375, .042), (.982, .24, .028)):
-        flower(a, W * fx, H * fy, H * r, PNK, YEL, 20, WHITE)
-    whale(a, W * .790, H * .755, H * .155, line=BLU, lw=4.5)
-    bowl(a, W * .905, H * .80, H * .085, line=WHITE, lw=4.5)
-    for k in (-1, 0, 1):
-        q = W * .905 + k * H * .045
-        a.line([(q, H * .70), (q + 5, H * .665), (q - 3, H * .635)], WHITE, 2.6)
-    a.text(W * .845, H * .925, '今天也要好好吃饭', 'hand', H * .062, YEL, 'mm')
+    board_hello(a)
     a.text(W * .862, H * .585, '……完毕。', 'hand', H * .066, BLU, 'mm')
+    return chalk_done(a)
+
+
+# 4 月 7 日的两块：单张的薄片（spec.SHEETS），盖在上面那块前面用。左栏、右下和它是同一份
+def sprig(a, pts, flowers, buds=(), lw=5):
+    """粉笔画的一枝樱花：白色枝条，粉花，带几个花苞。"""
+    W, H = a.w, a.h
+    P = lambda q: (W * q[0], H * q[1])
+    for i, q in enumerate(pts):
+        a.line([P(v) for v in q], '#D9E6DC', lw * (1 if i == 0 else .62))
+    for x, y in buds:
+        a.circle(W * x, H * y, H * .010, PNK, ry=H * .013)
+    for k, (x, y, r) in enumerate(flowers):
+        flower(a, W * x, H * y, H * r, PNK, YEL, k * 31 % 72, WHITE)
+
+
+def fallen(a, spots, r=.013):
+    """飘下来的花瓣，一片一片。"""
+    for k, (x, y) in enumerate(spots):
+        t, q = k * 1.7 + .4, a.h * r * (.85 + .3 * (k * 37 % 10) / 10)
+        x, y = a.w * x, a.h * y
+        a.poly([(x + math.cos(t + v) * q * u, y + math.sin(t + v) * q * u * .8) for v, u in ((0, .72), (.42, 1), (1.4, .62), (3.14, .95), (-1.4, .62), (-.42, 1))], PNK)
+
+
+def board_7th(a):
+    """4 月 7 日两块共用的左栏和右栏。"""
+    W, H = a.w, a.h
+    board_left(a, '4月7日', '星期二', .045)                         # 往右让开板上那三颗磁铁：它们占着离左边 11–14 厘米那一条
+    a.line([(W * .632, H * .06), (W * .632, H * .95)], '#86AD9E', 2)
+    sprig(a, [[(.640, .060), (.668, .125), (.704, .172), (.748, .196), (.800, .262)], [(.668, .125), (.690, .075), (.722, .062)], [(.704, .172), (.716, .262), (.742, .330)], [(.748, .196), (.780, .165), (.808, .118)]],
+          [(.672, .150, .046), (.722, .070, .038), (.706, .205, .052), (.752, .215, .044), (.742, .335, .040), (.802, .270, .048), (.806, .120, .034)], [(.690, .078), (.727, .292), (.779, .166), (.662, .092)])
+    fallen(a, [(.690, .400), (.758, .455), (.668, .500), (.722, .545), (.812, .420), (.795, .535), (.664, .660)])
+    board_hello(a)
+
+
+def meeting(a):
+    """早上班会的中间一栏。"""
+    W, H = a.w, a.h
+    x0 = W * .225
+    a.text(W * .421, H * .060, '欢迎来到 2年C班', 'kaib', H * .148, YEL, 'mt')
+    a.line([(x0 + W * .025, H * .236), (W * .421, H * .247), (W * .60, H * .232)], YEL, 3)
+    for i, (s, t) in enumerate((('点名', '点到你，就答“到”。'), ('选座位', '先到先选。'), ('说说自己', '三句话就好，不用背。'), ('有不会的', '先问同学，再问 AI。'))):
+        y = H * (.300 + i * .128)
+        a.text(x0 + W * .012, y, s, 'kaib', H * .086, PNK)
+        a.text(x0 + W * .136, y + H * .006, t, 'kaib', H * .076, WHITE)
+        a.line([(x0 + W * .012, y + H * .110), (W * .612, y + H * .107)], '#7FA898', 1.4)
+
+
+@reg('classroom_2c/board_first')
+def _(a):
+    W, H = a.w, a.h
+    chalkboard(a)
+    board_7th(a)
+    meeting(a)
+    a.text(W * .600, H * .822, '班会不长，请别睡觉。', 'hand', H * .078, WHITE, 'rt')         # 再低就被讲台挡住了
+    for k, (x, y, r) in enumerate(((.214, .105, .046), (.612, .300, .040), (.255, .895, .048), (.292, .935, .032), (.213, .300, .030))):
+        flower(a, W * x, H * y, H * r, PNK, YEL, k * 31 % 72 + 8, WHITE)
+    fallen(a, [(.200, .180), (.592, .385), (.327, .880), (.360, .935), (.222, .815)])
+    return chalk_done(a)
+
+
+def formula(a, x, y, parts, size, gap, col=None):
+    """一行算式，按墨迹的实际宽度一个个挨着排：字距匀，全角括号两边不空出一大块。parts 里的数字是额外的间距；不给颜色就只量宽度。返回右端。"""
+    fo = font('kaib', size * a.ss)
+    for s in parts:
+        if not isinstance(s, str):
+            x += s
+            continue
+        m, o = fo.getmask2(s, 'L', anchor='ls')
+        l, _, r, _ = m.getbbox()
+        if col:
+            a.text(x - (l + o[0]) / a.ss, y, s, 'kaib', size, col)
+        x += (r - l) / a.ss + gap
+    return x - gap
+
+
+@reg('classroom_2c/board_proof')
+def _(a):
+    W, H = a.w, a.h
+    chalkboard(a)
+    wiped(a, meeting, (.215, .03, .622, .97))
+    board_7th(a)
+    x, y, q = W * .237, H * .325, H * .086
+    a.text(x, H * .060, '数学 · 证明题', 'kaib', H * .115, YEL)
+    a.line([(x, H * .196), (x + W * .112, H * .205), (x + W * .214, H * .193)], YEL, 3)
+    # 题目一行写完：省略号小一号，右边写成竖着的分数
+    a.text(x, y, '证明：', 'kaib', q, PNK)
+    a.text(x, H * .54, '证：', 'kaib', H * .088, WHITE)
+    x += a.width('证明：', 'kaib', q) - q * .30
+    g = q * .30
+    x = formula(a, x, y, ['1', g * .3, '+', '2', '+', '3', '+'], q, g, WHITE) + g
+    x = formula(a, x, y + q * .11, ['……'], q * .76, 0, WHITE) + g
+    x = formula(a, x, y, ['+', 'n', '='], q, g, WHITE) + g
+    top, r = ['n', -g * .35, '（', -g * .45, 'n', '+', '1', -g * .45, '）'], q * .94
+    w = formula(a, 0, 0, top, r, g * .8) + q * .2
+    formula(a, x + q * .1, y - q * .62, top, r, g * .8, WHITE)
+    a.line([(x, y + q * .54), (x + w, y + q * .50)], WHITE, 3.4)
+    a.text(x + w / 2, y + q * .64, '2', 'kaib', r, WHITE, 'mt')
     return chalk_done(a)
 
 

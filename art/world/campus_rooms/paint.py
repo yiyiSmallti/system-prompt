@@ -1165,8 +1165,15 @@ def make_print(room):
     save(f'print_{room}.png', page)
 
 
+def make_sheet(name):
+    """单张的薄片，一张一个文件。"""
+    import prints
+    w, h, k, room = SHEETS[name][:4]
+    save(name + '.png', prints.draw(room, name, round(w * k), round(h * k)))
+
+
 JOBS = dict(palette=make_palette, wood=make_wood, floor_wood=make_floor_wood, floor_tile=make_floor_tile, floor_lib=make_floor_lib, wall=make_wall, stone=make_stone, ceil=make_ceil,
-            view=make_view, leaf=make_leaf, books=make_books, sign=make_sign, **{'print_' + r: (lambda r=r: make_print(r)) for r in ROOMS})
+            view=make_view, leaf=make_leaf, books=make_books, sign=make_sign, **{'print_' + r: (lambda r=r: make_print(r)) for r in ROOMS}, **{n: (lambda n=n: make_sheet(n)) for n in SHEETS})
 
 
 def dump_used():

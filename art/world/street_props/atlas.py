@@ -1,4 +1,4 @@
-"""图集：A 颜色带、材质和不发光的印刷面；B 招牌、标签、海报；C 叶片和铁丝网（带透明）；E 剧情小道具，画在 atlas_e.py。
+"""图集：A 颜色带、材质和不发光的印刷面；B 招牌、标签、海报；C 叶片和铁丝网（带透明）；E 剧情小道具，画在 atlas_e.py；F、G、H 神社长桌饭的桌子、饭菜、大锅这些，画在 atlas_f.py、atlas_g.py、atlas_h.py。
 规则：颜色带的上端是棱边高光，下面是由亮到暗、偏冷的渐变；所有 UV 都落在自己的格子里，不平铺。"""
 
 import math
@@ -7,10 +7,10 @@ import numpy as np
 from scipy import ndimage
 from PIL import Image, ImageFilter
 from paint import Canvas, SS, dark, lite, mix, rgb, spline
-import atlas_e
+import atlas_e, atlas_f, atlas_g, atlas_h, atlas_i, atlas_j, atlas_k
 
-SIZE = {"A": (2048, 2048), "B": (2048, 2048), "C": (1024, 1024), "E": atlas_e.SIZE}
-FILES = {"A": "street_surface.png", "B": "street_print.png", "C": "street_leaf.png", "E": atlas_e.FILE}
+SIZE = {"A": (2048, 2048), "B": (2048, 2048), "C": (1024, 1024), "E": atlas_e.SIZE, "F": atlas_f.SIZE, "G": atlas_g.SIZE, "H": atlas_h.SIZE, "I": atlas_i.SIZE, "J": atlas_j.SIZE, "K": atlas_k.SIZE}
+FILES = {"A": "street_surface.png", "B": "street_print.png", "C": "street_leaf.png", "E": atlas_e.FILE, "F": atlas_f.FILE, "G": atlas_g.FILE, "H": atlas_h.FILE, "I": atlas_i.FILE, "J": atlas_j.FILE, "K": atlas_k.FILE}
 PAD = 4
 Reg = namedtuple("Reg", "name atlas w h fn meta")
 REG = OrderedDict()
@@ -1981,8 +1981,9 @@ def layout():
     return out
 
 
-for _n, _w, _h, _f, _m in atlas_e.CELLS:
-    REG[_n] = Reg(_n, "E", _w, _h, _f, _m)
+for _at, _sheet in (("E", atlas_e), ("F", atlas_f), ("G", atlas_g), ("H", atlas_h), ("I", atlas_i), ("J", atlas_j), ("K", atlas_k)):
+    for _n, _w, _h, _f, _m in _sheet.CELLS:
+        REG[_n] = Reg(_n, _at, _w, _h, _f, _m)
 RECT = layout()
 
 

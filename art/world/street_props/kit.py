@@ -14,9 +14,13 @@ TAU = math.tau
 Skin = namedtuple("Skin", "mat mode name sub")
 PAINT, PRINT, SIGN, LAMP, GLASS, LEAF = "M_SP_Paint", "M_SP_Print", "M_SP_Sign", "M_SP_Lamp", "M_SP_Glass", "M_SP_Leaf"
 STORY, GLOW = "M_SP_Story", "M_SP_StorySign"  # 剧情小道具：印刷面、夜里发光的印刷面
-MATS = (PAINT, PRINT, SIGN, LAMP, GLASS, LEAF, STORY, GLOW)
-LIT = (SIGN, LAMP, GLOW)
-SHEET = {"A": PAINT, "B": PRINT, "C": LEAF, "E": STORY}
+FEAST, DISH, TREAT = "M_SP_Feast", "M_SP_Dish", "M_SP_Treat"  # 神社长桌饭：桌布和桌面、饭菜和碗、大锅这些
+RELAY, BEAM = "M_SP_Relay", "M_SP_RelaySign"  # 第零基站屋里：印刷面、亮着的屏幕和灯芯
+GHOST, GHOST_LIT = "M_SP_Ghost", "M_SP_GhostSign"  # 会说谎的售货机：字条和本子、亮着的小屏
+LOOP, OUTSIDE = "M_SP_Loop", "M_SP_LoopOutside"  # 环线末班车：运行日志、窗外的夜海（名字里有 outside，游戏当窗外的背景板画，不吃屋里的灯）
+MATS = (PAINT, PRINT, SIGN, LAMP, GLASS, LEAF, STORY, GLOW, FEAST, DISH, TREAT, RELAY, BEAM, GHOST, GHOST_LIT, LOOP, OUTSIDE)
+LIT = (SIGN, LAMP, GLOW, BEAM, GHOST_LIT)
+SHEET = {"A": PAINT, "B": PRINT, "C": LEAF, "E": STORY, "F": FEAST, "G": DISH, "H": TREAT, "I": RELAY, "J": GHOST, "K": LOOP}
 
 
 def C(n):
@@ -36,7 +40,7 @@ def P(n, sub=None):
 
 
 def S(n, sub=None):
-    return Skin(GLOW if atlas.REG[n].atlas == "E" else SIGN, "print", n, sub)  # 夜里发光的印刷面
+    return Skin({"E": GLOW, "I": BEAM, "J": GHOST_LIT}.get(atlas.REG[n].atlas, SIGN), "print", n, sub)  # 夜里发光的印刷面
 
 
 def SW(n):

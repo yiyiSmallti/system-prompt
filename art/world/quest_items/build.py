@@ -33,7 +33,7 @@ KEY = 'quest_items'
 OUT = REPO / 'game/Assets/SystemPrompt/Resources/World' / KEY
 GROUPS = [      # 任务清单原文的分组和顺序
     ('天台和学校', 'items_school', 'bento_double chopsticks_pair student_id usb_drive recorder_pen glasses_case umbrella_lost armband_council lunch_ticket drumsticks guitar_pick sheet_music telescope_lens seed_bag watering_can shuttlecock trophy_small'),
-    ('街上', 'items_street', 'cat_collar cat_teaser fish_can old_phone printed_post gpu_old vinyl_record film_roll old_camera tripod photo_print yeast_jar flour_bag delivery_bag teddy_bear toolbox cable_coil balloon kite poster_roll letter_sealed envelope_pink notebook_leather diary_lock flower_bouquet'),
+    ('街上', 'items_street', 'cat_collar cat_teaser fish_can old_phone printed_post gpu_old vinyl_record film_roll old_camera camera_film tripod photo_print yeast_jar flour_bag delivery_bag teddy_bear toolbox cable_coil balloon kite poster_roll letter_sealed envelope_pink notebook_leather diary_lock flower_bouquet'),
     ('神社和秘密', 'items_shrine', 'wind_chime ema_board omikuji mask_fox paper_lantern bell_small stone_whale key_brass key_card ticket_zero beacon_core'),
     ('全城收集品', 'items_collect', 'coin_mirror sticky_note data_shard_a data_shard_b data_shard_c petal_glass'),
     ('宝箱', 'items_chest', 'chest_a chest_b chest_c'),

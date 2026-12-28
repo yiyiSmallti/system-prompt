@@ -3,6 +3,7 @@
 import math
 import numpy as np
 from mathutils import Vector
+import atlas_e
 from kit import C, P, S, T, circle, rect, rrect
 from props_a import prop
 from props_b import sakura
@@ -283,14 +284,14 @@ def moulding(k, W, H, prof, sk):
         k.emit(V, F)
 
 
-@prop("slate_rice", "小黑板（新菜）", (0.9, 0.03, 0.55), "small", "none", far=False)
+@prop("slate_rice", "小黑板（新菜）", (0.432, 0.03, 0.524), "small", "none", far=False)
 def _(k):
     k.aod = 0.10
     Y = 0.0142
     moulding(
         k,
-        0.900,
-        0.550,
+        0.432,
+        0.524,
         [
             (0, 0.015, False),
             (0, -0.0110, False),
@@ -302,12 +303,12 @@ def _(k):
         ],
         T("t_wood"),
     )
-    k.decal("f", 0, -0.0085, 0.275, 0.850, 0.500, P("slate"))
-    k.decal("k", 0, 0.015, 0.275, 0.900, 0.550, T("t_wood_d"))
+    k.decal("f", 0, -0.0085, 0.262, 0.382, 0.474, P("slate", atlas_e.SLATE))
+    k.decal("k", 0, 0.015, 0.262, 0.432, 0.524, T("t_wood_d"))
     for sx in (-1, 1):
         for sz in (-1, 1):
             for a, b in ((0.0060, 0.0145), (0.0145, 0.0060)):  # 拼角上的木销
-                k.bolt("f", sx * (0.450 - a), -Y, 0.275 + sz * (0.275 - b), 0.0024, "wood_d", 0.0008)
+                k.bolt("f", sx * (0.216 - a), -Y, 0.262 + sz * (0.262 - b), 0.0024, "wood_d", 0.0008)
 
 
 # ---------------------------------------------------------------- 旧纸回收箱

@@ -26,11 +26,20 @@ MATERIALS = {
     "M_SP_Leaf": dict(kind="cutout", color="#FFFFFF", shade="#A9A8D6", tex="street_leaf.png", night=0),
     "M_SP_Story": dict(kind="opaque", color="#FFFFFF", shade="#B7ACD8", tex="street_story.png", night=0),
     "M_SP_StorySign": dict(kind="sign", color="#FFFFFF", shade="#CFC8E8", tex="street_story.png", night=1.4),
+    "M_SP_Feast": dict(kind="opaque", color="#FFFFFF", shade="#B7ACD8", tex="street_feast.png", night=0),
+    "M_SP_Dish": dict(kind="opaque", color="#FFFFFF", shade="#B7ACD8", tex="street_dish.png", night=0),
+    "M_SP_Treat": dict(kind="opaque", color="#FFFFFF", shade="#B7ACD8", tex="street_treat.png", night=0),
+    "M_SP_Relay": dict(kind="opaque", color="#FFFFFF", shade="#B7ACD8", tex="street_relay.png", night=0),
+    "M_SP_RelaySign": dict(kind="sign", color="#FFFFFF", shade="#CFC8E8", tex="street_relay.png", night=1.4),
+    "M_SP_Ghost": dict(kind="opaque", color="#FFFFFF", shade="#B7ACD8", tex="street_ghost.png", night=0),
+    "M_SP_GhostSign": dict(kind="sign", color="#FFFFFF", shade="#CFC8E8", tex="street_ghost.png", night=1.4),
+    "M_SP_Loop": dict(kind="opaque", color="#FFFFFF", shade="#B7ACD8", tex="street_loop.png", night=0),
+    "M_SP_LoopOutside": dict(kind="opaque", color="#FFFFFF", shade="#FFFFFF", tex="street_loop.png", night=0.25),
 }
 
 
 def props():
-    import props_a, props_b, props_c, props_e  # noqa: F401  注册全部道具
+    import props_a, props_b, props_c, props_d, props_e, props_f, props_g, props_h, props_i, props_j, props_k, props_l, props_m, props_n  # noqa: F401  注册全部道具
 
     return props_a.PROPS
 
@@ -236,7 +245,7 @@ def main():
     if not o.only:
         for f in [*OUT.glob("*.fbx"), *OUT.glob("tex/*.png")]:
             f.unlink()  # 只清自己生成的
-        run([(me, "--job", "atlas", "--ids", q) for q in "ABCE"], "图集")
+        run([(me, "--job", "atlas", "--ids", q) for q in "ABCEFGHI"], "图集")
     tmp = Path(tempfile.mkdtemp(prefix="street_props_"))
     try:
         groups = spread(some)

@@ -4,6 +4,7 @@
       --shots 0,1|all|spots|""    渲哪几个机位；spots 是站到每个点位上看；空串只算几何
       --cam "x,y,z:tx,ty,tz:视角;…"  临时机位      --check 几何自查
       --size 1280x720 --spp 12 --rays 24 --patches（模拟太阳投影）--night --clay --out 目录 --name 输出名
+  python build.py sheets          只做单张的薄片（spec.SHEETS）：贴图、FBX、catalog.json
 产物位置可以用环境变量 CR_OUT 改，中间文件放 CR_WORK（默认系统临时目录）。"""
 import os, sys, time
 if os.environ.get('PYTHONHASHSEED') != '0':                             # FBX 里的编号来自字符串哈希，种子固定才能重跑一致
@@ -154,6 +155,25 @@ def export_job(room):
     bpy.ops.wm.save_as_mainfile(filepath=str(WORK / f'{room}.blend'), compress=False)
 
 
+def sheets_job():
+    """单张的薄片：一片面，原点在正中，正面朝 Unity 的 +z，不烘遮蔽。清单写进 catalog.json。"""
+    import bpy
+    import kit
+    OUT.mkdir(parents=True, exist_ok=True)
+    if '--bare' not in sys.argv:                                        # 整套重建时贴图在 textures 里已经画过
+        run([[str(HERE / 'paint.py'), k] for k in SHEETS], 1)
+    rows = []
+    for name, (w, h, _, _, title, r) in SHEETS.items():
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        g = kit.Kit(name)
+        with g.at(rz=180), g.into(name + '_mesh'):
+            g.quad((-w / 2, 0, -h / 2), (w / 2, 0, -h / 2), (w / 2, 0, h / 2), (-w / 2, 0, h / 2), 'Print_' + name, r=r)
+        root, objs, _, _ = g.build()
+        kit.export(root, objs, OUT / f'{name}.fbx')
+        rows.append(f'  "{name}": ' + json.dumps(dict(name=title, size=[w, h, 0.0], collider='none', sits=[], lamps=[]), ensure_ascii=False))
+    (OUT / 'catalog.json').write_text('{\n' + ',\n'.join(rows) + '\n}\n', encoding='utf-8')
+
+
 def materials_job():
     import kit
     kit.dump({k: {a: d.get(a, '') for a in ('kind', 'color', 'shade', 'tex', 'night')} | {a: v for a, v in d.items() if a == 'alpha'} for k, d in MATS.items()}, OUT / 'materials.json')
@@ -234,7 +254,7 @@ def run(jobs, n=5, env=None):
 
 
 def textures(env=None):
-    jobs = ['view', 'print_classroom_2c', 'leaf', 'print_corridor_2f', 'print_library', 'print_council', 'print_infirmary', 'books', 'floor_lib', 'floor_wood', 'floor_tile', 'wood', 'stone', 'wall', 'sign', 'ceil', 'palette']
+    jobs = ['view', 'print_classroom_2c', 'leaf', 'print_corridor_2f', 'print_library', 'print_council', 'print_infirmary', *SHEETS, 'books', 'floor_lib', 'floor_wood', 'floor_tile', 'wood', 'stone', 'wall', 'sign', 'ceil', 'palette']
     run([[str(HERE / 'paint.py'), j] for j in jobs], 4, env)
 
 
@@ -248,7 +268,7 @@ def again():
     shutil.rmtree(tmp, ignore_errors=True)
     env = dict(CR_OUT=str(tmp))
     textures(env)
-    run([[ME, 'materials']] + [[ME, 'export', r, '--bare'] for r in ROOMS], 5, env)
+    run([[ME, 'materials'], [ME, 'sheets', '--bare']] + [[ME, 'export', r, '--bare'] for r in ROOMS], 5, env)
     a, b = digest(OUT), digest(tmp)
     diff = sorted(k for k in a.keys() | b.keys() if a.get(k) != b.get(k))
     p = HERE / 'report.json'
@@ -267,7 +287,7 @@ def full():
         if p.is_file() and p.suffix != '.meta':
             p.unlink()
     shutil.rmtree(WORK, ignore_errors=True)
-    for title, f in (('贴图', textures), ('房间', lambda: run([[ME, 'materials']] + [[ME, 'export', r] for r in ROOMS])), ('验收', lambda: run([[str(HERE / 'verify.py')]])),
+    for title, f in (('贴图', textures), ('房间', lambda: run([[ME, 'materials'], [ME, 'sheets', '--bare']] + [[ME, 'export', r] for r in ROOMS])), ('验收', lambda: run([[str(HERE / 'verify.py')]])),
                      ('.blend', lambda: run([[ME, 'blend']])), ('预览', lambda: run([[ME, 'preview', r] for r in ROOMS])), ('再建一遍', again)):
         print(f'{title}（{time.time() - t0:.0f}s）', flush=True)
         f()
@@ -276,5 +296,5 @@ def full():
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    jobs = dict(room=lambda: room_job(a[1]), export=lambda: export_job(a[1]), preview=lambda: preview_job(a[1]), materials=materials_job, blend=blend_job, textures=textures, again=again)
+    jobs = dict(room=lambda: room_job(a[1]), export=lambda: export_job(a[1]), preview=lambda: preview_job(a[1]), sheets=sheets_job, materials=materials_job, blend=blend_job, textures=textures, again=again)
     jobs[a[0]]() if a else full()

@@ -29,12 +29,13 @@ for _m in MATS.values():
 ITEMS = {}
 
 
-def item(id, name, cat, yaw=-28, pitch=25, fill=0.80, tilt=None, page='food', collider='box', lamps=None, roll=0):
-    """登记一件商品。函数返回 Part 列表（厘米，正面朝 -Y）。yaw 是图标相机方位，tilt 是图标里额外摆的姿势 [(轴, 度)…]。"""
+def item(id, name, cat, yaw=-28, pitch=25, fill=0.80, tilt=None, page='food', collider='box', lamps=None, roll=0, named=False):
+    """登记一件商品。函数返回 Part 列表（厘米，正面朝 -Y）。yaw 是图标相机方位，tilt 是图标里额外摆的姿势 [(轴, 度)…]。
+    named：名字也写进 catalog.json（剧情里才有、不进商店的东西，名字没有别处登记）。"""
     def deco(fn):
         assert id not in ITEMS, id
         ITEMS[id] = dict(id=id, name=name, cat=cat, yaw=yaw, pitch=pitch, fill=fill, tilt=tilt, page=page, collider=collider,
-                         lamps=lamps or [], roll=roll, fn=fn)
+                         lamps=lamps or [], roll=roll, named=named, fn=fn)
         return fn
     return deco
 
@@ -289,17 +290,17 @@ def grain(l=0.45, w=0.21):
     return p
 
 
-def grains(base, n, seed, keep=None, l=0.45, w=0.21, sink=0.03, spread=0.0, tex=None):
-    """在曲面上撒米粒，躺着、方向随机。base 用低档网格取样，保证两档精度摆放一致。"""
+def grains(base, n, seed, keep=None, l=0.45, w=0.21, sink=0.03, spread=0.0, tex=None, model=None, tilt=24):
+    """在曲面上撒米粒，躺着、方向随机。base 用低档网格取样，保证两档精度摆放一致。model 换一种米粒，tilt 是两头翘起来的最大角度。"""
     g = rng(seed + 1000)
     pts = sample(base, n, seed, keep, spread)
-    k = grain(l, w)
+    k = model or grain(l, w)
     if tex:
         k.set(tex=tex)
     out = []
     for q, nn in pts:
         s = g.uniform(0.88, 1.15)
-        out.append(put(k.copy().scale(s).rot('y', g.uniform(-24, 24)), q, nn, g.uniform(0, 360), sink))
+        out.append(put(k.copy().scale(s).rot('y', g.uniform(-tilt, tilt)), q, nn, g.uniform(0, 360), sink))
     o = join(out)
     o.fx.update(lw=0.45, ink=(0.70, 0.62, 0.78))
     return o

@@ -212,7 +212,7 @@ def stretch(parts):
     """印刷面：贴图在两个方向上的密度比，1 是不拉伸，超过 2 算拉坏（纯色渐变不算）。"""
     import numpy as np, atlas
 
-    size = {"M_SP_Paint": "A", "M_SP_Print": "B", "M_SP_Sign": "B", "M_SP_Leaf": "C", "M_SP_Story": "E", "M_SP_StorySign": "E"}
+    size = {"M_SP_Paint": "A", "M_SP_Print": "B", "M_SP_Sign": "B", "M_SP_Leaf": "C", "M_SP_Story": "E", "M_SP_StorySign": "E", "M_SP_Feast": "F", "M_SP_Dish": "G", "M_SP_Treat": "H", "M_SP_Relay": "I", "M_SP_RelaySign": "I", "M_SP_Ghost": "J", "M_SP_GhostSign": "J", "M_SP_Loop": "K", "M_SP_LoopOutside": "K"}
     R = {}
     worst = Counter()
     n = bad = 0

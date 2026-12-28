@@ -24,5 +24,7 @@
  "M_Print_classroom_2c": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DAD2E9", "tex": "print_classroom_2c.png", "night": 0},
  "M_Print_council": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DAD2E9", "tex": "print_council.png", "night": 0},
  "M_Print_library": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DAD2E9", "tex": "print_library.png", "night": 0},
- "M_Print_infirmary": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DAD2E9", "tex": "print_infirmary.png", "night": 0}
+ "M_Print_infirmary": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DAD2E9", "tex": "print_infirmary.png", "night": 0},
+ "M_Print_board_first": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DAD2E9", "tex": "board_first.png", "night": 0},
+ "M_Print_board_proof": {"kind": "opaque", "color": "#FFFFFF", "shade": "#DAD2E9", "tex": "board_proof.png", "night": 0}
 }

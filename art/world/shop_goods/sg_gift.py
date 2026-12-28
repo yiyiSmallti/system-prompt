@@ -165,55 +165,60 @@ flat('band_w', '#FFFFFF', '#E3E9F7', 'pack')
 flat('band_r', '#FF8FA8', '#E0607E', 'pack')
 
 
+BOX = 26, 16.5       # 饭盒的长和宽
+
+
+def box_tier(z, h, front, grp):
+    """饭盒的一层：外壁、底、顶。"""
+    W, D = BOX
+    o = rrect(W, D, 3.6, 4)
+    rows = [(offset(o, 0.55), 0), (offset(o, 0.10), 0.35), (o, h * 0.55), (o, h - 0.15), (offset(o, 0.18), h)]
+    P = np.array([np.vstack([np.c_[r, np.full(len(r), zz)], np.r_[r[0], zz][None]]) for r, zz in rows])
+    U = arclen(P[2])
+    UV = np.stack(np.broadcast_arrays(U[None], np.array([0, 0.05, 0.5, 0.96, 1.0])[:, None]), -1)
+    a = surf(P, UV, 'box_navy', 'Ware', 50, grp=grp, gloss=0.8, gp=60)
+    # 正面那一段换成有字的贴图
+    f = (np.abs(a.v[a.f][:, :, 1] + D / 2) < 0.62).all(1)
+    uv = a.uv.copy()
+    q = a.v[a.f]
+    uv[f, :, 0] = 0.5 + q[f][:, :, 0] / (W * 0.92)
+    uv[f, :, 1] = q[f][:, :, 2] / h
+    a.uv = uv
+    if front:
+        t = np.array(['box_navy'] * a.tris, object)
+        t[f] = front
+        a.tex = t
+    a.move(0, 0, z)
+    return [a, fan(np.c_[offset(o, 0.55), np.full(len(o), z)][::-1], 'box_navy', 'Ware', grp=grp), fan(np.c_[offset(o, 0.18), np.full(len(o), z + h)], 'box_navy', 'Ware', grp=grp)]
+
+
 @item('lunchbox_xl', '超大饭盒', '礼物', yaw=20, pitch=27, page='pack')
 def lunchbox_xl():
-    W, D = 26, 16.5
-    out = []
-
-    def tier(z, h, front, grp):
-        o = rrect(W, D, 3.6, 4)
-        rows = [(offset(o, 0.55), 0), (offset(o, 0.10), 0.35), (o, h * 0.55), (o, h - 0.15), (offset(o, 0.18), h)]
-        P = np.array([np.vstack([np.c_[r, np.full(len(r), zz)], np.r_[r[0], zz][None]]) for r, zz in rows])
-        U = arclen(P[2])
-        UV = np.stack(np.broadcast_arrays(U[None], np.array([0, 0.05, 0.5, 0.96, 1.0])[:, None]), -1)
-        a = surf(P, UV, 'box_navy', 'Ware', 50, grp=grp, gloss=0.8, gp=60)
-        # 正面那一段换成有字的贴图
-        f = (np.abs(a.v[a.f][:, :, 1] + D / 2) < 0.62).all(1)
-        uv = a.uv.copy()
-        q = a.v[a.f]
-        uv[f, :, 0] = 0.5 + q[f][:, :, 0] / (W * 0.92)
-        uv[f, :, 1] = q[f][:, :, 2] / h
-        a.uv = uv
-        if front:
-            t = np.array(['box_navy'] * a.tris, object)
-            t[f] = front
-            a.tex = t
-        a.move(0, 0, z)
-        return [a, fan(np.c_[offset(o, 0.55), np.full(len(o), z)][::-1], 'box_navy', 'Ware', grp=grp), fan(np.c_[offset(o, 0.18), np.full(len(o), z + h)], 'box_navy', 'Ware', grp=grp)]
-    out += tier(0, 6.2, 'box_navy', 't1')
-    out += tier(6.35, 6.2, 'box_front', 't2')
+    W, D = BOX
+    out = box_tier(0, 6.2, 'box_navy', 't1')
+    out += box_tier(6.35, 6.2, 'box_front', 't2')
     seam = loaf(rrect(W - 0.7, D - 0.7, 3.4, 4), [(1.0, -0.12), (1.0, 0.12)], 'band_w', 'Ware', 40, uv='cyl')
     out.append(seam.move(0, 0, 6.27))
     # 盖子
     o = rrect(W + 0.5, D + 0.5, 3.8, 4)
     lid = slab(o, 1.9, 0.75, 'box_lid', 'Ware', nb=2, ang=60, sidetex='band_w', uvbox=(-W / 2, -D / 2, W / 2, D / 2), grp='lid', gloss=0.9)
     out.append(lid.move(0, 0, 12.6))
-    # 松紧带：绕一圈，鼓一点
-    out.append(band_loop(8.9, 1.9, D, 14.62, 'band_r'))
+    # 松紧带：绕一圈，把一双筷子勒在盖子上（抱着走也不会掉）
+    out.append(band_loop(8.9, 1.9, D, 14.62, 'band_r', (-6.5, -4.3, 15.45)))
     # 鲸尾提钮
     tl = catmull([(0.55, 0), (0.62, 1.3), (1.6, 2.35), (3.5, 3.5), (1.75, 3.55), (0, 2.75), (-1.75, 3.55), (-3.5, 3.5), (-1.6, 2.35), (-0.62, 1.3), (-0.55, 0)], False, seg(4))
     k = slab(tl, 1.15, 0.30, 'band_w', 'Ware', nb=2, ang=60, grp='tail')
     out.append(k.move(0, 0, -0.57).rot('x', 90).rot('z', 18).move(-2.6, 0.4, 14.2))
     out.append(lathe([(0, 0), (1.9, 0), (1.75, 0.35), (0.9, 0.6), (0, 0.62)], 16, 'band_w', 'Ware', 60).move(-2.6, 0.4, 14.35))
-    # 筷子搁在盒前
-    for p in chopsticks((-0.6, -12.0, 0.42), 183, 21, 0.5, 1.1, 'chop_blue', None, 0.42):
+    for p in chopsticks((1.2, -5.4, 14.92), 181, 21, 0, 1.1, 'chop_blue', None, 0.42):
         out.append(p)
     return out
 
 
-def band_loop(x, w, D, H, tex):
-    """绕饭盒一圈的松紧带。"""
-    o = fillet([(-D / 2 - 0.42, 0.0), (D / 2 + 0.42, 0.0), (D / 2 + 0.42, H), (-D / 2 - 0.42, H)], [0.6, 0.6, 1.3, 1.3], 3, True)
+def band_loop(x, w, D, H, tex, over=None):
+    """绕饭盒一圈的松紧带。over 是盖子上被它勒住的东西：从哪到哪，带子拱到多高。"""
+    top = [(over[1], over[2]), (over[0], over[2])] if over else []
+    o = fillet([(-D / 2 - 0.42, 0.0), (D / 2 + 0.42, 0.0), (D / 2 + 0.42, H), *top, (-D / 2 - 0.42, H)], [0.6, 0.6, 1.3, *[0.4] * len(top), 1.0 if over else 1.3], 3, True)
     i = offset(o, 0.28)
     lp = lambda q, xx: np.vstack([np.c_[np.full(len(q), xx), q], np.r_[xx, q[0]][None]])
     P = np.array([lp(i, x - w / 2), lp(o, x - w / 2), lp(o, x + w / 2), lp(i, x + w / 2)])
@@ -223,6 +228,125 @@ def band_loop(x, w, D, H, tex):
     if (p.normals()[np.abs(p.v[p.f][:, :, 2] - H).max(1) < 1e-6][:, :, 2] < 0).mean() > 0.5:
         p.flip()
     return p
+
+
+# ---------------------------------------------------------------- 敞开的饭盒：满的和空的，同一只盒子，能原地互换
+
+def open_box(h=6.2):
+    """敞开的一层：外壁和盒底就是 lunchbox_xl 的下层那一份，顶面换成口沿，再加内壁和盒底里面。"""
+    o = rrect(*BOX, 3.6, 4)
+    ring = lambda d, z: (lambda r: np.c_[np.vstack([r, r[:1]]), np.full(len(r) + 1, z)])(offset(o, d))
+    # 从外壁顶边翻过口沿往里走，法线就一直朝盒子里面
+    prof = [(0.18, h, 1.0), (0.60, h, 0.97), (0.74, h - 0.16, 0.92), (0.90, 1.45, 0.30), (1.20, 0.80, 0.16), (1.95, 0.50, 0.10)]
+    P = np.array([ring(d, z) for d, z, _ in prof])
+    U = arclen(P[0])
+    uv = lambda q: np.stack(np.broadcast_arrays(U[None], np.array([v for _, _, v in q])[:, None]), -1)
+    # 口沿和里面都不算遮蔽：满的、空的两只要能原地互换，口沿不能跟着饭堆变暗；
+    # 里面越深越暗靠贴图上的渐变，平的壁和圆角的遮蔽算法不同，接缝上会有一道竖线
+    rim = surf(P[:3], uv(prof[:3]), 'box_navy', 'Ware', 50, grp='t1', gloss=0.8, gp=60, noao=1)
+    wall = surf(P[2:], uv(prof[2:]), 'hdd_body', 'Ware', 60, grp='in', gloss=0.5, noao=1)
+    b = P[-1][:-1]
+    floor = fan(b, 'hdd_body', 'Ware', uvs=np.c_[np.full(len(b), 0.5), np.full(len(b), 0.10)], grp='in', noao=1)
+    return box_tier(0, h, 'box_navy', 't1')[:2] + [rim, wall, floor]
+
+
+def fold(p):
+    """UV 铺出 0–1 时，沿每条整数线把三角形切开，再来回对折：图集里的一小块就能接着往外铺，没有接缝。"""
+    V, F, UV = list(map(tuple, p.v)), [], []
+    todo = [(tuple(f), uv) for f, uv in zip(p.f.tolist(), p.uv.copy())]
+    for ax in (0, 1):
+        for c in range(math.floor(p.uv[..., ax].min()) + 1, math.ceil(p.uv[..., ax].max())):
+            out = []
+            for f, uv in todo:
+                d = uv[:, ax] - c
+                if (d > -1e-6).all() or (d < 1e-6).all():
+                    out.append((f, uv))
+                    continue
+                k = next(i for i in range(3) if d[i] * d[(i + 1) % 3] < 1e-12 and d[i] * d[(i + 2) % 3] < 1e-12 and abs(d[i]) > 1e-6)
+                i, j, l = k, (k + 1) % 3, (k + 2) % 3           # i 自己在线的一边
+                mid = []
+                for q in (j, l):
+                    lo, hi = sorted((i, q), key=lambda n: f[n])       # 两边的三角形按同一个次序算，切点才完全重合
+                    t = d[lo] / (d[lo] - d[hi])
+                    V.append(tuple(np.array(V[f[lo]]) * (1 - t) + np.array(V[f[hi]]) * t))
+                    mid.append((len(V) - 1, uv[lo] * (1 - t) + uv[hi] * t))
+                (a, ua), (b, ub) = mid
+                out += [((f[i], a, b), np.array([uv[i], ua, ub])), ((a, f[j], f[l]), np.array([ua, uv[j], uv[l]])), ((a, f[l], b), np.array([ua, uv[l], ub]))]
+            todo = out
+    uv = np.array([u for _, u in todo])
+    return Part(V, [f for f, _ in todo], np.abs((uv + 1) % 2 - 1), p.tex, p.mat, p.ang, **p.fx)
+
+
+def rice_hill(z, h, n=7, m=7, pw=2.1, seed=4, tile=9.0):
+    """堆出盒口的饭山：最外一圈顺着盒壁，往上收成圆顶，表面一团一团的。
+    贴图按坡面的长度铺，一块 tile 厘米，画的米粒和撒的米粒才一样大。返回网格和山顶的高度。"""
+    g = rng(seed)
+    wave = [(g.uniform(0.75, 1.55), g.uniform(0, math.pi), g.uniform(0, 2 * math.pi), a) for a in (0.17, 0.15, 0.12, 0.10, 0.08)]
+    o = offset(rrect(*BOX, 3.6, 4), 0.62)
+    a, b = o.max(0)
+    c = o[(o > 0).all(1)]
+    q1 = resample(np.vstack([[(a, 0)], c, [(0, b)]]), seg(n))[:-1]
+    q2 = resample(np.vstack([[(0, b)], (c * [-1, 1])[::-1], [(-a, 0)]]), seg(n))[:-1]
+    edge = np.vstack([q1, q2, -q1, -q2])
+    far = np.hypot(*edge.T)
+    way = edge / far[:, None]
+    oval = 1 / np.hypot(way[:, 0] / a, way[:, 1] / b)
+    t = np.linspace(1, 0, seg(m) + 1)[:, None]
+    r = t * (oval + (far - oval) * t ** 5)
+    X, Y = r * way[:, 0], r * way[:, 1]
+    lump = sum(k * np.sin(w * (X * math.cos(d) + Y * math.sin(d)) + ph) for w, d, ph, k in wave)
+    near = np.exp(-(X * X + Y * Y) / 9)                     # 山顶不起伏，只按出一个放梅干的窝
+    Z = z + h * (1 - t ** pw) + lump * (1 - near) * np.clip(1.25 - t ** 4, 0, 1) - 0.42 * near ** 3.5
+    P = np.stack([X, Y, Z], -1)
+    P[-1] = P[-1].mean(0)
+    s = np.r_[np.zeros((1, len(edge))), np.cumsum(np.linalg.norm(np.diff(P[::-1], axis=0), axis=2), 0)][::-1]
+    UV = way[None] * s[..., None]
+    # 对折的地方左右对称，正着摆一眼就看得出来：整张斜过来，再弯一弯，折线从山顶挪开半块
+    UV = UV @ rotm('z', 33)[:2, :2]
+    UV = UV + np.stack([0.75 * np.sin(0.42 * UV[..., 1] + 0.8) - 0.75 * math.sin(0.8), 0.75 * np.sin(0.39 * UV[..., 0] + 2.1) - 0.75 * math.sin(2.1)], -1)
+    UV = UV / tile + 0.5
+    P, UV = np.concatenate([P, P[:, :1]], 1), np.concatenate([UV, UV[:, :1]], 1)
+    return fold(surf(P, UV, 'rice', 'Pale', 180, grp='rice', aomin=0.80)), float(P[-1, 0, 2])
+
+
+def grain_top(l=0.43, w=0.205, h=0.14):
+    """一粒米露在饭面外的上半截：两头圆的长粒，边上压一圈浅紫，和贴图上画的一样。"""
+    v = [(-l, 0, 0), (-l * 0.55, -w, 0), (l * 0.55, -w, 0), (l, 0, 0), (l * 0.55, w, 0), (-l * 0.55, w, 0), (-l * 0.45, 0, h), (l * 0.45, 0, h)]
+    f = np.array([(0, 1, 6), (1, 2, 7), (1, 7, 6), (2, 3, 7), (3, 4, 7), (4, 5, 6), (4, 6, 7), (5, 0, 6)])
+    uv = np.array([(0.5, 0.14)] * 6 + [(0.5, 0.50)] * 2)
+    return Part(v, f, uv[f], 'rose', 'Pale', 180)
+
+
+@item('lunchbox_rice', '满满一盒白米饭', '礼物', yaw=20, pitch=34, page='pack', named=True)
+def lunchbox_rice():
+    """DeepSeek 的午饭：一座米饭山，别的什么都没有。"""
+    with quality(1):
+        base, z = rice_hill(5.35, 6.0)
+    # 贴图对折的线上左右对称，交叉点四面对称像朵小花：立体的米粒多半撒在这些地方，盖住
+    on, at = np.isclose(base.uv % 1, 0), base.v[base.f]
+    near = lambda q, d: lambda p, n: math.hypot(p[0], p[1]) > 1.6 and p[2] > 5.7 and np.linalg.norm(q - p, axis=1).min() < d
+    g = dict(model=grain_top(), tilt=9, sink=0.05)
+    loose = join([grains(base, 26, 8, keep=near(at[on.all(-1)], 0.9), spread=0.40, **g), grains(base, 54, 12, keep=near(at[on.any(-1)], 0.55), spread=0.85, **g),
+                  grains(base, 20, 21, keep=near(at.reshape(-1, 3), 9), spread=1.8, **g)])
+    loose.fx['noao'] = 1                                    # 米粒不往饭面上压黑影：饭面顶点稀，会插值成一块块黑斑
+    return open_box() + [rice_hill(5.35, 6.0)[0], loose]
+
+
+@item('lunchbox_raw', '满满一盒生米', '礼物', yaw=20, pitch=44, page='pack', named=True)
+def lunchbox_raw():
+    """洗过、泡过、没有熟的米：平平的一盒，一粒一粒都看得清。"""
+    flat, _ = rice_hill(5.25, 0.18, seed=9, tile=6.5)
+    # 平的饭面上米粒撒匀：一格一粒，挨得近的不要
+    g = dict(model=grain_top(0.40, 0.17, 0.13), tilt=12, sink=0.05)
+    loose = join([grains(flat, 110, 31, spread=0.95, **g), grains(flat, 60, 57, spread=0.8, **g)])
+    loose.fx['noao'] = 1
+    return open_box() + [flat, loose]
+
+
+@item('lunchbox_empty', '吃空的超大饭盒', '礼物', yaw=20, pitch=40, page='pack', named=True)
+def lunchbox_empty():
+    """同一只盒子，饭吃完了，一粒不剩。"""
+    return open_box()
 
 
 # ---------------------------------------------------------------- 鲸鱼钥匙扣
