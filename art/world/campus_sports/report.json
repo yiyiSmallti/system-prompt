@@ -1,0 +1,402 @@
+{
+ "key": "campus_sports",
+ "fbx": {
+  "campus_sports": {
+   "bytes": 5725596,
+   "tris": 227283,
+   "limit": 300000,
+   "objects": {
+    "A_canteen_door_l": 72,
+    "A_canteen_door_r": 72,
+    "A_clock_h": 13,
+    "A_clock_m": 13,
+    "A_fan": 76,
+    "A_vane": 158,
+    "A_vent_1": 146,
+    "A_vent_2": 146,
+    "V_0_0": 17682,
+    "V_0_1": 21391,
+    "V_0_2": 27857,
+    "V_1_0": 25621,
+    "V_1_1": 48849,
+    "V_1_2": 43327,
+    "V_2_0": 19173,
+    "V_2_1": 11302,
+    "V_2_2": 11385
+   },
+   "root": [
+    [
+     "campus_sports",
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "materials": [
+    "M_build",
+    "M_court",
+    "M_cut",
+    "M_glass",
+    "M_grass",
+    "M_lamp",
+    "M_pave",
+    "M_prop",
+    "M_sign",
+    "M_track",
+    "M_water",
+    "M_window"
+   ],
+   "max_slots": 10,
+   "color": {
+    "R": [
+     0.58,
+     0.789,
+     1.0
+    ],
+    "G_max": 0.702,
+    "B": [
+     0.0,
+     0.992
+    ],
+    "A_min": 1.0
+   },
+   "max_coord_error_m": 1e-05
+  },
+  "campus_sports_col": {
+   "bytes": 62812,
+   "tris": 3616,
+   "limit": 8000,
+   "objects": {
+    "C_static": 3616
+   },
+   "root": [
+    [
+     "campus_sports_col",
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "max_coord_error_m": 1e-05
+  },
+  "campus_sports_far": {
+   "bytes": 164572,
+   "tris": 5994,
+   "limit": 6000,
+   "objects": {
+    "Far": 5994
+   },
+   "root": [
+    [
+     "campus_sports_far",
+     [
+      0.0,
+      0.0,
+      0.0
+     ]
+    ]
+   ],
+   "materials": [
+    "M_build",
+    "M_court",
+    "M_cut",
+    "M_glass",
+    "M_grass",
+    "M_lamp",
+    "M_pave",
+    "M_prop",
+    "M_sign",
+    "M_track",
+    "M_water",
+    "M_window"
+   ],
+   "max_slots": 12,
+   "color": {
+    "R": [
+     0.486,
+     0.86,
+     1.0
+    ],
+    "G_max": 0.6,
+    "B": [
+     0.0,
+     0.984
+    ],
+    "A_min": 1.0
+   },
+   "max_coord_error_m": 1e-05
+  }
+ },
+ "blocks": [
+  "V_0_0",
+  "V_0_1",
+  "V_0_2",
+  "V_1_0",
+  "V_1_1",
+  "V_1_2",
+  "V_2_0",
+  "V_2_1",
+  "V_2_2"
+ ],
+ "bounds": [
+  [
+   -73.12,
+   -73.07,
+   -1.06
+  ],
+  [
+   73.07,
+   73.0,
+   15.0
+  ]
+ ],
+ "layout": {
+  "counts": {
+   "spawns": 9,
+   "doors": 4,
+   "spots": 56,
+   "stands": 74,
+   "walk": [
+    109,
+    120
+   ],
+   "props": 223,
+   "lamps": 62,
+   "sounds": 12,
+   "movers": 8,
+   "areas": 14
+  },
+  "off_ground": [],
+  "inside_collider": [],
+  "unreachable": [],
+  "leaks": [],
+  "pool_locked": true,
+  "mouth_width": {
+   "西南口": 6.0,
+   "西口": 6.0,
+   "西北口": 6.0,
+   "南侧门": 7.2
+  },
+  "reachable_cells": 422574,
+  "reachable_m2": 16903,
+  "top_reached": 6.97,
+  "walk": {
+   "nodes": 109,
+   "edges": 120,
+   "connected": true,
+   "blocked_edges": [],
+   "mouth_gap": {
+    "西南口": 0.2,
+    "西口": 0.2,
+    "西北口": 0.2,
+    "南侧门": 0.2
+   }
+  },
+  "wifi_clear": true,
+  "talk": 14,
+  "student_stands": 64
+ },
+ "overlap_faces": 10,
+ "overlap_leaf_cards": 16,
+ "overlap_samples": [
+  [
+   "M_build",
+   "M_build",
+   [
+    72.51,
+    -72.71,
+    0.86
+   ]
+  ],
+  [
+   "M_build",
+   "M_build",
+   [
+    72.37,
+    -72.59,
+    0.86
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    -27.79,
+    33.92,
+    9.73
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    -27.78,
+    22.89,
+    9.73
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    4.78,
+    33.92,
+    9.73
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    4.79,
+    22.89,
+    9.73
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    -17.66,
+    6.23,
+    0.89
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    -17.66,
+    6.23,
+    0.89
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    -17.66,
+    6.28,
+    0.89
+   ]
+  ],
+  [
+   "M_prop",
+   "M_prop",
+   [
+    -17.66,
+    6.28,
+    0.89
+   ]
+  ]
+ ],
+ "see_through": {
+  "stations": 211,
+  "outside": 60,
+  "rays": 232100,
+  "back_faces": 2,
+  "holes": 0,
+  "back_samples": [
+   [
+    "node28",
+    [
+     -53.31,
+     -4.58,
+     7.33
+    ]
+   ],
+   [
+    "sit_tree_4",
+    [
+     -23.19,
+     20.9,
+     0.12
+    ]
+   ]
+  ],
+  "hole_samples": []
+ },
+ "textures": {
+  "build.png": [
+   2048,
+   2048,
+   315661
+  ],
+  "court.png": [
+   512,
+   1024,
+   63311
+  ],
+  "cut.png": [
+   1024,
+   2048,
+   1341866
+  ],
+  "grass.png": [
+   1024,
+   1024,
+   499205
+  ],
+  "pave.png": [
+   1024,
+   1024,
+   63428
+  ],
+  "prop.png": [
+   2048,
+   2048,
+   1823970
+  ],
+  "sign.png": [
+   1024,
+   1024,
+   232876
+  ],
+  "track.png": [
+   512,
+   512,
+   141580
+  ],
+  "water.png": [
+   512,
+   512,
+   162128
+  ],
+  "window.png": [
+   1024,
+   1024,
+   157461
+  ]
+ },
+ "texture_bytes": 4801486,
+ "blend_bytes": 10114318,
+ "sha256": {
+  "campus_sports.fbx": "58efb0d6e2f6f56b0095a34fef981cbdf5f5ec82b06c77df8ed964861f22604b",
+  "campus_sports_col.fbx": "dc31790d3d31872a7d0f075071a8d9034123e86fddf6651a937b4f7cd4c053db",
+  "campus_sports_far.fbx": "9a8b775195fb4185d0e022dedf53cf794ba85acf9aedcda1817dcf3386750195",
+  "layout.json": "73e319c6cad0cb1d0011b62c4220c311fdcdd94de3e95ea3b5735bf7aec14477",
+  "materials.json": "13a85f28a14b5e654ceea35eae32a79cb204c4dd50e28a8c294978fc7be47911",
+  "tex/build.png": "5840d20729b12dfaa28de6454fa605c74d3cc0e82a8f43f0c79815181d1014bf",
+  "tex/court.png": "3d71b7d2d8aa201a6d1e06ff8d5ce9c1d9da569b8ebbfeaf69b2c9d4f14c4a24",
+  "tex/cut.png": "46cde28410227331f58f28673890bd17bcf09e29e4644d94011de22718317367",
+  "tex/grass.png": "171ccf5724b45a858e64afc623a6cbeb05e6dc29c0ddd287706085dc9cc05a78",
+  "tex/pave.png": "87f8ad2aa2ef4881d5c90ec39bba044a136cbe102caa5c9690be3f004392128a",
+  "tex/prop.png": "986b35a3c305edd27b3df8e6a0fb9eb2b15280d24178d75547cd99cedf03a954",
+  "tex/sign.png": "79a5a96229f8ddf4614d51c121301c911b45708d464451d4b1dc6ce1e2914fbf",
+  "tex/track.png": "38681c80f00c8be0cd8bbb8fd8b575d8b96ac5820db3b9ecd51c2b4a88cd3c3d",
+  "tex/water.png": "0a73d5ad6d3bacb3b61d54c2143ab99cd1957a9182c265a58ba07553bd08f495",
+  "tex/window.png": "32377635a887963311d2777acbd2a20289cda19fff42fa115a0907828f3c883d"
+ },
+ "failed": [],
+ "passed": true,
+ "mesh_sha256": "48e4950a7bf4f7dc455a762a52a42e8b069c11fe50196c10f9d94db3296ea0e2",
+ "rebuild": {
+  "files": 15,
+  "identical": true,
+  "different": []
+ }
+}

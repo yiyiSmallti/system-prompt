@@ -1,0 +1,85 @@
+{
+ "M_build": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BFB7DE",
+  "tex": "build.png",
+  "night": 0
+ },
+ "M_prop": {
+  "kind": "opaque",
+  "color": "#FFFFFF",
+  "shade": "#BAB1DD",
+  "tex": "prop.png",
+  "night": 0
+ },
+ "M_sign": {
+  "kind": "sign",
+  "color": "#FFFFFF",
+  "shade": "#BDB4DC",
+  "tex": "sign.png",
+  "night": 1.1
+ },
+ "M_glass": {
+  "kind": "glass",
+  "color": "#C9E8F6",
+  "shade": "#9FB6DC",
+  "night": 0,
+  "alpha": 0.26
+ },
+ "M_window": {
+  "kind": "window",
+  "color": "#FFFFFF",
+  "shade": "#A9B0DA",
+  "tex": "window.png",
+  "night": 1.5
+ },
+ "M_lamp": {
+  "kind": "lamp",
+  "color": "#FFF0C4",
+  "shade": "#F3D9AE",
+  "night": 2.6
+ },
+ "M_cut": {
+  "kind": "cutout",
+  "color": "#FFFFFF",
+  "shade": "#ABAED8",
+  "tex": "cut.png",
+  "night": 0
+ },
+ "M_water": {
+  "kind": "water",
+  "color": "#FFFFFF",
+  "shade": "#9DB7E0",
+  "tex": "water.png",
+  "night": 0
+ },
+ "M_grass": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#98B0CA",
+  "tex": "grass.png",
+  "night": 0
+ },
+ "M_pave": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#B0A7D4",
+  "tex": "pave.png",
+  "night": 0
+ },
+ "M_track": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#AA97C8",
+  "tex": "track.png",
+  "night": 0
+ },
+ "M_court": {
+  "kind": "ground",
+  "color": "#FFFFFF",
+  "shade": "#AFA8D2",
+  "tex": "court.png",
+  "night": 0
+ }
+}
