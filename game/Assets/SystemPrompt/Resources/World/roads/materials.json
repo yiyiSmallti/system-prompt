@@ -1,0 +1,16 @@
+{
+  "M_asphalt": {"kind": "ground", "color": "#8F94A6", "shade": "#5F6283", "tex": "asphalt.png", "night": 0},
+  "M_pave": {"kind": "ground", "color": "#FFFFFF", "shade": "#A7A2CB", "tex": "pave.png", "night": 0},
+  "M_trim": {"kind": "ground", "color": "#FFFFFF", "shade": "#A7A2CB", "tex": "trim.png", "night": 0},
+  "M_detail": {"kind": "ground", "color": "#FFFFFF", "shade": "#A7A2CB", "tex": "detail.png", "night": 0},
+  "M_props": {"kind": "opaque", "color": "#FFFFFF", "shade": "#A9A3CC", "tex": "props.png", "night": 0},
+  "M_sign": {"kind": "sign", "color": "#FFFFFF", "shade": "#B4AED4", "tex": "sign.png", "night": 0.45},
+  "M_cut": {"kind": "cutout", "color": "#FFFFFF", "shade": "#B0A6CF", "tex": "cut.png", "night": 0},
+  "M_window": {"kind": "window", "color": "#FFFFFF", "shade": "#A9B0DA", "tex": "props.png", "night": 1.1},
+  "M_beacon": {"kind": "lamp", "color": "#FFB23E", "shade": "#E08A3C", "tex": "signal.png", "night": 1.6},
+  "M_lamp": {"kind": "lamp", "color": "#FFF0CC", "shade": "#F3DDB0", "tex": "signal.png", "night": 2.2},
+  "M_lamp_red": {"kind": "lamp", "color": "#FF5A4C", "shade": "#C9414C", "tex": "signal.png", "night": 1.8},
+  "M_signal_red": {"kind": "lamp", "color": "#FF5548", "shade": "#D9434A", "tex": "signal.png", "night": 2.0},
+  "M_signal_yellow": {"kind": "lamp", "color": "#FFC93C", "shade": "#E3A236", "tex": "signal.png", "night": 2.0},
+  "M_signal_green": {"kind": "lamp", "color": "#3FDC97", "shade": "#2FB38A", "tex": "signal.png", "night": 2.0}
+}
