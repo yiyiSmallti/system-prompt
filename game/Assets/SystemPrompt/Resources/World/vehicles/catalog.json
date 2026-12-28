@@ -1,0 +1,1500 @@
+{
+ "car_kei": {
+  "name": "方头小车",
+  "size": [1.501, 1.7, 3.443],
+  "collider": "box",
+  "center": [0.0, 0.85, 0.0],
+  "bounds": {
+   "min": [-0.864, 0.0, -1.722],
+   "max": [0.864, 1.932, 1.731]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-0.33, 0.6, 0.09],
+    "yaw": 0,
+    "who": "driver"
+   },
+   {
+    "pos": [0.33, 0.6, 0.09],
+    "yaw": 0,
+    "who": "passenger"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.505, 0.655, 1.62],
+    "color": "#FFF3D6",
+    "range": 9,
+    "kind": "head"
+   },
+   {
+    "pos": [0.505, 0.655, 1.62],
+    "color": "#FFF3D6",
+    "range": 9,
+    "kind": "head"
+   },
+   {
+    "pos": [-0.612, 0.7, -1.66],
+    "color": "#FF5A4E",
+    "range": 2,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.612, 0.7, -1.66],
+    "color": "#FF5A4E",
+    "range": 2,
+    "kind": "tail"
+   }
+  ],
+  "movers": [],
+  "wheels": [
+   {
+    "object": "A_wheel_fl",
+    "radius": 0.285
+   },
+   {
+    "object": "A_wheel_fr",
+    "radius": 0.285
+   },
+   {
+    "object": "A_wheel_rl",
+    "radius": 0.285
+   },
+   {
+    "object": "A_wheel_rr",
+    "radius": 0.285
+   }
+  ],
+  "paints": ["#8FD8C0", "#F6D06C", "#F2948A", "#8CC4EC", "#F6B8CC", "#B9A7E6"],
+  "paintShades": ["#6E99AA", "#B69569", "#B26B7F", "#6C8CCD", "#B684B4", "#8B78C8"]
+ },
+ "car_sedan": {
+  "name": "轿车",
+  "size": [1.801, 1.439, 4.595],
+  "collider": "box",
+  "center": [0.0, 0.719, -0.002],
+  "bounds": {
+   "min": [-0.976, 0.0, -2.311],
+   "max": [0.976, 1.46, 2.32]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-0.37, 0.55, -0.02],
+    "yaw": 0,
+    "who": "driver"
+   },
+   {
+    "pos": [0.37, 0.55, -0.02],
+    "yaw": 0,
+    "who": "passenger"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.62, 0.59, 2.14],
+    "color": "#F4F7FF",
+    "range": 11,
+    "kind": "head"
+   },
+   {
+    "pos": [0.62, 0.59, 2.14],
+    "color": "#F4F7FF",
+    "range": 11,
+    "kind": "head"
+   },
+   {
+    "pos": [-0.68, 0.82, -2.18],
+    "color": "#FF5A4E",
+    "range": 2.2,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.68, 0.82, -2.18],
+    "color": "#FF5A4E",
+    "range": 2.2,
+    "kind": "tail"
+   }
+  ],
+  "movers": [],
+  "wheels": [
+   {
+    "object": "A_wheel_fl",
+    "radius": 0.325
+   },
+   {
+    "object": "A_wheel_fr",
+    "radius": 0.325
+   },
+   {
+    "object": "A_wheel_rl",
+    "radius": 0.325
+   },
+   {
+    "object": "A_wheel_rr",
+    "radius": 0.325
+   }
+  ],
+  "paints": ["#8FB4E6", "#F3F5FA", "#F0A9BC", "#5E79B8", "#A8D8C2", "#C9CFDD", "#E8685F"],
+  "paintShades": ["#6E80C7", "#B6AFDB", "#B17AA7", "#4956A0", "#809AAC", "#9794C2", "#AA4C5B"]
+ },
+ "car_taxi": {
+  "name": "出租车",
+  "size": [1.752, 1.51, 4.472],
+  "collider": "box",
+  "center": [0.0, 0.755, 0.0],
+  "bounds": {
+   "min": [-0.876, 0.0, -2.27],
+   "max": [0.876, 1.673, 2.269]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-0.35, 0.57, 0.06],
+    "yaw": 0,
+    "who": "driver"
+   },
+   {
+    "pos": [0.35, 0.59, -0.8],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.35, 0.59, -0.8],
+    "yaw": 0,
+    "who": "passenger"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.578, 0.657, 2.16],
+    "color": "#FFF3D6",
+    "range": 10,
+    "kind": "head"
+   },
+   {
+    "pos": [0.578, 0.657, 2.16],
+    "color": "#FFF3D6",
+    "range": 10,
+    "kind": "head"
+   },
+   {
+    "pos": [-0.66, 0.7, -2.16],
+    "color": "#FF5A4E",
+    "range": 2.2,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.66, 0.7, -2.16],
+    "color": "#FF5A4E",
+    "range": 2.2,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.0, 1.6, -0.02],
+    "color": "#FFE7B0",
+    "range": 3,
+    "kind": "sign"
+   }
+  ],
+  "movers": [],
+  "wheels": [
+   {
+    "object": "A_wheel_fl",
+    "radius": 0.305
+   },
+   {
+    "object": "A_wheel_fr",
+    "radius": 0.305
+   },
+   {
+    "object": "A_wheel_rl",
+    "radius": 0.305
+   },
+   {
+    "object": "A_wheel_rr",
+    "radius": 0.305
+   }
+  ],
+  "paints": ["#FFD15C", "#8CD3B4", "#8CC4EC", "#F4A6BC", "#F7F4EC", "#F49A5C"],
+  "paintShades": ["#BC955C", "#6C96A0", "#6C8CCD", "#B478A7", "#B8AED0", "#B36F5A"]
+ },
+ "car_van": {
+  "name": "面包车",
+  "size": [1.732, 1.93, 4.333],
+  "collider": "box",
+  "center": [0.0, 0.965, 0.002],
+  "bounds": {
+   "min": [-1.029, 0.0, -2.17],
+   "max": [1.029, 1.975, 2.177]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-0.37, 0.67, 0.56],
+    "yaw": 0,
+    "who": "driver"
+   },
+   {
+    "pos": [0.37, 0.67, 0.56],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.33, 0.63, -0.36],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.33, 0.63, -0.36],
+    "yaw": 0,
+    "who": "passenger"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.56, 0.705, 2.08],
+    "color": "#FFF3D6",
+    "range": 10,
+    "kind": "head"
+   },
+   {
+    "pos": [0.56, 0.705, 2.08],
+    "color": "#FFF3D6",
+    "range": 10,
+    "kind": "head"
+   },
+   {
+    "pos": [-0.74, 0.92, -2.1],
+    "color": "#FF5A4E",
+    "range": 2.2,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.74, 0.92, -2.1],
+    "color": "#FF5A4E",
+    "range": 2.2,
+    "kind": "tail"
+   }
+  ],
+  "movers": [],
+  "wheels": [
+   {
+    "object": "A_wheel_fl",
+    "radius": 0.315
+   },
+   {
+    "object": "A_wheel_fr",
+    "radius": 0.315
+   },
+   {
+    "object": "A_wheel_rl",
+    "radius": 0.315
+   },
+   {
+    "object": "A_wheel_rr",
+    "radius": 0.315
+   }
+  ],
+  "paints": ["#A9D8D3", "#F4F2EA", "#F7C978", "#F2A7B6", "#8FB9EA", "#B7C98A"],
+  "paintShades": ["#819ABA", "#B6ADCE", "#B79072", "#B378A2", "#6E84CB", "#8A8F7F"]
+ },
+ "truck_small": {
+  "name": "送货小货车",
+  "size": [1.85, 2.78, 4.955],
+  "collider": "box",
+  "center": [0.0, 1.39, -0.002],
+  "bounds": {
+   "min": [-1.123, 0.0, -2.483],
+   "max": [1.123, 2.78, 2.482]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-0.37, 1.01, 1.29],
+    "yaw": 0,
+    "who": "driver"
+   },
+   {
+    "pos": [0.37, 1.01, 1.29],
+    "yaw": 0,
+    "who": "passenger"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.56, 0.855, 2.42],
+    "color": "#FFF3D6",
+    "range": 11,
+    "kind": "head"
+   },
+   {
+    "pos": [0.56, 0.855, 2.42],
+    "color": "#FFF3D6",
+    "range": 11,
+    "kind": "head"
+   },
+   {
+    "pos": [-0.7, 0.71, -2.48],
+    "color": "#FF5A4E",
+    "range": 2.2,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.7, 0.71, -2.48],
+    "color": "#FF5A4E",
+    "range": 2.2,
+    "kind": "tail"
+   }
+  ],
+  "movers": [],
+  "wheels": [
+   {
+    "object": "A_wheel_fl",
+    "radius": 0.34
+   },
+   {
+    "object": "A_wheel_fr",
+    "radius": 0.34
+   },
+   {
+    "object": "A_wheel_rl",
+    "radius": 0.34
+   },
+   {
+    "object": "A_wheel_rr",
+    "radius": 0.34
+   }
+  ],
+  "paints": ["#5F9FE0", "#F7F7FA", "#F6C65A", "#7FCBB0", "#F09AB0", "#7E8FC4"],
+  "paintShades": ["#4B71C1", "#B9B1DB", "#B68E5A", "#63909D", "#B16F9D", "#6066AB"]
+ },
+ "bus_city": {
+  "name": "城市公交",
+  "size": [2.555, 2.955, 10.549],
+  "collider": "box",
+  "center": [0.0, 1.477, 0.002],
+  "bounds": {
+   "min": [-1.417, 0.0, -5.289],
+   "max": [1.417, 3.175, 5.475]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-0.64, 0.91, 4.11],
+    "yaw": 0,
+    "who": "driver"
+   },
+   {
+    "pos": [-0.94, 0.805, 1.3],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.94, 0.805, 1.3],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.52, 0.805, 1.3],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.52, 0.805, 1.3],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.94, 0.805, 0.58],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.52, 0.805, 0.58],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.94, 0.805, -0.14],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.52, 0.805, -0.14],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.94, 1.065, -1.52],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.94, 1.065, -1.52],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.52, 1.065, -1.52],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.52, 1.065, -1.52],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.94, 1.065, -2.22],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.94, 1.065, -2.22],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.52, 1.065, -2.22],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.52, 1.065, -2.22],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.94, 1.145, -3.0],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.94, 1.145, -3.0],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.52, 1.145, -3.0],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.52, 1.145, -3.0],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.94, 1.065, -3.82],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.94, 1.065, -3.82],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.52, 1.065, -3.82],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.52, 1.065, -3.82],
+    "yaw": 0,
+    "who": "passenger"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.8, 0.8, 5.24],
+    "color": "#FFF3D6",
+    "range": 13,
+    "kind": "head"
+   },
+   {
+    "pos": [0.8, 0.8, 5.24],
+    "color": "#FFF3D6",
+    "range": 13,
+    "kind": "head"
+   },
+   {
+    "pos": [-1.08, 1.17, -5.28],
+    "color": "#FF5A4E",
+    "range": 2.6,
+    "kind": "tail"
+   },
+   {
+    "pos": [1.08, 1.17, -5.28],
+    "color": "#FF5A4E",
+    "range": 2.6,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.0, 2.6, 2.4],
+    "color": "#FFF4DC",
+    "range": 6,
+    "kind": "indoor"
+   },
+   {
+    "pos": [0.0, 2.6, -2.2],
+    "color": "#FFF4DC",
+    "range": 6,
+    "kind": "indoor"
+   },
+   {
+    "pos": [0.0, 2.59, 5.35],
+    "color": "#FFC46A",
+    "range": 3,
+    "kind": "sign"
+   }
+  ],
+  "movers": [
+   {
+    "object": "A_door",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 1.0,
+    "seconds": 1.4,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_2",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.62,
+    "seconds": 1.4,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_3",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.62,
+    "seconds": 1.4,
+    "on": "switch"
+   }
+  ],
+  "wheels": [
+   {
+    "object": "A_wheel_fl",
+    "radius": 0.48
+   },
+   {
+    "object": "A_wheel_fr",
+    "radius": 0.48
+   },
+   {
+    "object": "A_wheel_rl",
+    "radius": 0.48
+   },
+   {
+    "object": "A_wheel_rr",
+    "radius": 0.48
+   }
+  ],
+  "paints": ["#9CC8EE", "#8ED3B4", "#F5B9CB", "#F8CE76", "#B9AEE8"],
+  "paintShades": ["#778FCE", "#6D96A0", "#B585B4", "#B89371", "#8B7DC9"]
+ },
+ "scooter": {
+  "name": "送餐小摩托",
+  "size": [0.71, 1.235, 1.953],
+  "collider": "box",
+  "center": [0.0, 0.618, -0.058],
+  "bounds": {
+   "min": [-0.353, 0.0, -1.035],
+   "max": [0.353, 1.258, 0.915]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [0.0, 0.772, -0.34],
+    "yaw": 0,
+    "who": "driver"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [0.0, 0.895, 0.457],
+    "color": "#FFF3D6",
+    "range": 8,
+    "kind": "head"
+   },
+   {
+    "pos": [0.0, 0.64, -0.93],
+    "color": "#FF5A4E",
+    "range": 1.5,
+    "kind": "tail"
+   }
+  ],
+  "movers": [],
+  "wheels": [
+   {
+    "object": "A_wheel_f",
+    "radius": 0.235
+   },
+   {
+    "object": "A_wheel_r",
+    "radius": 0.235
+   }
+  ],
+  "paints": ["#8CC4EC", "#F2F3F7", "#F6C65A", "#F2948A", "#93D3B4", "#F4A6BC"],
+  "paintShades": ["#6C8CCD", "#B5AED8", "#B68E5A", "#B26B7F", "#7196A1", "#B478A7"]
+ },
+ "car_ice": {
+  "name": "冰淇淋车",
+  "size": [1.797, 2.11, 4.249],
+  "collider": "box",
+  "center": [0.0, 1.055, 0.002],
+  "bounds": {
+   "min": [-1.029, 0.0, -2.123],
+   "max": [1.47, 3.36, 2.146]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-0.38, 0.71, 0.76],
+    "yaw": 0,
+    "who": "driver"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.6, 0.7, 2.06],
+    "color": "#FFF3D6",
+    "range": 9,
+    "kind": "head"
+   },
+   {
+    "pos": [0.6, 0.7, 2.06],
+    "color": "#FFF3D6",
+    "range": 9,
+    "kind": "head"
+   },
+   {
+    "pos": [-0.64, 0.8, -2.08],
+    "color": "#FF5A4E",
+    "range": 2,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.64, 0.8, -2.08],
+    "color": "#FF5A4E",
+    "range": 2,
+    "kind": "tail"
+   },
+   {
+    "pos": [1.05, 1.8, -0.44],
+    "color": "#FFE9C4",
+    "range": 5,
+    "kind": "shop"
+   },
+   {
+    "pos": [0.0, 2.45, -0.44],
+    "color": "#FFD9E4",
+    "range": 4,
+    "kind": "sign"
+   }
+  ],
+  "movers": [],
+  "wheels": [
+   {
+    "object": "A_wheel_fl",
+    "radius": 0.3
+   },
+   {
+    "object": "A_wheel_fr",
+    "radius": 0.3
+   },
+   {
+    "object": "A_wheel_rl",
+    "radius": 0.3
+   },
+   {
+    "object": "A_wheel_rr",
+    "radius": 0.3
+   }
+  ],
+  "stands": [
+   {
+    "pos": [0.34, 0.4, -0.44],
+    "yaw": 90,
+    "who": "vendor"
+   },
+   {
+    "pos": [1.75, 0.0, -0.44],
+    "yaw": -90,
+    "who": "customer"
+   }
+  ],
+  "paints": ["#F7B9CC", "#A9DDC6", "#9CC8EE", "#FBDD8E", "#CDBEF1"],
+  "paintShades": ["#B785B4", "#819DAF", "#778FCE", "#BA9E84", "#9A88D1"]
+ },
+ "car_police": {
+  "name": "巡逻小车",
+  "size": [1.626, 1.52, 3.719],
+  "collider": "box",
+  "center": [0.0, 0.76, -0.0],
+  "bounds": {
+   "min": [-0.887, 0.0, -1.867],
+   "max": [0.887, 1.66, 1.99]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-0.34, 0.58, -0.02],
+    "yaw": 0,
+    "who": "driver"
+   },
+   {
+    "pos": [0.34, 0.58, -0.02],
+    "yaw": 0,
+    "who": "passenger"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.56, 0.605, 1.72],
+    "color": "#FFF3D6",
+    "range": 10,
+    "kind": "head"
+   },
+   {
+    "pos": [0.56, 0.605, 1.72],
+    "color": "#FFF3D6",
+    "range": 10,
+    "kind": "head"
+   },
+   {
+    "pos": [-0.615, 0.76, -1.78],
+    "color": "#FF5A4E",
+    "range": 2,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.615, 0.76, -1.78],
+    "color": "#FF5A4E",
+    "range": 2,
+    "kind": "tail"
+   },
+   {
+    "pos": [-0.375, 1.62, -0.1],
+    "color": "#FF4B44",
+    "range": 6,
+    "kind": "beacon"
+   },
+   {
+    "pos": [0.375, 1.62, -0.1],
+    "color": "#4C8DFF",
+    "range": 6,
+    "kind": "beacon"
+   }
+  ],
+  "movers": [],
+  "wheels": [
+   {
+    "object": "A_wheel_fl",
+    "radius": 0.295
+   },
+   {
+    "object": "A_wheel_fr",
+    "radius": 0.295
+   },
+   {
+    "object": "A_wheel_rl",
+    "radius": 0.295
+   },
+   {
+    "object": "A_wheel_rr",
+    "radius": 0.295
+   }
+  ],
+  "paints": ["#F9FAFE", "#DCEBFA", "#E4E8F1", "#D8F1E5", "#FFF1C9"],
+  "paintShades": ["#BAB3DE", "#A5A8DA", "#ABA6D3", "#A3ACC9", "#BEACB4"]
+ },
+ "train_head": {
+  "name": "电车头车",
+  "size": [2.9, 3.65, 19.76],
+  "collider": "box",
+  "center": [0.0, 1.825, 0.12],
+  "bounds": {
+   "min": [-1.494, -0.026, -10.0],
+   "max": [1.494, 4.043, 10.0]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-1.032, 1.55, 3.95],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, 3.02],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, 2.09],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -2.09],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -3.02],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -3.95],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -6.305],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -7.235],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -8.165],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -9.095],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, 7.025],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, 6.56],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, 6.095],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.132, 1.56, 0.45],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.692, 1.56, 0.45],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.132, 1.56, 1.31],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.692, 1.56, 1.31],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.132, 1.56, -1.31],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.692, 1.56, -1.31],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.132, 1.56, -0.45],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.692, 1.56, -0.45],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 3.95],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 3.02],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 2.09],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -2.09],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -3.02],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -3.95],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -6.305],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -7.235],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -8.165],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -9.095],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 7.025],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 6.56],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 6.095],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.132, 1.56, 0.45],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.692, 1.56, 0.45],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.132, 1.56, 1.31],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.692, 1.56, 1.31],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.132, 1.56, -1.31],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.692, 1.56, -1.31],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.132, 1.56, -0.45],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.692, 1.56, -0.45],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.12, 1.85, 7.9],
+    "yaw": 0,
+    "who": "driver"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [-0.8, 1.58, 9.86],
+    "color": "#FFF3D6",
+    "range": 22,
+    "kind": "head"
+   },
+   {
+    "pos": [0.8, 1.58, 9.86],
+    "color": "#FFF3D6",
+    "range": 22,
+    "kind": "head"
+   },
+   {
+    "pos": [-1.18, 1.58, 9.55],
+    "color": "#FF5A4E",
+    "range": 3,
+    "kind": "tail"
+   },
+   {
+    "pos": [1.18, 1.58, 9.55],
+    "color": "#FF5A4E",
+    "range": 3,
+    "kind": "tail"
+   },
+   {
+    "pos": [0.0, 3.02, 9.75],
+    "color": "#FFC46A",
+    "range": 3,
+    "kind": "sign"
+   },
+   {
+    "pos": [0.0, 2.9, 4.5],
+    "color": "#FFF4DC",
+    "range": 6.5,
+    "kind": "indoor"
+   },
+   {
+    "pos": [0.0, 2.9, -1.0],
+    "color": "#FFF4DC",
+    "range": 6.5,
+    "kind": "indoor"
+   },
+   {
+    "pos": [0.0, 2.9, -6.5],
+    "color": "#FFF4DC",
+    "range": 6.5,
+    "kind": "indoor"
+   }
+  ],
+  "movers": [
+   {
+    "object": "A_door_1",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_2",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_3",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_4",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_5",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_6",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_7",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_8",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   }
+  ],
+  "wheels": [
+   {
+    "object": "A_axle_1",
+    "radius": 0.43
+   },
+   {
+    "object": "A_axle_2",
+    "radius": 0.43
+   },
+   {
+    "object": "A_axle_3",
+    "radius": 0.43
+   },
+   {
+    "object": "A_axle_4",
+    "radius": 0.43
+   }
+  ],
+  "paints": ["#9CC8EE", "#F6B9CD", "#8ED8B8", "#F9CF7C", "#BDB2EA"],
+  "paintShades": ["#778FCE", "#B685B5", "#6E99A4", "#B89475", "#8E80CB"]
+ },
+ "train_car": {
+  "name": "电车中间车",
+  "size": [2.9, 3.65, 19.52],
+  "collider": "box",
+  "center": [0.0, 1.825, 0.0],
+  "bounds": {
+   "min": [-1.464, -0.026, -10.0],
+   "max": [1.464, 4.897, 10.0]
+  },
+  "drive": "right",
+  "sits": [
+   {
+    "pos": [-1.032, 1.55, 3.95],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, 3.02],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, 2.09],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -2.09],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -3.02],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -3.95],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -6.305],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -7.235],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -8.165],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.032, 1.55, -9.095],
+    "yaw": 90,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.132, 1.56, 0.45],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.692, 1.56, 0.45],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.132, 1.56, 1.31],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.692, 1.56, 1.31],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.132, 1.56, -1.31],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.692, 1.56, -1.31],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [-1.132, 1.56, -0.45],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [-0.692, 1.56, -0.45],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 3.95],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 3.02],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 2.09],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -2.09],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -3.02],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -3.95],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -6.305],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -7.235],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -8.165],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, -9.095],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 9.095],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 8.165],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 7.235],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.032, 1.55, 6.305],
+    "yaw": -90,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.132, 1.56, 0.45],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.692, 1.56, 0.45],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.132, 1.56, 1.31],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.692, 1.56, 1.31],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.132, 1.56, -1.31],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.692, 1.56, -1.31],
+    "yaw": 0,
+    "who": "passenger"
+   },
+   {
+    "pos": [1.132, 1.56, -0.45],
+    "yaw": 180,
+    "who": "passenger"
+   },
+   {
+    "pos": [0.692, 1.56, -0.45],
+    "yaw": 180,
+    "who": "passenger"
+   }
+  ],
+  "lamps": [
+   {
+    "pos": [0.0, 2.9, 6.5],
+    "color": "#FFF4DC",
+    "range": 6.5,
+    "kind": "indoor"
+   },
+   {
+    "pos": [0.0, 2.9, 0.0],
+    "color": "#FFF4DC",
+    "range": 6.5,
+    "kind": "indoor"
+   },
+   {
+    "pos": [0.0, 2.9, -6.5],
+    "color": "#FFF4DC",
+    "range": 6.5,
+    "kind": "indoor"
+   }
+  ],
+  "movers": [
+   {
+    "object": "A_door_1",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_2",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_3",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_4",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_5",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_6",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_7",
+    "kind": "slide",
+    "axis": [0.0, 0.0, 1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   },
+   {
+    "object": "A_door_8",
+    "kind": "slide",
+    "axis": [0.0, 0.0, -1.0],
+    "amount": 0.7,
+    "seconds": 1.6,
+    "on": "switch"
+   }
+  ],
+  "wheels": [
+   {
+    "object": "A_axle_1",
+    "radius": 0.43
+   },
+   {
+    "object": "A_axle_2",
+    "radius": 0.43
+   },
+   {
+    "object": "A_axle_3",
+    "radius": 0.43
+   },
+   {
+    "object": "A_axle_4",
+    "radius": 0.43
+   }
+  ],
+  "paints": ["#9CC8EE", "#F6B9CD", "#8ED8B8", "#F9CF7C", "#BDB2EA"],
+  "paintShades": ["#778FCE", "#B685B5", "#6E99A4", "#B89475", "#8E80CB"]
+ }
+}

@@ -1,0 +1,1351 @@
+{
+ "key": "vehicles",
+ "passed": true,
+ "checks": [
+  {
+   "check": "根物体唯一、网格直接挂根下、已三角化、绕向正确、材质名都在 materials.json、UV 和顶点色 Col 合规",
+   "ok": true,
+   "detail": "22 个 FBX 全部通过"
+  },
+  {
+   "check": "面数：小车 12000、公交和电车 20000、摩托 6000、_far 500 以内",
+   "ok": true,
+   "detail": {
+    "car_kei": 10516,
+    "car_kei_far": 390,
+    "car_sedan": 10636,
+    "car_sedan_far": 412,
+    "car_taxi": 10884,
+    "car_taxi_far": 396,
+    "car_van": 11656,
+    "car_van_far": 386,
+    "truck_small": 11448,
+    "truck_small_far": 440,
+    "bus_city": 16378,
+    "bus_city_far": 450,
+    "scooter": 5992,
+    "scooter_far": 477,
+    "car_ice": 11981,
+    "car_ice_far": 487,
+    "car_police": 10690,
+    "car_police_far": 404,
+    "train_head": 19988,
+    "train_head_far": 474,
+    "train_car": 17534,
+    "train_car_far": 370
+   }
+  },
+  {
+   "check": "背面：人在车周围往车上看，先看到背面的比例低于千分之一",
+   "ok": true,
+   "detail": {
+    "car_kei": 0.000153,
+    "car_sedan": 0.00024,
+    "car_taxi": 0.000167,
+    "car_van": 0.000244,
+    "truck_small": 0.000211,
+    "bus_city": 0.000563,
+    "scooter": 0.000191,
+    "car_ice": 0.000316,
+    "car_police": 0.000221,
+    "train_head": 0.000571,
+    "train_car": 0.000578
+   }
+  },
+  {
+   "check": "共面重叠：逐对三角形算出的面积，每辆车低于 100 平方厘米",
+   "ok": true,
+   "detail": {
+    "car_kei": 29.5,
+    "car_sedan": 11.3,
+    "car_taxi": 12.3,
+    "car_van": 32.6,
+    "truck_small": 31.5,
+    "bus_city": 69.2,
+    "scooter": 5.8,
+    "car_ice": 32.4,
+    "car_police": 12.4,
+    "train_head": 22.6,
+    "train_car": 14.4
+   }
+  },
+  {
+   "check": "内饰不外露：从车外不隔玻璃就能看见的内饰，每辆车低于 100 平方厘米",
+   "ok": true,
+   "detail": {
+    "car_kei": 15.3,
+    "car_sedan": 10.7,
+    "car_taxi": 1.7,
+    "car_van": 44.7,
+    "truck_small": 0.0,
+    "bus_city": 24.7,
+    "scooter": 0.0,
+    "car_ice": 9.1,
+    "car_police": 17.1,
+    "train_head": 0.0,
+    "train_car": 23.1
+   }
+  },
+  {
+   "check": "车内看不穿：坐在座位上往四周看，先看到背面的比例低于千分之二",
+   "ok": true,
+   "detail": {
+    "car_kei": 0.0001,
+    "car_sedan": 0.000317,
+    "car_taxi": 0.00025,
+    "car_van": 0.000217,
+    "truck_small": 0.000433,
+    "bus_city": 0.001033,
+    "car_ice": 8.3e-05,
+    "car_police": 0.0002,
+    "train_head": 0.00045,
+    "train_car": 0.000767
+   }
+  },
+  {
+   "check": "悬空件：没有和车身脱开的零件",
+   "ok": true,
+   "detail": {
+    "car_kei": 0,
+    "car_sedan": 0,
+    "car_taxi": 0,
+    "car_van": 0,
+    "truck_small": 0,
+    "bus_city": 0,
+    "scooter": 0,
+    "car_ice": 0,
+    "car_police": 0,
+    "train_head": 0,
+    "train_car": 0
+   }
+  },
+  {
+   "check": "活动件齐全，车轮原点在轮心、轮底贴地（电车轮缘低于轨面 2.6 厘米）",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "_far 和近景的剪影对得上：侧面、正面偏差超过 8 厘米（50 米外约 1.5 像素）的面积不到 2%",
+   "ok": true,
+   "detail": {
+    "car_kei": {
+     "side": 0.0017,
+     "front": 0.0033
+    },
+    "car_sedan": {
+     "side": 0.0,
+     "front": 0.0071
+    },
+    "car_taxi": {
+     "side": 0.0035,
+     "front": 0.0081
+    },
+    "car_van": {
+     "side": 0.0035,
+     "front": 0.0057
+    },
+    "truck_small": {
+     "side": 0.0012,
+     "front": 0.0116
+    },
+    "bus_city": {
+     "side": 0.0029,
+     "front": 0.009
+    },
+    "scooter": {
+     "side": 0.0095,
+     "front": 0.0036
+    },
+    "car_ice": {
+     "side": 0.0018,
+     "front": 0.0122
+    },
+    "car_police": {
+     "side": 0.0026,
+     "front": 0.0027
+    },
+    "train_head": {
+     "side": 0.007,
+     "front": 0.0056
+    },
+    "train_car": {
+     "side": 0.0095,
+     "front": 0.0113
+    }
+   }
+  },
+  {
+   "check": "贴图边长是 2 的幂且不超过 2048，合计不超过 12 MB",
+   "ok": true,
+   "detail": "0.93 MB"
+  },
+  {
+   "check": "materials.json 没有多余或缺失的材质，贴图都在",
+   "ok": true,
+   "detail": []
+  },
+  {
+   "check": "catalog.json：座位在车里、活动件都存在、每款车至少 5 种车漆",
+   "ok": true,
+   "detail": {}
+  },
+  {
+   "check": "build.py 从零重跑，FBX、贴图、JSON 逐字节一致",
+   "ok": true,
+   "detail": "29 个文件"
+  },
+  {
+   "check": "vehicles.blend 不超过 20 MB",
+   "ok": true,
+   "detail": "4.6 MB"
+  }
+ ],
+ "textures": {
+  "glass.png": {
+   "size": [256, 256],
+   "kb": 6.2
+  },
+  "kit.png": {
+   "size": [2048, 2048],
+   "kb": 712.4
+  },
+  "lamp.png": {
+   "size": [512, 256],
+   "kb": 8.0
+  },
+  "paint.png": {
+   "size": [256, 512],
+   "kb": 2.4
+  },
+  "sign.png": {
+   "size": [1024, 1024],
+   "kb": 220.3
+  }
+ },
+ "files": {
+  "car_kei": {
+   "kb": 435.6,
+   "tris": 10516,
+   "min": [-0.864, -1.7309, -0.0],
+   "max": [0.864, 1.7215, 1.9317],
+   "objects": {
+    "A_wheel_fl": {
+     "tris": 506,
+     "origin": [0.6449999809265137, -1.2100000381469727, 0.2849999964237213],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_wheel_fr": {
+     "tris": 506,
+     "origin": [-0.6449999809265137, -1.2100000381469727, 0.2849999964237213],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_wheel_rl": {
+     "tris": 506,
+     "origin": [0.6449999809265137, 1.2200000286102295, 0.2849999964237213],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_wheel_rr": {
+     "tris": 506,
+     "origin": [-0.6449999809265137, 1.2200000286102295, 0.2849999964237213],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "Body": {
+     "tris": 8338,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.1947,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail", "M_turn"],
+     "ao": [0.55, 0.82]
+    },
+    "Glass": {
+     "tris": 154,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 1.0147,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 189910,
+    "back": 29,
+    "ratio": 0.000153
+   },
+   "coplanar": {
+    "pairs": 1917,
+    "cm2": 29.5
+   },
+   "exposed": {
+    "cm2": 15.3
+   },
+   "inside": {
+    "ratio": 0.0001
+   },
+   "floating": {
+    "pieces": 146,
+    "loose": 0
+   }
+  },
+  "car_kei_far": {
+   "kb": 33.6,
+   "tris": 390,
+   "min": [-0.81, -1.7132, 0.0217],
+   "max": [0.81, 1.7139, 1.6744],
+   "objects": {
+    "Far": {
+     "tris": 390,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.0217,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail"],
+     "ao": [0.55, 0.89]
+    }
+   }
+  },
+  "car_sedan": {
+   "kb": 446.5,
+   "tris": 10636,
+   "min": [-0.9764, -2.3199, -0.0],
+   "max": [0.9764, 2.3106, 1.46],
+   "objects": {
+    "A_wheel_fl": {
+     "tris": 635,
+     "origin": [0.7480000257492065, -1.4199999570846558, 0.32499998807907104],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.81]
+    },
+    "A_wheel_fr": {
+     "tris": 635,
+     "origin": [-0.7480000257492065, -1.4199999570846558, 0.32499998807907104],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.81]
+    },
+    "A_wheel_rl": {
+     "tris": 635,
+     "origin": [0.7480000257492065, 1.3600000143051147, 0.32499998807907104],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.81]
+    },
+    "A_wheel_rr": {
+     "tris": 635,
+     "origin": [-0.7480000257492065, 1.3600000143051147, 0.32499998807907104],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.81]
+    },
+    "Body": {
+     "tris": 7924,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.1838,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail", "M_turn"],
+     "ao": [0.55, 0.82]
+    },
+    "Glass": {
+     "tris": 172,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.9447,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 208562,
+    "back": 50,
+    "ratio": 0.00024
+   },
+   "coplanar": {
+    "pairs": 1722,
+    "cm2": 11.3
+   },
+   "exposed": {
+    "cm2": 10.7
+   },
+   "inside": {
+    "ratio": 0.000317
+   },
+   "floating": {
+    "pieces": 154,
+    "loose": 0
+   }
+  },
+  "car_sedan_far": {
+   "kb": 33.7,
+   "tris": 412,
+   "min": [-0.965, -2.3089, 0.0247],
+   "max": [0.965, 2.306, 1.4085],
+   "objects": {
+    "Far": {
+     "tris": 412,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.0247,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail"],
+     "ao": [0.55, 0.9]
+    }
+   }
+  },
+  "car_taxi": {
+   "kb": 439.5,
+   "tris": 10884,
+   "min": [-0.8758, -2.2686, -0.0],
+   "max": [0.8758, 2.2703, 1.673],
+   "objects": {
+    "A_wheel_fl": {
+     "tris": 683,
+     "origin": [0.7279999852180481, -1.3600000143051147, 0.3050000071525574],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.85]
+    },
+    "A_wheel_fr": {
+     "tris": 683,
+     "origin": [-0.7279999852180481, -1.3600000143051147, 0.3050000071525574],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.85]
+    },
+    "A_wheel_rl": {
+     "tris": 683,
+     "origin": [0.7279999852180481, 1.2999999523162842, 0.3050000071525574],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.85]
+    },
+    "A_wheel_rr": {
+     "tris": 683,
+     "origin": [-0.7279999852180481, 1.2999999523162842, 0.3050000071525574],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.85]
+    },
+    "Body": {
+     "tris": 7994,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.2056,
+     "materials": ["M_head", "M_kit", "M_light", "M_paint", "M_sign", "M_tail", "M_turn"],
+     "ao": [0.55, 0.82]
+    },
+    "Glass": {
+     "tris": 158,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.9768,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 203973,
+    "back": 34,
+    "ratio": 0.000167
+   },
+   "coplanar": {
+    "pairs": 2112,
+    "cm2": 12.3
+   },
+   "exposed": {
+    "cm2": 1.7
+   },
+   "inside": {
+    "ratio": 0.00025
+   },
+   "floating": {
+    "pieces": 125,
+    "loose": 0
+   }
+  },
+  "car_taxi_far": {
+   "kb": 34.9,
+   "tris": 396,
+   "min": [-0.874, -2.2359, 0.0232],
+   "max": [0.874, 2.2359, 1.66],
+   "objects": {
+    "Far": {
+     "tris": 396,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.0232,
+     "materials": ["M_head", "M_kit", "M_paint", "M_sign", "M_tail"],
+     "ao": [0.55, 0.89]
+    }
+   }
+  },
+  "car_van": {
+   "kb": 471.2,
+   "tris": 11656,
+   "min": [-1.029, -2.177, -0.0],
+   "max": [1.029, 2.17, 1.9748],
+   "objects": {
+    "A_wheel_fl": {
+     "tris": 663,
+     "origin": [0.722000002861023, -1.440000057220459, 0.3149999976158142],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.85]
+    },
+    "A_wheel_fr": {
+     "tris": 663,
+     "origin": [-0.722000002861023, -1.440000057220459, 0.3149999976158142],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.85]
+    },
+    "A_wheel_rl": {
+     "tris": 663,
+     "origin": [0.722000002861023, 1.340000033378601, 0.3149999976158142],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.85]
+    },
+    "A_wheel_rr": {
+     "tris": 663,
+     "origin": [-0.722000002861023, 1.340000033378601, 0.3149999976158142],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.85]
+    },
+    "Body": {
+     "tris": 8754,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.22,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail", "M_turn"],
+     "ao": [0.55, 0.82]
+    },
+    "Glass": {
+     "tris": 250,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 1.0833,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 212780,
+    "back": 52,
+    "ratio": 0.000244
+   },
+   "coplanar": {
+    "pairs": 2118,
+    "cm2": 32.6
+   },
+   "exposed": {
+    "cm2": 44.7
+   },
+   "inside": {
+    "ratio": 0.000217
+   },
+   "floating": {
+    "pieces": 141,
+    "loose": 0
+   }
+  },
+  "car_van_far": {
+   "kb": 32.8,
+   "tris": 386,
+   "min": [-0.9575, -2.1694, 0.024],
+   "max": [0.9575, 2.1456, 1.8919],
+   "objects": {
+    "Far": {
+     "tris": 386,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.024,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail"],
+     "ao": [0.55, 0.91]
+    }
+   }
+  },
+  "truck_small": {
+   "kb": 403.7,
+   "tris": 11448,
+   "min": [-1.1225, -2.4822, -0.0],
+   "max": [1.1225, 2.4835, 2.78],
+   "objects": {
+    "A_wheel_fl": {
+     "tris": 790,
+     "origin": [0.7250000238418579, -1.7000000476837158, 0.3400000035762787],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.79]
+    },
+    "A_wheel_fr": {
+     "tris": 790,
+     "origin": [-0.7250000238418579, -1.7000000476837158, 0.3400000035762787],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.79]
+    },
+    "A_wheel_rl": {
+     "tris": 1038,
+     "origin": [0.7900000214576721, 1.4199999570846558, 0.3400000035762787],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.77]
+    },
+    "A_wheel_rr": {
+     "tris": 1038,
+     "origin": [-0.7900000214576721, 1.4199999570846558, 0.3400000035762787],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.77]
+    },
+    "Body": {
+     "tris": 7704,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.19,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail", "M_turn"],
+     "ao": [0.55, 0.81]
+    },
+    "Glass": {
+     "tris": 88,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 1.132,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 227007,
+    "back": 48,
+    "ratio": 0.000211
+   },
+   "coplanar": {
+    "pairs": 1590,
+    "cm2": 31.5
+   },
+   "exposed": {
+    "cm2": 0.0
+   },
+   "inside": {
+    "ratio": 0.000433
+   },
+   "floating": {
+    "pieces": 225,
+    "loose": 0
+   }
+  },
+  "truck_small_far": {
+   "kb": 32.4,
+   "tris": 440,
+   "min": [-1.1225, -2.4695, 0.0259],
+   "max": [1.1225, 2.475, 2.78],
+   "objects": {
+    "Far": {
+     "tris": 440,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.0259,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail"],
+     "ao": [0.55, 0.89]
+    }
+   }
+  },
+  "bus_city": {
+   "kb": 577.1,
+   "tris": 16378,
+   "min": [-1.4175, -5.475, -0.0],
+   "max": [1.4175, 5.2887, 3.175],
+   "objects": {
+    "A_door": {
+     "tris": 230,
+     "origin": [-1.281999945640564, -4.349999904632568, 0.0],
+     "bottom": 0.335,
+     "materials": ["M_glass", "M_inside", "M_kit"],
+     "ao": [0.55, 0.8]
+    },
+    "A_door_2": {
+     "tris": 230,
+     "origin": [-1.281999945640564, -0.31700000166893005, 0.0],
+     "bottom": 0.335,
+     "materials": ["M_glass", "M_inside", "M_kit"],
+     "ao": [0.55, 0.8]
+    },
+    "A_door_3": {
+     "tris": 230,
+     "origin": [-1.281999945640564, 0.31700000166893005, -0.0],
+     "bottom": 0.335,
+     "materials": ["M_glass", "M_inside", "M_kit"],
+     "ao": [0.55, 0.8]
+    },
+    "A_wheel_fl": {
+     "tris": 908,
+     "origin": [1.0549999475479126, -2.299999952316284, 0.47999998927116394],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.81]
+    },
+    "A_wheel_fr": {
+     "tris": 908,
+     "origin": [-1.0549999475479126, -2.299999952316284, 0.47999998927116394],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.81]
+    },
+    "A_wheel_rl": {
+     "tris": 908,
+     "origin": [1.0449999570846558, 3.049999952316284, 0.47999998927116394],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.8]
+    },
+    "A_wheel_rr": {
+     "tris": 908,
+     "origin": [-1.0449999570846558, 3.049999952316284, 0.47999998927116394],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.8]
+    },
+    "Body": {
+     "tris": 11774,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.3,
+     "materials": ["M_head", "M_inside", "M_kit", "M_light", "M_paint", "M_sign", "M_tail", "M_turn"],
+     "ao": [0.55, 0.86]
+    },
+    "Glass": {
+     "tris": 282,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 1.0789,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 195245,
+    "back": 110,
+    "ratio": 0.000563
+   },
+   "coplanar": {
+    "pairs": 3030,
+    "cm2": 69.2
+   },
+   "exposed": {
+    "cm2": 24.7
+   },
+   "inside": {
+    "ratio": 0.001033
+   },
+   "floating": {
+    "pieces": 335,
+    "loose": 0
+   }
+  },
+  "bus_city_far": {
+   "kb": 37.8,
+   "tris": 450,
+   "min": [-1.4175, -5.475, 0.0365],
+   "max": [1.4175, 5.2628, 3.15],
+   "objects": {
+    "Far": {
+     "tris": 450,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.0365,
+     "materials": ["M_head", "M_inside", "M_kit", "M_paint", "M_sign", "M_tail", "M_turn"],
+     "ao": [0.55, 0.93]
+    }
+   }
+  },
+  "scooter": {
+   "kb": 222.7,
+   "tris": 5992,
+   "min": [-0.3532, -0.9149, -0.0],
+   "max": [0.3532, 1.035, 1.2581],
+   "objects": {
+    "A_wheel_f": {
+     "tris": 676,
+     "origin": [0.0, -0.6399999856948853, 0.23499999940395355],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.87]
+    },
+    "A_wheel_r": {
+     "tris": 676,
+     "origin": [0.0, 0.6200000047683716, 0.23499999940395355],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.87]
+    },
+    "Body": {
+     "tris": 4520,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.001,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail", "M_turn"],
+     "ao": [0.55, 0.82]
+    },
+    "Glass": {
+     "tris": 120,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.9803,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 146811,
+    "back": 28,
+    "ratio": 0.000191
+   },
+   "coplanar": {
+    "pairs": 607,
+    "cm2": 5.8
+   },
+   "exposed": {
+    "cm2": 0.0
+   },
+   "floating": {
+    "pieces": 96,
+    "loose": 0
+   }
+  },
+  "scooter_far": {
+   "kb": 36.2,
+   "tris": 477,
+   "min": [-0.3447, -0.89, -0.0],
+   "max": [0.3447, 1.028, 1.23],
+   "objects": {
+    "Far": {
+     "tris": 477,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": -0.0,
+     "materials": ["M_head", "M_kit", "M_paint", "M_tail"],
+     "ao": [0.55, 0.8]
+    }
+   }
+  },
+  "car_ice": {
+   "kb": 464.8,
+   "tris": 11981,
+   "min": [-1.47, -2.146, -0.0],
+   "max": [1.029, 2.1228, 3.3602],
+   "objects": {
+    "A_wheel_fl": {
+     "tris": 506,
+     "origin": [0.75, -1.3799999952316284, 0.30000001192092896],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_wheel_fr": {
+     "tris": 506,
+     "origin": [-0.75, -1.3799999952316284, 0.30000001192092896],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_wheel_rl": {
+     "tris": 506,
+     "origin": [0.75, 1.2599999904632568, 0.30000001192092896],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_wheel_rr": {
+     "tris": 506,
+     "origin": [-0.75, 1.2599999904632568, 0.30000001192092896],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "Body": {
+     "tris": 9875,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.24,
+     "materials": ["M_head", "M_kit", "M_light", "M_paint", "M_sign", "M_tail", "M_turn"],
+     "ao": [0.55, 0.81]
+    },
+    "Glass": {
+     "tris": 82,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 1.101,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 173780,
+    "back": 55,
+    "ratio": 0.000316
+   },
+   "coplanar": {
+    "pairs": 2200,
+    "cm2": 32.4
+   },
+   "exposed": {
+    "cm2": 9.1
+   },
+   "inside": {
+    "ratio": 8.3e-05
+   },
+   "floating": {
+    "pieces": 179,
+    "loose": 0
+   }
+  },
+  "car_ice_far": {
+   "kb": 37.5,
+   "tris": 487,
+   "min": [-1.47, -2.1272, 0.0228],
+   "max": [0.955, 2.124, 3.36],
+   "objects": {
+    "Far": {
+     "tris": 487,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.0228,
+     "materials": ["M_head", "M_inside", "M_kit", "M_paint", "M_sign", "M_tail"],
+     "ao": [0.55, 0.91]
+    }
+   }
+  },
+  "car_police": {
+   "kb": 437.9,
+   "tris": 10690,
+   "min": [-0.8867, -1.9896, -0.0],
+   "max": [0.8867, 1.8675, 1.66],
+   "objects": {
+    "A_wheel_fl": {
+     "tris": 585,
+     "origin": [0.6899999976158142, -1.2400000095367432, 0.29499998688697815],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.83]
+    },
+    "A_wheel_fr": {
+     "tris": 585,
+     "origin": [-0.6899999976158142, -1.2400000095367432, 0.29499998688697815],
+     "bottom": 0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.83]
+    },
+    "A_wheel_rl": {
+     "tris": 585,
+     "origin": [0.6899999976158142, 1.2000000476837158, 0.29499998688697815],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.83]
+    },
+    "A_wheel_rr": {
+     "tris": 585,
+     "origin": [-0.6899999976158142, 1.2000000476837158, 0.29499998688697815],
+     "bottom": -0.0,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.83]
+    },
+    "Body": {
+     "tris": 8218,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.1926,
+     "materials": ["M_beacon_a", "M_beacon_b", "M_head", "M_kit", "M_paint", "M_sign", "M_tail", "M_turn"],
+     "ao": [0.55, 0.81]
+    },
+    "Glass": {
+     "tris": 132,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.9965,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 199093,
+    "back": 44,
+    "ratio": 0.000221
+   },
+   "coplanar": {
+    "pairs": 1667,
+    "cm2": 12.4
+   },
+   "exposed": {
+    "cm2": 17.1
+   },
+   "inside": {
+    "ratio": 0.0002
+   },
+   "floating": {
+    "pieces": 154,
+    "loose": 0
+   }
+  },
+  "car_police_far": {
+   "kb": 35.8,
+   "tris": 404,
+   "min": [-0.824, -1.8731, 0.0225],
+   "max": [0.824, 1.8441, 1.6675],
+   "objects": {
+    "Far": {
+     "tris": 404,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.0225,
+     "materials": ["M_beacon_a", "M_beacon_b", "M_head", "M_kit", "M_paint", "M_tail"],
+     "ao": [0.55, 0.9]
+    }
+   }
+  },
+  "train_head": {
+   "kb": 680.0,
+   "tris": 19988,
+   "min": [-1.4936, -10.0, -0.026],
+   "max": [1.4936, 10.0, 4.0426],
+   "objects": {
+    "A_axle_1": {
+     "tris": 436,
+     "origin": [0.0, -7.800000190734863, 0.4300000071525574],
+     "bottom": -0.026,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_axle_2": {
+     "tris": 436,
+     "origin": [0.0, -5.699999809265137, 0.4300000071525574],
+     "bottom": -0.026,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_axle_3": {
+     "tris": 436,
+     "origin": [0.0, 5.699999809265137, 0.4300000071525574],
+     "bottom": -0.026,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_axle_4": {
+     "tris": 436,
+     "origin": [0.0, 7.800000190734863, 0.4300000071525574],
+     "bottom": -0.026,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_door_1": {
+     "tris": 178,
+     "origin": [1.4049999713897705, -5.360000133514404, 0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_2": {
+     "tris": 178,
+     "origin": [1.4049999713897705, -4.639999866485596, 0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_3": {
+     "tris": 178,
+     "origin": [1.4049999713897705, 4.639999866485596, -0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_4": {
+     "tris": 178,
+     "origin": [1.4049999713897705, 5.360000133514404, -0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_5": {
+     "tris": 178,
+     "origin": [-1.4049999713897705, -5.360000133514404, 0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_6": {
+     "tris": 178,
+     "origin": [-1.4049999713897705, -4.639999866485596, 0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_7": {
+     "tris": 178,
+     "origin": [-1.4049999713897705, 4.639999866485596, -0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_8": {
+     "tris": 178,
+     "origin": [-1.4049999713897705, 5.360000133514404, -0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "Body": {
+     "tris": 16438,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.27,
+     "materials": ["M_head", "M_inside", "M_kit", "M_light", "M_paint", "M_sign", "M_tail", "M_turn"],
+     "ao": [0.55, 0.84]
+    },
+    "Glass": {
+     "tris": 382,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 1.9,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 223977,
+    "back": 128,
+    "ratio": 0.000571
+   },
+   "coplanar": {
+    "pairs": 4205,
+    "cm2": 22.6
+   },
+   "exposed": {
+    "cm2": 0.0
+   },
+   "inside": {
+    "ratio": 0.00045
+   },
+   "floating": {
+    "pieces": 654,
+    "loose": 0
+   }
+  },
+  "train_head_far": {
+   "kb": 38.4,
+   "tris": 474,
+   "min": [-1.474, -9.9998, -0.0],
+   "max": [1.474, 10.0, 3.98],
+   "objects": {
+    "Far": {
+     "tris": 474,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": -0.0,
+     "materials": ["M_head", "M_inside", "M_kit", "M_paint", "M_sign", "M_tail"],
+     "ao": [0.55, 0.96]
+    }
+   }
+  },
+  "train_car": {
+   "kb": 552.6,
+   "tris": 17534,
+   "min": [-1.4641, -10.0, -0.026],
+   "max": [1.4641, 10.0, 4.897],
+   "objects": {
+    "A_axle_1": {
+     "tris": 436,
+     "origin": [0.0, -7.800000190734863, 0.4300000071525574],
+     "bottom": -0.026,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_axle_2": {
+     "tris": 436,
+     "origin": [0.0, -5.699999809265137, 0.4300000071525574],
+     "bottom": -0.026,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_axle_3": {
+     "tris": 436,
+     "origin": [0.0, 5.699999809265137, 0.4300000071525574],
+     "bottom": -0.026,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_axle_4": {
+     "tris": 436,
+     "origin": [0.0, 7.800000190734863, 0.4300000071525574],
+     "bottom": -0.026,
+     "materials": ["M_kit"],
+     "off": 0.0,
+     "ao": [0.55, 0.91]
+    },
+    "A_door_1": {
+     "tris": 178,
+     "origin": [1.4049999713897705, -5.360000133514404, 0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_2": {
+     "tris": 178,
+     "origin": [1.4049999713897705, -4.639999866485596, 0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_3": {
+     "tris": 178,
+     "origin": [1.4049999713897705, 4.639999866485596, -0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_4": {
+     "tris": 178,
+     "origin": [1.4049999713897705, 5.360000133514404, -0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_5": {
+     "tris": 178,
+     "origin": [-1.4049999713897705, -5.360000133514404, 0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_6": {
+     "tris": 178,
+     "origin": [-1.4049999713897705, -4.639999866485596, 0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_7": {
+     "tris": 178,
+     "origin": [-1.4049999713897705, 4.639999866485596, -0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "A_door_8": {
+     "tris": 178,
+     "origin": [-1.4049999713897705, 5.360000133514404, -0.0],
+     "bottom": 1.104,
+     "materials": ["M_glass", "M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.88]
+    },
+    "Body": {
+     "tris": 14094,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 0.285,
+     "materials": ["M_inside", "M_kit", "M_light", "M_paint", "M_sign", "M_turn"],
+     "ao": [0.55, 0.82]
+    },
+    "Glass": {
+     "tris": 272,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": 1.9,
+     "materials": ["M_glass"],
+     "ao": [1.0, 1.0]
+    }
+   },
+   "backfaces": {
+    "rays": 260000,
+    "hits": 209321,
+    "back": 121,
+    "ratio": 0.000578
+   },
+   "coplanar": {
+    "pairs": 3300,
+    "cm2": 14.4
+   },
+   "exposed": {
+    "cm2": 23.1
+   },
+   "inside": {
+    "ratio": 0.000767
+   },
+   "floating": {
+    "pieces": 658,
+    "loose": 0
+   }
+  },
+  "train_car_far": {
+   "kb": 29.6,
+   "tris": 370,
+   "min": [-1.474, -10.0, -0.0],
+   "max": [1.474, 10.0, 4.91],
+   "objects": {
+    "Far": {
+     "tris": 370,
+     "origin": [0.0, 0.0, 0.0],
+     "bottom": -0.0,
+     "materials": ["M_inside", "M_kit", "M_paint"],
+     "ao": [0.55, 0.93]
+    }
+   }
+  }
+ },
+ "sha256": {
+  "bus_city.fbx": "8d5e0c92b19bdf6572e1bba4e22ac014534e733c693828ec8f2ffb33ea3753c5",
+  "bus_city_far.fbx": "6371cb6fe973b0dc9786a81346bb77ea71a7a37fd8d8bb782fb5fb13c792adb2",
+  "car_ice.fbx": "ed291691adefaff1bdb9efb9e404c8599cce04d2e181a19185aba07f8015533f",
+  "car_ice_far.fbx": "26886a41d93522f1f27bee2af2bdb398639e0c2c38255ecd644d49dfa621d3ad",
+  "car_kei.fbx": "9cba1a932b65607fd21f52dcd34aab5203ebb68b005d5a032eba557215e3c6dc",
+  "car_kei_far.fbx": "806abbbb0e1486506945a4670d63774fd32b10b84708f43ed302ad78849dbe5d",
+  "car_police.fbx": "ec96b4a581b521e705aec8121b489fe180da627ceaee5f14ef7d7f6bfcbc944f",
+  "car_police_far.fbx": "78b6352acce495103cad17b9748e8a9ff8c550ef2982e355a51afbe01205c675",
+  "car_sedan.fbx": "c3e081eb70d9e182921edda005e327637382d629676d5b6fb8014606d909aa58",
+  "car_sedan_far.fbx": "c83d01ef497eda3b9b72263543272b944e7a6b1d3218053132992e9d12729dae",
+  "car_taxi.fbx": "daf0b514a6c2b67f299337718e6b55dc66904a9608a1e78debe5ed7fa4179f9f",
+  "car_taxi_far.fbx": "46e840d24fce90f10eb5b7e759a98f948cb166297e65d6590b9f0c0bc9121bad",
+  "car_van.fbx": "78a548dea4483f37b10f854f637f3e3c502dd23f6a154b7f7db08b83662de114",
+  "car_van_far.fbx": "f12e65eb61503a11c0a3703932fd0ec570c8d588857175dc2affc03126e2220f",
+  "catalog.json": "f280a77861e99d1dcbff7a733fce96baac18ab7c6cd7b3d8d133fbd104e33e80",
+  "materials.json": "f7cfbd097c0e92c733e7e892ab6e681fb5f051d2bd8b3eed2fde841fd29e8c88",
+  "scooter.fbx": "34a6defe741db21bdbb5caeef6b8a32d4c1926224c08e12b7fbaffaa2cb50ce6",
+  "scooter_far.fbx": "df98cf212764877d23af4712cf8257e3d776a0c7807dfdc206c6ce1df009fe80",
+  "tex/glass.png": "91d7a3747ecfb852f91fbc0679a50ebca5670433411cffc9e141c4fa36c4e968",
+  "tex/kit.png": "fead1a95b32e69dc99b6180cc880aa792c2685601faf533cd203961583443981",
+  "tex/lamp.png": "18a608ed02a92ebea60b312b97a8230493fadf49dc0871531faec886db284fbc",
+  "tex/paint.png": "ed0580eb09f890188fe4cf2cd7ebb23ea00ccb291bbeaae0bbd5334a7e7b23f3",
+  "tex/sign.png": "9ada5ecd65dd96f5dfa88a2a3c6a34e774e32f7064a720454e4473103c8f959e",
+  "train_car.fbx": "a78a8d4926d552ec0136cfc9fd200ab1a514f5e8c72c8b1619fb788ca819efb9",
+  "train_car_far.fbx": "34d333073f634eaec54d69084e49f32d7284a03b845287081d65bf2ec6432cce",
+  "train_head.fbx": "d18f8033b0914a1b7b2e4f106d6742c7c1f352519dfdd945c93b7c9dc7ac8f96",
+  "train_head_far.fbx": "c30c8221033d438aff491434a9cce0caae5aff245453722e265410ae7a6b2ffb",
+  "truck_small.fbx": "485f67e75b6a9cda6ddc9b10611fadaf7650a3fb973c749078cd1dc4aaed80f4",
+  "truck_small_far.fbx": "8c327d1ab1bfd5db851dc5d74c122c364d3ff43e71ce36a66ccfe304f4e817df"
+ }
+}
