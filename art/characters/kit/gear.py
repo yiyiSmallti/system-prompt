@@ -751,6 +751,7 @@ class Satchel:
     line: str = "#5A1526"
     thread: str = "#EBA79F"
     inner: str = "#D9B48C"
+    lift: float = .0015                # 背带离衣服多高，厚 T 恤会从带子边上顶出来就加
 
     def make(c, k):
         k.item = "satchel"
@@ -761,7 +762,8 @@ class Satchel:
         # 侧面的轮廓：背直、顶前圆。(离背多远, 高)
         t = np.radians(np.linspace(0, 90, 6))
         R = 7.5
-        out = np.concatenate([[(0, -H / 2 + .5), (.5, -H / 2)], [(D - 1.5, -H / 2), (D - .4, -H / 2 + .5), (D, -H / 2 + 1.6)],
+        out = np.concatenate([[(0, -H / 2 + 2.), (2., -H / 2)], [(D - 2., -H / 2), (D, -H / 2 + 2.)],      # 角要抹得比倒角大，不然往里收时边会交叉，侧面破一道口子
+                             
                               np.column_stack([D - R + R * np.cos(t), H / 2 - R + R * np.sin(t)]), [(1.6, H / 2 - .1), (.4, H / 2 - .7), (0, H / 2 - 2)]])
         G = F.move((0, 0, 0), yaw=90)                                            # 局部 z 变成横向：x 朝前脸，y 朝上
         G.M = np.stack([F.M[2], F.M[1], -F.M[0]])
@@ -814,7 +816,7 @@ class Satchel:
             q = np.array([a0, (s * .076, .060, 1.352), (s * .086, .012, 1.354), (s * .094, -.050, 1.315), (s * .102, -.098, 1.225), (s * .118, -.092, 1.120), (s * .146, -.030, 1.050), (s * .146, .045, 1.010), a1])
             P_, N_ = k.shell.taut(q, 40, .003, .10)
             y = np.linspace(0, 1, 40)
-            k.ribbon(P_, N_, 4.0 - 1.5 * step((y - .50) / .16), .5, "satchel.strap", belt, S=S, off=.0015, hug=.004, L=60)
+            k.ribbon(P_, N_, 4.0 - 1.5 * step((y - .50) / .16), .5, "satchel.strap", belt, S=S, off=c.lift, hug=.004, L=60)
             i = 21
             G_ = k.frame(P_[i] + N_[i] * .006, N_[i], P_[i - 1] - P_[i])
             k.put(tube(rrect(3.4, 2.4, .5, .5, 3) @ np.eye(2, 3), .17, 4, True), "steel", metal(*STEEL), G_, hard=True, ink=.0005)
@@ -865,6 +867,7 @@ class Sling:
     line: str = "#5E1722"
     thread: str = "#EFA9A2"
     strap: float = 1.7
+    skip: tuple = ()                   # 带子不去绕开的部件（按名字认）：背后挂着的面具要压在带子外面
 
     def make(c, k):
         k.item = "sling"
@@ -880,10 +883,11 @@ class Sling:
         a, b = F((-c.w / 2 + .1, c.h / 2 - 1.0, c.d * .45)), F((c.w / 2 - .1, c.h / 2 - 1.0, c.d * .45))
         q = np.array([a, a * [.72, 1, 1] + [0, -.006, .055], (.050, -.115, 1.120), (-.028, -.115, 1.235), (-.066, -.040, 1.330), (-.074, .020, 1.352), (-.060, .075, 1.330), (.000, .115, 1.225),
                       (.090, .100, 1.090), b * [1.0, 1, 1] + [.004, .012, .05], b])
-        P, N = k.shell.taut(q, 64, .0025, .035)
+        shell = Shell(k.b, k.worn, k.st.loose, c.skip) if c.skip else k.shell
+        P, N = shell.taut(q, 64, .0025, .035)
         wt = np.maximum(step((.030 - np.linalg.norm(P - a, axis=1)) / .024), step((.030 - np.linalg.norm(P - b, axis=1)) / .024))
         m = 2 * 5 - 2
-        k.ribbon(P, N, c.strap, .28, "sling.strap", strap_paint(c.main, c.deep, None, c.thread, .12), S=k.scale({"Spine2": 1}), off=.001, hug=.003, L=95,
+        k.ribbon(P, N, c.strap, .28, "sling.strap", strap_paint(c.main, c.deep, None, c.thread, .12), S=k.scale({"Spine2": 1}), off=.001, hug=.003, shell=shell, L=95,
                  sway={(ch, 0): np.concatenate([np.repeat(wt, m), wt[[0, -1]]])})
         for p, s in ((a, -1), (b, 1)):
             k.put(tube(oval(.75, .95, 10), .15, 4, True), "gold", metal(*GOLD), F.move((s * (c.w / 2 + .12), c.h / 2 - .6, c.d * .45), yaw=75 * s), hard=True, ink=.0005, sway=k_)
@@ -909,6 +913,8 @@ class Tote:
     band: str = None                   # 底下拼的一截颜色
     inner: str = "#5E4640"
     strap: float = 2.2
+    off: float = .0025                 # 肩带离衣服多远（米）：外套随后还要收身，贴得太紧会陷进去
+    apart: float = .020                # 两条肩带错开多远（米）；带子宽就要大过带宽，不然叠在一起闪
 
     def make(c, k):
         k.item = "tote"
@@ -982,12 +988,13 @@ class Tote:
             e = shape(np.array([(-W * .20, H / 2 - 5.5, zc), (-W * .20, H / 2 - .2, zc), (W * .20, H / 2 - .2, zc), (W * .20, H / 2 - 5.5, zc)]))
             e[:, 2] += (.35 if i else -.05)
             e = F(e)
-            x = s * (sx + .020 * i)
+            x = s * (sx + c.apart * i)
+            y_ = s * (.120 + (.012 + (c.apart - .020) * 1.3) * i)
             if (e[0] - e[3]) @ (0, 1, 0) > 0:
                 e = e[::-1]
-            q = np.array([e[0], e[1], (s * (.120 + .012 * i), -.082, 1.190), (x, -.045, 1.318), (x, .015, 1.350), (x, .068, 1.325), (s * (.120 + .012 * i), .108, 1.190), e[2], e[3]])
+            q = np.array([e[0], e[1], (y_, -.082, 1.190), (x, -.045, 1.318), (x, .015, 1.350), (x, .068, 1.325), (y_, .108, 1.190), e[2], e[3]])
             P0 = mesh.catmull(q[1:-1], 34)
-            P, N = k.shell.taut(P0[::3], 34, .0025, .03)
+            P, N = k.shell.taut(P0[::3], 34, c.off, .03)
             P = np.concatenate([e[:1], e[:1] * .5 + e[1:2] * .5, P, e[2:3] * .5 + e[3:] * .5, e[3:]])
             N = np.concatenate([np.tile(N[:1], (2, 1)), N, np.tile(N[-1:], (2, 1))])
             u = fall(P, 1.24, 1.08)[:, None]                                         # 往下渐渐转成跟包面平行
@@ -1311,6 +1318,7 @@ class Phone:
     deep: str = "#17161D"
     glass: str = "#3A4256"
     lit: str = "#93A0BC"
+    off: float = .0022                 # 松紧带离袖子多远（米）；袖子蓬就放大，不然带子会陷进去断成一截
 
     def make(c, k):
         k.item = "phone"
@@ -1334,7 +1342,7 @@ class Phone:
         k.block("phone", F, rrect(W, H, 1.3, 1.3, 4), [(-.5, .3), (0, 0), (1.0, 0), (1.35, .3), (1.42, 1.0)], 0, 3, screen, plain(c.main, c.deep, .3), hard=True, ink=.0010)
         for d in (-3.9, 3.9):
             x = c.x + d * .01 / S[0]
-            R = cuff(k, s, [x], .0022, 24)[0]
+            R = cuff(k, s, [x], c.off, 24)[0]
             loc = (R - at) * S @ F.M.T * 100
             low = ~((np.abs(loc[:, 0]) < W / 2) & (loc[:, 2] > -2.2))                  # 手机挡着的那一段不要，两头插进套子侧边
             st_ = next(i for i in range(24) if low[i] and not low[i - 1])
@@ -1541,7 +1549,7 @@ class Tape:
     """搭在脖子上的软尺，两头垂在胸前。"""
     w: float = 2.0
     ends: tuple = (1.015, .985)        # 左右两头垂到多高
-    x: float = .066
+    x: float = .070
     main: str = "#F1CF3A"
     deep: str = "#C9962C"
     tick: str = "#4A3A34"
@@ -1552,9 +1560,9 @@ class Tape:
         for s, z in ((1, c.ends[0]), (-1, c.ends[1])):
             hit = lambda x, y: k.shell.patch((s * x, .012, y), way(0), .008)[0]
             low = [hit(c.x + .010, z) + [0, -.012, 0], hit(c.x + .004, z + .07) + [s * .004, -.008, 0], hit(c.x, 1.16) + [0, -.004, 0], hit(c.x - .004, 1.235) + [0, -.003, 0]]
-            q.append(np.array(low + [(s * .072, -.038, 1.318), (s * .078, .016, 1.350), (s * .054, .092, 1.356)]))
+            q.append(np.array(low + [(s * .084, -.038, 1.318), (s * .092, .016, 1.350), (s * .066, .098, 1.356)]))        # 走在翻领外沿以外，贴着领子会和它互相穿
         ctrl = np.concatenate([q[0], [(0, .110, 1.358)], q[1][::-1]])
-        P, N = k.shell.taut(ctrl, 58, .0044, .22)
+        P, N = k.shell.taut(ctrl, 58, .0075, .22)
         for _ in range(8):
             N = unit(smooth(N, 1, False))
         S = k.scale({"Spine2": 1})
@@ -1579,7 +1587,7 @@ class Tape:
             w1 = fall(P, (1.18 + z) / 2 + .03, (1.18 + z) / 2 - .03) * on
             for j, w_ in ((0, w0 * (1 - w1)), (1, w0 * w1)):
                 sway[(ch, j)] = np.concatenate([np.repeat(w_, 4), w_[[0, -1]]])
-        k.ribbon(P, N, c.w, .11, "tape", ruler, S=S, cols=3, L=L, hug=.003, off=.0010, sway=sway, ink=.0007)
+        k.ribbon(P, N, c.w, .11, "tape", ruler, S=S, cols=3, L=L, hug=.001, off=.0040, sway=sway, ink=.0007)
 
 
 @dataclass(frozen=True)
@@ -1810,6 +1818,28 @@ class Pocket:
 
 
 @dataclass(frozen=True)
+class Bookmark:
+    """胸袋口搭出来的一截书签绳，头上一个小穗。at 是搭在袋口的那一点 (x, z)。"""
+    at: tuple = (.099, 1.256)
+    drop: float = 4.6                  # 垂下来多长
+    main: str = "#A62B38"
+    deep: str = "#6E1A2A"
+
+    def make(c, k):
+        k.item = "bookmark"
+        x, z = c.at
+        p, n = k.shell.patch((x, .012, z - .02), way(0), .012)
+        F = k.frame(p + n * .0005, unit(n * [1, 1, .4]), only=("Spine1", "Spine2")).move((0, 2.0, 0))
+        paint = lambda b: (b.fill(c.main), b.lay(b.soft(.08 - np.minimum(b.X, b.w - b.X)), c.deep, .7))
+        y, h = np.array([-.6, .3, .75, .5, -.6, -1.8, -3.0, -c.drop]), np.array([-.1, .05, .25, .55, .50, .45, .42, .40])
+        line = np.stack([np.linspace(-.3, .1, 8), y, h], -1)
+        up = np.gradient(line, axis=0)
+        nn = np.stack([up[:, 0] * 0, -up[:, 2], up[:, 1]], -1) * -1
+        k.ribbon(F(line), unit(F(line + nn) - F(line)), .42, .14, "bookmark", paint, S=F.S, cols=3, W=F.W, ink=.0005)
+        k.put(lathe([(.16, 0), (.30, .12), (.28, .42), (.20, .56), (.34, .8), (.46, 2.0)], 8, (True, True)), "bookmark.tassel", lambda b: (b.fill(c.main), b.lay(b.soft(.10 - np.abs((b.X * 3) % 1 - .5), .1), c.deep, .7)), F.move((.1, .2 - c.drop, .45), tilt=90), hard=True, ink=.0005)
+
+
+@dataclass(frozen=True)
 class Plaster:
     """膝盖上的创可贴。"""
     side: int = -1
@@ -1821,6 +1851,7 @@ class Plaster:
     main: str = "#E3B68C"
     deep: str = "#BC8468"
     pad: str = "#F0CDA6"
+    lift: float = 0.                   # 再垫高多少米：膝盖的皮肤跟着大小腿一起弯，贴得太紧会陷进去一角
 
     def make(c, k):
         k.item = "plaster"
@@ -1845,7 +1876,7 @@ class Plaster:
                 P[i, j], Nn[i, j] = k.shell.hit(ax + [0, 0, Y[i, j]], d, .12)
         for _ in range(2):
             Nn = unit(Nn + Nn[:, [0, *range(nx - 1)]] + Nn[:, [*range(1, nx), nx - 1]])
-        up = np.where((np.abs(u) < .28)[..., None], .0016, .0010)
+        up = np.where((np.abs(u) < .28)[..., None], .0016, .0010) + c.lift
         top = P + Nn * up
         # 边上一圈压进皮肤里
         idx = np.arange(nx * ny).reshape(ny, nx)
@@ -2175,31 +2206,32 @@ BLACK_GLOVE = Glove(True, "#33323B", "#201F28", "#121119", "#5A5966", strap="#47
 
 WEAR = {
     # 有名字的人
-    "cap_kid": Style("cap_kid", (Pack(w=24., h=34.5, d=12., strap=4.4), Plaster())),
-    "lost_child": Style("lost_child", (Sling(),), loose=.018),
+    "cap_kid": Style("cap_kid", (Pack(w=24., h=34.5, d=12., strap=4.4), Plaster(th=14., w=6., lift=.0022))),
+    "lost_child": Style("lost_child", (Sling(w=10.8, h=9.2, d=4.0, th=36., skip=("headwear",)),), loose=.018),
     "reporter": Style("reporter", (Camera(), Armband(), EarPen(color="#4A62AE", out=2., pitch=34.)), loose=.018),
     "photographer": Style("photographer", (Camera(True, 14.0, 8.0, 3.4, 3.0, 5.2, 1.085, top="#C9CCD6", skin="#33313A", trim="#8D90A0", strap="#5E4038", strap_deep="#3B2429", strap_w=1.9, thread="#A98672"),), loose=.018),
     "band_bass": Style("band_bass", (Phones(),), loose=.022),
-    "librarian": Style("librarian", (Badge(),), loose=.018),
+    "librarian": Style("librarian", (Badge(),), loose=.026),
     "club_ai_head": Style("club_ai_head", (Usb(),), loose=.018),
-    "courier": Style("courier", (Phone(),), replace(BLACK_GLOVE, strap="#33323B", pad="#4B4A56"), loose=.020),
+    "courier": Style("courier", (Phone(x=.252, off=.0055),), replace(BLACK_GLOVE, strap="#33323B", pad="#4B4A56"), loose=.020),
     "phone_master": Style("phone_master", (Tools(),), loose=.018),
     "guard": Style("guard", (Keys(),), loose=.020),
     "landlord": Style("landlord", (Keys("wrist", 1, count=3, length=6.4, colors=STEEL),)),
     "boutique_staff": Style("boutique_staff", (Tape(),), loose=.016),
-    "ramen_uncle": Style("ramen_uncle", (Towel(),), loose=.018),
+    "ramen_uncle": Style("ramen_uncle", (Towel(w=13.2, x=.096),), loose=.018),
     "station_staff": Style("station_staff", (Whistle(),), Glove(), loose=.020),
     "arcade_staff": Style("arcade_staff", (), BLACK_GLOVE),
     "scrap_seller": Style("scrap_seller", (), replace(BLACK_GLOVE, main="#3C3A40", deep="#28262E", strap=None, palm="#55504F", light="#6E6A70")),
     "clocksmith": Style("clocksmith", (WatchChain(),), loose=.014),
     "cat_granny": Style("cat_granny", (Notebook(),), loose=.024),
-    "nurse": Style("nurse", (Pocket(at=(.116, 1.247)),), loose=.018),
-    "clerk_day": Style("clerk_day", (Pocket(at=(.087, 1.228), pens=("#2B2A33",), book="#5C7FB8"),), loose=.018),
+    "book_owner": Style("book_owner", (Bookmark(),), loose=.018),
+    "nurse": Style("nurse", (Pocket(at=(.116, 1.236)),), loose=.018),
+    "clerk_day": Style("clerk_day", (Pocket(at=(.087, 1.228), pens=("#2B2A33",), book="#EDEBEA", book_w=5.2, show=2.8),), loose=.018),
     "homeware_boss": Style("homeware_boss", (EarPen(pencil=True, color="#E8A93A", out=3., pitch=-3.),)),
     # 路人
     "crowd_boy_b": Style("crowd_boy_b", (Pack(w=29., h=42., d=14., main="#6C7D70", deep="#4A5A55", light="#8C9C8B", line="#2A3534", zipc="#36413F", thread="#A9B8A6"),), loose=.020),
     "crowd_office_f": Style("crowd_office_f", (Tote(-1),), loose=.018),
-    "crowd_mother": Style("crowd_mother", (Tote(1, 31., 31., 7.6, 1.01, soft=True, main="#EADFCB", deep="#BFAFA8", light="#F6EFE2", line="#7C6A70", thread="#A08D8A", band="#5C7391", inner="#8E8284", strap=2.8),), loose=.022),
+    "crowd_mother": Style("crowd_mother", (Tote(1, 31., 31., 7.6, 1.01, soft=True, main="#EADFCB", deep="#BFAFA8", light="#F6EFE2", line="#7C6A70", thread="#A08D8A", band="#5C7391", inner="#8E8284", strap=2.4, apart=.030),), loose=.022),
     "crowd_kid_f": Style("crowd_kid_f", (Satchel(),)),
-    "crowd_kid_m": Style("crowd_kid_m", (Satchel(main="#454862", deep="#2C2E48", light="#6D7296", line="#14152A", thread="#8288A8"),)),
+    "crowd_kid_m": Style("crowd_kid_m", (Satchel(main="#454862", deep="#2C2E48", light="#6D7296", line="#14152A", thread="#8288A8", lift=.0055),)),
 }

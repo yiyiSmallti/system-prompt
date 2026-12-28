@@ -335,7 +335,7 @@ def compose(st):
     LK.bury([m for m in cards if "dim" not in m], [(m["v"], m["f"]) for m in cards if "dim" in m] + [(base["v"], base["f"])])
     a = LK.Atlas(st.size)
     for m in cards:
-        a.add(m["key"], LK.dye(m["piece"], st.ramp), m.get("weight", 1.0))
+        a.add(m["key"], LK.dye(m["piece"], m.get("ramp") or st.ramp), m.get("weight", 1.0))
     s = np.ones((24, 72, 4), np.float32)                                           # 纯色三格：底帽的最深、呆毛的本色、亮部
     for i, k in enumerate((1, 4, 5)):
         s[:, i * 24:(i + 1) * 24, :3] = LK.rgb(st.ramp[k])

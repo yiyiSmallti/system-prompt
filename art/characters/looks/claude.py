@@ -22,7 +22,7 @@ ART = os.path.join(closet.KIT, "art", "claude")
 SHIRT = replace(knit.SHIRT["claude"], ease=.85, shoulder=.4, cuff_end=52.0, cuff=(3.15, .10), vee=133.2, leaf=.78, stand=.5, bow_size=.83, bow_z=132.2, bow_up=5, bow_tail=1.1, white_shade="#E6DDDF",
                 sleeve_ease=((12, .64), (15, .75), (20, 1.05), (26, 1.2), (29, 1.5), (31.5, 1.9), (34, 1.6), (38, 2.0), (41, 2.5), (43.5, 2.9), (45, 2.6), (46, 1.6), (47.5, .6), (52, .3)), bow="#95C0F5", bow_deep="#85B1EA", bow_shade="#B4C0DC", bow_ink="#2F4684")
 VEST = replace(knit.WEAR["claude"], shoulder=SHIRT.shoulder)                          # 肩头垫多高要和衬衫一样，不然袖窿在肩上翘一圈
-SKIRT = skirt.Style(hem=.740, hem_r=(.2215, .169), flare=(.2, 2.4), top=(.015, .0115), shorts_hem=.765, pleats=18, lines=((.0363, .0403), (.0421, .0459)), line="#A6D2F8", between="#3A5078", cast=(.03, .055),
+SKIRT = skirt.Style(hem=.740, hem_r=(.2215, .169), flare=(.2, 2.4), bell=(.015, .0115), shorts_hem=.765, pleats=18, lines=((.0363, .0403), (.0421, .0459)), line="#A6D2F8", between="#3A5078", cast=(.03, .055),
                     main="#403F4E", light="#4B4A5B", dark="#302F3D", deep="#21202C", edge="#686779", inside="#292833", shorts="#22212C")
 SOCKS = legs.Style(top=.785, sock=.432, band=.023, main="#363035", deep="#211C22", sheer="#F6A084", sock_shade="#D9D2DC",
                    veil=((14, .040), (18, .036), (22, .049), (26, .077), (30, .088), (34, .127), (37, .165), (39.5, .175), (44, .175)),

@@ -162,6 +162,8 @@ def borrowed(st, cut=None):
     else:
         e = st.cuff_end - st.cuff_len
         sx = tuple(x for x in (COILS if st.fine else ROUGH) if x < e - 3.6) + ((e - 2.7, e - 1.9, e - 1.2, e - .55, e + .1, e + 1.0) if st.fine else (e - 3.2, e - 1.9, e - .8, e + .1, e + 1.0))
+        if not st.fine:                                                  # shirt.py 会按袖口长短把袖子再缩一遍，先放大回去，不然袖子够不着袖口，露一圈手腕
+            sx = tuple(30 + (x - 30) * 22 / (22 + st.cuff_end - SH.Style.cuff_end) if x > 30 else x for x in sx)
     cols = {}
 
     def _half(b, F, st_, side):

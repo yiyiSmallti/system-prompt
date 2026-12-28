@@ -22,12 +22,16 @@ import stage
 from person import Look
 
 # 腰线：母版坐标里 (原来多高, 挪到多高)，厘米。衣服照女生母版做的，裤腰高、裆低；男生按三视图把裤腰放低 7 厘米、裆提高 3 厘米，衬衫、领带、外衣下摆跟着走
-LOW = ((60, 60), (78, 81), (104, 97), (122, 121), (130, 130))
+LOW = ((0, 0), (58, 58), (60, 60), (78, 81), (104, 97), (122, 121), (130, 130))
 TEX = 1024                                          # 同屏会有很多个学生，脸皮也只用 1024
 # 每件留几成面（按名字开头认，先写的先算）。零件是照主角的疏密做的，直接拼起来一个人六万面
 KEEP = (("face_skin", .46), ("ear_", .50), ("face_sclera", .55), ("face_iris", .55), ("face_mouth", .55), ("face_", 1), ("hair", 1), ("nail", .42), ("hand", .46), ("neck", .45),
         ("cardigan", .37), ("jacket", .37), ("cape", .42), ("blanket", .42), ("knit", .62), ("shirt", .36), ("blouse_bow", .5), ("blouse_collar", .7), ("blouse_badge", .5), ("blouse", .5), ("tops", .45), ("collar", .7), ("bow", .5),
         ("badge", .5), ("tie", .9), ("skirt_shorts", .6), ("skirt", .60), ("trousers_sock", .4), ("trousers", .62), ("footwear", .50), ("leg", .42), ("", .5))
+
+
+# 学生以外的人衣服口袋多、一层叠一层，减面时贴图会抄到底下那层去：这几件不减
+WHOLE = {k: 1 for k in ("tops", "jacket", "tailored", "knit", "blouse", "apron", "wafuku", "skirts_top", "shawl", "gear", "headwear", "cardigan", "trousers")}
 
 
 # ---- 脸 -----------------------------------------------------------------------------------------------
@@ -41,14 +45,18 @@ IRIS = dict(band_vocal="#AE3C59", band_bass="#6A6765", band_guitar="#74524A", cl
 OPEN = dict(band_vocal=1.12, band_guitar=1.14, occult_head=1.08, reporter=1.08)
 
 
-def painted(st, iris, brow, lash=None, grow=2.3):
+# 眉毛比学生的浓几倍
+BROW = dict(record_owner=2.0, photographer=2.2, teacher_homeroom=1.9, guard=3.2, station_staff=1.9, crowd_grandpa=1.8, ramen_uncle=3.4)
+
+
+def painted(st, iris, brow, lash=None, grow=2.3, thick=1.25, warm=.42):
     """眼睛换成手绘的睫毛、眉毛、虹膜（eyes.Paint）；眼形、嘴、脸型还是 faces.py 那张脸。iris 是虹膜主色，brow 是眉毛（发色），lash 是睫毛最深处。"""
     lash = lash or _mul(brow, .34)
     pale = lambda k: "#%02X%02X%02X" % tuple(int(round(255 * (v + (1 - v) * k))) for v in EY.rgb(iris))
     dark = lambda k: _mul(iris, k)
     tones = ((-1, pale(.52)), (-.74, pale(.60)), (-.50, pale(.38)), (-.30, pale(.20)), (-.12, pale(.06)), (.02, iris), (.16, dark(.92)), (.46, dark(.74)), (1, dark(.46)))
     p = EY.Paint(lash=((0, _mul(st.skin_shade, .82, .62, .60)), (.10, _mul(lash, 1.6)), (.26, _mul(lash, 1.15)), (.55, lash), (.80, _mul(lash, .7)), (.92, lash), (1, _mul(lash, 1.9))), glint=_mul(lash, 2.3),
-                 lash_grow=grow, shut_grow=grow, spike=.55, brow=(_mul(brow, .72), brow, _mul(brow, 1.12), _mul(brow, 1.35)), brow_grow=1.25, lower=(_mul(st.line, .95), _mul(st.line, 1.1), _mul(st.line, 1.25), _mul(st.line, 1.45)),
+                 lash_grow=grow, shut_grow=grow, spike=.55, brow=(_mul(brow, .72), brow, _mul(brow, 1.12), _mul(brow, 1.35)), brow_grow=thick, warm=warm, lower=(_mul(st.line, .95), _mul(st.line, 1.1), _mul(st.line, 1.25), _mul(st.line, 1.45)),
                  lip=(st.line, st.lip), tones=tones, hole=(.18, .31, .03), iris_rim=dark(.40), pupil=dark(.36))
     return replace(st, paint=p, spikes=(), wing=(st.wing[0] * 1.2, st.wing[1] * 1.2))
 
@@ -118,7 +126,7 @@ def slim(p, keep, moves=None, lock=None):
     if keep >= 1 or len(p.f) < 24:
         return p, None, None, None
     n = p.normals if p.normals is not None else PT.normals(p.v, p.f)
-    key = hashlib.md5(b"4" + repr((p.name, keep)).encode() + np.asarray(p.v, float).tobytes() + np.concatenate([np.asarray(q) for q in p.f]).astype("i4").tobytes()
+    key = hashlib.md5(b"5" + repr((p.name, keep)).encode() + np.asarray(p.v, float).tobytes() + np.concatenate([np.asarray(q) for q in p.f]).astype("i4").tobytes()
                       + (np.asarray(p.uv, float).tobytes() if p.uv is not None else b"") + (b"" if moves is None else b"m2" + moves.astype("f4").tobytes() + lock.tobytes())).hexdigest()[:16]
     path = f"{closet.CACHE}/slim_{key}.npz"
     if not os.path.exists(path):
@@ -137,6 +145,7 @@ def slim(p, keep, moves=None, lock=None):
         rim = set(np.flatnonzero(lock[one]).tolist()) if lock is not None else set()
         if p.name.startswith("footwear"):                                         # 鞋是几块拼的，拼缝那一圈不减，不然露缝
             rim = {i for e, c in _edges(F).items() if c == 1 for i in e}
+        rim |= seam(p, k, one)                                                     # 贴图拼缝上的点不减：减没了，跨着两块贴图的面会把画拉碎
         if rim:
             g = ob.vertex_groups.new(name="keep")
             g.add([i for i in range(len(P)) if i not in rim], 1.0, "REPLACE")
@@ -173,6 +182,17 @@ def slim(p, keep, moves=None, lock=None):
     q = replace(p, v=z["v"], f=z["f"].tolist(), uv=pos(p.uv), normals=nn / np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-9), bones=p.bones and {a: pos(b) for a, b in p.bones.items()},
                 springs=[dict(c, w={i: pos(b) for i, b in c["w"].items()}) for c in p.springs], **{a: pos(getattr(p, a)) for a in ("thin", "gloss", "dim", "inner", "drawn")})
     return q, src, w, z["at"] if "at" in z else None
+
+
+def seam(p, k, one):
+    """缝合以后，同一个点在贴图上落在几处的那些点（按缝合后的点号）。"""
+    if p.uv is None:
+        return set()
+    uv = np.asarray(p.uv, float)
+    at = np.searchsorted(one, k)
+    lo, hi = np.full((len(one), 2), np.inf), np.full((len(one), 2), -np.inf)
+    np.minimum.at(lo, at, uv), np.maximum.at(hi, at, uv)
+    return set(np.flatnonzero((hi - lo).max(1) > .004).tolist())
 
 
 def _edges(F):
@@ -234,7 +254,7 @@ def _attach():
     PS.face_with_shapes, PS.lods, PS._with_dress, EY.iris = face_with_shapes, lods, True, _iris(EY.iris)
 
 
-STAY = ("hair", "headwear", "hand", "nail", "neck", "leg", "footwear", "gear", "glasses", "jewel", "blanket", "cape", "skirt_shorts")      # 腰线挪动时不跟着走的；安全裤跟着往下会从抬腿的裙口露出来
+STAY = ("hair", "headwear", "hand", "arm_", "nail", "neck", "leg", "footwear", "gear", "glasses", "jewel", "blanket", "cape", "skirt_shorts")      # 腰线挪动时不跟着走的；安全裤跟着往下会从抬腿的裙口露出来
 
 
 # ---- 改尺寸 -------------------------------------------------------------------------------------------
@@ -264,8 +284,18 @@ def straight(p, top=12.9, low=15.3):
 
 
 def armless(p, x):
-    """剪掉离中线 x 厘米以外的袖子：整只藏在外衣袖子里的，留着只会顶出来。"""
-    f = [q for q in p.f if np.abs(np.mean([p.v[i][0] for i in q])) < x / 100]
+    """剪掉离中线 x 厘米以外的袖子：整只藏在外衣袖子里的，留着只会顶出来。x 写成 (a, b) 就只剪 a 到 b 这一段，袖口留着。"""
+    if isinstance(x, tuple):
+        return kept(p, [q for q in p.f if not x[0] / 100 < np.abs(np.mean([p.v[i][0] for i in q])) < x[1] / 100])
+    return kept(p, [q for q in p.f if np.abs(np.mean([p.v[i][0] for i in q])) < x / 100])
+
+
+def above(p, z):
+    """剪掉 z 厘米以下的：扣着外衣时领带只露上面一截。"""
+    return kept(p, [q for q in p.f if np.mean([p.v[i][2] for i in q]) > z / 100])
+
+
+def kept(p, f):
     ids = np.unique(np.concatenate([np.asarray(q) for q in f]))
     at = np.full(len(p.v), -1)
     at[ids] = np.arange(len(ids))
@@ -387,8 +417,9 @@ def _spec(who, mod, long, m):
 def face_of(who):
     """faces.py 给这个人定的脸，眼睛、眉毛换成手绘的。"""
     base, c = faces._CAST[who]
-    st = replace(faces.bearded(who), **{k: getattr(faces.mold(who, base, **{**c, "open": c.get("open", 1.0) * OPEN[who]}), k) for k in ("face", "iris_at")}) if who in OPEN else faces.bearded(who)
-    return painted(st, IRIS.get(who, c["iris"]), c["hair"], grow=2.1 if cast.sex(who) == "m" else 2.4)
+    c = {**faces.BASE[base], **c}                       # 没单写虹膜、发色的用底子的
+    st = replace(faces.bearded(who), **{k: getattr(faces.mold(who, base, **{**faces._CAST[who][1], "open": c.get("open", 1.0) * OPEN[who]}), k) for k in ("face", "iris_at")}) if who in OPEN else faces.bearded(who)
+    return painted(st, IRIS.get(who, c["iris"]), c["hair"], grow=2.1 if cast.sex(who) == "m" else 2.4, thick=BROW.get(who, 1.25), warm=.42 if who in IRIS or who.startswith(("crowd_girl", "crowd_boy")) else 0)
 
 
 def recolored(hair, *more):
@@ -404,8 +435,8 @@ def _by(a, b):
     return "#%02X%02X%02X" % tuple(int(round(255 * x * y)) for x, y in zip(EY.rgb(a), EY.rgb(b)))
 
 
-def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), face=None, shape=None, drop=(), keep=None, tint=None, line=None, cut=None, thin=None, **give):
-    """tint 是 {材质名: 颜色}：贴图画成浅色，乘上这个才是本来的颜色，换色就能往亮处换。line 是腰线怎么挪，写法同 LOW，男生不写就用 LOW；cut 是 {部件名: 袖子留到离中线几厘米}，thin 是 {部件名: 袖子收到几倍粗}。"""
+def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), face=None, shape=None, drop=(), keep=None, tint=None, line=None, cut=None, thin=None, crop=None, prep=None, solid=(), stay=(), **give):
+    """solid 是不剪藏面的部件名；stay 是挪腰线时也不动的（露在外面的小臂跟着挪，会和手错开）；tint 是 {材质名: 颜色}：贴图画成浅色，乘上这个才是本来的颜色，换色就能往亮处换。line 是腰线怎么挪，写法同 LOW，男生不写就用 LOW；cut 是 {部件名: 袖子留到离中线几厘米}，thin 是 {部件名: 袖子收到几倍粗}，crop 是 {部件名: 只留多高以上}，prep 是一个函数，拿到母版尺寸的部件表、返回改好的（围裙的 aprons.fit 要在挪腰线之前做）。"""
     import footwear
     import gear
     import headwear
@@ -423,17 +454,20 @@ def person(who, mods, tuck=(), ride=(), arms=0, tags=("student",), variants=(), 
         w.mats.update(hat.mats)
     if "gear" in late:
         gear.wear(w, give.get("gear") or who)
+    w.parts = prep(w.parts) if prep else w.parts
     line = line or (LOW if cast.sex(who) == "m" else None)
     if line:
-        w.parts = [p if p.name.startswith(STAY) else straight(shifted(p, line)) if p.name == "trousers" else shifted(p, line) for p in w.parts]
+        w.parts = [p if p.name.startswith((*STAY, *stay)) else straight(shifted(p, line)) if p.name == "trousers" else shifted(p, line) for p in w.parts]
     w.parts = [armless(p, cut[p.name]) if p.name in (cut or {}) else slender(p, thin[p.name]) if p.name in (thin or {}) else p for p in w.parts]
+    w.parts = [above(p, crop[p.name]) if p.name in (crop or {}) else p for p in w.parts]
     st = face or face_of(who)
     st = replace(st, ear=_Ear(st.ear))
+    keep = keep if "student" in tags else {**(keep or {}), **{k: v for k, v in WHOLE.items() if k not in (keep or {})}}
     w.parts = [slim(p, keep_of(p.name, keep))[0] for p in w.parts]
     w.mats = {k: small(m) for k, m in w.mats.items()}
     for k, c in (tint or {}).items():
         w.mats[k] = replace(w.mats[k], base=_by(w.mats[k].base, c), shade=_by(w.mats[k].shade, c))
-    return Look(who, w.parts, w.mats, fingers=w.joints, sex=cast.sex(who), style=st, shape=shape or cast.SHAPE[who], arms=arms, tuck=tuple(tuck), ride=tuple(ride), tags=tuple(tags), variants=list(variants))
+    return Look(who, w.parts, w.mats, fingers=w.joints, sex=cast.sex(who), style=st, shape=shape or cast.SHAPE[who], arms=arms, tuck=tuple(tuck), ride=tuple(ride), solid=tuple(solid), tags=tuple(tags), variants=list(variants))
 
 
 _attach()

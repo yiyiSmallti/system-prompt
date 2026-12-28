@@ -816,5 +816,5 @@ WEAR = {
     "record_owner": Glasses(at=(3.42, 7.10), half=(1.92, 1.88), wire=(.12, .12), bridge=(146, .30), frame="#B08A62", shade="#9A7C94", ink="#3A2620", lens="#8A4E34", clear=.58, glare=.30),
     # 汐见阿姨：老花镜推在头顶，红褐板材，上粗下细
     "landlord": Glasses(at=(3.40, 7.0), half=(2.35, 1.55), square=3.4, wire=(.24, .20), plastic=True, bottom=.62, bridge=(150, .14), pads=False,
-                        frame="#8A4438", shade="#A07A96", ink="#33151A", glare=.42, clear=.16, push=(8.6, 19.6, 48)),
+                        frame="#8A4438", shade="#A07A96", ink="#33151A", glare=.42, clear=.16, push=(10.4, 21.6, 44)),
 }

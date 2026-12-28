@@ -755,8 +755,8 @@ namespace SystemPrompt.E2E
             {
                 var way = figure.Root.position - front;
                 Station(front, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
-                for (var till = Now + 1.2f; Now < till && World.Exploring && World.Nearest?.Label != npc.Name;) yield return Wait(0.1f);
-                if (World.Nearest?.Label == npc.Name || !World.Exploring) yield break;
+                for (var till = Now + 6f; Now < till && World.Exploring && World.Nearest?.Label != npc.Name;) yield return Wait(0.1f);
+                if (World.Nearest?.Label == npc.Name || !World.Exploring || film != null) yield break;      // 拍片时不看提示，客人就站在柜台外面
             }
             yield return Beside(figure.Root.position, figure.Root.eulerAngles.y, 1.4f, it => it.Label == npc.Name);
         }

@@ -50,7 +50,7 @@ def apply(arm, parts, W, names, start, specs, skin, R, moved, carry, regrip, blu
         if b == a or b in inner or "skirt" in parts[b].name or specs[parts[b].mat].kind in ("hair", "skin", "face", "eye"): continue
         Q = carry(moved(arm, W[b], names), parts[b].v); d, i = tree.query(Q, 4); near = np.clip(1.6 - d[:, 0] / .012, 0, 1)
         if (near > .3).mean() < .3: continue
-        w = 1 / (d + .003); move[b] = ((D[i] * w[..., None]).sum(1) / w.sum(1)[:, None]) * (near.mean() if parts[b].bones and len(parts[b].v) < 400 else blur(near[:, None], parts[b], 4))
+        w = 1 / (d + .003); move[b] = ((D[i] * w[..., None]).sum(1) / w.sum(1)[:, None]) * (1.0 if parts[b].name.endswith(("_knob", "_metal")) else near.mean() if parts[b].bones and len(parts[b].v) < 400 else blur(near[:, None], parts[b], 4))
     print("  跟着收的：", [parts[b].name for b in move if b != a], flush=True)
     from dataclasses import replace
     import parts as PT

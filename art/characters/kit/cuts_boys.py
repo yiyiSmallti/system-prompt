@@ -3,8 +3,8 @@
     closet.outfit(cuts_boys=dict(st=cuts_boys.WEAR["band_bass"]), ...)
     WEAR = {人物 id: Style}；COLORS = {路人 id: 几种发色}，第一种就是 WEAR 里那身
 
-前半是五个学生：band_bass band_guitar club_ai_head crowd_boy_a crowd_boy_b。手绘发片，剪发台、贴图、装配都在 cuts_girl.py，这里只有各人怎么剪；部件 hair、hair_ahoge，材质键 hair_drawn。
-后半是另外七个人：gardener librarian teacher_homeroom boutique_staff crowd_office_m crowd_casual_m crowd_staff_m。还是老的实心发束（发束怎么长、怎么画沿用 hair.py），原样没动，轮到他们再换；
+前半是五个学生和班主任：band_bass band_guitar club_ai_head crowd_boy_a crowd_boy_b teacher_homeroom。手绘发片，剪发台、贴图、装配都在 cuts_girl.py，这里只有各人怎么剪；部件 hair、hair_ahoge，材质键 hair_drawn。
+后半是另外六个人：gardener librarian boutique_staff crowd_office_m crowd_casual_m crowd_staff_m。还是老的实心发束（发束怎么长、怎么画沿用 hair.py），原样没动，轮到他们再换；
 部件 hair_cap、hair、hair_ahoge、hair_wisp，材质键 hair。
 """
 import functools
@@ -33,7 +33,7 @@ FULL = np.array([
 EARS = ((0, 15.8), (30, 15.4), (48, 13.8), (62, 11.2), (74, 9.8), (90, 10.0), (102, 8.0), (118, 4.4), (145, 3.2), (180, 3.0))      # 短发露耳朵：底帽下沿绕着耳朵走
 
 
-# ---- 手绘发片的五个人 -----------------------------------------------------------------------------------
+# ---- 手绘发片的六个人 -----------------------------------------------------------------------------------
 def neat(c):
     """路人甲：清爽短发，刘海在眉毛上面，耳朵露出来，后颈收得干净。"""
     c.base(low=12)
@@ -44,6 +44,30 @@ def neat(c):
     c.bangs((("bang9", (-7.4, -3.0), (-8.2, -4.4), (9.8, 10.4)), ("bang3", (2.2, 7.4), (3.6, 8.2), (10.4, 9.6)), ("bang1", (-4.2, 1.2), (-4.8, .8), (9.8, 10.0), .1), ("fringe3", (-.2, 3.8), (.4, 5.0), (10.2, 9.8), .2)), top=18.4, rows=13)
     for s, p in ((1, "tuft7"), (-1, "tuft7")):
         c.temple(s, p, 6.2, (7.4, 7.1, 7.0, 7.1), (8.6, 8.4, 8.0, 7.6), (3.2, 1.2), 12.0, -.1, rows=7, cols=3)
+
+
+GREY = ("#4A4547", "#6E696C", "#8B868A", "#9D999D", "#B2AFB2", "#C6C4C6", "#E2E1E2")      # 鬓角的灰丝
+
+
+def parted(c):
+    """秦老师：侧分，大半往右边梳过去，梢落在镜框上沿；左边一小半往后别，露出额头；两鬓各一片灰。"""
+    c.base(low=12, front=18.6)
+    for p, a, b, z in (("tuft9", 108, 152, 1.0), ("tuft6", 144, 184, .2), ("tuft9", 176, 216, .2), ("tuft6", 208, 252, 1.0)):
+        c.fall(p, a, b, z, top=9.5, lift=-.3, flip=(2.5, 12), name="nape", rows=9, near=.25)
+    for s in (1, -1):                                                                    # 鬓角往耳朵后面梳过去的灰
+        for i, (p, a, b, z, l) in enumerate((("crown6", 132, 76, 8.0, .15), ("bob5", 126, 88, 8.6, .4))):
+            u, v = sorted((180 - s * a, 180 - s * b))
+            c.fall(p, u, v, z, top=15.0, lift=l, flip=(2.0, 14), lean=s * 8, name="grey", rows=9, key=f"grey{i + 1}", ramp=GREY)
+    for p, a, b, z in (("crown7", 58, 104, (12.8, 10.6)), ("crown5", 98, 144, (7.4, 5.8)), ("crown6", 138, 184, 5.0), ("crown7", 178, 222, 5.0), ("crown5", 216, 262, (5.8, 7.4)), ("crown6", 256, 302, (10.6, 12.8))):
+        c.fall(p, a, b, z, lift=.3, flip=(3.4, 34), ring=16.8, rows=15, wide=8, cup=.09)
+    for s in (1, -1):
+        c.temple(s, "tuft7", 7.4, (7.4, 7.1, 7.0, 7.1), (8.8, 8.7, 8.3, 7.8), (3.2, 1.2), 13.4, .1, rows=7, cols=3, key="grey", ramp=GREY)
+    c.over("bang6", ((1.0, 20.0), (1.4, 18.0), (3.4, 15.4), (7.0, 9.8)), ((5.6, 19.2), (7.8, 16.2), (9.2, 13.2), (9.7, 9.0)), lift=.45, ring=16.8, rows=14)
+    c.over("bang2", ((-6.4, 19.0), (-8.6, 15.4), (-9.4, 12.0), (-8.8, 8.2)), ((-1.4, 20.2), (-2.6, 17.4), (-4.8, 14.0), (-6.8, 9.8)), lift=.2, ring=16.8, rows=15)
+    c.over("bang9", ((-3.6, 20.0), (-5.8, 17.0), (-7.4, 13.6), (-7.8, 9.0)), ((1.6, 20.2), (.8, 17.8), (-1.4, 14.6), (-4.2, 10.0)), lift=.4, ring=16.8, rows=15)
+    c.over("bang1", ((-1.2, 20.2), (-1.8, 17.8), (-3.4, 14.8), (-5.0, 10.8)), ((2.4, 20.2), (2.7, 18.2), (1.9, 15.6), (-1.4, 11.4)), lift=.75, ring=16.8, rows=14)
+    shag(c, (("tuft2", 52, 32, 11.0, None, .15, 3.0, 40), ("tuft3", 308, 32, 11.0, None, .15, 3.0, 40), ("tuft3", 112, 30, 7.6, 17.0, .7, 4.0, 66), ("tuft2", 248, 30, 7.6, 17.0, .7, 4.0, 66), ("fringe3", 160, 30, 11.0, 18.0, .7, 4.0, 50), ("tuft5", 205, 30, 10.4, 18.0, .7, 4.0, 50)), ring=16.8, rows=13)
+    spikes(c, ((84, 12.4, 11.0, 2.2, 8), (276, 12.4, 11.0, 2.2, -8)), 1.8)
 
 
 def curtain(c):
@@ -144,10 +168,11 @@ DRAWN = {
     "club_ai_head": G.Style(tangle, ("#1A201E", "#272D2B", "#343A38", "#474E4B", "#575F5B", "#656E6A", "#77817C"), volume=1.05, shell=_ROUND, shade="#CBCBDC"),
     "crowd_boy_a": G.Style(neat, G.NEUTRAL, G.BLACK, volume=.95, shell=_ROUND, hairline=EARS),
     "crowd_boy_b": G.Style(curtain, G.NEUTRAL, G.BROWN, volume=1.0, shell=_ROUND),
+    "teacher_homeroom": G.Style(parted, ("#1E1716", "#352B28", "#443936", "#51453F", "#5F524B", "#71635A", "#8F8076"), volume=1.02, shell=_ROUND, hairline=((0, 18.2), (30, 17.0), *EARS[2:]), shade="#CFC6DA"),
 }
 
 
-# ---- 老的实心发束：另外七个人 ----------------------------------------------------------------------------
+# ---- 老的实心发束：另外六个人 ----------------------------------------------------------------------------
 # 剪法全在 Cut 的参数里。Style 比 hair.Style 多三样：cut 是一个 Cut，grey 是鬓角那几束的颜色，fade 是推短的部分的颜色。
 # Cut.front 选前面怎么梳：bangs 放下来（落点写在 Cut.bangs）、curtain 中分、sweep 偏分盖住一边脸、side 露额头的侧分、up 往上抓、buzz 寸头；后脑、两鬓、发尾、外翘、卷度共用一套写法，靠数字拉开差别。
 # 头皮在同样高度的前深、半宽、后深（量自 hair.Skull）；外壳 = 头皮 + (FULL - 头皮) × 厚薄
@@ -724,8 +749,6 @@ WEAR = {
                      hairline=((0, 15.6), (30, 15.2), (46, 14.4), (58, 12.6), (68, 10.8), (76, 8.6), (84, 7.8), (90, 9.2), (99, 9.3), (106, 7.6), (118, 6.0), (145, 5.6), (180, 5.4))),
     "librarian": look("#8C6A5A", Cut("sweep", part=-2.6, bangs=(3.6,), body=(1.04, 1.0, 1.0, 1.0), temple=(None, None), ear=(None, 3.2), crown=(8.0, .15, 40, 5.4, 6.6), crown_from=100, mid=(4.4, 40, 4.4), nape=(1.4, 34, 3.2), over=(6, .9, 80),
                                      ahoge=(.0, .9), seed=4)),
-    "teacher_homeroom": look("#4E403C", Cut("side", part=2.3, bangs=(1,), body=(.62, .8, .78, .9), temple=(None, None), ear=(None, None), crown=(9.0, .1, 24, 4.2, 6.2), crown_from=95, mid=(6.0, 18, 3.4), nape=(3.4, 14, 2.2), over=(4, .75, 66),
-                                            wisps=0, seed=6), grey="#B0ADAA", chains=0),
     "boutique_staff": look("#CBB8A6", Cut("curtain", bangs=(6.4,), body=(.95, 1.0, .95, .95), temple=(None, None), ear=(None, None), crown=(8.6, .1, 42, 5.0, 6.4), crown_from=110, mid=(5.0, 38, 4.0), nape=(2.2, 32, 2.8), over=(8, .85, 82), seed=7)),
     "crowd_office_m": look(COLORS["crowd_office_m"][0], Cut("side", part=-2.8, bangs=(), body=(.66, .92, .8, 1.02), temple=(None, None), ear=(None, None), crown=(9.4, .05, 14, 3.8, 6.2), crown_from=95, mid=(6.6, 12, 3.2), nape=(4.0, 10, 2.0), over=(0, 1, 0),
                                                             wisps=0, seed=11), chains=0),

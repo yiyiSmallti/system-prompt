@@ -152,7 +152,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_mouth",
@@ -166,7 +169,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_sclera",
@@ -180,7 +186,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_iris",
@@ -194,7 +203,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 1
+   "order": 1,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_shine",
@@ -208,7 +220,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 2
+   "order": 2,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_teeth",
@@ -222,7 +237,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_tongue",
@@ -236,7 +254,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_lash",
@@ -250,7 +271,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 3
+   "order": 3,
+   "under": null,
+   "through": 0.6,
+   "near": 0.0
   },
   {
    "name": "face_line",
@@ -264,7 +288,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 4
+   "order": 4,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "hair_drawn",
@@ -278,7 +305,10 @@
    "inkWidth": 0.727,
    "blend": "cutout",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": "#B9AEC6",
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "skin",
@@ -292,7 +322,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "tops",
@@ -306,7 +339,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "tops_arm",
@@ -320,7 +356,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "tie",
@@ -334,7 +373,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "jewels",
@@ -348,7 +390,10 @@
    "inkWidth": 0.682,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "trousers",
@@ -362,7 +407,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "trousers_sock",
@@ -376,7 +424,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "footwear_canvas",
@@ -390,7 +441,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "flat",
@@ -504,22 +558,30 @@
   {
    "bone": "mixamorig:Spine2",
    "world": [
-    0.0,
+    0.02401,
     1.30289,
-    -0.0123
+    0.00289
    ],
-   "to": null,
-   "radius": 0.11018518518518518
+   "to": [
+    -0.02401,
+    1.30289,
+    0.00289
+   ],
+   "radius": 0.11134183033260386
   },
   {
    "bone": "mixamorig:Spine1",
    "world": [
-    0.0,
+    0.04111,
     1.19209,
-    -0.00408
+    -0.00081
    ],
-   "to": null,
-   "radius": 0.10493827160493828
+   "to": [
+    -0.04111,
+    1.19209,
+    -0.00081
+   ],
+   "radius": 0.10991725897598276
   },
   {
    "bone": "mixamorig:Hips",
@@ -664,6 +726,7 @@
    "radius": 0.05
   }
  ],
+ "gussets": [],
  "faces": [
   {
    "name": "neutral",
@@ -1009,5 +1072,6 @@
  "variants": [],
  "tags": [
   "student"
- ]
+ ],
+ "strands": []
 }

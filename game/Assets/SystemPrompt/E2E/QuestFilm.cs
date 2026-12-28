@@ -16,20 +16,12 @@ namespace SystemPrompt.E2E
     // 只有点名才跑：-questOnly film:mirror_coins+river_lantern+Campus_Gui_Dance@canteen_aunt@evening
     //   委托 id：从接下演到做完，没有对话的步骤直接算完成；节点名：只演那一段，后面可以跟 @和谁（或站在哪个点）@什么时段。
     // -questPick 1：选项头一次选第二个。图用 game/Tools/stage_sheets.py 拼。
-    // 模型还没做出来的人借一个学生的样子站着，学生也替大人、老人、小孩当路人，看得见站位和动作。
     public sealed partial class QuestLab
     {
         LineBook film;
         Ears ears;
         string scene = "";
         int pick;
-
-        // 街上、店里的大人、老人、孩子还没有模型，拍片时让学生站进去。
-        static void Borrow()
-        {
-            foreach (var look in People.All)
-                if (look.crowd) look.who = new[] { "student", "adult", "elder", "child", "staff" };
-        }
 
         IEnumerator FilmScenes(string asked)
         {

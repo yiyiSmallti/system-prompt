@@ -17,6 +17,6 @@
 - `crowd_*` 五个没有三视图，只照 `CAST.md` 那一行做，没有东西可以对。
 - 夏鸣、殷半夏、闻风的脸比三视图里小 9%～15%（按眼距和下巴量）。身材照 `cast.SHAPE`，没改；要放大，在 `looks` 里给 `shape=dataclasses.replace(cast.SHAPE[id], head=…)`。夏鸣、殷半夏的头发外轮廓现在已经够大，放大头要同时把 `cuts_girl.WEAR` 里的 `volume` 收小。没试过。
 - 闻风的马尾比画里直，散出来的碎发少；罗叙的后脑勺比画里光滑。
-- `cuts_boys.py` 里另外七个男人（gardener、librarian、teacher_homeroom、boutique_staff、crowd_office_m、crowd_casual_m、crowd_staff_m）还是旧的实心发束，不在这次名单里。
+- `cuts_boys.py` 里另外六个男人（gardener、librarian、boutique_staff、crowd_office_m、crowd_casual_m、crowd_staff_m）还是旧的实心发束，不在这次名单里。
 - `eyes.py` 的 `iris` 把瞳孔外圈和下缘写死成橙褐色，别的颜色的眼睛会发橙，`dress._iris` 绕开了。`skirts.py` 的 `joints` 重名在这个分支上早已改成 `link_points`。
 - `notes/hair_girls.md`、`notes/hair_boys.md` 里这十二个人的部分写的是旧头发，作废。

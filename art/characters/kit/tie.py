@@ -325,6 +325,8 @@ WEAR = {
     "gardener": Style(loose=.8, skew=.8),
     "band_guitar": Style(loose=5.0, slide=-.5, skew=2.4, tip=102.0),            # 领口敞着，松松垮垮
     "club_ai_head": Style(loose=2.2, slide=.8, skew=-5.0, tip=103.4),           # 歪着
-    "teacher_homeroom": dye("#53535C", light="#74747F", width=6.0, clip="#C9CBD2"),
-    "crowd_office_m": dye("#7A3140", light="#9A4A58", stripe=("#C9B9A8", 2.6, .16), width=6.2),
+    "teacher_homeroom": dye("#53535C", light="#74747F", width=6.0, clip="#C9CBD2", knot=135.2, lift=-.2),
+    "guard": dye("#2E3F70", knot=135.2, lift=-.2),
+    "station_staff": dye("#A8303C", knot=135.2, lift=-.2),
+    "crowd_office_m": dye("#7A3140", light="#9A4A58", stripe=("#C9B9A8", 2.6, .16), width=6.2, knot=135.2, lift=-.32),
 }

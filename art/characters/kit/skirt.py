@@ -29,7 +29,7 @@ class Style:
     ease: float = .0056                 # 腰口离身体多远，衬衫塞在里面
     hip: float = .0064                  # 胯上至少留这么多
     flare: tuple = (.50, 2.4)           # 侧影：多少成走弧线、弧线多急（其余是直的 A 字）
-    top: tuple = (0., 0.)               # 腰头一下来就往外撑多少（宽、厚），到下摆收完。上衣盖住腰头、裙子一露出来就是斜的那种
+    bell: tuple = (0., 0.)               # 腰头一下来就往外撑多少（宽、厚），到下摆收完。上衣盖住腰头、裙子一露出来就是斜的那种
     pleats: int = 24
     lap: tuple = (.10, .42)             # 折进去多宽，占一道褶的比例：腰、下摆。腰那头藏着看不见，做窄了弯起来不互穿
     depth: tuple = (.0013, .0112)       # 褶深：腰、下摆
@@ -107,7 +107,7 @@ class Cone:
         k = ramp(f, 0, .25)
         lim = body + np.array([1, -1, 1]) * mix(st.ease, st.hip, k)
         s = np.array([1, -1, 1])
-        a = a + s * np.array([st.top[0], st.top[1], st.top[1]]) * ramp(f, 0, .08) * (1 - g)
+        a = a + s * np.array([st.bell[0], st.bell[1], st.bell[1]]) * ramp(f, 0, .08) * (1 - g)
         d = (a - lim) * s
         return a + s * .5 * (np.sqrt(d ** 2 + (.003 * k) ** 2) - d)      # 不够的地方撑到 lim，过渡是圆的
 

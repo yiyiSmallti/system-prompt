@@ -71,6 +71,7 @@ class Style:
     shorts: bool = True
     shorts_hem: float = .7870
     pocket: str = ""                    # slant 斜插袋；cargo 两侧带盖的贴袋；bib 前片一个贴袋
+    bell: tuple = (0., 0.)               # 同 skirt.Style 的 bell，借 skirt.py 的裙壳时要读
     top: Top = None
     # 颜色。dark、deep 是折痕两档影子，乘在布的本色上
     main: str = "#3A3E57"
@@ -1434,8 +1435,8 @@ LONG = Style(hem=.285, hem_r=(.2500, .2250), shorts=False, flare=(.52, 2.6), fol
 WEAR = {
     "nurse": replace(PENCIL, main="#3B4362", shade="#AEB0D6", ink="#191B2E", button="#2A2E48"),
     "crowd_office_f": replace(PENCIL, hem=.500, hem_r=(.1640, .1320), flare=(.6, 2.6), main="#4B4A56", shade="#ADA8C4", ink="#201E2A", seed=9),
-    "accessory_owner": replace(LONG, waist=(1.0080, 1.0540), band="button", pocket="slant", main="#5C426A", shade="#B2A3D2", ink="#24172F", button="#5E5562", light=1.14),
-    "baker": replace(LONG, hem=.190, hem_r=(.2600, .2350), folds="soft", count=(16,), depth=(.0040, .0210), uneven=.45, main="#AB6B49", dark=(.82, .72, .74), deep=(.60, .48, .54), shade="#C3A6BE", ink="#3E1F1C", wave=.006),
+    "accessory_owner": replace(LONG, waist=(1.0080, 1.0540), band="button", main="#5C426A", shade="#B2A3D2", ink="#24172F", button="#5E5562", light=1.14),
+    "baker": replace(LONG, hem=.190, hem_r=(.2420, .2140), folds="soft", count=(16,), depth=(.0040, .0170), uneven=.45, main="#AB6B49", dark=(.82, .72, .74), deep=(.60, .48, .54), shade="#C3A6BE", ink="#3E1F1C", wave=.006),
     "crowd_casual_f": replace(LONG, hem=.260, hem_r=(.2350, .2100), folds="soft", count=(14,), depth=(.0040, .0180), uneven=.45, main="#EADFCB", dark=(.88, .82, .86), deep=(.70, .62, .70), shade="#CDBFD6", ink="#5A4550", light=1.03,
                               print=("#C9705C", "#F2D58A", "#7E9A84", 2.7, .98), wave=.006, seed=12),
     "cat_granny": replace(LONG, hem=.235, hem_r=(.2800, .2550), flare=(.55, 2.6), folds="knife", count=(20,), depth=(.0020, .0170), groove=.15, main="#6D7169", dark=(.80, .78, .85), deep=(.58, .56, .66), shade="#B4B0C8", ink="#26282C", uneven=.22, wave=.005),
@@ -1446,7 +1447,7 @@ WEAR = {
                         shade="#D3B7C6", ink="#5A3B28", button="#A8763C", wave=.006, seed=3, top=Top(neck="bib")),
     "crowd_kid_f": Style(waist=(1.0350, 1.0550), hem=.610, hem_r=(.2200, .1950), ease=.0100, flare=(.35, 2.2), folds="soft", count=(18,), depth=(.0042, .0150), band="belt", main="#7F8FB3", dark=(.74, .73, .85), deep=(.54, .52, .68), light=1.08,
                          shade="#C3BEDA", ink="#262B48", button="#F4F1EA", collar="#FBFAF7", wave=.006, seed=21, top=Top(neck="round", collar="peter", collar_w=4.6, front=(125.5, 119.5, 113.5), gather=(0, 10))),
-    "landlord": Style(waist=(1.1000, 1.1200), hem=.655, hem_r=(.1720, .1560), ease=.0220, hip=.0180, flare=(.5, 2.0), folds="none", count=(40,), wave=.004, band="none", shorts=False, thigh=.45, main="#DD9093", dark=(.86, .74, .82), deep=(.66, .52, .62), light=1.05,
+    "landlord": Style(waist=(1.0700, 1.0900), hem=.655, hem_r=(.1720, .1400), ease=.0110, hip=.0090, flare=(.5, 2.0), folds="none", count=(40,), wave=.004, band="none", shorts=False, thigh=.45, main="#DD9093", dark=(.86, .74, .82), deep=(.66, .52, .62), light=1.05,
                       shade="#CDB2D0", ink="#57293A", button="#E9A3A0", collar=None, print=("#FFF1DC", "#D9A24C", "#A95A5E", 4.2, .80), seed=8,
                       top=Top(neck="round", ease=(2.2, 2.2, 1.9, 1.5, 1.15, .95, .6), sleeve=48.0, arm=((12, .9), (18, 1.5), (28, 1.8), (36, 2.2), (42, 2.7), (45, 2.4), (48, .9)), cuff=(2.6, .55), collar="shirt", collar_w=5.0,
                               front=(131.0, 125.0, 119.0, 113.0, 105.0, 97.0, 89.0, 81.0, 73.0))),

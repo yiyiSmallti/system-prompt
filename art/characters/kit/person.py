@@ -63,6 +63,7 @@ class Look:
     face: bool = True                 # 自动带上脸
     shape: SH.Shape = None            # 体型；不给就是母版
     cull: bool = True                 # 去掉被外衣完全盖住的面
+    solid: tuple = ()                 # 这几件不剪藏面：草帽檐、贴袋这种薄片偶尔被误认成藏着的，剪出缺口
     arms: float = 0                   # 垂手时上臂至少离开身体多少度，厚外套用；游戏动作里每帧补上
     ride: tuple = ()                  # ((外层, 里层, 从多高开始, 到多高全跟), …)：下摆跟着里面那件走，如开衫跟裙子
     strands: dict = None              # {部件名的开头: splat.Style / yarn.Knit}：这几件表面长高斯细丝，见 kit/splat.py
@@ -563,7 +564,7 @@ def assemble(look, ao=True):
         own = {b: c["parent"] for c in ch.values() for b in c["bones"] + [c["name"] + "_end"]}
         parts = [replace(p, normals=fit.move(p, w, names, own)[1]) for p, w in zip(parts, W)]
     if look.cull:
-        test = [i for i in range(n_face, len(parts)) if group_of(parts[i], specs[parts[i].mat]) == "Body"]
+        test = [i for i in range(n_face, len(parts)) if group_of(parts[i], specs[parts[i].mat]) == "Body" and not parts[i].name.startswith("gear_satchel") and parts[i].name not in look.solid]     # 硬壳书包的侧面是几片大三角，会被张开的袖子当成盖住剪掉
         area = [sum(np.linalg.norm(np.cross(p.v[q[1]] - p.v[q[0]], p.v[q[-1]] - p.v[q[0]])) for q in p.f) for p in parts]
         coats = [i for i in test if specs[parts[i].mat].kind in ("cloth", "leather") and area[i] > .04 and not parts[i].name.startswith("hand")]
         ok = seen(arm, parts, W, names, test, coats)
@@ -603,7 +604,7 @@ def assemble(look, ao=True):
         m["ink"] = max(m["ink"], p.ink)
     bl = PT.materials({k: specs[k] for k in used})
     tone = [_bias(shade[ofs[i]:ofs[i + 1]], p, specs) for i, p in enumerate(parts)]
-    obs, res = {}, dict(arm=arm, chains=ch, used=used, look=look, names=names, specs=specs, parts=parts, W=W, gussets=pits, tone=tone, fur=fur)
+    obs, res = {}, dict(arm=arm, chains=ch, used=used, look=look, names=names, skin=skin, specs=specs, parts=parts, W=W, gussets=pits, tone=tone, fur=fur)
     for g in ("Face", "Hair", "Body"):
         idx = [i for i, p in enumerate(parts) if group_of(p, specs[p.mat]) == g]
         if not idx:
@@ -726,7 +727,16 @@ def torso(res, b):
     """胸、腰两段拿什么挡头发：照穿好衣服以后的样子量，各一根横着的胶囊。人是扁的，衣服又有厚度，拿身子里的一个球去挡，胸前两绺会陷进毛衣里。"""
     J, k = b.joints, b.height / 1.62
     spine = [res["names"].index(full(n)) for n in ("Spine", "Spine1", "Spine2")]
-    P = np.concatenate([np.asarray(p.v, float)[w[:, spine].sum(1) > .6] for p, w in zip(res["parts"], res["W"]) if res["specs"][p.mat].kind != "hair"])
+
+    bare = res["skin"]
+
+    def on(p, w):                                                                 # 顶点，加上边上的几个点：减过面的布上顶点稀，3 厘米高的一圈里可能一个都没有
+        v, ok = np.asarray(p.v, float), w[:, spine].sum(1) > .6
+        e = np.array([(q[i - 1], q[i]) for q in p.f for i in range(len(q))])
+        e = e[ok[e].all(1)] if len(e) else np.empty((0, 2), int)
+        return np.concatenate([v[ok], *(v[e[:, 0]] * (1 - t) + v[e[:, 1]] * t for t in np.linspace(.1, .9, 9))])
+    P = np.concatenate([on(p, w) for p, w in zip(res["parts"], res["W"]) if res["specs"][p.mat].kind != "hair" and not p.name.startswith(("gear", "headwear"))]       # 背着挎着的包、挂在背后的帽子和面具不算身子
+                       + [bare.V[sum(bare.W[:, bare.names.index(q)] for q in bare.names if q.split(":")[-1].endswith(("Spine", "Spine1", "Spine2", "Shoulder", "Neck"))) > .6]])      # 外衣盖着的那层剪掉了，只剩前面一片时靠身子补上后面
     out, edge = [], np.linspace(-.145, .145, 16) * k
     for n in ("Spine2", "Spine1"):
         z = J[n][2] + .045 * k

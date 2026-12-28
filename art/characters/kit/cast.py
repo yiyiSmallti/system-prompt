@@ -63,7 +63,7 @@ SHAPE = {s.name: s for s in (
     _of("woman", "miko", 1.60, chest=(1.0, 1.0), waist=(1.02, 1.02), limb=(1.0, 1.0)),
     _of("woman", "fortune", 1.70, legs=1.01),
     _of("man", "station_staff", 1.72, waist=(1.16, 1.14), limb=(1.16, 1.06)),
-    _of("woman", "landlord", 1.55, **{**_ROUND, "waist": (1.26, 1.32)}),
+    _of("woman", "landlord", 1.55, **{**_ROUND, "chest": (1.05, 1.07), "waist": (1.14, 1.18), "hips": (1.08, 1.09), "limb": (1.10, 1.06), "neck": (1.04, .96)}),        # 图里只是微胖
     _of("kid", "cap_kid", 1.35, head=1.03),
     _of("girl", "crowd_girl_a", 1.60),
     _of("girl_t", "crowd_girl_b", 1.66),

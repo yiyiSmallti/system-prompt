@@ -1221,6 +1221,7 @@ WEAR = {
     "gardener": replace(SCHOOL, press=0, slack=.4, seed=21, **TUCKED),
     "canteen_aunt": wear("#343B5A", cut="slacks", loose=1.06, press=0, trim=.02, band="elastic", pockets="side", slack=.35, sock="#F1EFEE", hem=.076),
     # 城里
+    "arcade_staff": wear("#34333D", hem=.690, band="button", pockets="jeans", stitch="#6A6876", sock=None, **{**SHORTS, "press": 0}),
     "clerk_day": wear("#37363D", cut="slim", press=.4, trim=.02, sock="#EFEDEE", **BLACK_BELT),
     "clerk_night": wear("#35343A", cut="slacks", press=.4, trim=.02, slack=.2, sock="#2B2A30", **BLACK_BELT),
     "book_owner": wear("#5E4137", cut="wide", press=.5, pleat=2, cloth="linen", band="button", slack=.45, sock="#7D6A5E", hem=.066),
@@ -1234,7 +1235,7 @@ WEAR = {
     "clocksmith": wear("#4A494F", sock="#2B2B31", seed=14, **BLACK_BELT),
     "scrap_seller": wear("#4B474D", **{**WORK, "slack": .8, "seed": 17, "belt": "#5B5236", "belt_deep": "#352F1E", "belt_light": "#837850"}),
     "courier": wear("#34343B", cut="jogger", press=0, cuff="rib", cloth="knit", band="elastic", pockets="side", hem=.095, tilt=.004, slack=.35,
-                    stripe=((-.42, .17, "#C9CBD3"), (.42, .17, "#C9CBD3")), sock="#E8E6E8", sock_top=.170),
+                    stripe=((-.42, .17, "#C9CBD3"), (.42, .17, "#C9CBD3")), sock="#4A4648", sock_top=.170),
     "river_grandpa": wear("#A98D62", cut="wide", loose=.94, press=.4, cuff="turn", turn=.045, hem=.292, tilt=.004, cloth="linen", band="button", slack=.7, sock=None),
     # 夜里
     "station_staff": wear("#343C5E", sock="#26262E", seed=6, **BLACK_BELT),

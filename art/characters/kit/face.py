@@ -642,7 +642,7 @@ def paint_skin(st, path, n=2048):
         d = (ax - bx + .50 - i * .42) - (Z - bz + .05) * .45
         tint(front * st.hatch * np.exp(-(d / thin) ** 2) * _smooth(.34, .22, np.abs(Z - bz + .05)), "#F08C80")
     if st.paint:                                                                  # 眉头底下、鼻梁根旁边一抹淡红
-        tint(front * .42 * np.exp(-((ax - 2.35) / .75) ** 2 - ((Z - 9.95) / .38) ** 2), "#F6B4A2")
+        tint(front * st.paint.warm * np.exp(-((ax - 2.35) / .75) ** 2 - ((Z - 9.95) / .38) ** 2), "#F6B4A2")
     # 眼皮：睫毛到双眼皮之间，眼尾最重
     e = st.face.eye
     lx, up, lo, lt = H.lid_curves(e, 40)

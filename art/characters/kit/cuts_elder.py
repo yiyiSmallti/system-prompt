@@ -865,7 +865,7 @@ _HIGH = ((0, 17.6), (18, 16.6), *_LINE[2:6], (96, 10.4), (106, 8.6), (126, 5.6),
 
 WEAR = {
     "homeware_boss": Style("perm", **RED, puff=_PERM, raise_=2.2, ink_w=.001, ear=1, seed=3, spill=11),
-    "landlord": Style("perm", **BLACK, puff=tuple((z, a, b * 1.06, c * 1.05) for z, a, b, c in _PERM), raise_=1.7, turn=205, curl=3.7, low=2.0, seed=11, spill=8, ink_w=.001),
+    "landlord": Style("perm", **BLACK, puff=tuple((z, a * .9, b * .72, c * .74) for z, a, b, c in _PERM), raise_=1.3, turn=205, curl=3.7, low=2.0, seed=11, spill=8, ink_w=.001),
     "crowd_granny": Style("perm", **GREY, puff=tuple((z, a * .9, b * .72, c * .8) for z, a, b, c in _PERM), raise_=1.5, curl=3.35, turn=265, low=6.8, fringe="up", seed=7, spill=5),
     "mask_seller": Style("updo", **PLUM, puff=((-8, 0, 0, 0), (6, 0, .1, .1), (12, .2, .4, .5), (18, .5, .5, .5), (22, .4, .4, .4)), raise_=.5, hairline=_HIGH, buns=((180, 18.0, 3.7, 5.4, 4.7, .5),), messy=.7, prop="brush", ring=(15.2, 2.2), seed=2),
     "cat_granny": Style("updo", **SILVER, puff=((-8, 0, 0, 0), (3, 0, .5, .8), (9, .1, 1.3, 1.6), (14, .2, 1.4, 1.4), (18, .5, .9, .8), (22, .4, .4, .4)), raise_=.3, hairline=_HIGH, buns=((180, 18.8, 3.0, 4.5, 4.2, .35),), messy=.0, prop="stick", ring=(14.6, 2.4), seed=5),

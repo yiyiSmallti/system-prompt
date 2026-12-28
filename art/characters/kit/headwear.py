@@ -620,8 +620,8 @@ def peaked(st):
     R, c = s.R(th) + .30, np.cos(np.radians(th))
     f = (1 + c) / 2
     out_ = np.where(c > 0, 3.0 + (1.9 - 3.0) * c ** 2, 3.0 + (2.5 - 3.0) * c ** 2)          # 帽墙往外撇多少：前面立着，两侧最宽
-    top = 6.8 + 2.9 * f ** 1.5
-    hb, Hc = 3.3, max(s.H + .5, 10.6)
+    top = 6.3 + 2.7 * f ** 1.5
+    hb, Hc = 3.3, max(s.H + .3, 9.9)
     rr = R + out_
     soft = .16 * np.sin(np.radians(th * 5 + 20)) + .10 * np.sin(np.radians(th * 8 + 75))
     rows = [(R - .1, np.full(45, hb - .1)), (R + .10, np.full(45, hb + .25)), (R + out_ * .50 + soft, hb + (top - hb) * .40), (R + out_ * .86 + soft, hb + (top - hb) * .74),
@@ -1690,13 +1690,13 @@ def wear(parts, hair, st, drop=True):
 # ---- 每个人 ------------------------------------------------------------------------------------------
 STRAW = "#E0B866"
 WEAR = {
-    "canteen_aunt": Style("chef", main="#F3F2F7", rim=(14.0, 5.2), room=(.9, 1.7, 2.0, 1.4), visor=(56, 2.9, .9, .4)),
+    "canteen_aunt": Style("chef", main="#F3F2F7", rim=(13.0, 5.2), room=(.9, 1.7, 2.0, 1.4), visor=(56, 2.9, .9, .4)),
     "guard": Style("peaked", main="#2B3A66", trim="#22305A", dark="#25242C", rim=(11.9, 9.3), room=(1.3, 1.5, 1.5, 1.0), visor=(62, 4.6, 2.6, .3)),
     "station_staff": Style("peaked", main="#2A3052", trim="#C2333D", dark="#25242C", rim=(11.9, 9.3), room=(1.3, 1.5, 1.5, 1.0), visor=(62, 4.6, 2.6, .3), has=("badge",)),
     "arcade_staff": Style("cap", main="#33323B", trim="#26262E", dark="#26262E", turn=True, rim=(14.0, 8.6), room=(1.7, 1.9, 1.7, 1.5), has=("hole",), visor=(56, 6.6, 1.9, 1.5)),
     "cap_kid": Style("cap", main="#CF3A3D", trim="#A92D34", metal="#C98A3A", rim=(12.6, 9.2), room=(1.7, 1.9, 1.8, 1.6), has=("hole", "strap", "caps")),
     "crowd_kid_m": Style("cap", main="#F4C531", trim="#D9A21F", rim=(12.6, 9.2), room=(1.6, 1.8, 1.7, 1.5), has=("elastic",)),
-    "crowd_kid_f": Style("bowl", main="#F4C531", trim="#E0A923", rim=(12.8, 9.4), room=(1.7, 2.0, 1.9, 1.6), has=("elastic",)),
+    "crowd_kid_f": Style("bowl", main="#F4C531", trim="#E0A923", rim=(12.8, 9.4), room=(1.7, 2.0, 1.9, 1.6)),        # 松紧带会从鬓发里一截截戳出来，不要
     "crowd_grandpa": Style("flatcap", main="#8C7B68", trim="#5F5148", rim=(12.4, 9.0), room=(1.2, 1.4, 1.4, 1.2), visor=(54, 4.9, 1.7, .9)),
     "courier": Style("helmet", main="#F6CF2E", dark="#2C2B34", rim=(13.0, 8.8), room=(1.7, 1.9, 2.0, 2.4), visor=(60, 3.4, .7, .6)),
     "baker": Style("kerchief", main="#EAD3B4", rim=(14, 8), room=(1.4, 1.7, 1.8, 1.1)),
