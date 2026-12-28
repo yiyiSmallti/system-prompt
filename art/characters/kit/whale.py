@@ -18,6 +18,7 @@ from scipy.interpolate import CubicSpline, LinearNDInterpolator, PchipInterpolat
 from scipy.ndimage import map_coordinates
 from scipy.spatial import cKDTree
 
+import art_deepseek as ART
 import cardigan
 import parts as PT
 from battle_deepseek_tool import slim
@@ -46,6 +47,19 @@ BLADE = np.array([
     [105, 14.5, 14.4, 13.9, 12.2, 10.0], [111, 13.2, 13.2, 12.9, 11.7, 9.9], [119, 12.95, 12.9, 12.6, 11.9, 10.8], [124, 12.75, 12.7, 12.3, 11.3, 10.0],
     [128, 12.4, 12.3, 11.7, 10.4, 8.6], [131, 11.75, 11.6, 10.9, 9.2, 6.7], [134, 10.8, 10.6, 9.4, 6.9, 4.3]])
 SWAY = np.array([[0, 3.6], [.13, 2.4], [.27, -.7], [.40, -2.4], [.54, -2.2], [.74, -.7], [1, 1.0]])      # 后中拱起来给尾巴让路，两侧后角最低
+# 袖子：沿手臂多远，外、内、前、后四个半径。画里从正面看贴着手臂垂下来，从侧面看却有身子一半宽，快到袖口才鼓开堆在罗纹上
+SLEEVE = np.array([
+    [4, 6.0, 5.3, 6.4, 6.4], [10, 5.6, 5.2, 6.7, 6.6], [14, 5.4, 5.2, 7.0, 6.9], [18, 5.3, 5.2, 7.3, 7.2], [22, 5.4, 5.1, 7.7, 7.6],
+    [26, 5.5, 5.2, 8.1, 8.0], [30, 6.4, 5.6, 8.3, 8.3], [33, 6.9, 5.9, 8.3, 8.3], [35.5, 6.6, 6.0, 7.9, 7.9], [38.5, 5.3, 5.4, 6.7, 6.7], [42, 4.2, 4.4, 5.4, 5.4]])
+# 袖口：罗纹收得紧，鼓包整圈兜下来盖住它的上沿，手心那面垂得最低
+CUFF = (3.9, 3.2, 4.7, 4.7)
+PILE = np.array([
+    [-180, 34.0, 37.0, 40.2, .10, .25, .15], [-135, 33.6, 36.6, 39.7, .15, .35, .20], [-90, 33.0, 35.8, 38.9, .15, .35, .25], [-45, 32.6, 35.4, 38.6, .15, .40, .30],
+    [0, 32.4, 35.2, 38.6, .15, .45, .30], [45, 32.6, 35.4, 38.6, .15, .40, .30], [90, 33.0, 35.8, 38.9, .15, .35, .25], [135, 33.6, 36.6, 39.7, .15, .35, .20], [180, 34.0, 37.0, 40.2, .10, .25, .15]])
+# 落肩：肩线比开衫窄两厘米，袖窿还是低
+SHOULDER = np.array([[9.4, 2.6, 136.2], [11.2, 2.6, 135.5], [12.9, 2.5, 134.6], [14.4, 2.4, 133.2], [15.6, 2.3, 131.2], [16.5, 2.2, 128.9], [17.1, 2.2, 126.4]])
+HOLE_F = np.array([[14.7, -4.7, 112.1], [15.0, -5.7, 114.4], [15.05, -6.0, 117.0], [15.0, -6.1, 119.5], [15.2, -5.5, 122.4], [16.0, -3.3, 125.0], [17.1, 2.2, 126.4]])
+HOLE_B = np.array([[14.7, 9.6, 112.1], [15.0, 10.4, 114.4], [15.05, 10.6, 117.0], [15.0, 10.5, 119.5], [15.2, 9.8, 122.4], [16.0, 7.6, 125.0], [17.1, 2.2, 126.4]])
 ZIP = 1.25                              # 拉链布带宽
 VENT = 2                                # 后摆开衩到第几列
 
@@ -76,9 +90,9 @@ def _cut():
     T[:, 11] = np.interp(T[:, 0], seam[:, 2], seam[:, 1])
     m.SECT, m.OPEN, m.SEAM, m.SPINE, m.BLADE, m.SWAY, m.TEX = T, O, S, SPINE, BLADE, SWAY, BODY_TEX
     m._SEC = PchipInterpolator(T[:, 0], T[:, 1:])
-    sl = m.SLEEVE.copy()
-    sl[:, 1:] *= np.interp(sl[:, 0], [4, 14, 26, 35], [1, 1.03, 1.08, 1.05])[:, None]
-    m.SLEEVE = sl
+    sl = m.SLEEVE = SLEEVE
+    m.SHOULDER, m.HOLE_F, m.HOLE_B, m.CUFF, m.PILE = SHOULDER, HOLE_F, HOLE_B, CUFF, PILE
+    m._PL = CubicSpline(PILE[:, 0], np.concatenate([PILE[:-1, 1:], PILE[:1, 1:]]), axis=0, bc_type="periodic")
     m._SL = [PchipInterpolator(sl[:, 0], sl[:, i]) for i in range(1, 5)]
     m.knit = lambda a, b: 0 * a         # 卫衣布面是平的，不要针脚
     m.WALE = np.inf                     # 开衫一列列的针不要
@@ -129,12 +143,14 @@ class Cut(H.Style):
 
 
 # ---- 尾巴的版型：中线 (y, z)、半宽、半厚；到尾叶再加外沿 (x, y, z) 和后缘鼓出多少 ----------------------------
+# 日常这条照侧面图：从后摆开衩里出来先贴着腿后面收回去，到小腿鼓出去再收细，尾叶平平地贴着地往前后都伸
 STEM = np.array([
-    [15.3, 88.0, .30, .20], [15.9, 86.2, 1.6, .75], [16.9, 83.6, 2.5, 1.45], [18.3, 80.6, 3.0, 2.1], [19.3, 77.0, 3.3, 2.7], [19.6, 72.0, 3.55, 3.5],
-    [18.9, 65.0, 3.75, 4.5], [18.6, 57.0, 3.6, 4.9], [20.0, 48.0, 3.2, 4.7], [22.2, 38.0, 2.6, 3.7], [24.2, 30.0, 2.2, 2.8], [25.8, 24.4, 2.3, 2.1]])
+    [15.3, 88.0, 0.30, 0.22], [15.9, 86.2, 1.11, 0.75], [17.0, 83.6, 1.67, 1.40], [18.0, 80.4, 1.94, 2.04], [18.1, 77.1, 2.00, 2.47], [16.6, 72.7, 1.94, 2.80],
+    [13.8, 67.8, 2.00, 3.01], [11.2, 62.1, 2.17, 3.49], [10.8, 57.1, 2.39, 4.09], [11.5, 52.7, 2.44, 4.62], [13.0, 48.2, 2.56, 4.95], [14.5, 43.8, 2.61, 4.95],
+    [16.2, 39.3, 2.61, 4.62], [18.1, 34.9, 2.50, 3.82], [19.6, 30.4, 2.28, 2.85], [20.5, 26.0, 2.06, 2.15], [20.6, 23.8, 2.11, 1.99]])
 FLUKE = np.array([
-    [27.2, 19.6, 3.3, 24.4, 20.6, 0, 1.75], [28.8, 17.6, 5.6, 20.0, 18.4, .2, 1.6], [30.6, 16.4, 8.8, 16.6, 17.0, .5, 1.45], [32.4, 15.8, 12.8, 16.4, 16.3, 1.2, 1.25],
-    [34.0, 15.5, 16.6, 19.6, 16.6, 2.0, 1.0], [35.2, 15.4, 19.4, 24.8, 17.6, 3.0, .68], [35.8, 15.4, 20.7, 30.8, 19.4, 4.0, .20]])
+    [20.6, 21.5, 3.2, 18.5, 21.6, 0.0, 1.98], [21.1, 19.9, 6.0, 14.0, 20.0, 0.2, 1.92], [22.2, 18.9, 9.8, 10.3, 18.9, 0.4, 1.85], [23.9, 18.3, 13.8, 9.5, 17.8, 0.9, 1.70],
+    [26.0, 17.9, 17.6, 13.1, 16.9, 1.5, 1.42], [28.4, 17.6, 20.4, 20.2, 15.9, 2.4, 1.02], [30.1, 17.4, 22.1, 28.6, 15.3, 3.7, 0.34]])
 
 
 # 战斗服的尾巴：从腰后搭在裙子外面，粗一倍；尾叶是一大片斜着垂下来的，后缘拖到脚边
@@ -143,7 +159,7 @@ STEM_B = np.array([
 FLUKE_B = np.array([
     [23.0, 28.4, 7.0, 20.0, 29.4, .2, 3.0], [25.8, 23.4, 10.0, 16.6, 24.8, .5, 2.5], [29.0, 19.4, 14.4, 14.4, 20.9, 1.0, 2.1], [32.0, 16.4, 20.0, 15.0, 17.8, 2.0, 1.7],
     [34.0, 14.4, 25.4, 19.4, 14.8, 3.6, 1.25], [35.2, 13.3, 29.2, 27.0, 12.0, 5.4, .8], [35.6, 12.9, 31.2, 35.0, 10.4, 6.8, .22]])
-FORM = {"drop": (STEM, FLUKE, 2.2), "trail": (STEM_B, FLUKE_B, 2.6)}          # 第三个数：尾叶两瓣往下垂多少
+FORM = {"drop": (STEM, FLUKE, .5, (.55, .12, 1.3)), "trail": (STEM_B, FLUKE_B, 2.6, (1.25, .45, 1.0))}          # 后两项：尾叶两瓣往下垂多少；厚薄怎么往尖上收（越小两瓣越厚实）、尖上再薄几成、整体几倍
 
 
 @dataclass(frozen=True)
@@ -174,16 +190,16 @@ class Style:
     strings: bool = True
     hem: float = 6.2
     cuff: float = 7.0
-    over: float = 5.0                   # 袖口盖过手腕多少
+    over: float = 8.2                   # 袖口盖过手腕多少
     main: str = "#A6C2FB"
     light: str = "#C6D9FF"
     deep: str = "#6A89DC"               # 折痕最深处
     line: str = "#4C63AE"               # 缝线
     inside: str = "#6C86D6"             # 衣身里子
     lining: str = "#4A5CA4"             # 帽里
-    fin: str = "#5F88E8"
+    fin: str = "#5784F3"
     fin_light: str = "#8FB0F7"
-    fin_deep: str = "#3F62C4"
+    fin_deep: str = "#4674EA"
     white: str = "#F6F8FF"
     grey: str = "#A9B2D6"               # 白色件上的暗部
     eye: str = "#33365F"
@@ -340,26 +356,27 @@ def dent(P, N, lines):
 
 # ---- 帽子 ----------------------------------------------------------------------------------------------
 HEART = np.array([0, 5.0, 150.0])
-# 从头顶往下的横截面：z, 半宽, 最宽处的 y, 前沿 y, 后沿 y, 方圆（2 是椭圆）
-DOME = np.array([
-    [167.7, 0, 2.8, 2.8, 2.8, 2.0], [167.45, 2.9, 2.8, -1.4, 6.4, 2.0], [166.6, 5.7, 3.0, -4.9, 9.4, 2.0], [165.0, 8.4, 3.2, -7.6, 12.0, 2.02], [163.0, 10.4, 3.4, -9.5, 14.0, 2.05],
-    [160.0, 12.2, 3.8, -11.0, 15.9, 2.1], [156.0, 13.0, 4.6, -12.2, 17.7, 2.15], [152.0, 13.3, 5.6, -12.2, 18.9, 2.25], [148.5, 14.0, 7.0, -12.0, 19.2, 2.35],
-    [145.5, 15.3, 8.8, -11.0, 18.8, 2.5], [143.2, 16.8, 10.4, -10.0, 18.5, 2.6], [141.0, 17.9, 11.2, -9.0, 18.7, 2.7], [139.0, 18.0, 11.4, -8.0, 18.7, 2.7],
-    [136.5, 17.2, 11.4, -7.0, 18.7, 2.7], [133.0, 15.8, 11.0, -6.0, 17.6, 2.7]])
-# 帽口一圈：绕头的角度（0 正前，180 正后），z。前面一个尖，过了耳朵往后斜下去，兜到后颈
-RIM = np.array([[0, 163.0], [14, 161.9], [28, 160.0], [44, 157.8], [58, 155.4], [70, 152.6], [79, 149.4], [86, 146.0], [94, 142.6], [106, 139.9], [120, 138.8], [134, 138.0], [148, 137.0], [164, 136.4], [180, 136.4]])
+CHIN_Z = 140.9
+
+
+def _mouth():
+    """帽口每一点在横截面上转到多少度（0 正前，180 正后）。"""
+    x, d, z = ART.MOUTH.T
+    w, c, n = (np.interp(-z - CHIN_Z, -DOME[:, 0], DOME[:, k]) for k in (1, 2, 5))
+    a = np.degrees(np.arcsin(np.clip(x / np.maximum(w, 1e-6), 0, 1) ** (n / 2)))
+    a = np.where(-d > c, 180 - a, a)
+    a[0], a[-1] = 0, 180
+    return np.stack([a, CHIN_Z + z], -1)
+
+
+DOME = ART.cap() * [1, 1, -1, -1, -1, 1] + [CHIN_Z, 0, 0, 0, 0, 0]      # z, 半宽, 最宽处的 y, 前沿 y, 后沿 y, 方圆
+RIM = _mouth()
 HC, HR = 34, 22                                                             # 半边多少列、从头顶到帽口多少行
 _Q = arc(DOME[:, :2])
 _DOME = PchipInterpolator(_Q, DOME)
-DUCT = (                                                                    # 帽子上的大褶：(角度, z)
-    Crease(((88, 148.8, .05, .1, 0, 0), (102, 146.4, .25, 1.6, .34, .55), (122, 144.7, .32, 2.0, .55, .70), (142, 143.8, .26, 1.6, .38, .55), (160, 143.6, .05, .1, 0, 0)), -1),
-    Crease(((94, 141.8, .05, .1, 0, 0), (110, 141.6, .22, 1.2, .28, .50), (130, 141.0, .25, 1.4, .36, .58), (150, 139.6, .05, .1, 0, 0)), -1),
-    Crease(((170, 147.4, .05, .1, 0, 0), (160, 144.4, .20, 1.3, .24, .48), (150, 141.4, .24, 1.5, .24, .58), (144, 138.0, .14, .8, .12, .5)), 1),
-    Crease(((86, 160.5, .05, .1, 0, 0), (97, 156.0, .28, 1.7, .20, .36), (111, 150.8, .28, 1.6, .24, .42), (124, 147.2, .05, .1, 0, 0)), -1),
-    Crease(((134, 158.0, .05, .1, 0, 0), (136, 153.6, .24, 1.5, .16, .30), (142, 149.4, .24, 1.3, .20, .36), (150, 146.0, .05, .1, 0, 0)), -1),
-    Crease(((74, 147.5, .05, .1, 0, 0), (88, 145.6, .20, 1.1, .20, .45), (106, 143.6, .05, .1, 0, 0)), 1),
-    Crease(((20, 166.4, .05, .1, 0, 0), (28, 164.8, .20, 1.2, .10, .28), (34, 162.4, .22, 1.1, .12, .32), (38, 160.4, .05, .1, 0, 0)), 1),
-    Crease(((112, 139.8, .04, .1, 0, .2), (116, 141.0, .16, .8, .14, .40), (118, 142.6, .05, .1, 0, 0)), 1))
+DUCT = (                                                                    # 帽子上的大褶：(角度, z)。别的折影都在贴图里，形体只留耳后往下兜的两道
+    Crease(((104, 147.0, .05, .1, 0, 0), (118, 145.2, .28, 1.8, .30, .40), (138, 144.0, .28, 1.8, .34, .45), (156, 143.6, .05, .1, 0, 0)), -1),
+    Crease(((112, 141.4, .05, .1, 0, 0), (126, 140.8, .22, 1.3, .22, .35), (146, 140.0, .05, .1, 0, 0)), -1))
 
 
 def dome(th, q, off=0.0):
@@ -381,6 +398,27 @@ def on_dome(th, z):
     return dome(np.asarray(th, float), down_to(z))
 
 
+def relax(th, q, rows=(5, HR), cols=(6, 28), scale=.26, times=500):
+    """帽口下角往前勾，直着往下铺的列会越过帽口再折回来，布叠了一层，描边在那里打结。只在这一片里让格子互相匀开（Winslow 方程），绕着那个角走；四周和帽口不动。"""
+    a, b = th * scale, np.array(np.broadcast_to(q, th.shape), float)
+    s = np.s_[rows[0]:rows[1], cols[0]:cols[1]]
+    d = lambda v: (np.roll(v, -1, 1) - np.roll(v, 1, 1))[s] / 2
+    e = lambda v: (np.roll(v, -1, 0) - np.roll(v, 1, 0))[s] / 2
+    for _ in range(times):
+        A, B, C = e(a) ** 2 + e(b) ** 2, d(a) * e(a) + d(b) * e(b), d(a) ** 2 + d(b) ** 2
+        for v in (a, b):
+            x = np.roll(v, -1, 0)
+            y = np.roll(v, 1, 0)
+            cross = (np.roll(x, -1, 1) - np.roll(x, 1, 1) - np.roll(y, -1, 1) + np.roll(y, 1, 1))[s] / 4
+            new = (A * (np.roll(v, -1, 1) + np.roll(v, 1, 1))[s] + C * (x + y)[s] - 2 * B * cross) / np.maximum(2 * (A + C), 1e-9)
+            v[s] += .8 * (new - v[s])
+    for j in range(cols[0], cols[1]):                                               # 角上的格子会被拉长，每一列再照长短匀开一半
+        n = np.concatenate([[0], np.cumsum(np.hypot(np.diff(a[:, j]), np.diff(b[:, j])))])
+        w = np.concatenate([[0], np.cumsum(np.hypot(np.diff(th[:, j]) * scale, np.diff(q[:, j])))])
+        a[:, j], b[:, j] = (PchipInterpolator(n, v[:, j])(.5 * w / w[-1] * n[-1] + .5 * n) for v in (a, b))
+    return a / scale, b
+
+
 @lru_cache(2)
 def shape_hood():
     """外层、里子、帽口线。列从正前数到正后，行从头顶数到帽口。"""
@@ -392,31 +430,32 @@ def shape_hood():
     t = t ** .95
 
     def sheet(t, off=0.0):
-        th = th0 + (edge[:, 0] - th0) * t[:, None] ** 1.5
-        P = dome(th, qr * t[:, None], off)
+        P = dome(*relax(th0 + (edge[:, 0] - th0) * t[:, None] ** 1.5, qr * t[:, None]), off)
         P[:, [0, -1], 0] = 0
         return P
     lines = laid(on_dome, DUCT)
     P = sheet(t)
     N = grid_normals(P)
-    N *= np.sign((N * (P - HEART)).sum(-1, keepdims=True))
+    q = ART.cap()[::-1]
+    axis = np.stack([0 * P[..., 0], -np.interp(P[..., 2] - CHIN_Z, q[:, 0], q[:, 2]), P[..., 2]], -1)      # 朝外是离开同一高度的轴线：额前帽檐底下那一面朝着头，拿头心来判会判反
+    N *= np.sign((N * (P - axis)).sum(-1, keepdims=True) + 1e-9)
     N[0] = 0, 0, 1
     out = P - N * (dent(P, N, lines) * step(np.arange(HR + 1), HR, HR - 2)[:, None])[..., None]
     out[:, [0, -1], 0] = 0
-    ti = np.linspace(.0, 1, 13) ** .9
-    inner = sheet(ti)
-    Ni = grid_normals(inner)
-    Ni *= np.sign((Ni * (inner - HEART)).sum(-1, keepdims=True))
-    Ni[0] = 0, 0, 1
-    inner = inner - Ni * ((.70 + dent(inner, Ni, lines)) * step(ti, 1, .93)[:, None])[..., None]
+    i = np.append(np.arange(0, HR - 1, 2), (HR - 1, HR))                      # 里子用外层自己的那些行往里收：行对不上，它会抄近路戳到外面来
+    ti = t[i]
+    thin = np.interp(th0, (30, 62, 100, 130), (.22, .6, .6, .8))                                # 额前那一截帽檐上下两面只隔一厘米，收多了两层里子会互相穿出去
+    inner = out[i] - N[i] * (thin * np.where(i == HR, .4, np.where(i == HR - 1, .85, 1))[:, None])[..., None]
     inner[:, [0, -1], 0] = 0
     return out, inner, P[-1], lines, t, ti
 
 
 # 帽子上的鳍：中线（从根到尖）、半宽、正面朝向
-HEAD_FIN = (((12.1, .2, 160.6), (13.9, 4.2, 158.9), (16.4, 8.6, 156.0), (18.7, 12.0, 152.6)), ((0, 0), (.10, 1.55), (.34, 2.85), (.62, 2.55), (.86, 1.2), (1, 0)), 1.0, (.50, -.62, .60))
-BACK_FIN = (((0, 16.0, 159.6), (0, 17.9, 156.0), (0, 19.1, 152.0), (0, 19.2, 148.6), (0, 18.5, 145.8)), ((0, 0), (.22, 1.55), (.48, 2.5), (.72, 1.9), (.90, .75), (1, 0)), .95, (0, 1, .08))
-EYE = (54, 164.0, 1.38)
+HEAD_FIN = (((11.0, 3.0, 160.3), (13.4, 6.2, 159.0), (16.2, 9.8, 156.6), (18.5, 12.9, 153.9)), ((0, 0), (.10, 1.5), (.34, 2.65), (.62, 2.45), (.86, 1.15), (1, 0)), .95, (.50, -.62, .60))
+BACK_FIN = (((0, 14.4, 158.0), (0, 16.6, 154.6), (0, 17.9, 151.0), (0, 18.2, 148.6), (0, 17.0, 145.8)), ((0, 0), (.22, 1.55), (.48, 2.5), (.72, 1.9), (.90, .75), (1, 0)), .95, (0, 1, .08))
+# 鲸鱼的眼睛：在帽面哪里（角度、高）；从正前往外偏几度看过去是个正椭圆，半宽、半高。那块布又朝侧又朝下，顺着法线贴一个圆，正面看会缺一块角
+EYE = (50, 162.2, 12, .97, 1.30)
+EYE_RING = np.array([[1, -.25], [1, .13], [.88, .30], [.52, .42], [0, .47]])           # 从外圈到中心：半径几成、离布多高。最外一圈压进布里，不露底
 
 
 def hood(st):
@@ -429,10 +468,11 @@ def hood(st):
     T = unit(np.roll(r[:-1], -1, 0) - np.roll(r[:-1], 1, 0))
     T = np.concatenate([T, T[:1]])
     O = unit(np.cross(T, unit(r - HEART)))
-    V = np.cross(T, O)
+    O = O * np.sign((O * (r - [0, 12.0, 150.0])).sum(-1, keepdims=True))      # 朝帽口外
+    V = unit(r - HEART - O * ((r - HEART) * O).sum(-1, keepdims=True))
     a = np.linspace(0, 2 * np.pi, 8)
     a[-1] = 0
-    tube_ = r[:, None] + (O[:, None] * np.cos(a)[None, :, None] + V[:, None] * np.sin(a)[None, :, None] * .85) * .30
+    tube_ = (r + O * .20 + V * .06)[:, None] + (O[:, None] * np.cos(a)[None, :, None] + V[:, None] * np.sin(a)[None, :, None] * .85) * .32
     tube_[-1] = tube_[0]
     B.put("pipe", tube_, RECT["pipe"], np.broadcast_to(r[:, None], tube_.shape), head, mirror=False, ink=.75)
     if st.whale:
@@ -440,30 +480,43 @@ def hood(st):
         B.put("headfin", Q, RECT["headfin"], c, head)
         Q, c = leaf(*BACK_FIN)
         B.put("backfin", Q, RECT["backfin"], c, head, mirror=False)
-        o, n, a1, a2 = eye_frame()
-        ang = np.linspace(0, 2 * np.pi, 19)
-        ang[-1] = 0
-        d = np.cos(ang)[:, None] * a1 + np.sin(ang)[:, None] * a2
-        E = np.stack([o + d * EYE[2] * k + n * h for k, h in ((1, -.25), (1, .22), (.86, .48), (.5, .66), (0, .72))])
-        B.put("eye", E, RECT["eye"], o - n, head, sv=np.array([0, .12, .3, .6, 1]))
+        o, n, _, _, _, E = eye_patch()
+        B.put("eye", E, RECT["eye"], o - n, head, ink=0, sv=np.array([0, .12, .3, .6, 1]))
     v, f, uv, thin, w, _ = B.arrays()
     return Part("whale_hood", v * .01, f, "whale_hood", uv, .0011, st.ink, bones=w, thin=thin), B
 
 
-def eye_frame():
-    o = on_dome(EYE[0], EYE[1])
-    a, b = on_dome(EYE[0] + .3, EYE[1]) - o, on_dome(EYE[0], EYE[1] - .1) - o
-    n = unit(np.cross(a, b))
-    n = n * np.sign(n @ (o - HEART))
-    a1 = unit(np.cross([0, 0, 1.0], n))
-    return o, n, a1, np.cross(n, a1)
+@lru_cache(1)
+def eye_patch():
+    """眼心、布的朝向、看它的方向、椭圆的两根半轴、一圈圈的点。"""
+    import bpy  # noqa: F401  mathutils 要等它先装进来
+    from mathutils import Vector
+    from mathutils.bvhtree import BVHTree
+    S = dome(*np.meshgrid(np.linspace(8, 100, 140), np.linspace(down_to(168.0), down_to(154.0), 120)))      # 量的是加密过的光滑帽面：布是一格格的平面，照着它走边上会有折角
+    r, c = S.shape[:2]
+    q = np.arange(r * c).reshape(r, c)
+    cloth = BVHTree.FromPolygons([tuple(p) for p in S.reshape(-1, 3)], [tuple(map(int, p)) for p in np.stack([q[:-1, :-1], q[1:, :-1], q[1:, 1:], q[:-1, 1:]], -1).reshape(-1, 4)])
+    a = np.radians(EYE[2])
+    v = np.array([np.sin(a), -np.cos(a), 0])
+    X, Y = np.array([np.cos(a), np.sin(a), 0]) * EYE[3], np.array([0, 0, EYE[4]])
+
+    def land(p):
+        h, n = cloth.ray_cast(Vector(p + v * 12), Vector(-v), 30)[:2]
+        n = np.array(n)
+        return np.array(h), n * np.sign(n @ v)
+    o, n = land(on_dome(EYE[0], EYE[1]))
+    t = np.linspace(0, 2 * np.pi, 29)
+    t[-1] = 0
+    E = np.array([[p + m * h for p, m in (land(o + (X * np.cos(w) + Y * np.sin(w)) * k) for w in t)] for k, h in EYE_RING])
+    return o, n, v, X, Y, E
 
 
 # ---- 帽领、抽绳、大臂鳍 -----------------------------------------------------------------------------------
 # 帽领的横截面，逆着绕一圈：离领缝多远、离布多高，都是比例。中间凹一下，是帽子堆出来的两层
 ROLL = np.array([[-.02, 0], [-.09, .28], [-.10, .62], [-.03, .90], [.12, 1.0], [.28, .95], [.40, .80], [.47, .70], [.55, .74], [.68, .72], [.84, .56], [.97, .34], [1.0, .16], [.93, .02], [.60, -.02]])
-WIDE = {"up": ((0, .9), (.10, 2.4), (.26, 4.3), (.45, 5.5), (.72, 6.5), (1, 7.2)), "down": ((0, .9), (.10, 2.4), (.26, 4.6), (.45, 6.4), (.72, 11.0), (1, 17.5))}
+WIDE = {"up": ((0, .8), (.10, 1.9), (.26, 4.6), (.45, 6.7), (.72, 7.2), (1, 7.2)), "down": ((0, .9), (.10, 2.4), (.26, 4.6), (.45, 6.4), (.72, 11.0), (1, 17.5))}
 TALL = {"up": ((0, .5), (.10, 1.5), (.26, 2.7), (.45, 3.4), (.72, 3.5), (1, 3.4)), "down": ((0, .5), (.10, 1.6), (.26, 3.1), (.45, 4.2), (.72, 5.4), (1, 6.0))}
+LAP = ((0, .2), (.06, .9), (.16, 1.35), (.45, 1.5), (.75, 1.2), (1, .9))      # 帽领里沿盖过领缝多少厘米：拉链上段压在它底下
 COL = 30                                                                    # 帽领半边多少站
 DRAPE = (                                                                   # 帽领上的折痕：(第几站的比例, 绕一圈的比例)
     Crease(((.14, .34, .03, .05, 0, 0), (.26, .43, .20, .8, .16, .60), (.44, .47, .26, 1.0, .14, .72), (.62, .46, .26, 1.0, .13, .66), (.82, .46, .05, .1, 0, .3)), 1),
@@ -538,7 +591,7 @@ def shape_collar(st):
     O = np.cross(T, N)
     O = unit(O * np.sign((O * (S - [0, 2.5, 0]) * [1, 1, 0]).sum(-1, keepdims=True)))
     O[-1, 0] = 0
-    wide, tall = [PchipInterpolator(*np.array(k[st.hood]).T)(u) for k in (WIDE, TALL)]
+    wide, tall, lap = [PchipInterpolator(*np.array(k).T)(u) for k in (WIDE[st.hood], TALL[st.hood], LAP)]
     # 从领缝沿着布一步步往外走，记下每一步的位置和法线
     walk, norm, p, d = [S], [N], S, O
     m = 14
@@ -562,7 +615,7 @@ def shape_collar(st):
     f = (k - i0)[None, :, None]
     base, nb = walk[:, i0] * (1 - f) + walk[:, i0 + 1] * f, norm[:, i0] * (1 - f) + norm[:, i0 + 1] * f
     lift = unit(nb * (1 - .55 * up) + np.array([0, 0, 1.0]) * .75 * up)
-    P = base + lift * (ring[:, 1] * tall[:, None])[..., None] - O[:, None] * (np.clip(-ring[:, 0], 0, 1) * wide[:, None])[..., None] * np.array([1, 1, .3])
+    P = base + lift * (ring[:, 1] * tall[:, None])[..., None] - O[:, None] * (np.clip(-ring[:, 0] / .10, 0, 1) * lap[:, None])[..., None] * np.array([1, 1, .3])
     P += nb * .12
     P[0] = P[0, :-1].mean(0)
     P[:, -1] = P[:, 0]
@@ -602,32 +655,68 @@ BEAD = ((0, 0), (.04, .55), (.12, .95), (.24, .92), (.34, .50), (.5, .42), (.66,
 TIP = ((0, 0), (.06, .40), (.5, .42), (.94, .38), (1, 0))                    # 普通绳头
 
 
+# 胸口的绣花，照 hoodie_f 量的：(离中线, 高度, 半宽)，厘米。她右边一条鲸尾，左边一枝鱼骨
+STITCH = {-1: (((9.42, 112.77, .11), (8.96, 112.55, .13), (8.45, 112.12, .14), (8.47, 111.08, .13)), ((7.41, 112.86, .11), (7.85, 112.55, .13), (8.43, 112.12, .14))),
+          1: (((9.57, 113.97, .02), (9.57, 113.41, .22), (9.57, 112.96, .32), (9.55, 112.45, .20), (9.57, 111.89, .14), (9.67, 110.68, .14), (9.70, 109.57, .14)),
+              ((7.98, 112.68, .03), (8.40, 112.0, .13), (8.91, 111.59, .16), (9.55, 111.44, .14)), ((10.68, 112.48, .03), (10.12, 112.05, .12), (9.64, 111.81, .12)),
+              ((8.89, 111.08, .12), (9.26, 110.88, .14), (9.67, 110.63, .13)), ((10.63, 111.10, .13), (10.30, 110.80, .15), (9.82, 110.56, .14)), ((9.23, 110.31, .08), (9.67, 110.39, .09)))}
+
+
+def stitch(c, line, side):
+    """一道绣线：贴着布的扁带子，中间鼓一点。返回 (点, 中线, {骨名: 权重})。"""
+    q = np.array(line, float)
+    q = (q - [9.4 if side > 0 else 8.5, 111.8, 0]) * [.80, .80, .85] + [10.05 if side > 0 else 9.75, 111.8, 0]            # 拉链比画里靠外，夹在拉链和抽绳中间放得下
+    q = np.stack([(q[:, 0] + .12) / .928, 113.97 + (q[:, 1] - 104) / .93, q[:, 2] * 1.08], -1)      # 上面是她穿好以后的厘米，这里换回母版身高
+    s = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(q[:, :2], axis=0), axis=1))])
+    x, z, r = PchipInterpolator(s, q)(np.linspace(0, s[-1], max(4, int(s[-1] / .55) + 1))).T
+    p, n = c.drop(np.stack([x, np.full(len(x), -11.0), z], -1))
+    W = c.weight(p, 8)
+    T = unit(np.gradient(p, axis=0))
+    S = unit(np.cross(T, n))
+    p = p + n * .05
+    a = np.linspace(0, 2 * np.pi, 7)
+    a[-1] = 0
+    V = p[:, None] + S[:, None] * (r[:, None] * np.cos(a))[..., None] + n[:, None] * (np.maximum(r, .06)[:, None] * .7 * np.sin(a))[..., None]
+    V, p = np.concatenate([p[None, :1].repeat(7, 1), V, p[None, -1:].repeat(7, 1)]), np.concatenate([p[:1], p, p[-1:]])
+    W = np.concatenate([W[:1], W, W[-1:]])[:, None]
+    (V, _), (p, _) = flat(V, W), flat(p[:, None], W)
+    if side < 0:
+        V, p = V * [-1, 1, 1], p * [-1, 1, 1]
+    w = named(np.broadcast_to(W, (*V.shape[:2], W.shape[-1])))
+    return V, np.broadcast_to(p, V.shape), {k if side > 0 else H.other(k): x for k, x in w.items()}
+
+
 def trim(st):
-    """跟着上身走的零碎：帽领、抽绳、大臂上的鳍。"""
+    """跟着上身走的零碎：帽领、抽绳、大臂上的鳍、胸口的绣花。"""
     B, springs, chain = Bag(), [], []
     c, Q, mid, W, _, S = shape_collar(st)
     V, W = flat(Q, W)
     B.put("collar", V, RECT["collar"], flat(mid, W)[0], named(W))
     if st.strings:
-        z = np.linspace(125.2, 112.6, 9)
-        p, n = c.drop(np.stack([np.interp(z, [112, 125], [12.7, 11.8]), np.full(9, -11.0), z], -1))
-        p = p + n * np.linspace(.55, .85, 9)[:, None]
-        w = c.weight(p[0], 12)
+        z = np.linspace(129.4, 109.4, 11)                                          # 上头藏进帽领底下
+        p, n = c.drop(np.stack([np.interp(z, [112, 125, 129], [12.7, 11.8, 11.2]), np.full(11, -11.0), z], -1))
+        p = p + n * np.interp(z, (109.4, 125.2, 127.4), (1.0, .75, .35))[:, None]
+        w = c.weight(p[0], 12) * np.isin(H.BONES, ["Hips", "Spine", "Spine1", "Spine2"])      # 只跟躯干，手臂放下来绳子才是直着垂的
+        w = w / w.sum()
         end = p[-1]
         knob, kc = leaf(np.stack([end + [0, -.05, .25], end + [.02, -.1, -1.6], end + [.05, -.1, -3.4]])[:3 if st.whale else 2], BEAD if st.whale else TIP, .42, n[-1], m=17, n=10, belly=.7)
-        joints = H.unpose(np.stack([p[0], p[5], knob[-1, 0]]), np.tile(w, (3, 1)))
+        joints = H.unpose(np.stack([p[0], p[6], knob[-1, 0]]), np.tile(w, (3, 1)))
         for key, (P, cc) in (("cord", tube(p, .30)), ("bone", (knob, kc))):
             o, m = B.put(key, flat(P, w)[0], RECT["cord"] if key == "cord" else RECT["bone"], flat(cc, w)[0], named(w), ink=.7)
             chain.append((o, m, P[..., 2].ravel()))
         for side, tag in ((1, "l"), (-1, "r")):
-            springs.append(dict(name=f"cord_{tag}", parent="Spine2", points=(joints * [side, 1, 1] * .01).tolist(), side=side, z=(p[0, 2], p[5, 2])))
+            springs.append(dict(name=f"cord_{tag}", parent="Spine2", points=(joints * [side, 1, 1] * .01).tolist(), side=side, z=(p[0, 2], p[6, 2])))
     if st.whale:
-        s, phi, up = np.array([7.5, 12.0, 17.0, 21.5, 25.0]), np.array([-4, -8, -16, -26, -35.0]), np.array([-.5, .5, 1.7, 3.0, 4.2])
+        s, phi, up = np.array([9.0, 13.5, 18.5, 23.0, 26.5]), np.array([-6, -12, -22, -32, -42.0]), np.array([-.9, .2, 1.2, 2.2, 3.2])
         mid_ = H.ring(phi, s, [r + up for r in H.sleeve_r(s)])
         _, O = H.axis(s)
         P, cc = leaf(mid_, ((0, 0), (.08, 1.5), (.30, 3.1), (.55, 3.3), (.80, 1.9), (.94, .7), (1, 0)), 1.05, unit(O[2] * 1.0 + [0, -.55, .1]), m=17)
         w = c.weight(H.ring(phi[:3], s[:3], H.sleeve_r(s[:3])), 12).mean(0)
         B.put("armfin", flat(P, w)[0], RECT["armfin"], flat(cc, w)[0], named(w))
+        for side, lines in STITCH.items():
+            for i, q in enumerate(lines):
+                V, m, w = stitch(c, q, side)
+                B.put(f"stitch{side}{i}", V, RECT["cord"], m, w, mirror=False, ink=.45)
     v, f, uv, thin, w, new = B.arrays()
     for q in springs:
         a, b = np.zeros(len(v)), np.zeros(len(v))
@@ -700,7 +789,7 @@ LINKS, ROWS, AROUND = 8, 44, 36
 
 
 def tail_grid(t):
-    stem, fluke, sag = FORM[t.form]
+    stem, fluke, sag, (full, taper, fat) = FORM[t.form]
     n, end = len(stem), stem[-1, 0]
     y, z = np.concatenate([stem[:, 0], fluke[:, 0]]), np.concatenate([stem[:, 1], fluke[:, 1]])
     x = np.concatenate([stem[:, 2] * t.girth, fluke[:, 2] * np.interp(fluke[:, 2], [3, 9], [t.girth, t.span])])
@@ -729,7 +818,7 @@ def tail_grid(t):
     lean = step(r, q[n - 1], q[-1])[:, None]
     P[..., 1] = C[:, :1] * (1 - k) + C[:, 2:3] * k + bow[:, None] * np.sin(np.pi * np.clip(k, 0, 1)) ** .8
     P[..., 2] = C[:, 1:2] * (1 - k) + C[:, 3:4] * k - (.4 + 1.3 * sag * lean) * lean * k * (1 - k) * 4
-    h = hd[:, None] * np.sign(c) * np.abs(c) ** (1 + .25 * lean) * (1 - .45 * lean * k)
+    h = hd[:, None] * (1 + (fat - 1) * lean) * np.sign(c) * np.abs(c) ** (1 + (full - 1) * lean) * (1 - taper * lean * k)
     P[..., 1] += h * nn[:, :1]
     P[..., 2] += h * nn[:, 1:]
     tip = P[-1:].copy()                                                      # 后缘收成一条线
@@ -842,13 +931,10 @@ def dashes(x, run=.42, gap=.20):
 
 
 def fin_paint(bd, slot, back=False):
-    """鳍：深蓝厚布，边上一圈压线，根部深、尖上亮。a 绕一圈（0、.5 是两条边），b 从根到尖。"""
+    """鳍：正蓝色的厚布，根上深一点，两条边亮一线。a 绕一圈（0、.5 是两条边），b 从根到尖。"""
     I, P, a, b = bd.open(slot)
     e = np.minimum(np.minimum(np.abs(a - 0), np.abs(a - 1)), np.abs(a - .5))        # 离边多远，圈的比例
-    I.add(.55, step(e, .050, .012)), I.add(.25, step(b, .15, .95))
-    I.cover(.55 * step(b, .34, .0)), I.draw((e - .075) * 40, .10, .55 if not back else .4)
-    mid = np.abs(np.where(a < .5, a - .25, a - .75))
-    I.cover(.30 * step(mid, .035 * (1 - b) + .012, .0) * step(b, .06, .2) * step(b, .92, .6))
+    I.add(.30, step(b, .1, .8)), I.add(.45, step(e, .040, .010)), I.cover(.70 * step(b, .42, .0))
     bd.close(slot, bd.tone(I, "fin", "fin_light", "fin_deep"))
 
 
@@ -876,8 +962,9 @@ def paint_hood(st, path):
             C[:, 2] -= .7 if L is HEAD_FIN else .3
             d = cKDTree(C).query(P.reshape(-1, 3))[0].reshape(a.shape)
             I.cover(t * step(d, w + .5, w))
-        d = np.linalg.norm(P - eye_frame()[0], axis=-1)
-        I.cover(.5 * step(d, EYE[2] + .45, EYE[2] + .15))
+        o, _, v, X, Y, _ = eye_patch()
+        d = (np.hypot((P - o) @ X / (X @ X), (P - o) @ Y / (Y @ Y)) - 1) * EYE[3]
+        I.cover(.5 * step(np.where((P - o) @ v > -4, d, 9), .45, .15))
     bd.close(s, bd.tone(I, "main", "light", "deep"))
     s = B.slots["lining"]
     I, P, a, b = bd.open(s)
@@ -897,12 +984,11 @@ def paint_hood(st, path):
         fin_paint(bd, q.slots[k], k == "backfin")
     s = B.slots["eye"]
     I, P, a, b = bd.open(s)
-    o, n, a1, a2 = eye_frame()
-    x, y = ((P - o) @ a1) / EYE[2], ((P - o) @ a2) / EYE[2]
-    up = 1 if a2[2] > 0 else -1
+    r = np.interp(b, [0, .12, .3, .6, 1], EYE_RING[:, 0])
+    x, y = r * np.cos(a * 2 * np.pi), r * np.sin(a * 2 * np.pi)
     col = np.broadcast_to(bd.c["eye"], (*x.shape, 3)).copy()
-    col += (bd.c["fin_deep"] - col) * (.65 * step(np.hypot(x, y * up + .25), 1.02, .95) * step(y * up, -.25, -.45) * step(np.hypot(x, y), .92, .86))[..., None]
-    col += (1 - col) * (step(np.hypot(x * 1.0, y * up - .48), .25, .20))[..., None]
+    col += (bd.c["fin_deep"] - col) * (.65 * step(np.hypot(x, y + .25), 1.02, .95) * step(y, -.25, -.45) * step(np.hypot(x, y), .92, .86))[..., None]
+    col += (1 - col) * (step(np.hypot(x, y - .48), .25, .20))[..., None]
     bd.close(s, col)
     # 帽领
     c, Q, _, _, lines, seam = shape_collar(st)
@@ -1050,7 +1136,7 @@ def paint_tail(st, path):
 
 
 # ---- 对外 ----------------------------------------------------------------------------------------------
-SLIM = dict(whale_hoodie=.75, whale_collar=.75, whale_hood=.48, whale_tail=.80)      # 交出去前各减到几成
+SLIM = dict(whale_hoodie=.95, whale_collar=1.0, whale_hood=1.0, whale_tail=1.0)      # 交出去前各减到几成
 
 
 def build(b=None, st=None):

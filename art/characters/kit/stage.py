@@ -52,7 +52,7 @@ CLAUDE, CLAUDE_ARMS = SH.Shape("claude", 1.68, .95, 1.01, .88, (.90, .92), (.62,
 CHATGPT, CHATGPT_ARMS = SH.Shape("chatgpt", 1.66, shoulder=.90, chest=(.86, .97), waist=(.80, .90), hips=(.95, .97), arm=.970, limb=(.95, .955), neck=(.82, .97), hand=.93, foot=.97, high=.6), (-3, 75, -11, 1.1)
 
 # DeepSeek，校服
-DEEPSEEK, DEEPSEEK_ARMS = SH.Shape("deepseek", 1.51, 1.04, .99, .96, limb=(.98, .98)), None
+DEEPSEEK, DEEPSEEK_ARMS = SH.Shape("deepseek", 1.51, 1.04, .99, .96, limb=(.98, .98), neck=(.84, 1.0)), (4, 58, -5)
 
 # DeepSeek，战斗服
 DEEPSEEK_BATTLE, DEEPSEEK_BATTLE_ARMS = DEEPSEEK, None
