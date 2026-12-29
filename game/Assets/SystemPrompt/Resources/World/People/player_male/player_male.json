@@ -152,7 +152,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_mouth",
@@ -166,7 +169,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_sclera",
@@ -180,7 +186,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_iris",
@@ -194,7 +203,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 1
+   "order": 1,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_shine",
@@ -208,7 +220,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 2
+   "order": 2,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_teeth",
@@ -222,7 +237,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_tongue",
@@ -236,7 +254,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_lash",
@@ -250,7 +271,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 3
+   "order": 3,
+   "under": null,
+   "through": 0.6,
+   "near": 0.0
   },
   {
    "name": "face_line",
@@ -264,7 +288,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 4
+   "order": 4,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "boy_hair",
@@ -278,7 +305,10 @@
    "inkWidth": 0.727,
    "blend": "cutout",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": "#7E7A92",
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "skin",
@@ -292,7 +322,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "shirt",
@@ -306,7 +339,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "tie",
@@ -320,7 +356,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "cardigan",
@@ -334,7 +373,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "trousers",
@@ -348,7 +390,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "trousers_sock",
@@ -362,7 +407,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "shoe_loafer",
@@ -376,7 +424,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "flat",
@@ -496,22 +547,30 @@
   {
    "bone": "mixamorig:Spine2",
    "world": [
-    0.0,
+    0.0399,
     1.33763,
-    -0.01235
+    -0.00392
    ],
-   "to": null,
-   "radius": 0.11277777777777775
+   "to": [
+    -0.0399,
+    1.33763,
+    -0.00392
+   ],
+   "radius": 0.10670356384111018
   },
   {
    "bone": "mixamorig:Spine1",
    "world": [
-    0.0,
+    0.0455,
     1.22387,
-    -0.00408
+    -0.004
    ],
-   "to": null,
-   "radius": 0.1074074074074074
+   "to": [
+    -0.0455,
+    1.22387,
+    -0.004
+   ],
+   "radius": 0.10376264829071928
   },
   {
    "bone": "mixamorig:Hips",
@@ -654,6 +713,48 @@
     -0.024
    ],
    "radius": 0.05
+  }
+ ],
+ "gussets": [
+  {
+   "bone": "armpit_l",
+   "shoulder": [
+    0.12271,
+    0.01938,
+    1.38006
+   ],
+   "hem": [
+    0.05121,
+    0.00249,
+    -0.23214
+   ],
+   "along": [
+    0.32552,
+    0.01724,
+    -0.94538
+   ],
+   "tight": 0.06659,
+   "most": 0.8
+  },
+  {
+   "bone": "armpit_r",
+   "shoulder": [
+    -0.12271,
+    0.01938,
+    1.38006
+   ],
+   "hem": [
+    -0.05228,
+    0.00258,
+    -0.23255
+   ],
+   "along": [
+    -0.32552,
+    0.01724,
+    -0.94538
+   ],
+   "tight": 0.06659,
+   "most": 0.8
   }
  ],
  "faces": [
@@ -1000,46 +1101,5 @@
  ],
  "variants": [],
  "tags": [],
- "gussets": [
-  {
-   "bone": "armpit_l",
-   "shoulder": [
-    0.12271,
-    0.01938,
-    1.38006
-   ],
-   "hem": [
-    0.05135,
-    0.00256,
-    -0.23231
-   ],
-   "along": [
-    0.32552,
-    0.01724,
-    -0.94538
-   ],
-   "tight": 0.06659,
-   "most": 0.8
-  },
-  {
-   "bone": "armpit_r",
-   "shoulder": [
-    -0.12271,
-    0.01938,
-    1.38006
-   ],
-   "hem": [
-    -0.05136,
-    0.00256,
-    -0.23231
-   ],
-   "along": [
-    -0.32552,
-    0.01724,
-    -0.94538
-   ],
-   "tight": 0.06659,
-   "most": 0.8
-  }
- ]
+ "strands": []
 }

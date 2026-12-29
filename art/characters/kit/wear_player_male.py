@@ -109,8 +109,8 @@ def one(p):
 
 
 def neck(parts):
-    """脖子的 drawn 改成一个数。person.trim 剪掉领子里那截脖子时漏剪了这一列，长短对不上，组装会报错。"""
-    return [replace(p, drawn=np.ones(1)) if p.name == "neck" and p.drawn is not None else p for p in parts]
+    """下巴的影子已经画在贴图里，整个脖子都不再收别处投来的影子。"""
+    return [replace(p, drawn=np.ones(len(p.v))) if p.name == "neck" and p.drawn is not None else p for p in parts]
 
 
 def fit(parts):

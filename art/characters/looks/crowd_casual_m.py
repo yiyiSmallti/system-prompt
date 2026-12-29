@@ -13,4 +13,4 @@ DYES = tuple((n, HAIR[i], c) for n, i, c in (
 
 def make():
     return dress.person("crowd_casual_m", "cuts_boys hands tops jackets trousers footwear",
-                        arms=20, cut=dict(tops=14), tuck=(("tops", "jacket"),), ride=(("jacket", "trousers", .98, .90),), dyes=DYES, tags=("crowd", "adult"))
+                        arms=20, cut=dict(tops=14), tuck=(("tops", "jacket", 1.05), ("trousers", "tops")), ride=(("jacket", "trousers", .98, .90),), dyes=DYES, tags=("crowd", "adult"))

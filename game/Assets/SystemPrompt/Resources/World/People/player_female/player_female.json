@@ -152,7 +152,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_mouth",
@@ -166,7 +169,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_sclera",
@@ -180,7 +186,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_iris",
@@ -194,7 +203,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 1
+   "order": 1,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_shine",
@@ -208,7 +220,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 2
+   "order": 2,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_teeth",
@@ -222,7 +237,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_tongue",
@@ -236,7 +254,10 @@
    "inkWidth": 0.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "face_lash",
@@ -250,7 +271,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 3
+   "order": 3,
+   "under": null,
+   "through": 0.6,
+   "near": 0.0
   },
   {
    "name": "face_line",
@@ -264,7 +288,10 @@
    "inkWidth": 0.0,
    "blend": "blend",
    "gloss": 0.0,
-   "order": 4
+   "order": 4,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "player_hair",
@@ -278,7 +305,10 @@
    "inkWidth": 0.545,
    "blend": "cutout",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": "#C2BDCB",
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "player_clip",
@@ -292,7 +322,10 @@
    "inkWidth": 0.545,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.05
   },
   {
    "name": "player_badge",
@@ -306,7 +339,10 @@
    "inkWidth": 0.455,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "skin",
@@ -320,7 +356,10 @@
    "inkWidth": 0.636,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "shirt",
@@ -334,7 +373,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "bow",
@@ -348,7 +390,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "cardigan",
@@ -362,7 +407,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "skirt",
@@ -376,7 +424,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "leg_skin",
@@ -390,7 +441,10 @@
    "inkWidth": 0.818,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "leg_sock",
@@ -404,7 +458,10 @@
    "inkWidth": 1.0,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "shoe_loafer",
@@ -418,7 +475,10 @@
    "inkWidth": 0.909,
    "blend": "opaque",
    "gloss": 0.0,
-   "order": 0
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
   },
   {
    "name": "flat",
@@ -885,22 +945,30 @@
   {
    "bone": "mixamorig:Spine2",
    "world": [
-    0.0,
+    0.03513,
     1.235,
-    -0.012
+    -0.00438
    ],
-   "to": null,
-   "radius": 0.105
+   "to": [
+    -0.03513,
+    1.235,
+    -0.00438
+   ],
+   "radius": 0.1046593569675611
   },
   {
    "bone": "mixamorig:Spine1",
    "world": [
-    0.0,
+    0.03892,
     1.13,
-    -0.004
+    -0.00332
    ],
-   "to": null,
-   "radius": 0.1
+   "to": [
+    -0.03892,
+    1.13,
+    -0.00332
+   ],
+   "radius": 0.09768602475807689
   },
   {
    "bone": "mixamorig:Hips",
@@ -1043,6 +1111,48 @@
     -0.024
    ],
    "radius": 0.05
+  }
+ ],
+ "gussets": [
+  {
+   "bone": "armpit_l",
+   "shoulder": [
+    0.1095,
+    0.019,
+    1.27414
+   ],
+   "hem": [
+    0.04286,
+    0.00812,
+    -0.20784
+   ],
+   "along": [
+    0.32551,
+    0.01885,
+    -0.94535
+   ],
+   "tight": 0.062,
+   "most": 0.8
+  },
+  {
+   "bone": "armpit_r",
+   "shoulder": [
+    -0.1095,
+    0.019,
+    1.27414
+   ],
+   "hem": [
+    -0.04155,
+    0.00631,
+    -0.20815
+   ],
+   "along": [
+    -0.32551,
+    0.01885,
+    -0.94535
+   ],
+   "tight": 0.062,
+   "most": 0.8
   }
  ],
  "faces": [
@@ -1389,46 +1499,5 @@
  ],
  "variants": [],
  "tags": [],
- "gussets": [
-  {
-   "bone": "armpit_l",
-   "shoulder": [
-    0.1095,
-    0.019,
-    1.27414
-   ],
-   "hem": [
-    0.04411,
-    0.00806,
-    -0.2081
-   ],
-   "along": [
-    0.32551,
-    0.01885,
-    -0.94535
-   ],
-   "tight": 0.062,
-   "most": 0.8
-  },
-  {
-   "bone": "armpit_r",
-   "shoulder": [
-    -0.1095,
-    0.019,
-    1.27414
-   ],
-   "hem": [
-    -0.04093,
-    0.00732,
-    -0.20829
-   ],
-   "along": [
-    -0.32551,
-    0.01885,
-    -0.94535
-   ],
-   "tight": 0.062,
-   "most": 0.8
-  }
- ]
+ "strands": []
 }

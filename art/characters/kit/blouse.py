@@ -573,12 +573,13 @@ class Make(SH.Make):
         return [np.concatenate([np.array(a), x[2:]]) for a, x in zip(out, (v, w, q))]
 
     def _hem(self, g, v, w, f, sd, dark):
-        """短袖袖口：折边、往里走几厘米的里子。"""
+        """短袖袖口：折边、往里走几厘米的里子。布线疏的只走两圈，再往里减面以后会从外面那层戳出来。"""
+        deep = 8 if self.st.fine else 4
         N = SH.normals(v.reshape(-1, 3), f if sd > 0 else [x[::-1] for x in f]).reshape(v.shape)
         N[:, 0] = N[:, -1] = unit(N[:, 0] + N[:, -1])
         T = unit(v[-2] - v[-1])
-        rows = [v[-1], v[-1] - T * .10 - N[-1] * .10, v[-1] + T * .02 - N[-1] * .28] + [v[-k] - N[-k] * .32 for k in range(2, 8)]
-        W = [w[-1], w[-1], w[-1]] + [w[-k] for k in range(2, 8)]
+        rows = [v[-1], v[-1] - T * .10 - N[-1] * .10, v[-1] + T * .02 - N[-1] * .28] + [v[-k] - N[-k] * .32 for k in range(2, deep)]
+        W = [w[-1], w[-1], w[-1]] + [w[-k] for k in range(2, deep)]
         G = np.array(rows)
         m, n = G.shape[:2]
         fi = [x[::-1] for x in SH._quads(np.arange(m * n).reshape(m, n))]

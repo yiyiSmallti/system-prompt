@@ -52,6 +52,10 @@ class Style:
 
 
 # ---- 小工具 -----------------------------------------------------------------------------------------
+PAD = .2                                 # 垫肩留几成：垫足了，手臂垂下来肩头鼓成圆包，显得大一号；设定图是一条斜线顺下来
+CALM = .55                               # 折痕的起伏和深浅留几成，又深又多像布堆在身上
+
+
 def step(a, b, x):
     t = np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -457,7 +461,7 @@ class Ease:
     SLEEVE = staticmethod(table((12, 15, 20, 26, 31, 34, 38, 42, 45, 47.5, 49, 50.2, 51, 52), (.75, .85, 1.0, 1.15, 1.0, 1.1, 1.5, 1.95, 2.1, 1.85, 1.45, .95, .45, .30)))
 
     def __init__(self, b, st):
-        self.b, self.k, self.cap = b, st.ease, st.shoulder
+        self.b, self.k, self.cap = b, st.ease, st.shoulder * PAD
         self.arm = table(*zip(*st.sleeve_ease)) if st.sleeve_ease else lambda x: self.SLEEVE(x) * st.ease
 
     def angle(self, p):
@@ -817,7 +821,7 @@ class Shell:
                 e = inside(q[i], p)
                 t = np.clip((q[i] - p[0]) @ axis(p), 0, 1)
                 h[i] += d.h * (1 - .45 * t) * (.55 * np.exp(-((e + .55) / .55) ** 2) - step(-.25, .95, e))
-        return h * self.st.fold
+        return h * self.st.fold * CALM
 
     def _folds(self):
         n = normals(self.base, self.weld_faces)
@@ -1487,7 +1491,7 @@ class Canvas:
             q = q[:max(int((arclen(q) < abs(line)).sum()), 3)]
             on = m > .01
             e = np.zeros_like(m)
-            e[on] = near(np.stack([U[on], V[on]], -1), q[::3])
+            e[on] = near(np.stack([U[on], V[on]], -1), q[::3] if len(q) > 6 else q)
             a = a * (1 - .45 * step(.1, 1.3, e))
         self.lay(color, m * a, at)
         if line:
@@ -1498,7 +1502,7 @@ class Canvas:
     def folds(self, fs):
         """[(Fold, 多边形)] 一次画完。"""
         for f, p in fs:
-            self.fold(p, f.tone, f.to, f.line, f.soft, open=f.open)
+            self.fold(p, f.tone * CALM, f.to and f.to * CALM, f.line * CALM, f.soft, open=f.open)
 
     def field(self, q, val, g=.3):
         """顶点上的量铺满整格：粗格子插值再放大。val (n, k)。"""
