@@ -38,6 +38,7 @@ namespace SystemPrompt.World
         public string name, kind, parent;
         public string[] bones;                                  // 从根到梢，末端是 <name>_end
         public float stiff, drag, gravity, radius, limit;
+        public bool wrap;                                       // 长裙：坐下时裹着腿走
         public bool hinge;                                      // 只在自己朝外的那个竖直面里摆，裙片不会从大腿侧面滑下去
         public float inner;                                     // 这样的链子每节往身体里最多几度，往外按 limit
     }

@@ -18,6 +18,7 @@ namespace SystemPrompt.World
             public float Length;                                 // 模型尺寸
             public Vector3 Out;                                  // T 姿时往外的水平方向，模型坐标；裙子和下摆用
             public float Low;                                    // 梢头离地至少多高
+            public Vector3 Tip;                                  // T 姿时梢头在哪，模型坐标；裹腿的长裙用
             public Vector3 At, Pace;                             // 梢头：离胯多远（世界朝向）、速度
             public Vector3 From;                                 // 这一帧自己的根和朝向，挂在这一节上的链子用
             public Quaternion Turned;
@@ -35,6 +36,7 @@ namespace SystemPrompt.World
             public float Inner;                                  // Hinge 的每节往身体里最多几度
             public float Legs;                                   // 裙子、外套下摆躺着时跟哪条腿：0 左，1 右，中间的各取一份
             public bool Lap;                                     // 前面那几条：腿抬平了就搭在大腿上，不从腿缝里漏下去，也不悬着
+            public bool Wrap;                                    // 长裙、长围裙：大腿抬平以后裹着腿走，见 Around
             public int[] Shapes;
             public float[] Reach;                                // 每一节碰到每个形状时离它的轴多远，按节排
         }
@@ -68,6 +70,10 @@ namespace SystemPrompt.World
         readonly Chain[] chains;
         readonly Shape[] shapes;
         Vector3 hipsAt, hipsPace, leftLeg, rightLeg;
+        // 左右两条腿这一帧在哪、大腿抬平了几成、小腿往后甩平了几成，裹腿的长裙用。
+        struct Leg { public Vector3 Hip, Knee, Ankle; public Quaternion Thigh, Calf; public float Raised, Kick; }
+        readonly Leg[] legs = new Leg[2];
+        readonly bool wraps;
         float yawWas, time, whip, seatY, floorY, rise;
         // 尾巴：走起来、跑起来几成，步子走到哪，转身甩出去多少度；flick 是闲着时偶尔甩一下梢，nextFlick 是还要等多久。
         readonly bool whale;                                     // 鲸的尾巴上下拍，龙的左右游
@@ -158,6 +164,8 @@ namespace SystemPrompt.World
                 }
                 chain.Hinge = s.hinge;
                 chain.Skirt = s.kind == "skirt";
+                chain.Wrap = s.wrap && s.hinge && chain.Skirt;
+                wraps |= chain.Wrap;
                 chain.Steady = chain.Tail || chain.Hinge ? 0f : 1f - Mathf.Exp(-3f * s.gravity);
                 chain.Inner = s.inner > 0f ? s.inner : 90f;
                 var near = new List<int>();
@@ -170,6 +178,7 @@ namespace SystemPrompt.World
                 {
                     var tip = body.Object.transform.InverseTransformPoint(named[i + 1 < s.bones.Length ? s.bones[i + 1] : s.name + "_end"].position);
                     var link = all[chain.First + i];
+                    link.Tip = tip;
                     link.Stand = Turn.Back(body.Object.transform.rotation) * link.Bone.rotation;
                     link.Low = Mathf.Clamp(tip.y, 0f, s.radius);     // 造型里就拖得比这还低的，照造型
                     if (s.hinge || chain.Skirt)
@@ -279,6 +288,16 @@ namespace SystemPrompt.World
             floorY = motor.Floor - at.y;
             leftLeg = (turn * (motor.At[Bone.LeftCalf] - motor.At[Bone.LeftThigh])).normalized;
             rightLeg = (turn * (motor.At[Bone.RightCalf] - motor.At[Bone.RightThigh])).normalized;
+            if (wraps)
+                for (var k = 0; k < 2; k++)
+                {
+                    int thigh = k == 0 ? Bone.LeftThigh : Bone.RightThigh, calf = k == 0 ? Bone.LeftCalf : Bone.RightCalf, foot = k == 0 ? Bone.LeftFoot : Bone.RightFoot;
+                    ref var leg = ref legs[k];
+                    (leg.Hip, leg.Knee, leg.Ankle) = (turn * (motor.At[thigh] - motor.At[Bone.Hips]), turn * (motor.At[calf] - motor.At[Bone.Hips]), turn * (motor.At[foot] - motor.At[Bone.Hips]));
+                    (leg.Thigh, leg.Calf) = (turn * motor.Turns[thigh] * Turn.Back(model.RestTurn[thigh]), turn * motor.Turns[calf] * Turn.Back(model.RestTurn[calf]));
+                    leg.Raised = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.75f, 0.35f, -(leg.Knee - leg.Hip).normalized.y));
+                    leg.Kick = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.5f, 0.95f, -Vector3.Dot((leg.Ankle - leg.Knee).normalized, ahead)));
+                }
             // 隔得久了（镜头外的人四分之一秒才算一次）只补最后一小段，步子迈大了会发散，裙子越抖越皱。
             var span = Mathf.Min(dt, 3f * Step60);
             var steps = Mathf.Clamp(Mathf.CeilToInt(span / Step60 - 0.1f), 1, 3);
@@ -314,6 +333,55 @@ namespace SystemPrompt.World
             var side = (outward - aim * Vector3.Dot(outward, aim)).normalized;
             var lean = Mathf.Clamp(Mathf.Atan2(Vector3.Dot(way, side), Vector3.Dot(way, aim)) * Mathf.Rad2Deg, least, most) * Mathf.Deg2Rad;
             return aim * Mathf.Cos(lean) + side * Mathf.Sin(lean);
+        }
+
+        // 裹腿：从 head 出发、长 length 的一节往哪走。梢头在 T 姿时在腿的哪一侧，跟着腿骨转过去还在哪一侧，离腿最多 slack
+        // （后面多留一点，不然屁股那里顶出来），剩下的长度全顺着腿走，走过膝盖换小腿。和 art/characters/kit/skirts.py 的 around 是同一条式子。
+        Vector3 Around(in Link link, Vector3 head, float length, int k, float scale)
+        {
+            ref var leg = ref legs[k];
+            int thigh = k == 0 ? Bone.LeftThigh : Bone.RightThigh, calf = k == 0 ? Bone.LeftCalf : Bone.RightCalf, foot = k == 0 ? Bone.LeftFoot : Bone.RightFoot;
+            var size = model.Data.height / 1.62f * scale;
+            var behind = link.Tip.z - model.RestAt[thigh].z < -0.02f;
+            var slack = (behind ? 0.14f : 0.1f) * size;
+            var from = leg.Hip;
+            var axis = (leg.Knee - leg.Hip).normalized;
+            var turned = leg.Thigh;
+            int upper = thigh, lower = calf;
+            float far = Vector3.Dot(head - from, axis), whole = (leg.Knee - leg.Hip).magnitude;
+            if (far > whole * 0.78f || behind && far + length > whole + length * 0.35f)      // 腿后面的一节要是会从膝盖底下捅出去，就提前拐到小腿后面
+            {
+                slack = 0.098f * size;
+                from = leg.Knee;
+                axis = (leg.Ankle - leg.Knee).normalized;
+                turned = leg.Calf;
+                (upper, lower) = (calf, foot);
+            }
+            var stood = (model.RestAt[lower] - model.RestAt[upper]).normalized;
+            var side = link.Tip - model.RestAt[upper];
+            side = Vector3.ClampMagnitude(turned * (side - stood * Vector3.Dot(side, stood)) * scale, slack);
+            var now = head - from;
+            var gap = side - (now - axis * Vector3.Dot(now, axis));
+            return (gap + axis * Mathf.Sqrt(Mathf.Max(length * length - gap.sqrMagnitude, 0f))).normalized;
+        }
+
+        // 长裙这一节跟腿走的方向和几成；正前正后的两条腿各取一半。
+        float Hug(in Link link, Vector3 head, float length, float scale, float lying, out Vector3 way)
+        {
+            way = Vector3.zero;
+            var side = link.Out.x < -0.3f ? 0 : link.Out.x > 0.3f ? 1 : -1;
+            var much = (side < 0 ? (legs[0].Raised + legs[1].Raised) / 2f : legs[side].Raised) * (1f - lying);
+            if (much > 0f)
+            {
+                way = side < 0 ? (Around(link, head, length, 0, scale) + Around(link, head, length, 1, scale)).normalized : Around(link, head, length, side, scale);
+                return much;
+            }
+            // 跑步小腿往后甩平：后片搭在小腿背上。
+            if (link.Out.z > -0.3f || link.Tip.y > model.RestAt[Bone.LeftCalf].y) return 0f;
+            var k = side < 0 ? legs[0].Kick > legs[1].Kick ? 0 : 1 : side;
+            much = legs[k].Kick * (side < 0 ? 0.8f : 1f) * (1f - lying);
+            if (much > 0f) way = Around(link, head, length, k, scale);
+            return much;
         }
 
         const float FlickTime = 1.1f;
@@ -496,7 +564,23 @@ namespace SystemPrompt.World
                 {
                     way = Leaning(way, aim, outward, -inner, chain.Limit);
                     // 坐下以后，后面和两边的下摆压在身子底下，往里折；往外铺会从椅背后面戳出来。前面的铺在坐面上。躺着的顺着原来的方向摊开。
-                    if (head.y + way.y * length < under && !afloat)
+                    var hug = 0f;
+                    if (chain.Wrap && !afloat && (hug = Hug(link, head, length, scale, lying, out var wrapped)) > 0f)
+                    {
+                        way = Vector3.Slerp(way, wrapped, hug).normalized;
+                        // 还在坐面上的压在腿底下，不穿进椅子；拖到地上的往外铺。
+                        var knee = Vector3.Dot((legs[0].Knee + legs[1].Knee) / 2f, root * Vector3.forward);
+                        var tipAt = head + way * length;
+                        var level = Vector3.Dot(tipAt, root * Vector3.forward) < knee * 0.85f ? Mathf.Max(seatY, floorY) : floorY;
+                        if (tipAt.y < level + 0.004f)
+                        {
+                            var drop = Mathf.Clamp((level + 0.004f - head.y) / length, -1f, 1f);
+                            var run = new Vector3(way.x, 0f, way.z);
+                            run = run.sqrMagnitude > 1e-4f ? run.normalized : new Vector3(outward.x, 0f, outward.z).normalized;
+                            way = run * Mathf.Sqrt(1f - drop * drop) + Vector3.up * drop;
+                        }
+                    }
+                    else if (head.y + way.y * length < under && !afloat)
                     {
                         var drop = Mathf.Clamp((under - head.y) / length, -1f, 1f);
                         var side = lying > 0.5f ? way : outward * (link.Out.z > 0.3f ? 1f : -1f);

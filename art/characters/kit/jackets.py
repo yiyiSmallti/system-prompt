@@ -72,6 +72,8 @@ class Style:
     cuff_kind: str = "rib"              # rib / elastic 松紧 / band 袖头 / roll 卷起来
     crush: float = 1.0                  # 袖口上方的横褶有多重
     fold: float = 0.8                   # 折痕深浅；硬挺的料子小一点
+    slouch: float = 0.0                 # 袖子太长太宽，肘上肘下多出几道之字形的斜折，外侧跟着鼓两鼓
+    calm: tuple = ()                    # 前襟那三道斜折不要哪几道（0 起）：和斜插袋交叉会画成一个叉
     # 前面
     front: str = "zip"                  # zip / button / pullover
     edge: tuple = ((84, 8.4), (100, 8.4), (115, 7.9), (124, 7.4), (131.4, 6.6))       # 门襟缝：(离地, 离中线)，从下往上，最后一个是领口；.4 是拉上
@@ -82,6 +84,8 @@ class Style:
     collar: str = "hood"                # hood / fold 翻领 / stand 立领 / rib 罗纹领
     collar_h: float = 3.2
     fall: float = 1.0                   # 翻领多大、帽子多大（倍数）
+    wing: tuple = ()                    # 翻领的领尖：领口处、往后一点各一组 (外, 上, 沿门襟往下)，按 fall 放大；空着是垂下来的长尖
+    snap: bool = False                  # 扣子做成小按扣：没有线眼，门襟另一边也是一颗颗的，领尖上各一颗
     cord: bool = True                   # 帽子抽绳
     # 口袋：(种类, 离门襟缝, 离下摆缝, 宽, 高, 哪边)；种类 patch 贴袋 / flap 带袋盖的贴袋 / slim 小胸袋；哪边 0 两边、1 左、-1 右
     pockets: tuple = ()
@@ -217,6 +221,8 @@ class Cut:
         k = step(s, 0, 10) * st.arm
         hump = st.puff * np.exp(-((s - self.seam_s + 3.2) / 3.4) ** 2) if self.tight else 0
         q = [f(np.clip(s, SLEEVE[0, 0], SLEEVE[-1, 0])) for f in self.sl]
+        if st.slouch:                                                      # 肘上鼓一下、肘下折进去、小臂再鼓一下
+            k = k + st.slouch * (1.5 * np.exp(-((s - 18) / 3.2) ** 2) - .9 * np.exp(-((s - 23.4) / 2.0) ** 2) + 1.3 * np.exp(-((s - 27.6) / 2.4) ** 2) - .8 * np.exp(-((s - 32) / 1.7) ** 2))
         return [r + k * a + hump * h for r, a, h in zip(q, (1, .55, .8, .8), (1.1, .5, .9, .9))]
 
     def cuff_r(self):
@@ -330,6 +336,10 @@ def base(st):
 
 
 # ---- 折痕 ----------------------------------------------------------------------------------------------
+# slouch 的斜折：起点、拐点、终点（角度：0 朝外、90 朝前；离肩关节多远），深、影
+SLOUCH = (((132, 13.6), (88, 14.0), (30, 20.5), .75, .62), ((20, 21.6), (62, 23.2), (112, 22.6), 1.0, .85), ((116, 22.4), (70, 26.0), (24, 25.0), .7, .70), ((24, 26.0), (60, 30.4), (114, 28.6), .9, .80), ((112, 29.6), (76, 31.6), (30, 33.2), .7, .65))
+
+
 def folds(st, side):
     """这个款式的折痕：开衫的表挪位置、改轻重，再加袖口上方的横褶和下摆的小帐篷。side = -1 时后背取镜像。"""
     out, z0, end = [], st.bottom + st.hem, st.end - st.cuff
@@ -358,9 +368,11 @@ def folds(st, side):
         q[:, 4] *= st.fold
         out.append(replace(f, nodes=tuple(map(tuple, q))))
     x = 12.3 + st.drop * 2.3 + st.wide * .5                               # 前襟：腋下往胸前甩两道，腰侧往下摆甩一道
-    for f in (((x, 122.5, .05, .1, 0, .1), (x - 1.0, 118.5, .2, .9, .10, .5), (x - 2.6, 113.0, .24, 1.3, .16, .55), (x - 3.9, 107.5, .16, .8, .10, .4), (x - 4.6, 103.5, .04, .08, 0, .1)),
+    for n, f in enumerate((((x, 122.5, .05, .1, 0, .1), (x - 1.0, 118.5, .2, .9, .10, .5), (x - 2.6, 113.0, .24, 1.3, .16, .55), (x - 3.9, 107.5, .16, .8, .10, .4), (x - 4.6, 103.5, .04, .08, 0, .1)),
               ((x + .3, 115.5, .05, .1, 0, .2), (x - .3, 111.5, .22, 1.0, .14, .6), (x - 1.5, 106.0, .24, 1.2, .18, .55), (x - 2.4, 101.0, .05, .1, 0, .15)),
-              ((x + 1.6, z0 + 13.5, .05, .1, 0, .2), (x + .7, z0 + 10.0, .22, 1.1, .14, .55), (x - .7, z0 + 5.5, .22, 1.2, .16, .5), (x - 1.8, z0 + 2.0, .05, .1, 0, .15))):
+              ((x + 1.6, z0 + 13.5, .05, .1, 0, .2), (x + .7, z0 + 10.0, .22, 1.1, .14, .55), (x - .7, z0 + 5.5, .22, 1.2, .16, .5), (x - 1.8, z0 + 2.0, .05, .1, 0, .15)))):
+        if n in st.calm:
+            continue
         out.append(Fold("f", tuple((a, b, c, d, e * st.fold, t * min(1, .3 + st.fold * .8)) for a, b, c, d, e, t in f), -1))
     if st.crush:                                                           # 每条：中间角度、半宽、离袖口缝多远、两头翘起多少、深、影
         for c, half, up, lift, deep, tone in ((-8, 74, 1.6, 1.5, .55, .85), (28, 62, 4.3, 1.9, .55, .70), (-58, 50, 6.0, 2.0, .45, .55), (172, 60, 2.6, -1.0, .45, .55), (96, 38, 7.4, 1.6, .35, .5)):
@@ -368,6 +380,13 @@ def folds(st, side):
             w = np.array([.04, .16, .26, .28, .18, .04])
             q = np.stack([c + half * t, end - up - lift * t ** 2 - .25 * np.sin(3 * t), w, w * 3.2, deep * st.crush * (1 - t ** 4), tone * min(st.crush, 1) * (1 - .5 * t ** 2)], -1)
             out.append(Fold("s", tuple(map(tuple, q)), 1, .9, .3))
+    for (p0, s0), (p1, s1), (p2, s2), deep, tone in SLOUCH if st.slouch else ():
+        t = np.linspace(0, 1, 6)
+        w = np.array([.04, .18, .26, .24, .14, .04])
+        for k in (1, -1):                                                  # 袖子前后两面各一套，后面那套往下错一点，正面看两边不重
+            q = np.stack([k * ((1 - t) ** 2 * p0 + 2 * t * (1 - t) * p1 + t * t * p2), ((1 - t) ** 2 * s0 + 2 * t * (1 - t) * s1 + t * t * s2 + .8 * (k < 0)) * end / 37, w, w * 6,
+                          deep * st.slouch * np.sin(np.pi * t), tone * min(st.slouch, 1) * np.sin(np.pi * np.clip(t, .06, .94)) ** .5], -1)
+            out.append(Fold("s", tuple(map(tuple, q)), k, .9, .3))
     if st.hem_kind != "plain" and st.blouse > .3:
         for c, x, h, tone in (("f", 11.2, 4.4, .55), ("f", 14.6, 5.4, .5), ("k", 12.4, 5.0, .5), ("k", -7.0, 4.2, .5), ("k", 2.2, 3.6, .42), ("k", -12.6, 5.2, .5)):
             s = np.sign(x)
@@ -656,9 +675,12 @@ HOOD = (
     (1.0, ((.0, -.4, 0), (1.3, -4.8, 0), (1.5, -11.5, 0), (1.9, -17.2, 0), (4.2, -16.6, 0), (8.0, -10.2, 0), (7.6, -1.6, 0), (3.4, 3.4, 0), (1.9, 1.8, 0), (3.2, -4.5, 0), (4.6, -9.5, 0))))
 
 
-def fold_collar(h, k):
+def fold_collar(h, k, wing=()):
     """翻领：里面贴脖子的一圈、折线、翻下来的外面、压在衣身上的边、背面。k 是翻下来那片多大，l 是折线往脖子靠多少。"""
     q = lambda edge, mid, h, f, l: ((-.35, -1.3, 0), (-.25 - l * .5, h * .5, 0), (-.10 - l, h, f * .15), (.38 - l, h + .16, f * .25), (*mid, f * .55), (*(np.add(mid, edge) / 2 + [.1, .1]), f * .78), (*edge, f), (edge[0] - .1, edge[1] - .25, f * .97), (*(np.add(mid, edge) / 2 - .2), f * .75), (mid[0] - .25, mid[1] - .35, f * .5), (.25 - l * .7, h - .5, f * .15), (.15, -.4, 0))
+    if wing:                                                               # 短而宽的领尖，下沿差不多是平的
+        (a, b, c), (d, e, f) = np.multiply(wing, k)
+        return ((0.0, q((a, b), (a * .55, .4 * k), h * .60, c, 0)), (0.2, q((d, e), (d * .55, .6 * k), h * .85, f, .1)), *fold_collar(h, k)[2:])
     return ((0.0, q((4.6 * k, -3.0 * k), (2.5 * k, .2), h * .60, 3.4 * k, 0)), (0.2, q((3.9 * k, -2.2 * k), (2.2 * k, .5), h * .85, 1.6 * k, .1)),
             (0.45, q((1.9 * k, -.7), (1.0 * k, .8), h * .66, .3, .15)), (0.75, q((1.6 * k, -2.6 * k), (.75 * k, .5), h * .88, 0, .7)), (1.0, q((1.5, -3.2 * k), (.7, .3), h, 0, 1.15)))
 
@@ -674,7 +696,7 @@ def collar(st, g, net, T, X):
     n = 13
     Q, o, f, t = loop_frame(X, g, n)
     kind = st.collar
-    table = HOOD if kind == "hood" else fold_collar(st.collar_h, st.fall) if kind == "fold" else stand_collar(st.collar_h, 1.0 if kind == "rib" else 1.9)
+    table = HOOD if kind == "hood" else fold_collar(st.collar_h, st.fall, st.wing) if kind == "fold" else stand_collar(st.collar_h, 1.0 if kind == "rib" else 1.9)
     C = span(table, t, 15 if kind == "hood" else None)
     if kind == "hood":
         k = st.fall
@@ -695,7 +717,8 @@ def collar(st, g, net, T, X):
         for i in range(1, 11):
             lift(i, .12 + .10 * i if i < 5 else .9, rest * (.8 if 2 <= i <= 4 else 0))
     elif kind == "fold":
-        lift(4, .72, 0 * t), lift(5, .62, 1 + 0 * t), lift(6, .44, 1 + 0 * t)
+        up = (1 - step(t, .3, .6)) * .5 if st.wing else 0 * t                # 领尖伸到肩头的褶子上，垫高一点才不会陷进去
+        lift(4, .72, 0 * t), lift(5, .62 + up, 1 + 0 * t), lift(6, .44 + up, 1 + 0 * t)
         for top, low, d in ((6, 7, .26), (5, 8, .40), (4, 9, .40)):                     # 背面照着正面往里退，两层才不会咬在一起
             P[:, low] = P[:, top] - T.cloth.nearest(P[:, top])[1] * d - np.array([0, 0, .12]) * (low == 7)
     P[-1, :, 0] = 0
@@ -715,6 +738,11 @@ def collar(st, g, net, T, X):
         uv = np.stack(np.broadcast_arrays(a[:, None], b), -1)
     ids = T.sheet(P, "collar", uv, face, 1)
     g.neck = dict(a=a, b=b, t=t, P=P)
+    if st.snap and kind == "fold":                                         # 领尖上的按扣
+        c = P[:2, 5:7].mean((0, 1))
+        O = T.cloth.nearest(c[None])[1][0]
+        A = unit(np.cross([0, 0, 1.0], O))
+        T.disc(c + O * .06, np.cross(O, A), A, O, .42, .16, 8)
     if st.front == "pullover":
         return ids
     cap = T.add(P[0].copy(), np.broadcast_to(unit(f[0] + [0, 0, -.3]), P[0].shape))
@@ -848,7 +876,7 @@ def pockets(st, g, net, T, X, N, side):
                 j = int(round(x * (P.shape[1] - 1)))
                 O = n[1, j]
                 A = unit(np.cross([0, 0, 1.0], O))
-                T.disc(P[1, j] + O * .02 + np.array([0, 0, .7]), np.cross(O, A), A, O, .62, .2, 8)
+                T.disc(P[1, j] + O * .02 + np.array([0, 0, .7]), np.cross(O, A), A, O, .44 if st.snap else .62, .2, 8)
     if st.sleeve_pocket and side > 0:
         uv = g.sleeve_uv[np.argmin(np.abs(g.ring_t[:, SIDE + UP] - 8.5)), SIDE + UP]
         P, n = patch(T, X, N, "armpocket", "sleeve", uv[0] - 3.6, uv[1] - 10.5, 7.2, 10.5, .32, cut=.2)
@@ -886,7 +914,7 @@ def hardware(st, g, net, T, X, side):
     if side < 0:
         for z in st.buttons:
             P, A, N, D = at(z)
-            T.disc(P + A * L["wide"] * .5 + N * .2, D, A, N, .78, .26)
+            T.disc(P + A * L["wide"] * .5 + N * .2, D, A, N, *((.48, .18) if st.snap else (.78, .26)))
     if st.epaulet:
         s = along(X[g.body[TOP, NECK_N:JB + 1]], np.array([.40, .46, .72, .97, 1.0]))
         w = np.array([-1.7, -1.5, 0, 1.5, 1.7])
@@ -1526,6 +1554,10 @@ def paint(st, path):
             for z in st.buttons:
                 m = np.interp(z, L["P"][:, 2], L["ln"])
                 d = np.maximum(np.abs(a - m) - .14, np.abs(b - wide / 2) - .75)
+                if st.snap:
+                    r = np.hypot(a - m, b - wide / 2)
+                    I.flat(step(r, .46, .40), rgb(st.button)), I.draw(r - .43, .045, .95), I.draw(r - .20, .05, .8)
+                    continue
                 I.cover(.45 * step(d, .3, .1)), I.draw(d, .05, .95)
         elif k == "teeth":
             t = np.floor(b * 0 + a / .5).astype(int)
@@ -1540,8 +1572,8 @@ def paint(st, path):
             pocket_paint(I, st, k, a, b, cell)
         elif k == "button":
             r, th = np.hypot(a, b), np.arctan2(b, a)
-            stud = st.front == "zip"
-            I.dye(1 + 0 * a, tones(st.metal if stud else st.button))
+            stud = st.front == "zip" or st.snap
+            I.dye(1 + 0 * a, tones(st.metal if stud and not st.snap else st.button))
             I.add(.6, bump(r - .80, .10, .05) * (.55 + .45 * np.cos(th - 2.2))), I.cover(.55 * step(r, .66, .58) * step(-np.cos(th - 2.2), -.9, .9)), I.cover(.5 * step(r, .92, 1.05)), I.draw(r - .66, .04, .7)
             if not stud:
                 I.draw(np.hypot(np.abs(a) - .20, np.abs(b) - .20), .10, .95)

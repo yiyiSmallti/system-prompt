@@ -94,7 +94,8 @@ namespace SystemPrompt.E2E
             ui = game.GetComponent<UIDocument>().rootVisualElement;
             yield return Until(() => game.Title.Ready && !game.Transitions.Busy, 30f, "标题画面");
             var filming = only != null && only.Any(o => o.StartsWith("film:", StringComparison.Ordinal));
-            game.StartInCity("测试员", "female");
+            var asMale = Array.IndexOf(Environment.GetCommandLineArgs(), "-questGender") is var g && g >= 0 && Environment.GetCommandLineArgs().ElementAtOrDefault(g + 1) == "male";
+            game.StartInCity("测试员", asMale ? "male" : "female");
             yield return Until(() => World != null && World.Place != null && (World.Exploring || World.Talking), 120f, "进大世界");
             yield return Guard(Free());
 

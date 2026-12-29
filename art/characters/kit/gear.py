@@ -1119,9 +1119,17 @@ class Phones:
     light: str = "#E7E9F0"
     pad: str = "#33323C"
     out: float = .0                    # 再往外放多少（帽子、厚领口）
+    path: tuple = ()                   # 头梁自己给几个点（左半边，从耳罩往后颈正中，米）；不给就绕着衣服绷过去
+    skip: tuple = ()                   # 量位置时不算哪几件：敞着的外套，耳罩搁在里面那件上
 
     def make(c, k):
         k.item = "phones"
+        if c.skip:
+            was, k.shell = k.shell, Shell(k.b, k.worn, k.st.loose, c.skip)
+            try:
+                return replace(c, skip=()).make(k)
+            finally:
+                k.shell = was
         W = {"Spine2": .75, "Neck": .25}
         S = k.scale(W)
         r = c.r
@@ -1154,8 +1162,10 @@ class Phones:
         # 头梁：从叉臂顶上往后绕
         a, b = (F((0, r * 1.12, .05)) for F in cups)
         q = np.array([a, a + [.014, .034, -.004], (.078 + c.out, .046 + c.out, 1.372), (.046, .088 + c.out * 1.6, 1.360), (0, .100 + c.out * 1.6, 1.356)])
+        if c.path:
+            q = np.concatenate([[a], c.path])
         q = np.concatenate([q, (q * [-1, 1, 1])[-2::-1]])
-        P, _ = k.shell.taut(q, 33, .005, .25, 60)
+        P = mesh.catmull(q, 33)[:33] if c.path else k.shell.taut(q, 33, .005, .25, 60)[0]
         N = unit(P - [0, .025, 0] - np.array([0, 0, 1]) * P[:, 2:3])
         y = np.abs(np.linspace(-1, 1, 33))
         k.ribbon(P, N, 1.1 + 1.2 * step((.72 - y) / .1), .35 + .65 * step((.72 - y) / .1), "phones.band", lambda b: (b.fill(c.main), b.lay(b.soft(b.h * .36 - np.abs(b.Y - b.h / 2)), c.pad), b.lay(b.soft(.14 - np.abs(b.X - b.w * .35)), mix(c.pad, "#FFFFFF", .25))),

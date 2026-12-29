@@ -42,6 +42,7 @@ class Top:
     bib: tuple = (8.8, 121.5, 9.6, 116.5)         # 背带裙：前片上沿半宽、高度，后片上沿半宽、高度
     strap: tuple = (7.4, 8.6, 6.8, 3.0)           # 背带：前、肩、后离中线多远，带宽
     over: float = 1.35                  # 背带裙离身体多远，里面要穿 T 恤
+    clasp: bool = True                  # 背带接前片的铜扣和方环；False 就是直接缝上去的
 
 
 @dataclass(frozen=True)
@@ -64,6 +65,7 @@ class Style:
     band: str = "plain"                 # plain 腰头；button 宽腰头带四颗扣；belt 布腰带；seam 只有一道缝；none 没有
     thigh: float = .35                  # 大腿最多带动裙子几成
     calf: float = 0.                    # 长裙后片的下半截让小腿带动几成
+    loose: tuple = (.400, .560)         # 大腿带动到哪儿为止（高度，米）；下摆上挂着外套的角、流苏时抬高，它们才跟得住链子
     radius: tuple = (.026, .042, .070)  # 链子离腿多远：两侧、前后、正中，道理见 skirt.py
     inner: tuple = (.5, 3.0)
     feel: tuple = (("stiff", .72), ("limit", 80), ("hinge", True))
@@ -318,7 +320,7 @@ def thigh_share(t, z, st):
     """大腿直接带动几成，曲线同 skirt.thigh_share；长裙到膝盖上面收回去，小腿往后折时裙子不会还跟着大腿。"""
     t = np.asarray(t, float) % 1
     w = np.interp(np.minimum(t, 1 - t), [0, .042, .083, .125, .160, .20, .25, .32, .42, .46, .5], [0, .30, .68, .95, 1.0, .82, .60, .46, .46, .36, 0])
-    w = w * st.thigh * ramp(z, .930, .775) * ramp(z, .400, .560)
+    w = w * st.thigh * ramp(z, .930, .775) * ramp(z, *st.loose)
     return np.where(t < .5, w, 0), np.where(t < .5, 0, w)
 
 
@@ -830,6 +832,8 @@ def bib(bag, b, C, st, sheet):
     a, c, d, w = tp.strap
     o = tp.over
     pts = np.array([(a, -9, tops[1] - 2.0), (a, -9, tops[1] + 1.2), (a + .3, -8.5, 126.5), (a + .8, -6.5, 130.5), (c, -2, 134.4), (c, 2.4, 135.4), (c - .1, 6, 134.0), (c - .5, 9.4, 129.0), (mix(c, d, .75), 10, 122.5), (d, 9.5, tops[-1] - 1.0)], float)
+    if not tp.clasp:                                                          # 直接缝在前片上沿，不往下搭
+        pts[0, 2] = tops[1] - .5
     lay = lambda p: o + .30 + .20 * S.step(128, 133, p[..., 2])
     L0 = F.put(mesh.catmull(F.put(pts, lay, 10, (.15, 1, 1)), 60), lay, 8, (.15, 1, 1))
     for _ in range(3):
@@ -854,6 +858,8 @@ def bib(bag, b, C, st, sheet):
     for sd in (1, -1):
         bag.add(R * [sd, 1, 1] * .01, mesh.flip(f) if out ^ (sd > 0) else f, U)
         # 搭扣：扣在前片上沿的一颗铜扣和一只方环
+        if not tp.clasp:
+            continue
         i = int(np.argmin(np.abs(L0[:6, 2] - (tops[1] - 1.2))))
         c0, nn = L0[i] * [sd, 1, 1], G[i] * [sd, 1, 1]
         stud(bag, C, sheet, 0, 0, 0, .0085, at=((c0 + nn * .20) * .01, nn), chip="metal")
@@ -1459,7 +1465,7 @@ def drape(arm, chains, body=None, wind=0., seat=None, wrap=True, rounds=60):
     """姿势摆好以后调。照引擎 FigureSprings 的算法（铰链、碰撞、搭腿、坐面）把每条链算到停稳，写回骨架。
     chains 是 person.assemble 返回的 res["chains"]，body 是体型变过的 Body（res["look"].body）。wind：迎面风速，米每秒。
     seat 坐面高度，不给就看大腿平不平，平了算坐着。wrap 打开时，feel 里有 wrap 的长裙在大腿抬平以后裹着腿走（见下面 around）：
-    前片搭过大腿、从膝盖垂到小腿前面，两侧贴着大腿外侧，后片压在腿底下；跑步小腿往后甩平时后片搭在小腿背上。引擎现在还没有这条，做法在说明里。"""
+    前片搭过大腿、从膝盖垂到小腿前面，两侧贴着大腿外侧，后片压在腿底下；跑步小腿往后甩平时后片搭在小腿背上。引擎里是 FigureSprings.cs 的 Around、Hug，两边要一致。"""
     import bpy
     import person
     import rig as R

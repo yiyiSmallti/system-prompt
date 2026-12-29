@@ -98,6 +98,7 @@ class Style:
     thread: str = None
     solec: str = "#2A2628"
     tread: str = "#211E20"
+    heelc: str = None                         # 跟的颜色和大底不一样时给（包皮的跟，只有底上一条是外底的颜色）
     lining: str = "#3A343A"
     insole: str = "#5A4E4A"
     metal: str = "#C9A45C"
@@ -879,6 +880,8 @@ class Brush:
         kind = "wood" if st.sole == "wood" else "rubber"
         x = self.stuff(a, st.solec, 0, kind)
         ik, dk = inked(st.solec), deep(st.solec)
+        if heel and st.heelc:
+            x, ik, dk, st = self.stuff(a, st.heelc, 0, kind), inked(st.heelc), deep(st.heelc), replace(st, solec=st.heelc)
         if heel:
             x = lay(x, dk, .5 * soft(r, .5, 0) * (kind != "wood"))
             x = lay(x, lift(st.solec, .4), .6 * st.gloss * (kind != "wood") * soft(np.abs(s), .30, .24))

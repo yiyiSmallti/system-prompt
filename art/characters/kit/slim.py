@@ -9,6 +9,7 @@ COAT = None                               # 收的是哪一件，gusset.py 要�
 SLEEVE, TRUNK, HEM = .40, .42, .62        # 多出来的空当留几成：袖子、衣身、腰以下
 MOST = .04                                # 最多收这么多，长外衣张开的下摆不会被收没
 GAP = dict(sleeve=.013, trunk=.016)       # 这么近就不再收（底下还有衬衫），米
+LOOSE = set()                             # 这几件（按部件名）本来就要这么宽，不收；腋下骨照样算
 
 
 def apply(arm, parts, W, names, start, specs, skin, R, moved, carry, regrip, blur, tuck):
@@ -20,6 +21,8 @@ def apply(arm, parts, W, names, start, specs, skin, R, moved, carry, regrip, blu
     global COAT
     COAT = parts[coats[0]].name if coats else None
     if not coats:
+        return
+    if COAT in LOOSE:
         return
     a = coats[0]; p = parts[a]; print("收身：", p.name, flush=True)
     R.pose(arm, "stand"); bpy.context.view_layer.update()

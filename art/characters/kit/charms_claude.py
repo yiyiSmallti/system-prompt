@@ -71,6 +71,8 @@ class Style:
     wrist: float = 53.6                    # 手链在左手腕的位置（离身体中线）；衬衫袖口要在它里侧
     glasses: Glasses = field(default_factory=lambda: Glasses(at=(3.32, 6.84), half=(2.40, 2.38), ends=(18, -30), wrap=.38, wire=(.070, .070), bridge=(176, .32), frame="#B57C42", shade="#7E502D", ink="#6E4020", ink_w=.0002,
                                                              clear=0, glare=0, over=.02, face=who_claude.FACE))
+    sash: str = "black"                    # 三色丝带里黑的那两片换成哪种颜色（orange 就只剩橙和奶白）
+    pearl: tuple = ()                      # 花心珠子的 (暗, 中, 亮) 三色；空着就是原画的金色
     with_flower: bool = True
     with_earrings: bool = True
     with_bracelet: bool = True
@@ -666,7 +668,7 @@ PETAL = (((0, .675, .925, .973, .992, 1), (0, .537, .757, .875, .949, .990)), ((
          ((0, .082, .169, .231, .306, .463, 1), (0, .043, .114, .169, .231, .325, .80)))
 
 
-def _paint_daisy(path):
+def _paint_daisy(path, pearl=()):
     """两层花瓣并排：左边外圈，右边里圈和珠子。"""
     out = np.zeros((512, 1024, 4))
     for i, n in enumerate(("outer", "inner")):
@@ -674,6 +676,11 @@ def _paint_daisy(path):
         y, x = np.mgrid[0:512, 0:512] / 512 - MID[::-1, None, None]
         far = step(1.17 * PER, 1.24 * PER, np.hypot(x, y))[..., None] if i else 1.0      # 珠子不动
         a[..., :3] += (np.stack([np.interp(a[..., k], *PETAL[k]) for k in range(3)], -1) - a[..., :3]) * far
+        if i and pearl:                                                                  # 珠子按原来的深浅换颜色，高光和暗边还在原处
+            k = a[..., :3] @ (.30, .59, .11)
+            lo, hi = np.percentile(k[(far[..., 0] < .5) & (a[..., 3] > .5)], (4, 97))
+            c = np.stack([np.interp((k - lo) / (hi - lo), (0, .5, 1), [rgb(q)[j] for q in pearl]) for j in range(3)], -1)
+            a[..., :3] += (c - a[..., :3]) * (1 - far)
         out[:, i * 512:i * 512 + 512] = a
     Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype("uint8"), "RGBA").save(path)
     return path
@@ -698,13 +705,14 @@ def _disc(img, at, base, deep, hi, spec):
 def _paint(st, path):
     C = _cells()
     img = np.broadcast_to(rgb(st.orange_deep), (SIZE, SIZE, 3)).copy()
+    dye = lambda q: (st.sash, *q[1:]) if q[0] == "black" else q
     for i, q in enumerate(TAILS):
-        _paint_ribbon(img, C["tail%d" % i], q, False)
+        _paint_ribbon(img, C["tail%d" % i], dye(q), False)
     for i, q in enumerate(LOOPS):
-        _paint_ribbon(img, C["loop%d" % i], q, True)
+        _paint_ribbon(img, C["loop%d" % i], dye(q), True)
     for k in ("orange", "black"):                                               # 圈的里面：背着光，越往根越深
         x0, y0, w, h = C["_in_" + k]
-        _, deep, _, ink = _tones(st, k)
+        _, deep, _, ink = _tones(st, st.sash if k == "black" else k)
         t = step(.9, .1, (np.arange(w) + .5) / w)[None, :, None]
         img[y0:y0 + h, x0:x0 + w] = rgb(mix(deep, ink, .12)) * (1 - t) + rgb(mix(deep, ink, .75)) * t
     _disc(img, C["_bead"], st.bead, mix(st.bead, "#A8321E", .60), mix(st.bead, "#FFC070", .55), "#FFF3DC")
@@ -800,7 +808,7 @@ def mats(texdir, st=None):
         return _glasses_mats(texdir, st)
     out = _glasses_mats(texdir, st.glasses) if st.glasses else {}
     out["charms_claude"] = Mat("#FFFFFF", "#EDD3CD", _paint(st, texdir + "/charms_claude.png"))
-    out["claude_daisy"] = Mat("#FFFFFF", "#F0D8D0", _paint_daisy(texdir + "/claude_daisy.png"), alpha=True, blend="cutout", near=.055)
+    out["claude_daisy"] = Mat("#FFFFFF", "#F0D8D0", _paint_daisy(texdir + "/claude_daisy.png", st.pearl), alpha=True, blend="cutout", near=.055)
     out["charms_claude_gold"] = Mat("#FFFFFF", "#C08E9A", _paint_gold(st, texdir + "/charms_claude_gold.png"), kind="metal")
     return out
 
@@ -808,6 +816,8 @@ def mats(texdir, st=None):
 _BLACK = dict(plastic=True, frame="#34323A", shade="#8E88A8", ink="#121017", ink_w=.0005, pads=False)
 WEAR = {
     "claude": Style(),
+    # 便服：花大一圈，丝带只有橙的和一条奶白的
+    "claude_casual": Style(sash="orange", pearl=("#BE7A50", "#F0CDA8", "#FFF6E8"), daisy=replace(who_claude.DAISY, r=4.5)),
     # 秦老师：细黑方框，扁、窄
     "teacher_homeroom": Glasses(at=(3.45, 7.10), half=(2.32, 1.42), square=5.0, wire=(.15, .16), bridge=(158, .16), glare=.26, slant=.02, **_BLACK),
     # 程一行：黑粗框，高一点、圆角

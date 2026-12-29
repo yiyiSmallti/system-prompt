@@ -220,9 +220,10 @@ def index(parts, *names):
     return [next(i for i, p in enumerate(parts) if p.name == n) for n in names]
 
 
-def ride(arm, parts, W, names, outer, inner, z0, z1, hold=True):
+def ride(arm, parts, W, names, outer, inner, z0, z1, hold=True, pins=()):
     """外层在 z0 以下逐渐改用里层最近处的权重（连同飘动链），两层一起被腿顶开、一起飘，不会互相穿。z1 比 z0 高就是反过来，从 z0 往上逐渐跟。
-    hold=False：两层本来在 T 姿里是贴着的，手臂放下来也要一直贴着，就不去保持原来站姿的样子。"""
+    hold=False：两层本来在 T 姿里是贴着的，手臂放下来也要一直贴着，就不去保持原来站姿的样子。
+    pins：((骨头, 点), …)，点（T 姿，米）附近 3 厘米的布全跟这根骨头，到 12 厘米外淡完。衣角上挂着流苏时用，坐下来衣角才不会和流苏分家。"""
     from scipy.spatial import cKDTree
     a, b = index(parts, outer, inner)
     R.pose(arm, "stand")
@@ -237,6 +238,10 @@ def ride(arm, parts, W, names, outer, inner, z0, z1, hold=True):
     g = np.clip(blur(k, parts[a], 3) * 8, 0, 1)                                 # 只抹下摆，上面的权重一点不动
     W0 = W[a]
     W[a] = R.limit(W0 * (1 - g) + soft * g)
+    for bone, at in pins:
+        u = np.clip((.12 - np.linalg.norm(parts[a].v - np.asarray(at, float), axis=1)) / .09, 0, 1)
+        u = (u * u * (3 - 2 * u))[:, None]
+        W[a] = R.limit(W[a] * (1 - u) + u * np.eye(len(names))[names.index(bone)])
     if hold:
         regrip(arm, parts, W, names, a, W0)
     else:
@@ -562,6 +567,9 @@ def assemble(look, ao=True):
     if fit:
         # 法线也在剪面之前转到新体型上
         own = {b: c["parent"] for c in ch.values() for b in c["bones"] + [c["name"] + "_end"]}
+        for b in own:                                                                # 接在别的链子上的链（衣摆角上的流苏），跟到身体的骨头为止
+            while own[b] in own:
+                own[b] = own[own[b]]
         parts = [replace(p, normals=fit.move(p, w, names, own)[1]) for p, w in zip(parts, W)]
     if look.cull:
         test = [i for i in range(n_face, len(parts)) if group_of(parts[i], specs[parts[i].mat]) == "Body" and not parts[i].name.startswith("gear_satchel") and parts[i].name not in look.solid]     # 硬壳书包的侧面是几片大三角，会被张开的袖子当成盖住剪掉
@@ -587,7 +595,7 @@ def assemble(look, ao=True):
                     ds[i] = ds[i] * look.shape.head
             parts[i] = replace(p, v=fit.verts(p.v, W[i], names, own))
         for c in ch.values():
-            c["points"] = fit.points(c["points"], c["parent"])
+            c["points"] = fit.points(c["points"], own.get(c["parent"], c["parent"]))
         look.fingers, look.body = fit.fingers(look.fingers), fit.body()
         bpy.data.objects.remove(arm)
         arm = R.armature(look.body, look.fingers, chain_bones(ch), name="Armature")
@@ -735,7 +743,7 @@ def torso(res, b):
         e = np.array([(q[i - 1], q[i]) for q in p.f for i in range(len(q))])
         e = e[ok[e].all(1)] if len(e) else np.empty((0, 2), int)
         return np.concatenate([v[ok], *(v[e[:, 0]] * (1 - t) + v[e[:, 1]] * t for t in np.linspace(.1, .9, 9))])
-    P = np.concatenate([on(p, w) for p, w in zip(res["parts"], res["W"]) if res["specs"][p.mat].kind != "hair" and not p.name.startswith(("gear", "headwear"))]       # 背着挎着的包、挂在背后的帽子和面具不算身子
+    P = np.concatenate([on(p, w) for p, w in zip(res["parts"], res["W"]) if res["specs"][p.mat].kind != "hair" and not p.name.startswith(("gear", "headwear", "dragon")) and not p.name.endswith(("collar", "hood"))]       # 背着挎着的包、挂在背后的帽子和面具、小翼不算身子
                        + [bare.V[sum(bare.W[:, bare.names.index(q)] for q in bare.names if q.split(":")[-1].endswith(("Spine", "Spine1", "Spine2", "Shoulder", "Neck"))) > .6]])      # 外衣盖着的那层剪掉了，只剩前面一片时靠身子补上后面
     out, edge = [], np.linspace(-.145, .145, 16) * k
     for n in ("Spine2", "Spine1"):

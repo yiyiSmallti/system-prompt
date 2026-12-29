@@ -14,7 +14,8 @@ namespace SystemPrompt.E2E
 {
     // 大世界里写好的对话一句一句看：镜头、走位、动作、手里的东西。每句停稳了拍一张，句子之间半秒一张，量说话的人看不看得见、有没有人叠着。
     // 只有点名才跑：-questOnly film:mirror_coins+river_lantern+Campus_Gui_Dance@canteen_aunt@evening
-    //   委托 id：从接下演到做完，没有对话的步骤直接算完成；节点名：只演那一段，后面可以跟 @和谁（或站在哪个点）@什么时段。
+    //   委托 id：从接下演到做完，没有对话的步骤直接算完成；节点名：只演那一段，后面可以跟 @和谁（或站在哪个点）@什么时段@weekend（等到周末，看便服）。
+    // -questGender male：主角用男生。
     // -questPick 1：选项头一次选第二个。图用 game/Tools/stage_sheets.py 拼。
     public sealed partial class QuestLab
     {
@@ -38,6 +39,11 @@ namespace SystemPrompt.E2E
                 {
                     var parts = one.Split('@');
                     var npc = parts.Length > 1 ? Content.Npc(parts[1]) : Content.Npcs.FirstOrDefault(n => n.Node == parts[0]);
+                    if (parts.Length > 3 && parts[3] == "weekend")
+                    {
+                        yield return Free();              // 开场的话先说完再拨时间
+                        yield return Hour((slot, weekend) => weekend && slot == parts[2] && (npc == null || Content.PlanOf(npc, slot, true, Book) != null), $"{parts[0]}：周末的 {parts[2]}");
+                    }
                     yield return Stand(npc?.Id, npc == null && parts.Length > 1 ? parts[1] : null, World.Place.Id, parts.Length > 2 ? new[] { parts[2] } : Array.Empty<string>(), parts[0]);
                     yield return Roll(parts[0], npc?.Id);
                 }
