@@ -18,6 +18,7 @@ namespace SystemPrompt.World
             public float Length;                                 // 模型尺寸
             public Vector3 Out;                                  // T 姿时往外的水平方向，模型坐标；裙子和下摆用
             public float Low;                                    // 梢头离地至少多高
+            public bool Laid;                                    // 这一节的根在桌面上方：搭在桌上，不从桌沿前面垂下去
             public Vector3 Tip;                                  // T 姿时梢头在哪，模型坐标；裹腿的长裙用
             public Vector3 At, Pace;                             // 梢头：离胯多远（世界朝向）、速度
             public Vector3 From;                                 // 这一帧自己的根和朝向，挂在这一节上的链子用
@@ -32,6 +33,7 @@ namespace SystemPrompt.World
             public float Pull, Damp, Gravity, Limit, Air, Inertia, Thick;
             public float Steady;                                 // 头发、飘带：每往下一节，把头的歪斜放掉几成，垂回站直时的样子
             public bool Tail, Hinge, Hair, Skirt;
+            public bool Bib;                                     // 领带、领结的垂带：趴在桌上时不穿桌面，见 Drape
             public bool Alive;                                   // 长在胯上的一整条尾巴：自己有姿态、会使劲，不是挂着的布，见 Wag
             public float Inner;                                  // Hinge 的每节往身体里最多几度
             public float Legs;                                   // 裙子、外套下摆躺着时跟哪条腿：0 左，1 右，中间的各取一份
@@ -74,7 +76,7 @@ namespace SystemPrompt.World
         struct Leg { public Vector3 Hip, Knee, Ankle; public Quaternion Thigh, Calf; public float Raised, Kick; }
         readonly Leg[] legs = new Leg[2];
         readonly bool wraps;
-        float yawWas, time, whip, seatY, floorY, rise;
+        float yawWas, time, whip, seatY, floorY, rise, deskY, deskZ, desk;      // desk：坐到桌前几成；桌面多高、桌沿在前面多远都从胯量
         // 尾巴：走起来、跑起来几成，步子走到哪，转身甩出去多少度；flick 是闲着时偶尔甩一下梢，nextFlick 是还要等多久。
         readonly bool whale;                                     // 鲸的尾巴上下拍，龙的左右游
         float strolling, running, stride, veer, flick, nextFlick = 4f, side = 1f;
@@ -164,6 +166,7 @@ namespace SystemPrompt.World
                 }
                 chain.Hinge = s.hinge;
                 chain.Skirt = s.kind == "skirt";
+                chain.Bib = s.kind == "ribbon" && on < 0 && parent is Bone.Upper or Bone.Chest or Bone.Neck;
                 chain.Wrap = s.wrap && s.hinge && chain.Skirt;
                 wraps |= chain.Wrap;
                 chain.Steady = chain.Tail || chain.Hinge ? 0f : 1f - Mathf.Exp(-3f * s.gravity);
@@ -286,6 +289,8 @@ namespace SystemPrompt.World
             // 坐着的时候布不会掉到坐面下面去。
             seatY = motor.Seated ? motor.SeatTop - at.y + SeatGap : float.MinValue;
             floorY = motor.Floor - at.y;
+            desk = Mathf.SmoothStep(0f, 1f, motor.OnDesk);
+            if (desk > 0f) (deskY, deskZ) = (motor.DeskAt.y - at.y, Vector3.Dot(motor.DeskAt - at, ahead));
             leftLeg = (turn * (motor.At[Bone.LeftCalf] - motor.At[Bone.LeftThigh])).normalized;
             rightLeg = (turn * (motor.At[Bone.RightCalf] - motor.At[Bone.RightThigh])).normalized;
             if (wraps)
@@ -441,6 +446,29 @@ namespace SystemPrompt.World
             return flat.normalized * Mathf.Sqrt(1f - drop * drop) + Vector3.up * drop;
         }
 
+        // 趴在桌上，领带的根过了桌沿：搭在桌面上往前摊；还没过桌沿：贴着桌沿垂在腿上，都不从桌面里穿过去。
+        Vector3 Drape(ref Link link, Vector3 way, Vector3 head, float length, Vector3 ahead, float thick)
+        {
+            float top = deskY + thick, edge = deskZ - thick, from = Vector3.Dot(head, ahead);
+            link.Laid = from > edge + (link.Laid ? -0.012f : 0.012f) && head.y > top - 0.03f;      // 呼吸时身子前后动一点，不来回换
+            var tip = head + way * length;
+            if (tip.y >= top) return way;
+            Vector3 kept;
+            if (link.Laid)
+            {
+                var drop = Mathf.Clamp((top - head.y) / length, -1f, 1f);
+                var flat = ahead + new Vector3(way.x, 0f, way.z) * 0.3f;
+                kept = flat.normalized * Mathf.Sqrt(1f - drop * drop) + Vector3.up * drop;
+            }
+            else
+            {
+                if (Vector3.Dot(tip, ahead) <= edge) return way;
+                var on = Mathf.Clamp((edge - from) / length, -0.6f, 0.6f);
+                kept = (way - ahead * Vector3.Dot(way, ahead)).normalized * Mathf.Sqrt(1f - on * on) + ahead * on;
+            }
+            return Vector3.Slerp(way, kept, desk).normalized;
+        }
+
         void Sway(ref Chain chain, FigureMotor motor, Quaternion root, float scale, float h, Vector3 breeze, Vector3 push, bool write)
         {
             var on = chain.On;
@@ -594,6 +622,8 @@ namespace SystemPrompt.World
                     var angle = Vector3.Angle(aim, way);
                     if (angle > chain.Limit) way = Vector3.Slerp(aim, way, chain.Limit / angle);
                     way = Clear(way, head, length, root, scale, link.Low, chain.Thick);
+                    if (chain.Bib && desk > 0f) way = Drape(ref link, way, head, length, root * Vector3.forward, 0.01f * scale);
+                    else link.Laid = false;
                     next = head + way * length;
                 }
                 link.Pace = (next - link.At) / h;

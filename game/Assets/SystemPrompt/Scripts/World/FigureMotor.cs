@@ -57,6 +57,8 @@ namespace SystemPrompt.World
         public Vector3 Velocity { get; private set; }            // Root 实际怎么动，世界坐标
         public bool Seated => Pose.Seat || Pose.Lie;             // 坐着或者躺着，身子有东西托着
         public float SeatTop => Pose.Lie ? rootAt.y : seatAt;    // 坐面、床面在世界里多高，坐着躺着时才有
+        public float OnDesk => onDesk;                           // 坐到桌前几成，0–1；领带照它搭上桌面
+        public Vector3 DeskAt => deskAt;                         // 桌沿正中在世界里哪
         public float Floor => Pose.Lie ? rootAt.y : rootAt.y + floor;      // 脚下的地、躺着的床面在世界里多高
         public float Cycle => phase;                             // 一圈两步走到哪了，0–1；尾巴跟着它摆
         public float Pace => shown;                              // 走多快，米/秒
