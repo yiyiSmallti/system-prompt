@@ -1,0 +1,1018 @@
+{
+ "v": 1,
+ "look": "crowd_boy_a_summer",
+ "sex": "m",
+ "height": 1.73,
+ "top": 1.7484,
+ "eye": 1.598,
+ "hip": 0.9741,
+ "arms": 0,
+ "grips": [
+  {
+   "name": "relax",
+   "turns": [
+    0.12346,
+    -0.08273,
+    -0.05447,
+    0.98739,
+    0.02407,
+    -0.03256,
+    0.01623,
+    0.99905,
+    0.04809,
+    -0.06505,
+    0.03243,
+    0.99619,
+    0.00609,
+    -0.05069,
+    0.05492,
+    0.99718,
+    0.00925,
+    -0.01269,
+    0.10334,
+    0.99452,
+    0.00463,
+    -0.00635,
+    0.05174,
+    0.99863,
+    0.00107,
+    -0.00121,
+    0.06974,
+    0.99756,
+    0.00187,
+    -0.00212,
+    0.12184,
+    0.99255,
+    0.00094,
+    -0.00106,
+    0.06103,
+    0.99813,
+    -0.00528,
+    0.05101,
+    0.08279,
+    0.99525,
+    -0.00879,
+    0.01208,
+    0.13837,
+    0.99027,
+    -0.00441,
+    0.00606,
+    0.06935,
+    0.99756,
+    -0.01503,
+    0.12408,
+    0.12334,
+    0.98446,
+    -0.02402,
+    0.03061,
+    0.1426,
+    0.98902,
+    -0.01134,
+    0.01445,
+    0.0673,
+    0.99756
+   ]
+  },
+  {
+   "name": "fist",
+   "turns": [
+    0.20882,
+    -0.20223,
+    0.03453,
+    0.95619,
+    0.18871,
+    -0.25529,
+    0.12725,
+    0.93969,
+    0.22442,
+    -0.30359,
+    0.15133,
+    0.91355,
+    0.04484,
+    -0.08927,
+    0.60766,
+    0.78789,
+    -0.08082,
+    0.11091,
+    -0.90318,
+    -0.40674,
+    0.04556,
+    -0.06253,
+    0.50919,
+    0.85717,
+    0.00985,
+    -0.01118,
+    0.64261,
+    0.76604,
+    -0.01389,
+    0.01577,
+    -0.90606,
+    -0.42262,
+    0.00766,
+    -0.0087,
+    0.49987,
+    0.86603,
+    -0.03172,
+    0.07198,
+    0.66462,
+    0.74303,
+    0.0568,
+    -0.07804,
+    -0.8936,
+    -0.43837,
+    -0.03064,
+    0.04209,
+    0.48201,
+    0.87462,
+    -0.09027,
+    0.17037,
+    0.66784,
+    0.7189,
+    0.14606,
+    -0.18616,
+    -0.86709,
+    -0.43837,
+    -0.07629,
+    0.09724,
+    0.45291,
+    0.88295
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "face_skin",
+   "kind": "face",
+   "tex": "face_skin",
+   "base": "#FDEDE3",
+   "shade": "#EDC5BC",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.636,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "face_mouth",
+   "kind": "flat",
+   "tex": "face_mouth",
+   "base": "#FFFFFF",
+   "shade": "#FFFFFF",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.0,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "face_sclera",
+   "kind": "eye",
+   "tex": "face_sclera",
+   "base": "#FFFFFF",
+   "shade": "#FFFFFF",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.0,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "face_iris",
+   "kind": "eye",
+   "tex": "face_iris",
+   "base": "#FFFFFF",
+   "shade": "#FFFFFF",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.0,
+   "blend": "blend",
+   "gloss": 0.0,
+   "order": 1,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "face_shine",
+   "kind": "eye",
+   "tex": "face_shine",
+   "base": "#FFFFFF",
+   "shade": "#FFFFFF",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.0,
+   "blend": "blend",
+   "gloss": 0.0,
+   "order": 2,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "face_teeth",
+   "kind": "flat",
+   "tex": null,
+   "base": "#F7F3F4",
+   "shade": "#F7F3F4",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.0,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "face_tongue",
+   "kind": "flat",
+   "tex": null,
+   "base": "#E08E89",
+   "shade": "#E08E89",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.0,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "face_lash",
+   "kind": "flat",
+   "tex": "face_lash",
+   "base": "#FFFFFF",
+   "shade": "#FFFFFF",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.0,
+   "blend": "blend",
+   "gloss": 0.0,
+   "order": 3,
+   "under": null,
+   "through": 0.6,
+   "near": 0.0
+  },
+  {
+   "name": "face_line",
+   "kind": "flat",
+   "tex": "face_line",
+   "base": "#FFFFFF",
+   "shade": "#FFFFFF",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#895854",
+   "inkWidth": 0.0,
+   "blend": "blend",
+   "gloss": 0.0,
+   "order": 4,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "hair_drawn",
+   "kind": "hair",
+   "tex": "hair_drawn",
+   "base": "#5A5462",
+   "shade": "#4C4457",
+   "edge": 0.36,
+   "soft": 0.015,
+   "ink": "#130F15",
+   "inkWidth": 0.727,
+   "blend": "cutout",
+   "gloss": 0.0,
+   "order": 0,
+   "under": "#B9AEC6",
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "skin",
+   "kind": "skin",
+   "tex": "skin",
+   "base": "#FDEDE3",
+   "shade": "#EDC5BC",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#8A5A56",
+   "inkWidth": 0.636,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "blouse",
+   "kind": "cloth",
+   "tex": "blouse",
+   "base": "#FFFFFF",
+   "shade": "#D0D1E6",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#57536F",
+   "inkWidth": 1.0,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "tie",
+   "kind": "cloth",
+   "tex": "tie",
+   "base": "#FFFFFF",
+   "shade": "#B0C0F0",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#33457A",
+   "inkWidth": 0.909,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "trousers",
+   "kind": "cloth",
+   "tex": "trousers",
+   "base": "#FFFFFF",
+   "shade": "#B7B2CA",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#1E1E30",
+   "inkWidth": 1.0,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "trousers_sock",
+   "kind": "cloth",
+   "tex": "trousers_sock",
+   "base": "#FFFFFF",
+   "shade": "#C6C0D8",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#1F212F",
+   "inkWidth": 0.909,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "footwear_loafer",
+   "kind": "leather",
+   "tex": "footwear_loafer",
+   "base": "#FFFFFF",
+   "shade": "#D3CBDC",
+   "edge": 0.5,
+   "soft": 0.015,
+   "ink": "#161210",
+   "inkWidth": 0.909,
+   "blend": "opaque",
+   "gloss": 0.0,
+   "order": 0,
+   "under": null,
+   "through": 0.0,
+   "near": 0.0
+  },
+  {
+   "name": "flat",
+   "kind": "cloth",
+   "tex": "flat",
+   "base": "#FFFFFF",
+   "shade": "#B9AFCB",
+   "edge": 0.5,
+   "soft": 0.02,
+   "ink": "#2A2230",
+   "inkWidth": 0,
+   "blend": "opaque",
+   "gloss": 0,
+   "order": 0
+  }
+ ],
+ "springs": [
+  {
+   "name": "tie",
+   "parent": "mixamorig:Spine1",
+   "bones": [
+    "tie_0",
+    "tie_1",
+    "tie_2"
+   ],
+   "kind": "ribbon",
+   "stiff": 0.74,
+   "drag": 0.5,
+   "gravity": 0.4,
+   "radius": 0.012,
+   "limit": 24
+  }
+ ],
+ "colliders": [
+  {
+   "bone": "mixamorig:Head",
+   "world": [
+    0.0,
+    1.61509,
+    0.00533
+   ],
+   "to": null,
+   "radius": 0.09093859005116488
+  },
+  {
+   "bone": "mixamorig:Neck",
+   "world": [
+    0.0,
+    1.47968,
+    -0.02842
+   ],
+   "to": null,
+   "radius": 0.042716049382716045
+  },
+  {
+   "bone": "mixamorig:Spine2",
+   "world": [
+    0.0393,
+    1.32895,
+    -0.00151
+   ],
+   "to": [
+    -0.0393,
+    1.32895,
+    -0.00151
+   ],
+   "radius": 0.10581259351440694
+  },
+  {
+   "bone": "mixamorig:Spine1",
+   "world": [
+    0.03858,
+    1.21593,
+    0.00186
+   ],
+   "to": [
+    -0.03858,
+    1.21593,
+    0.00186
+   ],
+   "radius": 0.10695974096814585
+  },
+  {
+   "bone": "mixamorig:Hips",
+   "world": [
+    0.0,
+    1.00082,
+    -0.00622
+   ],
+   "to": null,
+   "radius": 0.12601234567901232
+  },
+  {
+   "bone": "mixamorig:LeftShoulder",
+   "world": [
+    -0.11065,
+    1.37247,
+    -0.01938
+   ],
+   "to": null,
+   "radius": 0.05339506172839506
+  },
+  {
+   "bone": "mixamorig:LeftArm",
+   "world": [
+    -0.1288,
+    1.38315,
+    -0.01938
+   ],
+   "to": [
+    -0.35611,
+    1.38315,
+    -0.02338
+   ],
+   "radius": 0.04
+  },
+  {
+   "bone": "mixamorig:LeftForeArm",
+   "world": [
+    -0.35611,
+    1.38315,
+    -0.02338
+   ],
+   "to": [
+    -0.579,
+    1.38315,
+    -0.02038
+   ],
+   "radius": 0.036
+  },
+  {
+   "bone": "mixamorig:LeftUpLeg",
+   "world": [
+    -0.07533,
+    0.8617,
+    -0.006
+   ],
+   "to": [
+    -0.07933,
+    0.53653,
+    0.002
+   ],
+   "radius": 0.07902469135802467
+  },
+  {
+   "bone": "mixamorig:LeftLeg",
+   "world": [
+    -0.07933,
+    0.53653,
+    0.002
+   ],
+   "to": [
+    -0.07933,
+    0.10995,
+    -0.024
+   ],
+   "radius": 0.05
+  },
+  {
+   "bone": "mixamorig:RightShoulder",
+   "world": [
+    0.11065,
+    1.37247,
+    -0.01938
+   ],
+   "to": null,
+   "radius": 0.05339506172839506
+  },
+  {
+   "bone": "mixamorig:RightArm",
+   "world": [
+    0.1288,
+    1.38315,
+    -0.01938
+   ],
+   "to": [
+    0.35611,
+    1.38315,
+    -0.02338
+   ],
+   "radius": 0.04
+  },
+  {
+   "bone": "mixamorig:RightForeArm",
+   "world": [
+    0.35611,
+    1.38315,
+    -0.02338
+   ],
+   "to": [
+    0.579,
+    1.38315,
+    -0.02038
+   ],
+   "radius": 0.036
+  },
+  {
+   "bone": "mixamorig:RightUpLeg",
+   "world": [
+    0.07533,
+    0.8617,
+    -0.006
+   ],
+   "to": [
+    0.07933,
+    0.53653,
+    0.002
+   ],
+   "radius": 0.07902469135802467
+  },
+  {
+   "bone": "mixamorig:RightLeg",
+   "world": [
+    0.07933,
+    0.53653,
+    0.002
+   ],
+   "to": [
+    0.07933,
+    0.10995,
+    -0.024
+   ],
+   "radius": 0.05
+  }
+ ],
+ "gussets": [],
+ "faces": [
+  {
+   "name": "neutral",
+   "keys": [],
+   "weights": []
+  },
+  {
+   "name": "smile",
+   "keys": [
+    "Smile",
+    "BrowUp"
+   ],
+   "weights": [
+    0.85,
+    0.15
+   ]
+  },
+  {
+   "name": "grin",
+   "keys": [
+    "Grin",
+    "BrowUp"
+   ],
+   "weights": [
+    0.8,
+    0.2
+   ]
+  },
+  {
+   "name": "pout",
+   "keys": [
+    "Pout",
+    "BrowAngry"
+   ],
+   "weights": [
+    1,
+    0.35
+   ]
+  },
+  {
+   "name": "scared",
+   "keys": [
+    "Wide",
+    "BrowSad",
+    "O"
+   ],
+   "weights": [
+    0.8,
+    0.8,
+    0.25
+   ]
+  },
+  {
+   "name": "sleepy",
+   "keys": [
+    "Sleepy",
+    "BrowSad"
+   ],
+   "weights": [
+    1,
+    0.2
+   ]
+  },
+  {
+   "name": "concerned",
+   "keys": [
+    "BrowSad",
+    "Ajar"
+   ],
+   "weights": [
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "name": "hurt",
+   "keys": [
+    "Blink",
+    "BrowSad",
+    "I"
+   ],
+   "weights": [
+    0.75,
+    0.9,
+    0.5
+   ]
+  },
+  {
+   "name": "down",
+   "keys": [
+    "Sleepy",
+    "BrowSad",
+    "Frown"
+   ],
+   "weights": [
+    0.45,
+    0.75,
+    0.6
+   ]
+  },
+  {
+   "name": "think",
+   "keys": [
+    "BrowAngry",
+    "Sleepy",
+    "Frown"
+   ],
+   "weights": [
+    0.25,
+    0.2,
+    0.2
+   ]
+  },
+  {
+   "name": "surprised",
+   "keys": [
+    "Wide",
+    "BrowUp",
+    "Surprised"
+   ],
+   "weights": [
+    1,
+    0.9,
+    0.8
+   ]
+  },
+  {
+   "name": "angry",
+   "keys": [
+    "Angry",
+    "BrowAngry",
+    "Frown"
+   ],
+   "weights": [
+    0.9,
+    1,
+    0.7
+   ]
+  },
+  {
+   "name": "shy",
+   "keys": [
+    "Sleepy",
+    "BrowSad",
+    "Smile"
+   ],
+   "weights": [
+    0.3,
+    0.45,
+    0.35
+   ]
+  },
+  {
+   "name": "laugh",
+   "keys": [
+    "BlinkSmile",
+    "Grin",
+    "BrowUp"
+   ],
+   "weights": [
+    1,
+    1,
+    0.4
+   ]
+  },
+  {
+   "name": "happy",
+   "keys": [
+    "Smile",
+    "BlinkSmile",
+    "BrowUp"
+   ],
+   "weights": [
+    1,
+    0.3,
+    0.35
+   ]
+  },
+  {
+   "name": "gentle",
+   "keys": [
+    "Smile",
+    "Sleepy",
+    "BrowUp"
+   ],
+   "weights": [
+    0.5,
+    0.22,
+    0.1
+   ]
+  },
+  {
+   "name": "smug",
+   "keys": [
+    "Smile",
+    "Sleepy",
+    "BrowUp"
+   ],
+   "weights": [
+    0.75,
+    0.4,
+    0.5
+   ]
+  },
+  {
+   "name": "excited",
+   "keys": [
+    "Wide",
+    "Grin",
+    "BrowUp"
+   ],
+   "weights": [
+    0.5,
+    0.9,
+    0.6
+   ]
+  },
+  {
+   "name": "cry",
+   "keys": [
+    "Blink",
+    "BrowSad",
+    "Frown",
+    "Ajar"
+   ],
+   "weights": [
+    0.8,
+    1,
+    0.8,
+    0.35
+   ]
+  },
+  {
+   "name": "plead",
+   "keys": [
+    "Wide",
+    "BrowSad",
+    "Ajar"
+   ],
+   "weights": [
+    0.35,
+    1,
+    0.25
+   ]
+  },
+  {
+   "name": "dizzy",
+   "keys": [
+    "Sleepy",
+    "BrowSad",
+    "O"
+   ],
+   "weights": [
+    0.85,
+    0.7,
+    0.4
+   ]
+  },
+  {
+   "name": "sigh",
+   "keys": [
+    "Blink",
+    "BrowSad",
+    "Ajar"
+   ],
+   "weights": [
+    0.65,
+    0.4,
+    0.5
+   ]
+  },
+  {
+   "name": "relief",
+   "keys": [
+    "BlinkSmile",
+    "Smile",
+    "BrowSad"
+   ],
+   "weights": [
+    0.85,
+    0.6,
+    0.25
+   ]
+  },
+  {
+   "name": "asleep",
+   "keys": [
+    "Blink"
+   ],
+   "weights": [
+    1
+   ]
+  },
+  {
+   "name": "focus",
+   "keys": [
+    "BrowAngry",
+    "Sleepy"
+   ],
+   "weights": [
+    0.4,
+    0.12
+   ]
+  },
+  {
+   "name": "stiff",
+   "keys": [
+    "Smile",
+    "BrowSad",
+    "Wide"
+   ],
+   "weights": [
+    0.8,
+    0.3,
+    0.25
+   ]
+  },
+  {
+   "name": "distant",
+   "keys": [
+    "Sleepy",
+    "BrowSad"
+   ],
+   "weights": [
+    0.35,
+    0.15
+   ]
+  },
+  {
+   "name": "glasses",
+   "keys": [
+    "Smile",
+    "Sleepy",
+    "BrowAngry"
+   ],
+   "weights": [
+    0.3,
+    0.15,
+    0.1
+   ]
+  }
+ ],
+ "variants": [
+  {
+   "name": "黑",
+   "set": [
+    {
+     "material": "hair_drawn",
+     "base": "#5A5462",
+     "shade": "#4C4457"
+    }
+   ]
+  },
+  {
+   "name": "茶棕",
+   "set": [
+    {
+     "material": "hair_drawn",
+     "base": "#946B58",
+     "shade": "#7C574E"
+    }
+   ]
+  },
+  {
+   "name": "栗",
+   "set": [
+    {
+     "material": "hair_drawn",
+     "base": "#BE7056",
+     "shade": "#9F5B4C"
+    }
+   ]
+  }
+ ],
+ "tags": [
+  "student"
+ ],
+ "strands": []
+}

@@ -51,7 +51,7 @@ namespace SystemPrompt.World
         // 有名字的人多高写在 NpcDef 里；0 是照模型原来的。
         internal static float HeightOf(string look)
         {
-            foreach (var npc in Content.Npcs) if (npc.Look == look) return npc.Height;
+            foreach (var npc in Content.Npcs) if (npc.Look == look || Outfits.Cool(npc.Look) == look) return npc.Height;
             return 0f;
         }
 
@@ -272,7 +272,7 @@ namespace SystemPrompt.World
                 Town.Roads = new RoadTraffic(net, 20270408);
             }
             Town.Map = new WalkMap(world.Walk, Town.Roads?.Net, Town.City);
-            Crowd = new Crowd(Town, new Wardrobe(People.Crowd, CrowdFigure.Preload), key => Dress(owner.Passer(key), root));
+            Crowd = new Crowd(Town, new Wardrobe(People.Crowd, CrowdFigure.Preload, () => Outfits.Thin(world)), key => Dress(owner.Passer(key), root));
             Npcs = new Npcs(owner, this);
             Animals = new Animals(owner, this);
             if (!Town.City) return;
@@ -764,16 +764,19 @@ namespace SystemPrompt.World
     {
         readonly Func<string, List<PersonLook>> cast;
         readonly Func<string, Awaitable> load;
+        readonly Func<float> thin;                 // 学生里几成换了夏季校服
+        readonly HashSet<string> wanted = new HashSet<string>();
         readonly Dictionary<string, List<string>> racks = new Dictionary<string, List<string>>();
         readonly Dictionary<string, int> worn = new Dictionary<string, int>();
         readonly HashSet<string> ready = new HashSet<string>();
         readonly List<string> queue = new List<string>();
         bool loading;
 
-        public Wardrobe(Func<string, List<PersonLook>> cast, Func<string, Awaitable> load)
+        public Wardrobe(Func<string, List<PersonLook>> cast, Func<string, Awaitable> load, Func<float> thin)
         {
             this.cast = cast;
             this.load = load;
+            this.thin = thin;
         }
 
         public static string Look(string key) => key.IndexOf(':') is var i && i < 0 ? key : key.Substring(0, i);
@@ -790,14 +793,25 @@ namespace SystemPrompt.World
                 {
                     if (l.variants == null || l.variants.Length == 0) rack.Add(l.id);
                     else foreach (var v in l.variants) rack.Add(l.id + ":" + v);          // 头一套就是本来的样子，不另算
-                    if (!queue.Contains(l.id) && !ready.Contains(l.id)) queue.Add(l.id);
+                    Want(l.id);
                 }
             return rack;
         }
 
+        void Want(string look)
+        {
+            if (wanted.Add(look)) queue.Add(look);
+        }
+
+        // 同一个人的夏季校服，换色照旧；没有就是原来那身。
+        static string Cool(string key) => Outfits.Cool(Look(key)) + key.Substring(Look(key).Length);
+        static string Whom(string key) => Outfits.Who(Look(key));
+
         public async Awaitable All()
         {
-            foreach (var who in Crowd.Kinds) Rack(who);
+            foreach (var who in Crowd.Kinds)
+                foreach (var key in Rack(who))
+                    if (thin() > 0f) Want(Look(Cool(key)));
             while (queue.Count > 0 || loading)
                 if (loading) await Awaitable.NextFrameAsync();
                 else await Next();
@@ -820,16 +834,20 @@ namespace SystemPrompt.World
         public string Pick(string who, Town town, Vector3 at)
         {
             var rack = Rack(who);
+            var part = thin();
+            var cool = part > 0f && town.Luck(part);
+            if (cool) foreach (var key in rack) Want(Look(Cool(key)));
             if (queue.Count > 0 && !loading) Fetch();
             string best = null;
             var least = float.MaxValue;
-            foreach (var key in rack)
+            foreach (var plain in rack)
             {
+                var key = cool ? Cool(plain) : plain;
                 if (!ready.Contains(Look(key))) continue;
                 worn.TryGetValue(key, out var used);
                 var score = used * 3f + town.Roll(0f, 2f);
                 foreach (var p in town.People)
-                    if (p.Figure != null && p.Look.Length > 0 && (p.At - at).sqrMagnitude < 900f && Look(p.Look) == Look(key)) score += p.Look == key ? 3f : 1f;
+                    if (p.Figure != null && p.Look.Length > 0 && (p.At - at).sqrMagnitude < 900f && Whom(p.Look) == Whom(key)) score += p.Look == key ? 3f : 1f;
                 if (score >= least) continue;
                 least = score;
                 best = key;

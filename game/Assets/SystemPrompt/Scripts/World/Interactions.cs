@@ -20,7 +20,7 @@ namespace SystemPrompt.World
                     switch (s.Kind)
                     {
                         case "sit": world.Add(new SeatSpot(s)); break;
-                        case "look": world.Add(new LookSpot(s)); break;
+                        case "look": world.Add(OpenWorld.NameOf(s) == Closet.Place ? new Closet(s) : new LookSpot(s)); break;
                         case "photo": world.Add(new PhotoSpot(s)); break;
                         case "phone": world.Add(world.Place.Id == Bed.Home ? new Bed(s) : (Interactable)new LookSpot(s)); break;
                         case "wifi": world.Add(new WifiBeacon(world, s)); break;
@@ -221,9 +221,9 @@ namespace SystemPrompt.World
     // ---------------------------------------------------------------- 看一看
 
     // 走近了看：镜头推过去，出一段文字。任务要用这个地方时先放任务的对话。
-    public sealed class LookSpot : Interactable
+    public class LookSpot : Interactable
     {
-        readonly Spot spot;
+        protected readonly Spot spot;
         Vector3 thing;
         bool found;                           // 那样东西在哪走近了才量，街区这时一定装好了
 
@@ -256,6 +256,32 @@ namespace SystemPrompt.World
                 if (w.Describe(spot) is LookNote note) await w.Look(at, note.Text, note.Act);
             }
             if (!w.Gone) world.Report(new WorldEvent(Happen.Read, name));
+        }
+    }
+
+    // 主角家的衣柜：看一眼，再挑出门穿哪身校服。挑了当场换上看看，出门就是这身；回家还是换家居服。
+    public sealed class Closet : LookSpot
+    {
+        public const string Place = Bed.Home + ":wardrobe";
+
+        public Closet(Spot spot) : base(spot) { }
+
+        public override async Awaitable Use(IWorld world)
+        {
+            var w = (OpenWorld)world;
+            await base.Use(world);
+            if (w.Gone) return;
+            var wears = new[] { "", Outfits.Uniform, Outfits.Light };
+            var names = new[] { "出门看日子穿", "出门穿春秋校服", "出门穿夏季校服", "算了" };
+            names[Mathf.Max(0, Array.IndexOf(wears, w.Save.wear))] += "（现在这样）";
+            var pick = await w.Ask(Prompt, names);
+            if (w.Gone || pick < 0 || pick >= wears.Length) return;
+            w.Save.wear = wears[pick];
+            var look = Outfits.Outside(w);
+            if (w.Hero.Look == look) return;
+            await w.Fade(1f, 0.25f);
+            try { if (!w.Gone) await w.Wear(look); }
+            finally { if (!w.Gone) w.Fade(0f, 0.35f).Forget(); }
         }
     }
 

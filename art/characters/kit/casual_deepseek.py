@@ -1,6 +1,6 @@
 """DeepSeek 的周末便服：当裙子穿的藏青超大连帽衫（胸前一整片鲸鱼肚皮）、小鲸鱼包、白过膝袜、厚底高帮鞋、脑后的白蝴蝶结、不戴帽子的头发和尾巴。
 
-    closet.outfit(casual_deepseek=dict(st=Style("coat")))      # 一次出一件：coat hair bow tail shoes
+    closet.outfit(casual_deepseek=dict(st=Style("coat")))      # 一次出一件：coat hair bow tail shoes；hair_down 是不塞帽子、全散下来的头发
     gear.wear(w, BAG, texdir)                                  # 包贴着穿好的衣服量，最后做
 
 衣身是 jackets.py 的套头款换版型：下摆放到膝盖上面一掌，尾巴从后腰一道缝了边的口子里出来，垂在布外面。
@@ -447,8 +447,9 @@ def _tips(img, n, deep, seed, short=0.):
     return out
 
 
-def _hair():
-    """借战斗服那套不戴帽子的头发（也是半扎、后脑勺一只白蝴蝶结）：发箍底下那道缝补上，背后那层收窄、塞进放下来的帽子里，胸前两绺搭在帽领外面，换成这一身的颜色。"""
+def _hair(down=False):
+    """借战斗服那套不戴帽子的头发（也是半扎、后脑勺一只白蝴蝶结）：发箍底下那道缝补上，背后那层收窄、塞进放下来的帽子里，胸前两绺搭在帽领外面，换成这一身的颜色。
+    down：没有帽子要塞，背后那层原样散着（夏季校服）。"""
     import cut_deepseek_battle as C
     if getattr(C, "_casual", False):
         return C
@@ -465,6 +466,8 @@ def _hair():
         return ms
 
     def warp(v):
+        if down:
+            return v
         f = step(v[:, 2], 3.0, -6.5)
         v = v.copy()
         v[:, 0] *= 1 - .44 * f
@@ -475,7 +478,7 @@ def _hair():
         n = 400
         z = C.levels(n, C.TOP, C.HEM, .25)
         more = 2.6 * step(z, 3, 7)                                                    # 前沿往刘海底下多伸一截：没有发箍盖着那道缝了
-        more = more + 4.2 * step(z, 3.5, 0)                                           # 耳朵后面到帽领这一截往前盖，侧面看脖子藏在头发里
+        more = more + (0 if down else 4.2) * step(z, 3.5, 0)                                           # 耳朵后面到帽领这一截往前盖，侧面看脖子藏在头发里
         u1 = C.gaussian_filter1d(C.cut_at(z, C.edge(z) + .25 + more, False), 3, mode="nearest")
         T = np.linspace(0, 1, n + 1)
 
@@ -493,7 +496,7 @@ def _hair():
         m = C.PJ.band(grid, [(A.TIER_L if side > 0 else A.TIER_R, None, 1.0, fold), (A.TIER_B, None, 1.0, fold)], "mane_l" if side > 0 else "mane_r", rows=40, cols=22, size=(1000, 1900), comb=.09, layer="long")
         noted(m)
         v = warp(m["v"])
-        keep = [f for f in m["f"] if v[f, 2].mean() > -11]
+        keep = [f for f in m["f"] if down or v[f, 2].mean() > -11]
         used = np.unique(np.concatenate(keep))
         new = np.cumsum(np.isin(np.arange(len(v)), used)) - 1
         n = len(v)
@@ -502,7 +505,8 @@ def _hair():
     def hung(c):
         out = chains(c)
         for s, sd in ((1, "l"), (-1, "r")):
-            out["hair_c_" + sd] = np.array([[s * 4.5, -14.0, z] for z in (2, -4, -10)])
+            if not down:
+                out["hair_c_" + sd] = np.array([[s * 4.5, -14.0, z] for z in (2, -4, -10)])
             z = np.linspace(2, -72, 7)                                                 # 两蓬接长了，链子也接长
             x, d = C.pivots(z)["hair_s"]
             out["hair_s_" + sd] = np.stack([s * x, d, z], -1)
@@ -860,9 +864,9 @@ def build(b=None, st=None):
     st = st or Style()
     if st.piece == "coat":
         return coat(st)
-    if st.piece == "hair":
+    if st.piece in ("hair", "hair_down"):
         import cut_deepseek_battle as C
-        _hair()
+        _hair(st.piece == "hair_down")
         return [_outside(p) for p in C.build(st=C.Style(ramp=("#1D2452", "#27316A", "#33417F", "#3B4A8F", "#4A5FA8", "#6C87CB", "#B4CBF0")))]
     if st.piece == "bow":
         return bow(st)
@@ -877,9 +881,9 @@ def mats(texdir, st=None):
     os.makedirs(texdir, exist_ok=True)
     if st.piece == "coat":
         return paint_coat(st, texdir)
-    if st.piece == "hair":
+    if st.piece in ("hair", "hair_down"):
         import cut_deepseek_battle as C
-        _hair()
+        _hair(st.piece == "hair_down")
         return C.mats(texdir, C.Style(ramp=("#1D2452", "#27316A", "#33417F", "#3B4A8F", "#4A5FA8", "#6C87CB", "#B4CBF0"), shade="#BEC4EC"))
     if st.piece == "bow":
         return {}

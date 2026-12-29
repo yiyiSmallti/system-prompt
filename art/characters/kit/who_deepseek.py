@@ -389,11 +389,14 @@ def _adapt():
     legs.skin_rows, shirt.FOLDS = _rows, FOLDS
 
 
-def build(b=None):
+def build(b=None, st=None):
+    """st 是 (衬衫, 腿和袜子)，不给就是春秋校服那套。"""
+    shirt_, socks = st or (SHIRT, SOCKS)
     _adapt()
-    return blouse.build(b, SHIRT) + legs.build(b, SOCKS)
+    return blouse.build(b, shirt_) + legs.build(b, socks)
 
 
-def mats(texdir):
+def mats(texdir, st=None):
+    shirt_, socks = st or (SHIRT, SOCKS)
     _adapt()
-    return {**blouse.mats(texdir, SHIRT), **legs.mats(texdir, SOCKS)}
+    return {**blouse.mats(texdir, shirt_), **legs.mats(texdir, socks)}

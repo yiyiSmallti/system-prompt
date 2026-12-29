@@ -378,6 +378,139 @@ namespace SystemPrompt.E2E
             return json;
         }
 
+        // ------------------------------------------------------------------ 换季
+
+        // 四月都穿春秋校服；拨到五月一日，伙伴全换、学生换一部分；衣柜前挑的那身出门照穿，存档读得回来；周末穿便服；再回到平日。
+        IEnumerator Seasons()
+        {
+            var shown = World.Lines;
+            var hand = new Picker { Shown = shown };
+            World.Lines = hand;
+            var me = "player_" + State.playerGender;
+            string Worn() => World.Hero.Look;
+            (int Cool, int All) Students()
+            {
+                var looks = World.Life.Town.People.Where(p => p.Figure != null && p.Look.StartsWith("crowd_", StringComparison.Ordinal) && (p.Look.Contains("_girl_") || p.Look.Contains("_boy_"))).Select(p => p.Look).ToList();
+                return (looks.Count(l => l.Contains("_summer")), looks.Count);
+            }
+
+            yield return Wait(1.5f);
+            yield return Free();                               // 开场的话先说完
+            yield return Hour((slot, weekend) => !weekend && slot == "lunchtime", "四月的午休");
+            yield return Visit(Places.City, "campus_main:gate");
+            yield return Wait(4f);
+            Check(State.month == 4 && Worn() == me && Students().Cool == 0, $"四月 {State.day} 日：主角穿 {Worn()}，路人学生夏装 {Students().Cool}/{Students().All}");
+
+            // 四月就想穿夏季的：衣柜前挑，当场换上，出门还是它。
+            yield return Visit(Bed.Home, "");
+            Check(Worn() == me + "_lounge", "在家穿 " + Worn());
+            yield return Choose(2);
+            Check(Worn() == me + "_summer" && Save.wear == Outfits.Light, "挑了夏季的，身上是 " + Worn());
+            yield return Shot("closet-summer");
+            yield return Visit(Places.City, "campus_main:gate");
+            Check(Worn() == me + "_summer", "出门穿 " + Worn());
+            yield return Visit(Bed.Home, "");
+            yield return Choose(0);
+            Check(Worn() == me && Save.wear == "", "改回看日子，身上是 " + Worn());
+
+            var (from, to) = (new DateTime(GameData.Year, State.month, State.day), new DateTime(GameData.Year, 5, 1));
+            yield return Skip((to - from).Days * WorldClock.DayLength + 12 * 60 + 5 - World.Time.Minutes);
+            yield return Free();
+            Check(State.month == 5 && State.day == 1, $"拨到 {State.month} 月 {State.day} 日 {World.Time.Slot}");
+            yield return Visit(Places.City, "campus_main:gate");
+            yield return Wait(8f);
+            Check(Worn() == me + "_summer", "五月一日出门穿 " + Worn());
+            var (cool, all) = Students();
+            Check(all > 3 && cool > 0 && cool < all, $"路人学生夏装 {cool}/{all}");
+            yield return Shot("may-gate");
+            foreach (var spot in new[] { "campus_main:gate", "campus_sports:gate", "campus_main:plaza" }.Skip(1))
+                if (World.Layouts.Any(l => l.Spots.Any(x => OpenWorld.NameOf(x) == spot)))
+                {
+                    yield return Go(Places.City, spot);
+                    yield return Wait(5f);
+                    yield return Shot("may-" + spot.Replace(':', '-'));
+                }
+
+            // 三位伙伴：跟着走的和站在自己位置上的都换了。
+            foreach (var id in new[] { "ChatGPT", "Claude", "DeepSeek" })
+            {
+                var look = id.ToLowerInvariant();
+                Check(Outfits.Of(World, id, World.Place) == look + "_summer" && Content.Npcs.Where(n => n.Look == look).All(n => Outfits.Out(n, World) == look + "_summer"), id + " 穿夏季校服");
+                World.Follow(id).Forget();
+                yield return Until(() => World.Companion != null && World.Companion.Id == id, 30f, id + " 跟上来");
+                yield return Wait(2.5f);
+                Check(World.Companion.Look == look + "_summer", $"跟着走的 {id} 穿 {World.Companion.Look}");
+                yield return Shot("may-with-" + look);
+            }
+            World.Follow("").Forget();
+            yield return Wait(0.5f);
+
+            // 五月了还想穿春秋的，存一次读回来还是它。
+            yield return Visit(Bed.Home, "");
+            yield return Choose(1);
+            Check(Worn() == me && Save.wear == Outfits.Uniform, "五月挑春秋的，身上是 " + Worn());
+            yield return Visit(Places.City, "campus_main:gate");
+            Check(Worn() == me && game.SaveTo(3), "出门穿 " + Worn() + "，存了档");
+            var was = World;
+            game.LoadGame(SaveSystem.Read(3).Data);
+            yield return Until(() => World != null && World != was && World.Place != null && (World.Exploring || World.Talking), 120f, "读档");
+            yield return Free();
+            Check(World.Hero.Look == me && Save.wear == Outfits.Uniform, "读回来穿 " + World.Hero.Look);
+            SaveSystem.Delete(3);
+            shown = World.Lines;
+            World.Lines = hand = new Picker { Shown = shown };
+            Save.wear = "";
+
+            yield return Skip(WorldClock.DayLength);
+            yield return Visit(Bed.Home, "");
+            yield return Visit(Places.City, "campus_main:gate");
+            Check(World.Time.Weekend && Worn() == me + "_casual", $"五月 {State.day} 日周末出门穿 {Worn()}");
+            yield return Skip(3 * WorldClock.DayLength);
+            yield return Visit(Bed.Home, "");
+            yield return Visit(Places.City, "campus_main:gate");
+            Check(State.day == 5 && Worn() == me + "_summer", $"五月 {State.day} 日出门穿 {Worn()}");
+            World.Lines = shown;
+
+            // 到了以后等衣服换好。
+            IEnumerator Visit(string place, string spawn)
+            {
+                yield return Go(place, spawn);
+                yield return Wait(0.2f);
+                yield return Until(() => !Outfits.Busy, 30f, "换好衣服");
+            }
+
+            IEnumerator Choose(int pick)
+            {
+                hand.Pick = pick;
+                hand.Asked = "";
+                var at = World.Layouts.SelectMany(l => l.Spots).First(x => OpenWorld.NameOf(x) == SystemPrompt.World.Closet.Place);
+                yield return Beside(at.Pos, at.Yaw + 180f, 0.3f, i => i is Closet);
+                if (!Check(World.Nearest is Closet, "走近衣柜有提示")) yield break;
+                yield return Press(Key.F);
+                yield return Until(() => hand.Asked != "", 20f, "衣柜的选项");
+                Note("衣柜：" + hand.Asked);
+                yield return Wait(1.2f);
+                yield return Free();
+            }
+        }
+
+        // 台词一闪而过，选项照 Pick 选。
+        sealed class Picker : ILinePresenter
+        {
+            public ILinePresenter Shown;
+            public int Pick;
+            public string Asked = "";
+
+            public async Awaitable PresentLine(LineInfo line, Func<bool> nextRequested, Func<bool> hurryRequested) => await Awaitable.NextFrameAsync();
+
+            public async Awaitable<int> PresentOptions(string[] texts, bool[] available, Func<bool> cancelled)
+            {
+                await Awaitable.NextFrameAsync();
+                Asked = string.Join("｜", texts);
+                return Pick < texts.Length ? Pick : 0;
+            }
+        }
+
         // ------------------------------------------------------------------ 限时
 
         // 没赶上：马上再来回到起跑的地方；先放一放就在那里留一个「重新开始」。

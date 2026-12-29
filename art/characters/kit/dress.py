@@ -395,7 +395,7 @@ def small(m):
     if not m.image:
         return m
     with open(m.image, "rb") as f:
-        key = hashlib.md5(b"3" + f.read()).hexdigest()[:14]
+        key = hashlib.md5(b"3" + os.path.basename(m.image).encode() + f.read()).hexdigest()[:14]      # 名字也算：两件衣服可能画出一模一样的图
     folder = _filed("dresstex_" + key, lambda tmp: _shrunk(m.image, tmp + "/" + os.path.basename(m.image)))
     return replace(m, image=folder + "/" + os.path.basename(m.image))
 

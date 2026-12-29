@@ -102,7 +102,7 @@ namespace SystemPrompt.E2E
             var groups = new (string Id, Func<string, IEnumerator> Body)[]
             {
                 ("skills", _ => PartySkills()), ("items", _ => BagItems()), ("ailments", _ => HoldingUp()), ("moves", Moves), ("ends", _ => Endings()), ("sea", _ => OldSea()),
-                ("shops", _ => Trade()), ("saves", _ => Saves()), ("timed", _ => Timed()), ("quests", Walkthrough), ("film", FilmScenes),
+                ("shops", _ => Trade()), ("saves", _ => Saves()), ("timed", _ => Timed()), ("quests", Walkthrough), ("film", FilmScenes), ("wear", _ => Seasons()),
             };
             if (World != null)
                 foreach (var (id, body) in groups)

@@ -36,6 +36,7 @@ namespace SystemPrompt.World
         public float yaw;
         public int minutes = 12 * 60;    // 几点几分，自由行动从 4 月 8 日午休开始
         public string companion = "";    // 跟着走的人，角色 id
+        public string wear = "";         // 主角在衣柜前指定的出门那身（Outfits.Uniform、Light），空是看日子穿
 
         public string beacon = "";       // 最近用过的信标（wifi 点或迷宫信标的 id）和它在哪，战败回这里
         public string beaconPlace = "";
