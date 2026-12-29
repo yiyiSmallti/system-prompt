@@ -83,3 +83,4 @@ crashlytics-build.properties
 # 人物部件的缓存（art/characters/kit/closet.py）
 /art/characters/.cache/
 __pycache__/
+/game/Tools/voice/batches.json

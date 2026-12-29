@@ -430,9 +430,15 @@ namespace SystemPrompt.World
         public void Hold(string who, string pose)
         {
             var p = Named(who);
-            if (p?.Figure == null || p.On == null) throw new ArgumentException($"{who} 不在这里");
+            var perch = p?.On ?? p?.Goal;
+            if (p?.Figure == null || perch == null) throw new ArgumentException($"{who} 不在这里");
             var to = Motions.Pose(pose);
-            if (to.Lie || to.Seat != (p.On.Pose == "sit")) throw new ArgumentException($"{who} 现在「{p.Posing}」，不能原地换成「{pose}」");
+            if (p.On == null && !to.Lie && to.Seat == (perch.Pose == "sit"))
+            {
+                perch.Way = pose;              // 剧情让他走过来，还没走到（电脑慢的时候会赶上）：到了再摆
+                return;
+            }
+            if (p.On == null || to.Lie || to.Seat != (p.On.Pose == "sit")) throw new ArgumentException($"{who} 现在「{p.Posing}」，不能原地换成「{pose}」");
             p.Figure.Pose(p.Told = p.Posing = pose);
         }
 

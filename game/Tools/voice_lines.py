@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
-"""给剧本里的角色台词生成配音（Google Cloud Text-to-Speech 的 Chirp 3 HD，或 Gemini API 的 Gemini TTS）。
+"""给剧本里的角色台词生成配音（Gemini API 的 Gemini TTS，或 Google Cloud Text-to-Speech 的 Chirp 3 HD）。
 
     python3 game/Tools/voice_lines.py            # 补编号、生成缺的和改过的、删掉不再用的
     python3 game/Tools/voice_lines.py --dry-run  # 只列出要做什么
     python3 game/Tools/voice_lines.py --speaker DeepSeek --force   # 换了音色后重做一个角色
-    python3 game/Tools/voice_lines.py --model gemini-3.8-flash-tts # 改用 Gemini TTS，整批重做
 
-模型：默认 Chirp 3 HD（Cloud Text-to-Speech，cmn-CN 正式支持，不能控制语气）。--model 换成 Gemini TTS
-（Gemini API 的 generateContent：gemini-3.8-flash-tts 或 gemini-3.8-flash-lite-tts；更早的 TTS 模型不收逐句的语气）时，
-每句另带一段语气（speech_metadata.style）：角色的性格（PERSONA）加这句的表情（#face，同一场景里沿用）和小声
-（#whisper）。两种模型的音色名相同。
+模型：默认 Gemini TTS（Gemini API 的 generateContent），每句另带一段语气（speech_metadata.style）：角色的性格加这句的表情
+（#face）和小声（#whisper）。三位主角和有名字的配角用声音设计做的定制音色（GEMINI_VOICES、voice/voices.json），其余用预置音色。
+--model chirp3-hd 换成 Chirp 3 HD（Cloud Text-to-Speech，不能控制语气），整批重做。
+
+大批量走批量接口，半价，不占每天的请求数（Tier 1 每个模型每天 100 次）：
+    python3 game/Tools/voice_lines.py --design --samples <目录>   # 新配角先设计音色
+    python3 game/Tools/voice_lines.py --batch                    # 交上去
+    python3 game/Tools/voice_lines.py --fetch                    # 过会儿取回来，没做完的下次再取
 
 哪些台词配音：说话人在下面 VOICES 表里的台词，不含 DeepSeek 的思考框（#thinking）。主角（玩家命名、可选男女）、
-旁白、系统、屏幕和文件不配。台词里带变量（{$player_calls_deepseek} 这种玩家自己输入的称呼）或 [select] 的念不出来，
+旁白、系统、屏幕和文件不配。台词里带变量（{$player_calls_deepseek}、{has("lunch_ticket")} 这种花括号）或 [select] 的念不出来，
 跳过并列出来，游戏里这几句只有字。
 
-每句配音按 Yarn 的行编号存成 game/Assets/SystemPrompt/Resources/Audio/Voice/<编号>.wav，游戏放台词时按编号找。
+每句配音按 Yarn 的行编号存成 game/Assets/SystemPrompt/Resources/Audio/Voice/<编号>.mp3（序章早先那批是 .wav），游戏放台词时按编号找。
 没有编号的台词，脚本先在 story/*.yarn 的行尾补上 `#line:<8 位十六进制>`（Yarn 的标准写法，不影响剧情；编号由节点、
 说话人和台词算出，写进去以后就固定了，之后改台词文字编号不变）。
 
@@ -42,6 +45,9 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from voice_cast import CAST, MOODS
+
+PROLOGUE = "00-prologue.yarn"
 ROOT = Path(__file__).resolve().parents[2]
 STORY = ROOT / "story"
 OUT = ROOT / "game/Assets/SystemPrompt/Resources/Audio/Voice"
@@ -51,7 +57,10 @@ CLOUD_TTS = "https://texttospeech.googleapis.com/v1/text:synthesize"
 GEMINI_API = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 LANGUAGE = "cmn-CN"
 RATE = 24000
-DEFAULT_MODEL = "chirp3-hd"
+CHIRP = "chirp3-hd"
+GEMINI_MODEL = "gemini-3.8-flash-tts"
+DESIGNED = ROOT / "game/Tools/voice/voices.json"       # 配角的定制音色：名字 → voice_ 编号
+BATCHES = ROOT / "game/Tools/voice/batches.json"       # 已经交上去、还没取回来的批次（不进仓库）
 
 # 说话人 → (Chirp 3 HD 音色, 语速, 后期效果)。音色列表：
 # https://cloud.google.com/text-to-speech/docs/chirp3-hd （女声 Achernar Aoede Autonoe Callirrhoe Despina Erinome Gacrux
@@ -66,6 +75,7 @@ VOICES = {
     "班主任": ("Charon", 0.97, None),
     "路人学生A": ("Puck", 1.05, None),
     "路人学生B": ("Laomedeia", 1.05, None),
+    **{who: (spare, 1.0, None) for who, (_, _, _, spare) in CAST.items()},       # 大世界的配角，见 voice_cast.py
 }
 
 # Gemini TTS 用的音色：声音设计做出的定制音色（voice_...，POST /v1beta/voices，存在 Gemini 项目里，一年没用会过期），
@@ -107,9 +117,9 @@ FACES = {
 }
 
 
-def style_prompt(speaker, face, whisper):
-    mood = ", ".join(x for x in [FACES.get(face or ""), "whispering" if whisper else None] if x)
-    return f"{PERSONA[speaker]}{'; in this line ' + mood if mood else ''}. Natural Mandarin Chinese, anime game dialogue."
+def style_prompt(speaker, face, whisper, moods=FACES):
+    mood = ", ".join(x for x in [moods.get(face or ""), "whispering" if whisper else None] if x)
+    return f"{PERSONA.get(speaker) or CAST[speaker][2]}{'; in this line ' + mood if mood else ''}. Natural Mandarin Chinese, anime game dialogue."
 
 
 # 后期：去掉首尾静音，按效果加滤镜，再统一响度（两遍 loudnorm）。
@@ -123,7 +133,8 @@ EFFECTS = {
 TRIM = "silenceremove=start_periods=1:start_threshold=-50dB,areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
 LOUDNESS = "I=-18:TP=-1.5:LRA=11"
 
-LINE_RE = re.compile(r"^(?P<indent>\s*)(?P<speaker>[^\s:<>{}#\[/][^:<>{}#\[]*?):\s*(?P<body>.+)$")
+# => 开头的是随机挑一句的台词组
+LINE_RE = re.compile(r"^(?P<indent>\s*)(?:=>\s*)?(?P<speaker>[^\s:<>{}#\[/][^:<>{}#\[]*?):\s*(?P<body>.+)$")
 TAG_RE = re.compile(r"\s#")
 
 
@@ -144,6 +155,8 @@ def scan(path, faces=None):
         s = raw.strip()
         if s == "---":
             in_header = False
+            if path.name != PROLOGUE:                 # 大世界一个节点就是一段话，表情不带到下一段
+                current = {}
             continue
         if s == "===":
             in_header, node = True, None
@@ -169,8 +182,14 @@ def scan(path, faces=None):
         yield i, node, speaker, text, tags
 
 
-def voiced(speaker, tags):
-    return speaker in VOICES and "#thinking" not in tags and "#inner" not in tags
+def voiced(speaker, tags, text="字"):
+    """只有标点的（……、！？）没有可念的。"""
+    return speaker in VOICES and "#thinking" not in tags and "#inner" not in tags and re.search(r"\w", text)
+
+
+def clip(lid):
+    """这一句的声音文件：新做的是 .mp3，序章早先那批是 .wav。没有就是 None。"""
+    return next((p for p in (OUT / f"{lid}.mp3", OUT / f"{lid}.wav") if p.exists()), None)
 
 
 def line_id(tags):
@@ -188,7 +207,7 @@ def add_ids(dry_run):
         used = set(re.findall(r"#line:(\S+)", "".join(lines)))
         changed = False
         for i, node, speaker, text, tags in list(scan(path)):
-            if not voiced(speaker, tags) or line_id(tags) or "{$" in text or "[select" in text:
+            if not voiced(speaker, tags, text) or line_id(tags) or "{" in text or "[select" in text:
                 continue
             seed, n = f"{path.name}\n{node}\n{speaker}\n{text}", 0
             while True:
@@ -206,16 +225,17 @@ def add_ids(dry_run):
     return added
 
 
-def collect(model):
+def collect(model=GEMINI_MODEL):
     """所有要配音的台词：编号 → 说话人、要念的文字。带变量的列进 skipped。"""
     jobs, skipped = {}, []
+    voices = {**GEMINI_VOICES, **(json.loads(DESIGNED.read_text(encoding="utf-8")) if DESIGNED.exists() else {})}
     for path in sorted(STORY.glob("*.yarn")):
         faces = {}
         for i, node, speaker, text, tags in scan(path, faces):
-            if not voiced(speaker, tags):
+            if not voiced(speaker, tags, text):
                 continue
             lid = line_id(tags)
-            if "{$" in text or "[select" in text:
+            if "{" in text or "[select" in text:
                 skipped.append(f"{path.name}:{i + 1} {speaker}: {text}")
                 continue
             if lid is None:
@@ -224,9 +244,9 @@ def collect(model):
                 raise SystemExit(f"行编号重复：{lid}（{path.name}:{i + 1}）")
             spoken = re.sub(r"\[/?[^\]]*\]", "", text).strip()
             voice, rate, effect = VOICES[speaker]
-            if model != DEFAULT_MODEL:
-                voice = GEMINI_VOICES.get(speaker, voice)
-            prompt = style_prompt(speaker, faces.get(i), "#whisper" in tags) if model != DEFAULT_MODEL else ""
+            if model != CHIRP:
+                voice = voices.get(speaker, voice)
+            prompt = style_prompt(speaker, faces.get(i), "#whisper" in tags, FACES if path.name == PROLOGUE else MOODS) if model != CHIRP else ""
             sig = hashlib.sha1(f"{model}|{prompt}|{spoken}|{voice}|{rate}|{effect}|{EFFECTS[effect]}|{TRIM}|{LOUDNESS}".encode()).hexdigest()[:12]
             jobs[lid] = dict(id=lid, speaker=speaker, text=spoken, voice=voice, rate=rate, effect=effect, sig=sig,
                              model=model, prompt=prompt)
@@ -259,7 +279,7 @@ def write_manifest(rows, durations):
 
 def api_key(model):
     # Gemini 的 key 也常被填进 GOOGLE_TTS_API_KEY 那一行（文件里只有一把 key 时），所以 Gemini 两个都看
-    names = ["GOOGLE_TTS_API_KEY"] if model == DEFAULT_MODEL else ["GEMINI_API_KEY", "GOOGLE_TTS_API_KEY"]
+    names = ["GOOGLE_TTS_API_KEY"] if model == CHIRP else ["GEMINI_API_KEY", "GOOGLE_TTS_API_KEY"]
     text = KEY_FILE.read_text(encoding="utf-8") if KEY_FILE.exists() else ""
     for name in names:
         key = os.environ.get(name, "").strip()
@@ -275,9 +295,129 @@ class QuotaExhausted(Exception):
     pass
 
 
+def request_body(job):
+    return {
+        "contents": [{"role": "user", "parts": [{"text": job["text"], "speech_metadata": {"style": job["prompt"]}}]}],
+        "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"voice": job["voice"]}}},
+    }
+
+
+def audio_in(reply, lid):
+    parts = reply.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    data = next((p["inlineData"]["data"] for p in parts if "inlineData" in p), None)
+    if data is None:
+        raise RuntimeError(f"{lid}：回复里没有音频 {json.dumps(reply, ensure_ascii=False)[:300]}")
+    return base64.b64decode(data)
+
+
+def call(method, path, key, body=None):
+    req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/" + path, method=method,
+                                 data=None if body is None else json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "X-Goog-Api-Key": key})
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode(errors="replace")[:500]
+            if e.code in (429, 500, 502, 503, 504) and "PerDay" not in detail and attempt < 5:
+                time.sleep(20 * (attempt + 1))
+                continue
+            raise RuntimeError(f"{path}：HTTP {e.code} {detail}") from None
+
+
+def design(samples, only):
+    """给配角设计音色。编号做一个存一个，中途断了接着做。"""
+    key = api_key(GEMINI_MODEL)
+    have = json.loads(DESIGNED.read_text(encoding="utf-8")) if DESIGNED.exists() else {}
+    todo = [(who, c) for who, c in CAST.items() if c[1] and (who in only if only else who not in have)]
+
+    def make(item):
+        who, (sex, text, _, _) = item
+        reply = call("POST", "voices", key, {"store": True, "voice": {
+            "model": GEMINI_MODEL, "type": "prompted", "display_name": "System Prompt cast", "language_code": LANGUAGE,
+            "gender": "male" if sex == "m" else "female", "prompted": {"input": text}}})
+        return who, reply.get("voice", reply), reply
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for job in [pool.submit(make, item) for item in todo]:
+            try:
+                who, voice, reply = job.result()
+            except RuntimeError as e:
+                print(f"  没做成：{e}", file=sys.stderr, flush=True)
+                continue
+            have[who] = voice["id"]
+            DESIGNED.write_text(json.dumps(have, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            sample = voice.get("sample_audio") or reply.get("sample_audio")
+            if samples and sample:
+                samples.mkdir(parents=True, exist_ok=True)
+                (samples / f"{who}.wav").write_bytes(base64.b64decode(sample["data"]))
+            print(f"  {who} {voice['id']}", flush=True)
+
+
+def submit(key, todo, size=150):
+    """把要做的台词分批交给批量接口。每批记下编号和签名，取回来时对得上才用。"""
+    waiting = json.loads(BATCHES.read_text(encoding="utf-8")) if BATCHES.exists() else {}
+    sent = {lid: sig for b in waiting.values() for lid, sig in b.items()}
+    todo = [j for j in todo if sent.get(j["id"]) != j["sig"]]
+    for at in range(0, len(todo), size):
+        part = todo[at:at + size]
+        reply = call("POST", f"models/{part[0]['model']}:batchGenerateContent", key, {"batch": {
+            "display_name": f"voice-{at // size + 1}", "input_config": {"requests": {"requests": [
+                {"request": request_body(j), "metadata": {"key": j["id"]}} for j in part]}}}})
+        waiting[reply["name"]] = {j["id"]: j["sig"] for j in part}
+        BATCHES.write_text(json.dumps(waiting, indent=1), encoding="utf-8")
+        print(f"  交了 {len(part)} 句：{reply['name']}", flush=True)
+
+
+def fetch(key, jobs, workers):
+    """取回做完的批次，返回 {编号: 时长} 和失败的说明。没做完的留在 BATCHES 里。"""
+    waiting = json.loads(BATCHES.read_text(encoding="utf-8")) if BATCHES.exists() else {}
+    done, bad = {}, []
+    for name, lines in list(waiting.items()):
+        reply = call("GET", name, key)
+        state = reply.get("state") or reply.get("metadata", {}).get("state", "")
+        if not reply.get("done") and not re.search("SUCCEEDED|FAILED|CANCELLED|EXPIRED", state):
+            print(f"  {name} 还在做：{state}")
+            continue
+        out = reply.get("response", {}).get("inlinedResponses", {})
+        out = out.get("inlinedResponses", []) if isinstance(out, dict) else out
+        if not out:
+            bad.append(f"{name} {state}：{json.dumps(reply.get('error') or reply.get('metadata'), ensure_ascii=False)[:300]}")
+
+        def keep(item):
+            lid = item.get("metadata", {}).get("key")
+            if lid not in lines:                                                 # 上次已经取过
+                return None
+            if lid not in jobs or jobs[lid]["sig"] != lines[lid]:
+                return None                                                      # 交上去以后又改过的，不用
+            if "response" not in item:
+                raise RuntimeError(f"{lid}：{json.dumps(item.get('error'), ensure_ascii=False)[:200]}")
+            return lid, post(audio_in(item["response"], lid), jobs[lid])
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            for f in [pool.submit(keep, item) for item in out]:
+                try:
+                    got = f.result()
+                    if got:
+                        done[got[0]] = got[1]
+                except Exception as e:
+                    bad.append(str(e))
+        # 有结果但本机没处理成的留着，修好了再取；服务端说做不了的、过期的不留，下次 --batch 会重交
+        answered = {i.get("metadata", {}).get("key") for i in out if "response" in i}
+        left = {lid: sig for lid, sig in lines.items() if lid in answered and lid not in done and lid in jobs and jobs[lid]["sig"] == sig}
+        if left:
+            waiting[name] = left
+        else:
+            del waiting[name]
+        BATCHES.write_text(json.dumps(waiting, indent=1), encoding="utf-8")
+        print(f"  {name} 取回 {len(out)} 句", flush=True)
+    return done, bad
+
+
 def synthesize(key, job):
     """返回音频字节：Chirp 和 Gemini 3.8 都是带头的 WAV（不带头的按 24 kHz 16 位裸 PCM 处理）。"""
-    if job["model"] == DEFAULT_MODEL:
+    if job["model"] == CHIRP:
         url = CLOUD_TTS
         body = {
             "input": {"text": job["text"]},
@@ -287,26 +427,21 @@ def synthesize(key, job):
     else:
         # Gemini TTS 不收语速，快慢写在语气里（PERSONA）；text 按原文逐字念
         url = GEMINI_API.format(model=job["model"])
-        body = {
-            "contents": [{"role": "user", "parts": [{"text": job["text"], "speech_metadata": {"style": job["prompt"]}}]}],
-            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"voice": job["voice"]}}},
-        }
+        body = request_body(job)
     data = json.dumps(body).encode()
     for attempt in range(6):
         req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", "X-Goog-Api-Key": key})
         try:
             with urllib.request.urlopen(req, timeout=180) as r:
                 reply = json.load(r)
-            if job["model"] == DEFAULT_MODEL:
+            if job["model"] == CHIRP:
                 return base64.b64decode(reply["audioContent"])
-            parts = reply.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-            audio = next((p["inlineData"]["data"] for p in parts if "inlineData" in p), None)
-            if audio is None:
-                raise RuntimeError(f"{job['id']}：回复里没有音频 {json.dumps(reply, ensure_ascii=False)[:300]}")
-            return base64.b64decode(audio)
+            return audio_in(reply, job["id"])
         except urllib.error.HTTPError as e:
             body = e.read().decode(errors="replace")
             detail = body[:400]
+            if e.code == 402:
+                raise QuotaExhausted("账户的预付额度用完了，要先在 AI Studio 充值：" + detail) from None
             # 每天的请求数用完了（Gemini 的 Tier 1 每个模型每天 100 次）：重试也没用，整批停下，下次接着做
             if e.code == 429 and "PerDay" in body:
                 raise QuotaExhausted(detail) from None
@@ -333,7 +468,7 @@ def ffmpeg(args):
 
 
 def post(raw, dest):
-    """去静音、加效果、两遍 loudnorm，存成 24 kHz 单声道 16 位 WAV。返回时长（秒）。"""
+    """去静音、加效果、两遍 loudnorm，存成 24 kHz 单声道 MP3。返回时长（秒）。"""
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "raw.wav"
         src.write_bytes(raw)
@@ -342,17 +477,27 @@ def post(raw, dest):
         chain = TRIM + EFFECTS[dest["effect"]]
         log = ffmpeg([*fmt, "-i", str(src), "-af", chain + f"loudnorm={LOUDNESS}:print_format=json", "-f", "null", "-"])
         stats = json.loads(log[log.rindex("{"): log.rindex("}") + 1])
+        level = None
+        if "inf" in stats["input_i"]:
+            # 「嗯。」这种不到半秒的量不出响度：重复几遍再量，直接调音量，最高点不超过 -1.5 dB
+            log = ffmpeg([*fmt, "-i", str(src), "-af", chain + f"aloop=loop=12:size={RATE * 2},loudnorm={LOUDNESS}:print_format=json", "-f", "null", "-"])
+            loop = json.loads(log[log.rindex("{"): log.rindex("}") + 1])
+            if "inf" in loop["input_i"]:
+                raise RuntimeError(f"{dest['id']} {dest['speaker']}「{dest['text']}」：没有声音")
+            level = f"volume={min(-18 - float(loop['input_i']), -1.5 - float(loop['input_tp'])):.2f}dB"
         measured = (f"measured_I={stats['input_i']}:measured_TP={stats['input_tp']}:measured_LRA={stats['input_lra']}:"
                     f"measured_thresh={stats['input_thresh']}:offset={stats['target_offset']}:linear=true")
-        tmp_out = Path(tmp) / "out.wav"
+        tmp_out = Path(tmp) / "out.mp3"
         # 结尾留 0.12 秒，念完不至于戛然而止
-        ffmpeg([*fmt, "-i", str(src), "-af", chain + f"loudnorm={LOUDNESS}:{measured},apad=pad_dur=0.12",
-                "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le", "-map_metadata", "-1", "-fflags", "+bitexact",
+        ffmpeg([*fmt, "-i", str(src), "-af", chain + (level or f"loudnorm={LOUDNESS}:{measured}") + ",apad=pad_dur=0.12",
+                "-ar", str(RATE), "-ac", "1", "-c:a", "libmp3lame", "-q:a", "2", "-map_metadata", "-1", "-fflags", "+bitexact",
                 "-flags:a", "+bitexact", str(tmp_out)])
         OUT.mkdir(parents=True, exist_ok=True)
         # 临时目录和工程可能不在同一块盘上，不能用 rename
-        shutil.move(str(tmp_out), str(OUT / f"{dest['id']}.wav"))
-    return duration(OUT / f"{dest['id']}.wav")
+        shutil.move(str(tmp_out), str(OUT / f"{dest['id']}.mp3"))
+        for old in (OUT / f"{dest['id']}.wav", OUT / f"{dest['id']}.wav.meta"):      # 重做的那句换成 .mp3，同名两份引擎分不清
+            old.unlink(missing_ok=True)
+    return duration(OUT / f"{dest['id']}.mp3")
 
 
 def duration(path):
@@ -371,9 +516,14 @@ def main():
     ap.add_argument("--speaker", action="append", help="只处理这个说话人（可重复）")
     ap.add_argument("--only", action="append", help="只处理这个行编号（可重复）")
     ap.add_argument("--jobs", type=int, default=4, help="同时请求几句（默认 4）")
-    ap.add_argument("--model", default=os.environ.get("VOICE_MODEL", DEFAULT_MODEL),
-                    help=f"{DEFAULT_MODEL}（默认）或 Gemini TTS 的模型名，如 gemini-3.8-flash-tts")
+    ap.add_argument("--model", default=os.environ.get("VOICE_MODEL", GEMINI_MODEL), help=f"{GEMINI_MODEL}（默认）、别的 Gemini TTS，或 {CHIRP}")
+    ap.add_argument("--design", action="store_true", help="给 voice_cast.py 里有设计描述、还没有音色的配角各设计一个，试听存进 --samples")
+    ap.add_argument("--samples", type=Path, help="--design 的试听放哪")
+    ap.add_argument("--batch", action="store_true", help="走半价的批量接口：交上去就退出，不占每天的请求数")
+    ap.add_argument("--fetch", action="store_true", help="把交上去的批次取回来；还没做完的留着，过会儿再跑")
     args = ap.parse_args()
+    if args.design:
+        return design(args.samples, args.speaker)
 
     added = add_ids(args.dry_run)
     print(f"补上行编号：{added} 句" + ("（dry run，没写入）" if args.dry_run and added else ""))
@@ -383,17 +533,22 @@ def main():
     old_rows = read_manifest()
     old = {lid: row[2] for lid, row in old_rows.items()}
 
-    todo = []
+    todo, moody = [], []
     for j in jobs.values():
         if args.speaker and j["speaker"] not in args.speaker:
             continue
         if args.only and j["id"] not in args.only:
             continue
-        if args.force or old.get(j["id"]) != j["sig"] or not (OUT / f"{j['id']}.wav").exists():
+        row = old_rows.get(j["id"])
+        if not args.force and row and clip(j["id"]) and row[2] != j["sig"] and len(row) > 8 and (row[3], row[4], row[8]) == (j["model"], j["voice"], j["text"]):
+            moody.append(j)                                                      # 念的字和音色都没变，只是语气提示变了
+        elif args.force or old.get(j["id"]) != j["sig"] or not clip(j["id"]):
             todo.append(j)
-    stale = [p for p in OUT.glob("*.wav") if p.stem not in jobs] if OUT.exists() else []
+    stale = [p for p in (*OUT.glob("*.wav"), *OUT.glob("*.mp3")) if p.stem not in jobs] if OUT.exists() else []
 
     print(f"要配音的台词：{len(jobs)} 句；要生成：{len(todo)} 句；不再用的配音：{len(stale)} 个")
+    if moody:
+        print(f"只有语气提示变了、没有重做的：{len(moody)} 句（要重做加 --force）")
     for s in skipped:
         print(f"  跳过（带变量，念不出来）：{s}")
     if args.dry_run:
@@ -409,17 +564,23 @@ def main():
         if meta.exists():
             meta.unlink()
 
-    durations = {lid: duration(OUT / f"{lid}.wav") for lid in jobs if (OUT / f"{lid}.wav").exists()}
+    durations = {lid: duration(clip(lid)) for lid in jobs if clip(lid)}
     queued = {j["id"] for j in todo}
     done, failures = [], []
-    if todo:
+    quota = None
+    if args.batch and todo:
+        return submit(api_key(args.model), todo)
+    if args.fetch:
+        got, failures = fetch(api_key(args.model), jobs, max(1, args.jobs))
+        durations.update(got)
+        done = list(got)
+    elif todo:
         key = api_key(args.model)
 
         def run(job):
             secs = post(synthesize(key, job), job)
             return job["id"], secs
 
-        quota = None
         with ThreadPoolExecutor(max_workers=max(1, args.jobs)) as pool:
             futures = {pool.submit(run, j): j for j in todo}
             for n, (fut, j) in enumerate(futures.items(), 1):

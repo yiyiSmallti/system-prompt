@@ -21,6 +21,7 @@ namespace SystemPrompt.E2E
     {
         LineBook film;
         Ears ears;
+        readonly HashSet<string> spoken = new HashSet<string>();
         string scene = "";
         int pick;
 
@@ -31,6 +32,7 @@ namespace SystemPrompt.E2E
             Grade(60);
             State.tokens = 200000;
             ears = new Ears { Shown = World.Lines };
+            game.Audio.VoiceStarted += (_, clip) => spoken.Add(clip);
             World.Lines = ears;
             foreach (var one in asked.Split('+'))
             {
@@ -53,7 +55,7 @@ namespace SystemPrompt.E2E
             if (World != null) World.Lines = ears.Shown;
             foreach (var row in film.Rows)
                 foreach (var fault in row.faults) Fail($"{row.file} {row.node}「{row.text}」：{fault}");
-            Note($"拍了 {film.Rows.Count} 张");
+            Note($"拍了 {film.Rows.Count} 张，放了 {spoken.Count} 句不同的配音；没有配音的 {ears.Mute.Count} 句：{string.Join("、", ears.Mute.Distinct())}");
         }
 
         // 一条委托从接下到做完。
@@ -238,11 +240,13 @@ namespace SystemPrompt.E2E
             public LineInfo Line { get; private set; }
             public string[] Choices { get; private set; }
             public int Count { get; private set; }               // 说到第几句，问也算一句
+            public readonly List<string> Mute = new List<string>();   // 该有人念却没有配音的
 
             public async Awaitable PresentLine(LineInfo line, Func<bool> nextRequested, Func<bool> hurryRequested)
             {
                 Line = line;
                 Count++;
+                if ((line.Kind == LineKind.Speech || line.Kind == LineKind.Shadow) && line.Voice == null && line.Speaker != "测试员" && line.Text.Any(char.IsLetterOrDigit)) Mute.Add($"{line.Speaker}「{line.Text}」");
                 try { await Shown.PresentLine(line, nextRequested, hurryRequested); }
                 finally { Line = null; }
             }

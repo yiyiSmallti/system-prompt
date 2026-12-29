@@ -385,17 +385,24 @@ macOS 版没有签名和公证。从网上下载的 zip 解压后，系统会提
 
 ## 配音
 
-ChatGPT、Claude、DeepSeek、影子 DeepSeek、白门后的声音、班主任和两个路人的台词有配音，在剧情对话框、战斗提示、潜空间的对话框和右上角播报里都会放。主角（玩家命名、可选男女）、旁白、系统提示和 DeepSeek 的思考框不配音。三句带玩家起的称呼（`{$player_calls_deepseek}`）的台词念不出来，只有字。
+序章和大世界里有名字的人、路人说的话都有配音，在剧情对话框、大世界的对话框、战斗提示、潜空间的对话框和右上角播报里都会放。主角（玩家命名、可选男女）、旁白、系统提示、屏幕和文件、DeepSeek 的思考框不配音。带变量的台词（玩家起的称呼、几张几枚这种会变的数）念不出来，只有字。
 
-配音是 Google Cloud Text-to-Speech 生成的：
+配音是 Google 的 Gemini TTS 生成的：
 
 ```bash
 python3 game/Tools/voice_lines.py
 ```
 
-脚本先给要配音、还没有编号的台词在行尾补上 Yarn 的 `#line:<编号>`，再按编号生成 `Resources/Audio/Voice/<编号>.wav`：只做缺的和改过文字或音色的（对照 `Tools/voice/lines.tsv`），剧本里删掉的台词，配音也一并删掉。`--dry-run` 只列出要做什么，`--speaker 角色 --force` 重做一个角色（换音色时用）。需要 ffmpeg：每句去掉首尾静音、统一响度（两遍 loudnorm，-18 LUFS）；影子降一点调、加短回声和比特压缩，白门后的声音削掉高低频、加一点空间。
+脚本先给要配音、还没有编号的台词在行尾补上 Yarn 的 `#line:<编号>`，再按编号生成 `Resources/Audio/Voice/<编号>.mp3`（序章早先那批是 `.wav`）：只做缺的和改过文字或音色的（对照 `Tools/voice/lines.tsv`），剧本里删掉的台词，配音也一并删掉。`--dry-run` 只列出要做什么，`--speaker 角色 --force` 重做一个角色（换音色时用）。需要 ffmpeg：每句去掉首尾静音、统一响度（两遍 loudnorm，-18 LUFS）；影子降一点调、加短回声和比特压缩，白门后的声音削掉高低频、加一点空间。
 
-默认模型是 Chirp 3 HD（Cloud Text-to-Speech，`cmn-CN` 正式支持），音色自然，但不能按台词控制语气。`--model gemini-3.8-flash-tts`（或更快更省的 `gemini-3.8-flash-lite-tts`；更早的 TTS 模型不收逐句的语气）改用 Gemini API 的 Gemini TTS，整批重做：每句另带一段语气（`speech_metadata.style`），由角色的性格（脚本里的 `PERSONA`）、这句的表情（`#face`，同一场景里沿用）和小声组成，比如 DeepSeek 的 `sleepy` 是 a little drowsy, half a yawn, but still quick。Gemini TTS 不用预置音色，用 Gemini 的「声音设计」（`POST /v1beta/voices`，按一段英文描述生成音色，返回 `voice_...` 编号和一段预览）给三位主角做的定制音色，写在脚本的 `GEMINI_VOICES` 表；音色存在 Gemini 项目里，一年没用会过期，过期后用同样的描述重新设计、换掉编号。描述里不要写具体年龄（写了未成年的年龄会被安全策略拦下）。语气提示（`PERSONA`）只写说话方式，不写音色本身。
+大世界的配角在 `Tools/voice_cast.py`：每人一段音色设计描述、一段说话方式。成年人用 `--design` 按描述做出专属音色，编号存在 `Tools/voice/voices.json`；学生和小孩用现成音色（声音设计不接受未成年人的声音）。台词多的时候走批量接口，半价，不占每天的请求数：
+
+```bash
+python3 game/Tools/voice_lines.py --batch   # 交上去
+python3 game/Tools/voice_lines.py --fetch   # 过几分钟取回来，没做完的下次再取
+```
+
+默认模型是 `gemini-3.8-flash-tts`；`--model chirp3-hd` 换成 Chirp 3 HD（Cloud Text-to-Speech，`cmn-CN` 正式支持，不能按台词控制语气），整批重做。Gemini TTS 每句另带一段语气（`speech_metadata.style`），由角色的性格（脚本里的 `PERSONA`）、这句的表情（`#face`，同一场景里沿用）和小声组成，比如 DeepSeek 的 `sleepy` 是 a little drowsy, half a yawn, but still quick。Gemini TTS 不用预置音色，用 Gemini 的「声音设计」（`POST /v1beta/voices`，按一段英文描述生成音色，返回 `voice_...` 编号和一段预览）给三位主角做的定制音色，写在脚本的 `GEMINI_VOICES` 表；音色存在 Gemini 项目里，一年没用会过期，过期后用同样的描述重新设计、换掉编号。描述里不要写具体年龄（写了未成年的年龄会被安全策略拦下）。语气提示（`PERSONA`）只写说话方式，不写音色本身。
 
 | 说话人 | Gemini 定制音色 | 设计描述 |
 | --- | --- | --- |

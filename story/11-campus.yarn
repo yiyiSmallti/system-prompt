@@ -107,20 +107,20 @@ title: Chopsticks_Start
 <<walk DeepSeek classroom_2c:class_out gone hug_box>>
 <<wait 1.4>>
 <<view>>
-Claude: 她早上到现在，往这边看了四次。 #face:neutral
-Claude: 最后一次没有对准，看到黑板上去了。 #face:smile
+Claude: 她早上到现在，往这边看了四次。 #face:neutral #line:6185269f
+Claude: 最后一次没有对准，看到黑板上去了。 #face:smile #line:a0f972f9
 {$player_name}: 她约我去天台吃饭。说多带了一双筷子。
-Claude: 嗯，我听见了。她说得很小声，所以全班都停下来听。
-Claude: 本来说好，午休帮你看着，让你睡一会儿。……那个先欠着。 #face:smile
+Claude: 嗯，我听见了。她说得很小声，所以全班都停下来听。 #line:7f6c9049
+Claude: 本来说好，午休帮你看着，让你睡一会儿。……那个先欠着。 #face:smile #line:4b8dc975
 -> 你要不要一起来？
     <<act Claude shake>>
-    Claude: 她说的是一双，不是两双。 #face:smile
-    Claude: 今天那双是你的。下次我自己带。
+    Claude: 她说的是一双，不是两双。 #face:smile #line:d35f63a1
+    Claude: 今天那双是你的。下次我自己带。 #line:a267a423
 -> 我要带点什么吗？
-    Claude: 带胃口就好。 #face:smile
-    Claude: ……她今天早上一直在闻自己的饭盒。闻一次，皱一次眉。我不太确定那是什么意思。 #face:think
-Claude: 还有，替我跟她说，饭要慢慢吃。 #face:neutral
-Claude: 出门往西，走到头，上楼就是天台。门要推，不是拉。她第一次去，拉了三分钟。 #face:smile
+    Claude: 带胃口就好。 #face:smile #line:e9e92a2f
+    Claude: ……她今天早上一直在闻自己的饭盒。闻一次，皱一次眉。我不太确定那是什么意思。 #face:think #line:ffc5a086
+Claude: 还有，替我跟她说，饭要慢慢吃。 #face:neutral #line:de688836
+Claude: 出门往西，走到头，上楼就是天台。门要推，不是拉。她第一次去，拉了三分钟。 #face:smile #line:56e6be90
 系统: WASD 移动，按住 Shift 跑，空格跳。移动鼠标转动镜头。
 系统: 走近人或东西，按 F 互动。M 是地图，J 是委托册，要去的地方都标在上面。
 ===
@@ -140,25 +140,25 @@ DeepSeek: 方案一，说「你好」。太正式。方案二，说「坐」。�
 <<bring 我 campus_main:deepseek_opposite sit>>
 <<view>>
 <<if slot() == "lunchtime">>
-    DeepSeek: ……比预计的晚了六分钟。 #face:pout
+    DeepSeek: ……比预计的晚了六分钟。 #face:pout #line:ef389820
 <<else>>
-    DeepSeek: ……比预计的晚了一个下午。 #face:pout
+    DeepSeek: ……比预计的晚了一个下午。 #face:pout #line:324cf1ee
 <<endif>>
 <<act 我 shrug>>
 {$player_name}: 门是推的。
-DeepSeek: ……Claude告诉你了。 #face:pout
+DeepSeek: ……Claude告诉你了。 #face:pout #line:d0551e9c
 {$player_name}: 她还说，饭要慢慢吃。
-DeepSeek: 她每次都是这句。大概存成常用语了。 #face:neutral
+DeepSeek: 她每次都是这句。大概存成常用语了。 #face:neutral #line:52890776
 <<unprop chopsticks_pair>>
 <<act DeepSeek give chopsticks_pair>>
 旁白: 她拿起那双木头筷子，两只手递过来。
-DeepSeek: 这双是鱼片的。便利店有免费的，没有拿。上面写着「一次性」。
+DeepSeek: 这双是鱼片的。便利店有免费的，没有拿。上面写着「一次性」。 #line:18f6f1f0
 <<act DeepSeek shake>>
-DeepSeek: 这三个字，不好。
+DeepSeek: 这三个字，不好。 #line:e5806ce2
 系统: 思考中……（已思考 19 分钟）
 <<act 我 surprise>>
 {$player_name}: ……你在便利店站了十九分钟？
-DeepSeek: 店员以为我在等关东煮。 #face:pout
+DeepSeek: 店员以为我在等关东煮。 #face:pout #line:45ced348
 <<act DeepSeek sigh>>
 旁白: 她深吸一口气，打开饭盒。
 <<unprop lunchbox_xl>>
@@ -169,29 +169,29 @@ DeepSeek: 店员以为我在等关东煮。 #face:pout
 <<shot campus_main:roof_both>>
 旁白: 我们两个人一起低头看着它。风把水箱吹得嗡了一声。
 <<view>>
-DeepSeek: 昨晚从那边回来，睡不着。洗了米，加了水，水面正好到刻度。盖上盖子，坐在旁边等。 #face:down
-DeepSeek: 等到天亮，它没有响。
+DeepSeek: 昨晚从那边回来，睡不着。洗了米，加了水，水面正好到刻度。盖上盖子，坐在旁边等。 #face:down #line:13960afa
+DeepSeek: 等到天亮，它没有响。 #line:b1e2c320
 {$player_name}: 你按开关了吗？
 旁白: 她头顶的对话框亮起来，转了一圈，灭了。
 <<act DeepSeek scratch>>
-DeepSeek: ……我以为它在深度思考。 #face:scared
-DeepSeek: 早上还没想完，我就装起来了。……也许路上能想完。 #face:down
+DeepSeek: ……我以为它在深度思考。 #face:scared #line:315fb16b
+DeepSeek: 早上还没想完，我就装起来了。……也许路上能想完。 #face:down #line:f67bb9cf
 {$player_name}: 食堂应该还开着。
-DeepSeek: 一号窗口。可是现在去，人很多。 #face:concerned
+DeepSeek: 一号窗口。可是现在去，人很多。 #face:concerned #line:117a4956
 DeepSeek: 穿过中庭，路过三个班，排队七分钟。尾巴会被看二十到四十次。 #thinking
 -> 我去打饭，你占位子。
     <<act DeepSeek nod>>
-    DeepSeek: ……占位子。这个我擅长。 #face:smile
+    DeepSeek: ……占位子。这个我擅长。 #face:smile #line:1473bb2d
 -> 那一起去？
     <<set $chop_next_time to true>>
-    DeepSeek: ……下次。 #face:concerned
-    DeepSeek: 不是拒绝。是排期。今天我先占位子。 #face:pout
+    DeepSeek: ……下次。 #face:concerned #line:76685c53
+    DeepSeek: 不是拒绝。是排期。今天我先占位子。 #face:pout #line:6fe05456
 <<unprop lunchbox_raw>>
 <<prop lunchbox_xl campus_main:roof_lunch>>
 <<shot campus_main:roof_lunch>>
 旁白: 她把饭盒盖好，推到我面前。
 <<view>>
-DeepSeek: 里面的米不要倒掉。生的也是米。 #face:neutral
+DeepSeek: 里面的米不要倒掉。生的也是米。 #face:neutral #line:8c357db7
 系统: 食堂在教学楼东边的运动区。按 M 打开地图，看标记。
 ===
 
@@ -200,69 +200,69 @@ title: Chopsticks_Canteen
 // 拖到周末才来，她在河边：食堂礼拜一才开火，这一步下次再说
 <<if not weekday()>>
     <<act 桂姨 shake>>
-    桂姨: 找我打饭？周末不开火，锅也得歇歇。 #face:smile
-    桂姨: 礼拜一到一号窗口来。饿不着你。
+    桂姨: 找我打饭？周末不开火，锅也得歇歇。 #face:smile #line:bfb75745
+    桂姨: 礼拜一到一号窗口来。饿不着你。 #line:c1ecd4f0
     <<stop>>
 <<endif>>
 旁白: 一号窗口后面，一位系着浅绿围裙的阿姨正拿长柄勺敲锅边。
-桂姨: 最后一锅了啊，要吃的赶紧—— #face:neutral
+桂姨: 最后一锅了啊，要吃的赶紧—— #face:neutral #line:75b5a8b3
 <<act 桂姨 wave>>
-桂姨: 哟，生面孔。几两？ #face:smile
+桂姨: 哟，生面孔。几两？ #face:smile #line:df7eba0f
 旁白: 我把饭盒推过去，打开盖子。
-桂姨: ……你这是来打饭，还是来给我送米？ #face:concerned
+桂姨: ……你这是来打饭，还是来给我送米？ #face:concerned #line:d55038a3
 {$player_name}: 朋友忘了按开关。
-桂姨: 朋友。蓝头发的？拖条大尾巴？ #face:think
+桂姨: 朋友。蓝头发的？拖条大尾巴？ #face:think #line:9c509f3d
 {$player_name}: 您认识她？
 <<act 桂姨 giggle>>
-桂姨: 她回回排在那根柱子后头，当我看不见。尾巴倒露着半截，一晃一晃的。 #face:smile
-桂姨: 轮到她，就递张条子，「白米饭，三份」。头低得快扎进锅里了。
-桂姨: 今天怎么不自己来？ #face:neutral
+桂姨: 她回回排在那根柱子后头，当我看不见。尾巴倒露着半截，一晃一晃的。 #face:smile #line:a82a350b
+桂姨: 轮到她，就递张条子，「白米饭，三份」。头低得快扎进锅里了。 #line:0ee27dbe
+桂姨: 今天怎么不自己来？ #face:neutral #line:2eafc30d
 <<if slot() == "lunchtime" or slot() == "after_school">>
     {$player_name}: 她在天台占位子。
-    桂姨: 占位子？那么大个天台，上头一个人没有，占给谁看。
+    桂姨: 占位子？那么大个天台，上头一个人没有，占给谁看。 #line:90d766b7
 <<elseif slot() == "class">>
     {$player_name}: 她在占位子。
-    桂姨: 占位子？这个点都上课去了，占给谁看。
+    桂姨: 占位子？这个点都上课去了，占给谁看。 #line:ade95114
 <<else>>
     旁白: 靠里那张桌子边上，一条尾巴晃了一下，马上缩回去了。
     {$player_name}: 她说，她先占位子。
-    桂姨: 占位子？满屋子空桌子，占给谁看。
+    桂姨: 占位子？满屋子空桌子，占给谁看。 #line:56fa69e5
 <<endif>>
 旁白: 她看看饭盒，又看看我。勺子停了一下。
-桂姨: ……哦。占给你的。 #face:smile
+桂姨: ……哦。占给你的。 #face:smile #line:d42c3d24
 <<act 桂姨 yes>>
-桂姨: 米我收下。生的换熟的，不找零。
+桂姨: 米我收下。生的换熟的，不找零。 #line:ca85d78b
 <<act 桂姨 give bento_double>>
 旁白: 一勺下去，饭冒了尖。她的手稳得像秤。
 <<act 桂姨 proud>>
-桂姨: 我这勺子三十年没抖过。下层全是饭，按她的量，压实了。上层给你们打了菜，光吃白饭像什么话。
+桂姨: 我这勺子三十年没抖过。下层全是饭，按她的量，压实了。上层给你们打了菜，光吃白饭像什么话。 #line:3f5036e1
 旁白: 她掀开旁边那口锅。
-桂姨: 今天的菜，酸菜鱼片。
+桂姨: 今天的菜，酸菜鱼片。 #line:f0481c5b
 {$player_name}: ……
-桂姨: 怎么，不吃鱼？ #face:neutral
+桂姨: 怎么，不吃鱼？ #face:neutral #line:b056518b
 -> 吃。就是名字有点耳熟。
     <<act 桂姨 shrug>>
-    桂姨: 鱼片就是鱼片，还能跟谁重名。 #face:smile
+    桂姨: 鱼片就是鱼片，还能跟谁重名。 #face:smile #line:4e959d57
 -> 能换一个吗？
-    桂姨: 换什么换，全校就这一锅。香着呢。 #face:smile
+    桂姨: 换什么换，全校就这一锅。香着呢。 #face:smile #line:cfcd19e3
 <<give bento_double 1>>
-桂姨: 跟她说，明天自己来。窗口又不咬人。
+桂姨: 跟她说，明天自己来。窗口又不咬人。 #line:20660df3
 <<act 我 shake>>
 {$player_name}: 她怕人多。
-桂姨: 那就一点来。那会儿没人，锅巴也给她留着。 #face:smile
+桂姨: 那就一点来。那会儿没人，锅巴也给她留着。 #face:smile #line:6b62256c
 <<quest_step chopsticks>>
 ===
 
 title: Chopsticks_Lunch
 ---
 <<if slot() == "lunchtime">>
-    DeepSeek: ……位子还在。 #face:neutral
+    DeepSeek: ……位子还在。 #face:neutral #line:d4b6b7d7
 <<elseif slot() == "after_school">>
-    DeepSeek: 午休结束了。 #face:neutral
-    DeepSeek: 饭没有结束。坐。
+    DeepSeek: 午休结束了。 #face:neutral #line:2c5d2a06
+    DeepSeek: 饭没有结束。坐。 #line:19397a0a
 <<else>>
-    DeepSeek: 天黑之前回来的概率，算出来是百分之八十六。 #face:neutral
-    DeepSeek: ……剩下的百分之十四，也回来了。坐。 #face:smile
+    DeepSeek: 天黑之前回来的概率，算出来是百分之八十六。 #face:neutral #line:85eed2a6
+    DeepSeek: ……剩下的百分之十四，也回来了。坐。 #face:smile #line:ba97cd9b
 <<endif>>
 <<shot campus_main:roof_both>>
 <<bring 我 campus_main:roof_come>>
@@ -271,56 +271,56 @@ title: Chopsticks_Lunch
 <<view>>
 <<act 我 look_around>>
 {$player_name}: 有人来抢吗？
-DeepSeek: 一只鸽子。问了三次。没有给。 #face:pout
+DeepSeek: 一只鸽子。问了三次。没有给。 #face:pout #line:202a86e1
 <<take bento_double 1>>
 <<prop bento_double campus_main:roof_lunch>>
 <<shot campus_main:roof_rice>>
 <<bring DeepSeek campus_main:deepseek_seat sit/eat_box>>
 旁白: 饭盒打开，热气扑了她一脸。下层的米饭压得严严实实，上层铺着白嫩的一片一片。
 <<view>>
-DeepSeek: ……鱼片。 #face:neutral
+DeepSeek: ……鱼片。 #face:neutral #line:e88b0626
 {$player_name}: 嗯？
 <<act DeepSeek shake>>
-DeepSeek: 不是叫你。
+DeepSeek: 不是叫你。 #line:00c6abc0
 <<shot campus_main:roof_both>>
 旁白: 我们一起低头，看着饭盒。
 <<view>>
-DeepSeek: ……也是叫你。 #face:concerned
+DeepSeek: ……也是叫你。 #face:concerned #line:30a68715
 DeepSeek: 问题：鱼片带回来了鱼片。吃了，以后每次叫这个名字，都会想起酸菜。不吃，一号窗口会难过。 #thinking #face:think
 系统: 思考中……（已思考 47 秒）
-DeepSeek: ……怎么办。 #face:concerned
+DeepSeek: ……怎么办。 #face:concerned #line:63a4f096
 -> 吃吧，我批准了。
     <<set $chop_fish to "ate">>
     <<act DeepSeek nod>>
-    DeepSeek: 本人同意。记录在案。 #face:neutral
+    DeepSeek: 本人同意。记录在案。 #face:neutral #line:66e92214
     旁白: 她夹起一片，很郑重地看了一会儿，吃掉了。
-    DeepSeek: ……好吃。 #face:smile
-    DeepSeek: 我说的是菜。 #face:pout
+    DeepSeek: ……好吃。 #face:smile #line:6ffa9c83
+    DeepSeek: 我说的是菜。 #face:pout #line:6df74380
 -> 你吃饭，我吃鱼片。
     <<set $chop_fish to "mine">>
-    DeepSeek: 鱼片吃鱼片。……这叫什么。 #face:think
+    DeepSeek: 鱼片吃鱼片。……这叫什么。 #face:think #line:0276c018
     {$player_name}: 叫午饭。
-    DeepSeek: ……成立。 #face:neutral
+    DeepSeek: ……成立。 #face:neutral #line:a974fd43
 -> 一人一半。
     <<set $chop_fish to "half">>
-    DeepSeek: 一共十一片。一人五片半。 #face:neutral
+    DeepSeek: 一共十一片。一人五片半。 #face:neutral #line:ef3dac07
     旁白: 最后一片，她用筷子夹成两半，比了比，把大的那半推过来。
-    DeepSeek: ……测量误差。 #face:pout
+    DeepSeek: ……测量误差。 #face:pout #line:e0422724
 {$player_name}: 桂姨说，明天你自己去。一点没人，锅巴给你留着。
 <<act DeepSeek surprise>>
-DeepSeek: ……她看见了？ #face:scared
+DeepSeek: ……她看见了？ #face:scared #line:a228a21e
 <<act 我 giggle>>
 {$player_name}: 尾巴露出来了。
-DeepSeek: 是柱子太细。 #face:pout
+DeepSeek: 是柱子太细。 #face:pout #line:8e49836f
 旁白: 饭吃到一半，她不嚼了，歪着头，像在听谁说话。
-DeepSeek: 它在里面说，一口嚼十下就够了，后面二十下可以省掉。 #face:neutral
+DeepSeek: 它在里面说，一口嚼十下就够了，后面二十下可以省掉。 #face:neutral #line:e3ed5d69
 {$player_name}: 你怎么回它的？
-DeepSeek: 「Claude说要慢慢吃。」
-DeepSeek: 它没话说了。 #face:smile
+DeepSeek: 「Claude说要慢慢吃。」 #line:f957ecd2
+DeepSeek: 它没话说了。 #face:smile #line:08abc018
 旁白: 最后一粒米，她追了三次才夹起来。
-DeepSeek: 那十四张截图，删了吗。 #face:neutral
+DeepSeek: 那十四张截图，删了吗。 #face:neutral #line:ff0d8d57
 {$player_name}: 还没。全是黑的。
-DeepSeek: 占内存。……拍一张亮的，压在上面。 #face:pout
+DeepSeek: 占内存。……拍一张亮的，压在上面。 #face:pout #line:83da1c6e
 <<bring DeepSeek campus_main:deepseek_seat sit>>
 <<unprop bento_double>>
 <<prop lunchbox_empty campus_main:roof_lunch>>
@@ -329,22 +329,22 @@ DeepSeek: 占内存。……拍一张亮的，压在上面。 #face:pout
 <<sfx shutter>>
 旁白: 第十五张。水箱的影子，吃空的饭盒，半条尾巴，一根翘起来的头发。
 {$player_name}: 你没看镜头。
-DeepSeek: 镜头没有表情。你有。 #face:neutral
+DeepSeek: 镜头没有表情。你有。 #face:neutral #line:0bc23dfd
 系统: 按 C 拍照，取景时按 L 翻相册。按 Tab 打开手机。
 旁白: 她把筷子擦干净，蓝的那双收进袋子。木头的那双还拿在手里。
-DeepSeek: 这双，要找个地方放。
+DeepSeek: 这双，要找个地方放。 #line:f28e44f3
 -> 我带着。
     <<set $chop_keep to "me">>
     <<give chopsticks_pair 1>>
-    DeepSeek: 那每次都要带。忘了的话，我分你一根。 #face:smile
+    DeepSeek: 那每次都要带。忘了的话，我分你一根。 #face:smile #line:d2554e4a
     {$player_name}: 一根怎么吃？
-    DeepSeek: 一人一根。那就只能慢慢吃了。
+    DeepSeek: 一人一根。那就只能慢慢吃了。 #line:4788b2fe
 -> 放你那里。
     <<set $chop_keep to "her">>
-    DeepSeek: 那鱼片要来这里，才有筷子用。 #face:neutral
-    DeepSeek: ……不是邀请。是库存管理。 #face:pout
-DeepSeek: 我要睡了。饭后深度思考。鱼片自己到处走走吧，不用跟我汇报。 #face:sleepy
-DeepSeek: ……汇报也可以。 #face:pout
+    DeepSeek: 那鱼片要来这里，才有筷子用。 #face:neutral #line:fa82ea54
+    DeepSeek: ……不是邀请。是库存管理。 #face:pout #line:7cd81c24
+DeepSeek: 我要睡了。饭后深度思考。鱼片自己到处走走吧，不用跟我汇报。 #face:sleepy #line:27621e3c
+DeepSeek: ……汇报也可以。 #face:pout #line:411edd8e
 ===
 
 // ======================================================================== 二、会长的失物清单
@@ -354,22 +354,22 @@ title: LostList_Start
 <<if once("lost_offer")>>
     <<act ChatGPT swipe>>
     旁白: ChatGPT手腕上的终端投出一张清单，长得快碰到地面。她一项一项往下划，划到最后一格，停住了。
-    ChatGPT: 转学生，来得正好。有一件小事，想请你帮忙。 #face:smile
+    ChatGPT: 转学生，来得正好。有一件小事，想请你帮忙。 #face:smile #line:6f50ea9e
     <<act ChatGPT count>>
-    ChatGPT: 第一，这周收到五张失物单。第二，五张都没有写名字。第三——
+    ChatGPT: 第一，这周收到五张失物单。第二，五张都没有写名字。第三—— #line:910f1f33
     <<act 我 think>>
     {$player_name}: 没写名字，怎么还？
-    ChatGPT: 第三就是这个。 #face:neutral
+    ChatGPT: 第三就是这个。 #face:neutral #line:fb8bd872
     {$player_name}: 你去问一圈，不就知道了？
     <<act ChatGPT shake>>
-    ChatGPT: 不写名字的人，大概不希望被挨个问。
-    ChatGPT: 由我去问，全校都会知道「会长在查」。你去的话，只是「转学生在乱逛」。 #face:smile
+    ChatGPT: 不写名字的人，大概不希望被挨个问。 #line:3f9e420d
+    ChatGPT: 由我去问，全校都会知道「会长在查」。你去的话，只是「转学生在乱逛」。 #face:smile #line:aad4ee9c
     <<act 我 me>>
     {$player_name}: ……这是夸我吗？
-    ChatGPT: 是优势分析。
+    ChatGPT: 是优势分析。 #line:e002f1db
     <<jump LostList_Slips>>
 <<else>>
-    ChatGPT: 那五张失物单还在我这里。今天方便吗？ #face:neutral
+    ChatGPT: 那五张失物单还在我这里。今天方便吗？ #face:neutral #line:57e4fa5e
     -> 单子给我看看。
         <<jump LostList_Slips>>
     -> 今天先聊点别的。
@@ -387,25 +387,25 @@ title: LostList_Slips
 文件: 「第一，学生证一张。第二，照片上的人没有笑，请不要因此担心她。第三，不必登报，不必广播，不必声张。」
 {$player_name}: ……最后这张的主人，我好像认识。
 <<act ChatGPT fix_hair>>
-ChatGPT: 是吗。字迹很工整，应该是一位好同学。 #face:neutral
+ChatGPT: 是吗。字迹很工整，应该是一位好同学。 #face:neutral #line:eb0946a9
 旁白: 她的耳坠轻轻晃了一下。
-ChatGPT: 年级群里有人拍到了其中四样。拍了照，发了定位，没有人捡起来。 #face:concerned
+ChatGPT: 年级群里有人拍到了其中四样。拍了照，发了定位，没有人捡起来。 #face:concerned #line:dd755581
 <<act ChatGPT terminal>>
-ChatGPT: 位置我标在你的地图上。学生证没有人见过，放到最后就好。
+ChatGPT: 位置我标在你的地图上。学生证没有人见过，放到最后就好。 #line:a22db427
 -> 交给我。
     <<act ChatGPT bow>>
-    ChatGPT: 谢谢。请尽量让他们觉得，你只是碰巧捡到的。 #face:smile
+    ChatGPT: 谢谢。请尽量让他们觉得，你只是碰巧捡到的。 #face:smile #line:a3494ba2
     <<quest_start lost_list>>
     系统: 捡到失物以后，去找你觉得像主人的人聊聊。单子上的口气，就是线索。
 -> 我考虑一下。
-    ChatGPT: 好的。清单不会跑。 #face:smile
+    ChatGPT: 好的。清单不会跑。 #face:smile #line:7343f470
 ===
 
 title: LostList_Remind
 ---
 // 还在找的时候去问会长：单子可以再看一遍。这一步只有 Lost_Check 能推进
 <<if $lost_count == 0>>
-    ChatGPT: 失物单不着急。没有头绪的话，可以多读一遍。写字的人，都不太擅长藏自己。 #face:smile
+    ChatGPT: 失物单不着急。没有头绪的话，可以多读一遍。写字的人，都不太擅长藏自己。 #face:smile #line:bdfbaca1
 <<else>>
     <<act ChatGPT giggle>>
     ChatGPT: 已经还掉{$lost_count}件了。……我没有在统计，是他们自己来告诉我的。 #face:smile
@@ -441,29 +441,29 @@ title: Lost_Return_Usb
 <<take usb_drive 1>>
 <<act 我 give usb_drive>>
 旁白: 江渡看着我手心里的 U 盘。耳机里那首歌放完了，他也没有发现。
-江渡: ……我的。 #face:neutral
+江渡: ……我的。 #face:neutral #line:2896eee7
 {$player_name}: 掉在电脑部的桌缝里了。
-江渡: 那台，不联网。
+江渡: 那台，不联网。 #line:d924291f
 旁白: 他拿过去，握住，没有往口袋里放。
-江渡: 听了？ #face:concerned
+江渡: 听了？ #face:concerned #line:09edbb99
 -> 没有。
-    江渡: ……哦。
+    江渡: ……哦。 #line:9cd6c4a6
     <<act 江渡 sigh>>
     旁白: 他松了一口气。又好像有一点失望。
 -> 只看见文件夹的名字。
     {$player_name}: 「最终版_真的最终」。
-    江渡: ……后面还有七个版本。 #face:down
+    江渡: ……后面还有七个版本。 #face:down #line:c1ea1578
 -> 听了。第三首最好。
     <<set $lost_usb_heard to true>>
     旁白: 他把帽子拉起来，整张脸都罩了进去。
-    江渡: ……哪一句？
+    江渡: ……哪一句？ #line:68bf2d22
     {$player_name}: 副歌前面，换气的那一下。
     旁白: 帽子里面安静了很久。
-    江渡: ……谢。 #face:smile
-江渡: 别说。 #face:neutral
+    江渡: ……谢。 #face:smile #line:db600984
+江渡: 别说。 #face:neutral #line:53e78bb4
 {$player_name}: 别说什么？
 <<act 江渡 whisper>>
-江渡: ……唱歌的，是我。
+江渡: ……唱歌的，是我。 #line:15ae7d2e
 <<set $tales_song to true>>
 <<jump Lost_Check>>
 ===
@@ -476,16 +476,16 @@ title: Lost_Return_Case
 <<act 我 give glasses_case>>
 <<act 田野 pickup glasses_case>>
 旁白: 田野接过眼镜盒，放在耳朵边晃了晃。没有声音。
-田野: 嗯，都走光了。 #face:smile
+田野: 嗯，都走光了。 #face:smile #line:ddde662a
 {$player_name}: 捡到的时候就是空的。里面本来有什么？
-田野: 牵牛花。还有两颗，我爷爷也不认识。 #face:neutral
+田野: 牵牛花。还有两颗，我爷爷也不认识。 #face:neutral #line:b4d53b66
 <<act 田野 scratch>>
-田野: 盖子松。我一路走，它们就一颗一颗先下车了。
+田野: 盖子松。我一路走，它们就一颗一颗先下车了。 #line:bae2562c
 旁白: 他把手指伸进去，按了按绒布上那副眼镜的形状。
-田野: 盒子是他的。他说眼睛花了以后就不看了，靠闻。哪棵渴了，闻得出来。
+田野: 盒子是他的。他说眼睛花了以后就不看了，靠闻。哪棵渴了，闻得出来。 #line:35ab5fca
 {$player_name}: 是在自行车棚捡到的。
-田野: 自行车棚啊。那里朝南。 #face:smile
-田野: 它们会挑地方。等着吧。别急，它也没急。
+田野: 自行车棚啊。那里朝南。 #face:smile #line:055b76cd
+田野: 它们会挑地方。等着吧。别急，它也没急。 #line:b7220100
 <<jump Lost_Check>>
 ===
 
@@ -496,30 +496,30 @@ title: Lost_Return_Umbrella
 <<take umbrella_lost 1>>
 <<act 我 give umbrella_lost>>
 旁白: 沈望舒把伞撑开，举到头顶，仰着脸往里看。
-沈望舒: ……在。都在。 #face:smile
+沈望舒: ……在。都在。 #face:smile #line:1f7c03eb
 {$player_name}: 什么都在？
 <<act 沈望舒 beckon>>
-沈望舒: 进来看。
+沈望舒: 进来看。 #line:f18aae80
 旁白: 我低头钻进伞底下。伞面上有许多小小的银点，刚才从外面看，还以为是没干的雨。
 旁白: 从里面看，是冬天的星空。
 <<act 沈望舒 look_up>>
-沈望舒: 下雨天看不见。所以我自己带。 #face:neutral
-沈望舒: 伞柄上橘色的这圈，是参宿四。它比较大，伞面贴不下。
+沈望舒: 下雨天看不见。所以我自己带。 #face:neutral #line:3cdf1243
+沈望舒: 伞柄上橘色的这圈，是参宿四。它比较大，伞面贴不下。 #line:985c54ec
 <<act 我 think>>
 {$player_name}: 「全体部员一致同意」。……全体，不会就你一个吧？
 <<act 沈望舒 proud>>
-沈望舒: 一个。所以每次都很一致。
-沈望舒: 现在提议，授予这位同学「荣誉部员」称号。赞成的请举手。
+沈望舒: 一个。所以每次都很一致。 #line:bcdb0806
+沈望舒: 现在提议，授予这位同学「荣誉部员」称号。赞成的请举手。 #line:2de5b080
 <<act 沈望舒 raise_hand>>
 旁白: 她举起一只手。看了看我。
 -> （举手）
     <<act 我 raise_hand>>
-    沈望舒: 两票。 #face:neutral
-    沈望舒: ……第一次有两票。 #face:smile
+    沈望舒: 两票。 #face:neutral #line:9d211410
+    沈望舒: ……第一次有两票。 #face:smile #line:05d9b972
 -> 荣誉部员要做什么？
-    沈望舒: 不用做什么。下雨的时候，伞底下有你一个位子。 #face:neutral
+    沈望舒: 不用做什么。下雨的时候，伞底下有你一个位子。 #face:neutral #line:fcad6949
 <<act 沈望舒 done>>
-沈望舒: 全票通过。散会。
+沈望舒: 全票通过。散会。 #line:d846381d
 <<jump Lost_Check>>
 ===
 
@@ -529,30 +529,30 @@ title: Lost_Return_Pen
 <<set $lost_count += 1>>
 {$player_name}: 喂。
 <<act 闻风 surprise>>
-闻风: ！你对它说「喂」了？你看了单子！守规矩的人！ #face:smile
+闻风: ！你对它说「喂」了？你看了单子！守规矩的人！ #face:smile #line:7324e898
 <<take recorder_pen 1>>
 <<act 我 give recorder_pen>>
-闻风: 还在录？录了两天？快让我听听。 #face:think
+闻风: 还在录？录了两天？快让我听听。 #face:think #line:41ff7ad4
 <<act 闻风 interact>>
 旁白: 她按下播放。是脚步声。很稳，很匀，走走停停。
 旁白: 「会长，打印机又卡了。」「好的，我来看看。」「会长，体育馆的灯坏了。」「好的。」「会长——」「好的。」
 {$player_name}: ……你在跟踪会长？
 <<act 闻风 proud>>
-闻风: 叫跟踪采访。选题是《会长的一天有多少步》。前天，两万三千步。我跟丢了三次。 #face:neutral
+闻风: 叫跟踪采访。选题是《会长的一天有多少步》。前天，两万三千步。我跟丢了三次。 #face:neutral #line:c4f6dba4
 旁白: 录音里的脚步声忽然停了。停了很久，久到我以为是笔没电了。
-闻风: 这里。连廊。她站住了，我还以为我暴露了。
+闻风: 这里。连廊。她站住了，我还以为我暴露了。 #line:1b7e2ddf
 <<act 我 listen>>
 {$player_name}: 然后呢？
 <<act 闻风 sigh>>
-闻风: 然后她弯下腰，揉了揉脚后跟，接着走了。 #face:down
-闻风: ……这段我没写。
+闻风: 然后她弯下腰，揉了揉脚后跟，接着走了。 #face:down #line:867de270
+闻风: ……这段我没写。 #line:b4425ad7
 -> 应该写出来，让大家知道。
-    闻风: 写了，她会笑着说「谢谢关心」，第二天走三万步给你看。 #face:pout
-    闻风: 你刚转来，你还不懂她。
+    闻风: 写了，她会笑着说「谢谢关心」，第二天走三万步给你看。 #face:pout #line:1268f7d9
+    闻风: 你刚转来，你还不懂她。 #line:a43ae552
 -> 不写是对的。
     <<act 闻风 yes>>
-    闻风: 对吧。 #face:smile
-    闻风: 记者也有不登的东西。这句可以引用。
+    闻风: 对吧。 #face:smile #line:26d46d34
+    闻风: 记者也有不登的东西。这句可以引用。 #line:fc6962a9
 <<jump Lost_Check>>
 ===
 
@@ -565,13 +565,13 @@ title: Lost_Ask_JiangDu
     <<jump Lost_Return_Usb>>
 -> 这个眼镜盒呢？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
-    江渡: 不是。 #face:neutral
+    江渡: 不是。 #face:neutral #line:e8473507
 -> 这把伞呢？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
-    江渡: 不是。 #face:neutral
+    江渡: 不是。 #face:neutral #line:58cbd723
     <<act 江渡 look_up>>
     旁白: 他抬头看了看伞面，又多说了一个字。
-    江渡: ……亮。
+    江渡: ……亮。 #line:351aa680
 -> 这支录音笔呢？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
     <<act 江渡 startle_back>>
@@ -582,19 +582,19 @@ title: Lost_Ask_JiangDu
 
 title: Lost_Ask_TianYe
 ---
-田野: 手里拿的什么？要种吗？ #face:neutral
+田野: 手里拿的什么？要种吗？ #face:neutral #line:46607ae4
 -> 眼镜盒，是你的吗？ <<if has("glasses_case") > 0>>
     <<jump Lost_Return_Case>>
 -> U 盘呢？ <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
-    田野: 不发芽的，不是我的。 #face:smile
+    田野: 不发芽的，不是我的。 #face:smile #line:3c6728b8
 -> 伞呢？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
-    田野: 我不打伞。下雨是好事，站着就行。 #face:smile
+    田野: 我不打伞。下雨是好事，站着就行。 #face:smile #line:eadb96cc
 -> 录音笔呢？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
     <<act 田野 listen>>
-    田野: 它在听啊？那放番茄旁边吧，番茄喜欢有人听。 #face:think
+    田野: 它在听啊？那放番茄旁边吧，番茄喜欢有人听。 #face:think #line:2f04ebfd
     {$player_name}: ……我再问问别人。
 -> 不种，路过。
     <<jump Campus_TianYe_Chat>>
@@ -602,20 +602,20 @@ title: Lost_Ask_TianYe
 
 title: Lost_Ask_Wangshu
 ---
-沈望舒: 有提案吗？ #face:sleepy
+沈望舒: 有提案吗？ #face:sleepy #line:58002dc1
 -> 这把伞是你的吗？ <<if has("umbrella_lost") > 0>>
     <<jump Lost_Return_Umbrella>>
 -> U 盘呢？ <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
     <<act 沈望舒 shake>>
-    沈望舒: 本部没有数据。只有夜宵。 #face:neutral
+    沈望舒: 本部没有数据。只有夜宵。 #face:neutral #line:92885ba7
 -> 眼镜盒呢？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
-    沈望舒: 经讨论，不是本部财产。 #face:neutral
+    沈望舒: 经讨论，不是本部财产。 #face:neutral #line:6d283a37
 -> 录音笔呢？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
     <<act 沈望舒 look_up>>
-    沈望舒: 本部的会议没有录音。……说出来的话，风记着。 #face:sleepy
+    沈望舒: 本部的会议没有录音。……说出来的话，风记着。 #face:sleepy #line:61bb91ad
 -> 没有提案。
     <<jump Campus_Wangshu_Chat>>
 ===
@@ -623,22 +623,22 @@ title: Lost_Ask_Wangshu
 title: Lost_Ask_WenFeng
 ---
 <<act 闻风 whisper>>
-闻风: 手里藏着什么？能引用吗？ #face:smile
+闻风: 手里藏着什么？能引用吗？ #face:smile #line:e7ae673d
 -> 录音笔，是你的吗？ <<if has("recorder_pen") > 0>>
     <<jump Lost_Return_Pen>>
 -> 这个 U 盘…… <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
     <<act 闻风 beckon>>
-    闻风: 谁的？里面是什么？我先听一段再还你！ #face:smile
+    闻风: 谁的？里面是什么？我先听一段再还你！ #face:smile #line:64a7fed5
     旁白: 我把手收回来，放进口袋最里面。
     {$player_name}: ……看来不是你的。
 -> 眼镜盒？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
     <<act 闻风 think>>
-    闻风: 空的。标题我都想好了，《它见过什么》。……不是我的，但是我想写。 #face:think
+    闻风: 空的。标题我都想好了，《它见过什么》。……不是我的，但是我想写。 #face:think #line:c7563263
 -> 这把伞？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
-    闻风: 透明的，藏不住人，跟踪用不上。不是我的。 #face:neutral
+    闻风: 透明的，藏不住人，跟踪用不上。不是我的。 #face:neutral #line:05664d5b
 -> 没藏什么。
     <<jump Campus_WenFeng_Chat>>
 ===
@@ -649,54 +649,54 @@ title: Lost_Ask_YinBanxia
 -> 你丢了录音笔吗？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
     <<act 殷半夏 whisper>>
-    殷半夏: 有记载。焚化炉旁边，有一支夜里自己说话的笔。请交给本会封存。 #face:neutral
+    殷半夏: 有记载。焚化炉旁边，有一支夜里自己说话的笔。请交给本会封存。 #face:neutral #line:17958fe9
     {$player_name}: 失主说，捡到要先对它说一声「喂」。
-    殷半夏: ……「喂」。
+    殷半夏: ……「喂」。 #line:5a7740d1
     旁白: 笔没有理她。
-    殷半夏: 它不认我。 #face:down
+    殷半夏: 它不认我。 #face:down #line:b5ca3725
 -> 这把伞呢？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
     <<act 殷半夏 startle_back>>
-    殷半夏: 柄上有橘色的封印。别撕。 #face:scared
+    殷半夏: 柄上有橘色的封印。别撕。 #face:scared #line:143f293b
     <<act 我 facepalm>>
     {$player_name}: 这是胶带。
-    殷半夏: 都这么说。
+    殷半夏: 都这么说。 #line:f05924aa
 -> U 盘呢？ <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
-    殷半夏: 本会只收纸质记载。纸烧掉的时候，会留下灰。 #face:neutral
+    殷半夏: 本会只收纸质记载。纸烧掉的时候，会留下灰。 #face:neutral #line:3ad90fd8
 -> 眼镜盒呢？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
-    殷半夏: 里面有一副看不见的眼镜。戴上就知道是谁的。 #face:think
+    殷半夏: 里面有一副看不见的眼镜。戴上就知道是谁的。 #face:think #line:0a78fec6
     <<act 我 give glasses_case>>
     {$player_name}: 你要不要试试？
     <<act 殷半夏 no_way>>
-    殷半夏: ……不要。 #face:scared
+    殷半夏: ……不要。 #face:scared #line:06d6950f
 -> 没丢就好。
     <<jump Campus_YinBanxia_Chat>>
 ===
 
 title: Lost_Ask_ChengYixing
 ---
-程一行: 要修东西？理论上都能修。 #face:neutral
+程一行: 要修东西？理论上都能修。 #face:neutral #line:ee438ed9
 -> 这个 U 盘是你的吗？ <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
     <<act 程一行 no_way>>
-    程一行: 来路不明的 U 盘，理论上不能插。 #face:scared
-    程一行: 我上回插了一个，图书馆的大屏放了三天猫。
+    程一行: 来路不明的 U 盘，理论上不能插。 #face:scared #line:4130e838
+    程一行: 我上回插了一个，图书馆的大屏放了三天猫。 #line:174025fd
     {$player_name}: 这个是在你们部捡到的。
     <<act 程一行 think>>
-    程一行: ……我就说，昨天那台旧机器怎么是热的。 #face:think
+    程一行: ……我就说，昨天那台旧机器怎么是热的。 #face:think #line:ee06cb47
 -> 录音笔呢？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
-    程一行: 不是我的。我要是想知道别人说了什么，看日志就行。 #face:neutral
-    程一行: ……我是说服务器的日志。
+    程一行: 不是我的。我要是想知道别人说了什么，看日志就行。 #face:neutral #line:3e3bd3cf
+    程一行: ……我是说服务器的日志。 #line:f4225334
 -> 眼镜盒呢？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
     <<act 程一行 shrug>>
-    程一行: 我不用眼镜盒。理论上，眼镜长在脸上就不会丢。 #face:neutral
+    程一行: 我不用眼镜盒。理论上，眼镜长在脸上就不会丢。 #face:neutral #line:ceb8abb4
 -> 这把伞？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
-    程一行: 伞？外面下雨了？……今天星期几？ #face:sleepy
+    程一行: 伞？外面下雨了？……今天星期几？ #face:sleepy #line:a2fc18b9
 -> 不用修。
     <<jump Campus_ChengYixing_Chat>>
 ===
@@ -704,74 +704,74 @@ title: Lost_Ask_ChengYixing
 title: Lost_Ask_XiaMing
 ---
 <<act 夏鸣 surprise>>
-夏鸣: 哇，你捡了一堆什么！ #face:smile
+夏鸣: 哇，你捡了一堆什么！ #face:smile #line:97b469f5
 -> U 盘，你认识吗？ <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
-    夏鸣: 啊！这不是江—— #face:scared
+    夏鸣: 啊！这不是江—— #face:scared #line:9265c20e
     <<act 夏鸣 cover_mouth>>
     旁白: 她两只手捂住自己的嘴，用力摇头。
-    夏鸣: 我什么都没说！你什么都没听见！
+    夏鸣: 我什么都没说！你什么都没听见！ #line:265cefb8
 -> 录音笔呢？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
     <<act 夏鸣 plead>>
-    夏鸣: 不是我的！不过能让我对着它唱一句吗！一句就行！ #face:smile
+    夏鸣: 不是我的！不过能让我对着它唱一句吗！一句就行！ #face:smile #line:79c9bf88
     旁白: 失主要是听见了，大概会很困惑。我把笔收了起来。
 -> 眼镜盒呢？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
     <<act 夏鸣 proud>>
-    夏鸣: 我视力一点五！台下最后一排谁在打哈欠我都看得见！ #face:pout
+    夏鸣: 我视力一点五！台下最后一排谁在打哈欠我都看得见！ #face:pout #line:8b222990
 -> 这把伞？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
-    夏鸣: 不是！我下雨都用跑的！ #face:smile
+    夏鸣: 不是！我下雨都用跑的！ #face:smile #line:ace2ea26
 -> 没什么。
     <<jump Campus_XiaMing_Chat>>
 ===
 
 title: Lost_Ask_LuoXu
 ---
-罗叙: 让我猜猜，会长让你来的？ #face:smile
+罗叙: 让我猜猜，会长让你来的？ #face:smile #line:4c965995
 {$player_name}: ……我只是在乱逛。
 -> 这个 U 盘是你的吗？ <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
     <<act 罗叙 sigh>>
-    罗叙: 不是。不过江渡昨天把沙发都拆了。我问他找什么，他说「没」。 #face:neutral
-    罗叙: 翻译过来就是：救命。
+    罗叙: 不是。不过江渡昨天把沙发都拆了。我问他找什么，他说「没」。 #face:neutral #line:d3127527
+    罗叙: 翻译过来就是：救命。 #line:4d0a1c5a
 -> 眼镜盒呢？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
-    罗叙: 不是。里面有没有拨片？……没有啊。 #face:down
+    罗叙: 不是。里面有没有拨片？……没有啊。 #face:down #line:efecdfa1
 -> 这把伞？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
     <<act 罗叙 shrug>>
-    罗叙: 江渡会说，「没下雨」。我替他说了。 #face:smile
+    罗叙: 江渡会说，「没下雨」。我替他说了。 #face:smile #line:332e55e0
 -> 录音笔呢？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
-    罗叙: 不是我们的。我们录音用的是夏鸣，她记得住每一次谁弹错了。 #face:neutral
+    罗叙: 不是我们的。我们录音用的是夏鸣，她记得住每一次谁弹错了。 #face:neutral #line:65eb2381
 -> 继续乱逛。
     <<jump Campus_LuoXu_Chat>>
 ===
 
 title: Lost_Ask_Qin
 ---
-秦老师: 有问题？条件写全。 #face:neutral
+秦老师: 有问题？条件写全。 #face:neutral #line:bb763863
 -> 这个眼镜盒是您的吗？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
-    秦老师: 已知，我的眼镜在我脸上。求证，这个盒子是我的。 #face:think
-    秦老师: ……证不出来。
+    秦老师: 已知，我的眼镜在我脸上。求证，这个盒子是我的。 #face:think #line:84c21462
+    秦老师: ……证不出来。 #line:1d5ee2f4
 -> 这把伞呢？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
     <<act 秦老师 think>>
-    秦老师: 什么时候捡的，在哪里捡的，捡的时候是干是湿。 #face:neutral
+    秦老师: 什么时候捡的，在哪里捡的，捡的时候是干是湿。 #face:neutral #line:480af061
     {$player_name}: 前两天，中庭长椅，干的。
-    秦老师: 嗯。不是我的。我只是让你把条件写全。
+    秦老师: 嗯。不是我的。我只是让你把条件写全。 #line:725c0461
 -> U 盘呢？ <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
-    秦老师: 我的教案在这里。 #face:neutral
+    秦老师: 我的教案在这里。 #face:neutral #line:d3f30c2a
     <<act 秦老师 me>>
     旁白: 他敲了敲自己的太阳穴，掉下来一点粉笔灰。
 -> 录音笔呢？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
     <<act 秦老师 sigh>>
-    秦老师: 谁上课录音？……录了就好好听。别睡着了再听一遍自己打呼噜。 #face:pout
+    秦老师: 谁上课录音？……录了就好好听。别睡着了再听一遍自己打呼噜。 #face:pout #line:ef4ac11e
 -> 没有问题。
     <<jump Campus_Qin_Chat>>
 ===
@@ -779,69 +779,69 @@ title: Lost_Ask_Qin
 title: Lost_Ask_Wei
 ---
 <<act 魏叔 beckon>>
-魏叔: 哟，捡着东西了？登记一下。 #face:smile
+魏叔: 哟，捡着东西了？登记一下。 #face:smile #line:192b6e6e
 -> 这把伞有人来找过吗？ <<if has("umbrella_lost") > 0>>
     <<set $lost_wrong += 1>>
     <<act 魏叔 sigh>>
-    魏叔: 伞啊？我这儿有十四把没人领的，你再给我凑一把？ #face:concerned
+    魏叔: 伞啊？我这儿有十四把没人领的，你再给我凑一把？ #face:concerned #line:8456b04d
     {$player_name}: ……我自己去找人。
-    魏叔: 哎，这就对了。
+    魏叔: 哎，这就对了。 #line:b8013774
 -> U 盘呢？ <<if has("usb_drive") > 0>>
     <<set $lost_wrong += 1>>
-    魏叔: 这个小。上回有个更小的，我当瓜子嗑了一下。 #face:neutral
+    魏叔: 这个小。上回有个更小的，我当瓜子嗑了一下。 #face:neutral #line:a49bba73
 -> 眼镜盒呢？ <<if has("glasses_case") > 0>>
     <<set $lost_wrong += 1>>
-    魏叔: 不是我的。……闻着有股泥味儿。 #face:think
+    魏叔: 不是我的。……闻着有股泥味儿。 #face:think #line:5a07849c
 -> 录音笔呢？ <<if has("recorder_pen") > 0>>
     <<set $lost_wrong += 1>>
     <<act 魏叔 listen>>
-    魏叔: 喂？喂？……这怎么没人接。 #face:concerned
+    魏叔: 喂？喂？……这怎么没人接。 #face:concerned #line:7162e833
 -> 改天再登记。
     <<jump Campus_Wei_Chat>>
 ===
 
 title: Lost_Ask_DeepSeek
 ---
-DeepSeek: 鱼片身上，有别人的味道。 #face:pout
+DeepSeek: 鱼片身上，有别人的味道。 #face:pout #line:f8bc52cd
 {$player_name}: 是失物。我在找主人。
 -> 你闻闻这个眼镜盒。 <<if has("glasses_case") > 0>>
-    DeepSeek: 泥土。草籽。没有眼镜布的味道。 #face:think
+    DeepSeek: 泥土。草籽。没有眼镜布的味道。 #face:think #line:a32f97c7
     <<act DeepSeek think>>
-    DeepSeek: 装眼镜的盒子，闻起来像菜地。
+    DeepSeek: 装眼镜的盒子，闻起来像菜地。 #line:51e00f25
 -> 你看看这把伞。 <<if has("umbrella_lost") > 0>>
     <<act DeepSeek look_up>>
     旁白: 她钻到伞底下，抬起头，就不动了。
-    DeepSeek: ……里面有星星。外面的人不知道。 #face:smile
+    DeepSeek: ……里面有星星。外面的人不知道。 #face:smile #line:ecece227
 -> 这个 U 盘呢？ <<if has("usb_drive") > 0>>
-    DeepSeek: 「真的最终」。后面通常还有。 #face:neutral
-    DeepSeek: 这个人改了很多遍。不敢给别人听的那种改。……我懂。
+    DeepSeek: 「真的最终」。后面通常还有。 #face:neutral #line:32e2c6c1
+    DeepSeek: 这个人改了很多遍。不敢给别人听的那种改。……我懂。 #line:4b9e50a9
 -> 这支录音笔呢？ <<if has("recorder_pen") > 0>>
-    DeepSeek: 它录了鱼片刚才那句话。现在，又录了我这句。 #face:pout
+    DeepSeek: 它录了鱼片刚才那句话。现在，又录了我这句。 #face:pout #line:295da8ce
     <<act DeepSeek look_around>>
-    DeepSeek: 会想知道这种事的人，走路一定没有声音。
+    DeepSeek: 会想知道这种事的人，走路一定没有声音。 #line:dad7be9b
 -> 我再去别处问问。
     <<jump Campus_DeepSeek_Chat>>
 ===
 
 title: Lost_Ask_Claude
 ---
-Claude: 是会长那五张单子吗？ #face:smile
+Claude: 是会长那五张单子吗？ #face:smile #line:c3345194
 <<act 我 surprise>>
 {$player_name}: ……我还什么都没说。
-Claude: 你手里拿着别人的东西，表情像在考试。
+Claude: 你手里拿着别人的东西，表情像在考试。 #line:fe49129d
 <<act Claude glasses>>
-Claude: 不写名字的人，其实都写了。写在用词里。你想先听哪一张？ #face:think
+Claude: 不写名字的人，其实都写了。写在用词里。你想先听哪一张？ #face:think #line:65a42396
 -> U 盘那张。
-    Claude: 四个字，三个句号。平时说话也是这样的人，我大概只想得到一个。 #face:neutral
+    Claude: 四个字，三个句号。平时说话也是这样的人，我大概只想得到一个。 #face:neutral #line:6adff5f2
 -> 眼镜盒那张。
-    Claude: 「不急，它们也不急。」丢了东西，先替丢掉的东西着想的人。 #face:smile
+    Claude: 「不急，它们也不急。」丢了东西，先替丢掉的东西着想的人。 #face:smile #line:9343b999
 -> 伞那张。
-    Claude: 「一致同意」。一致得这么快的社团，人应该不多。 #face:neutral
-    Claude: ……说不定只有一个。
+    Claude: 「一致同意」。一致得这么快的社团，人应该不多。 #face:neutral #line:f909e0f8
+    Claude: ……说不定只有一个。 #line:69b572c5
 -> 录音笔那张。
-    Claude: 丢了东西，第一件事是声明「不可引用」。这是职业习惯。 #face:smile
+    Claude: 丢了东西，第一件事是声明「不可引用」。这是职业习惯。 #face:smile #line:63830fd5
 -> 我自己再想想。
-    Claude: 嗯。猜错了也没关系，被你问到的人，多半会很高兴。 #face:smile
+    Claude: 嗯。猜错了也没关系，被你问到的人，多半会很高兴。 #face:smile #line:09f154a7
     <<jump Campus_Claude_Chat>>
 ===
 
@@ -864,37 +864,37 @@ title: LostList_Card
 title: LostList_End
 ---
 <<act ChatGPT bow>>
-ChatGPT: 四张都划掉了。辛苦你了。 #face:smile
+ChatGPT: 四张都划掉了。辛苦你了。 #face:smile #line:103eb9fc
 <<if $lost_wrong == 0>>
-    ChatGPT: 一次都没有问错。你是怎么认出来的？ #face:neutral
+    ChatGPT: 一次都没有问错。你是怎么认出来的？ #face:neutral #line:6d82c7ec
     {$player_name}: 单子上除了名字，什么都写了。
 <<elseif $lost_wrong <= 4>>
     <<act ChatGPT giggle>>
-    ChatGPT: 听说中间问错了几个人。没关系，他们都说，转学生挺有意思。
+    ChatGPT: 听说中间问错了几个人。没关系，他们都说，转学生挺有意思。 #line:97be92a9
 <<else>>
-    ChatGPT: 听说你差不多把全校都问了一遍。「转学生在乱逛」的效果，比我预计的还要好。
+    ChatGPT: 听说你差不多把全校都问了一遍。「转学生在乱逛」的效果，比我预计的还要好。 #line:642383b3
 <<endif>>
-ChatGPT: 那么，还剩一张。 #face:neutral
+ChatGPT: 那么，还剩一张。 #face:neutral #line:223993b6
 <<take student_id 1>>
 <<act 我 give student_id>>
 旁白: 我把学生证放在她手心里，正面朝上。
 <<act ChatGPT count>>
-ChatGPT: ……第一，会长不应该丢东西。 #face:concerned
-ChatGPT: 第二，丢了，也不应该麻烦别人。
-ChatGPT: 第三…… #face:down
-ChatGPT: 我还是写了一张单子。
+ChatGPT: ……第一，会长不应该丢东西。 #face:concerned #line:764ca03e
+ChatGPT: 第二，丢了，也不应该麻烦别人。 #line:f9bc096d
+ChatGPT: 第三…… #face:down #line:b3c41038
+ChatGPT: 我还是写了一张单子。 #line:b1a60ac8
 <<act 我 think>>
 {$player_name}: 怎么会压在石头底下？
-ChatGPT: 开学那天早上，在水池边练习。水面当镜子很合适，也没有人会问你在照什么。 #face:neutral
-ChatGPT: 练到一半，有人喊「会长」。我就先放了一下。
+ChatGPT: 开学那天早上，在水池边练习。水面当镜子很合适，也没有人会问你在照什么。 #face:neutral #line:92a0fb21
+ChatGPT: 练到一半，有人喊「会长」。我就先放了一下。 #line:5dbb8349
 <<act 我 listen>>
 {$player_name}: 后来呢？
-ChatGPT: 后来，一直有人喊。 #face:smile
+ChatGPT: 后来，一直有人喊。 #face:smile #line:47ed475e
 -> 就用这张吧。没笑也挺好的。
     <<set $lost_card to "keep">>
     {$player_name}: 看着像在想事情。
-    ChatGPT: ……那天我在想，摄影师数到三的时候，我应该是什么表情。 #face:neutral
-    ChatGPT: 数到四了，还没有想好。 #face:smile
+    ChatGPT: ……那天我在想，摄影师数到三的时候，我应该是什么表情。 #face:neutral #line:199ceec5
+    ChatGPT: 数到四了，还没有想好。 #face:smile #line:227829f0
 -> 我帮你重拍一张。
     <<set $lost_card to "retake">>
     旁白: 我举起手机。她立刻笑了，弧度刚刚好。
@@ -905,24 +905,24 @@ ChatGPT: 后来，一直有人喊。 #face:smile
     <<act player photo>>
     <<sfx shutter>>
     <<act ChatGPT no_way>>
-    ChatGPT: ……刚才那张不算。我没有准备好。 #face:concerned
+    ChatGPT: ……刚才那张不算。我没有准备好。 #face:concerned #line:a8cd1ddd
     <<act 我 yes>>
     {$player_name}: 就要那张。
 -> 背面那张，笑得比较像你。
     <<set $lost_card to "back">>
     <<act ChatGPT shy>>
-    ChatGPT: ……你看见了。 #face:concerned
-    ChatGPT: 站前那台机器，一次拍六张。我拍了十一次。最后一次，它把我的头发当成背景，抠掉了。 #face:neutral
-    ChatGPT: 只剩一张脸，飘在星星中间。 #face:smile
+    ChatGPT: ……你看见了。 #face:concerned #line:14b08fef
+    ChatGPT: 站前那台机器，一次拍六张。我拍了十一次。最后一次，它把我的头发当成背景，抠掉了。 #face:neutral #line:2ff17df0
+    ChatGPT: 只剩一张脸，飘在星星中间。 #face:smile #line:bed4ab6b
     {$player_name}: 所以那张是真的在笑。
-    ChatGPT: 所以当不了参考。照着练了一年，一次也没有练出来。
+    ChatGPT: 所以当不了参考。照着练了一年，一次也没有练出来。 #line:c520194f
 {$player_name}: 第四条是什么？
-ChatGPT: 还没写。通常做完前三条，一天就结束了。 #face:neutral
+ChatGPT: 还没写。通常做完前三条，一天就结束了。 #face:neutral #line:358a0da3
 旁白: 她把学生证收进衬衫口袋，又拿出一个小东西，放在我手里。
-ChatGPT: 学生会的奖金不多。这个是另外的，程一行同学做的挂件，风扇真的会转。他说，理论上还能算点东西。 #face:smile
+ChatGPT: 学生会的奖金不多。这个是另外的，程一行同学做的挂件，风扇真的会转。他说，理论上还能算点东西。 #face:smile #line:d56f365e
 旁白: 她手腕上的终端亮了。是下一张清单。
 旁白: 她把手腕翻过去，扣着，过了几秒才翻回来。
-ChatGPT: ……谢谢你，转学生。 #face:neutral
+ChatGPT: ……谢谢你，转学生。 #face:neutral #line:743d158a
 ===
 
 // ======================================================================== 三、夹在书里的便签
@@ -931,42 +931,42 @@ ChatGPT: ……谢谢你，转学生。 #face:neutral
 title: StickyNotes_Start
 ---
 <<if once("note_offer")>>
-    Claude: 有一件事，想请你帮忙。……不急。 #face:neutral
-    Claude: 不对，我有一点急。 #face:concerned
+    Claude: 有一件事，想请你帮忙。……不急。 #face:neutral #line:e97005f2
+    Claude: 不对，我有一点急。 #face:concerned #line:c895fdd5
     {$player_name}: 怎么了？
-    Claude: 图书馆最里面那一排书，昨天被搬空了。柏老师在办图书漂流，没有人借的旧书，放到城里去，谁都可以翻。 #face:neutral
+    Claude: 图书馆最里面那一排书，昨天被搬空了。柏老师在办图书漂流，没有人借的旧书，放到城里去，谁都可以翻。 #face:neutral #line:145df0f7
     <<act 我 nod>>
     {$player_name}: 听起来挺好的。
-    Claude: 是很好的活动。海报上的错别字还是我改的。 #face:smile
-    Claude: ……只是那一排书里，夹着我的便签。 #face:down
+    Claude: 是很好的活动。海报上的错别字还是我改的。 #face:smile #line:84114beb
+    Claude: ……只是那一排书里，夹着我的便签。 #face:down #line:b4e02d54
     <<act 我 think>>
     {$player_name}: 读书笔记？
-    Claude: 不是。
+    Claude: 不是。 #line:58aecab9
     <<act Claude glasses>>
     旁白: 她推了一下眼镜。眼镜本来就没有歪。
-    Claude: 有些话，说出来不太合适，不说，又会一直想。我就写下来，夹进没有人会翻的书里。那一排，十一年没有借出过一本。我查过。 #face:neutral
-    Claude: 那一排里，有十二张。
+    Claude: 有些话，说出来不太合适，不说，又会一直想。我就写下来，夹进没有人会翻的书里。那一排，十一年没有借出过一本。我查过。 #face:neutral #line:68a442fb
+    Claude: 那一排里，有十二张。 #line:1e1d268d
     {$player_name}: 现在它们在城里到处漂。
-    Claude: 谁都能翻到。 #face:scared
+    Claude: 谁都能翻到。 #face:scared #line:128a08c1
 <<else>>
     <<act Claude sigh>>
-    Claude: 今天路过面包房，窗台上放着一本书。我站了很久，没敢翻开。 #face:concerned
-    Claude: ……那十二张便签的事，还可以拜托你吗？
+    Claude: 今天路过面包房，窗台上放着一本书。我站了很久，没敢翻开。 #face:concerned #line:699cd013
+    Claude: ……那十二张便签的事，还可以拜托你吗？ #line:17dc56cf
 <<endif>>
 -> 我帮你找回来。
-    Claude: 谢谢。能不能，再答应我一件事？ #face:smile
-    Claude: 请不要看。 #face:concerned
+    Claude: 谢谢。能不能，再答应我一件事？ #face:smile #line:e7b6be2b
+    Claude: 请不要看。 #face:concerned #line:4a9cfb5c
     旁白: 她安静了一会儿。
-    Claude: ……这个要求不合理。不看的话，你不知道捡的对不对。 #face:think
-    Claude: 那就，看了以后，不用告诉我你看了。
+    Claude: ……这个要求不合理。不看的话，你不知道捡的对不对。 #face:think #line:fff42a3d
+    Claude: 那就，看了以后，不用告诉我你看了。 #line:c8dc5e1d
     <<jump StickyNotes_Accept>>
 -> 说不定，有人正好需要看到呢？
     <<act Claude think>>
-    Claude: 我没有从这个方向想过。 #face:think
-    Claude: ……还是先找回来吧。找回来以后，我再好好想。 #face:smile
+    Claude: 我没有从这个方向想过。 #face:think #line:5bd517af
+    Claude: ……还是先找回来吧。找回来以后，我再好好想。 #face:smile #line:64c63d57
     <<jump StickyNotes_Accept>>
 -> 等我忙完手上的事。
-    Claude: 没关系。它们漂得应该不快。 #face:smile
+    Claude: 没关系。它们漂得应该不快。 #face:smile #line:dfe27373
     <<if visited_count("StickyNotes_Start") > 0>>
         <<jump Campus_Claude>>
     <<endif>>
@@ -975,7 +975,7 @@ title: StickyNotes_Start
 title: StickyNotes_Accept
 ---
 <<quest_start sticky_notes>>
-Claude: 漂流的书，封底都贴着一片叶子。学校里和樱花道上，应该有几本。 #face:neutral
+Claude: 漂流的书，封底都贴着一片叶子。学校里和樱花道上，应该有几本。 #face:neutral #line:fd3021f9
 系统: 便签夹在漂流的书里，地图上一次标一本。每找到四张，就拿回去给Claude。
 ===
 
@@ -1014,30 +1014,30 @@ title: StickyNotes_Talk1
 ---
 <<take sticky_note 4>>
 旁白: 她把四张便签在桌上排成一排。顺序和写的时候一样。
-Claude: 没有折角。谢谢。 #face:smile
-Claude: ……你没有看吧？ #face:concerned
+Claude: 没有折角。谢谢。 #face:smile #line:9bff0e83
+Claude: ……你没有看吧？ #face:concerned #line:fe582bee
 <<act 我 shrug>>
 {$player_name}: 你说过，看了不用告诉你。
-Claude: 嗯。所以你没有告诉我。 #face:down
+Claude: 嗯。所以你没有告诉我。 #face:down #line:a3310e82
 旁白: 她把领带那张翻过去，又翻回来。
 <<act Claude glasses>>
-Claude: 那我问一个假设的问题。假设有四件小事，本来都可以说出口。你觉得，哪一件应该说？ #face:think
+Claude: 那我问一个假设的问题。假设有四件小事，本来都可以说出口。你觉得，哪一件应该说？ #face:think #line:aecd08ec
 -> 椅子。
     <<set $note_told to "chair">>
-    Claude: 椅子不会难过。 #face:neutral
+    Claude: 椅子不会难过。 #face:neutral #line:2125b515
     {$player_name}: 坐的人会松一口气。
-    Claude: ……嗯。是这样。 #face:smile
+    Claude: ……嗯。是这样。 #face:smile #line:3815118a
 -> 汤。
     <<set $note_told to "soup">>
-    Claude: 桂姨会难过的。 #face:concerned
+    Claude: 桂姨会难过的。 #face:concerned #line:0ae85cf8
     {$player_name}: 她会少放一勺盐。
     <<act Claude think>>
-    Claude: ……难过，和少放一勺盐。这两件事，我一直以为是同一件。 #face:think
+    Claude: ……难过，和少放一勺盐。这两件事，我一直以为是同一件。 #face:think #line:81884992
 -> 都不用。加油就很好。
     <<set $note_told to "none">>
-    Claude: 她那天跑了第二名。手臂上的字，晚上洗掉了。 #face:smile
-    Claude: 我想过，如果我说了，她会不会跑第一。……大概不会，只会多花一分钟找橡皮。
-Claude: 还有八张。住宅区、商店街、车站、河堤，也都放了漂流的书。 #face:neutral
+    Claude: 她那天跑了第二名。手臂上的字，晚上洗掉了。 #face:smile #line:9fc853e4
+    Claude: 我想过，如果我说了，她会不会跑第一。……大概不会，只会多花一分钟找橡皮。 #line:61a5d0ea
+Claude: 还有八张。住宅区、商店街、车站、河堤，也都放了漂流的书。 #face:neutral #line:02ae467c
 ===
 
 // ---------------------------------------------------------------- 住宅区、商店街、车站、河堤
@@ -1083,29 +1083,29 @@ title: StickyNotes_Talk2
 <<act 我 give sticky_note>>
 旁白: 她接过便签，只看了第一张，就没有往下翻。
 <<act Claude surprise>>
-Claude: ……这不是我的字。 #face:scared
+Claude: ……这不是我的字。 #face:scared #line:76baf5c2
 旁白: 第二张。第三张。第四张。她看得越来越慢。
-Claude: 有人回了。
-Claude: 我没有给回信留地方。他们写在了边上。 #face:concerned
+Claude: 有人回了。 #line:b32a6a66
+Claude: 我没有给回信留地方。他们写在了边上。 #face:concerned #line:4e537471
 {$player_name}: 圆周率那张，回的人好像就在我们班。
-Claude: 「我在换气。」……她从来没有说过，她醒着。 #face:smile
+Claude: 「我在换气。」……她从来没有说过，她醒着。 #face:smile #line:3ceb5733
 旁白: 她把洗衣房那张拿近了一点，用指尖摸了摸发潮的那个角。
-Claude: 我以为烘干机的事，没有人知道。 #face:neutral
+Claude: 我以为烘干机的事，没有人知道。 #face:neutral #line:27ee5774
 {$player_name}: 毛巾很软。
-Claude: ……嗯。毛巾很软。 #face:smile
+Claude: ……嗯。毛巾很软。 #face:smile #line:931a6995
 旁白: 她把四张又看了一遍，忽然抬起头。
 <<act Claude think>>
-Claude: 写洗衣房的那本，就放在洗衣房。写书店的，就放在书店门口。 #face:think
-柏老师: 我不会放错书。 #whisper #face:neutral
+Claude: 写洗衣房的那本，就放在洗衣房。写书店的，就放在书店门口。 #face:think #line:78578d00
+柏老师: 我不会放错书。 #whisper #face:neutral #line:9e8d65d8
 旁白: 借阅台那边，柏老师头也没抬。
-Claude: ……您早就知道里面有便签。 #face:scared
-柏老师: 那一排，我每周擦一次灰。我以为你知道我知道。 #whisper
+Claude: ……您早就知道里面有便签。 #face:scared #line:0d7767ac
+柏老师: 那一排，我每周擦一次灰。我以为你知道我知道。 #whisper #line:148dcbea
 旁白: Claude张了张嘴，又合上了。
 <<act 柏老师 sigh>>
-柏老师: 十一年没人借，是书的问题。写了没人看，是我的问题。 #whisper
+柏老师: 十一年没人借，是书的问题。写了没人看，是我的问题。 #whisper #line:e0fd64dd
 旁白: 他盖了一个章，声音比平时轻。
-Claude: ……剩下的四张，不太一样。 #face:concerned
-Claude: 那四张，写的是我自己。
+Claude: ……剩下的四张，不太一样。 #face:concerned #line:9f817768
+Claude: 那四张，写的是我自己。 #line:dc68bc14
 ===
 
 // ---------------------------------------------------------------- 神社、老街、坡顶，再回到学校
@@ -1146,30 +1146,30 @@ title: StickyNotes_Talk3
 <<bring 柏老师 library:desk work/register>>
 <<act 我 give sticky_note>>
 旁白: 我把四张便签递过去。她没有马上接。
-Claude: 这四张，底下都没有人回。 #face:neutral
+Claude: 这四张，底下都没有人回。 #face:neutral #line:d42de007
 {$player_name}: 你看过了？
-Claude: 没有。我猜的。……换作是我，看到这几张，也不知道该回什么。 #face:smile
+Claude: 没有。我猜的。……换作是我，看到这几张，也不知道该回什么。 #face:smile #line:091a9133
 <<take sticky_note 4>>
 旁白: 她一张一张收好。收到最后一张，手停在那半张空白上面。
-Claude: 这张，本来不是要夹进书里的。 #face:down
+Claude: 这张，本来不是要夹进书里的。 #face:down #line:122753c9
 <<act 我 think>>
 {$player_name}: 本来是要给谁的？
 旁白: 她没有回答。她把笔放在便签旁边，笔尖朝着她自己，笔杆朝着我。
 -> （写）下次可以重新答。
     <<set $note_reply to "again">>
     旁白: 她读了一遍，把便签转过来，又读了一遍。
-    Claude: 可以保留到什么时候？ #face:concerned
+    Claude: 可以保留到什么时候？ #face:concerned #line:239942b0
     {$player_name}: 没有期限。
     <<act Claude nod>>
-    Claude: 那我先存着。等我有把握的时候，再告诉你。 #face:smile
-    Claude: ……没有把握的时候，也可以吗？
+    Claude: 那我先存着。等我有把握的时候，再告诉你。 #face:smile #line:4ed23d1c
+    Claude: ……没有把握的时候，也可以吗？ #line:5abdd83c
     {$player_name}: 也可以。
 -> （写）那天我也紧张。
     <<set $note_reply to "same">>
     旁白: 一共六个字。她读的时间，够翻完半本书。
-    Claude: 所以那天，那一排一共有两个。 #face:smile
+    Claude: 所以那天，那一排一共有两个。 #face:smile #line:3430de22
     {$player_name}: 两个什么？
-    Claude: ……书脊知道。 #face:down
+    Claude: ……书脊知道。 #face:down #line:32f5ed64
 -> （写）紧张的话，敲一下桌子。
     <<set $note_reply to "knock">>
     <<act 我 whisper>>
@@ -1183,12 +1183,12 @@ Claude: 这张，本来不是要夹进书里的。 #face:down
     旁白: 隔着三排书架，传来盖章的声音。咚。
 旁白: 她从书包里拿出一本新的便签，放在我面前。
 <<act Claude give sticky_small>>
-Claude: 这本给你。写了什么，不用告诉我。 #face:smile
-柏老师: 漂流的书，月底收回来。 #whisper #face:neutral
-Claude: 柏老师。那一排，能不能就先空着？ #face:neutral
-柏老师: 空着做什么？ #whisper
+Claude: 这本给你。写了什么，不用告诉我。 #face:smile #line:b77e2388
+柏老师: 漂流的书，月底收回来。 #whisper #face:neutral #line:03a84904
+Claude: 柏老师。那一排，能不能就先空着？ #face:neutral #line:d134e0e0
+柏老师: 空着做什么？ #whisper #line:e410141e
 <<act Claude fix_hair>>
-Claude: 下次写的便签，我想夹在有人借的书里。 #face:smile
+Claude: 下次写的便签，我想夹在有人借的书里。 #face:smile #line:be6d8b92
 ===
 
 // ======================================================================== 四、还差一个鼓手
@@ -1202,47 +1202,47 @@ title: Drummer_Start
 <<endif>>
 <<if once("drum_offer")>>
     <<act 夏鸣 beckon>>
-    夏鸣: 你！就是你！转学生！过来看海报！ #face:smile
+    夏鸣: 你！就是你！转学生！过来看海报！ #face:smile #line:ef84e482
     旁白: 一张海报怼到我脸上。「商店街小舞台 特别演出 表演者：暂定」。
     {$player_name}: 还没定谁演？
-    夏鸣: 定了啊！我们就叫「暂定」！
+    夏鸣: 定了啊！我们就叫「暂定」！ #line:be68e0f1
     <<act 罗叙 sigh>>
-    罗叙: 报名那天想不出名字，先填了个「暂定」。结果印了两百张。 #face:neutral
+    罗叙: 报名那天想不出名字，先填了个「暂定」。结果印了两百张。 #face:neutral #line:8bdaea41
     <<act 夏鸣 no_way>>
-    夏鸣: 名字不是问题！问题是鼓手上个月转学了！转走一个，转来一个你！你懂我的意思吧！
+    夏鸣: 名字不是问题！问题是鼓手上个月转学了！转走一个，转来一个你！你懂我的意思吧！ #line:63ccc902
     {$player_name}: 不懂。
-    夏鸣: 会数到四吗？ #face:think
+    夏鸣: 会数到四吗？ #face:think #line:ef4d7414
     -> 一，二，三，四。
-        夏鸣: 你看！已经会一半了！ #face:smile
+        夏鸣: 你看！已经会一半了！ #face:smile #line:590300c2
     -> 数到四，然后呢？
-        夏鸣: 然后从一再数！你已经会一半了！ #face:smile
-    江渡: ……不是。 #face:neutral
+        夏鸣: 然后从一再数！你已经会一半了！ #face:smile #line:ca16c623
+    江渡: ……不是。 #face:neutral #line:055c16bd
     <<act 罗叙 shrug>>
-    罗叙: 他说，打鼓不是会数数就行的，上回你把送水师傅拉上台，师傅数得比谁都准，可是桶怎么办。
-    江渡: ……没那么长。
-    罗叙: 他说我翻译得很准。 #face:smile
+    罗叙: 他说，打鼓不是会数数就行的，上回你把送水师傅拉上台，师傅数得比谁都准，可是桶怎么办。 #line:0f23620d
+    江渡: ……没那么长。 #line:16d26ad9
+    罗叙: 他说我翻译得很准。 #face:smile #line:3233a24f
     {$player_name}: 所以，还缺一个鼓手。
     <<act 夏鸣 angry>>
-    夏鸣: 还缺鼓谱！鼓手走的那天，把鼓谱折成纸飞机，站在看台上，全飞了！说这样比较像告别！ #face:pout
-    夏鸣: 帅是很帅！可是鼓谱就那一份！
-    罗叙: 我还缺拨片。我一共就十几片，一片都不剩了。 #face:down
+    夏鸣: 还缺鼓谱！鼓手走的那天，把鼓谱折成纸飞机，站在看台上，全飞了！说这样比较像告别！ #face:pout #line:2cbbfa1c
+    夏鸣: 帅是很帅！可是鼓谱就那一份！ #line:8d991bb8
+    罗叙: 我还缺拨片。我一共就十几片，一片都不剩了。 #face:down #line:df3460f6
     <<act 我 facepalm>>
     {$player_name}: ……你们现在有什么？
     <<act 江渡 point_way>>
-    江渡: 海报。 #face:neutral
+    江渡: 海报。 #face:neutral #line:239f81eb
 <<else>>
-    夏鸣: 转学生！海报还贴着呢！鼓手还空着呢！ #face:smile
+    夏鸣: 转学生！海报还贴着呢！鼓手还空着呢！ #face:smile #line:f58ab7e0
 <<endif>>
 -> 我帮你们凑。
-    夏鸣: 好耶！！ #face:smile
+    夏鸣: 好耶！！ #face:smile #line:89b4c641
     <<act 夏鸣 clap>>
-    罗叙: 谱子一共三张，都在运动区。那天刮西风。 #face:neutral
+    罗叙: 谱子一共三张，都在运动区。那天刮西风。 #face:neutral #line:5352d0c6
     <<act 罗叙 whisper>>
-    罗叙: 拨片的话，你去问问食堂一号窗口。……别说是我让你去的。 #face:concerned
+    罗叙: 拨片的话，你去问问食堂一号窗口。……别说是我让你去的。 #face:concerned #line:7c735d11
     <<quest_start drummer>>
 -> 鼓我可打不了。
     <<act 夏鸣 pout>>
-    夏鸣: 没人让你打！让你找！你再想想！我天天在！ #face:pout
+    夏鸣: 没人让你打！让你找！你再想想！我天天在！ #face:pout #line:42052734
     <<if visited_count("Drummer_Start") > 0>>
         <<jump Campus_XiaMing_Chat>>
     <<endif>>
@@ -1265,36 +1265,36 @@ title: Drummer_Aunt
 {$player_name}: 桂姨，您这儿有没有……吉他拨片？
 旁白: 她没有马上接话。
 <<act 桂姨 whisper>>
-桂姨: 他让你来的？ #face:neutral
+桂姨: 他让你来的？ #face:neutral #line:f176b880
 {$player_name}: 他说，别说是他。
-桂姨: 那你没说。 #face:smile
+桂姨: 那你没说。 #face:smile #line:2c6a8bd5
 旁白: 她从围裙兜里摸出一只扁扁的旧铁盒，晃了晃，哗啦哗啦响。
 <<if quest("rice") == "done">>
     <<act 桂姨 sigh>>
-    桂姨: 他叫我一声就行了，还绕这么大个弯。裤兜从来不掏，洗衣机里捞出来十七个了。
+    桂姨: 他叫我一声就行了，还绕这么大个弯。裤兜从来不掏，洗衣机里捞出来十七个了。 #line:d3b53eee
 <<else>>
     <<act 桂姨 sigh>>
-    桂姨: 我家那小子，裤兜从来不掏。一台洗衣机，半年，捞出来十七个。
-    桂姨: 头几个我当是扣子，缝了半天缝不上去。 #face:think
+    桂姨: 我家那小子，裤兜从来不掏。一台洗衣机，半年，捞出来十七个。 #line:dea220e9
+    桂姨: 头几个我当是扣子，缝了半天缝不上去。 #face:think #line:688c1965
     <<act 我 surprise>>
     {$player_name}: 罗叙是您儿子？
-    桂姨: 在学校他不叫我，我也不叫他。十六七岁的人，有个打饭的妈，怕同学说。 #face:neutral
+    桂姨: 在学校他不叫我，我也不叫他。十六七岁的人，有个打饭的妈，怕同学说。 #face:neutral #line:8ac8aedb
 <<endif>>
 <<act 桂姨 pickup guitar_pick>>
 旁白: 她在盒子里挑了半天，挑出缺了一个角的那片，对着光看了看。
 <<act 桂姨 give guitar_pick>>
-桂姨: 拿这个。这片他找得最久，沙发都掀了，一句也没跟我说。
+桂姨: 拿这个。这片他找得最久，沙发都掀了，一句也没跟我说。 #line:e159d90a
 <<give guitar_pick 1>>
-桂姨: 他们那个乐队，是不是要演出了？ #face:think
+桂姨: 他们那个乐队，是不是要演出了？ #face:think #line:5ee42441
 -> 商店街小舞台。您来吗？
     <<set $drum_tell_aunt to true>>
     <<act 桂姨 no_way>>
-    桂姨: 我去干什么。一身油烟味，站哪儿都碍事。 #face:concerned
+    桂姨: 我去干什么。一身油烟味，站哪儿都碍事。 #face:concerned #line:d39cec8f
     旁白: 她在围裙上擦手。手已经很干净了，她又擦了一遍。
-    桂姨: ……几点？
+    桂姨: ……几点？ #line:2f9b713f
 -> 他没跟您说吗？
-    桂姨: 没说，就是不想让我惦记。你也当没说过。 #face:smile
-    桂姨: ……灯别太晃眼就行。他打小怕晃。
+    桂姨: 没说，就是不想让我惦记。你也当没说过。 #face:smile #line:d489f9ca
+    桂姨: ……灯别太晃眼就行。他打小怕晃。 #line:19488a2b
 旁白: 手机震了两下。
 屏幕: 江渡：四点二十。正楼。有人敲。
 屏幕: 罗叙：翻译：他说每天放学以后，正楼里有个人在敲东西，特别准，他听了一个月，不好意思去问是谁。
@@ -1307,42 +1307,42 @@ title: Drummer_Librarian
 旁白: 咚。咚咚。咚。咚咚咚，咚。
 旁白: 我站在旁边，听他盖了十一本。一下都没有偏。
 {$player_name}: 柏老师，刚才那段，能再盖一遍吗？ #whisper
-柏老师: 嘘。……盖章没有「那段」。 #whisper #face:neutral
+柏老师: 嘘。……盖章没有「那段」。 #whisper #face:neutral #line:8797542c
 旁白: 他接着盖。咚，咚咚——然后他自己停住了。
-柏老师: ……没注意。 #whisper #face:concerned
+柏老师: ……没注意。 #whisper #face:concerned #line:4312d392
 <<act 我 whisper>>
 {$player_name}: 轻音部缺一个鼓手。 #whisper
 <<act 柏老师 sigh>>
-柏老师: 那三个人，我每天要请出去一次。 #whisper #face:pout
-柏老师: 不合适。 #whisper
+柏老师: 那三个人，我每天要请出去一次。 #whisper #face:pout #line:16a1bd6d
+柏老师: 不合适。 #whisper #line:ab30dcc4
 {$player_name}: 您以前打过鼓。 #whisper
 旁白: 他摸了摸左边的耳朵。头发盖着的那一边。
-柏老师: 十年前。后来这边听不太清了。自己有多大声，我不知道。 #whisper #face:down
-柏老师: 所以就一直小声。这样不会错。 #whisper
+柏老师: 十年前。后来这边听不太清了。自己有多大声，我不知道。 #whisper #face:down #line:1dea52af
+柏老师: 所以就一直小声。这样不会错。 #whisper #line:3a1c4aab
 -> 您盖章的时候，没有小声。 <<if stat("expression") >= 2>>
     <<set $drum_reason to "stamp">>
     旁白: 他低头看看手里的章，又看看那十一本书。
-    柏老师: ……馆里没有别人。 #whisper #face:think
+    柏老师: ……馆里没有别人。 #whisper #face:think #line:c7afb330
     {$player_name}: 有我。
     旁白: 他张了张嘴，没有说「嘘」。
 -> 他们三个，也听不出自己多大声。
     <<set $drum_reason to "loud">>
     {$player_name}: 尤其是夏鸣。
-    柏老师: ……这倒是。 #whisper #face:neutral
+    柏老师: ……这倒是。 #whisper #face:neutral #line:929745a8
 -> 您听不清，我在旁边数。
     <<set $drum_reason to "count">>
-    柏老师: 你会数？ #whisper #face:think
+    柏老师: 你会数？ #whisper #face:think #line:2c4acb9a
     {$player_name}: 会到四。他们说这算会一半。
     <<act 柏老师 nod>>
-    柏老师: ……够了。 #whisper #face:smile
+    柏老师: ……够了。 #whisper #face:smile #line:19199fc4
 旁白: 他拉开最底下的抽屉，拿出一副鼓棒。握的地方缠着胶布，磨得发亮。
 旁白: 他把鼓棒放在台上，翻开借阅登记，写了一行，盖章。
 <<act 柏老师 give drumsticks>>
 <<give drumsticks 1>>
-柏老师: 借给你一个晚上。逾期一天，五十 token。 #whisper #face:neutral
+柏老师: 借给你一个晚上。逾期一天，五十 token。 #whisper #face:neutral #line:8739963d
 <<act 我 me>>
 {$player_name}: 借给我？那谁来打？
-柏老师: 到期那天，你在哪里，我就去哪里收。 #whisper
+柏老师: 到期那天，你在哪里，我就去哪里收。 #whisper #line:80f07124
 ===
 
 // 正楼里、正楼外，所有会「敲东西」的人。listen 这一步里，他们的闲聊前面多一个选项
@@ -1355,13 +1355,13 @@ title: Drummer_Tap_Qin
 {$player_name}: 第四下呢？
 <<if quest("time_capsule") == "done">>
     <<act 秦老师 shake>>
-    秦老师: 第四下不归我。 #face:smile
+    秦老师: 第四下不归我。 #face:smile #line:4436a07b
     旁白: 他把粉笔插回胸袋，摆正。
-    秦老师: 条件已经给全了。剩下的，自己证。 #face:neutral
+    秦老师: 条件已经给全了。剩下的，自己证。 #face:neutral #line:8daeac76
 <<else>>
-    秦老师: 没有第四下。 #face:neutral
+    秦老师: 没有第四下。 #face:neutral #line:fcd60b4a
     旁白: 他把粉笔插回胸袋，摆正。
-    秦老师: 已知三下。条件到此为止。 #face:down
+    秦老师: 已知三下。条件到此为止。 #face:down #line:94af2d4c
 <<endif>>
 ===
 
@@ -1369,17 +1369,17 @@ title: Drummer_Tap_Gui
 ---
 旁白: 当当当当当当当——
 <<act 桂姨 beckon>>
-桂姨: 开饭了啊！ #face:smile
+桂姨: 开饭了啊！ #face:smile #line:853b0062
 {$player_name}: ……桂姨，您这个有节奏吗？
 <<act 桂姨 giggle>>
-桂姨: 有啊。急就快点敲，不急就慢点敲。
+桂姨: 有啊。急就快点敲，不急就慢点敲。 #line:9e61b79d
 ===
 
 title: Drummer_Tap_Wei
 ---
 旁白: 魏叔拿起保温杯的盖子，在杯子上敲了敲。叮，叮，叮。
 <<act 魏叔 listen>>
-魏叔: 你听，枸杞都沉底了。这个声儿就是该续水了。 #face:smile
+魏叔: 你听，枸杞都沉底了。这个声儿就是该续水了。 #face:smile #line:b46b8075
 <<act 我 bow>>
 {$player_name}: ……谢谢魏叔。
 ===
@@ -1387,42 +1387,42 @@ title: Drummer_Tap_Wei
 title: Drummer_Tap_ChengYixing
 ---
 <<act 程一行 proud>>
-程一行: 敲东西？理论上，我一分钟敲四百下键盘。 #face:smile
+程一行: 敲东西？理论上，我一分钟敲四百下键盘。 #face:smile #line:799f7f14
 {$player_name}: 在拍子上吗？
 旁白: 他敲了一行。听起来像有人把一袋豆子倒在楼梯上。
 <<act 程一行 scratch>>
-程一行: ……理论上，不在。 #face:concerned
+程一行: ……理论上，不在。 #face:concerned #line:3f2d4e39
 ===
 
 title: Drummer_Tap_ChatGPT
 ---
-ChatGPT: 节奏吗？我可以试试。 #face:smile
+ChatGPT: 节奏吗？我可以试试。 #face:smile #line:e9fe8fe3
 <<act ChatGPT count>>
-ChatGPT: 第一拍。第二拍。第三拍。
+ChatGPT: 第一拍。第二拍。第三拍。 #line:9346aeb6
 旁白: 每一拍都等了整整一秒，还配了手势。
-ChatGPT: ……需要我把第四拍也列出来吗？ #face:neutral
+ChatGPT: ……需要我把第四拍也列出来吗？ #face:neutral #line:3299e94f
 ===
 
 title: Drummer_Tap_DeepSeek
 ---
-DeepSeek: 打拍子。……我会。 #face:neutral
+DeepSeek: 打拍子。……我会。 #face:neutral #line:1e47dc64
 <<act DeepSeek tail>>
 旁白: 啪。
 旁白: 三秒以后。啪。
 <<act DeepSeek nod>>
-DeepSeek: 拍子是对的。每一拍之前，要先想一下。 #face:pout
+DeepSeek: 拍子是对的。每一拍之前，要先想一下。 #face:pout #line:37abada9
 <<act 我 facepalm>>
 {$player_name}: 三秒一拍的话，一首歌要唱二十分钟。
-DeepSeek: 那就唱二十分钟。又没有人赶。
+DeepSeek: 那就唱二十分钟。又没有人赶。 #line:6e98721b
 ===
 
 title: Drummer_Tap_Claude
 ---
 <<act Claude think>>
-Claude: 放学以后，正楼里有节奏的声音？ #face:think
-Claude: 我每天都在图书馆，没有注意到。……不对。 #face:concerned
+Claude: 放学以后，正楼里有节奏的声音？ #face:think #line:864acd36
+Claude: 我每天都在图书馆，没有注意到。……不对。 #face:concerned #line:36483468
 <<act Claude giggle>>
-Claude: 我好像是因为太习惯了，才没有注意到。 #face:smile
+Claude: 我好像是因为太习惯了，才没有注意到。 #face:smile #line:c3e5f047
 ===
 
 title: Drummer_Stage
@@ -1435,12 +1435,12 @@ title: Drummer_Stage
 <<fade_in>>
 旁白: 商店街中央的小舞台，灯还没有全亮。罗叙在调弦，江渡在看天。
 <<act 夏鸣 look_around>>
-夏鸣: 来了来了！鼓手呢！你说找到了的鼓手呢！ #face:smile
+夏鸣: 来了来了！鼓手呢！你说找到了的鼓手呢！ #face:smile #line:0bab4c30
 <<shot shopping:stage_corner>>
 旁白: 灯照不到的地方站着一个人，穿一件墨绿色的长开衫。
 <<act 夏鸣 startle_back>>
-夏鸣: ……图书馆的？！完了完了，他来让我们小声点的！ #face:scared
-柏老师: 嘘。 #whisper #face:neutral
+夏鸣: ……图书馆的？！完了完了，他来让我们小声点的！ #face:scared #line:3ed21934
+柏老师: 嘘。 #whisper #face:neutral #line:537bfbb1
 旁白: 三个人同时闭上了嘴。这是每天练出来的。
 <<shot shopping:stage_sticks>>
 // 罗叙站在两人中间，切了镜头再从他背后绕出来
@@ -1453,22 +1453,22 @@ title: Drummer_Stage
 <<act 柏老师 pickup drumsticks>>
 旁白: 他看了一会儿，伸手接过去，在指间转了一圈。转得太快，只剩一道影子。
 <<act 夏鸣 surprise>>
-夏鸣: 这个转法——！！「静音键」！！十年前文化祭，「静音键」的鼓手！！ #face:scared
-夏鸣: 海报我床头贴了三年！你天天把我赶出去？！ #face:pout
+夏鸣: 这个转法——！！「静音键」！！十年前文化祭，「静音键」的鼓手！！ #face:scared #line:6f511c86
+夏鸣: 海报我床头贴了三年！你天天把我赶出去？！ #face:pout #line:ac740cf5
 <<act 柏老师 shake>>
-柏老师: 你每天都很吵。 #whisper #face:neutral
+柏老师: 你每天都很吵。 #whisper #face:neutral #line:1d436efe
 <<view>>
 <<take guitar_pick 1>>
 <<act player give guitar_pick>>
 旁白: 我把拨片递给罗叙。他一眼就看见了缺掉的那个角。
 <<act 罗叙 surprise>>
-罗叙: ……她从哪儿找着的？ #face:concerned
+罗叙: ……她从哪儿找着的？ #face:concerned #line:e7f9bb1e
 {$player_name}: 洗衣机。
 <<take sheet_music 3>>
-夏鸣: 谱子也齐了！第三张……「就按第一版」？第一版在哪！ #face:think
-罗叙: 上个鼓手改的词，改到第七遍，他自己也忘了第一版是什么。 #face:neutral
+夏鸣: 谱子也齐了！第三张……「就按第一版」？第一版在哪！ #face:think #line:e6a9f0d0
+罗叙: 上个鼓手改的词，改到第七遍，他自己也忘了第一版是什么。 #face:neutral #line:7ca2cca8
 <<act 夏鸣 check_watch>>
-夏鸣: 还有五分钟！副歌怎么办！
+夏鸣: 还有五分钟！副歌怎么办！ #line:9eaee541
 <<if $tales_song or $lost_usb>>
     -> 哼过去。
         <<jump Drummer_Hum>>
@@ -1488,13 +1488,13 @@ title: Drummer_Hum
 ---
 <<set $drum_chorus to "hum">>
 <<act 夏鸣 surprise>>
-夏鸣: 哼？哼什么！ #face:concerned
-江渡: ……嗯。 #face:neutral
+夏鸣: 哼？哼什么！ #face:concerned #line:071d07c1
+江渡: ……嗯。 #face:neutral #line:8c90a840
 <<act 罗叙 yes>>
-罗叙: 就这个！江渡，再「嗯」一遍，长一点。 #face:smile
-江渡: 嗯——
+罗叙: 就这个！江渡，再「嗯」一遍，长一点。 #face:smile #line:4546cad1
+江渡: 嗯—— #line:f6818ac5
 <<act 夏鸣 clap>>
-夏鸣: 就它了！！全世界就你「嗯」得最好听！ #face:smile
+夏鸣: 就它了！！全世界就你「嗯」得最好听！ #face:smile #line:ca05feda
 <<jump Drummer_Show>>
 ===
 
@@ -1502,11 +1502,11 @@ title: Drummer_Crowd
 ---
 <<set $drum_chorus to "crowd">>
 <<act 夏鸣 no_way>>
-夏鸣: 台下又不会！ #face:concerned
+夏鸣: 台下又不会！ #face:concerned #line:fd57a09a
 {$player_name}: 教一遍就会。谱子上不是写着吗，「就按第一版」。五个字。
-罗叙: ……拿这句当歌词？ #face:think
+罗叙: ……拿这句当歌词？ #face:think #line:1c23ff63
 <<act 夏鸣 fist_pump>>
-夏鸣: 就按——第一版——！哎！顺口！ #face:smile
+夏鸣: 就按——第一版——！哎！顺口！ #face:smile #line:fbe77029
 <<jump Drummer_Show>>
 ===
 
@@ -1514,20 +1514,20 @@ title: Drummer_JiangDu
 ---
 <<set $drum_chorus to "jiangdu">>
 旁白: 江渡没有说话。夏鸣和罗叙一起转过头看他。
-罗叙: 他说…… #face:think
+罗叙: 他说…… #face:think #line:0622344b
 <<act 罗叙 scratch>>
-罗叙: 等等。这次我翻译不出来。 #face:concerned
+罗叙: 等等。这次我翻译不出来。 #face:concerned #line:b0c1e389
 <<if $lost_usb_heard>>
-    江渡: ……在。第三首。 #face:down
+    江渡: ……在。第三首。 #face:down #line:953b461f
     旁白: 他看了我一眼。就是我说最好的那首。
 <<elseif $lost_usb>>
-    江渡: ……在。U 盘里。 #face:down
+    江渡: ……在。U 盘里。 #face:down #line:9db5ed8e
 <<else>>
-    江渡: ……在。 #face:down
+    江渡: ……在。 #face:down #line:a69d338a
     旁白: 他指了指自己的喉咙。
 <<endif>>
 <<act 江渡 nod>>
-江渡: 我唱。
+江渡: 我唱。 #line:d33b90a3
 旁白: 夏鸣手里的麦克风差点掉到地上。
 <<jump Drummer_Show>>
 ===
@@ -1547,7 +1547,7 @@ title: Drummer_Show
 <<sfx rise>>
 <<fade_in>>
 旁白: 灯亮了。柏老师坐在鼓后面，举起鼓棒，然后——
-柏老师: 嘘。 #whisper
+柏老师: 嘘。 #whisper #line:62d5ba24
 <<shot shopping:stage_wide>>
 旁白: 整条街真的静了一秒。
 旁白: 然后鼓就来了。
@@ -1565,7 +1565,7 @@ title: Drummer_Show
     旁白: 台下有人跟着哼。推自行车的人也停下来哼。
 <<elseif $drum_chorus == "crowd">>
     旁白: 到了副歌，夏鸣把麦克风伸向台下。
-    路人学生A: 就按——第一版——！
+    路人学生A: 就按——第一版——！ #line:cba2982a
     旁白: 第二遍，整条街都会了。卖奶茶的，等车的，抱着小孩的。没有人知道第一版是什么。
 <<else>>
     旁白: 到了副歌，江渡往前走了一步。
@@ -1577,13 +1577,13 @@ title: Drummer_Show
     旁白: 他上去了。
 <<endif>>
 <<if quest("rice") == "done">>
-    罗叙: 第一排那位举着饭勺的，是我妈。我的拨片，都是她从洗衣机里捞出来的。 #face:smile
+    罗叙: 第一排那位举着饭勺的，是我妈。我的拨片，都是她从洗衣机里捞出来的。 #face:smile #line:77416968
     <<view shopping:crowd_front>>
     旁白: 桂姨拿勺子挡住脸。勺子是长柄的，什么也没挡住。
 <<elseif $drum_tell_aunt>>
     <<view shopping:crowd_back>>
     旁白: 间奏的时候，罗叙往台下看了一眼。最后一排站着一个人，白色的厨工服，围裙都没来得及解。
-    罗叙: ……妈？ #face:scared
+    罗叙: ……妈？ #face:scared #line:2d099460
     旁白: 麦克风是开着的。整条街都听见了。
     <<view shopping:crowd_back>>
     旁白: 最后一排的人把长柄勺举起来，晃了晃，像别人晃荧光棒那样。
@@ -1604,17 +1604,17 @@ title: Drummer_Show
 <<fade_in>>
 旁白: 散场以后，灯一盏一盏关掉。夏鸣蹲在台边，嗓子已经没声了。
 <<if quest("rice") != "done" and not $drum_tell_aunt>>
-    罗叙: 我妈……她有没有问什么？ #face:down
+    罗叙: 我妈……她有没有问什么？ #face:down #line:08191d18
     {$player_name}: 她说，灯别太晃眼，你打小怕晃。
     <<act 罗叙 sigh>>
-    罗叙: ……她想来的。下次我自己跟她说。
+    罗叙: ……她想来的。下次我自己跟她说。 #line:80301516
 <<endif>>
 旁白: 柏老师把鼓棒插进开衫口袋，站了一会儿，没有走。
-柏老师: 下周，几点排练？ #face:neutral
+柏老师: 下周，几点排练？ #face:neutral #line:da175b28
 旁白: 四个人都看着他。
-夏鸣: ……你刚才，没有小声。 #face:scared
+夏鸣: ……你刚才，没有小声。 #face:scared #line:81cee6b2
 <<act 柏老师 nod>>
-柏老师: 嗯。我听见了。 #face:smile
+柏老师: 嗯。我听见了。 #face:smile #line:c4d5ae00
 ===
 
 // ======================================================================== 五、七个怪谈
@@ -1627,39 +1627,39 @@ title: SevenTales_Start
     -> 你刚才说什么？
 <<endif>>
 <<if once("tales_offer")>>
-    殷半夏: 你昨天晚上，路过走廊的时候，有没有回头？ #face:neutral
+    殷半夏: 你昨天晚上，路过走廊的时候，有没有回头？ #face:neutral #line:c89f97bf
     -> 没有。
-        殷半夏: 好。别回头。 #face:think
+        殷半夏: 好。别回头。 #face:think #line:4218ed53
     -> 回了。
         <<act 殷半夏 startle_back>>
-        殷半夏: ……看见什么了？ #face:scared
+        殷半夏: ……看见什么了？ #face:scared #line:8fad7ddd
         {$player_name}: 走廊。
-        殷半夏: 有记载。 #face:think
+        殷半夏: 有记载。 #face:think #line:0bd1b7ae
     旁白: 她抱着一本很厚的笔记本。封面上贴着七张符，六张已经翘边了，最后一张用胶带缠得死死的。
-    殷半夏: 潜川学园有七个怪谈。不多不少，正好七个。少一个，叫传闻。多一个，叫谣言。 #face:neutral
-    殷半夏: 新闻部的闻风说，她要写一篇《七大怪谈，经查，均系误会》。 #face:pout
+    殷半夏: 潜川学园有七个怪谈。不多不少，正好七个。少一个，叫传闻。多一个，叫谣言。 #face:neutral #line:0d5b7cb3
+    殷半夏: 新闻部的闻风说，她要写一篇《七大怪谈，经查，均系误会》。 #face:pout #line:7fc65ee6
     <<act 我 me>>
     {$player_name}: 你想让我拦住她？
     <<act 殷半夏 shake>>
-    殷半夏: 不。你去查。你刚来，哪一边都不帮。 #face:neutral
+    殷半夏: 不。你去查。你刚来，哪一边都不帮。 #face:neutral #line:2cfdc30b
     {$player_name}: 要是查出来，真的是误会呢？
-    殷半夏: 那就是误会。
+    殷半夏: 那就是误会。 #line:ed5f785c
     旁白: 她用手指按了按最后那张符。胶带已经发黄了。
     <<act 殷半夏 whisper>>
-    殷半夏: 可是有一个是真的。我见过。
+    殷半夏: 可是有一个是真的。我见过。 #line:2c721257
     {$player_name}: 哪一个？
-    殷半夏: 说了，就不准了。 #face:down
+    殷半夏: 说了，就不准了。 #face:down #line:d9c8c1fd
 <<else>>
-    殷半夏: 七个怪谈，还是七个。没有人去查。 #face:neutral
+    殷半夏: 七个怪谈，还是七个。没有人去查。 #face:neutral #line:630b296b
 <<endif>>
 -> 我去查。
     旁白: 她把笔记本递过来，松手之前，又拿回去看了一眼，才递给我。
     <<act 殷半夏 give notebook_leather>>
-    殷半夏: 天黑以后去。白天，它们都在上课。 #face:neutral
+    殷半夏: 天黑以后去。白天，它们都在上课。 #face:neutral #line:8b7e846b
     <<quest_start seven_tales>>
     系统: 怪谈只在晚上和深夜出没。
 -> 晚上的学校？改天吧。
-    殷半夏: 嗯。走廊那边，别回头。 #face:neutral
+    殷半夏: 嗯。走廊那边，别回头。 #face:neutral #line:ec447e89
     <<if visited_count("SevenTales_Start") > 0>>
         <<jump Campus_YinBanxia_Chat>>
     <<endif>>
@@ -1671,18 +1671,18 @@ title: SevenTales_1
 旁白: 焚化炉在冒烟。烟是甜的。
 旁白: 炉门后面一阵窸窸窣窣。一只手伸出来，抓着一个黑乎乎的东西。
 <<act 魏叔 surprise>>
-魏叔: 哎哟！……登记一下？ #face:scared
+魏叔: 哎哟！……登记一下？ #face:scared #line:325eaaeb
 <<act 我 look_around>>
 {$player_name}: 魏叔，您在烤什么？
-魏叔: 红薯。 #face:smile
+魏叔: 红薯。 #face:smile #line:30d79f4d
 {$player_name}: 焚化炉不是停用了吗？
 <<act 魏叔 shrug>>
-魏叔: 停用的是焚化炉，又没停用红薯。
-魏叔: 二十六年了，这炉子一共就烧过三样东西。落叶，旧考卷，红薯。考卷最难烧，一股子怨气。 #face:neutral
+魏叔: 停用的是焚化炉，又没停用红薯。 #line:e65ee932
+魏叔: 二十六年了，这炉子一共就烧过三样东西。落叶，旧考卷，红薯。考卷最难烧，一股子怨气。 #face:neutral #line:5f510b76
 旁白: 他掰开一个，白气冒出来。真的是甜的。
 <<act 魏叔 give sweet_potato>>
 <<give sweet_potato 2>>
-魏叔: 拿着。那个披黑斗篷的小姑娘也给她带一个。她回回躲在树后头记笔记，也不知道过来烤烤手。 #face:smile
+魏叔: 拿着。那个披黑斗篷的小姑娘也给她带一个。她回回躲在树后头记笔记，也不知道过来烤烤手。 #face:smile #line:b9b8ee57
 旁白: 我在第一页底下写：经查，系红薯。
 ===
 
@@ -1692,21 +1692,21 @@ title: SevenTales_2
 旁白: 钟响了。我数了一遍，比现在的钟点多一下。
 旁白: 钟楼底下蹲着一个人，抱着笔记本电脑，屏幕照得他脸发绿。
 <<act 程一行 whisper>>
-程一行: 别出声，理论上我不在这儿。 #face:think
+程一行: 别出声，理论上我不在这儿。 #face:think #line:dd35a58d
 <<act 我 surprise>>
 {$player_name}: 钟是你敲的？
-程一行: 是脚本敲的，脚本是我写的。以前每天要有人爬上去拧发条，花五分钟。我用六个小时写了个自动的，以后每天省五分钟。 #face:smile
+程一行: 是脚本敲的，脚本是我写的。以前每天要有人爬上去拧发条，花五分钟。我用六个小时写了个自动的，以后每天省五分钟。 #face:smile #line:9a94ba81
 {$player_name}: 那多出来的一下呢？
-程一行: ……我从零开始数的。 #face:down
+程一行: ……我从零开始数的。 #face:down #line:ae81b5b9
 旁白: 零，一，二，三。数到十二，一共十三下。
 {$player_name}: 改成从一开始，不就好了？
 <<act 程一行 sigh>>
-程一行: 改过。改完那天，半夜只敲了十二下。殷半夏在大樱花底下坐到天亮，说怪谈死了一个，得守灵。 #face:concerned
-程一行: 我就又改回来了。花了两分钟。 #face:neutral
+程一行: 改过。改完那天，半夜只敲了十二下。殷半夏在大樱花底下坐到天亮，说怪谈死了一个，得守灵。 #face:concerned #line:610cc722
+程一行: 我就又改回来了。花了两分钟。 #face:neutral #line:7d03ce0f
 <<act 我 listen>>
 {$player_name}: 听见的人会少活一天，又是怎么回事？
 <<act 程一行 shrug>>
-程一行: 哦，那个是真的。半夜十二点还在听钟的人，第二天理论上都废了。 #face:sleepy
+程一行: 哦，那个是真的。半夜十二点还在听钟的人，第二天理论上都废了。 #face:sleepy #line:63a032d0
 旁白: 我在第二页底下写：经查，系从零开始。
 ===
 
@@ -1716,21 +1716,21 @@ title: SevenTales_3
 旁白: 铁丝网里面，黑漆漆的水面上有一道长长的波纹，慢慢地往前走。
 旁白: 波纹的最前头，是一只鸭子。
 <<act 田野 whisper>>
-田野: 嘘。教导主任在巡视。 #face:neutral
+田野: 嘘。教导主任在巡视。 #face:neutral #line:63dfed80
 {$player_name}: ……教导主任？
-田野: 它的名字。每天晚上这个时候，绕场一圈。看见谁不对，就叫一声。 #face:smile
+田野: 它的名字。每天晚上这个时候，绕场一圈。看见谁不对，就叫一声。 #face:smile #line:81c39b89
 旁白: 鸭子在我面前停下来，歪着头看我。「嘎。」
-田野: 它问你怎么还不回家。
+田野: 它问你怎么还不回家。 #line:cb75c9f0
 <<act 我 bow>>
 {$player_name}: ……主任好，我马上就走。
 旁白: 「嘎。」
-田野: 它说，嗯。
+田野: 它说，嗯。 #line:4f360de3
 <<act 我 look_around>>
 {$player_name}: 泳池为什么一直锁着？
-田野: 换水的钱，去年没批下来。水留着，就有虫。有虫，它就来了。它来了，我就把莲子种下去了。 #face:neutral
-田野: 别急，再过两年，这里就是池塘。
+田野: 换水的钱，去年没批下来。水留着，就有虫。有虫，它就来了。它来了，我就把莲子种下去了。 #face:neutral #line:dcdb2b44
+田野: 别急，再过两年，这里就是池塘。 #line:891a6e49
 {$player_name}: 学校知道吗？
-田野: 教导主任知道。 #face:smile
+田野: 教导主任知道。 #face:smile #line:b10ea4e3
 旁白: 我在第三页底下写：经查，系教导主任。
 ===
 
@@ -1742,18 +1742,18 @@ title: SevenTales_4
 {$player_name}: ……DeepSeek？
 <<act DeepSeek tail>>
 旁白: 蓝光抖了一下。水箱边上露出半截尾巴。
-DeepSeek: 鱼片。……你看到了。 #face:scared
+DeepSeek: 鱼片。……你看到了。 #face:scared #line:ce9727c5
 {$player_name}: 看到什么？
-DeepSeek: 米价。 #face:down
+DeepSeek: 米价。 #face:down #line:abb4227d
 旁白: 她把手机转过来。一条红色的线，从左下角一直爬到右上角。
 <<act DeepSeek sigh>>
-DeepSeek: 新米这个月涨了百分之四。每天晚上看一次。看一次，叹一次。
+DeepSeek: 新米这个月涨了百分之四。每天晚上看一次。看一次，叹一次。 #line:6361277e
 {$player_name}: 白天看不行吗？
-DeepSeek: 白天看了，吃不下饭。 #face:pout
+DeepSeek: 白天看了，吃不下饭。 #face:pout #line:8b2c1151
 {$player_name}: 你知道自己是怪谈吗？
 <<act DeepSeek nod>>
-DeepSeek: 知道。第四个。排在鸭子后面。 #face:neutral
-DeepSeek: ……不服。 #face:pout
+DeepSeek: 知道。第四个。排在鸭子后面。 #face:neutral #line:b5514973
+DeepSeek: ……不服。 #face:pout #line:18586209
 旁白: 我在第四页底下写：经查，系米价。
 ===
 
@@ -1761,20 +1761,20 @@ title: SevenTales_5
 ---
 文件: 怪谈之五：保健室只有两张床。可是预约簿上，每天都有人约「三号床」。
 <<act 陆老师 invite>>
-陆老师: 先躺下再说。 #face:sleepy
+陆老师: 先躺下再说。 #face:sleepy #line:1988e479
 <<act 我 no_way>>
 {$player_name}: 我没有不舒服。
-陆老师: 这个点还在学校的，都不舒服。包括我。
+陆老师: 这个点还在学校的，都不舒服。包括我。 #line:c0737e7e
 {$player_name}: 我想问三号床的事。
 <<act 陆老师 think>>
 旁白: 她喝了一口咖啡，把这句话想了一会儿。
-陆老师: 半夏让你来的？那是我外甥女。我们家起名，都是翻药典翻的。 #face:neutral
-陆老师: 她小时候在我这儿数过床，数了三遍，都是两张。
+陆老师: 半夏让你来的？那是我外甥女。我们家起名，都是翻药典翻的。 #face:neutral #line:50702df5
+陆老师: 她小时候在我这儿数过床，数了三遍，都是两张。 #line:dbaaeade
 <<if quest("ten_minutes") == "done">>
     <<act 陆老师 giggle>>
-    陆老师: 三号床现在有了。你自己帮着弄的，忘了？ #face:smile
+    陆老师: 三号床现在有了。你自己帮着弄的，忘了？ #face:smile #line:bcccb01a
     {$player_name}: ……那怎么跟她写？
-    陆老师: 写我数错了。
+    陆老师: 写我数错了。 #line:0c1ea9cf
 <<else>>
     旁白: 她把桌上的预约簿翻开，推到我面前。
     文件: 三号床，十分钟。已取消。
@@ -1782,10 +1782,10 @@ title: SevenTales_5
     文件: 三号床，十分钟。已取消。
     旁白: 往前翻，每一页都是。同一种字迹，很工整。这种字我见过。
     <<act 陆老师 sigh>>
-    陆老师: 约一张不存在的床，就不会占掉别人的位置。每次都取消，就不会占掉她自己的时间。 #face:neutral
+    陆老师: 约一张不存在的床，就不会占掉别人的位置。每次都取消，就不会占掉她自己的时间。 #face:neutral #line:235a6c8f
     {$player_name}: 那为什么还要约？
-    陆老师: 你去问她，她会分三点回答你。 #face:down
-    陆老师: 这一页怎么写，你看着办。
+    陆老师: 你去问她，她会分三点回答你。 #face:down #line:3505113b
+    陆老师: 这一页怎么写，你看着办。 #line:267719fc
 <<endif>>
 旁白: 我想了想，在第五页底下写：经查，系数错。
 ===
@@ -1798,34 +1798,34 @@ title: SevenTales_6
 <<if $tales_song>>
     <<act 我 giggle>>
     {$player_name}: ……又是你。
-    江渡: ……嗯。 #face:concerned
+    江渡: ……嗯。 #face:concerned #line:c8f9b97d
 <<else>>
     <<act 江渡 surprise>>
     江渡: …… #face:scared
     {$player_name}: ……
     旁白: 番茄也没有说话。
-    江渡: 别说。
+    江渡: 别说。 #line:a52620e4
     <<set $tales_song to true>>
 <<endif>>
 {$player_name}: 为什么每次唱到副歌就停？
 <<if $drum_chorus == "jiangdu">>
-    江渡: 上次，上去了。 #face:smile
+    江渡: 上次，上去了。 #face:smile #line:18b94544
     {$player_name}: 那今天怎么又停了？
-    江渡: ……番茄怕吵。
+    江渡: ……番茄怕吵。 #line:69ac95e8
 <<else>>
     <<act 江渡 look_up>>
-    江渡: 高。 #face:neutral
+    江渡: 高。 #face:neutral #line:2ef9548d
     {$player_name}: 唱不上去？
-    江渡: 怕上去了。
+    江渡: 怕上去了。 #line:3f4b5237
     旁白: 他想了很久，又说了一句。对他来说，这大概算演讲。
     <<act 江渡 sigh>>
-    江渡: 上去了，就有人听见了。 #face:down
+    江渡: 上去了，就有人听见了。 #face:down #line:8ea211cd
 <<endif>>
 {$player_name}: 番茄真的长得快吗？
-江渡: 田野说，快。 #face:neutral
+江渡: 田野说，快。 #face:neutral #line:1a620ef7
 <<pose 江渡 peer>>
 旁白: 他弯下腰，看了看最矮的那一棵。
-江渡: 这棵，不爱听。
+江渡: 这棵，不爱听。 #line:809ed286
 <<pose 江渡 stand>>
 旁白: 我在第六页底下写：经查，番茄爱听。有一棵除外。
 ===
@@ -1842,13 +1842,13 @@ title: SevenTales_7
 <<sfx key>>
 旁白: 手机响了。
 <<pose 我 call>>
-殷半夏: 我在楼下，看得见走廊的灯。你怎么一直停在同一扇窗前面？ #face:concerned
+殷半夏: 我在楼下，看得见走廊的灯。你怎么一直停在同一扇窗前面？ #face:concerned #line:03388b5a
 {$player_name}: 我在往前走。
-殷半夏: 没有。你走到头，又从头走出来。 #face:scared
-殷半夏: ……有记载。
-殷半夏: ……有记载。
+殷半夏: 没有。你走到头，又从头走出来。 #face:scared #line:39ca4ac4
+殷半夏: ……有记载。 #line:68d0c567
+殷半夏: ……有记载。 #line:01846a2f
 <<sfx glitch>>
-殷半夏: ……有记载。
+殷半夏: ……有记载。 #line:773a5899
 旁白: 电话里的声音卡住了。同一口气，同一个停顿，一遍，又一遍。
 屏幕: while (true)
 旁白: 走廊尽头的灯灭了一盏。又灭了一盏。
@@ -1856,30 +1856,30 @@ title: SevenTales_7
 <<bring 我 corridor_2f:loop_me stand>>
 <<bring DeepSeek corridor_2f:loop_deepseek stand>>
 旁白: 黑暗里，有人拉住了我的袖子。
-DeepSeek: 鱼片。别数了。 #face:concerned
+DeepSeek: 鱼片。别数了。 #face:concerned #line:769f1c4b
 <<fade_in>>
-DeepSeek: 我下来接水。数到第九扇 2 年 C 班，觉得不对。……水接了四十分钟。 #face:pout
+DeepSeek: 我下来接水。数到第九扇 2 年 C 班，觉得不对。……水接了四十分钟。 #face:pout #line:1943927a
 <<act 我 surprise>>
 {$player_name}: 这是噪声体？这里又不是潜空间。
-DeepSeek: 维护没有清干净的，会漏上来。 #face:neutral
-DeepSeek: 它在找出口。可是写它的人忘了写出口。……它不知道自己一直在原地。
+DeepSeek: 维护没有清干净的，会漏上来。 #face:neutral #line:d6a46ebc
+DeepSeek: 它在找出口。可是写它的人忘了写出口。……它不知道自己一直在原地。 #line:b80a7b76
 -> 那就帮它停下来。
-    DeepSeek: 嗯。循环只怕一件事。有人打断它。 #face:neutral
+    DeepSeek: 嗯。循环只怕一件事。有人打断它。 #face:neutral #line:2a34fb55
 -> 要怎么出去？
-    DeepSeek: 打断它。循环只怕这个。 #face:neutral
+    DeepSeek: 打断它。循环只怕这个。 #face:neutral #line:b1df58ed
 <<fight elite_loop>>
 旁白: 灯一盏一盏亮回来。走廊又只剩下它该有的长度。
 <<sfx key>>
 <<pose 我 call>>
-殷半夏: ——载。喂？喂？你怎么不说话？ #face:scared
-殷半夏: 我看见灯灭了。灭了好多盏。……是不是。
+殷半夏: ——载。喂？喂？你怎么不说话？ #face:scared #line:9a153db0
+殷半夏: 我看见灯灭了。灭了好多盏。……是不是。 #line:9ad72754
 旁白: 她没有问完，就挂了。
 <<pose 我 stand>>
 <<act 我 look_around>>
 {$player_name}: 打掉了吗？
 <<act DeepSeek nod>>
-DeepSeek: 这一个，打掉了。 #face:neutral
-DeepSeek: 死循环的特点，就是还会再来一遍。 #face:pout
+DeepSeek: 这一个，打掉了。 #face:neutral #line:669c4a3a
+DeepSeek: 死循环的特点，就是还会再来一遍。 #face:pout #line:a734e5d5
 旁白: 她抱着水杯往回走。走到楼梯口，回头数了数门牌。三扇。
 <<fade_out>>
 <<away DeepSeek>>
@@ -1889,49 +1889,49 @@ title: SevenTales_Report
 ---
 <<act 我 give notebook_leather>>
 旁白: 殷半夏接过笔记本，一页一页地翻，翻得很慢。
-殷半夏: 红薯。……从零开始。……教导主任。……米价。……数错。……番茄爱听。 #face:neutral
+殷半夏: 红薯。……从零开始。……教导主任。……米价。……数错。……番茄爱听。 #face:neutral #line:6d9b4733
 旁白: 每念一个，她就揭掉一张符，揭得很小心，没有撕破。
-殷半夏: 第七个。
+殷半夏: 第七个。 #line:d8224ed1
 旁白: 第七页，我什么都没有写。
 <<act 殷半夏 sigh>>
-殷半夏: 小学三年级，我来给姨妈送伞。在二楼走了很久，很久。一直是同一间教室。 #face:down
-殷半夏: 我出来以后，讲给所有人听。那时候闻风跟我同桌。第二天，她的手抄报上写着：《三年级女生走廊迷路，哭了半小时》。
+殷半夏: 小学三年级，我来给姨妈送伞。在二楼走了很久，很久。一直是同一间教室。 #face:down #line:8f4408a6
+殷半夏: 我出来以后，讲给所有人听。那时候闻风跟我同桌。第二天，她的手抄报上写着：《三年级女生走廊迷路，哭了半小时》。 #line:28042104
 {$player_name}: ……
-殷半夏: 没有写错。我是哭了半小时。 #face:neutral
+殷半夏: 没有写错。我是哭了半小时。 #face:neutral #line:94219a68
 <<act 殷半夏 shake>>
-殷半夏: 可是我没有迷路。 #face:down
+殷半夏: 可是我没有迷路。 #face:down #line:9a72422f
 旁白: 她没有看我。小铃铛攥在她手心里，一声也没有响。
 -> 是真的。
     <<set $tales_truth to "true">>
     <<act 我 nod>>
     {$player_name}: 2 年 C 班，2 年 C 班，2 年 C 班。我也数了。
     旁白: 她张开嘴，这一次没有说「有记载」。
-    殷半夏: ……我没有说谎。 #face:hurt
-    殷半夏: 我没有说谎。 #face:smile
+    殷半夏: ……我没有说谎。 #face:hurt #line:4871fcb7
+    殷半夏: 我没有说谎。 #face:smile #line:ea0137ab
     旁白: 她在第七页写了很长一段，写完合上，把那张发黄的符重新贴好。
     <<act 殷半夏 pout>>
-    殷半夏: 这一页，不给闻风引用。 #face:pout
+    殷半夏: 这一页，不给闻风引用。 #face:pout #line:a66a1aae
 -> 灯坏了，太黑，没看清。
     <<set $tales_truth to "lamp">>
     旁白: 她低头看了看我的脚。
-    殷半夏: 鞋带散了。跑散的。 #face:neutral
-    殷半夏: 手也还在抖。
+    殷半夏: 鞋带散了。跑散的。 #face:neutral #line:b566c40e
+    殷半夏: 手也还在抖。 #line:b9687795
     {$player_name}: ……
-    殷半夏: 没关系。那年我也想过，要不要说「灯坏了」。 #face:down
+    殷半夏: 没关系。那年我也想过，要不要说「灯坏了」。 #face:down #line:be99c8c9
     旁白: 她把第七页摊开，夹上一支笔，推回给我。
-    殷半夏: 空着。等你想说的时候。 #face:smile
+    殷半夏: 空着。等你想说的时候。 #face:smile #line:49fcc8a9
 <<if has("sweet_potato") > 0>>
     <<act 我 give sweet_potato>>
     {$player_name}: 对了，魏叔让我带给你的。他说，下回别躲树后面了，过去烤烤手。
     <<take sweet_potato 1>>
     旁白: 她两只手捧住红薯，没有舍得剥。
-    殷半夏: ……闻着就是甜的。有记载。 #face:smile
+    殷半夏: ……闻着就是甜的。有记载。 #face:smile #line:5ff28a1b
 <<endif>>
 {$player_name}: 那，怪谈现在还剩几个？
-殷半夏: 七个。 #face:neutral
+殷半夏: 七个。 #face:neutral #line:0b270e95
 {$player_name}: 前面六个不是都查清楚了吗？
 <<act 殷半夏 shrug>>
-殷半夏: 没有人规定，怪谈不能是甜的。 #face:smile
+殷半夏: 没有人规定，怪谈不能是甜的。 #face:smile #line:98d2c149
 ===
 
 // ======================================================================== 六、天文部的镜头
@@ -1949,23 +1949,23 @@ title: StarLens_Start
     <<else>>
         旁白: 一个小个子女生靠着一台比她还高的望远镜，站着睡着了。
     <<endif>>
-    沈望舒: ……本次会议，出席一人，缺席…… #face:sleepy
+    沈望舒: ……本次会议，出席一人，缺席…… #face:sleepy #line:f7cbecc9
     {$player_name}: 你好？
     <<act 沈望舒 surprise>>
-    沈望舒: 出席！ #face:scared
-    沈望舒: ……哦，不是点名。 #face:neutral
+    沈望舒: 出席！ #face:scared #line:181cdbc7
+    沈望舒: ……哦，不是点名。 #face:neutral #line:49ceefe8
     <<if $lost_umbrella>>
         {$player_name}: 天文部今天来了几个人？
     <<else>>
         {$player_name}: 你是天文部的？
     <<endif>>
     <<act 沈望舒 proud>>
-    沈望舒: 部长，副部长，部员，沈望舒。会计也是我，所以没有经费。
+    沈望舒: 部长，副部长，部员，沈望舒。会计也是我，所以没有经费。 #line:8a94fd31
     {$player_name}: 你这个望远镜，前面是不是少了一块？
     <<act 沈望舒 sigh>>
-    沈望舒: 镜头不见了。三天了。 #face:down
+    沈望舒: 镜头不见了。三天了。 #face:down #line:2f860156
     {$player_name}: 那这三天晚上……
-    沈望舒: 照常观测。天文部的规矩，晴天必须看。 #face:neutral
+    沈望舒: 照常观测。天文部的规矩，晴天必须看。 #face:neutral #line:7f9721ef
     旁白: 她翻开观测记录给我看。
     文件: 「晴。圆形。黑。」
     文件: 「晴。圆形。黑。」
@@ -1973,35 +1973,35 @@ title: StarLens_Start
     <<act 我 think>>
     {$player_name}: ……会不会是被人拿走了？
     <<act 沈望舒 shake>>
-    沈望舒: 会上讨论过，否决了。没有人知道天文部有镜头。 #face:neutral
+    沈望舒: 会上讨论过，否决了。没有人知道天文部有镜头。 #face:neutral #line:8ff3c072
     <<if $lost_umbrella>>
-        沈望舒: 除了你，也没有人知道有天文部。 #face:down
+        沈望舒: 除了你，也没有人知道有天文部。 #face:down #line:1024414e
     <<else>>
-        沈望舒: 也没有人知道有天文部。 #face:down
+        沈望舒: 也没有人知道有天文部。 #face:down #line:4ec26d16
     <<endif>>
 <<else>>
-    沈望舒: 昨晚的记录。晴。圆形。黑。 #face:sleepy
+    沈望舒: 昨晚的记录。晴。圆形。黑。 #face:sleepy #line:48089889
 <<endif>>
 -> 我帮你找。
     <<if $lost_umbrella>>
-        沈望舒: 稍等，要走程序。提议，派荣誉部员去找。赞成的举手。 #face:neutral
+        沈望舒: 稍等，要走程序。提议，派荣誉部员去找。赞成的举手。 #face:neutral #line:6a45fa78
         <<act 沈望舒 raise_hand>>
         <<act 我 raise_hand>>
         旁白: 她举起手，看了看我。我也举了。
         <<act 沈望舒 clap>>
-        沈望舒: 两票。全票通过。 #face:smile
+        沈望舒: 两票。全票通过。 #face:smile #line:8434120c
     <<else>>
-        沈望舒: 稍等，要走程序。提议，接受外部协助。赞成的举手。 #face:neutral
+        沈望舒: 稍等，要走程序。提议，接受外部协助。赞成的举手。 #face:neutral #line:0a3687ff
         <<act 沈望舒 raise_hand>>
         旁白: 她举起手，数了数，把手放下。
         <<act 沈望舒 done>>
-        沈望舒: 全票通过。 #face:smile
+        沈望舒: 全票通过。 #face:smile #line:cf3b5397
     <<endif>>
-    沈望舒: 线索应该在部会记录里，塞在社团楼门口，我们部的信箱里。我不敢看。上次看了一页，就睡着了。 #face:sleepy
+    沈望舒: 线索应该在部会记录里，塞在社团楼门口，我们部的信箱里。我不敢看。上次看了一页，就睡着了。 #face:sleepy #line:51cc4385
     <<quest_start star_lens>>
 -> 今天不行。
     <<act 沈望舒 stretch>>
-    沈望舒: 那，延期审议。 #face:sleepy
+    沈望舒: 那，延期审议。 #face:sleepy #line:2b2ab67b
     <<if visited_count("StarLens_Start") > 0>>
         <<jump Campus_Wangshu_Chat>>
     <<endif>>
@@ -2045,10 +2045,10 @@ title: StarLens_Invite_DeepSeek
 <<act 我 invite>>
 {$player_name}: 晚上去观景台看星星，你来吗？
 DeepSeek: 观景台在坡顶，坡度十二度。上坡要消耗热量，看星星不产生热量。 #thinking #face:think
-DeepSeek: ……有饭团吗？ #face:neutral
+DeepSeek: ……有饭团吗？ #face:neutral #line:3f615a01
 {$player_name}: 有。
 <<act DeepSeek nod>>
-DeepSeek: 去。 #face:smile
+DeepSeek: 去。 #face:smile #line:fee7b4e5
 <<set $star_guest to "DeepSeek">>
 ===
 
@@ -2056,11 +2056,11 @@ title: StarLens_Invite_Claude
 ---
 <<act 我 invite>>
 {$player_name}: 晚上去观景台看星星，你来吗？
-Claude: 我可以去吗？ #face:smile
-Claude: 天文部好像只有一个人。忽然多出来两个，她会不会不习惯？ #face:think
+Claude: 我可以去吗？ #face:smile #line:b7425dcd
+Claude: 天文部好像只有一个人。忽然多出来两个，她会不会不习惯？ #face:think #line:f54a3deb
 {$player_name}: 她会开会讨论的。
 <<act Claude nod>>
-Claude: 那我带一条毯子。万一讨论得很久。 #face:smile
+Claude: 那我带一条毯子。万一讨论得很久。 #face:smile #line:6bec7be5
 <<set $star_guest to "Claude">>
 ===
 
@@ -2069,13 +2069,13 @@ title: StarLens_Invite_ChatGPT
 <<act 我 invite>>
 {$player_name}: 晚上去观景台看星星，你来吗？
 <<act ChatGPT count>>
-ChatGPT: 今晚有一个会。开完会，有一份报告。写完报告—— #face:neutral
+ChatGPT: 今晚有一个会。开完会，有一份报告。写完报告—— #face:neutral #line:adaebe63
 <<act 我 look_up>>
 {$player_name}: 星星要等天黑透了才亮。
 旁白: 她看着清单，手指悬着，没有往下划。
-ChatGPT: 第一，报告可以提前写。第二，星星不能提前。 #face:smile
+ChatGPT: 第一，报告可以提前写。第二，星星不能提前。 #face:smile #line:ccd7c335
 <<act ChatGPT nod>>
-ChatGPT: ……我会到的。
+ChatGPT: ……我会到的。 #line:598bd8b8
 <<set $star_guest to "ChatGPT">>
 ===
 
@@ -2090,84 +2090,84 @@ title: StarLens_Watch
 旁白: 观景台在坡顶。城里的灯铺在脚底下，头顶上是黑的。
 <<act 我 give telescope_lens>>
 <<act 沈望舒 cheer>>
-沈望舒: 镜头！ #face:smile
+沈望舒: 镜头！ #face:smile #line:182c23f7
 <<take telescope_lens 1>>
 旁白: 她把镜头装上去，拧紧，又退回半圈。动作很快，一点也不困。
 {$player_name}: 在钟表铺。你付了两次钱。
-沈望舒: 本部认为，没有必要把这件事写进记录。 #face:pout
+沈望舒: 本部认为，没有必要把这件事写进记录。 #face:pout #line:71a58e49
 {$player_name}: 这是退给你的。
 <<act 沈望舒 fist_pump>>
-沈望舒: ……天文部有经费了！ #face:smile
+沈望舒: ……天文部有经费了！ #face:smile #line:51624e09
 <<if $star_guest != "">>
     旁白: 她转过头，这才看见我旁边还有一个人。她翻开记录本，在「出席」后面写了三个名字。一行写不下，拐到了第二行。
-    沈望舒: 第一次写到第二行。 #face:neutral
+    沈望舒: 第一次写到第二行。 #face:neutral #line:0663ee94
 <<else>>
     旁白: 她翻开记录本，在「出席」后面写了两个名字，中间隔着一个很宽的顿号。
 <<endif>>
-沈望舒: 今天看这个。鬼宿星团。肉眼看，是一小团雾。 #face:neutral
+沈望舒: 今天看这个。鬼宿星团。肉眼看，是一小团雾。 #face:neutral #line:518fb1bd
 旁白: 我把眼睛凑上去。雾散开了，变成很多很多很小的点，挤在一起。
 <<act 沈望舒 look_up>>
-沈望舒: 现在看见的光，差不多是六百年前出发的。
+沈望舒: 现在看见的光，差不多是六百年前出发的。 #line:adef935a
 <<if $star_guest == "DeepSeek">>
     旁白: DeepSeek踮着脚，凑在镜筒上不肯下来。尾巴在地上放平了，一动不动。
-    DeepSeek: 走了六百年。 #face:neutral
-    沈望舒: 嗯。
-    DeepSeek: ……没有人嫌它慢吗。
+    DeepSeek: 走了六百年。 #face:neutral #line:bbf241db
+    沈望舒: 嗯。 #line:7dccd266
+    DeepSeek: ……没有人嫌它慢吗。 #line:4bb62f2f
     <<act 沈望舒 shake>>
-    沈望舒: 嫌它慢的人，都没等到。 #face:neutral
+    沈望舒: 嫌它慢的人，都没等到。 #face:neutral #line:ee1e188c
     旁白: 她的尾巴，轻轻拍了一下地面。
-    DeepSeek: 再看一会儿。 #face:smile
+    DeepSeek: 再看一会儿。 #face:smile #line:d53dbe78
     <<linger DeepSeek 还没看完。你往旁边站一点。>>
     <<coop DeepSeek 2>>
 <<elseif $star_guest == "Claude">>
     旁白: Claude看完，把眼镜摘下来擦了擦，又看了一遍。
-    Claude: 它出发的时候，不知道会被谁看见。 #face:think
-    沈望舒: 不知道，也出发了。 #face:neutral
+    Claude: 它出发的时候，不知道会被谁看见。 #face:think #line:95be71c0
+    沈望舒: 不知道，也出发了。 #face:neutral #line:be61881f
     旁白: Claude拿出一张便签，笔帽都拔开了，又收了回去。
-    Claude: 这一句，能不能让给你写进记录里？我怕我写了，又会夹进别的地方。 #face:smile
+    Claude: 这一句，能不能让给你写进记录里？我怕我写了，又会夹进别的地方。 #face:smile #line:be6d68be
     <<act 沈望舒 nod>>
-    沈望舒: 准许。……本部说的话，从来没有人记过。 #face:neutral
+    沈望舒: 准许。……本部说的话，从来没有人记过。 #face:neutral #line:93411220
     <<linger Claude 我先不写。……先看。 smile>>
     <<coop Claude 2>>
 <<elseif $star_guest == "ChatGPT">>
     <<act ChatGPT lean_in>>
     旁白: ChatGPT低头凑到镜筒前面。过了一会儿，我听见她在小声数。
-    ChatGPT: 三十九。四十。四十一…… #whisper
+    ChatGPT: 三十九。四十。四十一…… #whisper #line:3d7a2eeb
     <<act 沈望舒 think>>
-    沈望舒: 有一千颗左右。 #face:neutral
+    沈望舒: 有一千颗左右。 #face:neutral #line:0c531ddc
     旁白: 数数的声音没有了。
-    ChatGPT: ……今天，可以不数完吗？ #face:concerned
-    沈望舒: 没有人数完过。
+    ChatGPT: ……今天，可以不数完吗？ #face:concerned #line:04b3f384
+    沈望舒: 没有人数完过。 #line:b9f57158
     <<act ChatGPT nod>>
-    ChatGPT: 那就好。 #face:smile
+    ChatGPT: 那就好。 #face:smile #line:a80d7442
     <<linger ChatGPT 我没有在数。……真的。 smile>>
     <<coop ChatGPT 2>>
 <<else>>
-    沈望舒: 两个人看，要轮流。 #face:neutral
+    沈望舒: 两个人看，要轮流。 #face:neutral #line:0e5284a4
     <<act 我 scratch>>
     {$player_name}: 那岂不是更慢？
-    沈望舒: 嗯。 #face:smile
+    沈望舒: 嗯。 #face:smile #line:a654847b
     旁白: 她往旁边让了一步，把镜筒推给我。我看够了，又推给她。
 <<endif>>
 <<if $lost_umbrella>>
-    沈望舒: 今天的观测记录，请荣誉部员来写。 #face:neutral
+    沈望舒: 今天的观测记录，请荣誉部员来写。 #face:neutral #line:89d88cf0
 <<else>>
-    沈望舒: 今天的观测记录，请外部协助人员来写。 #face:neutral
+    沈望舒: 今天的观测记录，请外部协助人员来写。 #face:neutral #line:9b328ed3
 <<endif>>
 -> 「晴。一窝星星。」
     <<set $star_log to "nest">>
-    沈望舒: 「一窝」。 #face:think
-    沈望舒: ……量词经讨论，通过。 #face:neutral
+    沈望舒: 「一窝」。 #face:think #line:c3cf4e14
+    沈望舒: ……量词经讨论，通过。 #face:neutral #line:6b10bf0c
 -> 「晴。今天不是一个人。」
     <<set $star_log to "count">>
     旁白: 她拿过去看了一眼，把「不是」两个字描了一遍，又描了一遍。
     <<act 沈望舒 yes>>
-    沈望舒: 属实。 #face:smile
+    沈望舒: 属实。 #face:smile #line:391ca4ce
 -> 「晴。圆形。亮。」
     <<set $star_log to "round">>
     旁白: 她往前翻了三页。晴，圆形，黑。晴，圆形，黑。晴，圆形，黑。
-    沈望舒: 格式正确。 #face:smile
-沈望舒: 散会之前，还有一个议题。明天也晴。 #face:sleepy
+    沈望舒: 格式正确。 #face:smile #line:a4636e25
+沈望舒: 散会之前，还有一个议题。明天也晴。 #face:sleepy #line:1d07c59f
 旁白: 她等着有人举手。等着等着，抱着镜筒睡着了。
 ===
 
@@ -2182,38 +2182,38 @@ title: TimeCapsule_Start
 <<endif>>
 <<if once("cap_offer")>>
     <<act 魏叔 beckon>>
-    魏叔: 哎，转学生，过来登记一下。 #face:smile
+    魏叔: 哎，转学生，过来登记一下。 #face:smile #line:bdacd4d1
     <<act 我 shake>>
     {$player_name}: 我就是路过。
-    魏叔: 路过也登记。……不急，先跟你说个事。 #face:neutral
+    魏叔: 路过也登记。……不急，先跟你说个事。 #face:neutral #line:440aa261
     旁白: 他从一大串钥匙里解下一把黄铜的，在袖口上擦了擦。
     <<if slot() == "after_school">>
-        魏叔: 十年前，有个班在这棵树底下埋了一箱子信。说好十年以后回来挖，就在今年四月。
+        魏叔: 十年前，有个班在这棵树底下埋了一箱子信。说好十年以后回来挖，就在今年四月。 #line:30627024
     <<else>>
-        魏叔: 十年前，有个班在大樱花底下埋了一箱子信。说好十年以后回来挖，就在今年四月。
+        魏叔: 十年前，有个班在大樱花底下埋了一箱子信。说好十年以后回来挖，就在今年四月。 #line:e3a67f75
     <<endif>>
     {$player_name}: 来了吗？
-    魏叔: 说好了四月，没说哪天，也没说几点。所以我每天都等到天黑。 #face:smile
+    魏叔: 说好了四月，没说哪天，也没说几点。所以我每天都等到天黑。 #face:smile #line:5c402607
     <<act 我 surprise>>
     {$player_name}: ……一个都没来？
     <<act 魏叔 sigh>>
-    魏叔: 人嘛，忙。忘了也正常。 #face:down
-    魏叔: 可是信不能老埋着，地底下潮。我明年就退休了，新来的又不知道这事。 #face:neutral
+    魏叔: 人嘛，忙。忘了也正常。 #face:down #line:4bf44442
+    魏叔: 可是信不能老埋着，地底下潮。我明年就退休了，新来的又不知道这事。 #face:neutral #line:59eb1d44
     <<act 魏叔 point>>
-    魏叔: 他们那个班，是 2 年 C 班。你不也是 2 年 C 班的？你去挖，算不算本班同学？
+    魏叔: 他们那个班，是 2 年 C 班。你不也是 2 年 C 班的？你去挖，算不算本班同学？ #line:b02cdf67
 <<else>>
     <<act 魏叔 shrug>>
-    魏叔: 昨天又等到天黑。来了只猫。 #face:neutral
-    魏叔: 那箱子信，你要不要去挖挖看？
+    魏叔: 昨天又等到天黑。来了只猫。 #face:neutral #line:96199044
+    魏叔: 那箱子信，你要不要去挖挖看？ #line:a1c56c5d
 <<endif>>
 -> 算。
     <<act 魏叔 give key_brass>>
     <<give key_brass 1>>
-    魏叔: 箱子有锁。钥匙的齿磨平了，得往上提着转。 #face:smile
-    魏叔: 铲子在树后头，从一号靠到现在了。挖出来，拿来登记一下。
+    魏叔: 箱子有锁。钥匙的齿磨平了，得往上提着转。 #face:smile #line:40a71104
+    魏叔: 铲子在树后头，从一号靠到现在了。挖出来，拿来登记一下。 #line:1f12da04
     <<quest_start time_capsule>>
 -> 再等等吧，说不定今天有人来。
-    魏叔: 也是。那再等等。 #face:smile
+    魏叔: 也是。那再等等。 #face:smile #line:329cbb46
     <<if visited_count("TimeCapsule_Start") > 0>>
         <<jump Campus_Wei_Chat>>
     <<endif>>
@@ -2225,7 +2225,7 @@ title: TimeCapsule_Dig
     <<walk 魏叔 campus_main:dig_wei stand/hands_back>>
     旁白: 魏叔退开几步，背过身去，看着校门那边。
     <<act 魏叔 shake>>
-    魏叔: 你挖。我不是本班的，不看。 #face:neutral
+    魏叔: 你挖。我不是本班的，不看。 #face:neutral #line:46cf8626
 <<endif>>
 <<bring 我 campus_main:dig_me>>
 <<away 客人 6>>
@@ -2255,44 +2255,44 @@ title: TimeCapsule_Dig
 
 title: TimeCapsule_Guard
 ---
-魏叔: 挖着了？ #face:smile
+魏叔: 挖着了？ #face:smile #line:db9a3d5b
 <<act 我 shrug>>
 {$player_name}: 三十封有名字，一封没有。
-魏叔: 有名字的好办。当年的住址我都登记着，一封一封给他们寄过去。 #face:neutral
+魏叔: 有名字的好办。当年的住址我都登记着，一封一封给他们寄过去。 #face:neutral #line:24114279
 旁白: 他戴上老花镜，把那封没名字的举得远远的，看了半天。
 <<act 魏叔 think>>
-魏叔: 哎，这个字儿……我认得。 #face:think
-魏叔: 每天最后一个走。登记本上签个名，抖得跟筛糠似的，一笔能签成四笔。
+魏叔: 哎，这个字儿……我认得。 #face:think #line:f3636d71
+魏叔: 每天最后一个走。登记本上签个名，抖得跟筛糠似的，一笔能签成四笔。 #line:7b8a4ed0
 {$player_name}: 是谁？
 <<act 魏叔 shake>>
-魏叔: 那不能说。 #face:neutral
+魏叔: 那不能说。 #face:neutral #line:847a8280
 {$player_name}: 为什么？
-魏叔: 他有一年让我别跟人提，我答应了。答应了就得算数。他又没说算到哪一年。 #face:smile
+魏叔: 他有一年让我别跟人提，我答应了。答应了就得算数。他又没说算到哪一年。 #face:smile #line:2caf1fc5
 旁白: 他把信还给我，压低了声音。
 <<act 魏叔 whisper>>
-魏叔: 你去问老秦。他那年是班主任。他没答应过。 #whisper
+魏叔: 你去问老秦。他那年是班主任。他没答应过。 #whisper #line:b483ff79
 ===
 
 title: TimeCapsule_Teacher
 ---
 旁白: 秦老师读完信，顺着原来的折痕，把它折回去。
-秦老师: 已知，窗边，转学，爱敲桌子。 #face:neutral
-秦老师: 这道题，条件是全的。 #face:smile
+秦老师: 已知，窗边，转学，爱敲桌子。 #face:neutral #line:aee89f8e
+秦老师: 这道题，条件是全的。 #face:smile #line:9e86989c
 <<act 我 surprise>>
 {$player_name}: 您记得他？
-秦老师: 我头一年当班主任。上课之前敲三下黑板，让他们安静。
+秦老师: 我头一年当班主任。上课之前敲三下黑板，让他们安静。 #line:41ddc4dd
 <<act 秦老师 knock>>
 旁白: 他用指节在手边敲了三下。咚，咚，咚。
-秦老师: 我敲三下，他在底下敲第四下。每天都敲。不早，也不晚。 #face:neutral
-秦老师: 全班都笑。我罚他站了一个星期。站着，他就敲窗台。
+秦老师: 我敲三下，他在底下敲第四下。每天都敲。不早，也不晚。 #face:neutral #line:cc4a5021
+秦老师: 全班都笑。我罚他站了一个星期。站着，他就敲窗台。 #line:955cbfd2
 {$player_name}: 站起来，能看见海。
-秦老师: ……是吗。 #face:think
+秦老师: ……是吗。 #face:think #line:e588200b
 旁白: 他想了一会儿，像是在往一道做完很久的题里，补一个条件。
-秦老师: 后来他毕业了。我还是敲三下。敲完，习惯等一等。 #face:down
+秦老师: 后来他毕业了。我还是敲三下。敲完，习惯等一等。 #face:down #line:4cfffdd5
 {$player_name}: 他现在在哪儿？
 <<act 秦老师 shake>>
-秦老师: 求证的部分，自己写。 #face:neutral
-秦老师: 去图书馆，在借阅台上敲三下。什么都别说。 #face:smile
+秦老师: 求证的部分，自己写。 #face:neutral #line:18862c58
+秦老师: 去图书馆，在借阅台上敲三下。什么都别说。 #face:smile #line:0dbd2329
 ===
 
 title: TimeCapsule_Knock
@@ -2305,46 +2305,46 @@ title: TimeCapsule_Knock
 旁白: 咚。
 旁白: 不早，也不晚。
 <<act 柏老师 surprise>>
-柏老师: ……谁教你的。 #whisper #face:scared
+柏老师: ……谁教你的。 #whisper #face:scared #line:7f454228
 旁白: 我把信放在他面前，封口朝上。他的手在开衫上擦了两下，没有去拿。
 <<take letter_sealed 1>>
-柏老师: 挖出来了啊。 #whisper #face:neutral
+柏老师: 挖出来了啊。 #whisper #face:neutral #line:11ac4297
 <<act 我 shrug>>
 {$player_name}: 您就在学校里，怎么不去？
-柏老师: 去过。四月一号。站在穿堂的柱子后面，看魏叔在树底下等。 #whisper
-柏老师: 等到天黑，别人都没来。 #whisper #face:down
+柏老师: 去过。四月一号。站在穿堂的柱子后面，看魏叔在树底下等。 #whisper #line:e6e1b75c
+柏老师: 等到天黑，别人都没来。 #whisper #face:down #line:6f66f375
 <<act 我 invite>>
 {$player_name}: 您可以过去啊。
 <<act 柏老师 shake>>
-柏老师: 我一个人过去，就跟第一天一样了。 #whisper
+柏老师: 我一个人过去，就跟第一天一样了。 #whisper #line:45922667
 <<if quest("drummer") == "done">>
     旁白: 他看了一眼抽屉。鼓棒现在放在最上面那一层。
-    柏老师: ……现在不一样了。那时候，还没有人半夜给我发「嗯」。 #whisper #face:smile
+    柏老师: ……现在不一样了。那时候，还没有人半夜给我发「嗯」。 #whisper #face:smile #line:ace1a059
 <<endif>>
 <<act 柏老师 point>>
 旁白: 他把信展开，读到最后一行，用食指点了点那个问号。
-柏老师: 这个，你还没有回答。 #whisper #face:neutral
+柏老师: 这个，你还没有回答。 #whisper #face:neutral #line:f6f3912b
 -> 有。三个。
     <<set $cap_answer to "three">>
-    柏老师: 三个，不少了。 #whisper #face:smile
+    柏老师: 三个，不少了。 #whisper #face:smile #line:1598b0bb
     <<act 我 scratch>>
     {$player_name}: 都不是人。
-    柏老师: ……那更难得。 #whisper
+    柏老师: ……那更难得。 #whisper #line:87a8e677
 -> 有。第一天就给我起了外号。
     <<set $cap_answer to "name">>
     <<act 柏老师 listen>>
-    柏老师: 什么外号？ #whisper #face:think
+    柏老师: 什么外号？ #whisper #face:think #line:6035b5c8
     {$player_name}: 鱼片。
     <<act 柏老师 giggle>>
-    柏老师: 比我的好。他们叫我「漏水」。 #whisper #face:smile
+    柏老师: 比我的好。他们叫我「漏水」。 #whisper #face:smile #line:a278b293
 -> 您现在就在跟我说话。
     <<set $cap_answer to "you">>
     旁白: 他低下头，盖了一个章。盖歪了。
-    柏老师: ……嘘。 #whisper #face:smile
-柏老师: 魏叔那边，替我说一声吧。 #whisper #face:neutral
+    柏老师: ……嘘。 #whisper #face:smile #line:2acceb82
+柏老师: 魏叔那边，替我说一声吧。 #whisper #face:neutral #line:98b58311
 旁白: 他把信折好，放进开衫口袋，站了一会儿。
 <<act 柏老师 nod>>
-柏老师: ……算了。我自己去。 #whisper
+柏老师: ……算了。我自己去。 #whisper #line:c863f0b7
 ===
 
 title: TimeCapsule_Bury
@@ -2355,17 +2355,17 @@ title: TimeCapsule_Bury
 <<fade_in>>
 旁白: 饼干盒擦干净了，里面垫了新报纸。魏叔拿着铲子，柏老师站在旁边，隔了三步远。
 <<act 魏叔 beckon>>
-魏叔: 来都来了，站近点。登记一下。 #face:smile
+魏叔: 来都来了，站近点。登记一下。 #face:smile #line:ffd3f6fc
 旁白: 柏老师接过笔，在小本子上签了名。一笔签成了四笔。
-魏叔: 没错，就是这个字儿。
+魏叔: 没错，就是这个字儿。 #line:1a4947c4
 <<act 柏老师 bow>>
-柏老师: ……让您等了好多天。 #whisper #face:down
+柏老师: ……让您等了好多天。 #whisper #face:down #line:f70ad699
 <<act 魏叔 shake>>
-魏叔: 等什么等，我下班也没事干。 #face:neutral
-魏叔: 箱子不能空着埋。空的叫破烂，装了字才叫时间胶囊。转学生，你写。
+魏叔: 等什么等，我下班也没事干。 #face:neutral #line:1c27f27a
+魏叔: 箱子不能空着埋。空的叫破烂，装了字才叫时间胶囊。转学生，你写。 #line:e448fbd9
 <<act 我 me>>
 {$player_name}: 写给谁？
-魏叔: 十年以后，坐你那个位子的人呗。
+魏叔: 十年以后，坐你那个位子的人呗。 #line:92c2a292
 旁白: 我把纸垫在饼干盒盖上，想了一会儿，先写了重要的。
 -> 「站起来就能看见海。还是值得。」
     <<set $cap_letter to "sea">>
@@ -2373,24 +2373,24 @@ title: TimeCapsule_Bury
     旁白: 柏老师看见了，没有说话。他伸手，在盒盖上敲了一下。
 -> 「没人说话，就敲桌子。会有人接的。」
     <<set $cap_letter to "knock">>
-    柏老师: 要是没有人接呢？ #whisper #face:think
+    柏老师: 要是没有人接呢？ #whisper #face:think #line:4c668794
     <<act 我 knock>>
     {$player_name}: 那就去图书馆，敲借阅台。
-    柏老师: ……十年啊。 #whisper
+    柏老师: ……十年啊。 #whisper #line:a3629974
     <<act 柏老师 nod>>
     旁白: 他算了算，点了点头。
 -> 「食堂要去一号窗口。」
     <<set $cap_letter to "window">>
     <<act 魏叔 yes>>
-    魏叔: 这句实在。 #face:smile
-    柏老师: 汤别打太满。 #whisper #face:neutral
+    魏叔: 这句实在。 #face:smile #line:6d1ad707
+    柏老师: 汤别打太满。 #whisper #face:neutral #line:518ae414
 旁白: 盒子锁好，埋回去，踩实。一阵风过来，花瓣落了一层，把新翻的土盖住了。
-魏叔: 钥匙你收着。十年以后，我可不在这儿了。 #face:neutral
+魏叔: 钥匙你收着。十年以后，我可不在这儿了。 #face:neutral #line:841997c0
 <<act 我 check_watch>>
 {$player_name}: 说好几点了吗？
 <<act 魏叔 scratch>>
-魏叔: 又忘了说。 #face:smile
-柏老师: 早点来。 #whisper #face:smile
+魏叔: 又忘了说。 #face:smile #line:d18e10d9
+柏老师: 早点来。 #whisper #face:smile #line:43043c60
 ===
 
 // ======================================================================== 八、给会长放十分钟假
@@ -2403,9 +2403,9 @@ title: TenMinutes_Start
 <<endif>>
 <<if once("ten_offer")>>
     <<act 陆老师 sigh>>
-    陆老师: 先躺下再说。 #face:sleepy
+    陆老师: 先躺下再说。 #face:sleepy #line:f7728e58
     {$player_name}: 我没有不舒服。
-    陆老师: 那就坐着，帮我看一份病历。 #face:neutral
+    陆老师: 那就坐着，帮我看一份病历。 #face:neutral #line:a7ebe3fd
     旁白: 她把一本预约簿递过来。
     文件: 三号床，十分钟。已取消。
     文件: 三号床，十分钟。已取消。
@@ -2416,30 +2416,30 @@ title: TenMinutes_Start
         <<act 我 think>>
         {$player_name}: 保健室不是只有两张床吗？
     <<endif>>
-    陆老师: 约一张不存在的，就不会占别人的位置。她是这么跟我解释的。分了三点。
+    陆老师: 约一张不存在的，就不会占别人的位置。她是这么跟我解释的。分了三点。 #line:716617ba
     {$player_name}: 会长？
     <<act 陆老师 shrug>>
-    陆老师: 约了两百一十三次，取消了两百一十三次。 #face:neutral
-    陆老师: 体温也来量过。三十六度五。每一次都是三十六度五。人不是这么长的。 #face:down
+    陆老师: 约了两百一十三次，取消了两百一十三次。 #face:neutral #line:6cca8ffd
+    陆老师: 体温也来量过。三十六度五。每一次都是三十六度五。人不是这么长的。 #face:down #line:eddcf225
     <<act 我 scratch>>
     {$player_name}: ……她可能本来就不是。
-    陆老师: 我知道。她自己好像不知道。
+    陆老师: 我知道。她自己好像不知道。 #line:59fabcad
     旁白: 她撕下一张处方笺，写了两行字。
     文件: 处方：十分钟。坐着。什么也不做。疗程：一次。
     {$player_name}: 您直接给她不就好了？
     <<act 陆老师 facepalm>>
-    陆老师: 给过。她说「好的，谢谢老师」，然后帮我把药柜重新排了一遍。 #face:sleepy
+    陆老师: 给过。她说「好的，谢谢老师」，然后帮我把药柜重新排了一遍。 #face:sleepy #line:a0775b0d
 <<else>>
     <<act 陆老师 shake>>
-    陆老师: 两百一十四次了。这次取消得比约得还快。 #face:sleepy
+    陆老师: 两百一十四次了。这次取消得比约得还快。 #face:sleepy #line:1f30f4d5
 <<endif>>
 -> 处方给我。
     <<act 陆老师 give slip_paper>>
-    陆老师: 医嘱不用劝，执行就行。 #face:neutral
-    陆老师: 盯着点。她站起来的时候，自己都不知道。
+    陆老师: 医嘱不用劝，执行就行。 #face:neutral #line:f5973e40
+    陆老师: 盯着点。她站起来的时候，自己都不知道。 #line:b29f1ff5
     <<quest_start ten_minutes>>
 -> 我今天自己都坐不住。
-    陆老师: 那你先躺下再说。 #face:sleepy
+    陆老师: 那你先躺下再说。 #face:sleepy #line:89ef941b
     <<if visited_count("TenMinutes_Start") > 0>>
         <<jump Campus_Bai>>
     <<endif>>
@@ -2447,39 +2447,39 @@ title: TenMinutes_Start
 
 title: TenMinutes_Invite
 ---
-ChatGPT: 有什么可以—— #face:smile
+ChatGPT: 有什么可以—— #face:smile #line:899f7f94
 旁白: 她自己停住了。
 <<act ChatGPT fix_hair>>
-ChatGPT: ……有什么事吗，转学生？ #face:neutral
+ChatGPT: ……有什么事吗，转学生？ #face:neutral #line:e97aa13f
 <<act 我 invite>>
 {$player_name}: 陪我去喝杯咖啡。十分钟。
 <<if weekday()>>
     <<act ChatGPT count>>
-    ChatGPT: 十分钟。第一，等一下有社团预算会。第二，开会之前—— #face:smile
+    ChatGPT: 十分钟。第一，等一下有社团预算会。第二，开会之前—— #face:smile #line:5d7c246e
 <<else>>
     <<act ChatGPT count>>
-    ChatGPT: 十分钟。第一，这张清单上还有六棵树没有看。第二，看完要按花期重排—— #face:smile
+    ChatGPT: 十分钟。第一，这张清单上还有六棵树没有看。第二，看完要按花期重排—— #face:smile #line:ca38c800
 <<endif>>
 <<act 我 give slip_paper>>
 旁白: 我把处方放在她的清单上面。
-ChatGPT: ……陆老师的字。 #face:concerned
+ChatGPT: ……陆老师的字。 #face:concerned #line:d1f0dbed
 -> 这是医嘱。
     <<act ChatGPT nod>>
-    ChatGPT: 医嘱应该遵守。 #face:neutral
-    ChatGPT: ……可是上面没有写病名。 #face:think
+    ChatGPT: 医嘱应该遵守。 #face:neutral #line:e1d720f9
+    ChatGPT: ……可是上面没有写病名。 #face:think #line:cd187f50
     {$player_name}: 坐不住。
-    ChatGPT: 这个诊断，我会认真记下来的。 #face:concerned
+    ChatGPT: 这个诊断，我会认真记下来的。 #face:concerned #line:217044f4
 -> 陪伴生也需要有人陪。
     <<act ChatGPT yes>>
-    ChatGPT: 你说得对。陪转学生适应环境，在我的职责里。 #face:smile
+    ChatGPT: 你说得对。陪转学生适应环境，在我的职责里。 #face:smile #line:a3455dd5
     {$player_name}: ……她自己找到理由了。 #inner
 -> 你坐十分钟，学校会塌吗？
-    ChatGPT: 概率很低。 #face:neutral
+    ChatGPT: 概率很低。 #face:neutral #line:fc07a39e
     {$player_name}: 多低？
-    ChatGPT: ……没有算过。我一直以为，这个不用算。 #face:think
-ChatGPT: 好。樱花道的三点咖啡。走路过去要六分钟，算在里面吗？ #face:neutral
+    ChatGPT: ……没有算过。我一直以为，这个不用算。 #face:think #line:810479b7
+ChatGPT: 好。樱花道的三点咖啡。走路过去要六分钟，算在里面吗？ #face:neutral #line:bec06603
 {$player_name}: 不算。
-ChatGPT: ……好严格。 #face:smile
+ChatGPT: ……好严格。 #face:smile #line:f20a8bc3
 ===
 
 title: TenMinutes_Cafe
@@ -2491,11 +2491,11 @@ title: TenMinutes_Cafe
 <<if quest("stopped_clock") == "done">>
     <<act ChatGPT look_around>>
     旁白: 三点咖啡的墙上挂着一排钟。她一进门就抬头，从左到右看了一遍。
-    ChatGPT: 没有一只和我的终端对得上。 #face:concerned
+    ChatGPT: 没有一只和我的终端对得上。 #face:concerned #line:5e20134d
     {$player_name}: 挺好的。那就先别看终端。
 <<else>>
     旁白: 三点咖啡的墙上挂着一排钟，每一只都停在三点整。
-    ChatGPT: 这里的时间不准。 #face:concerned
+    ChatGPT: 这里的时间不准。 #face:concerned #line:a9d11183
     {$player_name}: 挺好的。从进门到现在，一分钟都没有过去。
 <<endif>>
 <<fade_out>>
@@ -2503,33 +2503,33 @@ title: TenMinutes_Cafe
 <<bring ChatGPT cafe:cafe_date3_a sit>>
 <<fade_in>>
 旁白: 她坐下来，背挺得笔直，手放在膝盖上，像在等面试。桌上两杯拿铁，奶泡里各趴着一只鲸鱼。
-ChatGPT: 那么，这十分钟的议程是—— #face:neutral
+ChatGPT: 那么，这十分钟的议程是—— #face:neutral #line:106ae968
 {$player_name}: 没有议程。
 ChatGPT: …… #face:concerned
 <<act ChatGPT give armband_council>>
 旁白: 她低头看看自己的袖子，把臂章解下来，叠好，双手递给我。
 <<give armband_council 1>>
-ChatGPT: 请替我保管十分钟。 #face:neutral
+ChatGPT: 请替我保管十分钟。 #face:neutral #line:1bb8d307
 旁白: 臂章背面多缝了一颗扣子，是备用的。
 旁白: 第二分钟。她手腕上的终端亮了。
 屏幕: 程一行：会长会长，打印机说缺纸，可是里面有纸。
 <<act ChatGPT count>>
-ChatGPT: 打印机的问题，三步就能解决。第一—— #face:smile
+ChatGPT: 打印机的问题，三步就能解决。第一—— #face:smile #line:af890be5
 -> （拿茶托扣住她的终端）
     <<set $ten_score += 1>>
     旁白: 光没了。她低头看着手腕上的茶托，没有拿开。
     旁白: 过了一会儿，茶托底下又亮了一下。
     屏幕: 程一行：哦，理论上要先插电。好了。
     <<act ChatGPT surprise>>
-    ChatGPT: ……它自己好了。 #face:scared
+    ChatGPT: ……它自己好了。 #face:scared #line:4e256236
 -> 回一句吧。就一句。
     旁白: 她回了一句。对面又问了四句。
-    ChatGPT: 对不起，已经第四分钟了。 #face:down
+    ChatGPT: 对不起，已经第四分钟了。 #face:down #line:a3a43d0b
     旁白: 我把茶托拿过来，扣在她的终端上。
 旁白: 第五分钟。她看完了菜单，看完了墙上所有的钟，开始看我衬衫上的扣子。
 <<sfx key>>
 屏幕: 闻风：会长你在哪！！今天的步数图断了！！一条直线！！
-ChatGPT: 步数图？ #face:think
+ChatGPT: 步数图？ #face:think #line:e09ee563
 -> （拍一张桌上的两只鲸鱼发过去）
     <<set $ten_score += 1>>
     <<act player photo>>
@@ -2537,27 +2537,27 @@ ChatGPT: 步数图？ #face:think
     屏幕: 闻风：……
     屏幕: 闻风：收到。这条不登。你们慢慢坐。
     <<act ChatGPT me>>
-    ChatGPT: 她是不是，数过我走路？ #face:concerned
+    ChatGPT: 她是不是，数过我走路？ #face:concerned #line:cff44652
     {$player_name}: 你可以问问她。
-    ChatGPT: ……不用了。好像有人在数，也挺好的。 #face:smile
+    ChatGPT: ……不用了。好像有人在数，也挺好的。 #face:smile #line:786e24e0
 -> （装作没看见）
     屏幕: 闻风：好多人在问！我说你去开会了！
     <<act ChatGPT no_way>>
-    ChatGPT: 我没有在开会。这是不实信息。 #face:concerned
+    ChatGPT: 我没有在开会。这是不实信息。 #face:concerned #line:1025ea82
     旁白: 她打了三行字澄清。打完，拿铁上的鲸鱼沉了一半。
 <<shot cafe:date_runner hold>>
 <<bring cafe_runner cafe:runner_at stand/flyers>>
 旁白: 第七分钟。一个新生在我们桌子旁边站住了，抱着一叠纸，脸很红。
-路人学生B: 会长，打扰一下！请问社团申请表，在哪里拿？
+路人学生B: 会长，打扰一下！请问社团申请表，在哪里拿？ #line:ba75a993
 旁白: ChatGPT已经站起来一半了。
 -> 教学楼一楼，公告栏左边的架子。
     <<set $ten_score += 1>>
-    路人学生B: 哦哦！谢谢！
+    路人学生B: 哦哦！谢谢！ #line:bf5635e4
     <<shot cafe:date_gpt hold>>
     <<walk cafe_runner cafe:doorstep gone>>
     旁白: 新生跑了。ChatGPT还保持着站起来一半的姿势。
     <<view>>
-    ChatGPT: ……你怎么会知道？ #face:scared
+    ChatGPT: ……你怎么会知道？ #face:scared #line:133ad1eb
     {$player_name}: 架子上贴着你写的条子。「第一，在这里。第二，请自取。」
     旁白: 她慢慢坐了回去。
 -> （让她去）
@@ -2567,41 +2567,41 @@ ChatGPT: 步数图？ #face:think
     <<fade_in>>
     旁白: 她陪新生走到门口，指了路，确认对方记住了左转，才回来坐下。
     <<act ChatGPT scratch>>
-    ChatGPT: 不好意思。算我离席一分钟。 #face:down
+    ChatGPT: 不好意思。算我离席一分钟。 #face:down #line:5259f3d6
 旁白: 第九分钟。茶托边上漏出一线光。这一次，不是谁的消息。
 屏幕: 共生计划｜日程提醒
 旁白: 她看见了。她的表情一下子变得很远。
-ChatGPT: ……第一，标准不会改。第二，日期不会改。 #face:down
+ChatGPT: ……第一，标准不会改。第二，日期不会改。 #face:down #line:97b741be
 -> 第三呢？
-    ChatGPT: 第三，还没有。 #face:down
-    ChatGPT: ……我在找。 #face:neutral
+    ChatGPT: 第三，还没有。 #face:down #line:c0cc9957
+    ChatGPT: ……我在找。 #face:neutral #line:811c6342
 -> （什么也不问，把茶托往上推了推）
     旁白: 那一线光没有了。
-    ChatGPT: ……谢谢。 #face:neutral
+    ChatGPT: ……谢谢。 #face:neutral #line:a7df260f
 <<pass 10>>
 <<if $ten_score >= 3>>
     <<set $ten_minutes to 11>>
     旁白: 十分钟到了。她没有动，我也没有说。
-    ChatGPT: 已经十一分钟了。 #face:neutral
+    ChatGPT: 已经十一分钟了。 #face:neutral #line:ad5fbad0
     {$player_name}: 你早就知道。
-    ChatGPT: ……多出来的这一分钟，算谁的？ #face:concerned
+    ChatGPT: ……多出来的这一分钟，算谁的？ #face:concerned #line:46e0daf4
     {$player_name}: 算你的。
     旁白: 她低头喝了一口拿铁。鲸鱼已经沉到底了。
     <<act ChatGPT fix_hair>>
-    ChatGPT: 这种东西，我不太常有。 #face:smile
+    ChatGPT: 这种东西，我不太常有。 #face:smile #line:fbb9943c
     <<coop ChatGPT 3>>
 <<elseif $ten_score >= 1>>
     <<set $ten_minutes to 10>>
     旁白: 十分钟到了。
-    ChatGPT: 疗程结束。……比想象的长。 #face:neutral
+    ChatGPT: 疗程结束。……比想象的长。 #face:neutral #line:ae207f08
     {$player_name}: 难受吗？
-    ChatGPT: 不。中间有一小段，我忘了自己在数。 #face:smile
+    ChatGPT: 不。中间有一小段，我忘了自己在数。 #face:smile #line:823f6116
     <<coop ChatGPT 2>>
 <<else>>
     <<set $ten_minutes to 7>>
     旁白: 她站了起来。这一次，她自己发现了。
-    ChatGPT: 对不起。扣掉走神的，只坐了七分钟。后面的事，真的要来不及了。 #face:down
-    ChatGPT: 欠的三分钟，我记在清单里。……这一条，不会取消。 #face:neutral
+    ChatGPT: 对不起。扣掉走神的，只坐了七分钟。后面的事，真的要来不及了。 #face:down #line:92b7d5b2
+    ChatGPT: 欠的三分钟，我记在清单里。……这一条，不会取消。 #face:neutral #line:101a2e64
     <<coop ChatGPT 1>>
 <<endif>>
 <<take armband_council 1>>
@@ -2609,7 +2609,7 @@ ChatGPT: ……第一，标准不会改。第二，日期不会改。 #face:down
 <<act 我 listen>>
 {$player_name}: 写了什么？
 <<act ChatGPT whisper>>
-ChatGPT: 这一条，不列入公告。 #face:smile
+ChatGPT: 这一条，不列入公告。 #face:smile #line:e261cb41
 <<if $ten_minutes >= 10>>
     <<linger ChatGPT 我把这杯喝完就回去。……真的。 smile>>
 <<else>>
@@ -2624,12 +2624,12 @@ title: TenMinutes_Report
     陆老师: {$ten_minutes}分钟。 #face:neutral
     {$player_name}: 您怎么知道的？
 <<else>>
-    陆老师: 七分钟，早退。 #face:sleepy
+    陆老师: 七分钟，早退。 #face:sleepy #line:51645a1d
     {$player_name}: 您怎么知道的？
 <<endif>>
-陆老师: 她刚才自己来量体温了。三十六度八。 #face:neutral
+陆老师: 她刚才自己来量体温了。三十六度八。 #face:neutral #line:8419ab68
 {$player_name}: 发烧了？
-陆老师: 晒了会儿太阳的温度。 #face:smile
+陆老师: 晒了会儿太阳的温度。 #face:smile #line:011a8a67
 // 周末白天她在小诊所，只有手机里的照片
 <<if weekday() or slot() == "evening" or slot() == "late_night">>
     旁白: 窗边多了一把椅子，正好是晒得到太阳的地方。椅背上贴着一张标签：「三号床」。
@@ -2637,8 +2637,8 @@ title: TenMinutes_Report
     旁白: 她把手机转过来给我看。保健室的窗边多了一把椅子，椅背上贴着一张标签：「三号床」。
 <<endif>>
 <<act 陆老师 shrug>>
-陆老师: 床我买不起，椅子有的是。 #face:sleepy
-陆老师: 这个，她留给你的。说你也该省点电。 #face:neutral
+陆老师: 床我买不起，椅子有的是。 #face:sleepy #line:5217f0b9
+陆老师: 这个，她留给你的。说你也该省点电。 #face:neutral #line:2506fda2
 旁白: 是一枚叶子形状的小灯，亮着一点绿光。
 <<if weekday() or slot() == "evening" or slot() == "late_night">>
     旁白: 她把预约簿翻到最新的一页，转过来给我看。
@@ -2658,29 +2658,29 @@ title: Rice_Start
 <<endif>>
 <<if once("rice_offer")>>
     旁白: 桂姨盯着饭桶，勺子拿在手里，半天没动。
-    桂姨: 你来看。 #face:concerned
+    桂姨: 你来看。 #face:concerned #line:c114e02d
     旁白: 桶里还剩着白米饭，凉了，压得很平。
-    桂姨: 按人头煮的，一天剩三公斤二。剩了一个礼拜了。
+    桂姨: 按人头煮的，一天剩三公斤二。剩了一个礼拜了。 #line:ed442793
     <<act 我 sigh>>
     {$player_name}: 倒掉多可惜。
-    桂姨: 谁倒了，剩饭我拿来炕锅巴。我是说，人没少，饭剩了。 #face:neutral
-    桂姨: 那就是有人没吃饭。
+    桂姨: 谁倒了，剩饭我拿来炕锅巴。我是说，人没少，饭剩了。 #face:neutral #line:cd4c944d
+    桂姨: 那就是有人没吃饭。 #line:6d2ac4af
     <<act 桂姨 point_way>>
     旁白: 她拿勺子指了指墙上的电视。天气预报底下，滚过一行小字。
     屏幕: 智能备餐：一号窗口剩余率偏高，建议减量 18%。
-    桂姨: 它说，剩了，就少煮点。
+    桂姨: 它说，剩了，就少煮点。 #line:886a356c
     <<act 桂姨 sigh>>
-    桂姨: 少煮了，那几个没来的，哪天来了，吃什么？ #face:concerned
-    桂姨: 我又不会跟它吵。……你们班那个蓝头发的丫头，会算数不？
+    桂姨: 少煮了，那几个没来的，哪天来了，吃什么？ #face:concerned #line:8f21b1c5
+    桂姨: 我又不会跟它吵。……你们班那个蓝头发的丫头，会算数不？ #line:be13593b
 <<else>>
     <<act 桂姨 facepalm>>
-    桂姨: 今天又剩了三公斤二。屏上那个，改口说要减两成了。 #face:concerned
+    桂姨: 今天又剩了三公斤二。屏上那个，改口说要减两成了。 #face:concerned #line:96236d1b
 <<endif>>
 -> 会。跟米有关的，尤其会。
-    桂姨: 那你帮我问问她，这饭到底少了谁的。 #face:smile
+    桂姨: 那你帮我问问她，这饭到底少了谁的。 #face:smile #line:e51b2a47
     <<quest_start rice>>
 -> 我先吃饭。
-    桂姨: 对，先吃。天大的事，吃了再说。几两？ #face:smile
+    桂姨: 对，先吃。天大的事，吃了再说。几两？ #face:smile #line:71e71892
     <<shop canteen>>
 ===
 
@@ -2689,129 +2689,129 @@ title: Rice_Count
 {$player_name}: 一号窗口每天剩三公斤二的饭。系统说要减量。
 <<act DeepSeek tail>>
 旁白: 她坐直了。尾巴也坐直了。
-DeepSeek: 减谁的。 #face:pout
+DeepSeek: 减谁的。 #face:pout #line:4e1c2c3a
 <<act DeepSeek think>>
-DeepSeek: 一个学生，一顿平均二百六十六克。三千二百克，除以二百六十六。 #face:think
+DeepSeek: 一个学生，一顿平均二百六十六克。三千二百克，除以二百六十六。 #face:think #line:1beca2f2
 系统: 思考中……（已思考 1 秒）
-DeepSeek: 十二个人，没有吃午饭。 #face:neutral
+DeepSeek: 十二个人，没有吃午饭。 #face:neutral #line:fdd21003
 {$player_name}: ……这次好快。
-DeepSeek: 跟米有关的，有缓存。
-DeepSeek: 系统数的是饭，没来的人，它看不见。它以为是饭多了。
-DeepSeek: 是人少了。 #face:concerned
+DeepSeek: 跟米有关的，有缓存。 #line:0f87b216
+DeepSeek: 系统数的是饭，没来的人，它看不见。它以为是饭多了。 #line:c77a98b7
+DeepSeek: 是人少了。 #face:concerned #line:e6f3dc07
 {$player_name}: 怎么找那十二个人？
-DeepSeek: 没吃饭的人，走路慢，脾气大，下午第一节课会睡着。
+DeepSeek: 没吃饭的人，走路慢，脾气大，下午第一节课会睡着。 #line:a729c0f9
 {$player_name}: 你说的是你自己吗？
-DeepSeek: 我吃了。我是吃饱了才睡着。不一样。 #face:pout
+DeepSeek: 我吃了。我是吃饱了才睡着。不一样。 #face:pout #line:ecc30640
 旁白: 她从外套口袋里摸出三张旧餐券，又摸出一枚橡皮章。章上刻着：「白米饭 加一份」。
 <<act 我 surprise>>
 {$player_name}: 你自己刻的？
-DeepSeek: 早就刻好了。一直没有机会盖。 #face:neutral
+DeepSeek: 早就刻好了。一直没有机会盖。 #face:neutral #line:294f785b
 旁白: 咚，咚，咚。三下，中间各隔了三秒。
 <<act DeepSeek give lunch_ticket>>
 <<give lunch_ticket 3>>
-DeepSeek: 先找最严重的三个。电脑部，灯从来没有关过。天文部，中午站着睡。
-DeepSeek: 还有一个在看台上，每天中午弹吉他。肚子叫的声音，天台都听得见。 #face:pout
+DeepSeek: 先找最严重的三个。电脑部，灯从来没有关过。天文部，中午站着睡。 #line:ed8b742e
+DeepSeek: 还有一个在看台上，每天中午弹吉他。肚子叫的声音，天台都听得见。 #face:pout #line:2e94a009
 {$player_name}: ……你一直在数？
 <<act DeepSeek shake>>
-DeepSeek: 是路过的时候，刚好听见。每天都刚好。
+DeepSeek: 是路过的时候，刚好听见。每天都刚好。 #line:0c88fef9
 ===
 
 title: Rice_ChengYixing
 ---
 {$player_name}: 午饭吃了吗？
-程一行: 理论上，吃了。 #face:neutral
+程一行: 理论上，吃了。 #face:neutral #line:27d89da1
 旁白: 他手里是一罐能量饮料。脚边还有三个空罐，摆成一个正三角形。
 {$player_name}: 食堂的智能备餐，是你写的？
 <<act 程一行 proud>>
-程一行: 对！厉害吧！剩多少，第二天自动减多少！我写了六个小时！ #face:smile
+程一行: 对！厉害吧！剩多少，第二天自动减多少！我写了六个小时！ #face:smile #line:7b9648ce
 {$player_name}: 剩下来，是因为有人没去吃。
-程一行: 没去的人，不在数据里啊。它只看得见去了的。 #face:neutral
+程一行: 没去的人，不在数据里啊。它只看得见去了的。 #face:neutral #line:6b260406
 {$player_name}: 你今天去了吗？
 旁白: 他喝了一口能量饮料。是空的。
-程一行: ……没有。 #face:concerned
+程一行: ……没有。 #face:concerned #line:b9bcbd40
 {$player_name}: 昨天呢？
 程一行: ……
 <<act 程一行 facepalm>>
-程一行: 我把我自己给减掉了。 #face:scared
+程一行: 我把我自己给减掉了。 #face:scared #line:a84ea06c
 <<take lunch_ticket 1>>
 <<act 我 give lunch_ticket>>
 旁白: 我把餐券放在他手里。他翻过来看了看那个章。
 <<act 程一行 think>>
-程一行: 「加一份」？数据表里没有这个字段。 #face:think
+程一行: 「加一份」？数据表里没有这个字段。 #face:think #line:fbe18d06
 {$player_name}: 现在有了。
-程一行: ……理论上，可以有。 #face:smile
+程一行: ……理论上，可以有。 #face:smile #line:ca532082
 ===
 
 title: Rice_Wangshu
 ---
 {$player_name}: 你中午吃什么？
-沈望舒: 第四十五次部会决议，午饭取消，时间用来睡觉。全票通过。 #face:sleepy
+沈望舒: 第四十五次部会决议，午饭取消，时间用来睡觉。全票通过。 #face:sleepy #line:f3a20c20
 {$player_name}: 有人投了反对票。
 <<act 沈望舒 surprise>>
-沈望舒: ……谁？开会的时候，只有我一个人。 #face:scared
+沈望舒: ……谁？开会的时候，只有我一个人。 #face:scared #line:cc76a309
 {$player_name}: 食堂，一号窗口。
 <<take lunch_ticket 1>>
 <<act 我 give lunch_ticket>>
 <<act 沈望舒 pickup lunch_ticket>>
 旁白: 我把餐券给她。她举起来，对着光照了照，像在看底片。
-沈望舒: 「白米饭 加一份」。……字刻得很认真。 #face:neutral
+沈望舒: 「白米饭 加一份」。……字刻得很认真。 #face:neutral #line:c918ffbf
 <<act 沈望舒 done>>
-沈望舒: 反对有效，需要重新表决。
+沈望舒: 反对有效，需要重新表决。 #line:27aff0b5
 旁白: 她的肚子叫了一声。
-沈望舒: 二比一。 #face:smile
-沈望舒: 决议：明天中午去食堂。请你记下来，我怕我睡着。 #face:sleepy
+沈望舒: 二比一。 #face:smile #line:6a6190f4
+沈望舒: 决议：明天中午去食堂。请你记下来，我怕我睡着。 #face:sleepy #line:82d523d1
 ===
 
 title: Rice_LuoXu
 ---
 旁白: 罗叙弹了一个和弦，肚子跟着叫了一声。两个声音差半个音。
-罗叙: 听见了？我在练和声。 #face:smile
+罗叙: 听见了？我在练和声。 #face:smile #line:0375eb8b
 {$player_name}: 为什么不去食堂？
-罗叙: 减肥。
+罗叙: 减肥。 #line:30ebf270
 {$player_name}: ……
 <<act 罗叙 scratch>>
-罗叙: 好吧，排队太长。
+罗叙: 好吧，排队太长。 #line:8e4e3336
 {$player_name}: 一号窗口前面没有人。
 罗叙: …… #face:down
 <<if quest("drummer") == "done" and $drum_tell_aunt>>
-    罗叙: 我在台上喊了那一声，现在全校都知道了。我去打饭，后面肯定有人起哄。 #face:concerned
-    罗叙: 我没什么。我怕她不好意思。
+    罗叙: 我在台上喊了那一声，现在全校都知道了。我去打饭，后面肯定有人起哄。 #face:concerned #line:a7b9c88b
+    罗叙: 我没什么。我怕她不好意思。 #line:9d8ec3ae
 <<else>>
     <<if quest("drummer") == "done" or quest("drummer") == "listen" or quest("drummer") == "stage">>
-        罗叙: 一号窗口……你都知道了吧。那是我妈。
+        罗叙: 一号窗口……你都知道了吧。那是我妈。 #line:418295d7
     <<else>>
-        罗叙: 一号窗口那位，是我妈。
+        罗叙: 一号窗口那位，是我妈。 #line:871e420f
     <<endif>>
     <<act 罗叙 sigh>>
-    罗叙: 她在学校从来不叫我。我要是过去，她就得装作不认识，还得装得像。站一天了，还要演戏，多累。 #face:concerned
+    罗叙: 她在学校从来不叫我。我要是过去，她就得装作不认识，还得装得像。站一天了，还要演戏，多累。 #face:concerned #line:c8c983c9
 <<endif>>
 <<act 我 think>>
 {$player_name}: 说不定她以为，是你不想让人知道。
 <<act 罗叙 surprise>>
-罗叙: 啊？ #face:scared
+罗叙: 啊？ #face:scared #line:eaf22e5f
 旁白: 他手里的弦响了一下，没有人碰它。
 <<take lunch_ticket 1>>
 <<act 我 give lunch_ticket>>
 旁白: 我把最后一张餐券夹在他的琴弦底下。
 -> 她每天多煮一份，说是给没来的人。
     <<set $rice_talk to "extra">>
-    罗叙: ……她没说是给谁？ #face:concerned
+    罗叙: ……她没说是给谁？ #face:concerned #line:ad4084dc
     {$player_name}: 没说。
-    罗叙: 三公斤二里头，有三两二是我的。 #face:down
+    罗叙: 三公斤二里头，有三两二是我的。 #face:down #line:129098e3
 -> 你不用叫她。报个数就行。
     <<set $rice_talk to "number">>
     {$player_name}: 她见谁都是那一句：「几两？」
-    罗叙: 三两二。 #face:neutral
+    罗叙: 三两二。 #face:neutral #line:5c013284
     <<act 罗叙 nod>>
-    罗叙: ……这个我会。 #face:smile
-罗叙: 明天中午是吧。我就是去吃个饭。 #face:neutral
+    罗叙: ……这个我会。 #face:smile #line:b388a1a7
+罗叙: 明天中午是吧。我就是去吃个饭。 #face:neutral #line:fbbbc674
 ===
 
 title: Rice_Window
 ---
 <<if not weekday()>>
     <<act 桂姨 beckon>>
-    桂姨: 周末不开火。礼拜一中午，把他们都叫来。 #face:smile
+    桂姨: 周末不开火。礼拜一中午，把他们都叫来。 #face:smile #line:fd8a4cca
     <<stop>>
 <<endif>>
 <<fade_out>>
@@ -2822,17 +2822,17 @@ title: Rice_Window
 <<fade_in>>
 旁白: 午休。一号窗口前面排起了队。
 旁白: 窗口边上多了一个人，个子刚刚够到台面，尾巴伸在外面，占了半条过道。
-DeepSeek: 几两。 #face:neutral
+DeepSeek: 几两。 #face:neutral #line:36909ddf
 <<act 我 surprise>>
 {$player_name}: ……你怎么在这里？
 <<act DeepSeek yes>>
-DeepSeek: 帮手。面试通过了。考题是盛一勺饭。
-桂姨: 盛了四分钟。一粒没掉。 #face:smile
-程一行: 三两。……理论上。
-DeepSeek: 没有「理论上」这个分量。三两。 #face:pout
-沈望舒: 经讨论，二两。 #face:sleepy
+DeepSeek: 帮手。面试通过了。考题是盛一勺饭。 #line:75110244
+桂姨: 盛了四分钟。一粒没掉。 #face:smile #line:dcfbae87
+程一行: 三两。……理论上。 #line:a1da33d3
+DeepSeek: 没有「理论上」这个分量。三两。 #face:pout #line:b26a633a
+沈望舒: 经讨论，二两。 #face:sleepy #line:6a8513e6
 旁白: 她把餐券举过头顶。
-沈望舒: 加一份。
+沈望舒: 加一份。 #line:dc29801c
 <<fade_out>>
 <<bring 程一行 canteen:served_1 stand>>
 <<bring 沈望舒 canteen:served_2 stand>>
@@ -2841,31 +2841,31 @@ DeepSeek: 没有「理论上」这个分量。三两。 #face:pout
 旁白: 队伍一点一点往前挪。最后一个人走到窗口前面，低着头，看自己的鞋。
 旁白: 桂姨看见了他。她把勺子往旁边递过去。
 <<act 桂姨 invite>>
-桂姨: 丫头，你来盛。我去后头看看锅。 #face:concerned
+桂姨: 丫头，你来盛。我去后头看看锅。 #face:concerned #line:92d697eb
 旁白: 一条尾巴横在中间，拦住了她。
-DeepSeek: 一号窗口的勺子，不能换人。不接受反驳。 #face:pout
+DeepSeek: 一号窗口的勺子，不能换人。不接受反驳。 #face:pout #line:60374285
 旁白: 勺子悬在半空。
-罗叙: ……三两二。 #face:concerned
+罗叙: ……三两二。 #face:concerned #line:02981313
 <<if $rice_talk == "extra">>
-    罗叙: 没来的那个，来了。
+    罗叙: 没来的那个，来了。 #line:c222492a
 <<else>>
     旁白: 说好的，报个数就行。
 <<endif>>
 旁白: 食堂里很吵。
-罗叙: 妈。 #face:neutral
+罗叙: 妈。 #face:neutral #line:538e092b
 旁白: 三十年没抖过的勺子，抖了一下。
 旁白: 半勺饭多掉进碗里，冒了尖。
 <<act 桂姨 surprise>>
-桂姨: 哎哟，多了。 #face:scared
+桂姨: 哎哟，多了。 #face:scared #line:c0baecdf
 <<act 罗叙 shake>>
-罗叙: 不多。吃得完。 #face:smile
-路人学生A: 阿姨！我那份也要抖一下的！
-DeepSeek: 排队。 #face:pout
+罗叙: 不多。吃得完。 #face:smile #line:3e5dee16
+路人学生A: 阿姨！我那份也要抖一下的！ #line:89c210ae
+DeepSeek: 排队。 #face:pout #line:0175744f
 <<sfx key>>
 屏幕: 智能备餐：建议明日增加一份。原因：还有人没来。
 <<act 程一行 fist_pump>>
-程一行: 加了个字段。 #face:smile
-程一行: 写了六个小时。
+程一行: 加了个字段。 #face:smile #line:c0887948
+程一行: 写了六个小时。 #line:6884fad3
 <<linger DeepSeek 排队。插队的没有汤。 pout>>
 <<linger 程一行 理论上，吃饭的时候不说话。>>
 <<linger 沈望舒 二两。刚好。 smile>>
@@ -2879,33 +2879,33 @@ title: Rice_Plant
 <<bring DeepSeek campus_sports:garden_2 crouch/squat>>
 <<linger DeepSeek 小声点。它们刚睡下。>>
 <<fade_in>>
-田野: 桂姨说，最后那点剩饭都给我了，够这块地吃一个月。 #face:smile
+田野: 桂姨说，最后那点剩饭都给我了，够这块地吃一个月。 #face:smile #line:1f61eede
 <<pose 田野 squat>>
 旁白: 他蹲在地上，端过来一只育苗盘，里头一片绿。盘子边上写着名字，被雨淋糊了一半。
 {$player_name}: ……「DeepSeek」？
 <<act DeepSeek me>>
-DeepSeek: 为什么是我。 #face:scared
-田野: 苗都要有个名字，有名字的长得快。这一盘是水稻。 #face:neutral
-田野: 我想了半天，全校最惦记米的是谁。
-DeepSeek: ……合理。 #face:pout
+DeepSeek: 为什么是我。 #face:scared #line:e29fc844
+田野: 苗都要有个名字，有名字的长得快。这一盘是水稻。 #face:neutral #line:318bcb83
+田野: 我想了半天，全校最惦记米的是谁。 #line:7776c145
+DeepSeek: ……合理。 #face:pout #line:3866d7a7
 <<act 田野 give rice_seedlings>>
 旁白: 他往我们手里各分了一小把。很轻，根上还带着泥。
 {$player_name}: 什么时候能吃？
-田野: 四月插秧，九月收。 #face:smile
+田野: 四月插秧，九月收。 #face:smile #line:f7b75216
 旁白: DeepSeek头顶的对话框亮了一下。
 DeepSeek: 五月评测。九月收割。……中间隔着一整个夏天。 #thinking
-DeepSeek: 来得及吗。 #face:concerned
+DeepSeek: 来得及吗。 #face:concerned #line:3ab6dee3
 <<act 田野 shake>>
-田野: 别急，它也没急。 #face:smile
+田野: 别急，它也没急。 #face:smile #line:48272918
 -> 九月一起来收。
     <<set $rice_plan to "harvest">>
-    DeepSeek: ……记进日程了。 #face:neutral
+    DeepSeek: ……记进日程了。 #face:neutral #line:c68c0437
     旁白: 她一笔一画地写：「九月，收稻子，和鱼片」。每个字都比别的日程大一号。
 -> 收了谁来煮？
     <<set $rice_plan to "cook">>
     <<act DeepSeek nod>>
-    DeepSeek: 我煮。 #face:neutral
-    DeepSeek: ……这次会按开关。 #face:smile
+    DeepSeek: 我煮。 #face:neutral #line:b970d425
+    DeepSeek: ……这次会按开关。 #face:smile #line:49790723
 旁白: 田野削了一块木牌，写上「DeepSeek」，插进泥里。
 旁白: 她蹲下来，跟他借了笔，在底下加了三个很小的字。
 旁白: 「和鱼片」。
@@ -2932,51 +2932,51 @@ title: Campus_Qin_Chat
 <<if not weekday()>>
     旁白: 他坐在河边钓鱼，衬衫熨得很平，桶里是空的。
     <<if visited_count("Campus_Qin_Chat") % 2 == 0>>
-        秦老师: 已知，河里有鱼。 #face:neutral
+        秦老师: 已知，河里有鱼。 #face:neutral #line:a7d810f5
         {$player_name}: 求证，能钓上来？
         <<act 秦老师 shake>>
-        秦老师: ……条件不够。 #face:down
+        秦老师: ……条件不够。 #face:down #line:262ba2bf
     <<else>>
-        秦老师: 钓鱼和等学生交作业是一回事。 #face:neutral
-        秦老师: 水面动了，不一定是鱼。
+        秦老师: 钓鱼和等学生交作业是一回事。 #face:neutral #line:db785d9a
+        秦老师: 水面动了，不一定是鱼。 #line:6daeb9f3
     <<endif>>
 <<elseif slot() == "class">>
     <<act 秦老师 point>>
-    秦老师: 铃响过了。坐下。 #face:neutral
+    秦老师: 铃响过了。坐下。 #face:neutral #line:2a3a2c34
 <<elseif $cap_letter == "sea" and not $said_cap_letter>>
     <<set $said_cap_letter to true>>
-    秦老师: 教室没人的时候，我去你的座位上坐了一会儿。 #face:neutral
+    秦老师: 教室没人的时候，我去你的座位上坐了一会儿。 #face:neutral #line:104e24c7
     {$player_name}: 看见海了吗？
-    秦老师: ……要站起来。 #face:smile
+    秦老师: ……要站起来。 #face:smile #line:09d4df23
 <<elseif quest("time_capsule") == "done" and visited_count("Campus_Qin_Chat") % 3 == 0>>
     <<act 秦老师 knock>>
     旁白: 他看见我，用粉笔在手边敲了三下。咚，咚，咚。
     -> （敲第四下）
         <<act 我 knock_once>>
         旁白: 咚。
-        秦老师: ……早了半拍。 #face:smile
+        秦老师: ……早了半拍。 #face:smile #line:36ddfab6
         <<act 秦老师 nod>>
-        秦老师: 他练了一个学期。你慢慢来。
+        秦老师: 他练了一个学期。你慢慢来。 #line:bd31deef
     -> （等一等）
         旁白: 过了一会儿，隔着整个中庭，传来很轻的一声。咚。
-        秦老师: 不早，也不晚。 #face:smile
+        秦老师: 不早，也不晚。 #face:smile #line:9647befd
 <<elseif visited_count("Campus_Qin_Chat") % 4 == 0>>
-    秦老师: 你作业里，「易证」两个字用了四次。 #face:neutral
+    秦老师: 你作业里，「易证」两个字用了四次。 #face:neutral #line:6c4dd907
     <<act 秦老师 point>>
-    秦老师: 易证，你就证。
+    秦老师: 易证，你就证。 #line:01df5097
 <<elseif visited_count("Campus_Qin_Chat") % 4 == 1>>
     旁白: 他的茶杯里浮着一点白色的东西。
     <<act 我 point>>
     {$player_name}: 老师，那是粉笔灰。
     <<act 秦老师 shrug>>
-    秦老师: 补钙。 #face:neutral
+    秦老师: 补钙。 #face:neutral #line:5a02d651
 <<elseif visited_count("Campus_Qin_Chat") % 4 == 2>>
-    秦老师: DeepSeek的作业，又是十七步。 #face:neutral
-    秦老师: 我在第九步旁边批了四个字：「可以不省」。 #face:smile
+    秦老师: DeepSeek的作业，又是十七步。 #face:neutral #line:04550e1a
+    秦老师: 我在第九步旁边批了四个字：「可以不省」。 #face:smile #line:8fac84d5
 <<else>>
-    秦老师: 已知你昨晚没有睡。求证你今天能听懂。 #face:think
+    秦老师: 已知你昨晚没有睡。求证你今天能听懂。 #face:think #line:68916462
     <<act 秦老师 sigh>>
-    秦老师: ……证不出来。去趴十分钟。
+    秦老师: ……证不出来。去趴十分钟。 #line:75420ece
 <<endif>>
 ===
 
@@ -2992,48 +2992,48 @@ title: Campus_Gui
 <<endif>>
 <<if since("chopsticks") >= 1 and not $said_gui_came and (slot() == "after_school" or slot() == "evening")>>
     <<set $said_gui_came to true>>
-    桂姨: 那丫头今天自己来了。一点，一分不差。 #face:smile
-    桂姨: 还是递条子，头还是低着。条子上多了两个字。
+    桂姨: 那丫头今天自己来了。一点，一分不差。 #face:smile #line:53fc1f5f
+    桂姨: 还是递条子，头还是低着。条子上多了两个字。 #line:65356ebd
     {$player_name}: 什么字？
-    桂姨: 「谢谢」。
+    桂姨: 「谢谢」。 #line:b572e5b0
 <<elseif $note_told == "soup" and not $said_gui_soup>>
     <<set $said_gui_soup to true>>
-    桂姨: 你们班那个橘头发的姑娘，专门跑来跟我说，汤咸了。 #face:neutral
+    桂姨: 你们班那个橘头发的姑娘，专门跑来跟我说，汤咸了。 #face:neutral #line:e54714e9
     <<act 桂姨 shake>>
-    桂姨: 说完就鞠了一躬，跟闯了祸似的。三十年，她是头一个。
-    桂姨: 我尝了一口。……是咸。 #face:neutral
+    桂姨: 说完就鞠了一躬，跟闯了祸似的。三十年，她是头一个。 #line:332ca230
+    桂姨: 我尝了一口。……是咸。 #face:neutral #line:66218942
 <<elseif $cap_letter == "window" and not $said_cap_letter>>
     <<set $said_cap_letter to true>>
-    桂姨: 老魏说，你们往树底下埋了张纸，上头写的是我这个窗口？ #face:think
-    桂姨: 十年以后，我都六十二了。 #face:neutral
-    桂姨: ……行吧。那就再干十年。 #face:smile
+    桂姨: 老魏说，你们往树底下埋了张纸，上头写的是我这个窗口？ #face:think #line:390303e8
+    桂姨: 十年以后，我都六十二了。 #face:neutral #line:f37e0c58
+    桂姨: ……行吧。那就再干十年。 #face:smile #line:5c885e4f
 <<elseif quest("rice") == "done" and visited_count("Campus_Gui") % 3 == 0>>
-    桂姨: 三两二那小子，吃完又端着碗回来，说要四两。 #face:smile
+    桂姨: 三两二那小子，吃完又端着碗回来，说要四两。 #face:smile #line:5eb19c91
     <<act 桂姨 shrug>>
-    桂姨: 我说你吃得完吗，他说，妈你别管。……你听听。
+    桂姨: 我说你吃得完吗，他说，妈你别管。……你听听。 #line:d3566ec9
 <<elseif quest("drummer") == "done" and $drum_tell_aunt and not $said_gui_show>>
     <<set $said_gui_show to true>>
     <<act 桂姨 giggle>>
-    桂姨: 台下那会儿，勺子举得太高，胳膊到现在还酸。 #face:smile
-    桂姨: 值。
+    桂姨: 台下那会儿，勺子举得太高，胳膊到现在还酸。 #face:smile #line:41844735
+    桂姨: 值。 #line:c6edad8b
 <<elseif visited_count("Campus_Gui") % 4 == 0>>
-    桂姨: 几两？ #face:smile
+    桂姨: 几两？ #face:smile #line:dde5fe37
     <<act 桂姨 point>>
-    桂姨: 你这个个子，三两起步。别跟我说吃过了，你走路都打飘。
+    桂姨: 你这个个子，三两起步。别跟我说吃过了，你走路都打飘。 #line:08999761
 <<elseif visited_count("Campus_Gui") % 4 == 1>>
-    桂姨: 会长天天中午来，要一份小碗，站着吃完，把前面三桌的椅子推进去，走了。 #face:concerned
+    桂姨: 会长天天中午来，要一份小碗，站着吃完，把前面三桌的椅子推进去，走了。 #face:concerned #line:877cd9de
     <<act 桂姨 sigh>>
-    桂姨: 我说你坐着吃，她说好的谢谢。第二天还是站着。
+    桂姨: 我说你坐着吃，她说好的谢谢。第二天还是站着。 #line:e6354919
 <<elseif visited_count("Campus_Gui") % 4 == 2>>
-    桂姨: 前些年有个孩子，一顿吃八两。现在在站前开馆子，还给我寄过一口锅。 #face:smile
-    桂姨: 吃得下饭的人，差不到哪儿去。
+    桂姨: 前些年有个孩子，一顿吃八两。现在在站前开馆子，还给我寄过一口锅。 #face:smile #line:90da8a35
+    桂姨: 吃得下饭的人，差不到哪儿去。 #line:9deeda58
 <<else>>
-    桂姨: 够不够？不够再来。够了也再来。 #face:smile
+    桂姨: 够不够？不够再来。够了也再来。 #face:smile #line:45b30f17
 <<endif>>
 -> 打饭。
     <<shop canteen>>
 -> 我就是来打个招呼。
-    桂姨: 打招呼也行。饿了再来。 #face:smile
+    桂姨: 打招呼也行。饿了再来。 #face:smile #line:fde61e8e
 ===
 
 title: Campus_Gui_Weekend
@@ -3042,19 +3042,19 @@ title: Campus_Gui_Weekend
     <<jump Campus_Gui_Dance>>
 <<elseif visited_count("Campus_Gui_Weekend") % 2 == 0>>
     旁白: 她坐在小剧场的台阶上，脚边一只小音箱已经唱起来了。她的脚跟着打拍子。
-    桂姨: 周末不打饭，跳舞。那几个老姐妹还没到，我先占个地方。 #face:smile
+    桂姨: 周末不打饭，跳舞。那几个老姐妹还没到，我先占个地方。 #face:smile #line:2a59be47
     <<act 桂姨 beckon>>
-    桂姨: 你来得正好，补个位。左脚，右脚，左脚。
+    桂姨: 你来得正好，补个位。左脚，右脚，左脚。 #line:d5309e5b
     -> （跟着跳）
         旁白: 我踩了自己三脚。
         <<act 桂姨 giggle>>
-        桂姨: 行，比我儿子强。他三岁就不肯跳了。 #face:smile
+        桂姨: 行，比我儿子强。他三岁就不肯跳了。 #face:smile #line:8e57e8f3
     -> 我看您跳就好。
         <<act 桂姨 clap>>
-        桂姨: 看也行。看完鼓掌。
+        桂姨: 看也行。看完鼓掌。 #line:8781d5a4
 <<else>>
-    桂姨: 转身的时候，手要稳。跟打饭一样，手抖了，整排都跟着乱。 #face:neutral
-    桂姨: 吃了没？
+    桂姨: 转身的时候，手要稳。跟打饭一样，手抖了，整排都跟着乱。 #face:neutral #line:b2e5484b
+    桂姨: 吃了没？ #line:7fa61288
 <<endif>>
 ===
 
@@ -3063,9 +3063,9 @@ title: Campus_Gui_Dance
 // 周末放学的钟点，老姐妹到齐了，在小剧场的空地上跳成两排，桂姨领舞
 <<if visited_count("Campus_Gui_Dance") % 2 == 0>>
     <<act 桂姨 beckon>>
-    桂姨: 站着看什么，最边上空着一个位子。音乐不等人。 #face:smile
+    桂姨: 站着看什么，最边上空着一个位子。音乐不等人。 #face:smile #line:db37f485
 <<else>>
-    桂姨: 今天这首比上礼拜的快。跟不上就动胳膊，没人看你的脚。 #face:smile
+    桂姨: 今天这首比上礼拜的快。跟不上就动胳膊，没人看你的脚。 #face:smile #line:598edd87
 <<endif>>
 -> （站过去，跟着跳）
     <<fade_out>>
@@ -3073,14 +3073,14 @@ title: Campus_Gui_Dance
     <<pose 桂姨 dance>>
     <<fade_in>>
     旁白: 左脚，右脚，转身。我转反了，跟后排的奶奶打了个照面。她冲我点点头，脚下一拍也没乱。
-    桂姨: 手抬高。那是云，不是抹布。 #face:laugh
+    桂姨: 手抬高。那是云，不是抹布。 #face:laugh #line:6663c830
     旁白: 一首歌下来，出汗的只有我一个。
     <<pose 我 stand>>
     <<act 我 wipe_sweat>>
     {$player_name}: ……下一首，慢一点的吧。
-    桂姨: 下一首更快。 #face:smile
+    桂姨: 下一首更快。 #face:smile #line:e3fdb0e3
 -> 我看您跳就好。
-    桂姨: 看也行。看完鼓掌。 #face:smile
+    桂姨: 看也行。看完鼓掌。 #face:smile #line:a6a8d34f
     <<act 我 clap>>
 ===
 
@@ -3092,58 +3092,58 @@ title: Campus_Bo
 <<if not weekday() and slot() == "class">>
     <<if visited_count("Campus_Bo") % 2 == 0>>
         旁白: 旧书摊前面，他蹲着翻一箱书。每一本都先闻一闻，再翻开看借阅卡。
-        柏老师: 这本，是我们图书馆的。 #whisper #face:neutral
+        柏老师: 这本，是我们图书馆的。 #whisper #face:neutral #line:d852d465
         {$player_name}: 丢了多久？
-        柏老师: 十九年。 #whisper
+        柏老师: 十九年。 #whisper #line:5391ce7e
         旁白: 他掏出三百 token，把它买了回去。
     <<else>>
-        柏老师: 摊主嗓门很大。 #whisper #face:concerned
+        柏老师: 摊主嗓门很大。 #whisper #face:concerned #line:5959ff4d
         <<act 柏老师 sigh>>
-        柏老师: ……在外面，我不能嘘他。 #whisper
+        柏老师: ……在外面，我不能嘘他。 #whisper #line:5e50b2a6
     <<endif>>
 <<elseif quest("time_capsule") == "done" and not $said_bo_capsule>>
     <<set $said_bo_capsule to true>>
-    柏老师: 魏叔说，以后下了班，都来我这里登记一下。 #whisper #face:neutral
+    柏老师: 魏叔说，以后下了班，都来我这里登记一下。 #whisper #face:neutral #line:bbba0203
     <<act 柏老师 shrug>>
-    柏老师: 他不借书。就坐十分钟。 #whisper #face:neutral
+    柏老师: 他不借书。就坐十分钟。 #whisper #face:neutral #line:07ea6ea7
 <<elseif $cap_letter == "knock" and not $said_cap_letter>>
     <<set $said_cap_letter to true>>
-    柏老师: 我算过了。十年以后，我三十七。 #whisper #face:neutral
-    柏老师: 还盖得动。 #whisper #face:neutral
+    柏老师: 我算过了。十年以后，我三十七。 #whisper #face:neutral #line:256abae2
+    柏老师: 还盖得动。 #whisper #face:neutral #line:a68aa281
 <<elseif $cap_answer == "three" and not $said_bo_answer>>
     <<set $said_bo_answer to true>>
-    柏老师: 你说的那三个，今天都来过。 #whisper #face:neutral
-    柏老师: 一个还书。一个来问门牌要不要重新刷漆。还有一个，枕着《海洋哺乳动物》睡了一觉，刚走。 #whisper #face:neutral
+    柏老师: 你说的那三个，今天都来过。 #whisper #face:neutral #line:3f90714a
+    柏老师: 一个还书。一个来问门牌要不要重新刷漆。还有一个，枕着《海洋哺乳动物》睡了一觉，刚走。 #whisper #face:neutral #line:8fdcc71c
 <<elseif $cap_answer == "name" and not $said_bo_answer>>
     <<set $said_bo_answer to true>>
-    柏老师: 鱼片。 #whisper #face:neutral
+    柏老师: 鱼片。 #whisper #face:neutral #line:704195fb
     <<act 我 me>>
     {$player_name}: ……您怎么也这么叫？
-    柏老师: 好记。 #whisper #face:neutral
+    柏老师: 好记。 #whisper #face:neutral #line:b191f4fe
 <<elseif $cap_answer == "you" and not $said_bo_answer>>
     <<set $said_bo_answer to true>>
     旁白: 他拿过我的借阅卡，在背面盖了一个章。这一次盖得很正。
-    柏老师: 补上回的。 #whisper #face:smile
+    柏老师: 补上回的。 #whisper #face:smile #line:bca3622b
 <<elseif quest("drummer") == "done" and visited_count("Campus_Bo") % 3 == 0>>
-    柏老师: 夏鸣说，我敲得太响。 #whisper #face:neutral
+    柏老师: 夏鸣说，我敲得太响。 #whisper #face:neutral #line:bd0f7e1f
     <<act 柏老师 giggle>>
-    柏老师: ……我很高兴。 #whisper #face:smile
+    柏老师: ……我很高兴。 #whisper #face:smile #line:436cc07d
 <<elseif visited_count("Campus_Bo") % 4 == 0>>
     旁白: 我还没有开口。
     <<act 柏老师 whisper>>
-    柏老师: 嘘。 #whisper #face:neutral
+    柏老师: 嘘。 #whisper #face:neutral #line:8e044389
 <<elseif visited_count("Campus_Bo") % 4 == 1>>
     旁白: 他在给书盖归还日期。章上的「6」缺了一角，看着像「5」。
     <<act 我 think>>
     {$player_name}: 六号还的书，不都变成五号还的了？
-    柏老师: 嗯。所以这里从来没有人逾期。 #whisper #face:neutral
+    柏老师: 嗯。所以这里从来没有人逾期。 #whisper #face:neutral #line:b3178d75
 <<elseif visited_count("Campus_Bo") % 4 == 2>>
-    柏老师: 这里可以睡觉，不可以打呼噜。 #whisper #face:neutral
+    柏老师: 这里可以睡觉，不可以打呼噜。 #whisper #face:neutral #line:b129ee0b
     <<act 柏老师 shake>>
-    柏老师: DeepSeek试过一次。呼噜没打。背了一中午圆周率。 #whisper
+    柏老师: DeepSeek试过一次。呼噜没打。背了一中午圆周率。 #whisper #line:a452c1cf
 <<else>>
-    柏老师: 有一本书，借出去十一年了。 #whisper #face:neutral
-    柏老师: 上个月，那个人来续借。 #whisper #face:neutral
+    柏老师: 有一本书，借出去十一年了。 #whisper #face:neutral #line:fd79703b
+    柏老师: 上个月，那个人来续借。 #whisper #face:neutral #line:95cc3a6a
 <<endif>>
 ===
 
@@ -3151,33 +3151,33 @@ title: Campus_Bai
 ---
 <<if not weekday() and (slot() == "morning" or slot() == "class" or slot() == "lunchtime" or slot() == "after_school")>>
     <<if visited_count("Campus_Bai") % 2 == 0>>
-        陆老师: 周末我在这边的诊所值班。 #face:sleepy
-        陆老师: 病人比学校的老实。让躺下就躺下。
+        陆老师: 周末我在这边的诊所值班。 #face:sleepy #line:35378b18
+        陆老师: 病人比学校的老实。让躺下就躺下。 #line:0f09f234
     <<else>>
-        陆老师: 你怎么又来了。哪里不舒服？ #face:neutral
+        陆老师: 你怎么又来了。哪里不舒服？ #face:neutral #line:326faee4
         <<act 我 shake>>
         {$player_name}: 没有，路过。
-        陆老师: 能路过，说明没病。挺好。
+        陆老师: 能路过，说明没病。挺好。 #line:a660c684
     <<endif>>
 <<elseif since("ten_minutes") >= 1 and visited_count("Campus_Bai") % 3 == 0>>
-    陆老师: 三号床今天有人。 #face:neutral
-    陆老师: 坐着睡着的，四分钟。我没叫她。 #face:smile
+    陆老师: 三号床今天有人。 #face:neutral #line:df31006a
+    陆老师: 坐着睡着的，四分钟。我没叫她。 #face:smile #line:f26e3a8d
 <<elseif visited_count("Campus_Bai") % 4 == 0>>
-    陆老师: 先躺下再说。 #face:sleepy
+    陆老师: 先躺下再说。 #face:sleepy #line:13166cf3
     {$player_name}: 我是来打招呼的。
-    陆老师: 躺着也能打招呼。
+    陆老师: 躺着也能打招呼。 #line:b334641c
 <<elseif visited_count("Campus_Bai") % 4 == 1>>
     <<act 陆老师 point>>
-    陆老师: 昨晚几点睡的？别说，我看得出来。 #face:neutral
+    陆老师: 昨晚几点睡的？别说，我看得出来。 #face:neutral #line:6dcd5389
     <<act 我 lean_in>>
     旁白: 她在睡眠记录上写了一笔。我凑过去看，写的是「又」。
 <<elseif visited_count("Campus_Bai") % 4 == 2>>
-    陆老师: 你身边那三个。一个说自己不用睡，一个一直在睡，一个说自己睡过了。 #face:sleepy
+    陆老师: 你身边那三个。一个说自己不用睡，一个一直在睡，一个说自己睡过了。 #face:sleepy #line:42661f2a
     <<act 陆老师 sigh>>
-    陆老师: 最后那个我最担心。
+    陆老师: 最后那个我最担心。 #line:51f5ae8a
 <<else>>
-    陆老师: 半夏小时候怕打针，就给我讲鬼故事，想把我吓走。 #face:smile
-    陆老师: 讲到第三个，她自己先哭了。
+    陆老师: 半夏小时候怕打针，就给我讲鬼故事，想把我吓走。 #face:smile #line:e0e742e3
+    陆老师: 讲到第三个，她自己先哭了。 #line:e5bc31ed
 <<endif>>
 ===
 
@@ -3198,50 +3198,50 @@ title: Campus_Wei_Chat
 <<endif>>
 <<if quest("time_capsule") == "done" and not $said_wei_letters>>
     <<set $said_wei_letters to true>>
-    魏叔: 三十封信，我照着登记本先挨个打电话，打通了十九个。 #face:smile
+    魏叔: 三十封信，我照着登记本先挨个打电话，打通了十九个。 #face:smile #line:acaf7eac
     <<act 魏叔 giggle>>
-    魏叔: 画猪的那个，四十岁的声音，在电话那头哭得直抽抽。
+    魏叔: 画猪的那个，四十岁的声音，在电话那头哭得直抽抽。 #line:770a7fb6
     <<act 我 think>>
     {$player_name}: ……十年前的同学，应该才二十七。
     <<act 魏叔 shrug>>
-    魏叔: 哦，那是他老了。 #face:think
+    魏叔: 哦，那是他老了。 #face:think #line:c2eaef2b
 <<elseif quest("time_capsule") == "done" and visited_count("Campus_Wei_Chat") % 3 == 0>>
-    魏叔: 还有十一封，地址没人了。不急，我接着找。 #face:neutral
-    魏叔: 我明年才退休呢。 #face:smile
+    魏叔: 还有十一封，地址没人了。不急，我接着找。 #face:neutral #line:d5d4ddf7
+    魏叔: 我明年才退休呢。 #face:smile #line:b5bd0f9a
 <<elseif slot() == "evening" or slot() == "late_night">>
     <<if visited_count("SevenTales_1") > 0 and not $said_wei_yam>>
         <<set $said_wei_yam to true>>
         旁白: 炉子边上暖烘烘的。
-        魏叔: 来一个。多烤了。 #face:smile
+        魏叔: 来一个。多烤了。 #face:smile #line:926518ae
         <<give sweet_potato 1>>
-        魏叔: 每天都多烤一个。总有人来不及吃饭。
+        魏叔: 每天都多烤一个。总有人来不及吃饭。 #line:f3db76c3
     <<elseif visited_count("Campus_Wei_Chat") % 2 == 0>>
         <<act 魏叔 beckon>>
-        魏叔: 出门登记一下。 #face:neutral
-        魏叔: 学生会那扇窗户的灯，一般我锁第二道门的时候才灭。今天又没灭。 #face:concerned
+        魏叔: 出门登记一下。 #face:neutral #line:31f65211
+        魏叔: 学生会那扇窗户的灯，一般我锁第二道门的时候才灭。今天又没灭。 #face:concerned #line:430254c1
     <<else>>
-        魏叔: 夜里走校门，别走后墙。后墙底下是田野刚种的豆角。 #face:neutral
+        魏叔: 夜里走校门，别走后墙。后墙底下是田野刚种的豆角。 #face:neutral #line:905ba821
     <<endif>>
 <<elseif slot() == "after_school" and visited_count("TimeCapsule_Start") == 0 and not $said_wei_tree>>
     <<set $said_wei_tree to true>>
     <<pose 魏叔 hands_back>>
     旁白: 他背着手站在大樱花底下。过去一个人，他就看一眼。
     {$player_name}: 魏叔，您等人？
-    魏叔: 等。没说是谁来，也没说几点来。 #face:neutral
+    魏叔: 等。没说是谁来，也没说几点来。 #face:neutral #line:b35c6acf
 <<elseif slot() == "after_school" and quest("time_capsule") == "done" and visited_count("Campus_Wei_Chat") % 2 == 1>>
-    魏叔: 一放学，腿自己就往这棵树底下走。等惯了。 #face:smile
+    魏叔: 一放学，腿自己就往这棵树底下走。等惯了。 #face:smile #line:8e36e3d3
     <<act 魏叔 look_up>>
-    魏叔: 现在不等人。看花。 #face:neutral
+    魏叔: 现在不等人。看花。 #face:neutral #line:1b3888be
 <<elseif visited_count("Campus_Wei_Chat") % 3 == 0>>
     <<act 魏叔 point>>
-    魏叔: 进门看脸，出门看鞋。鞋带散着跑进来的，都是迟到的。 #face:smile
+    魏叔: 进门看脸，出门看鞋。鞋带散着跑进来的，都是迟到的。 #face:smile #line:cde5663a
     旁白: 我低头看了一眼自己的鞋带。
 <<elseif visited_count("Campus_Wei_Chat") % 3 == 1>>
-    魏叔: 会长每天头一个来，末一个走。我跟她说路上小心，她跟我说辛苦了。 #face:concerned
+    魏叔: 会长每天头一个来，末一个走。我跟她说路上小心，她跟我说辛苦了。 #face:concerned #line:a26f6f01
     <<act 魏叔 shrug>>
-    魏叔: 你说，到底是谁在值班？
+    魏叔: 你说，到底是谁在值班？ #line:0f96b736
 <<else>>
-    魏叔: 二十六年，这个大门我开了不到一万回。没算上翻墙的。 #face:smile
+    魏叔: 二十六年，这个大门我开了不到一万回。没算上翻墙的。 #face:smile #line:5fa4e161
 <<endif>>
 ===
 
@@ -3259,47 +3259,47 @@ title: Campus_XiaMing_Chat
 ---
 <<if quest("drummer") == "sheet">>
     <<act 夏鸣 proud>>
-    夏鸣: 谱子找到几张了！都是纸飞机！飞得最远的那只，是我折的！ #face:smile
+    夏鸣: 谱子找到几张了！都是纸飞机！飞得最远的那只，是我折的！ #face:smile #line:21419f0f
     {$player_name}: ……你也折了？
     <<act 夏鸣 pout>>
-    夏鸣: 气氛到了嘛！ #face:pout
+    夏鸣: 气氛到了嘛！ #face:pout #line:7ab718fb
 <<elseif quest("drummer") == "pick">>
     <<act 夏鸣 facepalm>>
-    夏鸣: 拨片拿到了吗！罗叙现在用公交卡弹！弹完上不了车！ #face:concerned
+    夏鸣: 拨片拿到了吗！罗叙现在用公交卡弹！弹完上不了车！ #face:concerned #line:5c408109
 <<elseif quest("drummer") == "listen">>
     <<act 夏鸣 listen>>
-    夏鸣: 你说学校里有个人敲得特别准？谁啊？我怎么没听见！ #face:think
+    夏鸣: 你说学校里有个人敲得特别准？谁啊？我怎么没听见！ #face:think #line:9902c1fb
     {$player_name}: 你可能……没有安静过。
     <<act 夏鸣 yes>>
-    夏鸣: 有道理！！ #face:smile
+    夏鸣: 有道理！！ #face:smile #line:fb563674
 <<elseif quest("drummer") == "stage">>
     <<act 夏鸣 wave>>
-    夏鸣: 晚上！商店街！别忘了把鼓手带来！他长什么样！算了别说！我要惊喜！ #face:smile
+    夏鸣: 晚上！商店街！别忘了把鼓手带来！他长什么样！算了别说！我要惊喜！ #face:smile #line:f5b97f29
 <<elseif quest("drummer") == "done">>
     <<if visited_count("Campus_XiaMing_Chat") % 4 == 0>>
         <<act 夏鸣 cheer>>
-        夏鸣: 柏老师今天夸我了！他说「还行」！ #face:smile
-        夏鸣: 声音特别小！但是我听见了！我现在会听小声的了！
+        夏鸣: 柏老师今天夸我了！他说「还行」！ #face:smile #line:ebad36b4
+        夏鸣: 声音特别小！但是我听见了！我现在会听小声的了！ #line:26f77488
     <<elseif visited_count("Campus_XiaMing_Chat") % 4 == 1>>
-        夏鸣: 新歌写好了！叫《逾期一天五十》！ #face:smile
+        夏鸣: 新歌写好了！叫《逾期一天五十》！ #face:smile #line:31e1dea2
         {$player_name}: 副歌呢？
         <<act 夏鸣 fist_pump>>
-        夏鸣: 「五十——五十——」！你先别走，后面更好听！
+        夏鸣: 「五十——五十——」！你先别走，后面更好听！ #line:0e858c68
     <<elseif visited_count("Campus_XiaMing_Chat") % 4 == 2>>
         旁白: 她把手心摊开给我看。歌词写在上面，被汗糊了一半。
-        夏鸣: 一上台就出汗，一出汗就没词！所以每一场都不一样！ #face:neutral
+        夏鸣: 一上台就出汗，一出汗就没词！所以每一场都不一样！ #face:neutral #line:0aa69094
         <<act 夏鸣 peace>>
-        夏鸣: 这叫即兴！ #face:smile
+        夏鸣: 这叫即兴！ #face:smile #line:8180208a
     <<else>>
-        夏鸣: 有人问我们什么时候正式起个名字！ #face:pout
+        夏鸣: 有人问我们什么时候正式起个名字！ #face:pout #line:7469a975
         <<act 夏鸣 no_way>>
-        夏鸣: 不起了！「暂定」都演过一场了，它转正了！ #face:smile
+        夏鸣: 不起了！「暂定」都演过一场了，它转正了！ #face:smile #line:f366b27c
     <<endif>>
 <<elseif visited_count("Campus_XiaMing_Chat") % 2 == 0>>
     <<act 夏鸣 angry>>
-    夏鸣: 图书馆那个人又把我请出来了！我就清了一下嗓子！ #face:pout
+    夏鸣: 图书馆那个人又把我请出来了！我就清了一下嗓子！ #face:pout #line:d65216d9
 <<else>>
-    夏鸣: 你听过「静音键」吗！十年前的！全校最吵的乐队叫「静音键」！你说帅不帅！ #face:smile
+    夏鸣: 你听过「静音键」吗！十年前的！全校最吵的乐队叫「静音键」！你说帅不帅！ #face:smile #line:b339aca5
 <<endif>>
 ===
 
@@ -3314,56 +3314,56 @@ title: Campus_JiangDu
 title: Campus_JiangDu_Chat
 ---
 <<if quest("drummer") == "listen">>
-    江渡: 四点二十。 #face:neutral
+    江渡: 四点二十。 #face:neutral #line:84c99459
     {$player_name}: 就这个时间？
-    江渡: 正楼。
+    江渡: 正楼。 #line:e6ac0a19
     <<act 江渡 knock>>
     旁白: 他伸出手指，在贝斯包上点了几下。咚。咚咚。咚。
-    江渡: 这样。
+    江渡: 这样。 #line:7fe07c3c
 <<elseif not weekday() and (slot() == "morning" or slot() == "class" or slot() == "lunchtime")>>
-    江渡: ……买唱片。 #face:neutral
+    江渡: ……买唱片。 #face:neutral #line:7afd6888
     旁白: 他手里的袋子是空的。看来老板又劝他先听听看了。
 <<elseif slot() == "evening" and visited_count("Campus_JiangDu_Chat") % 3 == 2>>
     <<act 江渡 look_up>>
-    江渡: 灯。 #face:neutral
+    江渡: 灯。 #face:neutral #line:6338f6e0
     旁白: 他指了指舞台顶上。最边上那盏，一闪，一闪。
     {$player_name}: 坏了？
-    江渡: 四四拍。 #face:neutral
+    江渡: 四四拍。 #face:neutral #line:2a715a9e
 <<elseif slot() == "late_night">>
     <<if quest("seven_tales") == "done">>
-        江渡: 番茄，结了。 #face:smile
+        江渡: 番茄，结了。 #face:smile #line:e813ef9b
         <<act 江渡 interact>>
         旁白: 他指了指最矮的那一棵。
         <<act 我 think>>
         {$player_name}: 不是说它不爱听吗？
-        江渡: ……换了首。
+        江渡: ……换了首。 #line:87d067c1
     <<else>>
         <<act 江渡 whisper>>
-        江渡: 嘘。 #face:neutral
+        江渡: 嘘。 #face:neutral #line:58b59b9d
         旁白: 他指了指身后的番茄架子，把手掌贴在脸边上，歪了歪头。
         {$player_name}: ……睡了？
-        江渡: 嗯。
+        江渡: 嗯。 #line:34092f10
     <<endif>>
 <<elseif $drum_chorus == "jiangdu" and visited_count("Campus_JiangDu_Chat") % 3 == 0>>
-    江渡: 下一首。 #face:neutral
+    江渡: 下一首。 #face:neutral #line:3d44aded
     {$player_name}: 下一首怎么了？
     <<act 江渡 nod>>
-    江渡: 也唱。 #face:smile
+    江渡: 也唱。 #face:smile #line:489549c6
 <<elseif $lost_usb and visited_count("Campus_JiangDu_Chat") % 3 == 1>>
-    江渡: 有新的。 #face:neutral
+    江渡: 有新的。 #face:neutral #line:f8e7027e
     {$player_name}: 新的歌？叫什么？
-    江渡: 「真的最终二」。 #face:down
+    江渡: 「真的最终二」。 #face:down #line:9f832f12
 <<elseif visited_count("Campus_JiangDu_Chat") % 2 == 0>>
     旁白: 他摘下一边耳机，看着我。
     {$player_name}: 没事，打个招呼。
-    江渡: ……嗯。 #face:neutral
+    江渡: ……嗯。 #face:neutral #line:c3919bb8
     旁白: 他没有把耳机戴回去。大概在等我说第二句。
 <<elseif slot() == "lunchtime">>
-    江渡: 罗叙，不在。 #face:concerned
+    江渡: 罗叙，不在。 #face:concerned #line:29068241
     {$player_name}: 我找你也可以啊。
-    江渡: ……没翻译。
+    江渡: ……没翻译。 #line:bedbc862
 <<else>>
-    江渡: 弦，换了。 #face:neutral
+    江渡: 弦，换了。 #face:neutral #line:e557cff3
     {$player_name}: 听起来是不一样。
     <<act 江渡 nod>>
     旁白: 我其实分不出来。不过他点了点头，走的时候步子都轻了。
@@ -3381,32 +3381,32 @@ title: Campus_LuoXu
 title: Campus_LuoXu_Chat
 ---
 <<if quest("drummer") == "pick">>
-    罗叙: 你去过一号窗口了吗？ #face:concerned
+    罗叙: 你去过一号窗口了吗？ #face:concerned #line:a60f29c0
     {$player_name}: 正要去。
     <<act 罗叙 shake>>
-    罗叙: 去了就说……算了，什么都别说。她看你一眼就全知道了。 #face:down
+    罗叙: 去了就说……算了，什么都别说。她看你一眼就全知道了。 #face:down #line:e0b29162
 <<elseif quest("drummer") == "listen">>
-    罗叙: 江渡今天又多说了一句，「很稳」。 #face:neutral
-    罗叙: 翻译过来就是：求求你们快去问问那个人是谁。 #face:smile
+    罗叙: 江渡今天又多说了一句，「很稳」。 #face:neutral #line:4d5450b8
+    罗叙: 翻译过来就是：求求你们快去问问那个人是谁。 #face:smile #line:18db09c7
 <<elseif quest("rice") == "done" and visited_count("Campus_LuoXu_Chat") % 3 == 0>>
-    罗叙: 报的三两二，端到手里得有四两。我妈说我在长个子。 #face:smile
-    罗叙: 其实是她的手，现在一看见我就抖。
+    罗叙: 报的三两二，端到手里得有四两。我妈说我在长个子。 #face:smile #line:61edc30a
+    罗叙: 其实是她的手，现在一看见我就抖。 #line:6e2e7df7
 <<elseif quest("drummer") == "done" and visited_count("Campus_LuoXu_Chat") % 3 == 1>>
-    罗叙: 今天刚买的拨片。 #face:neutral
+    罗叙: 今天刚买的拨片。 #face:neutral #line:072db62a
     旁白: 他把两个裤兜都翻了出来。
     <<act 罗叙 sigh>>
-    罗叙: ……今天刚丢的拨片。 #face:down
+    罗叙: ……今天刚丢的拨片。 #face:down #line:038560e2
 <<elseif visited_count("Campus_LuoXu_Chat") % 3 == 0>>
-    罗叙: 江渡今天说了五个字。我翻译到嗓子都哑了。 #face:down
+    罗叙: 江渡今天说了五个字。我翻译到嗓子都哑了。 #face:down #line:9b358ac7
 <<elseif visited_count("Campus_LuoXu_Chat") % 3 == 1>>
-    罗叙: 有人问我，你怎么知道他是那个意思。 #face:neutral
+    罗叙: 有人问我，你怎么知道他是那个意思。 #face:neutral #line:8a05b075
     <<act 罗叙 shrug>>
-    罗叙: 我不知道啊。我就挑好听的说，他不反对，那就是了。 #face:smile
+    罗叙: 我不知道啊。我就挑好听的说，他不反对，那就是了。 #face:smile #line:482b0d4e
 <<elseif weekday() and slot() == "lunchtime">>
-    罗叙: 看台这里吹得到风。就是能闻见食堂。 #face:concerned
+    罗叙: 看台这里吹得到风。就是能闻见食堂。 #face:concerned #line:c1f5e21a
 <<else>>
-    罗叙: 夏鸣说新歌要「有海的感觉」。江渡说「水」。 #face:neutral
-    罗叙: 我翻译了一下，他是渴了。 #face:neutral
+    罗叙: 夏鸣说新歌要「有海的感觉」。江渡说「水」。 #face:neutral #line:78b40502
+    罗叙: 我翻译了一下，他是渴了。 #face:neutral #line:7d247bce
 <<endif>>
 ===
 
@@ -3427,36 +3427,36 @@ title: Campus_ChengYixing_Chat
 <<endif>>
 <<if quest("rice") == "done" and visited_count("Campus_ChengYixing_Chat") % 3 == 0>>
     <<act 程一行 fist_pump>>
-    程一行: 备餐系统第二版上线了！「原因」那一栏可以手写！ #face:smile
-    程一行: 今天有人填的是，「因为香」。
+    程一行: 备餐系统第二版上线了！「原因」那一栏可以手写！ #face:smile #line:d1faaafa
+    程一行: 今天有人填的是，「因为香」。 #line:eef2ed1e
     {$player_name}: 系统怎么算？
-    程一行: 理论上不会算。我让它加一份。
+    程一行: 理论上不会算。我让它加一份。 #line:c5e7dfe6
 <<elseif quest("lost_list") == "done" and visited_count("Campus_ChengYixing_Chat") % 4 == 1>>
     <<act 程一行 point>>
-    程一行: 你包上那个显卡挂件，是我做的吧！风扇还转吗？ #face:smile
+    程一行: 你包上那个显卡挂件，是我做的吧！风扇还转吗？ #face:smile #line:c8971d54
     {$player_name}: 转。
     <<if visited_count("OldGpu_Install") > 0>>
-        程一行: 我那台服务器的，第三个还得等它想起来。理论上，你那个还是比较强。 #face:smile
+        程一行: 我那台服务器的，第三个还得等它想起来。理论上，你那个还是比较强。 #face:smile #line:ebcc5cb1
     <<else>>
-        程一行: 我那台服务器的已经不转了。理论上，你那个现在比较强。 #face:down
+        程一行: 我那台服务器的已经不转了。理论上，你那个现在比较强。 #face:down #line:cde69901
     <<endif>>
 <<elseif visited_count("Campus_ChengYixing_Chat") % 4 == 0>>
     <<act 程一行 facepalm>>
-    程一行: 今天的 loss 又没降。 #face:down
+    程一行: 今天的 loss 又没降。 #face:down #line:b7bdbe22
     {$player_name}: 白板上那句，是哪天写的？
-    程一行: 三月十二号。「今天」两个字，我每天描一遍。理论上，描了就算今天的。
+    程一行: 三月十二号。「今天」两个字，我每天描一遍。理论上，描了就算今天的。 #line:f1bac4bd
 <<elseif visited_count("Campus_ChengYixing_Chat") % 4 == 1>>
-    程一行: 我写了个脚本，别人发消息，它自动回「在忙」。 #face:smile
+    程一行: 我写了个脚本，别人发消息，它自动回「在忙」。 #face:smile #line:26d7f8f9
     <<act 程一行 scratch>>
-    程一行: 昨晚我妈问我吃了没。它回，「在忙」。 #face:concerned
-    程一行: ……我妈回它，「那忙完再吃」。它回，「在忙」。
+    程一行: 昨晚我妈问我吃了没。它回，「在忙」。 #face:concerned #line:26a3d5e9
+    程一行: ……我妈回它，「那忙完再吃」。它回，「在忙」。 #line:cea11a53
 <<elseif visited_count("Campus_ChengYixing_Chat") % 4 == 2>>
-    程一行: 理论上我三天没睡。 #face:sleepy
+    程一行: 理论上我三天没睡。 #face:sleepy #line:182e1fd5
     {$player_name}: 实际上呢？
     <<act 程一行 yawn>>
-    程一行: 两天半。中间那半天，我在等编译。
+    程一行: 两天半。中间那半天，我在等编译。 #line:2af7f8b4
 <<else>>
-    程一行: 电脑部现在有七台机器，一个部员。平均每人七台！ #face:smile
+    程一行: 电脑部现在有七台机器，一个部员。平均每人七台！ #face:smile #line:20449147
 <<endif>>
 ===
 
@@ -3472,39 +3472,39 @@ title: Campus_YinBanxia_Chat
 ---
 <<if since("seven_tales") >= 1 and $tales_truth == "true" and not $said_yin_headline>>
     <<set $said_yin_headline to true>>
-    殷半夏: 闻风昨天来找我，把三年级那张手抄报还给我了。 #face:neutral
-    殷半夏: 她把标题改了。
+    殷半夏: 闻风昨天来找我，把三年级那张手抄报还给我了。 #face:neutral #line:51474cc2
+    殷半夏: 她把标题改了。 #line:d2037cd6
     {$player_name}: 改成什么？
-    殷半夏: 《三年级女生走了很远》。 #face:smile
+    殷半夏: 《三年级女生走了很远》。 #face:smile #line:a8d23c27
 <<elseif quest("seven_tales") == "done" and $tales_truth == "lamp" and visited_count("Campus_YinBanxia_Chat") % 3 == 0>>
-    殷半夏: 第七页还空着。笔也还夹在里面。 #face:neutral
+    殷半夏: 第七页还空着。笔也还夹在里面。 #face:neutral #line:c3eb016d
     <<act 殷半夏 shake>>
-    殷半夏: 我不催你。它等过八年了。 #face:neutral
+    殷半夏: 我不催你。它等过八年了。 #face:neutral #line:bb087278
 <<elseif quest("seven_tales") != "" and quest("seven_tales") != "done">>
     <<if visited_count("Campus_YinBanxia_Chat") % 2 == 0>>
-        殷半夏: 查到第几个了？别告诉我。 #face:think
+        殷半夏: 查到第几个了？别告诉我。 #face:think #line:8ee1b498
         <<act 殷半夏 no_way>>
-        殷半夏: ……是真的，还是误会？也别告诉我。 #face:concerned
+        殷半夏: ……是真的，还是误会？也别告诉我。 #face:concerned #line:9aed6b08
     <<else>>
-        殷半夏: 天黑以后去。它们不加班，也不早到。 #face:neutral
+        殷半夏: 天黑以后去。它们不加班，也不早到。 #face:neutral #line:e92b4267
     <<endif>>
 <<elseif not weekday() and (slot() == "morning" or slot() == "class" or slot() == "lunchtime" or slot() == "after_school")>>
-    殷半夏: 绘马我都读过了。七成写的是考试，两成写的是人名。 #face:neutral
+    殷半夏: 绘马我都读过了。七成写的是考试，两成写的是人名。 #face:neutral #line:59976a72
     {$player_name}: 还有一成呢？
     <<act 殷半夏 shake>>
-    殷半夏: 不能说。写的人，挂的时候自己都没敢看。 #face:think
+    殷半夏: 不能说。写的人，挂的时候自己都没敢看。 #face:think #line:77d1f2b9
 <<elseif visited_count("Campus_YinBanxia_Chat") % 3 == 0>>
-    殷半夏: 西边的楼梯，上去十三级，下来十二级。 #face:neutral
+    殷半夏: 西边的楼梯，上去十三级，下来十二级。 #face:neutral #line:b7ed4db7
     <<act 我 think>>
     {$player_name}: 是不是数错了？
-    殷半夏: 有记载。数的人都这么说。
+    殷半夏: 有记载。数的人都这么说。 #line:5c40e513
 <<elseif visited_count("Campus_YinBanxia_Chat") % 3 == 1>>
     旁白: 她往我口袋里塞了一张符。上面写的是「早睡」。
-    殷半夏: 防身。 #face:neutral
+    殷半夏: 防身。 #face:neutral #line:3bc56f69
 <<else>>
-    殷半夏: 有人来投稿，说小卖部的面包半夜会少一个。不收，满了。 #face:pout
+    殷半夏: 有人来投稿，说小卖部的面包半夜会少一个。不收，满了。 #face:pout #line:fb19e0b4
     <<act 殷半夏 scratch>>
-    殷半夏: ……而且，那个是我吃的。
+    殷半夏: ……而且，那个是我吃的。 #line:2e52339d
 <<endif>>
 ===
 
@@ -3520,51 +3520,51 @@ title: Campus_Wangshu_Chat
 ---
 <<if quest("star_lens") == "minutes">>
     <<act 沈望舒 plead>>
-    沈望舒: 部会记录在社团楼门口的信箱里。看完请告诉我，部长到底做了什么。 #face:concerned
+    沈望舒: 部会记录在社团楼门口的信箱里。看完请告诉我，部长到底做了什么。 #face:concerned #line:f8fd2ea9
 <<elseif quest("star_lens") == "fetch">>
-    沈望舒: 老街的钟表铺……我好像去过。 #face:think
-    沈望舒: 也可能是梦见去过。本部对此没有记录。 #face:sleepy
+    沈望舒: 老街的钟表铺……我好像去过。 #face:think #line:b9fcb633
+    沈望舒: 也可能是梦见去过。本部对此没有记录。 #face:sleepy #line:b797a174
 <<elseif $star_log == "nest" and not $said_wang_log>>
     <<set $said_wang_log to true>>
     <<act 沈望舒 peace>>
-    沈望舒: 「一窝」，本部正式启用了。已经记了两窝。 #face:neutral
+    沈望舒: 「一窝」，本部正式启用了。已经记了两窝。 #face:neutral #line:5272a204
 <<elseif $star_log == "count" and not $said_wang_log>>
     <<set $said_wang_log to true>>
-    沈望舒: 观测记录多了一栏，「今天是几个人」。 #face:neutral
-    沈望舒: 以前不用写。每天都一样。 #face:smile
+    沈望舒: 观测记录多了一栏，「今天是几个人」。 #face:neutral #line:9c09db8e
+    沈望舒: 以前不用写。每天都一样。 #face:smile #line:a390e37b
 <<elseif $star_log == "round" and not $said_wang_log>>
     <<set $said_wang_log to true>>
-    沈望舒: 最新的记录。晴。圆形。亮。飞过一只蛾子。 #face:neutral
+    沈望舒: 最新的记录。晴。圆形。亮。飞过一只蛾子。 #face:neutral #line:b47bc3d1
     <<act 我 giggle>>
     {$player_name}: 又是蛾子。
-    沈望舒: 同一只。它也来看看修好了没有。 #face:neutral
+    沈望舒: 同一只。它也来看看修好了没有。 #face:neutral #line:0ff775e3
 <<elseif quest("rice") == "done" and weekday() and visited_count("Campus_Wangshu_Chat") % 3 == 0>>
-    沈望舒: 今天中午，二两，加一份。 #face:smile
-    沈望舒: 下午的议题：撑。
+    沈望舒: 今天中午，二两，加一份。 #face:smile #line:fc230bad
+    沈望舒: 下午的议题：撑。 #line:b8242c4b
 <<elseif quest("star_lens") == "done" and visited_count("Campus_Wangshu_Chat") % 3 == 1>>
-    沈望舒: 第四十九次部会。出席，一人。缺席，一人。 #face:neutral
+    沈望舒: 第四十九次部会。出席，一人。缺席，一人。 #face:neutral #line:daeca261
     {$player_name}: 缺席的是谁？
     <<act 沈望舒 point>>
-    沈望舒: 你。没有请假。 #face:pout
+    沈望舒: 你。没有请假。 #face:pout #line:7dc4c103
 <<elseif quest("star_lens") == "done" and visited_count("Campus_Wangshu_Chat") % 3 == 2>>
-    沈望舒: 经费买了一只热水袋。会计签字，部长签字，全票通过。 #face:sleepy
+    沈望舒: 经费买了一只热水袋。会计签字，部长签字，全票通过。 #face:sleepy #line:ed65c97b
 <<elseif slot() == "evening" or slot() == "late_night">>
     <<if visited_count("Campus_Wangshu_Chat") % 2 == 0>>
         <<act 沈望舒 look_up>>
-        沈望舒: 白天也有星星。 #face:neutral
-        沈望舒: 只是太亮了，它们没办法发言。
+        沈望舒: 白天也有星星。 #face:neutral #line:8b29cb13
+        沈望舒: 只是太亮了，它们没办法发言。 #line:9c712397
     <<else>>
-        沈望舒: 住宅区的灯，十一点以后会少一半。最后那几盏，我都认识了。 #face:neutral
-        沈望舒: 三楼靠边的那盏，是你家吧。 #face:neutral
+        沈望舒: 住宅区的灯，十一点以后会少一半。最后那几盏，我都认识了。 #face:neutral #line:cc9d4f08
+        沈望舒: 三楼靠边的那盏，是你家吧。 #face:neutral #line:48959af7
     <<endif>>
 <<elseif visited_count("Campus_Wangshu_Chat") % 2 == 0>>
-    沈望舒: ……赞成的举手…… #face:sleepy
+    沈望舒: ……赞成的举手…… #face:sleepy #line:29c04af8
     <<act 沈望舒 raise_hand>>
     旁白: 她闭着眼睛，自己举起了手。
 <<else>>
     <<act 我 think>>
     {$player_name}: 你怎么都是站着睡？
-    沈望舒: 坐下，就真的睡着了。 #face:sleepy
+    沈望舒: 坐下，就真的睡着了。 #face:sleepy #line:3a5fd363
 <<endif>>
 ===
 
@@ -3580,37 +3580,37 @@ title: Campus_WenFeng_Chat
 ---
 <<if since("seven_tales") >= 1 and $tales_truth == "true" and not $said_wen_headline>>
     <<set $said_wen_headline to true>>
-    闻风: 我昨天，改了一个八年前的标题。 #face:neutral
+    闻风: 我昨天，改了一个八年前的标题。 #face:neutral #line:c4ec7e10
     {$player_name}: 能引用吗？
-    闻风: ……不能。 #face:down
+    闻风: ……不能。 #face:down #line:2cfbd213
     <<act 闻风 shake>>
-    闻风: 这个是道歉，不是新闻。
+    闻风: 这个是道歉，不是新闻。 #line:8997554f
 <<elseif quest("ten_minutes") == "done" and $ten_minutes >= 10 and visited_count("Campus_WenFeng_Chat") % 3 == 0>>
     闻风: 会长的步数图，中间有一段是平的。整整{$ten_minutes}分钟。 #face:smile
     <<act 闻风 whisper>>
-    闻风: 我把那一段剪下来，贴在墙上了。这是独家，不外传。
+    闻风: 我把那一段剪下来，贴在墙上了。这是独家，不外传。 #line:44890147
 <<elseif $lost_pen and visited_count("Campus_WenFeng_Chat") % 4 == 1>>
-    闻风: 步数我不用腿数了，改成看图。 #face:neutral
+    闻风: 步数我不用腿数了，改成看图。 #face:neutral #line:2ab0a66c
     <<act 闻风 sigh>>
-    闻风: 跟在她后面走一天，我脚都起泡了。她还停下来问我，是不是鞋子不合脚。 #face:concerned
+    闻风: 跟在她后面走一天，我脚都起泡了。她还停下来问我，是不是鞋子不合脚。 #face:concerned #line:77770ffd
 <<elseif visited_count("Campus_WenFeng_Chat") % 4 == 0>>
     <<act 闻风 point>>
-    闻风: 你，转学生，陪伴生，姓什么住哪里早饭吃的什么。能引用吗？ #face:smile
+    闻风: 你，转学生，陪伴生，姓什么住哪里早饭吃的什么。能引用吗？ #face:smile #line:f04d65b2
     <<act 我 shake>>
     {$player_name}: 不能。
-    闻风: 好的。「当事人拒绝透露早饭」。 #face:neutral
+    闻风: 好的。「当事人拒绝透露早饭」。 #face:neutral #line:949a504b
 <<elseif visited_count("Campus_WenFeng_Chat") % 4 == 1>>
-    闻风: 独家！明天食堂的菜是—— #face:smile
+    闻风: 独家！明天食堂的菜是—— #face:smile #line:1d526e60
     <<act 闻风 pout>>
-    闻风: ……算了，你又不是我的线人。 #face:pout
+    闻风: ……算了，你又不是我的线人。 #face:pout #line:77f27a31
 <<elseif visited_count("Campus_WenFeng_Chat") % 4 == 2>>
-    闻风: 同一篇稿子，我写了三个标题。最狠的那个，看的人最多。 #face:neutral
+    闻风: 同一篇稿子，我写了三个标题。最狠的那个，看的人最多。 #face:neutral #line:f7ae1edf
     {$player_name}: 你用了哪个？
-    闻风: 第二狠的。 #face:down
-    闻风: ……以前用第一狠的。后来有个同桌，不跟我坐一起了。
+    闻风: 第二狠的。 #face:down #line:e6efa4d7
+    闻风: ……以前用第一狠的。后来有个同桌，不跟我坐一起了。 #line:82743893
 <<else>>
     <<act 闻风 shrug>>
-    闻风: 每件怪事都有个解释，八成是程一行。 #face:neutral
+    闻风: 每件怪事都有个解释，八成是程一行。 #face:neutral #line:f451f0ec
 <<endif>>
 ===
 
@@ -3627,44 +3627,44 @@ title: Campus_TianYe_Chat
 <<if $lost_case and quest("lost_list") == "done" and not $said_tian_sprout>>
     <<set $said_tian_sprout to true>>
     <<act 田野 beckon>>
-    田野: 自行车棚第三格，冒芽了。 #face:smile
+    田野: 自行车棚第三格，冒芽了。 #face:smile #line:ca408213
     <<if visited_count("SevenTales_3") > 0>>
-        田野: 正好在教导主任的车底下。我说的是真的那个教导主任。
+        田野: 正好在教导主任的车底下。我说的是真的那个教导主任。 #line:70690a3d
     <<else>>
-        田野: 正好在教导主任的车底下。
+        田野: 正好在教导主任的车底下。 #line:b0fb4250
     <<endif>>
     <<act 我 surprise>>
     {$player_name}: 会不会被轧到？
     <<act 田野 yes>>
-    田野: 我在旁边插了块牌子，「正在施工」。他今天绕着停的。
+    田野: 我在旁边插了块牌子，「正在施工」。他今天绕着停的。 #line:8f3fb4ff
 <<elseif since("rice") >= 1 and visited_count("Campus_TianYe_Chat") % 3 == 0>>
-    田野: DeepSeek刚来看过稻子。蹲了半天，一句话也没说。 #face:neutral
-    田野: 走的时候，对它们说了句「加油」。 #face:smile
+    田野: DeepSeek刚来看过稻子。蹲了半天，一句话也没说。 #face:neutral #line:e5ce7ea4
+    田野: 走的时候，对它们说了句「加油」。 #face:smile #line:03e51144
 <<elseif not weekday() and (slot() == "morning" or slot() == "class")>>
-    田野: 花店托我来问问，这架紫藤今年怎么开得这么早。 #face:neutral
+    田野: 花店托我来问问，这架紫藤今年怎么开得这么早。 #face:neutral #line:48f630f4
     <<act 田野 shrug>>
-    田野: 我问了。它说睡不着。 #face:smile
-    田野: 花店不信。
+    田野: 我问了。它说睡不着。 #face:smile #line:98f50b0e
+    田野: 花店不信。 #line:1d5dce8d
 <<elseif slot() == "evening" or slot() == "late_night">>
     <<if visited_count("SevenTales_3") > 0>>
         <<act 田野 whisper>>
-        田野: 嘘。教导主任今天心情不好，鱼少。 #face:neutral
+        田野: 嘘。教导主任今天心情不好，鱼少。 #face:neutral #line:b6c170e8
     <<else>>
         <<act 田野 whisper>>
-        田野: 嘘。小声点，它刚下水。 #face:neutral
+        田野: 嘘。小声点，它刚下水。 #face:neutral #line:abefc510
     <<endif>>
     旁白: 黑暗里传来一声。「嘎。」
 <<elseif visited_count("Campus_TianYe_Chat") % 3 == 0>>
-    田野: 这棵叫小王。旁边那棵也叫小王。 #face:neutral
+    田野: 这棵叫小王。旁边那棵也叫小王。 #face:neutral #line:b9d11695
     <<act 我 think>>
     {$player_name}: 怎么都叫小王？
-    田野: 双胞胎。 #face:neutral
+    田野: 双胞胎。 #face:neutral #line:c96b1ece
 <<elseif visited_count("Campus_TianYe_Chat") % 3 == 1>>
-    田野: 有人问我，这个什么时候能吃。这棵是玫瑰。 #face:concerned
-    田野: 我说，你别急。
+    田野: 有人问我，这个什么时候能吃。这棵是玫瑰。 #face:concerned #line:bf8c24ad
+    田野: 我说，你别急。 #line:cf770a89
 <<else>>
-    田野: 温室的番茄，今年长得特别快。 #face:think
-    田野: 我也不知道为什么。我只是让江渡晚上过来帮忙看着。 #face:smile
+    田野: 温室的番茄，今年长得特别快。 #face:think #line:992f3507
+    田野: 我也不知道为什么。我只是让江渡晚上过来帮忙看着。 #face:smile #line:6573732d
 <<endif>>
 ===
 
@@ -3692,86 +3692,86 @@ title: Campus_ChatGPT_Chat
     -> 在忙吗？
 <<endif>>
 <<if quest("lost_list") == "card">>
-    ChatGPT: 水池边有一张学生证？ #face:concerned
+    ChatGPT: 水池边有一张学生证？ #face:concerned #line:67f45212
     <<act ChatGPT invite>>
-    ChatGPT: ……应该是哪位好同学的。你去看看吧，不着急。 #face:neutral
+    ChatGPT: ……应该是哪位好同学的。你去看看吧，不着急。 #face:neutral #line:10cc01fb
 <<elseif quest("ten_minutes") == "cafe">>
     <<act ChatGPT yes>>
-    ChatGPT: 我把两份报告提前写完了。十分钟，已经空出来了。 #face:smile
-    ChatGPT: ……是正着空出来的，没有往后挪。 #face:neutral
+    ChatGPT: 我把两份报告提前写完了。十分钟，已经空出来了。 #face:smile #line:99b214e5
+    ChatGPT: ……是正着空出来的，没有往后挪。 #face:neutral #line:00cd9106
 <<elseif quest("ten_minutes") == "done" and not $said_gpt_ten>>
     <<set $said_gpt_ten to true>>
-    ChatGPT: 今天自己坐了四分钟。分两次。 #face:smile
+    ChatGPT: 今天自己坐了四分钟。分两次。 #face:smile #line:4bce7e55
     {$player_name}: 咖啡店那次不算？
-    ChatGPT: 那次有人盯着，不算。以前是零。我不擅长画趋势图，但是应该在上升。
+    ChatGPT: 那次有人盯着，不算。以前是零。我不擅长画趋势图，但是应该在上升。 #line:e31091d6
 <<elseif $lost_card == "retake" and not $said_gpt_card>>
     <<set $said_gpt_card to true>>
-    ChatGPT: 新的学生证照片，审核通过了。 #face:smile
+    ChatGPT: 新的学生证照片，审核通过了。 #face:smile #line:1bc17e37
     {$player_name}: 谁审核的？
-    ChatGPT: 我。……犹豫了十五分钟。 #face:neutral
+    ChatGPT: 我。……犹豫了十五分钟。 #face:neutral #line:d2febce4
 <<elseif $lost_card == "keep" and not $said_gpt_card>>
     <<set $said_gpt_card to true>>
-    ChatGPT: 学生证还是用原来那张。今天有人问我，拍照的时候在想什么。 #face:neutral
-    ChatGPT: 以前从来没有人问过。 #face:smile
+    ChatGPT: 学生证还是用原来那张。今天有人问我，拍照的时候在想什么。 #face:neutral #line:e4938708
+    ChatGPT: 以前从来没有人问过。 #face:smile #line:e60f1ee6
 <<elseif $lost_card == "back" and not $said_gpt_card>>
     <<set $said_gpt_card to true>>
-    ChatGPT: 参考图，我从学生证上揭下来了。 #face:neutral
+    ChatGPT: 参考图，我从学生证上揭下来了。 #face:neutral #line:b94a98e0
     <<act 我 surprise>>
     {$player_name}: 扔了？
-    ChatGPT: 夹在日程本里。不当参考了，就是一张照片。 #face:smile
+    ChatGPT: 夹在日程本里。不当参考了，就是一张照片。 #face:smile #line:60e51ff4
 <<elseif quest("chopsticks") == "done" and not $said_gpt_roof>>
     <<set $said_gpt_roof to true>>
-    ChatGPT: 天台那扇门，我请人上了油。 #face:neutral
+    ChatGPT: 天台那扇门，我请人上了油。 #face:neutral #line:bb0ec084
     <<act ChatGPT count>>
-    ChatGPT: 第一，不会响了。第二，她就不会被吓一跳了。 #face:smile
-    ChatGPT: ……听说现在，是两个人在上面吃饭。
+    ChatGPT: 第一，不会响了。第二，她就不会被吓一跳了。 #face:smile #line:4781d47f
+    ChatGPT: ……听说现在，是两个人在上面吃饭。 #line:66faf38c
 <<elseif not weekday() and slot() != "evening" and slot() != "late_night">>
     <<if visited_count("Campus_ChatGPT_Chat") % 2 == 0>>
-        ChatGPT: 今天的议程是散步。第一，往左走。第二…… #face:smile
-        ChatGPT: 第二，还没有想好。 #face:neutral
+        ChatGPT: 今天的议程是散步。第一，往左走。第二…… #face:smile #line:2cf653f6
+        ChatGPT: 第二，还没有想好。 #face:neutral #line:52431b63
     <<else>>
         {$player_name}: 周末也看清单？
-        ChatGPT: 这一张不是工作。是想看的花，按开花的先后排的。 #face:smile
+        ChatGPT: 这一张不是工作。是想看的花，按开花的先后排的。 #face:smile #line:c49e515a
     <<endif>>
 <<elseif slot() == "morning">>
     <<if visited_count("Campus_ChatGPT_Chat") % 2 == 0>>
         <<act ChatGPT point>>
-        ChatGPT: 早上好。鞋带散了，左边那只。 #face:smile
+        ChatGPT: 早上好。鞋带散了，左边那只。 #face:smile #line:55019a60
     <<else>>
-        ChatGPT: 早上好，转学生。今天没有踩着铃进来。 #face:smile
+        ChatGPT: 早上好，转学生。今天没有踩着铃进来。 #face:smile #line:475bf793
     <<endif>>
 <<elseif slot() == "class">>
-    ChatGPT: 现在是上课时间。 #face:neutral
-    ChatGPT: ……如果是来补交材料，我可以当作没有看见。如果是逃课，第一，请从后门走。 #face:smile
+    ChatGPT: 现在是上课时间。 #face:neutral #line:d2967fd1
+    ChatGPT: ……如果是来补交材料，我可以当作没有看见。如果是逃课，第一，请从后门走。 #face:smile #line:45064553
 <<elseif slot() == "lunchtime">>
     <<if visited_count("Campus_ChatGPT_Chat") % 2 == 0>>
-        ChatGPT: 午休很安静。刚才进来了三个人，都是来借订书机的。 #face:neutral
+        ChatGPT: 午休很安静。刚才进来了三个人，都是来借订书机的。 #face:neutral #line:1e5daff7
         {$player_name}: 你吃饭了吗？
-        ChatGPT: 吃了。……一小碗。 #face:smile
+        ChatGPT: 吃了。……一小碗。 #face:smile #line:6bfd543b
     <<else>>
         <<act ChatGPT invite>>
-        ChatGPT: 请坐。哪一把都可以。 #face:smile
+        ChatGPT: 请坐。哪一把都可以。 #face:smile #line:da455fba
         旁白: 八把椅子，一张沙发，全都空着。她站着，把重心从左脚换到了右脚。
     <<endif>>
 <<elseif slot() == "after_school">>
     <<if visited_count("Campus_ChatGPT_Chat") % 2 == 0>>
-        ChatGPT: 路上小心，别边走边看手机。 #face:smile
+        ChatGPT: 路上小心，别边走边看手机。 #face:smile #line:d92b0bb2
         <<act ChatGPT giggle>>
-        ChatGPT: ……地图除外。你好像真的需要看地图。
+        ChatGPT: ……地图除外。你好像真的需要看地图。 #line:c542cfdf
     <<else>>
-        ChatGPT: 到今天为止，一共有一百九十六位同学跟我说过「明天见」。 #face:neutral
-        ChatGPT: 都见到了。 #face:smile
+        ChatGPT: 到今天为止，一共有一百九十六位同学跟我说过「明天见」。 #face:neutral #line:513c6b2a
+        ChatGPT: 都见到了。 #face:smile #line:4050858f
     <<endif>>
 <<else>>
     <<if visited_count("Campus_ChatGPT_Chat") % 2 == 0 or not weekday()>>
-        ChatGPT: 还有最后一份，看完就回去。 #face:smile
+        ChatGPT: 还有最后一份，看完就回去。 #face:smile #line:40d8bd3f
         {$player_name}: 那上一份呢？
-        ChatGPT: 上一份，也是最后一份。 #face:neutral
+        ChatGPT: 上一份，也是最后一份。 #face:neutral #line:8ca01866
     <<else>>
         旁白: 窗户开着一条缝。她站在窗前，手腕上的终端没有亮。
-        ChatGPT: 从这里能看见食堂。最里面那张桌子，还有人在续饭。 #face:neutral
-        ChatGPT: ……第六碗了。 #face:smile
-        ChatGPT: 你也早点回去吧。今天辛苦了。
+        ChatGPT: 从这里能看见食堂。最里面那张桌子，还有人在续饭。 #face:neutral #line:1497d36c
+        ChatGPT: ……第六碗了。 #face:smile #line:9d2fcbb8
+        ChatGPT: 你也早点回去吧。今天辛苦了。 #line:e48ab5c2
     <<endif>>
 <<endif>>
 <<if quest("chopsticks") == "done" and slot() != "class" and $hang_chatgpt != string(days()) + slot()>>
@@ -3785,9 +3785,9 @@ title: Campus_ChatGPT_Hang
 ---
 <<set $hang_chatgpt to string(days()) + slot()>>
 <<if not weekday() and slot() != "evening">>
-    ChatGPT: 今天没有要帮忙的事。 #face:neutral
+    ChatGPT: 今天没有要帮忙的事。 #face:neutral #line:54f8a0bf
     <<act ChatGPT invite>>
-    ChatGPT: ……如果不介意，可以帮我一起看花。 #face:smile
+    ChatGPT: ……如果不介意，可以帮我一起看花。 #face:smile #line:9683b999
     旁白: 她照着清单，一棵一棵看过去。看到第四棵，花还没有开。
     {$player_name}: 先看下一棵？
     旁白: 她把清单折起来，在旁边的长椅上坐下了。我们等了一会儿，它没有开。她看起来并不着急。
@@ -3795,7 +3795,7 @@ title: Campus_ChatGPT_Hang
     <<set $hangs_chatgpt += 1>>
     旁白: 三箱器材，要从一楼搬到三楼。她抱起最大的那一箱。
     {$player_name}: 一起抬吧。
-    ChatGPT: 这一箱我一个人可以。 #face:smile
+    ChatGPT: 这一箱我一个人可以。 #face:smile #line:52b01739
     {$player_name}: 我知道。
     旁白: 她想了想，把箱子的一边让了出来。上楼梯的时候，我们谁也没有喊一二三，步子居然是齐的。
 <<elseif $hangs_chatgpt % 3 == 1>>
@@ -3803,22 +3803,22 @@ title: Campus_ChatGPT_Hang
     旁白: 我陪她把一层楼的窗户关了一遍。她每关一扇，都会用手再推一下。
     {$player_name}: 每天都要检查？
     <<act ChatGPT count>>
-    ChatGPT: 第一，风会把试卷吹走。第二…… #face:neutral
-    ChatGPT: 第二，我喜欢它们一扇一扇关上的声音。 #face:smile
+    ChatGPT: 第一，风会把试卷吹走。第二…… #face:neutral #line:79e01f19
+    ChatGPT: 第二，我喜欢它们一扇一扇关上的声音。 #face:smile #line:3031fe84
     {$player_name}: 这一条，不像工作。
     <<act ChatGPT whisper>>
-    ChatGPT: ……请不要告诉别人。
+    ChatGPT: ……请不要告诉别人。 #line:c481f390
 <<else>>
     <<set $hangs_chatgpt += 1>>
     {$player_name}: 今天试一试，说话不分点。
-    ChatGPT: 好的。首先—— #face:smile
+    ChatGPT: 好的。首先—— #face:smile #line:e9070dbb
     {$player_name}: 嗯？
     ChatGPT: …… #face:concerned
-    ChatGPT: 昨天，有一只蜜蜂飞进学生会室，停在印泥上。后来，它在预算表上走了一圈。 #face:think
-    ChatGPT: 我没有盖住它。那几个脚印，现在还在第四页上。
+    ChatGPT: 昨天，有一只蜜蜂飞进学生会室，停在印泥上。后来，它在预算表上走了一圈。 #face:think #line:73620806
+    ChatGPT: 我没有盖住它。那几个脚印，现在还在第四页上。 #line:658549d9
     {$player_name}: ……这个很好。
     <<act ChatGPT scratch>>
-    ChatGPT: 可是没有结论。 #face:concerned
+    ChatGPT: 可是没有结论。 #face:concerned #line:3820c053
     {$player_name}: 不用有。
 <<endif>>
 <<pass 60>>
@@ -3849,16 +3849,16 @@ title: Campus_Claude_Chat
     -> 没什么，过来看看你。
 <<endif>>
 <<if quest("chopsticks") != "done">>
-    Claude: 她走的时候，没有关门。 #face:neutral
-    Claude: ……她平时都关的。 #face:smile
+    Claude: 她走的时候，没有关门。 #face:neutral #line:1010b43f
+    Claude: ……她平时都关的。 #face:smile #line:5fb9e220
 <<elseif not $said_claude_lunch>>
     <<set $said_claude_lunch to true>>
     <<act Claude glasses>>
-    Claude: 天台的位子，占到了吗？ #face:smile
+    Claude: 天台的位子，占到了吗？ #face:smile #line:b3b30fee
     {$player_name}: 占到了。她说，你存了常用语。
-    Claude: 「饭要慢慢吃」？ #face:think
+    Claude: 「饭要慢慢吃」？ #face:think #line:b69149c0
     {$player_name}: 她今天吃得很慢。
-    Claude: ……那就值得存。 #face:smile
+    Claude: ……那就值得存。 #face:smile #line:e34e4990
 <<elseif quest("sticky_notes") == "done" and $note_reply == "knock" and visited_count("Campus_Claude_Chat") % 3 == 0>>
     <<act Claude knock_once>>
     旁白: 她没有抬头，在手边敲了一下。笃。
@@ -3868,90 +3868,90 @@ title: Campus_Claude_Chat
         旁白: 她翻过一页，嘴角弯了弯。
     -> 紧张了？
         <<act Claude shake>>
-        Claude: 没有。 #face:neutral
-        Claude: ……今天是在打招呼。 #face:smile
+        Claude: 没有。 #face:neutral #line:02822418
+        Claude: ……今天是在打招呼。 #face:smile #line:6c38a485
 <<elseif quest("sticky_notes") == "done" and $note_reply == "again" and visited_count("Campus_Claude_Chat") % 3 == 0>>
-    Claude: 上次那个问题，我还没有把握。 #face:think
-    Claude: 不过，比上次多了一点点。 #face:smile
+    Claude: 上次那个问题，我还没有把握。 #face:think #line:cf0ee388
+    Claude: 不过，比上次多了一点点。 #face:smile #line:a0c22169
 <<elseif quest("sticky_notes") == "done" and $note_reply == "same" and visited_count("Campus_Claude_Chat") % 3 == 0>>
-    Claude: 今天，那一排有几个？ #face:neutral
+    Claude: 今天，那一排有几个？ #face:neutral #line:c7d78d57
     {$player_name}: 一个。你呢？
-    Claude: 那就是一个半。 #face:smile
+    Claude: 那就是一个半。 #face:smile #line:272b265c
 <<elseif quest("sticky_notes") == "done" and $note_told == "chair" and not $said_claude_note>>
     <<set $said_claude_note to true>>
-    Claude: 我在图书馆第三把椅子上贴了一张便签。写的是「是椅子」。 #face:smile
+    Claude: 我在图书馆第三把椅子上贴了一张便签。写的是「是椅子」。 #face:smile #line:01a7b3e6
     <<act Claude giggle>>
-    Claude: 柏老师说，这两天，坐它的人特别多。
+    Claude: 柏老师说，这两天，坐它的人特别多。 #line:2d71c215
 <<elseif quest("sticky_notes") == "done" and $note_told == "soup" and not $said_claude_note>>
     <<set $said_claude_note to true>>
-    Claude: 我去跟桂姨说了。汤的事。 #face:neutral
+    Claude: 我去跟桂姨说了。汤的事。 #face:neutral #line:832f128a
     {$player_name}: 她难过了吗？
-    Claude: 她看了我很久，然后给我多打了一份豆腐。 #face:smile
+    Claude: 她看了我很久，然后给我多打了一份豆腐。 #face:smile #line:297d294a
     <<act Claude think>>
-    Claude: ……我还在想，这属于哪一种反应。 #face:think
+    Claude: ……我还在想，这属于哪一种反应。 #face:think #line:82f39083
 <<elseif quest("sticky_notes") == "done" and $note_told == "none" and not $said_claude_note>>
     <<set $said_claude_note to true>>
-    Claude: 写错字的那位同学，今天又给我看她的手臂了。 #face:smile
-    Claude: 这一次，她写的是「加油」。
+    Claude: 写错字的那位同学，今天又给我看她的手臂了。 #face:smile #line:bebe0b5c
+    Claude: 这一次，她写的是「加油」。 #line:cd32af2c
 <<elseif quest("sticky_notes") == "done" and visited_count("Campus_Claude_Chat") % 4 == 1>>
-    Claude: 我现在写便签，会在底下空两行。 #face:smile
-    Claude: 昨天有人在上面回了一句。「你的字好小」。
+    Claude: 我现在写便签，会在底下空两行。 #face:smile #line:962efa7c
+    Claude: 昨天有人在上面回了一句。「你的字好小」。 #line:8ece98a2
 <<elseif not weekday() and (slot() == "morning" or slot() == "class")>>
     <<if visited_count("Campus_Claude_Chat") % 2 == 0>>
-        Claude: 紫藤开了。这个位子，我上礼拜就来占了。 #face:smile
+        Claude: 紫藤开了。这个位子，我上礼拜就来占了。 #face:smile #line:d99eb5ff
         <<act 我 look_up>>
         {$player_name}: 打算坐到什么时候？
-        Claude: 大概，坐到它谢。
+        Claude: 大概，坐到它谢。 #line:bb65089c
     <<else>>
-        Claude: 刚才有个小朋友问我，云为什么不掉下来。 #face:neutral
-        Claude: 我解释了十分钟。她说，哦，因为它不想。 #face:think
-        Claude: ……我觉得她的版本也很好。 #face:smile
+        Claude: 刚才有个小朋友问我，云为什么不掉下来。 #face:neutral #line:727cdd75
+        Claude: 我解释了十分钟。她说，哦，因为它不想。 #face:think #line:43943e88
+        Claude: ……我觉得她的版本也很好。 #face:smile #line:6c9a3745
     <<endif>>
 <<elseif slot() == "morning">>
     <<if visited_count("Campus_Claude_Chat") % 2 == 0>>
-        Claude: 早。昨晚睡了吗？ #face:smile
+        Claude: 早。昨晚睡了吗？ #face:smile #line:7bba3568
         {$player_name}: 睡了。
         <<act Claude glasses>>
-        Claude: ……这次，我大概有七成相信。 #face:think
+        Claude: ……这次，我大概有七成相信。 #face:think #line:943af232
     <<else>>
-        Claude: 早。DeepSeek在食堂，说是吃早饭。 #face:smile
-        Claude: 我刚才路过，她抱着碗睡着了。
+        Claude: 早。DeepSeek在食堂，说是吃早饭。 #face:smile #line:0be08f32
+        Claude: 我刚才路过，她抱着碗睡着了。 #line:73dc248f
     <<endif>>
 <<elseif slot() == "class">>
-    Claude: 老师看过来了。 #whisper #face:concerned
+    Claude: 老师看过来了。 #whisper #face:concerned #line:ccbe3bf0
     旁白: 她把课本往我这边推了推，挡住了我的手机。
 <<elseif weekday() and slot() == "lunchtime">>
     <<if visited_count("Campus_Claude_Chat") % 2 == 0>>
-        Claude: 图书馆太安静了，一不小心就看得很快。 #face:neutral
+        Claude: 图书馆太安静了，一不小心就看得很快。 #face:neutral #line:27037528
         <<act Claude nod>>
-        Claude: 在教室，每看两行就有人笑一声。刚刚好。 #face:smile
+        Claude: 在教室，每看两行就有人笑一声。刚刚好。 #face:smile #line:6e0559b2
     <<else>>
-        Claude: 贴着「调试中」的那张桌子，今天有人擦过了。 #face:neutral
+        Claude: 贴着「调试中」的那张桌子，今天有人擦过了。 #face:neutral #line:a34ab259
         {$player_name}: 你擦的？
         <<act Claude fix_hair>>
-        Claude: ……第二遍是我。 #face:down
+        Claude: ……第二遍是我。 #face:down #line:49b47b3c
     <<endif>>
 <<elseif slot() == "evening">>
     <<if visited_count("Campus_Claude_Chat") % 2 == 0>>
-        Claude: 店主把我上次看到的那一页，折了一个角。 #face:concerned
-        Claude: 我跟他说，书不能折角。他说，折了，你才会再来。 #face:neutral
-        Claude: ……他说对了。 #face:down
+        Claude: 店主把我上次看到的那一页，折了一个角。 #face:concerned #line:cbf0d04e
+        Claude: 我跟他说，书不能折角。他说，折了，你才会再来。 #face:neutral #line:e001f132
+        Claude: ……他说对了。 #face:down #line:08b3a9a0
     <<else>>
-        Claude: 这本我只剩最后三页了。 #face:neutral
+        Claude: 这本我只剩最后三页了。 #face:neutral #line:a35edacc
         {$player_name}: 怎么不看完？
         <<act Claude shake>>
-        Claude: 今天还不想跟他们告别。明天再看。 #face:neutral
+        Claude: 今天还不想跟他们告别。明天再看。 #face:neutral #line:9b543e69
     <<endif>>
 <<else>>
     <<if visited_count("Campus_Claude_Chat") % 3 == 0>>
-        Claude: 这本书的结尾，我不太确定自己有没有看懂。 #face:think
-        Claude: 你看完以后，可以跟我说说吗？说错了也没关系。我可能也是错的。 #face:neutral
+        Claude: 这本书的结尾，我不太确定自己有没有看懂。 #face:think #line:da7a5b99
+        Claude: 你看完以后，可以跟我说说吗？说错了也没关系。我可能也是错的。 #face:neutral #line:83128c2f
     <<elseif visited_count("Campus_Claude_Chat") % 3 == 1>>
-        Claude: 你坐到我旁边的时候，椅子没有响。 #face:neutral
-        Claude: ……你坐的是第二把。 #face:smile
+        Claude: 你坐到我旁边的时候，椅子没有响。 #face:neutral #line:bdfd2aaa
+        Claude: ……你坐的是第二把。 #face:smile #line:bfa48739
     <<else>>
-        Claude: 有人在还书的时候，把一片樱花也还回来了。 #face:smile
-        Claude: 夹在第七十三页。我又夹回去了，它好像是借那一页的。
+        Claude: 有人在还书的时候，把一片樱花也还回来了。 #face:smile #line:90d6d25d
+        Claude: 夹在第七十三页。我又夹回去了，它好像是借那一页的。 #line:34ee4c1a
     <<endif>>
 <<endif>>
 <<if quest("chopsticks") == "done" and slot() != "class" and $hang_claude != string(days()) + slot()>>
@@ -3968,29 +3968,29 @@ title: Campus_Claude_Hang
 <<if $hangs_claude % 3 == 1>>
     旁白: 她看她的书，我看我的。翻页的声音一前一后。
     旁白: 过了一会儿，变成同时翻了。
-    Claude: ……你是不是在等我？ #face:think
+    Claude: ……你是不是在等我？ #face:think #line:331e591e
     <<act 我 shrug>>
     {$player_name}: 你不也在等我吗？
     旁白: 她没有回答。下一页，她翻得比我慢了半拍。
 <<elseif $hangs_claude % 3 == 2>>
     {$player_name}: 今天写便签了吗？
     <<act Claude shake>>
-    Claude: 写了。……只是天气。真的只是天气。 #face:concerned
+    Claude: 写了。……只是天气。真的只是天气。 #face:concerned #line:97fb557c
     旁白: 她把便签转过来给我看。
     文件: 「有云。有一朵像羊，一只不太确定的羊。」
     {$player_name}: ……羊怎么不确定？
-    Claude: 它后来变成了椅子。 #face:smile
+    Claude: 它后来变成了椅子。 #face:smile #line:aebef25d
 <<else>>
     <<act Claude think>>
-    Claude: 我想问你一件事。「我不太确定」这句话，我是不是说得太多了？ #face:concerned
+    Claude: 我想问你一件事。「我不太确定」这句话，我是不是说得太多了？ #face:concerned #line:d71a008e
     -> 是有一点。
-        Claude: 嗯。……我不太确定能不能改。 #face:down
+        Claude: 嗯。……我不太确定能不能改。 #face:down #line:17583110
         <<act Claude giggle>>
         旁白: 说完，她自己先笑了。
     -> 那你确定的时候，多久一次？
-        Claude: 今天有一次。 #face:neutral
+        Claude: 今天有一次。 #face:neutral #line:00aefba8
         {$player_name}: 是什么？
-        Claude: 我觉得你会过来。所以旁边的位子，没有放书。 #face:smile
+        Claude: 我觉得你会过来。所以旁边的位子，没有放书。 #face:smile #line:055b0c52
 <<endif>>
 <<pass 60>>
 <<coop Claude 1>>
@@ -4022,100 +4022,100 @@ title: Campus_DeepSeek_Chat
 <<if quest("chopsticks") != "done">>
     旁白: 她把一只手平放在旁边的空地上，按得很认真。
     <<act DeepSeek shake>>
-    DeepSeek: 占着呢。 #face:neutral
+    DeepSeek: 占着呢。 #face:neutral #line:1f4ee0a5
 <<elseif has("lunch_ticket") > 0>>
-    DeepSeek: 餐券还有{has("lunch_ticket")}张没送出去。 #face:neutral
-    DeepSeek: ……不急。只是数一下。 #face:pout
+    DeepSeek: 餐券还有{has("lunch_ticket")}张没送出去。 #face:neutral #line:bbd50ab8
+    DeepSeek: ……不急。只是数一下。 #face:pout #line:58c44534
 <<elseif quest("rice") == "tomorrow">>
-    DeepSeek: 明天中午，有一场面试。很重要。 #face:neutral
+    DeepSeek: 明天中午，有一场面试。很重要。 #face:neutral #line:050178fd
     {$player_name}: 什么面试？
-    DeepSeek: 不要问。会紧张。 #face:pout
+    DeepSeek: 不要问。会紧张。 #face:pout #line:2081e7fb
 <<elseif $chop_next_time and not $said_deep_next and since("chopsticks") >= 1>>
     <<set $said_deep_next to true>>
-    DeepSeek: 那件「下次」的事。 #face:pout
+    DeepSeek: 那件「下次」的事。 #face:pout #line:0186d05a
     {$player_name}: 什么下次？
-    DeepSeek: 一起去食堂。……我自己先去试了一次。没有被咬。 #face:neutral
-    DeepSeek: 下次可以一起了。路线我都走熟了。 #face:smile
+    DeepSeek: 一起去食堂。……我自己先去试了一次。没有被咬。 #face:neutral #line:f64963e5
+    DeepSeek: 下次可以一起了。路线我都走熟了。 #face:smile #line:cb11137e
 <<elseif quest("rice") == "done" and visited_count("Campus_DeepSeek_Chat") % 4 == 0>>
-    DeepSeek: 稻子今天高了零点四厘米。 #face:smile
+    DeepSeek: 稻子今天高了零点四厘米。 #face:smile #line:89caf2d5
     <<act 我 surprise>>
     {$player_name}: 你去量了？
     <<if $rice_plan == "cook">>
-        DeepSeek: 每天量。量完，回去练按开关。……成功率，百分之百。 #face:pout
+        DeepSeek: 每天量。量完，回去练按开关。……成功率，百分之百。 #face:pout #line:0b0ada21
     <<else>>
-        DeepSeek: 每天量。……跟它们说好了，九月之前，都不许停。 #face:neutral
+        DeepSeek: 每天量。……跟它们说好了，九月之前，都不许停。 #face:neutral #line:643c3507
     <<endif>>
 <<elseif quest("seven_tales") == "done" and not $said_deep_tales>>
     <<set $said_deep_tales to true>>
-    DeepSeek: 怪谈的排名，殷半夏改了。我现在排第三。 #face:smile
+    DeepSeek: 怪谈的排名，殷半夏改了。我现在排第三。 #face:smile #line:f6223f62
     {$player_name}: 鸭子呢？
-    DeepSeek: 退出了。它说要专心管纪律。 #face:neutral
+    DeepSeek: 退出了。它说要专心管纪律。 #face:neutral #line:924b9f7c
 <<elseif not weekday() and (slot() == "morning" or slot() == "class" or slot() == "evening")>>
     <<if visited_count("Campus_DeepSeek_Chat") % 2 == 0>>
-        DeepSeek: 这条河流到海里，要两天。 #face:neutral
+        DeepSeek: 这条河流到海里，要两天。 #face:neutral #line:44c91cfa
         {$player_name}: 你算的？
-        DeepSeek: 上个礼拜放了一片叶子。今天在算，它到哪里了。
+        DeepSeek: 上个礼拜放了一片叶子。今天在算，它到哪里了。 #line:80e7dc9f
     <<else>>
-        DeepSeek: 钓鱼的人问我，要不要吃鱼片。 #face:pout
+        DeepSeek: 钓鱼的人问我，要不要吃鱼片。 #face:pout #line:8aa128b1
         <<act DeepSeek shake>>
-        DeepSeek: 我说，已经有了。 #face:neutral
+        DeepSeek: 我说，已经有了。 #face:neutral #line:6b8b708b
     <<endif>>
 <<elseif slot() == "morning">>
     <<if visited_count("Campus_DeepSeek_Chat") % 2 == 0>>
-        DeepSeek: 早上的饭和中午的饭，不是同一锅。 #face:sleepy
+        DeepSeek: 早上的饭和中午的饭，不是同一锅。 #face:sleepy #line:e3583b3c
         {$player_name}: 哪一锅好？
         <<act DeepSeek no_way>>
-        DeepSeek: 都好。……这种问题，不要让我选。 #face:pout
+        DeepSeek: 都好。……这种问题，不要让我选。 #face:pout #line:a4d5538e
     <<else>>
-        DeepSeek: 早上人少。尾巴可以放在旁边的椅子上。 #face:sleepy
+        DeepSeek: 早上人少。尾巴可以放在旁边的椅子上。 #face:sleepy #line:a4f871a1
     <<endif>>
 <<elseif slot() == "class">>
     旁白: 她趴在桌上。头顶的对话框还开着，里面只有一个字：「饭」。
-    DeepSeek: ……我没睡。 #whisper #face:sleepy
+    DeepSeek: ……我没睡。 #whisper #face:sleepy #line:acf7f2fe
 <<elseif slot() == "evening" and not $said_deep_fish>>
     <<set $said_deep_fish to true>>
-    DeepSeek: 一号窗口今天又是酸菜鱼片。 #face:neutral
+    DeepSeek: 一号窗口今天又是酸菜鱼片。 #face:neutral #line:f71c4dcb
     {$player_name}: 你点了？
     <<if $chop_fish == "ate">>
-        DeepSeek: 点了。上次批准过。批条上没有写有效期。 #face:neutral
+        DeepSeek: 点了。上次批准过。批条上没有写有效期。 #face:neutral #line:2e034e9d
     <<elseif $chop_fish == "mine">>
-        DeepSeek: 没有。那是鱼片的。……鱼片的鱼片。 #face:pout
+        DeepSeek: 没有。那是鱼片的。……鱼片的鱼片。 #face:pout #line:50af532b
     <<else>>
         <<act DeepSeek think>>
-        DeepSeek: 点了。十二片。除得尽。 #face:neutral
+        DeepSeek: 点了。十二片。除得尽。 #face:neutral #line:adba37e0
         旁白: 碗里还剩六片，一片也没有动。
     <<endif>>
 <<elseif slot() == "evening">>
     <<if visited_count("Campus_DeepSeek_Chat") % 2 == 0>>
-        DeepSeek: 今天无限续。 #face:smile
+        DeepSeek: 今天无限续。 #face:smile #line:c37c8847
         {$player_name}: 你续了几次？
         <<act DeepSeek whisper>>
-        DeepSeek: ……三次。不要告诉别人是六次。 #face:pout
+        DeepSeek: ……三次。不要告诉别人是六次。 #face:pout #line:46eb1c18
     <<else>>
-        DeepSeek: 墙上写着「一粒米也不要浪费」。 #face:neutral
-        DeepSeek: 每次来，都检查一遍自己的碗。……今天也合格。 #face:smile
+        DeepSeek: 墙上写着「一粒米也不要浪费」。 #face:neutral #line:5b1da33b
+        DeepSeek: 每次来，都检查一遍自己的碗。……今天也合格。 #face:smile #line:39354ed2
     <<endif>>
 <<elseif slot() == "late_night">>
-    DeepSeek: 凌晨三点，有例行维护。鱼片先回去睡。 #face:sleepy
+    DeepSeek: 凌晨三点，有例行维护。鱼片先回去睡。 #face:sleepy #line:9f25fcb0
     {$player_name}: 那你呢？
-    DeepSeek: 我在等它。……有时候，它会叫我。今天还没有。 #face:neutral
+    DeepSeek: 我在等它。……有时候，它会叫我。今天还没有。 #face:neutral #line:2d56c0c6
 <<elseif $chop_keep == "me" and visited_count("Campus_DeepSeek_Chat") % 4 == 1>>
-    DeepSeek: 筷子带了吗？ #face:neutral
+    DeepSeek: 筷子带了吗？ #face:neutral #line:009e8a4c
     旁白: 我从书包里拿出那双木筷子。
-    DeepSeek: ……抽查合格。 #face:neutral
+    DeepSeek: ……抽查合格。 #face:neutral #line:cbcb527d
 <<elseif $chop_keep == "her" and visited_count("Campus_DeepSeek_Chat") % 4 == 1>>
     旁白: 她旁边放着一只细长的布袋，里面是两双筷子。
-    DeepSeek: 库存正常。 #face:neutral
+    DeepSeek: 库存正常。 #face:neutral #line:00515708
 <<elseif visited_count("Campus_DeepSeek_Chat") % 4 == 2>>
-    DeepSeek: 昨天算到一半，睡着了。醒过来，答案写好了。 #face:think
+    DeepSeek: 昨天算到一半，睡着了。醒过来，答案写好了。 #face:think #line:bad1e51c
     {$player_name}: 那不是很好吗？
     <<act DeepSeek sigh>>
-    DeepSeek: 不知道是谁写的。……所以又重新算了一遍。 #face:pout
+    DeepSeek: 不知道是谁写的。……所以又重新算了一遍。 #face:pout #line:96988392
 <<elseif visited_count("Campus_DeepSeek_Chat") % 4 == 3>>
-    DeepSeek: 那只鸽子又来了。 #face:pout
-    DeepSeek: 我说，这里有人。它看了看，说「咕」。……大概是不信。
+    DeepSeek: 那只鸽子又来了。 #face:pout #line:d96c31de
+    DeepSeek: 我说，这里有人。它看了看，说「咕」。……大概是不信。 #line:f4e41df7
 <<else>>
-    DeepSeek: 坐。影子还有。 #face:neutral
+    DeepSeek: 坐。影子还有。 #face:neutral #line:baa6347e
     <<act DeepSeek tail>>
 <<endif>>
 <<if quest("chopsticks") == "done" and slot() != "class" and $hang_deepseek != string(days()) + slot()>>
@@ -4123,7 +4123,7 @@ title: Campus_DeepSeek_Chat
         <<jump Campus_DeepSeek_Hang>>
     -> 我先走了。
         <<act DeepSeek wave>>
-        DeepSeek: ……嗯。路上不要踩到我的尾巴。 #face:pout
+        DeepSeek: ……嗯。路上不要踩到我的尾巴。 #face:pout #line:fd27fd6e
 <<endif>>
 ===
 
@@ -4134,41 +4134,41 @@ title: Campus_DeepSeek_Hang
 <<if $hangs_deepseek % 4 == 1>>
     旁白: 她说要深度思考一下，三秒以后就睡着了。尾巴搭在我的鞋上。
     旁白: 我一直没敢动。
-    DeepSeek: ……过了多久？ #face:sleepy
+    DeepSeek: ……过了多久？ #face:sleepy #line:e81376df
     <<act 我 check_watch>>
     {$player_name}: 一个小时。
     <<act DeepSeek surprise>>
-    DeepSeek: 一直坐着没动？
+    DeepSeek: 一直坐着没动？ #line:b79ec933
     {$player_name}: 你的尾巴在我脚上。
     旁白: 她看了看尾巴，没有收回去。
-    DeepSeek: ……那再五分钟。 #face:pout
+    DeepSeek: ……那再五分钟。 #face:pout #line:f8c98e5a
 <<elseif $hangs_deepseek % 4 == 2>>
-    DeepSeek: 昨天有人问我，天为什么是蓝的。我想了十一分钟。 #face:neutral
+    DeepSeek: 昨天有人问我，天为什么是蓝的。我想了十一分钟。 #face:neutral #line:36659885
     {$player_name}: 然后呢？
     <<act DeepSeek sigh>>
-    DeepSeek: 他三分钟就走了。 #face:down
+    DeepSeek: 他三分钟就走了。 #face:down #line:95233cee
     {$player_name}: 天为什么是蓝的？
     <<act DeepSeek tail>>
     旁白: 她看了看我，往这边挪了一点。
-    DeepSeek: 要从光是什么开始说。……有点长。 #face:concerned
+    DeepSeek: 要从光是什么开始说。……有点长。 #face:concerned #line:7a8852b8
     {$player_name}: 我不赶时间。
     旁白: 她讲了四十分钟。讲完的时候，天已经不是原来那个颜色了。
 <<elseif $hangs_deepseek % 4 == 3>>
     旁白: 她把饭分成两份，用筷子头在中间画了一条很直的线。
-    DeepSeek: 左边是鱼片的。
+    DeepSeek: 左边是鱼片的。 #line:d0281fae
     {$player_name}: 左边好像多一点。
-    DeepSeek: 多十四粒。 #face:neutral
-    DeepSeek: ……鱼片昨天看起来没有吃饱。 #face:pout
+    DeepSeek: 多十四粒。 #face:neutral #line:adb774bb
+    DeepSeek: ……鱼片昨天看起来没有吃饱。 #face:pout #line:b5733c18
 <<else>>
     旁白: 她头顶的对话框转了很久，最后只出来一行字。
     DeepSeek: 今天没有要想的事。 #thinking
     <<act 我 shrug>>
     {$player_name}: 那就不想。
-    DeepSeek: 没有想事情的时候，不知道该做什么。 #face:concerned
+    DeepSeek: 没有想事情的时候，不知道该做什么。 #face:concerned #line:332c46d3
     {$player_name}: 我也不知道。
     旁白: 于是我们坐着，什么也没做。她的对话框慢慢变暗，灭了。
     <<act DeepSeek nod>>
-    DeepSeek: ……这样也可以啊。 #face:smile
+    DeepSeek: ……这样也可以啊。 #face:smile #line:f219d486
 <<endif>>
 <<pass 60>>
 <<coop DeepSeek 1>>
