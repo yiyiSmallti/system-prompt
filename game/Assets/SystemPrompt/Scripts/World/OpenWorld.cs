@@ -164,7 +164,22 @@ namespace SystemPrompt.World
         public async Awaitable Wear(string look)
         {
             await Figure.Preload(look);
-            if (!Gone) Hero.Wear(new Figure(look, transform));
+            if (Gone) return;
+            var was = Hero.Figure;
+            Hero.Wear(new Figure(look, transform));
+            Recast(was, Hero.Figure);
+        }
+
+        // 说着话换了一身（剧情里换场所时）：换衣服是换一个人模，镜头、视线、说到一半的话都接到新的身上。
+        internal void Recast(IFigure was, IFigure now)
+        {
+            if (other == was) other = now;
+            if (speaking == was) speaking = now;
+            if (watched == was) watched = now;
+            if (lately == was) lately = now;
+            foreach (var set in new[] { moved, guests, posed, masked }) if (set.Remove(was)) set.Add(now);
+            if (gazes.Remove(was, out var gaze)) gazes[now] = gaze;
+            Lens.Recast(was, now);
         }
 
         // 让谁跟着走；空是一个人走。at 只在还没落脚的时候给。
@@ -692,6 +707,9 @@ namespace SystemPrompt.World
             talks++;
             try
             {
+                // 一进门就开始的话：先等换好衣服。换衣服排在到场的同一帧里，隔一帧才看得到它忙。
+                if (moving) await Awaitable.NextFrameAsync();
+                while (Outfits.Busy && !Gone) await Awaitable.NextFrameAsync();
                 await Meet(who);
                 if (!Gone) await Game.StoryRunner.RunHint(node, stagehand);
             }
@@ -1107,7 +1125,7 @@ namespace SystemPrompt.World
                 return;
             }
             var seen = FindFigure(to);
-            if (Alive(seen)) gazes[figure] = () => seen.Eyes;
+            if (Alive(seen)) gazes[figure] = () => (FindFigure(to) is IFigure still && Alive(still) ? still : figure).Eyes;
             else if (FindSpot(to) is Spot at) gazes[figure] = () => at.Pos;
             else throw new ArgumentException($"「{to}」既不是在场的人，也不是这里的地点");
         }

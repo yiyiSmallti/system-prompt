@@ -344,6 +344,7 @@ namespace SystemPrompt.World
                 get => other?.Root != null ? other : null;
                 set => other = value;
             }
+            public void Recast(IFigure was, IFigure now) { if (other == was) other = now; }
             public Vector3? Thing;           // 没有对面的人时看着什么
             public bool Scenery;             // 看的是远处，不是手边的一样东西
             public float Side;               // 机位一直在两人连线的这一侧，不跳轴
@@ -391,6 +392,15 @@ namespace SystemPrompt.World
             // 离得不远就推过去，差得太多直接切。
             if (cut) blend = 1f;
             else if (Quaternion.Angle(body.rotation, s.Now.Turn) < 100f) BlendFrom(0.55f);
+        }
+
+        // 说着话换了一身：人模换了，机位不动。
+        public void Recast(IFigure was, IFigure now)
+        {
+            if (stage == null) return;
+            if (stage.Hero == was) stage.Hero = now;
+            if (stage.On == was) stage.On = now;
+            stage.Recast(was, now);
         }
 
         // 剧本点名的机位，直接切过去，一直用到换下一个。

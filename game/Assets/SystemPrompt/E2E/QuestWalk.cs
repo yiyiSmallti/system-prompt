@@ -385,6 +385,7 @@ namespace SystemPrompt.E2E
         {
             var shown = World.Lines;
             var hand = new Picker { Shown = shown };
+            var spoken = true;
             World.Lines = hand;
             var me = "player_" + State.playerGender;
             string Worn() => World.Hero.Look;
@@ -469,7 +470,52 @@ namespace SystemPrompt.E2E
             yield return Visit(Bed.Home, "");
             yield return Visit(Places.City, "campus_main:gate");
             Check(State.day == 5 && Worn() == me + "_summer", $"五月 {State.day} 日出门穿 {Worn()}");
+
+            // 穿着便服进门，一到就开始说话：等换好校服才开口。
+            if (Save.Quest("rice") == null) Book.Start("rice");
+            yield return Swap(me + "_casual");
+            hand.Heard.Clear();
+            hand.Look = Worn;
+            World.Go("canteen", "").Forget();
+            yield return Until(() => World.Place.Id == "canteen", 60f, "进食堂");
+            Speak("Rice_Window").Forget();
+            yield return Until(() => spoken, 120f, "食堂那场说完");
+            var early = hand.Heard.FindIndex(h => h.Look != me + "_summer");
+            Check(hand.Heard.Count > 5 && early < 0, $"食堂那场 {hand.Heard.Count} 句，都是换好衣服说的{(early < 0 ? "" : $"；第 {early} 句还穿着 {hand.Heard[early].Look}")}");
+            yield return Free();
+
+            // 话说到一半换一身：镜头接得住，后面的话一句不少。
+            yield return Go(Places.City, "campus_main:gate");
+            hand.Heard.Clear();
+            Speak("RiverLantern_Reeds").Forget();
+            yield return Until(() => hand.Heard.Count >= 4, 60f, "河灯说到第四句");
+            hand.Halt = true;
+            yield return Swap(me + "_casual");
+            hand.Halt = false;
+            yield return Until(() => spoken, 120f, "河灯那场说完");
+            Check(hand.Heard.Count > 20 && hand.Heard.Last().Look == me + "_casual", $"说到一半换了衣服，河灯那场照样说完，{hand.Heard.Count} 句");
+            yield return Free();
             World.Lines = shown;
+
+            IEnumerator Swap(string look)
+            {
+                var done = false;
+                Wear().Forget();
+                yield return Until(() => done, 30f, "换上 " + look);
+
+                async Awaitable Wear()
+                {
+                    try { await World.Wear(look); }
+                    finally { done = true; }
+                }
+            }
+
+            async Awaitable Speak(string node)
+            {
+                spoken = false;
+                try { await World.Talk(node); }
+                finally { spoken = true; }
+            }
 
             // 到了以后等衣服换好。
             IEnumerator Visit(string place, string spawn)
@@ -500,8 +546,16 @@ namespace SystemPrompt.E2E
             public ILinePresenter Shown;
             public int Pick;
             public string Asked = "";
+            public bool Halt;                                          // 停在这一句
+            public Func<string> Look;
+            public readonly List<(string Text, string Look)> Heard = new List<(string, string)>();     // 听到的话，那时主角穿着什么
 
-            public async Awaitable PresentLine(LineInfo line, Func<bool> nextRequested, Func<bool> hurryRequested) => await Awaitable.NextFrameAsync();
+            public async Awaitable PresentLine(LineInfo line, Func<bool> nextRequested, Func<bool> hurryRequested)
+            {
+                Heard.Add((line.Text, Look?.Invoke()));
+                do await Awaitable.NextFrameAsync();
+                while (Halt);
+            }
 
             public async Awaitable<int> PresentOptions(string[] texts, bool[] available, Func<bool> cancelled)
             {

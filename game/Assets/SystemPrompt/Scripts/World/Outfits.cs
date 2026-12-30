@@ -142,7 +142,12 @@ namespace SystemPrompt.World
                 var with = world.Companion;
                 var look = Of(world, with.Id, world.Place);
                 await Figure.Preload(look);
-                if (!world.Gone && world.Companion == with) with.Wear(new Figure(look, world.transform));
+                if (!world.Gone && world.Companion == with)
+                {
+                    var was = with.Figure;
+                    with.Wear(new Figure(look, world.transform));
+                    world.Recast(was, with.Figure);
+                }
             }
             finally
             {
