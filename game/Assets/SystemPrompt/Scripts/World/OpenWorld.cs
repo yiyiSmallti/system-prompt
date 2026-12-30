@@ -670,6 +670,7 @@ namespace SystemPrompt.World
         readonly HashSet<IFigure> posed = new HashSet<IFigure>();   // 剧情让摆着样子的主角和同伴（<<pose>>）
         readonly HashSet<IFigure> masked = new HashSet<IFigure>();  // 剧情让戴着面具的人（<<wear>>）
         IFigure watched;                                            // 镜头正单独给着的那个
+        IFigure lately;                                             // 这场话里最后开口的那位，或者一开始就在跟他说话的：收了镜头接着是主角先开口，对面就是他
         bool onlooking;                                             // 主角在旁边看着（<<view>>）：谁说话镜头就单独给谁
         bool stationed;                                             // 剧情摆过主角的位置，不再自己挪
         bool studying;                                              // 主角正拿着东西端详（<<study>>）
@@ -879,6 +880,7 @@ namespace SystemPrompt.World
             if (Companion != null) Companion.Attention = null;
             other = watched = null;
             onlooking = stationed = pinned = studying = false;
+            lately = null;
         }
 
         void Hush()
@@ -1063,6 +1065,7 @@ namespace SystemPrompt.World
         public void View(string spot)
         {
             Unlook();
+            if (Alive(other)) lately = other;
             other = watched = null;
             pinned = false;
             onlooking = spot != null;
@@ -1077,6 +1080,7 @@ namespace SystemPrompt.World
         {
             var plan = Framed(shot);
             Unlook();
+            if (Alive(other)) lately = other;
             other = watched = null;
             onlooking = true;
             pinned = hold;
@@ -1128,6 +1132,15 @@ namespace SystemPrompt.World
                 if (!Hero.Seated) Hero.Face(who.Root.position);
                 Lens.Open(Hero.Figure, who, null, Bystander(who), booth: Framing(who));
             }
+            // 刚收了镜头，主角先开口：还是和刚才那位面对面，不然镜头停在上一个人的近景上。
+            else if (who != null && !onlooking && !Alive(other) && Alive(lately) && Vector3.Distance(lately.Root.position, Hero.Position) < 3.5f)
+            {
+                other = lately;
+                Life.Heed(other);
+                if (!Hero.Seated) Hero.Face(other.Root.position);
+                Lens.Open(Hero.Figure, other, null, Bystander(other), cut: true, booth: Framing(other));
+            }
+            if (who != null && who != Hero.Figure) lately = who;
             Lens.Speaker(who);
             Hush();
             if (who == null) return;

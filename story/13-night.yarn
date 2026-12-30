@@ -2154,8 +2154,9 @@ title: Loop_Laundry
 旁白: 自助洗衣房。一个穿西裤和拖鞋的男人坐在长椅上，膝盖上摊着杂志，翻到第 14 页。
 <<shot residential:loop_dryers hold>>
 旁白: 烘干机上写着：剩余 12 分钟。
-<<view>>
+<<shot residential:loop_dryer_wide hold>>
 {$player_name}: 等多久了？
+<<view>>
 等烘干机的人: 快了快了。就剩十二分钟。 #face:smile #line:136c8284
 <<sfx confirm>>
 <<shot residential:loop_dryers hold>>

@@ -492,7 +492,7 @@
    "stiff": 0.72,
    "drag": 0.45,
    "gravity": 0.35,
-   "radius": 0.032,
+   "radius": 0.053,
    "limit": 80,
    "hinge": true,
    "inner": 1.0,
@@ -511,7 +511,7 @@
    "stiff": 0.72,
    "drag": 0.45,
    "gravity": 0.35,
-   "radius": 0.038,
+   "radius": 0.055,
    "limit": 80,
    "hinge": true,
    "inner": 1.34,
@@ -530,7 +530,7 @@
    "stiff": 0.72,
    "drag": 0.45,
    "gravity": 0.35,
-   "radius": 0.05,
+   "radius": 0.06,
    "limit": 80,
    "hinge": true,
    "inner": 2.78,
@@ -549,7 +549,7 @@
    "stiff": 0.72,
    "drag": 0.45,
    "gravity": 0.35,
-   "radius": 0.05,
+   "radius": 0.06,
    "limit": 80,
    "hinge": true,
    "inner": 2.78,
@@ -568,7 +568,7 @@
    "stiff": 0.72,
    "drag": 0.45,
    "gravity": 0.35,
-   "radius": 0.038,
+   "radius": 0.055,
    "limit": 80,
    "hinge": true,
    "inner": 1.34,
@@ -587,7 +587,7 @@
    "stiff": 0.72,
    "drag": 0.45,
    "gravity": 0.35,
-   "radius": 0.032,
+   "radius": 0.053,
    "limit": 80,
    "hinge": true,
    "inner": 1.0,
@@ -761,7 +761,7 @@
     0.48248,
     0.002
    ],
-   "radius": 0.078
+   "radius": 0.092
   },
   {
    "bone": "mixamorig:LeftLeg",
@@ -827,7 +827,7 @@
     0.48248,
     0.002
    ],
-   "radius": 0.078
+   "radius": 0.092
   },
   {
    "bone": "mixamorig:RightLeg",

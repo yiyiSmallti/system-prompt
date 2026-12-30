@@ -714,7 +714,8 @@ def grips(arm):
     return out
 
 
-def default_colliders(b):
+def default_colliders(b, limb=1.0):
+    """limb 是腿的粗细（Shape.limb[1]）。"""
     J = b.joints
     k = b.height / 1.62
     up = lambda n, dy, dz: (0, J[n][1] + dy * k, J[n][2] + dz * k)
@@ -726,7 +727,7 @@ def default_colliders(b):
         out.append(dict(bone=s + "Shoulder", at=m((J["Arm"][0] - .017 * k, J["Arm"][1], J["Arm"][2] - .010 * k)), r=.050 * k))
         out.append(dict(bone=s + "Arm", at=m(J["Arm"]), to=m(J["ForeArm"]), r=.040))
         out.append(dict(bone=s + "ForeArm", at=m(J["ForeArm"]), to=m(J["Hand"]), r=.036))
-        out.append(dict(bone=s + "UpLeg", at=m((J["UpLeg"][0], J["UpLeg"][1], J["UpLeg"][2] - .07 * k)), to=m(J["Leg"]), r=max(.074 * k, .078)))     # 腿的粗细不随身高缩，碰撞体也不能比腿细，不然跑起来大腿顶穿裙子
+        out.append(dict(bone=s + "UpLeg", at=m((J["UpLeg"][0], J["UpLeg"][1], J["UpLeg"][2] - .07 * k)), to=m(J["Leg"]), r=max(.074 * k, .078 * max(limb, 1))))     # 腿的粗细不随身高缩，碰撞体也不能比腿细，不然跑起来大腿顶穿裙子
         out.append(dict(bone=s + "Leg", at=m(J["Leg"]), to=m(J["Foot"]), r=.050))
     return out
 
@@ -882,7 +883,7 @@ def export(res, folder, with_lods=True):
     inv = {}
     col = []
     solid = {c["bone"]: c for c in torso(res, look.body)}
-    for c in look.colliders or [solid.get(c["bone"], c) for c in default_colliders(look.body)]:
+    for c in look.colliders or [solid.get(c["bone"], c) for c in default_colliders(look.body, look.shape.limb[1] if look.shape else 1)]:
         bn = full(c["bone"])
         # 骨头本地坐标在 Unity 里由导入后的变换决定，这里给世界坐标，读入时换算
         col.append(dict(bone=bn, world=_unity(c["at"]), to=_unity(c["to"]) if c.get("to") else None, radius=c["r"]))

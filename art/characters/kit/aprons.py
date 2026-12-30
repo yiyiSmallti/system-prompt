@@ -380,7 +380,7 @@ class Hang:
             deep = self.st.gap[2] - .004 + mix(*self.st.lap, float(ramp(abs(t), .06, .18)))                                       # 链子走在布的里侧：搭在大腿上时，布比链子高出裤子那么厚
             pts = [tuple(float(v) for v in self.D.at(t, z, deep)) for z in self.zs(t, s)]
             c = abs(np.cos(2 * np.pi * t))
-            r = mix(.030, .050, ramp(c, .2, .85))
+            r = mix(.030, .050, ramp(c, .2, .85)) if not self.long else mix(.052, .060, ramp(c, .2, .85))      # 长围裙离腿远一点：只有链子的节点碰得到腿，近了跑起来膝盖从两条链子中间顶出来
             feel = dict(kind="skirt", stiff=.72, drag=.45, gravity=.35, radius=round(float(r), 3), limit=80, hinge=True, inner=round(float(mix(.5, 3.0, c ** 1.5)), 2))
             if self.long:
                 feel["wrap"] = True                                            # 坐下时裹着腿走，和 skirts 的长裙同一条规矩

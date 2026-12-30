@@ -16,4 +16,3 @@
 - `kit/shirt.py` 的 `PAD`（垫肩留几成）和 `CALM`（折痕留几成）管所有衬衫、短袖和 T 恤。
 - 夏季的 DeepSeek 体型单给（`looks/deepseek_summer.py` 的 `THIN`）：春秋那身的体型是配大外套的。
 - `deepseek_battle` 没有重新导出：工程里那份的脸比工具包画得细。DeepSeek 三身的大腿碰撞体要在 json 里改回 0.081。
-- 没解决的：`crowd_staff_m` 跑起来膝盖会从长围裙里顶出一小点。
