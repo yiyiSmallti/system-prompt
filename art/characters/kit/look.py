@@ -349,7 +349,11 @@ def ahead(cam):
         M = np.array(ob.matrix_world)
         v = np.c_[v.reshape(-1, 3), np.ones(len(v) // 3)] @ M.T[:, :3]
         to = np.broadcast_to(back, v.shape) if cam.data.type == "ORTHO" else (at - v) / np.linalg.norm(at - v, axis=1, keepdims=True)
-        me.vertices.foreach_set("co", (v + to * near).astype("f4").ravel())
+        push = np.zeros(len(v))                                                 # 只挪这种材质的面，同一个物体里的衣服不跟着挪
+        for f in me.polygons:
+            m = ob.data.materials[f.material_index]
+            push[list(f.vertices)] = np.maximum(push[list(f.vertices)], m.get("near", 0) if m else 0)
+        me.vertices.foreach_set("co", (v + to * push[:, None]).astype("f4").ravel())
         me.normals_split_custom_set((n.reshape(-1, 3) @ M[:3, :3].T).tolist())
         q = bpy.data.objects.new("ahead", me)
         bpy.context.scene.collection.objects.link(q)

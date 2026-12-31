@@ -60,4 +60,4 @@ json：
 | `faces[]` | 表情名 → 形态键和权重；眨眼 `Blink`、口型 `A I U E O` 单独驱动 |
 | `variants[]` | 换色：`name` 和要换的材质 `set[]` |
 
-路人换色见 `kit/dyes.py`；五身周末便服见 `kit/casual_*.py`；九身夏季校服见 `notes/summer.md`；主角的居家便服见 `kit/lounge_player.py`（女款的短裤比设定图长，头发没有扎）。
+路人换色见 `kit/dyes.py`；五身周末便服见 `kit/casual_*.py`；九身夏季校服见 `notes/summer.md`；主角的居家便服见 `kit/lounge_player.py`（女款的短裤比设定图长；左耳后面扎的小辫在 `kit/tied_player.py`）。

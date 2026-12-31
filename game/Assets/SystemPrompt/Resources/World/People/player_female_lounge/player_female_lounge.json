@@ -593,6 +593,23 @@
    "gravity": 0.02,
    "radius": 0.004,
    "limit": 45
+  },
+  {
+   "name": "hair_tail",
+   "parent": "mixamorig:Head",
+   "bones": [
+    "hair_tail_0",
+    "hair_tail_1",
+    "hair_tail_2",
+    "hair_tail_3",
+    "hair_tail_4"
+   ],
+   "kind": "hair",
+   "stiff": 0.6,
+   "drag": 0.5,
+   "gravity": 0.24,
+   "radius": 0.024,
+   "limit": 26
   }
  ],
  "colliders": [

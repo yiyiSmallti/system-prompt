@@ -6,7 +6,7 @@
     搭在脸颊上的、耳朵后面垂下来的、往外翘的尖，都是一绺一绺单独做的（实心的扁带，画是从立绘里顺着那一绺拉直的）；外面再飘十根细丝。
 单位厘米，坐标 (x, d, z)：x 她的左边，d 脸前，z 从下巴尖往上。
 
-    build(b=None, st=Style()) -> [player_hair, player_hair_top, player_hair_front, player_hair_side, player_hair_back, player_hair_ahoge, player_clip]
+    build(b=None, st=Style()) -> [player_hair, player_hair_top, player_hair_front, player_hair_side, player_hair_back, player_hair_ahoge, player_clip]，扎起来的再加 player_hair_tail
     mats(texdir, st=Style()) -> {"player_hair": Mat, "player_clip": Mat}
 """
 import functools
@@ -26,6 +26,7 @@ import head as H
 import locks as LK
 import mesh
 import project as PJ
+import tied_player as TIED
 import wear_player_female as WEAR
 from cut_claude import opaque, ribbon, solid_normals
 from hair import CHIN, smooth, unit
@@ -414,6 +415,7 @@ class Style:
     clip: str = WEAR.GREEN                # 发夹
     main: str = "#FFFFFF"                 # 乘在整张贴图上
     collar: bool = False                  # 穿高立领的风衣：后面和两边的头发收进领子里，翘出去的梢子搁在领口上
+    tied: bool = False                    # 在家：左耳后面低低扎一小束，见 tied_player
 
 
 def shade(cards, reach=3.2):
@@ -454,18 +456,33 @@ def compose(st):
         n, _ = label(a > .3, np.ones((3, 3)))
         a[(n > 0) & (np.bincount(n.ravel())[n] < 1500)] = 0
     loose = falls() + flicks() + wisps()
+    if st.tied:                                                                         # 往后颈垂的都拢去扎了；耳朵前面的留着，左边只留贴着脸的一绺
+        loose = [m for m in loose if not (m["name"].startswith("drop_") and int(m["name"][5:-1]) >= 8) and m["name"] not in ("fall_0l", "fall_0r", "fall_1l")] + TIED.gathers(lock) + TIED.strays(lock)
     head += [m for m in loose if m["layer"] == "front"]
     flanks += [m for m in loose if m["layer"] == "side"]
-    rear += [m for m in loose if m["layer"] == "back"]
+    rear += [m for m in loose if m["layer"] in ("back", "gather")]
     cards = [base, top] + head + flanks + rear
     if st.collar:
         for m in flanks + rear:
             m["v"] = collared(m)
+    if st.tied:
+        zs, a, R = rings()
+        full = RegularGridInterpolator((zs, np.degrees(a)), R)
+        for m in [base] + flanks + rear:
+            if m["layer"] != "gather":
+                m["v"] = TIED.pulled(m, lambda q, z: full(np.stack([np.clip(z, zs[0], zs[-1]), q], -1)))
+            m["swing"] = 0 if m["layer"] == "gather" else np.interp(m["v"][:, 2], (6, 12), (.3, 1)) if not m["name"].startswith("fall") else 1
     for m in cards:
         m["n"] = unit(sh.sd(m["v"])[1] * [1, 1, .55] + [0, 0, .12])                    # 明暗跟着大形走
         m["inner"] = .45 if m["layer"] == "front" else .7
-    shade(cards)
-    for m in loose:
+    bunch = []
+    if st.tied:
+        bunch = TIED.tail(lock) + [TIED.band()]
+        for m in bunch:
+            m["n"] = m["n"] if m["layer"] == "tie" else solid_normals(m)
+            m["inner"] = .5
+    shade(cards + bunch)
+    for m in loose + bunch:
         m["dim"] = .55 + .45 * m["dim"]                                             # 一绺一绺的在画里都画着自己的明暗，压得太暗就成了一团黑
     base["dim"], top["dim"] = base["dim"] * .5, np.ones(len(top["v"]))
     at = LK.Atlas(st.size)
@@ -476,7 +493,9 @@ def compose(st):
         at.add("lock_" + k, ART.strip(k), 1.2)
     at.add("lock_wisp", opaque(np.full((64, 12, 3), LK.rgb(st.ramp[1]))), .6)
     at.add("ahoge", paint_tuft(st))
-    return SimpleNamespace(base=base, top=top, head=head, flanks=flanks, rear=rear, tuft=horn, atlas=at.pack())
+    if bunch:
+        at.add("tie", TIED.paint_band(LK.rgb(TIED.GREEN)), 1.2)
+    return SimpleNamespace(bunch=bunch, base=base, top=top, head=head, flanks=flanks, rear=rear, tuft=horn, atlas=at.pack())
 
 
 def paint_tuft(st, w=96, h=640):
@@ -546,6 +565,7 @@ def springs(ms, tuft=None, held=False):
         share = near[name] / total
         w = np.array([np.clip(q - j + (.5 if j else 0), 0, 1) * share for j in range(n)] + [0 * q]) * (HOLD[1] if name.startswith("bang") else np.interp(v[:, 2], *zip(*HOLD[0])))
         if w.max() > .02:
+            w = w * np.concatenate([np.broadcast_to(m.get("swing", 1.0), len(m["v"])) for m in ms])
             if held and not name.startswith("bang"):                                 # 梢子掖在领子里：越靠近领口越不动
                 w = w * np.where(np.concatenate([np.full(len(m["v"]), m["layer"] == "fin") for m in ms]), 1, smooth((v[:, 2] - ridge(v) - .5) / 5))
             out.append(dict(name=name, parent="Head", points=[tuple(map(float, p)) for p in H.world(P, CHIN)], w={j: w[j] - w[j + 1] for j in range(n)}))
@@ -560,7 +580,8 @@ def build(b=None, st=None):
     m = c.tuft
     v = m["v"]
     tuft = HR.Strands("player_hair_ahoge", H.world(v, CHIN), m["f"], "player_hair", c.atlas.uv("ahoge", *m["uv"].T), .0006, st.ink, bones={"Head": np.ones(len(v))}, springs=springs([m], m), normals=HR.world_n(solid_normals(m)), thin=m["thin"])
-    return [part("player_hair", [c.base], False), part("player_hair_top", [c.top], False), part("player_hair_front", c.head), part("player_hair_side", c.flanks), part("player_hair_back", c.rear), tuft, clip(c.head + c.flanks)]
+    return [part("player_hair", [c.base], False), part("player_hair_top", [c.top], False), part("player_hair_front", c.head), part("player_hair_side", c.flanks), part("player_hair_back", c.rear), tuft, clip(c.head + c.flanks)] + (
+        [LK.part("player_hair_tail", c.bunch, c.atlas, "player_hair", 0, st.ink, springs=TIED.chain(c.bunch))] if c.bunch else [])
 
 
 def mats(texdir, st=None):
